@@ -596,6 +596,9 @@ impl SceneUploads {
             let base_color = texture(&draw.texture)?;
             let metallic_roughness = texture(&draw.metallic_roughness_texture)?;
             let normal_map = texture(&draw.normal_texture)?;
+            let mut map = |source: &Option<Arc<Texture>>| {
+                self.upload_map(gpu, source, &mut live_maps, &mut stats)
+            };
             meshes.push(SceneMesh {
                 id: &draw.id,
                 mesh,
@@ -605,18 +608,8 @@ impl SceneUploads {
                 base_color,
                 metallic_roughness,
                 normal_map,
-                emissive_map: self.upload_map(
-                    gpu,
-                    &draw.emissive_texture,
-                    &mut live_maps,
-                    &mut stats,
-                )?,
-                occlusion_map: self.upload_map(
-                    gpu,
-                    &draw.occlusion_texture,
-                    &mut live_maps,
-                    &mut stats,
-                )?,
+                emissive_map: map(&draw.emissive_texture)?,
+                occlusion_map: map(&draw.occlusion_texture)?,
                 lightmap: draw.lightmap.as_ref().map(lightmap_binding).transpose()?,
             });
             if wants_visibility {
