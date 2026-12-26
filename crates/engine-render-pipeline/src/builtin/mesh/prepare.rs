@@ -90,6 +90,7 @@ impl MeshRenderer {
             ambient,
             visibility,
             cull,
+            transparent,
             clip_from_world,
             render_size,
             surface,
@@ -161,6 +162,7 @@ impl MeshRenderer {
         };
         state.sources = opaque_sources;
         upload_instances(&uploads, state, instances);
+        state.prepare_glass(gpu, meshes, render_size, transparent);
         upload_materials(&uploads, state, material_bytes, &arena)?;
         self.prepare_masks(&uploads, state, &arena)?;
         self.upload_texture_groups(&uploads, state, &indirect_sources)
@@ -274,7 +276,7 @@ impl MeshRenderer {
                 indirect_sources.insert(textures, value.environments);
             }
             let (material, maps) = material_values(mesh);
-            let mut bits = [0u32; 36];
+            let mut bits = [0u32; 44];
             for (slot, value) in bits.iter_mut().zip(material.iter().chain(&maps)) {
                 *slot = value.to_bits();
             }
@@ -381,6 +383,11 @@ fn validate_meshes<'m>(
                     && mesh.emissive_map.is_none()
                     && mesh.occlusion_map.is_none()),
             "mesh {} uses a custom shader with emission or occlusion",
+            mesh.id
+        );
+        ensure!(
+            mesh.shader.is_none() || mesh.params.glass.is_none_or(|g| g.transmission == 0.0),
+            "mesh {} uses a custom shader with glass",
             mesh.id
         );
         validate_params(&mesh.params).with_context(|| format!("mesh {}", mesh.id))?;

@@ -234,6 +234,12 @@ pub(super) fn upload_materials(
                 resource: binding(16),
             },
         ];
+        if let Some(snapshot) = &state.snapshot {
+            entries.push(wgpu::BindGroupEntry {
+                binding: 3,
+                resource: snapshot.as_entire_binding(),
+            });
+        }
         let layout = if uploads.indirect.is_some() {
             entries.push(wgpu::BindGroupEntry {
                 binding: 1,

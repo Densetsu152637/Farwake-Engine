@@ -1362,3 +1362,6 @@ mod subsurface;
 
 #[path = "gpu_lights/layers.rs"]
 mod layers;
+
+#[path = "gpu_lights/glass.rs"]
+mod glass;

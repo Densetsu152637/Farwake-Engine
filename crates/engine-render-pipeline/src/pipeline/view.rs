@@ -292,6 +292,7 @@ fn prepare_meshes(
                 ambient: view.ambient,
                 visibility,
                 cull: resolved.is_enabled(names::HIZ_VISIBILITY),
+                transparent: resolved.is_enabled(names::TRANSPARENT),
                 clip_from_world: view.jittered_clip_from_world(),
                 render_size: view.render_size,
                 surface: run.ssr.is_some(),

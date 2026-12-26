@@ -229,6 +229,57 @@ impl Subsurface {
     }
 }
 
+/// Cost of transmitting the opaque scene.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GlassQuality {
+    /// Ordinary alpha blending, no scene copy.
+    Blend,
+    /// Refract an opaque colour and depth snapshot when supported.
+    #[default]
+    Refract,
+}
+
+/// Built-in lit transparent mesh. Distances are in metres.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Glass {
+    /// Transmitted fraction in 0..=1. Zero bypasses glass.
+    pub transmission: f32,
+    /// Index of refraction in 1..=3.
+    pub ior: f32,
+    /// Slab thickness in 0..=10000 metres.
+    pub thickness: f32,
+    /// Linear RGB absorption coefficients per metre in 0..=10000.
+    pub absorption: [f32; 3],
+    /// Refraction or ordinary blending.
+    pub quality: GlassQuality,
+}
+
+impl Default for Glass {
+    fn default() -> Self {
+        Self {
+            transmission: 0.0,
+            ior: 1.5,
+            thickness: 0.1,
+            absorption: [0.0; 3],
+            quality: GlassQuality::Refract,
+        }
+    }
+}
+
+impl Glass {
+    fn valid(self) -> bool {
+        (0.0..=1.0).contains(&self.transmission)
+            && (1.0..=3.0).contains(&self.ior)
+            && self
+                .absorption
+                .into_iter()
+                .chain([self.thickness])
+                .all(|v| (0.0..=10000.0).contains(&v))
+    }
+}
+
 /// Optional direct-light surface layers, all channels in 0..=1.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -289,6 +340,9 @@ pub struct MeshMaterial {
     /// Indirect occlusion strength in 0..=1.
     #[serde(skip_serializing_if = "full_strength")]
     pub occlusion_strength: f32,
+    /// Optional glass slab for built-in transparent lit meshes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub glass: Option<Glass>,
     /// Dielectric coat and fabric sheen for built-in lit meshes.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub layers: Option<MaterialLayers>,
@@ -335,6 +389,7 @@ impl Default for MeshMaterial {
             emissive_texture: None,
             occlusion_texture: None,
             occlusion_strength: 1.0,
+            glass: None,
             layers: None,
             subsurface: None,
             normal_scale: 1.0,
@@ -374,6 +429,19 @@ impl MeshMaterial {
             return Err(Error::new(
                 "material.invalid",
                 "Built-in mesh emission requires finite RGB in 0..65504, nonempty map IDs and occlusion strength in 0..1",
+            ));
+        }
+        if let Some(glass) = self.glass
+            && (!glass.valid()
+                || (glass.transmission > 0.0
+                    && (!self.transparent
+                        || self.unlit
+                        || self.shader.is_some()
+                        || self.metallic != 0.0)))
+        {
+            return Err(Error::new(
+                "material.invalid",
+                "Glass needs bounded settings and a built-in transparent lit dielectric",
             ));
         }
         if self.layers.is_some_and(|layers| !layers.valid()) {

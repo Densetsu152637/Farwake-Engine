@@ -68,6 +68,12 @@ pub(super) fn run_stage(
             .shadow_work
             .begin(&run.state.lighting, resolved, encoder);
     }
+    if stage == Stage::Transparent && resolved.is_enabled(names::TRANSPARENT) {
+        let targets = io.targets.as_ref().context("no scene targets")?;
+        run.state
+            .mesh
+            .capture_glass(encoder, targets, io.scene_index);
+    }
     // The resolved states are in registry order and carry the registry index.
     for state in resolved.states.iter_mut().filter(|s| s.stage == stage) {
         if !state.runs() {
