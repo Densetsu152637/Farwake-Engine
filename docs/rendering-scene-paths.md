@@ -30,4 +30,5 @@ The tracer accepts up to 16 continuations, 32 lights, 65,536 materials and
 32 bytes per pixel, capped at 512 MiB. The shading table including UVs and
 textures is limited to 128 MiB or the device storage limit, whichever is smaller.
 The ignored Vulkan tests in `crates/engine-render-rt/tests/scene_paths.rs`
-exercise single-pixel readbacks. Hardware execution remains unverified.
+exercise single-pixel readbacks. All three passed on a Windows RTX 5080 with
+Vulkan and zero non-finite samples. These checks do not measure full-scene speed.
