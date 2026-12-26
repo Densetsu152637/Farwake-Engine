@@ -233,12 +233,13 @@ pub fn submit(rt: &RtDevice, encoder: wgpu::CommandEncoder) {
         .expect("GPU work");
 }
 
-/// Reads a whole texture; `bytes_per_texel x width` must be a multiple of 256.
+/// Reads a whole texture and returns tightly packed texels.
 pub fn read_texture(rt: &RtDevice, texture: &wgpu::Texture, bytes_per_texel: u32) -> Vec<u8> {
     let (width, height) = (texture.width(), texture.height());
     let row = width * bytes_per_texel;
-    assert_eq!(row % 256, 0, "test textures use 256-byte aligned rows");
-    let size = u64::from(row * height);
+    let alignment = wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
+    let pitch = row.div_ceil(alignment) * alignment;
+    let size = u64::from(pitch) * u64::from(height);
     let buffer = rt.device().create_buffer(&wgpu::BufferDescriptor {
         label: Some("test readback"),
         size,
@@ -257,7 +258,7 @@ pub fn read_texture(rt: &RtDevice, texture: &wgpu::Texture, bytes_per_texel: u32
             buffer: &buffer,
             layout: wgpu::TexelCopyBufferLayout {
                 offset: 0,
-                bytes_per_row: Some(row),
+                bytes_per_row: Some(pitch),
                 rows_per_image: Some(height),
             },
         },
@@ -276,7 +277,12 @@ pub fn read_texture(rt: &RtDevice, texture: &wgpu::Texture, bytes_per_texel: u32
             timeout: Some(Duration::from_secs(10)),
         })
         .expect("map");
-    let bytes = slice.get_mapped_range().expect("mapped").to_vec();
+    let mapped = slice.get_mapped_range().expect("mapped");
+    let mut bytes = Vec::with_capacity(row as usize * height as usize);
+    for line in mapped.chunks_exact(pitch as usize) {
+        bytes.extend_from_slice(&line[..row as usize]);
+    }
+    drop(mapped);
     buffer.unmap();
     bytes
 }
