@@ -9,11 +9,11 @@ Nodes: 6. Revision: 1.
 
 | Status | Nodes |
 | ------ | ----- |
-| pending | 2 |
+| pending | 1 |
 | in progress | 1 |
 | in review | 0 |
 | blocked | 0 |
-| done | 3 |
+| done | 4 |
 | owner-deferred | 0 |
 
 Open gates: none.
@@ -28,8 +28,8 @@ Open gates: none.
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| glass | Transmit and refract the lit scene through glass | pr | large | pending | layers |  |  |
-| layers | Layer dielectric clear coat and fabric sheen | pr | large | in progress | maps |  |  |
+| glass | Transmit and refract the lit scene through glass | pr | large | in progress | layers |  |  |
+| layers | Layer dielectric clear coat and fabric sheen | pr | large | done | maps |  |  |
 | maps | Render emissive and occlusion maps | pr | large | done | alpha |  |  |
 
 ## diffusion
@@ -59,7 +59,7 @@ graph TD
   n5 --> n4
   n0 --> n5
   classDef done fill:#d4f4d4
-  class n0,n3,n5 done
+  class n0,n3,n4,n5 done
 ```
 
 ## Nodes
@@ -110,7 +110,7 @@ Acceptance:
 - Group: surface
 - Kind: pr
 - Size: large
-- Status: pending
+- Status: in progress
 - Security: no
 - Depends on: `layers`
 - Aliases: none
@@ -150,7 +150,7 @@ Acceptance:
 - Group: surface
 - Kind: pr
 - Size: large
-- Status: in progress
+- Status: done
 - Security: no
 - Depends on: `maps`
 - Aliases: none
@@ -160,10 +160,11 @@ Acceptance:
 - Issues: none
 
 > See release.md for scope and verification.
+> 55ae699c. 17 authoring, shader and software Vulkan tests passed. Direct light only. Independent review passed.
 
 Acceptance:
-- [ ] Expose bounded energy-aware clear coat, roughness and tinted grazing sheen. Preserve default materials, light and shadow behavior.
-- [ ] Test grazing and frontal response, extreme roughness, zero-weight parity and optional cost.
+- [x] Expose bounded energy-aware clear coat, roughness and tinted grazing sheen. Preserve default materials, light and shadow behavior.
+- [x] Test grazing and frontal response, extreme roughness, zero-weight parity and optional cost.
 
 ### maps: Render emissive and occlusion maps
 

@@ -3,9 +3,9 @@ digraph plan {
   node [shape=box];
   "alpha" [label="alpha\ndone"];
   "geometry" [label="geometry\npending"];
-  "glass" [label="glass\npending"];
+  "glass" [label="glass\nin progress"];
   "intro" [label="intro\ndone"];
-  "layers" [label="layers\nin progress"];
+  "layers" [label="layers\ndone"];
   "maps" [label="maps\ndone"];
   "glass" -> "geometry";
   "layers" -> "glass";
