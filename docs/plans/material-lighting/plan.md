@@ -9,11 +9,11 @@ Nodes: 6. Revision: 1.
 
 | Status | Nodes |
 | ------ | ----- |
-| pending | 4 |
+| pending | 3 |
 | in progress | 1 |
 | in review | 0 |
 | blocked | 0 |
-| done | 1 |
+| done | 2 |
 | owner-deferred | 0 |
 
 Open gates: none.
@@ -22,7 +22,7 @@ Open gates: none.
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| alpha | Render authored and imported alpha cutouts | pr | large | in progress | none |  |  |
+| alpha | Render authored and imported alpha cutouts | pr | large | done | none |  |  |
 
 ## surface
 
@@ -30,7 +30,7 @@ Open gates: none.
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
 | glass | Transmit and refract the lit scene through glass | pr | large | pending | layers |  |  |
 | layers | Layer dielectric clear coat and fabric sheen | pr | large | pending | maps |  |  |
-| maps | Render emissive and occlusion maps | pr | large | pending | alpha |  |  |
+| maps | Render emissive and occlusion maps | pr | large | in progress | alpha |  |  |
 
 ## diffusion
 
@@ -59,7 +59,7 @@ graph TD
   n5 --> n4
   n0 --> n5
   classDef done fill:#d4f4d4
-  class n3 done
+  class n0,n3 done
 ```
 
 ## Nodes
@@ -69,7 +69,7 @@ graph TD
 - Group: visibility
 - Kind: pr
 - Size: large
-- Status: in progress
+- Status: done
 - Security: no
 - Depends on: none
 - Aliases: none
@@ -79,10 +79,11 @@ graph TD
 - Issues: none
 
 > See release.md for scope and verification.
+> 15ddc22a and 95c5eb19. Mask import and shader checks, software and native GPU readback, 7-frame shadow invalidation. Review passed.
 
 Acceptance:
-- [ ] Apply glTF MASK cutoff to textured opacity including tint, validate thresholds and preserve opaque and blend modes.
-- [ ] Test matching visible pixels, depth and shadows. Protect motion and culling from solid proxy silhouettes.
+- [x] Apply glTF MASK cutoff to textured opacity including tint, validate thresholds and preserve opaque and blend modes.
+- [x] Test matching visible pixels, depth and shadows. Protect motion and culling from solid proxy silhouettes.
 
 ### geometry: Derive thickness and constrain scattering near folds
 
@@ -169,7 +170,7 @@ Acceptance:
 - Group: surface
 - Kind: pr
 - Size: large
-- Status: pending
+- Status: in progress
 - Security: no
 - Depends on: `alpha`
 - Aliases: none
