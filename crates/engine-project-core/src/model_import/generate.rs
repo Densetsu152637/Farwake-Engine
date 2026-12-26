@@ -80,7 +80,7 @@ pub(super) fn generate(
         assets: Vec::new(),
         bytes: 0,
     };
-    let mut warnings=vec!["Rendering uses metallic-roughness PBR, base-color and data textures, smooth normals and alpha blending. Tangent frames are reconstructed from UV derivatives. Emissive/occlusion maps, alpha masking and cubic TRS animation remain preserved in the model asset.".into()];
+    let mut warnings=vec!["Rendering uses metallic-roughness PBR, base-color and data textures, smooth normals, alpha masking and alpha blending. Tangent frames are reconstructed from UV derivatives. Emissive/occlusion maps and cubic TRS animation remain preserved in the model asset.".into()];
     let node_entities: Vec<_> = (0..scene.nodes.len())
         .map(|i| format!("node:{i}"))
         .collect();
@@ -292,6 +292,9 @@ fn prefab_entities(
                 "metallic_roughness_texture":material.and_then(|m|m.metallic_roughness_texture).map(|t|format!("{prefix}:texture:{}",scene.textures[t.texture].image)),
                 "normal_texture":material.and_then(|m|m.normal_texture).map(|t|format!("{prefix}:texture:{}",scene.textures[t.texture].image)),"normal_scale":material.map_or(1.0,|m|m.normal_scale),
                 "unlit":false,"transparent":material.is_some_and(|m|m.alpha_mode==AlphaMode::Blend)}}});
+                if let Some(mask) = material.filter(|m| m.alpha_mode == AlphaMode::Mask) {
+                    entity["components"]["MeshMaterial"]["alpha_cutoff"] = json!(mask.alpha_cutoff);
+                }
                 if node.skin.is_some() {
                     entity["components"]["custom"] = json!({"engine.SkinBinding":{"version":1,"data":{
                         "model":format!("{prefix}:model"),"mesh_node":node_index,"primitive":primitive_index,"bindings":node_entities

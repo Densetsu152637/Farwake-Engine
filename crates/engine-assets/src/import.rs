@@ -606,5 +606,8 @@ fn import_material(material: gltf::Material<'_>) -> Result<ImportedMaterial> {
                 imported.alpha_cutoff,
             ]),
     )?;
+    if imported.alpha_mode == AlphaMode::Mask && !(0.0..=1.0).contains(&imported.alpha_cutoff) {
+        return Err(invalid("MASK alphaCutoff must be between zero and one"));
+    }
     Ok(imported)
 }

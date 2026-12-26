@@ -62,6 +62,8 @@ struct Output {
         }
     }
     let mr = textureSample(metallic_roughness_map, image_sampler, input.uv);
+    let cutoff = engine_alpha_cutoff();
+    if cutoff >= 0.0 && color.a < cutoff { discard; }
     var surface: EngineSurface;
     surface.albedo = color.rgb;
     surface.metallic = material.options.y * select(1.0, mr.b, maps.z > 0.5);
@@ -79,5 +81,6 @@ struct Output {
         result = engine_aerial_perspective(result, input.world, input.position.xy);
         result = engine_surface_fog(result, input.world, input.position.xy);
     }
+    if cutoff >= 0.0 { return vec4<f32>(result, 1.0); }
     return vec4<f32>(result, color.a);
 }

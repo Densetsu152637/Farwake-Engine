@@ -162,6 +162,7 @@ impl MeshRenderer {
         state.sources = opaque_sources;
         upload_instances(&uploads, state, instances);
         upload_materials(&uploads, state, material_bytes, &arena)?;
+        self.prepare_masks(&uploads, state, &arena)?;
         self.upload_texture_groups(&uploads, state, &indirect_sources)
     }
 
@@ -367,6 +368,11 @@ fn validate_meshes<'m>(
             "nonfinite model transform: {}",
             mesh.id
         );
+        ensure!(
+            mesh.params.alpha_cutoff.is_none() || mesh.shader.is_none(),
+            "mesh {} uses a custom shader with alpha_cutoff",
+            mesh.id
+        );
         validate_params(&mesh.params).with_context(|| format!("mesh {}", mesh.id))?;
         ensure!(
             !mesh.params.subsurface.is_some_and(|s| s.thickness_from_red)
@@ -514,6 +520,7 @@ fn build_batches(
                                 .clone()
                                 .unwrap_or_else(|| mesh.mesh.clone()),
                             instance_index,
+                            state.opaque.len(),
                         ));
                     }
                 }
@@ -643,6 +650,7 @@ fn select_occluders(
         }
         if mesh.shader.is_none()
             && !mesh.params.transparent
+            && mesh.params.alpha_cutoff.is_none()
             && input[source].bounds.is_some()
             && triangles
                 .checked_add(count)

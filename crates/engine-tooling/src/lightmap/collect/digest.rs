@@ -342,6 +342,7 @@ fn material(digest: &mut Digest, material: &MeshMaterial) {
         tint: [red, green, blue, _],
         unlit,
         transparent: _,
+        alpha_cutoff: _, // Coverage is a raster-only material control.
         metallic,
         roughness: _,
         cast_shadows,

@@ -231,7 +231,9 @@ fn validate_surfaces(scene: &ImportedScene, limits: &ImportLimits) -> Result<usi
     let mut image_bytes = 0_usize;
     let finite = |values: &[f32]| values.iter().all(|v| v.is_finite());
     for material in &scene.materials {
-        if !finite(&material.base_color)
+        if (material.alpha_mode == engine_assets::AlphaMode::Mask
+            && !(0.0..=1.0).contains(&material.alpha_cutoff))
+            || !finite(&material.base_color)
             || !finite(&material.emissive)
             || !finite(&[
                 material.metallic,

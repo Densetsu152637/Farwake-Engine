@@ -1,7 +1,7 @@
 //! Programs and pipelines of the mesh path: material programs, the shadow,
 //! motion, normals, occluder-depth and diagnostic pipelines.
 
-use super::{MeshRenderer, Program, ProgramVariant};
+use super::{MeshRenderer, PassPipelines, Program, ProgramVariant};
 use crate::context::PipelineLayouts;
 use crate::error::{Context, Result, ensure};
 use crate::resources::{ENGINE_UV2_LAYOUT, ENGINE_VERTEX_LAYOUT, GpuTexture};
@@ -47,6 +47,7 @@ struct MeshPipeline<'a> {
     /// Colour target and blend; `None` builds a depth-only pipeline.
     target: Option<(wgpu::TextureFormat, Option<wgpu::BlendState>)>,
     depth_write: bool,
+    masked: bool,
     /// Bind the second (lightmap) UV vertex buffer.
     uv2: bool,
     entry: &'static str,
@@ -59,6 +60,7 @@ fn mesh_pipeline(device: &wgpu::Device, desc: MeshPipeline<'_>) -> wgpu::RenderP
         module,
         target,
         depth_write,
+        masked,
         uv2,
         entry,
     } = desc;
@@ -91,11 +93,11 @@ fn mesh_pipeline(device: &wgpu::Device, desc: MeshPipeline<'_>) -> wgpu::RenderP
         },
         depth_stencil: Some(depth_state(depth_write)),
         multisample: Default::default(),
-        fragment: target.is_some().then(|| wgpu::FragmentState {
+        fragment: (target.is_some() || masked).then(|| wgpu::FragmentState {
             module,
-            entry_point: Some("fs_main"),
+            entry_point: Some(if masked { "fs_masked" } else { "fs_main" }),
             compilation_options: Default::default(),
-            targets: &targets,
+            targets: if target.is_some() { &targets } else { &[] },
         }),
         multiview_mask: None,
         cache: None,
@@ -203,6 +205,7 @@ fn diagnostic_pipeline(
     device: &wgpu::Device,
     layout: &wgpu::PipelineLayout,
     module: &wgpu::ShaderModule,
+    masked: bool,
 ) -> wgpu::RenderPipeline {
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
         label: Some("engine hiz diagnostic"),
@@ -219,7 +222,7 @@ fn diagnostic_pipeline(
         multisample: Default::default(),
         fragment: Some(wgpu::FragmentState {
             module,
-            entry_point: Some("fs_main"),
+            entry_point: Some(if masked { "fs_masked" } else { "fs_main" }),
             compilation_options: Default::default(),
             targets: &[Some(wgpu::ColorTargetState {
                 format: wgpu::TextureFormat::Rgba8Unorm,
@@ -315,36 +318,35 @@ fn shadow_indices(gpu: &GpuContext) -> (wgpu::BindGroupLayout, (wgpu::Buffer, wg
     (shadow_layout, (index_buffer, index_group))
 }
 
-/// The fixed (non-material) pipelines of the mesh path.
-struct PassPipelines {
-    shadow: wgpu::RenderPipeline,
-    motion: wgpu::RenderPipeline,
-    deformed: wgpu::RenderPipeline,
-    reset_motion: wgpu::RenderPipeline,
-    normals: wgpu::RenderPipeline,
-    occluder_depth: wgpu::RenderPipeline,
-    diagnostic: wgpu::RenderPipeline,
-}
-
-fn pass_pipelines(
+pub(super) fn pass_pipelines(
     device: &wgpu::Device,
     layouts: &PipelineLayouts,
     shadow_layout: &wgpu::BindGroupLayout,
+    coverage: &wgpu::BindGroupLayout,
+    solid_depth: Option<&wgpu::RenderPipeline>,
 ) -> Result<PassPipelines> {
+    // Keep group 2 present in both variants. Dropping it invalidates the
+    // Vulkan descriptor set at group 3 even when the instance data is unchanged.
+    let masked = solid_depth.is_some();
     let composer = ShaderComposer::new();
     let shadow_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some("engine shadow layout"),
         bind_group_layouts: &[
             Some(&layouts.view),
             Some(shadow_layout),
-            None,
+            Some(coverage),
             Some(&layouts.instances),
         ],
         immediate_size: 0,
     });
     let prepass_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some("engine prepass layout"),
-        bind_group_layouts: &[Some(&layouts.view), None, None, Some(&layouts.instances)],
+        bind_group_layouts: &[
+            Some(&layouts.view),
+            None,
+            Some(coverage),
+            Some(&layouts.instances),
+        ],
         immediate_size: 0,
     });
     scoped(device, || {
@@ -367,6 +369,7 @@ fn pass_pipelines(
             module,
             target,
             depth_write: true,
+            masked,
             uv2: false,
             entry: "vs_main",
         };
@@ -384,6 +387,7 @@ fn pass_pipelines(
                 device,
                 MeshPipeline {
                     layout: &shadow_pipeline_layout,
+                    entry: if masked { "vs_masked" } else { "vs_main" },
                     ..prepass("engine shadow", &shadow_module, None)
                 },
             ),
@@ -398,11 +402,11 @@ fn pass_pipelines(
                     Some((NORMALS_FORMAT, None)),
                 ),
             ),
-            occluder_depth: mesh_pipeline(
-                device,
-                prepass("engine hiz depth", &occluder_module, None),
-            ),
-            diagnostic: diagnostic_pipeline(device, &prepass_layout, &diagnostic_module),
+            occluder_depth: match solid_depth {
+                Some(solid) => solid.clone(),
+                None => mesh_pipeline(device, prepass("engine hiz depth", &occluder_module, None)),
+            },
+            diagnostic: diagnostic_pipeline(device, &prepass_layout, &diagnostic_module, masked),
         })
     })
 }
@@ -412,15 +416,8 @@ impl MeshRenderer {
         let device = &gpu.device;
         let (pipeline_layout, indirect_pipeline_layout) = material_layouts(device, layouts);
         let (shadow_layout, shadow_index) = shadow_indices(gpu);
-        let PassPipelines {
-            shadow,
-            motion,
-            deformed,
-            reset_motion,
-            normals,
-            occluder_depth,
-            diagnostic,
-        } = pass_pipelines(device, layouts, &shadow_layout)?;
+        let mask_layout = super::cutout::layout(device);
+        let solid = pass_pipelines(device, layouts, &shadow_layout, &mask_layout, None)?;
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("engine nearest clamp sampler"),
             mag_filter: wgpu::FilterMode::Nearest,
@@ -439,15 +436,12 @@ impl MeshRenderer {
             programs: std::array::from_fn(|_| HashMap::new()),
             next_program: 1,
             clear_guides: [None, None],
-            shadow,
-            occluder_depth,
-            diagnostic,
+            solid,
+            solid_group: super::cutout::solid_group(device, &mask_layout, &white.view, &sampler),
+            mask_layout,
+            cutout: None,
             shadow_layout,
             shadow_index,
-            motion,
-            deformed,
-            reset_motion,
-            normals,
             sampler,
             white,
         })
@@ -516,6 +510,7 @@ impl MeshRenderer {
                         module: &module,
                         target: Some((HDR_FORMAT, None)),
                         depth_write: true,
+                        masked: false,
                         uv2: lightmapped,
                         entry: "vs_main",
                     },
@@ -528,6 +523,7 @@ impl MeshRenderer {
                         module: &module,
                         target: Some((HDR_FORMAT, Some(wgpu::BlendState::ALPHA_BLENDING))),
                         depth_write: false,
+                        masked: false,
                         uv2: lightmapped,
                         entry: "vs_main",
                     },

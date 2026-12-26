@@ -394,3 +394,45 @@ fn mesh_loader_validates_the_second_uv_set() {
     );
     assert!(load(serde_json::json!([[0, 0], [1, 0], [0, "x"]])).is_err());
 }
+
+#[test]
+fn alpha_cutout_import_preserves_mask_defaults_and_other_alpha_modes() {
+    use serde_json::json;
+    for (mode, cutoff, expected) in [
+        ("MASK", None, Some(0.5)),
+        ("MASK", Some(0.625), Some(0.625)),
+        ("BLEND", Some(0.625), None),
+        ("OPAQUE", Some(0.625), None),
+        ("MASK", Some(1.1), None),
+    ] {
+        let temp = tempfile::tempdir().unwrap();
+        fixture::write_project(temp.path());
+        fixture::write_source(temp.path(), false);
+        let path = temp.path().join("source/model.gltf");
+        let mut source: serde_json::Value =
+            serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        source["materials"][0]["alphaMode"] = json!(mode);
+        if let Some(value) = cutoff {
+            source["materials"][0]["alphaCutoff"] = json!(value);
+        }
+        fs::write(&path, source.to_string()).unwrap();
+        let project = Project::load(temp.path().join("project.json")).unwrap();
+        let imported = import_model(&project, Path::new("source/model.gltf"), "leaf");
+        if cutoff.is_some_and(|v| v > 1.0) {
+            assert!(imported.is_err());
+            continue;
+        }
+        imported.unwrap();
+        let project = Project::load(&project.manifest).unwrap();
+        let prefab = load_scene(&project.root, &project.assets["leaf:prefab"].path).unwrap();
+        let material = prefab
+            .entities
+            .iter()
+            .find_map(|e| e.components.material.as_ref())
+            .unwrap();
+        assert_eq!(material.alpha_cutoff, expected);
+        assert_eq!(material.transparent, mode == "BLEND");
+        assert_eq!(material.tint[3], 0.8);
+        assert_eq!(material.texture.as_deref(), Some("leaf:texture:0"));
+    }
+}

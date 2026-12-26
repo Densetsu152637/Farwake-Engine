@@ -94,3 +94,5 @@ fn engine_surface_fog(color: vec3<f32>, world: vec3<f32>, frag: vec2<f32>) -> ve
 fn engine_lit_direct(surface: EngineSurface, world: vec3<f32>, v: vec3<f32>, frag: vec2<f32>, sun: f32, red: f32) -> vec3<f32> {
     return engine_direct_lighting_with_sun(surface, world, v, frag, material.options.w > 0.5, sun);
 }
+
+fn engine_alpha_cutoff() -> f32 { return -1.0; }

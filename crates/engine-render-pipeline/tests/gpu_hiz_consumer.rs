@@ -869,3 +869,6 @@ fn shadows_use_their_own_caster_plan_independent_of_camera_visibility() -> Resul
     assert!(open > 0.99, "no caster, no shadow: {open}");
     Ok(())
 }
+
+#[path = "gpu_hiz_consumer/alpha.rs"]
+mod alpha;

@@ -10,7 +10,7 @@ struct EngineMaterial {
     // x unlit, y metallic, z roughness, w receive shadows.
     options: vec4<f32>,
     // RGB distances and strength, RGB tint and sample count, then slab
-    // thickness (-1 disables), red-channel flag and two padding floats.
+    // thickness (-1 disables), red-channel flag, alpha cutoff (-1 disables) and padding.
     scatter: vec4<f32>,
     scatter_tint: vec4<f32>,
     slab: vec4<f32>,
@@ -34,3 +34,5 @@ fn engine_lit_direct(surface: EngineSurface, world: vec3<f32>, v: vec3<f32>, fra
     let point = EngineLightPoint(surface, world, v, material.options.w > 0.5, profile);
     return engine_direct_at(point, frag, sun);
 }
+
+fn engine_alpha_cutoff() -> f32 { return material.slab.z; }

@@ -160,6 +160,7 @@ impl Materials2d {
             roughness: m.roughness,
             normal_scale: m.normal_scale,
             subsurface: None,
+            alpha_cutoff: None,
             receive_shadows: false,
             cast_shadows: false,
             transparent: true,

@@ -254,6 +254,9 @@ pub struct MeshMaterial {
     pub unlit: bool,
     /// Draw blended.
     pub transparent: bool,
+    /// Keep samples at or above this combined alpha threshold (built-in opaque 3D only).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub alpha_cutoff: Option<f32>,
     /// Metallic factor (0 to 1).
     pub metallic: f32,
     /// Roughness factor (0 to 1).
@@ -276,6 +279,7 @@ impl Default for MeshMaterial {
             tint: [1.0; 4],
             unlit: false,
             transparent: false,
+            alpha_cutoff: None,
             metallic: 0.0,
             roughness: 0.5,
             cast_shadows: true,
@@ -290,6 +294,14 @@ impl MeshMaterial {
     /// Returns `material.invalid` when the version, a factor, the tint or an asset reference is
     /// invalid.
     pub fn validate(&self) -> Result<()> {
+        if let Some(cutoff) = self.alpha_cutoff
+            && (!(0.0..=1.0).contains(&cutoff) || self.transparent || self.shader.is_some())
+        {
+            return Err(Error::new(
+                "material.invalid",
+                "alpha_cutoff needs a built-in opaque mesh material and a threshold in 0..1",
+            ));
+        }
         if let Some(profile) = self.subsurface
             && !profile.valid(self.metallic_roughness_texture.is_some())
         {

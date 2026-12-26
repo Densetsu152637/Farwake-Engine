@@ -1,6 +1,7 @@
 //! The built-in mesh path: material programs, instanced opaque/transparent
 //! draws, the shadow, motion and normal passes of engine meshes.
 
+mod cutout;
 mod draw;
 mod history;
 mod pipelines;
@@ -70,6 +71,8 @@ pub struct MaterialParams {
     pub cast_shadows: bool,
     /// Draw blended, back to front.
     pub transparent: bool,
+    /// Keep samples at or above this combined alpha threshold (built-in opaque 3D only).
+    pub alpha_cutoff: Option<f32>,
 }
 
 impl Default for MaterialParams {
@@ -84,6 +87,7 @@ impl Default for MaterialParams {
             receive_shadows: true,
             cast_shadows: true,
             transparent: false,
+            alpha_cutoff: None,
         }
     }
 }
@@ -232,7 +236,9 @@ pub(crate) struct MeshViewState {
     indirect_ranges: Vec<std::ops::Range<usize>>,
     indirect_output: Option<IndirectOutput>,
     occluders: Vec<(Arc<GpuMesh>, u32)>,
-    shadow_base: Option<Vec<(Arc<GpuMesh>, u32)>>,
+    // Level-zero shadow mesh, instance index and owning material batch.
+    shadow_base: Option<Vec<(Arc<GpuMesh>, u32, usize)>>,
+    masks: HashMap<u32, wgpu::BindGroup>,
     transparent: Vec<Batch>,
     pub draws: usize,
     indirect: bool,
@@ -266,8 +272,20 @@ impl MeshViewState {
     }
     pub(crate) fn invalidate_material_bindings(&mut self) {
         self.texture_groups.clear();
+        self.masks.clear();
         self.params = None;
     }
+}
+
+/// Fixed pipelines. Solid draws share the layout but never sample coverage.
+struct PassPipelines {
+    shadow: wgpu::RenderPipeline,
+    motion: wgpu::RenderPipeline,
+    deformed: wgpu::RenderPipeline,
+    reset_motion: wgpu::RenderPipeline,
+    normals: wgpu::RenderPipeline,
+    occluder_depth: wgpu::RenderPipeline,
+    diagnostic: wgpu::RenderPipeline,
 }
 
 /// Shared programs and pipelines of the mesh path.
@@ -284,15 +302,12 @@ pub(crate) struct MeshRenderer {
     next_program: u64,
     /// Zero coverage for custom draws, using the legacy or indirect layout.
     clear_guides: [Option<wgpu::RenderPipeline>; 2],
-    shadow: wgpu::RenderPipeline,
-    occluder_depth: wgpu::RenderPipeline,
-    diagnostic: wgpu::RenderPipeline,
+    solid: PassPipelines,
+    mask_layout: wgpu::BindGroupLayout,
+    solid_group: wgpu::BindGroup,
+    cutout: Option<PassPipelines>,
     shadow_layout: wgpu::BindGroupLayout,
     shadow_index: (wgpu::Buffer, wgpu::BindGroup),
-    motion: wgpu::RenderPipeline,
-    deformed: wgpu::RenderPipeline,
-    reset_motion: wgpu::RenderPipeline,
-    normals: wgpu::RenderPipeline,
     sampler: wgpu::Sampler,
     white: Arc<GpuTexture>,
 }
@@ -318,6 +333,7 @@ fn material_values(mesh: &SceneMesh<'_>) -> ([f32; 20], [f32; 4]) {
         p.roughness,
         flag(p.receive_shadows),
     ]);
+    material[18] = p.alpha_cutoff.unwrap_or(-1.0);
     if let Some(s) = p.subsurface
         && mesh.shader.is_none()
         && !p.unlit
@@ -370,6 +386,12 @@ fn validate_lightmap(
 /// Returns [`Error::Invalid`](crate::Error::Invalid) if a value is not finite or
 /// out of range.
 pub fn validate_params(params: &MaterialParams) -> Result<()> {
+    ensure!(
+        params
+            .alpha_cutoff
+            .is_none_or(|cutoff| !params.transparent && (0.0..=1.0).contains(&cutoff)),
+        "alpha_cutoff requires an opaque draw and a threshold in 0..1"
+    );
     if let Some(profile) = params.subsurface {
         ensure!(
             profile

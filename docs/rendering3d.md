@@ -148,7 +148,7 @@ supplied by another tool. Details and limits are in
 The model importer maps glTF base-color, metallic/roughness factors and textures,
 normal textures/scale and source normals into renderable assets. These textures
 must share UV set 0 or 1; conflicting sets are rejected rather than remapped
-silently. Emissive, occlusion, alpha-mask/cutoff, sampler modes and material
+silently. Emissive, occlusion, sampler modes and material
 extensions remain preserved in the model asset but are not implemented by this
 material shader. The import warning reports these limits.
 
@@ -156,6 +156,32 @@ The model and texture-channel conventions follow the
 [Khronos glTF 2.0 specification, materials and Appendix B](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#materials)
 (accessed 2026-10-24). This renderer implements the specified base BRDF components;
 it does not claim complete glTF rendering conformance.
+
+## Alpha cutouts
+
+For a leaf card, set `"MeshMaterial": {"texture": "leaf", "alpha_cutoff": 0.5}`.
+Built-in lit and unlit meshes discard fragments when base texture alpha × vertex
+alpha × tint alpha is below the cutoff. Missing textures contribute 1. Equality
+survives and writes opaque color and depth. The threshold must be finite and in
+[0, 1]. glTF `MASK` supplies the same field (default 0.5). Reimport existing
+prefabs to apply it. Omit the field for ordinary opaque or transparent materials.
+Combining a cutoff with `transparent` or a custom shader is an error. Sprites
+ignore the field. Explicit Rust `MeshMaterial` and `MaterialParams` literals need
+`alpha_cutoff: None` for the old behavior. Custom WGSL bindings are unchanged.
+
+Shadow maps, motion vectors, normals and indirect visibility diagnostics use
+the same test. A cutout cannot serve as a solid Hi-Z occluder, even when marked.
+This may increase surviving draws. The raster test does not cut holes in
+collision geometry, offline lightmap baking or ray-query geometry.
+
+At 1920 × 1080 the incremental cost is zero passes, zero transient GPU target
+bytes and zero extra geometry. Color reuses its base sample. Each enabled
+auxiliary pass above adds one base sample per cutout fragment (per shadow view
+for shadows). The threshold occupies existing uniform padding. Bind groups
+reference the existing textures and uniforms. Solid draws share an unused
+80-byte persistent buffer for compatible layouts and skip auxiliary texture
+sampling. A new RGBA8 base image costs four persistent bytes per texel at mip
+zero. For cheaper foliage, disable shadow casting or use ordinary opaque geometry.
 
 ## Shadows
 

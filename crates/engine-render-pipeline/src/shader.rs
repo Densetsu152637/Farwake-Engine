@@ -118,6 +118,10 @@ impl ShaderComposer {
         let mut modules = BTreeMap::new();
         modules.insert("engine::view".to_owned(), VIEW_WGSL.to_owned());
         modules.insert("engine::mesh".to_owned(), MESH_WGSL.to_owned());
+        modules.insert(
+            "engine::cutout".to_owned(),
+            include_str!("wgsl/cutout.wgsl").to_owned(),
+        );
         modules.insert("engine::brdf".to_owned(), BRDF_WGSL.to_owned());
         modules.insert("engine::lighting".to_owned(), LIGHTING_WGSL.to_owned());
         modules.insert("engine::scatter".to_owned(), SCATTER_WGSL.to_owned());

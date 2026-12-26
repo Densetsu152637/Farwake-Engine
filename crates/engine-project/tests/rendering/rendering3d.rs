@@ -765,3 +765,42 @@ fn authored_subsurface_survives_extraction_and_rejects_invalid_inputs() {
     }
     assert!(serde_json::from_value::<Subsurface>(json!({"quality":"unknown"})).is_err());
 }
+
+#[test]
+fn alpha_cutout_extracts_and_rejects_invalid_or_conflicting_modes() {
+    let dir = fixture();
+    let path = dir.path().join("scene.json");
+    let mut scene: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    scene["entities"][2]["components"]["MeshMaterial"] = json!({"alpha_cutoff":0.375});
+    fs::write(path, scene.to_string()).unwrap();
+    let project = Project::load(dir.path().join("project.json")).unwrap();
+    let game = Runtime::new(project).unwrap();
+    assert_eq!(
+        game.extract_scene_frame().unwrap().meshes[0]
+            .material
+            .alpha_cutoff,
+        Some(0.375)
+    );
+    for cutoff in [-0.1, 1.01, f32::NAN, f32::INFINITY] {
+        assert!(
+            MeshMaterial {
+                alpha_cutoff: Some(cutoff),
+                ..Default::default()
+            }
+            .validate()
+            .is_err()
+        );
+    }
+    for (transparent, shader) in [(true, None), (false, Some("custom".into()))] {
+        assert!(
+            MeshMaterial {
+                alpha_cutoff: Some(0.5),
+                transparent,
+                shader,
+                ..Default::default()
+            }
+            .validate()
+            .is_err()
+        );
+    }
+}

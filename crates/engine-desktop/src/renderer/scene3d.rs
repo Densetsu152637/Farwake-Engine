@@ -274,6 +274,7 @@ pub(crate) fn material_params(draw: &MeshDraw3D) -> MaterialParams {
         receive_shadows: m.receive_shadows,
         cast_shadows: m.cast_shadows,
         transparent: m.transparent,
+        alpha_cutoff: m.alpha_cutoff,
     }
 }
 
