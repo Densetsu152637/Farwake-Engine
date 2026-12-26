@@ -9,8 +9,8 @@ Nodes: 3. Revision: 1.
 
 | Status | Nodes |
 | ------ | ----- |
-| pending | 1 |
-| in progress | 0 |
+| pending | 0 |
+| in progress | 1 |
 | in review | 0 |
 | blocked | 0 |
 | done | 2 |
@@ -22,7 +22,7 @@ Open gates: none.
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| camera | Present accumulated radiance for a game camera | pr | large | pending | transport |  |  |
+| camera | Present accumulated radiance for a game camera | pr | large | in progress | transport |  |  |
 | transport | Trace camera paths through lit scene geometry | pr | large | done | none |  |  |
 
 ## branding
@@ -50,7 +50,7 @@ graph TD
 - Group: renderer
 - Kind: pr
 - Size: large
-- Status: pending
+- Status: in progress
 - Security: no
 - Depends on: `transport`
 - Aliases: none
