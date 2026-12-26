@@ -538,6 +538,27 @@ impl Runtime {
                 })
                 .transpose()
         };
+        let mesh = if material
+            .subsurface
+            .is_some_and(|s| s.quality == SubsurfaceQuality::Geometry && s.strength > 0.0)
+        {
+            if shader.is_some()
+                || lightmap.is_some()
+                || entity.contains::<MeshLods>()
+                || entity.contains::<crate::GeometryOverride>()
+                || entity.contains::<MeshMotion>()
+                || material.alpha_cutoff.is_some()
+                || material.unlit
+            {
+                return Err(Error::new(
+                    "material.subsurface.geometry",
+                    "Geometry scattering needs a static built-in lit mesh without cutouts, vertex motion, LODs or lightmaps",
+                ));
+            }
+            bounds.scattering_mesh(&mesh)?
+        } else {
+            mesh
+        };
         record.draw = Some(MeshDraw3D {
             id: id.clone(),
             mesh,

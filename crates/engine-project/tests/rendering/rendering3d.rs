@@ -2,6 +2,9 @@ use engine_project::{Project, Runtime, rendering3d::*};
 use serde_json::json;
 use std::fs;
 
+#[path = "geometry.rs"]
+mod geometry;
+
 fn fixture() -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     fs::write(
@@ -756,6 +759,7 @@ fn authored_subsurface_survives_extraction_and_rejects_invalid_inputs() {
     for invalid in [
         json!({"strength":1.1}),
         json!({"thickness":-0.1}),
+        json!({"quality":"geometry","thickness":0.2}),
         json!({"distance":[-1,0,0]}),
         json!({"tint":[0,0,2]}),
         json!({"thickness_from_red":true,"thickness":0.2}),

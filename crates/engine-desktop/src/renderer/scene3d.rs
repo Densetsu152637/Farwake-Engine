@@ -286,6 +286,9 @@ pub(crate) fn material_params(draw: &MeshDraw3D) -> MaterialParams {
                 engine_project::rendering3d::SubsurfaceQuality::Low => {
                     engine_render_pipeline::SubsurfaceQuality::Low
                 }
+                engine_project::rendering3d::SubsurfaceQuality::Geometry => {
+                    engine_render_pipeline::SubsurfaceQuality::Geometry
+                }
                 engine_project::rendering3d::SubsurfaceQuality::High => {
                     engine_render_pipeline::SubsurfaceQuality::High
                 }

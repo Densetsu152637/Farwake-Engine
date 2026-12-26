@@ -458,10 +458,15 @@ impl MeshRenderer {
         source: Option<&str>,
         variant: ProgramVariant,
         lightmapped: bool,
+        geometry: bool,
     ) -> Result<u64> {
         let key = source.unwrap_or(LIT_WGSL);
         let indirect = variant.indirect;
-        let slot = variant.cache_slot(lightmapped);
+        let slot = if geometry {
+            variant.geometry_slot()
+        } else {
+            variant.cache_slot(lightmapped)
+        };
         let layout = if indirect {
             self.indirect_pipeline_layout.as_ref()
         } else {
@@ -491,7 +496,13 @@ impl MeshRenderer {
             prepare(program)?;
             return Ok(program.id);
         }
-        let composed = if lightmapped {
+        let composed = if geometry {
+            mesh_program(
+                &gpu.device,
+                &crate::shader::lit_geometry_source()?,
+                indirect,
+            )?
+        } else if lightmapped {
             ensure!(
                 indirect && source.is_none(),
                 "lightmaps need the native indirect path and the built-in lit shader"
@@ -514,7 +525,7 @@ impl MeshRenderer {
                         target: Some((HDR_FORMAT, None)),
                         depth_write: true,
                         masked: false,
-                        uv2: lightmapped,
+                        uv2: lightmapped || geometry,
                         entry: "vs_main",
                     },
                 ),
@@ -527,7 +538,7 @@ impl MeshRenderer {
                         target: Some((HDR_FORMAT, Some(wgpu::BlendState::ALPHA_BLENDING))),
                         depth_write: false,
                         masked: false,
-                        uv2: lightmapped,
+                        uv2: lightmapped || geometry,
                         entry: "vs_main",
                     },
                 ),

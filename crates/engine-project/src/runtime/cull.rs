@@ -285,7 +285,10 @@ pub struct ExtractionStats {
 /// Local boxes by mesh identity. The cache holds the `Arc`, so the address is never reused
 /// for another mesh while the entry lives and the mesh cannot change in place.
 #[derive(Default)]
-pub(super) struct MeshBounds(HashMap<usize, (Arc<Mesh>, Option<Aabb>)>);
+pub(super) struct MeshBounds(
+    HashMap<usize, (Arc<Mesh>, Option<Aabb>)>,
+    HashMap<usize, (std::sync::Weak<Mesh>, Arc<Mesh>)>,
+);
 impl MeshBounds {
     pub fn of(&mut self, mesh: &Arc<Mesh>) -> Option<Aabb> {
         self.0
@@ -293,9 +296,36 @@ impl MeshBounds {
             .or_insert_with(|| (mesh.clone(), Aabb::of(mesh)))
             .1
     }
+    /// Share a single static bake across instances and rigid transformations.
+    pub fn scattering_mesh(&mut self, mesh: &Arc<Mesh>) -> Result<Arc<Mesh>> {
+        let key = Arc::as_ptr(mesh) as usize;
+        if let Some((_, baked)) = self.1.get(&key) {
+            return Ok(baked.clone());
+        }
+        // Bound the total expansion and quadratic work per live cache.
+        let faces: usize = self
+            .1
+            .values()
+            .map(|(_, baked)| baked.indices.len() / 18)
+            .sum();
+        if faces + mesh.indices.len() / 3 > 8192 || self.1.len() >= 128 {
+            return Err(Error::new(
+                "material.subsurface.geometry",
+                "Exceeded the live geometry bake limit of 8192 triangles or 128 assets",
+            ));
+        }
+        let baked = Arc::new(crate::rendering3d::bake_subsurface_geometry(mesh)?);
+        self.1.insert(key, (Arc::downgrade(mesh), baked.clone()));
+        Ok(baked)
+    }
+
     /// Forget the meshes nothing else holds any more.
     pub fn sweep(&mut self) {
         self.0.retain(|_, (mesh, _)| Arc::strong_count(mesh) > 1);
+        if !self.1.is_empty() {
+            self.1
+                .retain(|_, (src, baked)| src.strong_count() > 0 && Arc::strong_count(baked) > 1);
+        }
     }
 }
 

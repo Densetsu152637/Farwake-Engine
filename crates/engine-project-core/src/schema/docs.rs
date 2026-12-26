@@ -123,7 +123,7 @@ fn subsurface_schema() -> Value {
             "distance":rgb, "tint":rgb, "strength":factor,
             "thickness":{"anyOf":[factor,{"type":"null"}]},
             "thickness_from_red":{"type":"boolean"},
-            "quality":{"enum":["low","high"]}
+            "quality":{"enum":["low","high","geometry"]}
         }),
         &[],
     );

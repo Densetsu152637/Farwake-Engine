@@ -29,6 +29,8 @@ pub enum SubsurfaceQuality {
     Low,
     /// Twelve off-center samples per light.
     High,
+    /// Four taps constrained by a baked closed mesh and measured thickness.
+    Geometry,
 }
 
 /// Scattering profile of a built-in lit mesh. All scalar values are in 0..=1.
@@ -217,6 +219,14 @@ pub struct SceneMesh<'a> {
     pub lightmap: Option<LightmapBinding>,
 }
 
+impl SceneMesh<'_> {
+    fn geometry_diffusion(&self) -> bool {
+        self.params
+            .subsurface
+            .is_some_and(|s| s.quality == SubsurfaceQuality::Geometry && s.strength > 0.0)
+    }
+}
+
 pub(crate) struct MeshPreparation<'a, 'm> {
     pub meshes: &'a [SceneMesh<'m>],
     pub camera: glam::Vec3,
@@ -266,8 +276,14 @@ struct ProgramVariant {
 impl ProgramVariant {
     /// Program cache slot of lightmapped (native-indirect) programs.
     const LIGHTMAPPED_SLOT: usize = 2;
-    /// Number of program cache slots: legacy, indirect and lightmapped.
-    const SLOTS: usize = 3;
+    /// Two dedicated geometry slots, one for each indirect layout.
+    const GEOMETRY_SLOT: usize = 3;
+    const SLOTS: usize = 5;
+
+    /// Geometry uses exactly one built-in program per layout.
+    fn geometry_slot(self) -> usize {
+        Self::GEOMETRY_SLOT + usize::from(self.indirect)
+    }
 
     /// Program cache slot of this variant: 0 for legacy, 1 for indirect, and
     /// [`Self::LIGHTMAPPED_SLOT`] for lightmapped programs. Compilation and
@@ -305,7 +321,7 @@ struct MaterialKey {
 struct Batch {
     mesh: Arc<GpuMesh>,
     program: u64,
-    lightmapped: bool,
+    second_stream: bool,
     /// The built-in lit shader (custom shaders have no surface-material output).
     lit: bool,
     material: u32,
@@ -472,7 +488,7 @@ fn material_values(mesh: &SceneMesh<'_>) -> ([f32; 40], [f32; 4]) {
         material[11] = s.strength;
         material[12..15].copy_from_slice(&s.tint);
         material[15] = match s.quality {
-            SubsurfaceQuality::Low => 4.0,
+            SubsurfaceQuality::Low | SubsurfaceQuality::Geometry => 4.0,
             SubsurfaceQuality::High => 12.0,
         };
         material[16] = s.thickness.unwrap_or(-1.0);
@@ -547,8 +563,9 @@ pub fn validate_params(params: &MaterialParams) -> Result<()> {
                 .chain(profile.thickness)
                 .chain([profile.strength])
                 .all(|v| (0.0..=1.0).contains(&v))
+                && (profile.quality != SubsurfaceQuality::Geometry || profile.thickness.is_none())
                 && (!profile.thickness_from_red || profile.thickness.is_some()),
-            "subsurface factors and distances must be in 0..1 and mapped thickness requires a scale"
+            "subsurface factors and distances must be in 0..1 and mapped thickness requires a scale. Geometry measures thickness and rejects a scale"
         );
     }
     ensure!(
@@ -578,7 +595,7 @@ mod tests {
     use std::collections::HashSet;
 
     /// Slots of the three program caches a frame can fill or prune.
-    fn slots(surface: bool) -> [usize; 3] {
+    fn slots(surface: bool) -> [usize; 5] {
         let legacy = ProgramVariant {
             indirect: false,
             surface,
@@ -593,6 +610,8 @@ mod tests {
             legacy.cache_slot(false),
             indirect.cache_slot(false),
             indirect.cache_slot(true),
+            legacy.geometry_slot(),
+            indirect.geometry_slot(),
         ]
     }
 
