@@ -20,7 +20,14 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     }
     let choice = args.next();
     let scene = match choice.as_deref() {
-        Some("ocean" | "ocean-reuse") | None => include_str!("ocean.wgsl").to_owned(),
+        Some("ocean" | "ocean-reuse") | None => {
+            concat!(include_str!("daybreak.wgsl"), include_str!("ocean.wgsl")).to_owned()
+        }
+        Some("ocean-path") => concat!(
+            include_str!("daybreak.wgsl"),
+            include_str!("ocean_path.wgsl")
+        )
+        .to_owned(),
         Some(path) => std::fs::read_to_string(path)?,
     };
     let width = args.next().map(|v| v.parse()).transpose()?.unwrap_or(WIDTH);
