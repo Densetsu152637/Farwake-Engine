@@ -71,15 +71,20 @@ struct Output {
     surface.normal = n;
     // Decals describe the opaque surface of the pixel, not a blended one before it.
     if maps.w <= 0.5 { surface = engine_decal_surface(surface, input.position.xy); }
+    let glass = engine_glass_weights(surface.normal, v);
+    surface.albedo *= glass.x;
     let sun = engine_sun_contact(input.world, cross(dx, dy), v);
     let direct = engine_lit_direct(surface, input.world, v, input.position.xy, sun, mr.r);
     let ambient = engine_material_indirect_lighting(surface, v, input.position.xy);
-    let shaded = direct + ambient * engine_occlusion(input.uv);
+    let shaded = (direct + ambient * engine_occlusion(input.uv)) * glass.y;
     var result = select(shaded, color.rgb, material.options.x > 0.5) + engine_emission(input.uv);
     // Blended meshes are drawn after the full-screen aerial perspective and fog.
     if maps.w > 0.5 {
         result = engine_aerial_perspective(result, input.world, input.position.xy);
         result = engine_surface_fog(result, input.world, input.position.xy);
+    }
+    if glass.z > 0.0 {
+        return engine_glass_result(vec4<f32>(result, color.a), input.world, input.position.xyz, n, v, glass.z);
     }
     if cutoff >= 0.0 { return vec4<f32>(result, 1.0); }
     return vec4<f32>(result, color.a);

@@ -158,6 +158,67 @@ The model and texture-channel conventions follow the
 (accessed 2026-10-24). This renderer implements the specified base BRDF components;
 it does not claim complete glTF rendering conformance.
 
+## Glass
+
+For a tinted window use a built-in lit `MeshMaterial` with `transparent: true`,
+zero metallic and no alpha cutoff. For example, one metre of this material
+transmits twice as much red as green before the Fresnel reflection.
+
+```json
+{
+  "transparent": true,
+  "roughness": 0.12,
+  "glass": {
+    "transmission": 1.0,
+    "ior": 1.5,
+    "thickness": 1.0,
+    "absorption": [0.0, 0.693147, 1.386294],
+    "quality": "refract"
+  }
+}
+```
+
+Transmission ranges from 0 to 1 and defaults to 0, which bypasses glass on
+both opaque and blended draws. Index of refraction ranges from 1 to 3
+(default 1.5). Thickness in metres and the three linear absorption coefficients
+per metre range from 0 to 10000. Defaults are 0.1 metres and no absorption.
+Keep tint alpha at 1 for a whole pane. Base texture, vertex and tint alpha
+control area coverage separately from transmission.
+
+The shaded normal bends a ray into a parallel slab. Its path length scales
+Beer-Lambert attenuation, `exp(-absorption × distance)`. The remaining
+diffuse term fades with transmission. A ratio of view-angle Schlick Fresnel
+terms adapts the existing dielectric reflection to the authored index. This
+is an approximation, especially at grazing angles. Roughness shapes the
+reflected highlight. Transmitted images stay sharp. Emission stays separate.
+
+- `refract` (default) projects the slab exit into a single snapshot of HDR
+  scene color and depth after opaque effects, before transparent rendering.
+  A nearest sample outside the view or in front of the pane falls back to the
+  undistorted pixel. Background sky and opaque surfaces are visible. Another
+  transparent surface never enters this snapshot. The depth-tested pane
+  follows ordinary transparent sorting without depth, shadow or motion writes.
+- `blend` uses ordinary straight-alpha blending with a single factor.
+  It keeps reflection and uses average RGB transmittance, so it cannot
+  displace the scene or filter background channels independently. Choose
+  it for low budgets. It is automatic below eight fragment storage bindings,
+  without depth-to-buffer copy support, or above the snapshot size limit.
+
+At 1920 × 1080 both modes add zero render passes, geometry, material texture
+samples or persistent textures. Blend adds no frame-sized memory or copies.
+Refraction copies two planes once per active view per frame. The reusable
+snapshot costs 24,883,200 bytes for RGBA16F and Depth32F, released on the
+next prepared frame without refracting glass. Each refracted fragment reads
+one packed color and at most one depth. Rows align to 256 bytes independently.
+The buffer is limited to the smallest of 128 MiB, the device buffer limit
+and its storage binding limit. Supported views without a snapshot bind a
+four-byte placeholder. The per-material uniform grows by 32 bytes before
+alignment. These counts describe the layout. Timing depends on the device and scene.
+
+Explicit Rust `MeshMaterial` and `MaterialParams` literals can set `glass: None`
+for existing behavior. This is a mesh authoring control. It does not import
+glTF transmission extensions or trace offscreen objects.
+
 ## Clear coat and sheen
 
 Use `MeshMaterial.layers` on a built-in lit mesh. For example, this lacquered
@@ -281,7 +342,7 @@ bytes and zero extra geometry. Color reuses its base sample. Each enabled
 auxiliary pass above adds one base sample per cutout fragment (per shadow view
 for shadows). The threshold occupies existing uniform padding. Bind groups
 reference the existing textures and uniforms. Solid draws share an unused
-128-byte persistent buffer for compatible layouts and skip auxiliary texture
+160-byte persistent buffer for compatible layouts and skip auxiliary texture
 sampling. A new RGBA8 base image costs four persistent bytes per texel at mip
 zero. For cheaper foliage, disable shadow casting or use ordinary opaque geometry.
 

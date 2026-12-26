@@ -97,4 +97,6 @@ fn engine_lit_direct(surface: EngineSurface, world: vec3<f32>, v: vec3<f32>, fra
 
 fn engine_emission(uv: vec2<f32>) -> vec3<f32> { return vec3<f32>(0.0); }
 fn engine_occlusion(uv: vec2<f32>) -> f32 { return 1.0; }
+fn engine_glass_weights(n: vec3<f32>, v: vec3<f32>) -> vec3<f32> { return vec3<f32>(1.0, 1.0, 0.0); }
+fn engine_glass_result(surface: vec4<f32>, world: vec3<f32>, frag: vec3<f32>, n: vec3<f32>, v: vec3<f32>, transmission: f32) -> vec4<f32> { return surface; }
 fn engine_alpha_cutoff() -> f32 { return -1.0; }

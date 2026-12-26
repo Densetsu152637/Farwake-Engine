@@ -159,6 +159,7 @@ impl Materials2d {
             metallic: m.metallic,
             roughness: m.roughness,
             normal_scale: m.normal_scale,
+            glass: None,
             layers: None,
             subsurface: None,
             alpha_cutoff: None,

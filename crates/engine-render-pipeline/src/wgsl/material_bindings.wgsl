@@ -19,6 +19,9 @@ struct EngineMaterial {
     // Coat weight and roughness, then fabric RGB and weight.
     coat: vec4<f32>,
     sheen: vec4<f32>,
+    // Transmission, index of refraction, thickness and snapshot flag.
+    glass: vec4<f32>,
+    absorption: vec4<f32>,
 }
 
 @group(1) @binding(0) var image: texture_2d<f32>;
@@ -42,5 +45,6 @@ fn engine_lit_direct(surface: EngineSurface, world: vec3<f32>, v: vec3<f32>, fra
 }
 
 #import engine::mesh_maps
+#import engine::glass
 
 fn engine_alpha_cutoff() -> f32 { return material.slab.z; }

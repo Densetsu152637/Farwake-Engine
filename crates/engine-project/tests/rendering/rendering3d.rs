@@ -862,3 +862,86 @@ fn surface_layers_extract_with_defaults_and_reject_invalid_controls() {
         );
     }
 }
+
+#[test]
+fn glass_extracts_and_validates_opt_in_transparent_dielectrics() {
+    let dir = fixture();
+    let path = dir.path().join("scene.json");
+    let mut scene: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    scene["entities"][2]["components"]["MeshMaterial"] = json!({"transparent":true,"glass":{
+        "transmission":0.875,"thickness":0.5,"absorption":[0.1,1,0],"quality":"blend"}});
+    fs::write(path, scene.to_string()).unwrap();
+    let project = Project::load(dir.path().join("project.json")).unwrap();
+    let game = Runtime::new(project).unwrap();
+    let frame = game.extract_scene_frame().unwrap();
+    let mat = &frame.meshes[0].material;
+    let g = mat.glass.unwrap();
+    assert_eq!(
+        g,
+        Glass {
+            transmission: 0.875,
+            ior: 1.5,
+            thickness: 0.5,
+            absorption: [0.1, 1.0, 0.0],
+            quality: GlassQuality::Blend
+        }
+    );
+    assert!(
+        MeshMaterial {
+            glass: Some(Glass::default()),
+            ..Default::default()
+        }
+        .validate()
+        .is_ok()
+    );
+    assert!(
+        serde_json::to_value(MeshMaterial::default())
+            .unwrap()
+            .get("glass")
+            .is_none()
+    );
+    for bad in [
+        Glass {
+            transmission: 1.1,
+            ..g
+        },
+        Glass { ior: 0.99, ..g },
+        Glass {
+            absorption: [f32::NAN; 3],
+            ..g
+        },
+        Glass {
+            thickness: -1.0,
+            ..g
+        },
+    ] {
+        assert!(
+            MeshMaterial {
+                glass: Some(bad),
+                ..mat.clone()
+            }
+            .validate()
+            .is_err()
+        );
+    }
+    for bad in [
+        MeshMaterial {
+            transparent: false,
+            ..mat.clone()
+        },
+        MeshMaterial {
+            metallic: 1.0,
+            ..mat.clone()
+        },
+        MeshMaterial {
+            shader: Some("custom".into()),
+            ..mat.clone()
+        },
+        MeshMaterial {
+            unlit: true,
+            ..mat.clone()
+        },
+    ] {
+        assert!(bad.validate().is_err());
+    }
+}

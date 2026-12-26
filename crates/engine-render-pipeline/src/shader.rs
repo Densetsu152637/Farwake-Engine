@@ -142,6 +142,14 @@ impl ShaderComposer {
         };
         modules.insert("engine::material".to_owned(), material.to_owned());
         modules.insert(
+            "engine::glass".to_owned(),
+            include_str!("wgsl/glass.wgsl").to_owned(),
+        );
+        modules.insert(
+            "engine::opaque_snapshot".to_owned(),
+            include_str!("wgsl/opaque_snapshot.wgsl").to_owned(),
+        );
+        modules.insert(
             "engine::material_bindings".to_owned(),
             include_str!("wgsl/material_bindings.wgsl").to_owned(),
         );
@@ -313,6 +321,7 @@ pub fn material_bindings(target: MaterialTarget) -> &'static [(u32, u32)] {
             (1, 10),
             (2, 0),
             (2, 2),
+            (2, 3),
             (3, 0),
         ],
         MaterialTarget::Sprite => &[(0, 0), (1, 0), (1, 1), (1, 2), (1, 3), (2, 0), (2, 2)],
@@ -340,12 +349,12 @@ pub fn material_bindings(target: MaterialTarget) -> &'static [(u32, u32)] {
 /// [`Error::Invalid`] for a missing entry point or an unsupported or repeated
 /// binding.
 pub fn compose_material(source: &str, target: MaterialTarget) -> Result<String> {
-    compose_material_mode(source, target, false, true)
+    compose_material_mode(source, target, false, true, true)
 }
 
 #[cfg(test)]
 fn compose_mesh_material(source: &str, indirect: bool) -> Result<String> {
-    compose_material_mode(source, MaterialTarget::Mesh, indirect, true)
+    compose_material_mode(source, MaterialTarget::Mesh, indirect, true, true)
 }
 
 pub(crate) fn mesh_program(device: &wgpu::Device, source: &str, indirect: bool) -> Result<String> {
@@ -354,6 +363,7 @@ pub(crate) fn mesh_program(device: &wgpu::Device, source: &str, indirect: bool) 
         MaterialTarget::Mesh,
         indirect,
         crate::resources::map_support(&device.limits()),
+        crate::builtin::mesh::glass::supported(&device.limits()),
     )
 }
 
@@ -483,8 +493,13 @@ fn compose_material_mode(
     target: MaterialTarget,
     indirect: bool,
     mapped: bool,
+    snapshot: bool,
 ) -> Result<String> {
     let mut composer = ShaderComposer::for_target(target);
+    if !snapshot {
+        composer.modules.insert("engine::opaque_snapshot".to_owned(), "
+fn engine_opaque_snapshot(frag: vec3<f32>, exit_world: vec3<f32>) -> vec4<f32> { return vec4<f32>(0.0); }".to_owned());
+    }
     if !mapped {
         composer.modules.insert(
             "engine::mesh_maps".to_owned(),
@@ -572,10 +587,12 @@ mod tests {
         assert!(!crate::resources::map_support(&limits));
         for indirect in [false, true] {
             let source =
-                compose_material_mode(LIT_WGSL, MaterialTarget::Mesh, indirect, false).unwrap();
+                compose_material_mode(LIT_WGSL, MaterialTarget::Mesh, indirect, false, false)
+                    .unwrap();
             assert!(source.contains("return material.emission.rgb;"));
             assert!(!source.contains("engine_emissive_map"));
             assert!(!source.contains("engine_occlusion_map"));
+            assert!(!source.contains("engine_opaque_words"));
         }
     }
 

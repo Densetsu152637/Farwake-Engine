@@ -256,6 +256,20 @@ pub(crate) fn material_params(draw: &MeshDraw3D) -> MaterialParams {
         metallic: m.metallic,
         roughness: m.roughness,
         normal_scale: m.normal_scale,
+        glass: m.glass.map(|g| engine_render_pipeline::Glass {
+            transmission: g.transmission,
+            ior: g.ior,
+            thickness: g.thickness,
+            absorption: g.absorption,
+            quality: match g.quality {
+                engine_project::rendering3d::GlassQuality::Blend => {
+                    engine_render_pipeline::GlassQuality::Blend
+                }
+                engine_project::rendering3d::GlassQuality::Refract => {
+                    engine_render_pipeline::GlassQuality::Refract
+                }
+            },
+        }),
         layers: m.layers.map(|l| engine_render_pipeline::MaterialLayers {
             clear_coat: l.clear_coat,
             coat_roughness: l.coat_roughness,

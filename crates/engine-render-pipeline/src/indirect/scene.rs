@@ -278,11 +278,14 @@ pub(crate) fn material_layouts(device: &wgpu::Device) -> Option<IndirectMaterial
     };
     let params = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: Some("engine indirect material params"),
-        entries: &[
-            uniform(0, crate::builtin::mesh::MATERIAL_BYTES, both),
-            uniform(1, INDIRECT_UNIFORM_BYTES, fragment),
-            uniform(2, 16, both),
-        ],
+        entries: &crate::builtin::mesh::glass::layout(
+            device,
+            &[
+                uniform(0, crate::builtin::mesh::MATERIAL_BYTES, both),
+                uniform(1, INDIRECT_UNIFORM_BYTES, fragment),
+                uniform(2, 16, both),
+            ],
+        ),
     });
     Some(IndirectMaterialLayouts { textures, params })
 }

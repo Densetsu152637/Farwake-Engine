@@ -3,6 +3,7 @@
 
 mod cutout;
 mod draw;
+pub(crate) mod glass;
 mod history;
 mod pipelines;
 mod prepare;
@@ -47,6 +48,55 @@ pub struct Subsurface {
     pub quality: SubsurfaceQuality,
 }
 
+/// Cost of transmitting the opaque scene.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum GlassQuality {
+    /// Ordinary alpha blending, no scene copy.
+    Blend,
+    /// Refract an opaque colour and depth snapshot when supported.
+    #[default]
+    Refract,
+}
+
+/// Built-in lit transparent mesh. Distances are in metres.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Glass {
+    /// Transmitted fraction in 0..=1. Zero bypasses glass.
+    pub transmission: f32,
+    /// Index of refraction in 1..=3.
+    pub ior: f32,
+    /// Slab thickness in 0..=10000 metres.
+    pub thickness: f32,
+    /// Linear RGB absorption coefficients per metre in 0..=10000.
+    pub absorption: [f32; 3],
+    /// Refraction or ordinary blending.
+    pub quality: GlassQuality,
+}
+
+impl Default for Glass {
+    fn default() -> Self {
+        Self {
+            transmission: 0.0,
+            ior: 1.5,
+            thickness: 0.1,
+            absorption: [0.0; 3],
+            quality: GlassQuality::Refract,
+        }
+    }
+}
+
+impl Glass {
+    fn valid(self) -> bool {
+        (0.0..=1.0).contains(&self.transmission)
+            && (1.0..=3.0).contains(&self.ior)
+            && self
+                .absorption
+                .into_iter()
+                .chain([self.thickness])
+                .all(|v| (0.0..=10000.0).contains(&v))
+    }
+}
+
 /// Optional direct-light surface layers, all channels in 0..=1.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MaterialLayers {
@@ -80,8 +130,8 @@ impl MaterialLayers {
     }
 }
 
-/// Eight vec4s in mesh EngineMaterial. Sprites have a separate layout.
-pub(crate) const MATERIAL_BYTES: u64 = 128;
+/// Ten vec4s in mesh EngineMaterial. Sprites have a separate layout.
+pub(crate) const MATERIAL_BYTES: u64 = 160;
 
 /// Material values of the built-in contract (`EngineMaterial` + `maps`).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -98,6 +148,8 @@ pub struct MaterialParams {
     pub metallic: f32,
     /// Perceptual roughness, `0..=1`.
     pub roughness: f32,
+    /// Optional glass slab for transparent lit meshes.
+    pub glass: Option<Glass>,
     /// Dielectric coat and fabric sheen for built-in lit meshes.
     pub layers: Option<MaterialLayers>,
     /// Built-in mesh diffuse scattering. Disabled by default.
@@ -123,6 +175,7 @@ impl Default for MaterialParams {
             unlit: false,
             metallic: 0.0,
             roughness: 0.5,
+            glass: None,
             layers: None,
             subsurface: None,
             normal_scale: 1.0,
@@ -174,6 +227,8 @@ pub(crate) struct MeshPreparation<'a, 'm> {
     /// Build queries, occluders and indirect batches (`engine.hiz.visibility`
     /// is enabled); otherwise the metadata only selects shadow geometry.
     pub cull: bool,
+    /// Allocate the per-view snapshot only when the transparent pass will run.
+    pub transparent: bool,
     pub clip_from_world: Mat4,
     pub render_size: [u32; 2],
     /// Build the surface-material pipelines of the built-in lit programs
@@ -243,7 +298,7 @@ struct TextureKey([u64; 9]);
 struct MaterialKey {
     program: u64,
     textures: TextureKey,
-    values: [u32; 36],
+    values: [u32; 44],
     indirect: Option<Vec<u32>>,
 }
 
@@ -266,6 +321,7 @@ struct Batch {
 pub(crate) struct MeshViewState {
     instances: Option<(wgpu::Buffer, u64, wgpu::BindGroup)>,
     params: Option<(wgpu::Buffer, u64, wgpu::BindGroup)>,
+    snapshot: Option<wgpu::Buffer>,
     texture_groups: HashMap<TextureKey, wgpu::BindGroup>,
     models: ModelHistory,
     poses: crate::motion_history::PoseHistory<wgpu::Buffer>,
@@ -366,10 +422,10 @@ impl GpuInstance {
 }
 
 /// `EngineMaterial` (tint, options) and `maps` of a mesh.
-fn material_values(mesh: &SceneMesh<'_>) -> ([f32; 32], [f32; 4]) {
+fn material_values(mesh: &SceneMesh<'_>) -> ([f32; 40], [f32; 4]) {
     let p = &mesh.params;
     let flag = |b: bool| if b { 1.0 } else { 0.0 };
-    let mut material = [0.0; 32];
+    let mut material = [0.0; 40];
     material[..8].copy_from_slice(&[
         p.tint[0],
         p.tint[1],
@@ -388,6 +444,15 @@ fn material_values(mesh: &SceneMesh<'_>) -> ([f32; 32], [f32; 4]) {
     } else {
         0.0
     };
+    if let Some(glass) = p.glass
+        && glass.transmission > 0.0
+    {
+        material[32] = glass.transmission;
+        material[33] = glass.ior;
+        material[34] = glass.thickness;
+        material[35] = flag(glass.quality == GlassQuality::Refract);
+        material[36..39].copy_from_slice(&glass.absorption);
+    }
     if let Some(layers) = p.layers
         && mesh.shader.is_none()
         && !p.unlit
@@ -465,6 +530,14 @@ pub fn validate_params(params: &MaterialParams) -> Result<()> {
         params.layers.is_none_or(MaterialLayers::valid),
         "coat and sheen values must be in 0..1"
     );
+    if let Some(glass) = params.glass {
+        ensure!(
+            glass.valid()
+                && (glass.transmission == 0.0
+                    || (params.transparent && !params.unlit && params.metallic == 0.0)),
+            "glass needs bounded settings and a transparent lit dielectric"
+        );
+    }
     if let Some(profile) = params.subsurface {
         ensure!(
             profile
