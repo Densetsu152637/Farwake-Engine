@@ -3,6 +3,6 @@ digraph plan {
   node [shape=box];
   "camera" [label="camera\npending"];
   "sunrise" [label="sunrise\ndone"];
-  "transport" [label="transport\nin progress"];
+  "transport" [label="transport\ndone"];
   "transport" -> "camera";
 }

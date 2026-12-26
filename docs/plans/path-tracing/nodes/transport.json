@@ -1,12 +1,12 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "transport",
       "text": "Preserve the reference tracer. Verify primary and secondary hits, shadow visibility and direct directional, point and spot lights, sky, emission, diffuse and glossy metal transport. Include textured base color, cutout, roughness, dielectric transmission, finite throughput and bounded bounces."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "transport",
       "text": "Run deterministic hardware readbacks for direct occlusion, textured and emissive surfaces, specular and transmitted paths, diffuse bounce and zero non-finite samples. Bound resources and avoid allocations on the disabled path."
     }
@@ -18,7 +18,7 @@
   "id": "transport",
   "issues": [],
   "kind": "pr",
-  "notes": "",
+  "notes": "5516fb66. CPU, Naga and 3 RTX 5080 fixtures passed with no non-finite results. Gate passed.",
   "paths": [
     "crates/engine-render-rt"
   ],
@@ -27,6 +27,6 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "in progress",
+  "status": "done",
   "title": "Trace camera paths through lit scene geometry"
 }

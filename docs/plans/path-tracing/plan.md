@@ -10,10 +10,10 @@ Nodes: 3. Revision: 1.
 | Status | Nodes |
 | ------ | ----- |
 | pending | 1 |
-| in progress | 1 |
+| in progress | 0 |
 | in review | 0 |
 | blocked | 0 |
-| done | 1 |
+| done | 2 |
 | owner-deferred | 0 |
 
 Open gates: none.
@@ -23,7 +23,7 @@ Open gates: none.
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
 | camera | Present accumulated radiance for a game camera | pr | large | pending | transport |  |  |
-| transport | Trace camera paths through lit scene geometry | pr | large | in progress | none |  |  |
+| transport | Trace camera paths through lit scene geometry | pr | large | done | none |  |  |
 
 ## branding
 
@@ -40,7 +40,7 @@ graph TD
   n2["transport"]
   n2 --> n0
   classDef done fill:#d4f4d4
-  class n1 done
+  class n1,n2 done
 ```
 
 ## Nodes
@@ -90,7 +90,7 @@ Acceptance:
 - Group: renderer
 - Kind: pr
 - Size: large
-- Status: in progress
+- Status: done
 - Security: no
 - Depends on: none
 - Aliases: none
@@ -99,6 +99,8 @@ Acceptance:
 - PRs: none
 - Issues: none
 
+> 5516fb66. CPU, Naga and 3 RTX 5080 fixtures passed with no non-finite results. Gate passed.
+
 Acceptance:
-- [ ] Preserve the reference tracer. Verify primary and secondary hits, shadow visibility and direct directional, point and spot lights, sky, emission, diffuse and glossy metal transport. Include textured base color, cutout, roughness, dielectric transmission, finite throughput and bounded bounces.
-- [ ] Run deterministic hardware readbacks for direct occlusion, textured and emissive surfaces, specular and transmitted paths, diffuse bounce and zero non-finite samples. Bound resources and avoid allocations on the disabled path.
+- [x] Preserve the reference tracer. Verify primary and secondary hits, shadow visibility and direct directional, point and spot lights, sky, emission, diffuse and glossy metal transport. Include textured base color, cutout, roughness, dielectric transmission, finite throughput and bounded bounces.
+- [x] Run deterministic hardware readbacks for direct occlusion, textured and emissive surfaces, specular and transmitted paths, diffuse bounce and zero non-finite samples. Bound resources and avoid allocations on the disabled path.
