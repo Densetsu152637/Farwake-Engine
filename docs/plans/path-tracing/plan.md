@@ -9,9 +9,9 @@ Nodes: 3. Revision: 1.
 
 | Status | Nodes |
 | ------ | ----- |
-| pending | 3 |
-| in progress | 0 |
-| in review | 0 |
+| pending | 1 |
+| in progress | 1 |
+| in review | 1 |
 | blocked | 0 |
 | done | 0 |
 | owner-deferred | 0 |
@@ -23,13 +23,13 @@ Open gates: none.
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
 | camera | Present accumulated radiance for a game camera | pr | large | pending | transport |  |  |
-| transport | Trace camera paths through lit scene geometry | pr | large | pending | none |  |  |
+| transport | Trace camera paths through lit scene geometry | pr | large | in progress | none |  |  |
 
 ## branding
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| sunrise | Trace the Farwake sunrise and render a matched movie | pr | large | pending | none |  |  |
+| sunrise | Trace the Farwake sunrise and render a matched movie | pr | large | in review | none |  |  |
 
 ## Dependency graph
 
@@ -68,7 +68,7 @@ Acceptance:
 - Group: branding
 - Kind: pr
 - Size: large
-- Status: pending
+- Status: in review
 - Security: no
 - Depends on: none
 - Aliases: none
@@ -86,7 +86,7 @@ Acceptance:
 - Group: renderer
 - Kind: pr
 - Size: large
-- Status: pending
+- Status: in progress
 - Security: no
 - Depends on: none
 - Aliases: none

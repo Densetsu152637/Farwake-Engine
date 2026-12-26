@@ -27,6 +27,6 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "in progress",
   "title": "Trace camera paths through lit scene geometry"
 }
