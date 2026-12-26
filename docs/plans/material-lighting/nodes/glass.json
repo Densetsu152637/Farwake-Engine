@@ -1,12 +1,12 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "glass",
       "text": "Support controllable transmission, IOR, thickness and absorption with reflected light. Sample an opaque scene snapshot safely without self feedback."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "glass",
       "text": "Test opaque background displacement, edge behavior, tint and zero effect parity. Bound resources and expose a cheaper fallback."
     }
@@ -20,7 +20,7 @@
   "id": "glass",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for scope and verification.",
+  "notes": "See release.md for scope and verification.\ne499b817. Two software GPU readbacks, budget, extraction and shader tests passed. Independent review passed.",
   "paths": [
     "crates/engine-render-pipeline/src/wgsl/lit.wgsl"
   ],
@@ -29,6 +29,6 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "in progress",
+  "status": "done",
   "title": "Transmit and refract the lit scene through glass"
 }

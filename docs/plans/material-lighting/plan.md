@@ -9,11 +9,11 @@ Nodes: 6. Revision: 1.
 
 | Status | Nodes |
 | ------ | ----- |
-| pending | 1 |
+| pending | 0 |
 | in progress | 1 |
 | in review | 0 |
 | blocked | 0 |
-| done | 4 |
+| done | 5 |
 | owner-deferred | 0 |
 
 Open gates: none.
@@ -28,7 +28,7 @@ Open gates: none.
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| glass | Transmit and refract the lit scene through glass | pr | large | in progress | layers |  |  |
+| glass | Transmit and refract the lit scene through glass | pr | large | done | layers |  |  |
 | layers | Layer dielectric clear coat and fabric sheen | pr | large | done | maps |  |  |
 | maps | Render emissive and occlusion maps | pr | large | done | alpha |  |  |
 
@@ -36,7 +36,7 @@ Open gates: none.
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| geometry | Derive thickness and constrain scattering near folds | pr | large | pending | glass |  |  |
+| geometry | Derive thickness and constrain scattering near folds | pr | large | in progress | glass |  |  |
 
 ## branding
 
@@ -59,7 +59,7 @@ graph TD
   n5 --> n4
   n0 --> n5
   classDef done fill:#d4f4d4
-  class n0,n3,n4,n5 done
+  class n0,n2,n3,n4,n5 done
 ```
 
 ## Nodes
@@ -90,7 +90,7 @@ Acceptance:
 - Group: diffusion
 - Kind: pr
 - Size: large
-- Status: pending
+- Status: in progress
 - Security: no
 - Depends on: `glass`
 - Aliases: none
@@ -110,7 +110,7 @@ Acceptance:
 - Group: surface
 - Kind: pr
 - Size: large
-- Status: in progress
+- Status: done
 - Security: no
 - Depends on: `layers`
 - Aliases: none
@@ -120,10 +120,11 @@ Acceptance:
 - Issues: none
 
 > See release.md for scope and verification.
+> e499b817. Two software GPU readbacks, budget, extraction and shader tests passed. Independent review passed.
 
 Acceptance:
-- [ ] Support controllable transmission, IOR, thickness and absorption with reflected light. Sample an opaque scene snapshot safely without self feedback.
-- [ ] Test opaque background displacement, edge behavior, tint and zero effect parity. Bound resources and expose a cheaper fallback.
+- [x] Support controllable transmission, IOR, thickness and absorption with reflected light. Sample an opaque scene snapshot safely without self feedback.
+- [x] Test opaque background displacement, edge behavior, tint and zero effect parity. Bound resources and expose a cheaper fallback.
 
 ### intro: Reuse sky lighting for the mirrored ocean
 

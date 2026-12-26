@@ -2,8 +2,8 @@ digraph plan {
   rankdir=LR;
   node [shape=box];
   "alpha" [label="alpha\ndone"];
-  "geometry" [label="geometry\npending"];
-  "glass" [label="glass\nin progress"];
+  "geometry" [label="geometry\nin progress"];
+  "glass" [label="glass\ndone"];
   "intro" [label="intro\ndone"];
   "layers" [label="layers\ndone"];
   "maps" [label="maps\ndone"];
