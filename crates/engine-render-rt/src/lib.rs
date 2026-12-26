@@ -53,6 +53,7 @@ mod shadow;
 #[cfg(test)]
 mod software_vulkan;
 mod status;
+pub mod transport;
 pub mod wgsl;
 
 pub use ao::{AmbientOcclusionKernel, AoInputs};

@@ -70,7 +70,12 @@ pub(crate) fn shadow_mask_source(storage_format: &str) -> String {
 }
 
 pub(crate) fn path_trace_source() -> String {
-    compose_kernel(0, PATH_TRACE_BODY)
+    path_source(PATH_TRACE_BODY)
+}
+
+pub(crate) fn path_source(body: &str) -> String {
+    let frame = include_str!("shaders/path_frame.wgsl");
+    compose_kernel(0, &format!("{body}\n{frame}"))
 }
 
 pub(crate) fn ambient_occlusion_source(storage_format: &str) -> String {
@@ -179,6 +184,7 @@ mod tests {
             validate(format, &ambient_occlusion_source(format));
         }
         validate("path trace", &path_trace_source());
+        validate("scene paths", &crate::transport::source());
         validate("reflections", &reflections_source());
         validate("diffuse gi", &diffuse_gi_source());
         for pass in DenoisePass::ALL {
