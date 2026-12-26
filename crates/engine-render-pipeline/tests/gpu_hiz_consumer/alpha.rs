@@ -100,7 +100,7 @@ fn alpha_cutout_casts_only_on_the_covered_half_in_both_shadow_paths() -> Result<
     );
     let mut metadata = vec![flat_meta(1.0, false), flat_meta(4.0, false)];
     metadata[0].shadow_mesh = Some(plate.mesh.clone());
-    let meshes = [plate, receiver];
+    let mut meshes = [plate, receiver];
     for visibility in [None, Some(&metadata)] {
         rig.render(&view, &meshes, visibility, &lights)?;
         let hdr = rig.pipeline.read_scene_hdr(view.id)?;
@@ -108,6 +108,30 @@ fn alpha_cutout_casts_only_on_the_covered_half_in_both_shadow_paths() -> Result<
         let dark = hdr.pixel(40, 64)[0];
         eprintln!("cutout shadow hole {lit}, covered {dark}");
         assert!(lit > 0.9 && dark < 0.1);
+    }
+    // Keep geometry and view fixed. Solid frames must be reusable on either
+    // side, while the first frame after the mask must replace the cutout atlas.
+    rig.pipeline.set_shadow_culling(true);
+    for (cutoff, reused, hole) in [
+        (None, false, false),
+        (None, true, false),
+        (Some(0.25), false, true),
+        (Some(0.0), false, false),
+        (Some(0.25), false, true),
+        (None, false, false),
+        (None, true, false),
+    ] {
+        meshes[0].params.alpha_cutoff = cutoff;
+        rig.render(&view, &meshes, Some(&metadata), &lights)?;
+        let stats = rig.pipeline.shadow_stats(view.id).unwrap();
+        assert_eq!(stats.reused, reused, "cutoff {cutoff:?}");
+        let hdr = rig.pipeline.read_scene_hdr(view.id)?;
+        let left = hdr.pixel(24, 64)[0];
+        assert!(
+            if hole { left > 0.9 } else { left < 0.1 },
+            "cutoff {cutoff:?}, shadow {left}"
+        );
+        assert!(hdr.pixel(40, 64)[0] < 0.1);
     }
     Ok(())
 }

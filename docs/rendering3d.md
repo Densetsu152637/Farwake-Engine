@@ -171,7 +171,9 @@ ignore the field. Explicit Rust `MeshMaterial` and `MaterialParams` literals nee
 
 Shadow maps, motion vectors, normals and indirect visibility diagnostics use
 the same test. A cutout cannot serve as a solid Hi-Z occluder, even when marked.
-This may increase surviving draws. The raster test does not cut holes in
+This may increase surviving draws. A cutout casting shadows forces direct shadow
+draws and invalidates the static atlas, including for the first solid frame
+afterwards. The raster test does not cut holes in
 collision geometry, offline lightmap baking or ray-query geometry.
 
 At 1920 × 1080 the incremental cost is zero passes, zero transient GPU target
