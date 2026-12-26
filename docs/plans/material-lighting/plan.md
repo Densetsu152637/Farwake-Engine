@@ -9,11 +9,11 @@ Nodes: 6. Revision: 1.
 
 | Status | Nodes |
 | ------ | ----- |
-| pending | 3 |
+| pending | 2 |
 | in progress | 1 |
 | in review | 0 |
 | blocked | 0 |
-| done | 2 |
+| done | 3 |
 | owner-deferred | 0 |
 
 Open gates: none.
@@ -29,8 +29,8 @@ Open gates: none.
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
 | glass | Transmit and refract the lit scene through glass | pr | large | pending | layers |  |  |
-| layers | Layer dielectric clear coat and fabric sheen | pr | large | pending | maps |  |  |
-| maps | Render emissive and occlusion maps | pr | large | in progress | alpha |  |  |
+| layers | Layer dielectric clear coat and fabric sheen | pr | large | in progress | maps |  |  |
+| maps | Render emissive and occlusion maps | pr | large | done | alpha |  |  |
 
 ## diffusion
 
@@ -59,7 +59,7 @@ graph TD
   n5 --> n4
   n0 --> n5
   classDef done fill:#d4f4d4
-  class n0,n3 done
+  class n0,n3,n5 done
 ```
 
 ## Nodes
@@ -150,7 +150,7 @@ Acceptance:
 - Group: surface
 - Kind: pr
 - Size: large
-- Status: pending
+- Status: in progress
 - Security: no
 - Depends on: `maps`
 - Aliases: none
@@ -170,7 +170,7 @@ Acceptance:
 - Group: surface
 - Kind: pr
 - Size: large
-- Status: in progress
+- Status: done
 - Security: no
 - Depends on: `alpha`
 - Aliases: none
@@ -180,7 +180,8 @@ Acceptance:
 - Issues: none
 
 > See release.md for scope and verification.
+> ae72d006 verified. 29 tests including sRGB emission, AO and direct parity. Independent review passed.
 
 Acceptance:
-- [ ] Carry emissive factor, sRGB emission, linear occlusion and strength through import, editing, extraction and rendering.
-- [ ] Verify emission without direct light and occlusion on indirect lighting only. Keep existing material layouts within supported limits.
+- [x] Carry emissive factor, sRGB emission, linear occlusion and strength through import, editing, extraction and rendering.
+- [x] Verify emission without direct light and occlusion on indirect lighting only. Keep existing material layouts within supported limits.

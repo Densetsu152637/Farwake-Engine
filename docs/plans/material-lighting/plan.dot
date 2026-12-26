@@ -5,8 +5,8 @@ digraph plan {
   "geometry" [label="geometry\npending"];
   "glass" [label="glass\npending"];
   "intro" [label="intro\ndone"];
-  "layers" [label="layers\npending"];
-  "maps" [label="maps\nin progress"];
+  "layers" [label="layers\nin progress"];
+  "maps" [label="maps\ndone"];
   "glass" -> "geometry";
   "layers" -> "glass";
   "maps" -> "layers";
