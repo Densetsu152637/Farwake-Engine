@@ -56,6 +56,7 @@ pub(super) fn status_of(
 ) -> RenderPipelineStatus {
     RenderPipelineStatus {
         state,
+        path_tracing: None,
         overrides: overrides.clone(),
         features: report
             .features

@@ -32,6 +32,7 @@ mod hdr;
 mod host;
 mod material2d;
 mod particles;
+mod paths;
 mod post;
 mod post_effects;
 #[cfg(feature = "dlss")]
@@ -198,6 +199,7 @@ pub struct GpuRenderer {
     fog: FogControls,
     clouds: CloudControls,
     rt: rt::RtHost,
+    paths: Option<Box<paths::History>>,
     /// A camera cut requested for the next native view (`reset_history`).
     native_reset: bool,
     skipped_particle_emitters: Vec<String>,
@@ -261,6 +263,7 @@ impl GpuRenderer {
             atmosphere,
             fog: FogControls::default(),
             rt: rt::RtHost::default(),
+            paths: None,
             native_reset: false,
             skipped_particle_emitters: Vec::new(),
             particle_textures: Default::default(),

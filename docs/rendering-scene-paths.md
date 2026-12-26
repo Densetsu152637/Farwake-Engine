@@ -1,5 +1,76 @@
 # Progressive scene paths
 
+## Author a desktop camera
+
+Set `Camera3D.path_tracing` on the startup camera. Omit it for ordinary raster
+rendering. The camera that opens the device determines whether it requests
+Vulkan ray query. Check `GpuRenderer::pipeline_status().path_tracing` or the
+screenshot report's `screenshot.path_tracing`. A non-null `fallback_reason`
+means raster rendering took over. Disabled cameras omit this field.
+
+The [Light Gates scene](../examples/scene-paths/scene.json) uses this setting.
+
+```json
+{"path_tracing": {"quality": "balanced", "samples": 4, "max_bounces": 3}}
+```
+
+The desktop advances one sample per frame until the target. A screenshot
+finishes the stationary frame before PNG encoding. The following CLI examples
+use the [engine command](commands.md) and have not been exercised end to end.
+
+```text
+engine run examples/scene-paths/project.json --render-backend vulkan
+engine run examples/scene-paths/project.json --render-backend vulkan --screenshot gates.png --screenshot-size 96x64
+```
+
+| Setting | Default | Range or meaning |
+| --- | --- | --- |
+| `quality` | `balanced` | `preview` quarter, `balanced` half or `native` full viewport dimensions, rounded up |
+| `samples` | 8 | 1 to 64 samples per pixel |
+| `max_bounces` | 3 | 0 to 8 secondary rays per path |
+
+The desktop caps each sample at 4,194,304 rays before secondary and visibility
+rays. It holds one history for the main view. Camera, transforms, asset identity,
+material, lighting, origin and size changes restart accumulation. Desktop scene
+transitions use the existing history reset. Custom hosts should call
+`reset_temporal_history` for cuts. XR eyes continue to use their own renderer.
+
+Perspective cameras trace all extracted meshes, including off-camera surfaces.
+Extraction happens before the renderer checks device support. Requesting paths
+therefore disables camera frustum culling even on raster fallback. Remove the
+setting on unsupported targets to restore normal extraction cost.
+The ambient setting supplies a uniform sky. Exposure scales the directional,
+point and spot lights. Each light casts visibility rays. The tracer supports
+scalar emission, metallic and roughness factors, textured cutouts and refractive
+glass. It applies slab absorption as a single thickness-based tint at each
+transmission. The linear image replaces the scene input before post-processing,
+tone mapping, HDR presentation and UI. Raster mesh draws and separate hybrid
+lighting effects do not contribute a second time.
+
+Missing hardware, empty scenes, unsupported materials or over-budget inputs
+select raster rendering. Unsupported inputs include auxiliary texture maps,
+nonwhite vertex colours, unlit, custom, layered or subsurface materials, ordinary
+alpha blending, shadow exemptions, baked lighting, area lights, authored LOD,
+displaced meshes, atmospheric or depth effects, decals, render overrides,
+temporal upscalers, frame generation, GPU terrain, water, foliage, physics
+render features and live GPU particles. Only extracted mesh draws contribute
+geometry. Hosts with custom pre-upscale geometry features must use raster
+rendering because those features cannot supply intersections.
+
+## Small-scene validation
+
+On a Windows RTX 5080 with Vulkan, the debug `camera_paths` test used a 96 by 64
+target, a 96 by 54 fitted viewport and 48 by 27 traced pixels. The first desktop
+frame and readback took 5.514 seconds including initialization. Three further
+samples with readback took 4.574 ms. Across the two tests, sampled device-wide
+memory rose from 2,767 to 3,064 MiB and sampled utilization peaked at 11%.
+These are short test observations. They cannot predict full-resolution frame time.
+The two running-mean textures use 32 bytes per traced pixel and the resolved HDR
+texture uses 8 bytes per viewport pixel, in addition to acceleration structures,
+shading tables and ordinary presentation targets.
+
+## Low-level transport
+
 Renderer integrators can create `engine_render_rt::transport::ScenePathTracer` after the
 ray-query self-test succeeds and the effect is enabled. Leave it absent when disabled.
 The reference `PathTracer` retains its Lambertian sky and emission model.

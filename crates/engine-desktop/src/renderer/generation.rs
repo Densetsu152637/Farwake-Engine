@@ -90,6 +90,17 @@ impl GpuRenderer {
             self.framegen.off(request);
             return Ok(None);
         }
+        if frame
+            .camera3d
+            .as_ref()
+            .is_some_and(|c| c.camera.path_tracing.is_some())
+        {
+            self.framegen.fallback(
+                request,
+                "Path tracing and frame generation cannot run together",
+            );
+            return Ok(None);
+        }
         let viewport = self
             .sprites
             .scene_viewport(frame, (self.info.width, self.info.height))?;

@@ -376,6 +376,7 @@ impl Runtime {
         // Ray tracing reaches geometry the camera does not see; an XR host draws the frame
         // from the eyes, not from the camera.
         let unsafe_to_cull = !self.frustum_culling.get()
+            || camera.path_tracing.is_some()
             || world
                 .get::<crate::raytracing::RayTracing>(camera_entity)
                 .is_some()
