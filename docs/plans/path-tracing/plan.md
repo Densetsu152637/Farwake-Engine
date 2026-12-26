@@ -11,9 +11,9 @@ Nodes: 3. Revision: 1.
 | ------ | ----- |
 | pending | 1 |
 | in progress | 1 |
-| in review | 1 |
+| in review | 0 |
 | blocked | 0 |
-| done | 0 |
+| done | 1 |
 | owner-deferred | 0 |
 
 Open gates: none.
@@ -29,7 +29,7 @@ Open gates: none.
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| sunrise | Trace the Farwake sunrise and render a matched movie | pr | large | in review | none |  |  |
+| sunrise | Trace the Farwake sunrise and render a matched movie | pr | large | done | none |  |  |
 
 ## Dependency graph
 
@@ -39,6 +39,8 @@ graph TD
   n1["sunrise"]
   n2["transport"]
   n2 --> n0
+  classDef done fill:#d4f4d4
+  class n1 done
 ```
 
 ## Nodes
@@ -68,7 +70,7 @@ Acceptance:
 - Group: branding
 - Kind: pr
 - Size: large
-- Status: in review
+- Status: done
 - Security: no
 - Depends on: none
 - Aliases: none
@@ -77,9 +79,11 @@ Acceptance:
 - PRs: none
 - Issues: none
 
+> 7c36c466. Offscreen 4K DX12, monitored bake and 1200-frame playback, endpoints and title verified. Gate passed.
+
 Acceptance:
-- [ ] Trace camera rays through an analytic ocean with Fresnel reflection and cloud volume scattering including stochastic secondary paths and sun visibility. Preserve the native wordmark, timing and conventional renderer.
-- [ ] Compare a matched 4K frame and test noise, temporal stability, render time and GPU utilization. Render a separate 3840x2160 120 fps ten-second comparison and verify title hold and black endpoints.
+- [x] Trace camera rays through an analytic ocean with Fresnel reflection and cloud volume scattering including stochastic secondary paths and sun visibility. Preserve the native wordmark, timing and conventional renderer.
+- [x] Compare a matched 4K frame and test noise, temporal stability, render time and GPU utilization. Render a separate 3840x2160 120 fps ten-second comparison and verify title hold and black endpoints.
 
 ### transport: Trace camera paths through lit scene geometry
 
