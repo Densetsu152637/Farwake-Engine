@@ -383,6 +383,8 @@ fn render_references<'a>(c: &'a Components, fields: &mut Vec<Reference<'a>>) {
             ("shader", &material.shader),
             ("texture", &material.texture),
             ("normal_texture", &material.normal_texture),
+            ("emissive_texture", &material.emissive_texture),
+            ("occlusion_texture", &material.occlusion_texture),
             (
                 "metallic_roughness_texture",
                 &material.metallic_roughness_texture,

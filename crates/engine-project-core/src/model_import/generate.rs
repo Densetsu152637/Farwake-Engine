@@ -80,7 +80,7 @@ pub(super) fn generate(
         assets: Vec::new(),
         bytes: 0,
     };
-    let mut warnings=vec!["Rendering uses metallic-roughness PBR, base-color and data textures, smooth normals, alpha masking and alpha blending. Tangent frames are reconstructed from UV derivatives. Emissive/occlusion maps and cubic TRS animation remain preserved in the model asset.".into()];
+    let mut warnings=vec!["Rendering uses metallic-roughness PBR, base-color and data textures, smooth normals, alpha masking and alpha blending. Tangent frames are reconstructed from UV derivatives. Emission and occlusion use shared mesh UVs. Cubic TRS animation remains preserved in the model asset.".into()];
     let node_entities: Vec<_> = (0..scene.nodes.len())
         .map(|i| format!("node:{i}"))
         .collect();
@@ -196,6 +196,8 @@ fn write_meshes(output: &mut Output<'_>, scene: &ImportedScene) -> Result<()> {
                         m.base_color_texture,
                         m.metallic_roughness_texture,
                         m.normal_texture,
+                        m.emissive_texture,
+                        m.occlusion_texture,
                     ]
                 })
                 .flatten()
@@ -211,6 +213,18 @@ fn write_meshes(output: &mut Output<'_>, scene: &ImportedScene) -> Result<()> {
                 return Err(Error::new(
                     "asset.import.uv",
                     "Renderer supports shared texture coordinates 0 or 1",
+                ));
+            }
+            if material
+                .is_some_and(|m| m.emissive_texture.is_some() || m.occlusion_texture.is_some())
+                && primitive
+                    .vertices
+                    .iter()
+                    .any(|v| if uv_set == 1 { v.uv1 } else { v.uv0 }.is_none())
+            {
+                return Err(Error::new(
+                    "asset.import.uv",
+                    "Missing emission or occlusion texture coordinates",
                 ));
             }
             let mesh = Mesh {
@@ -292,6 +306,22 @@ fn prefab_entities(
                 "metallic_roughness_texture":material.and_then(|m|m.metallic_roughness_texture).map(|t|format!("{prefix}:texture:{}",scene.textures[t.texture].image)),
                 "normal_texture":material.and_then(|m|m.normal_texture).map(|t|format!("{prefix}:texture:{}",scene.textures[t.texture].image)),"normal_scale":material.map_or(1.0,|m|m.normal_scale),
                 "unlit":false,"transparent":material.is_some_and(|m|m.alpha_mode==AlphaMode::Blend)}}});
+                if let Some(m) = material {
+                    let fields = &mut entity["components"]["MeshMaterial"];
+                    fields["emissive"] = json!(m.emissive);
+                    fields["occlusion_strength"] = json!(m.occlusion_strength);
+                    for (key, reference) in [
+                        ("emissive_texture", m.emissive_texture),
+                        ("occlusion_texture", m.occlusion_texture),
+                    ] {
+                        if let Some(t) = reference {
+                            fields[key] = json!(format!(
+                                "{prefix}:texture:{}",
+                                scene.textures[t.texture].image
+                            ));
+                        }
+                    }
+                }
                 if let Some(mask) = material.filter(|m| m.alpha_mode == AlphaMode::Mask) {
                     entity["components"]["MeshMaterial"]["alpha_cutoff"] = json!(mask.alpha_cutoff);
                 }

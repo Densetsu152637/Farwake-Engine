@@ -122,6 +122,10 @@ impl ShaderComposer {
             "engine::cutout".to_owned(),
             include_str!("wgsl/cutout.wgsl").to_owned(),
         );
+        modules.insert(
+            "engine::mesh_maps".to_owned(),
+            include_str!("wgsl/mesh_maps.wgsl").to_owned(),
+        );
         modules.insert("engine::brdf".to_owned(), BRDF_WGSL.to_owned());
         modules.insert("engine::lighting".to_owned(), LIGHTING_WGSL.to_owned());
         modules.insert("engine::scatter".to_owned(), SCATTER_WGSL.to_owned());
@@ -305,6 +309,8 @@ pub fn material_bindings(target: MaterialTarget) -> &'static [(u32, u32)] {
             (1, 1),
             (1, 2),
             (1, 3),
+            (1, 9),
+            (1, 10),
             (2, 0),
             (2, 2),
             (3, 0),
@@ -334,11 +340,21 @@ pub fn material_bindings(target: MaterialTarget) -> &'static [(u32, u32)] {
 /// [`Error::Invalid`] for a missing entry point or an unsupported or repeated
 /// binding.
 pub fn compose_material(source: &str, target: MaterialTarget) -> Result<String> {
-    compose_material_mode(source, target, false)
+    compose_material_mode(source, target, false, true)
 }
 
-pub(crate) fn compose_mesh_material(source: &str, indirect: bool) -> Result<String> {
-    compose_material_mode(source, MaterialTarget::Mesh, indirect)
+#[cfg(test)]
+fn compose_mesh_material(source: &str, indirect: bool) -> Result<String> {
+    compose_material_mode(source, MaterialTarget::Mesh, indirect, true)
+}
+
+pub(crate) fn mesh_program(device: &wgpu::Device, source: &str, indirect: bool) -> Result<String> {
+    compose_material_mode(
+        source,
+        MaterialTarget::Mesh,
+        indirect,
+        crate::resources::map_support(&device.limits()),
+    )
 }
 
 /// Anchors of [`LIT_WGSL`] the lightmapped variant extends; each occurs once.
@@ -450,7 +466,7 @@ pub(crate) fn lit_surface_source(lit: &str, output: SurfaceOutput) -> Result<Str
     );
     out.push_str(match output {
         SurfaceOutput::Specular => {
-            "    out.color = vec4<f32>(engine_material_indirect_specular(surface, v), 1.0);"
+            "    out.color = vec4<f32>(engine_material_indirect_specular(surface, v) * engine_occlusion(input.uv), 1.0);"
         }
         SurfaceOutput::Diffuse => {
             "    if material.options.x > 0.5 { return EngineSurfaceMaterialOut(); }
@@ -462,8 +478,22 @@ pub(crate) fn lit_surface_source(lit: &str, output: SurfaceOutput) -> Result<Str
     Ok(out)
 }
 
-fn compose_material_mode(source: &str, target: MaterialTarget, indirect: bool) -> Result<String> {
+fn compose_material_mode(
+    source: &str,
+    target: MaterialTarget,
+    indirect: bool,
+    mapped: bool,
+) -> Result<String> {
     let mut composer = ShaderComposer::for_target(target);
+    if !mapped {
+        composer.modules.insert(
+            "engine::mesh_maps".to_owned(),
+            "
+fn engine_emission(uv: vec2<f32>) -> vec3<f32> { return material.emission.rgb; }
+fn engine_occlusion(uv: vec2<f32>) -> f32 { return 1.0; }"
+                .to_owned(),
+        );
+    }
     if indirect {
         composer.modules.insert(
             "engine::material".to_owned(),
@@ -516,6 +546,21 @@ fn compose_material_mode(source: &str, target: MaterialTarget, indirect: bool) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn restricted_mesh_layout_keeps_constant_emission_without_map_bindings() {
+        let mut limits = wgpu::Limits::default();
+        assert!(crate::resources::map_support(&limits));
+        limits.max_storage_buffers_per_shader_stage = 6;
+        assert!(!crate::resources::map_support(&limits));
+        for indirect in [false, true] {
+            let source =
+                compose_material_mode(LIT_WGSL, MaterialTarget::Mesh, indirect, false).unwrap();
+            assert!(source.contains("return material.emission.rgb;"));
+            assert!(!source.contains("engine_emissive_map"));
+            assert!(!source.contains("engine_occlusion_map"));
+        }
+    }
 
     #[test]
     fn native_indirect_and_legacy_material_contracts_compose_without_extra_groups() {

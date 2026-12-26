@@ -74,6 +74,8 @@ fn draw(mesh: Arc<Mesh>) -> MeshDraw3D {
         texture: None,
         metallic_roughness_texture: None,
         normal_texture: None,
+        emissive_texture: None,
+        occlusion_texture: None,
         model: Mat4::IDENTITY.to_cols_array_2d(),
         material: MeshMaterial {
             unlit: true,

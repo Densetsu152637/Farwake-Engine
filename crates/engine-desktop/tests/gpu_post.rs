@@ -45,6 +45,8 @@ fn scene(x: f32) -> SceneRenderFrame {
         texture: None,
         metallic_roughness_texture: None,
         normal_texture: None,
+        emissive_texture: None,
+        occlusion_texture: None,
         model: Mat4::from_translation(Vec3::new(x, 0.0, -2.0)).to_cols_array_2d(),
         material: MeshMaterial {
             tint: [0.5, 0.5, 0.5, 1.0],

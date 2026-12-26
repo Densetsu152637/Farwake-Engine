@@ -74,8 +74,8 @@ struct Output {
     let sun = engine_sun_contact(input.world, cross(dx, dy), v);
     let direct = engine_lit_direct(surface, input.world, v, input.position.xy, sun, mr.r);
     let ambient = engine_material_indirect_lighting(surface, v, input.position.xy);
-    let shaded = direct + ambient;
-    var result = select(shaded, color.rgb, material.options.x > 0.5);
+    let shaded = direct + ambient * engine_occlusion(input.uv);
+    var result = select(shaded, color.rgb, material.options.x > 0.5) + engine_emission(input.uv);
     // Blended meshes are drawn after the full-screen aerial perspective and fog.
     if maps.w > 0.5 {
         result = engine_aerial_perspective(result, input.world, input.position.xy);

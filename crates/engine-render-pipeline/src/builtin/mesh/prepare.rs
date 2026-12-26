@@ -267,12 +267,14 @@ impl MeshRenderer {
                 resolved.as_ref().map_or(0, |r| r.key[1]),
                 resolved.as_ref().map_or(0, |r| r.key[2]),
                 lightmap_id,
+                mesh.emissive_map.as_ref().map_or(0, |map| map.id),
+                mesh.occlusion_map.as_ref().map_or(0, |map| map.id),
             ]);
             if let Some(value) = &resolved {
                 indirect_sources.insert(textures, value.environments);
             }
             let (material, maps) = material_values(mesh);
-            let mut bits = [0u32; 24];
+            let mut bits = [0u32; 28];
             for (slot, value) in bits.iter_mut().zip(material.iter().chain(&maps)) {
                 *slot = value.to_bits();
             }
@@ -371,6 +373,14 @@ fn validate_meshes<'m>(
         ensure!(
             mesh.params.alpha_cutoff.is_none() || mesh.shader.is_none(),
             "mesh {} uses a custom shader with alpha_cutoff",
+            mesh.id
+        );
+        ensure!(
+            mesh.shader.is_none()
+                || (mesh.params.emissive == [0.0; 3]
+                    && mesh.emissive_map.is_none()
+                    && mesh.occlusion_map.is_none()),
+            "mesh {} uses a custom shader with emission or occlusion",
             mesh.id
         );
         validate_params(&mesh.params).with_context(|| format!("mesh {}", mesh.id))?;

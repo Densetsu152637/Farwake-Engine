@@ -417,7 +417,11 @@ HDR colour, alpha for blending). It declares **no bindings**: any
   present, y normal scale, z metallic-roughness map present). Mesh uniforms
   append three vec4s (`scatter`, `scatter_tint`, `slab`) for
   [subsurface scattering](rendering-subsurface.md). The mesh material binding
-  is 80 bytes. Sprite uniforms keep the original two vec4s.
+  now appends `emission` (linear RGB and effective occlusion strength) for
+  96 bytes total. Sprite uniforms keep the original two vec4s.
+- On devices with seven fragment storage bindings, mesh group 1 bindings 9
+  and 10 hold read-only [emission and occlusion](rendering3d.md#emission-and-occlusion)
+  buffers. Existing texture slots and sampler counts stay unchanged.
 
 The same source runs on 2D sprites with a `MeshMaterial`: it is composed against
 the sprite implementation of `engine::material` (one per-draw clip-from-world

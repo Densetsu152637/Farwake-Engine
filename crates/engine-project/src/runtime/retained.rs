@@ -544,6 +544,8 @@ impl Runtime {
             texture,
             metallic_roughness_texture: resolve(&material.metallic_roughness_texture)?,
             normal_texture: resolve(&material.normal_texture)?,
+            emissive_texture: resolve(&material.emissive_texture)?,
+            occlusion_texture: resolve(&material.occlusion_texture)?,
             model,
             material,
             shader,

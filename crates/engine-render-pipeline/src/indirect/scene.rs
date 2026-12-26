@@ -251,17 +251,20 @@ pub(crate) fn material_layouts(device: &wgpu::Device) -> Option<IndirectMaterial
     let cube = wgpu::TextureViewDimension::Cube;
     let textures = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: Some("engine indirect material textures"),
-        entries: &[
-            texture(0, d2, both),
-            sampler(1, both),
-            texture(2, d2, both),
-            texture(3, d2, both),
-            texture(4, cube, fragment),
-            texture(5, cube, fragment),
-            texture(6, d2, fragment),
-            sampler(7, fragment),
-            texture(8, d2, fragment),
-        ],
+        entries: &crate::resources::map_layout(
+            device,
+            &[
+                texture(0, d2, both),
+                sampler(1, both),
+                texture(2, d2, both),
+                texture(3, d2, both),
+                texture(4, cube, fragment),
+                texture(5, cube, fragment),
+                texture(6, d2, fragment),
+                sampler(7, fragment),
+                texture(8, d2, fragment),
+            ],
+        ),
     });
     let uniform = |binding, size, visibility| wgpu::BindGroupLayoutEntry {
         binding,

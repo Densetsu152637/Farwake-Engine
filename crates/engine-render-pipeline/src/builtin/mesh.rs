@@ -10,7 +10,7 @@ mod upload;
 
 use crate::error::{Context, Result, ensure};
 use crate::indirect::{IndirectScene, LightmapBinding};
-use crate::resources::{GpuMesh, GpuTexture};
+use crate::resources::{GpuMaterialMap, GpuMesh, GpuTexture};
 use crate::visibility::{IndirectOutput, MeshVisibility, VisibilityBatch};
 use engine_render_hiz::VisibilityQuery;
 use glam::Mat4;
@@ -47,14 +47,18 @@ pub struct Subsurface {
     pub quality: SubsurfaceQuality,
 }
 
-/// Five vec4s in mesh EngineMaterial. Sprites have a separate layout.
-pub(crate) const MATERIAL_BYTES: u64 = 80;
+/// Six vec4s in mesh EngineMaterial. Sprites have a separate layout.
+pub(crate) const MATERIAL_BYTES: u64 = 96;
 
 /// Material values of the built-in contract (`EngineMaterial` + `maps`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MaterialParams {
     /// Base colour multiplier, RGBA.
     pub tint: [f32; 4],
+    /// Linear emission factor, independent of base tint.
+    pub emissive: [f32; 3],
+    /// Indirect occlusion strength in 0..=1.
+    pub occlusion_strength: f32,
     /// Skip lighting.
     pub unlit: bool,
     /// Metalness, `0..=1`.
@@ -79,6 +83,8 @@ impl Default for MaterialParams {
     fn default() -> Self {
         Self {
             tint: [1.0; 4],
+            emissive: [0.0; 3],
+            occlusion_strength: 1.0,
             unlit: false,
             metallic: 0.0,
             roughness: 0.5,
@@ -112,6 +118,10 @@ pub struct SceneMesh<'a> {
     pub metallic_roughness: Option<Arc<GpuTexture>>,
     /// Tangent-space normal map.
     pub normal_map: Option<Arc<GpuTexture>>,
+    /// Optional sRGB emission asset.
+    pub emissive_map: Option<Arc<GpuMaterialMap>>,
+    /// Optional linear occlusion asset (red).
+    pub occlusion_map: Option<Arc<GpuMaterialMap>>,
     /// Supplied lightmap region sampled by the built-in lit shader. Requires an
     /// indirect scene on the view holding that lightmap, `shader: None` and a
     /// mesh with a second UV set. `None` leaves the draw exactly as before.
@@ -191,13 +201,13 @@ struct Program {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
-struct TextureKey([u64; 7]);
+struct TextureKey([u64; 9]);
 
 #[derive(PartialEq, Eq, Hash)]
 struct MaterialKey {
     program: u64,
     textures: TextureKey,
-    values: [u32; 24],
+    values: [u32; 28],
     indirect: Option<Vec<u32>>,
 }
 
@@ -310,6 +320,7 @@ pub(crate) struct MeshRenderer {
     shadow_index: (wgpu::Buffer, wgpu::BindGroup),
     sampler: wgpu::Sampler,
     white: Arc<GpuTexture>,
+    neutral_map: Option<Arc<GpuMaterialMap>>,
 }
 
 impl GpuInstance {
@@ -319,10 +330,10 @@ impl GpuInstance {
 }
 
 /// `EngineMaterial` (tint, options) and `maps` of a mesh.
-fn material_values(mesh: &SceneMesh<'_>) -> ([f32; 20], [f32; 4]) {
+fn material_values(mesh: &SceneMesh<'_>) -> ([f32; 24], [f32; 4]) {
     let p = &mesh.params;
     let flag = |b: bool| if b { 1.0 } else { 0.0 };
-    let mut material = [0.0; 20];
+    let mut material = [0.0; 24];
     material[..8].copy_from_slice(&[
         p.tint[0],
         p.tint[1],
@@ -334,6 +345,13 @@ fn material_values(mesh: &SceneMesh<'_>) -> ([f32; 20], [f32; 4]) {
         flag(p.receive_shadows),
     ]);
     material[18] = p.alpha_cutoff.unwrap_or(-1.0);
+    material[19] = flag(mesh.emissive_map.is_some());
+    material[20..23].copy_from_slice(&p.emissive);
+    material[23] = if mesh.occlusion_map.is_some() {
+        p.occlusion_strength
+    } else {
+        0.0
+    };
     if let Some(s) = p.subsurface
         && mesh.shader.is_none()
         && !p.unlit
@@ -391,6 +409,11 @@ pub fn validate_params(params: &MaterialParams) -> Result<()> {
             .alpha_cutoff
             .is_none_or(|cutoff| !params.transparent && (0.0..=1.0).contains(&cutoff)),
         "alpha_cutoff requires an opaque draw and a threshold in 0..1"
+    );
+    ensure!(
+        params.emissive.iter().all(|v| (0.0..=65504.0).contains(v))
+            && (0.0..=1.0).contains(&params.occlusion_strength),
+        "invalid emissive factor or occlusion strength"
     );
     if let Some(profile) = params.subsurface {
         ensure!(

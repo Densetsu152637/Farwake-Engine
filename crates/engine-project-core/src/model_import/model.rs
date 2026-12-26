@@ -234,7 +234,8 @@ fn validate_surfaces(scene: &ImportedScene, limits: &ImportLimits) -> Result<usi
         if (material.alpha_mode == engine_assets::AlphaMode::Mask
             && !(0.0..=1.0).contains(&material.alpha_cutoff))
             || !finite(&material.base_color)
-            || !finite(&material.emissive)
+            || !material.emissive.iter().all(|v| (0.0..=1.0).contains(v))
+            || !(0.0..=1.0).contains(&material.occlusion_strength)
             || !finite(&[
                 material.metallic,
                 material.roughness,

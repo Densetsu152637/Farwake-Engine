@@ -28,6 +28,10 @@ pub struct MeshDraw3D {
     pub metallic_roughness_texture: Option<Arc<Texture>>,
     /// Normal map.
     pub normal_texture: Option<Arc<Texture>>,
+    /// sRGB emission map.
+    pub emissive_texture: Option<Arc<Texture>>,
+    /// Linear red-channel ambient occlusion map.
+    pub occlusion_texture: Option<Arc<Texture>>,
     /// Model matrix.
     pub model: [[f32; 4]; 4],
     /// Material parameters.

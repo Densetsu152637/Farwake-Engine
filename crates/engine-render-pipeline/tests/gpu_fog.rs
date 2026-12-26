@@ -1285,6 +1285,8 @@ fn blocker(gpu: &GpuContext, x: f32, y: [f32; 2], z: [f32; 2]) -> SceneMesh<'sta
         base_color: None,
         metallic_roughness: None,
         normal_map: None,
+        emissive_map: None,
+        occlusion_map: None,
         lightmap: None,
     }
 }
@@ -1944,6 +1946,8 @@ fn pane(gpu: &GpuContext, z: f32, tint: [f32; 4]) -> SceneMesh<'static> {
         base_color: None,
         metallic_roughness: None,
         normal_map: None,
+        emissive_map: None,
+        occlusion_map: None,
         lightmap: None,
     }
 }
@@ -2076,6 +2080,8 @@ fn mirror_scene(gpu: &GpuContext) -> [SceneMesh<'static>; 2] {
         base_color: None,
         metallic_roughness: None,
         normal_map: None,
+        emissive_map: None,
+        occlusion_map: None,
         lightmap: None,
     };
     [

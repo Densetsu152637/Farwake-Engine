@@ -105,6 +105,8 @@ fn draw<'a>(
         base_color: None,
         metallic_roughness: None,
         normal_map: None,
+        emissive_map: None,
+        occlusion_map: None,
         lightmap: None,
     }
 }

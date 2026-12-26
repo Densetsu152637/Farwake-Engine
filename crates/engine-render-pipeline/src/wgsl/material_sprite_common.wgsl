@@ -95,4 +95,6 @@ fn engine_lit_direct(surface: EngineSurface, world: vec3<f32>, v: vec3<f32>, fra
     return engine_direct_lighting_with_sun(surface, world, v, frag, material.options.w > 0.5, sun);
 }
 
+fn engine_emission(uv: vec2<f32>) -> vec3<f32> { return vec3<f32>(0.0); }
+fn engine_occlusion(uv: vec2<f32>) -> f32 { return 1.0; }
 fn engine_alpha_cutoff() -> f32 { return -1.0; }

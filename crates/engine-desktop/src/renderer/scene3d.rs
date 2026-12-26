@@ -13,9 +13,9 @@ use engine_project::rendering3d::{
     StreamFrame, TextureStreamMode,
 };
 use engine_render_pipeline::{
-    CascadeSettings, EngineVertex, FeatureOverrides, GpuContext, GpuMesh, GpuTexture, Light,
-    LightList, LightShape, MaterialParams, MaterialTarget, SceneMesh, ShadowFilter, ShadowSettings,
-    TextureStreams, ViewData, ViewId, compose_material,
+    CascadeSettings, EngineVertex, FeatureOverrides, GpuContext, GpuMaterialMap, GpuMesh,
+    GpuTexture, Light, LightList, LightShape, MaterialParams, MaterialTarget, SceneMesh,
+    ShadowFilter, ShadowSettings, TextureStreams, ViewData, ViewId, compose_material,
     indirect::{LightmapBinding, LightmapMode},
     names, photometric, validate_params,
     visibility::MeshVisibility,
@@ -275,6 +275,8 @@ pub(crate) fn material_params(draw: &MeshDraw3D) -> MaterialParams {
         cast_shadows: m.cast_shadows,
         transparent: m.transparent,
         alpha_cutoff: m.alpha_cutoff,
+        emissive: m.emissive,
+        occlusion_strength: m.occlusion_strength,
     }
 }
 
@@ -357,6 +359,7 @@ pub(crate) struct SceneUploads {
     /// Local bounds of every mesh of a drawn LOD chain, by `Arc` address.
     bounds: HashMap<usize, (Arc<Mesh>, Option<LocalBounds>)>,
     textures: HashMap<usize, (Arc<Texture>, Arc<GpuTexture>)>,
+    maps: HashMap<usize, (Arc<Texture>, Arc<GpuMaterialMap>)>,
     residency: Option<residency::Cache<Arc<GpuTexture>>>,
     lods: LodSelections,
     /// The persistent textures of external streams.
@@ -472,6 +475,30 @@ impl SceneUploads {
         Ok(Some(uploaded))
     }
 
+    // Packed maps are immutable, full-resolution catalog textures. Reuse
+    // the same buffer when one image supplies both channels.
+    fn upload_map(
+        &mut self,
+        gpu: &GpuContext,
+        source: &Option<Arc<Texture>>,
+        live: &mut HashSet<usize>,
+        stats: &mut RenderStats,
+    ) -> Result<Option<Arc<GpuMaterialMap>>> {
+        let Some(source) = source else {
+            return Ok(None);
+        };
+        let key = address(source);
+        live.insert(key);
+        if let Some((_, map)) = self.maps.get(&key) {
+            return Ok(Some(map.clone()));
+        }
+        let map =
+            GpuMaterialMap::rgba8(&gpu.device, [source.width, source.height], &source.pixels)?;
+        self.maps.insert(key, (source.clone(), map.clone()));
+        stats.texture_uploads += 1;
+        Ok(Some(map))
+    }
+
     /// Upload what `frame` needs (after [`validate_meshes`] and the sprite
     /// frame validation) and build the pipeline's mesh list. Authored LOD
     /// chains select one level per draw for `view` here, before any camera
@@ -495,6 +522,7 @@ impl SceneUploads {
         let mut live_meshes = HashSet::new();
         let mut live_bounds = HashSet::new();
         let mut live_textures = HashSet::new();
+        let mut live_maps = HashSet::new();
         let requested = view.features.get(names::HIZ_VISIBILITY) == Some(true);
         let wants_visibility = requested || !frame.mesh_options.is_empty();
         let previous = self.lods.take(view.id, view.reset_history);
@@ -554,6 +582,18 @@ impl SceneUploads {
                 base_color,
                 metallic_roughness,
                 normal_map,
+                emissive_map: self.upload_map(
+                    gpu,
+                    &draw.emissive_texture,
+                    &mut live_maps,
+                    &mut stats,
+                )?,
+                occlusion_map: self.upload_map(
+                    gpu,
+                    &draw.occlusion_texture,
+                    &mut live_maps,
+                    &mut stats,
+                )?,
                 lightmap: draw.lightmap.as_ref().map(lightmap_binding).transpose()?,
             });
             if wants_visibility {
@@ -570,7 +610,8 @@ impl SceneUploads {
         self.bounds.retain(|key, _| live_bounds.contains(key));
         self.textures.retain(|key, _| live_textures.contains(key));
         stats.cached_meshes = self.meshes.len();
-        stats.cached_textures += self.textures.len();
+        self.maps.retain(|key, _| live_maps.contains(key));
+        stats.cached_textures += self.textures.len() + self.maps.len();
         Ok(SceneInputs {
             meshes,
             visibility: wants_visibility.then_some(visibility),

@@ -146,9 +146,9 @@ supplied by another tool. Details and limits are in
 [indirect lighting](rendering-indirect.md#supplied-lightmaps-uv2).
 
 The model importer maps glTF base-color, metallic/roughness factors and textures,
-normal textures/scale and source normals into renderable assets. These textures
+normal textures/scale, source normals, emissive and occlusion properties into renderable assets. These textures
 must share UV set 0 or 1; conflicting sets are rejected rather than remapped
-silently. Emissive, occlusion, sampler modes and material
+silently. Sampler modes and material
 extensions remain preserved in the model asset but are not implemented by this
 material shader. The import warning reports these limits.
 
@@ -156,6 +156,61 @@ The model and texture-channel conventions follow the
 [Khronos glTF 2.0 specification, materials and Appendix B](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#materials)
 (accessed 2026-10-24). This renderer implements the specified base BRDF components;
 it does not claim complete glTF rendering conformance.
+
+## Emission and occlusion
+
+A built-in 3D `MeshMaterial` can make a sign glow in darkness and darken
+recesses under ambient lighting. For example, use these fields together.
+
+```json
+{
+  "emissive": [2.0, 0.5, 0.25],
+  "emissive_texture": "sign-lights",
+  "occlusion_texture": "sign-ao",
+  "occlusion_strength": 0.75
+}
+```
+
+- `emissive` is linear RGB (0 to 65504 per channel, default black). The renderer
+  multiplies it by the sRGB-decoded emission image or white when absent, then
+  adds it independently of base tint, direct illumination and shadows. It
+  also works on unlit meshes. It does not illuminate other objects.
+- The occlusion map multiplies indirect light by
+  `1 + occlusion_strength * (red - 1)`. Red is linear. Strength defaults to 1
+  and ranges from 0 to 1. Missing maps leave lighting unchanged. This affects
+  ambient, probe, lightmap and environment terms, including the fallback
+  specular used by SSR. Direct lighting, emission and unlit color stay intact.
+  The separate metallic-roughness red channel remains available for thickness.
+- Reimport glTF assets to apply `emissiveFactor`, `emissiveTexture` and
+  `occlusionTexture` with its strength. All material textures share one UV
+  set. Unsupported, missing or conflicting UVs for these maps fail import.
+  HDR emission above 1 can be authored after import. glTF extension-specific
+  intensity multipliers are outside this path. Use catalog textures with
+  nearest sampling and clamp addressing. The maps remain resident at full
+  resolution outside the optional mip cache. Sprites ignore these properties.
+  Custom mesh shaders and graphs cannot combine with these built-in controls.
+
+At 1920 × 1080 the feature adds zero passes, zero transient GPU target bytes
+and zero geometry. With SSR off, each shaded fragment needs at most two
+additional texel reads (one per map). The optional SSR surface pass reads
+occlusion once more to match the fallback specular. Constant emission needs
+no map read. The per-material uniform grows by 16 bytes before alignment.
+
+Each distinct packed map takes `8 + width * height * 4` persistent GPU bytes.
+An image shared between emission and occlusion uses a single buffer. Using
+it also as a regular texture requires separate texture storage. One 12-byte
+neutral buffer is shared. Map dimensions must fit the device 2D texture limit
+and the byte count must fit both `max_storage_buffer_binding_size` and
+`max_buffer_size` (a 4096² map fits a 128 MiB binding, an 8192² map does not).
+Devices with fewer than seven fragment storage bindings keep ordinary materials
+and constant emission. Mapped uploads return an error there. Omit the maps
+or reduce their size to lower memory use.
+
+Rust callers using explicit `MeshMaterial` or `MaterialParams` literals should
+add `emissive: [0.0; 3]` and `occlusion_strength: 1.0`. `MeshMaterial` and
+`MeshDraw3D` also take `emissive_texture` and `occlusion_texture` (default
+`None`). Native `SceneMesh` takes `emissive_map` and `occlusion_map` as optional
+`GpuMaterialMap::rgba8` uploads.
 
 ## Alpha cutouts
 
@@ -181,7 +236,7 @@ bytes and zero extra geometry. Color reuses its base sample. Each enabled
 auxiliary pass above adds one base sample per cutout fragment (per shadow view
 for shadows). The threshold occupies existing uniform padding. Bind groups
 reference the existing textures and uniforms. Solid draws share an unused
-80-byte persistent buffer for compatible layouts and skip auxiliary texture
+96-byte persistent buffer for compatible layouts and skip auxiliary texture
 sampling. A new RGBA8 base image costs four persistent bytes per texel at mip
 zero. For cheaper foliage, disable shadow casting or use ordinary opaque geometry.
 

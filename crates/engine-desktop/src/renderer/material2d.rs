@@ -161,6 +161,8 @@ impl Materials2d {
             normal_scale: m.normal_scale,
             subsurface: None,
             alpha_cutoff: None,
+            emissive: [0.0; 3],
+            occlusion_strength: 1.0,
             receive_shadows: false,
             cast_shadows: false,
             transparent: true,

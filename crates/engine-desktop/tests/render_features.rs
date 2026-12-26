@@ -161,6 +161,8 @@ fn streamed_scene(stream: &StreamFrame) -> SceneRenderFrame {
             texture: Some(stream.texture.clone()),
             metallic_roughness_texture: None,
             normal_texture: None,
+            emissive_texture: None,
+            occlusion_texture: None,
             model: Mat4::IDENTITY.to_cols_array_2d(),
             material: MeshMaterial {
                 unlit: true,
@@ -301,6 +303,8 @@ fn xr_eyes_render_into_external_targets_with_their_own_views() -> anyhow::Result
             texture: None,
             metallic_roughness_texture: None,
             normal_texture: None,
+            emissive_texture: None,
+            occlusion_texture: None,
             model: Mat4::IDENTITY.to_cols_array_2d(),
             material: MeshMaterial {
                 tint: [1.0, 0.0, 0.0, 1.0],

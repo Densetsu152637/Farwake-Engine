@@ -8,7 +8,7 @@ use crate::resources::{ENGINE_UV2_LAYOUT, ENGINE_VERTEX_LAYOUT, GpuTexture};
 use crate::scoped;
 use crate::shader::{
     LIT_WGSL, MOTION_WGSL, NORMALS_WGSL, SHADOW_WGSL, ShaderComposer, SurfaceOutput,
-    compose_mesh_material, lit_lightmap_source, lit_surface_source,
+    lit_lightmap_source, lit_surface_source, mesh_program,
 };
 use crate::targets::{
     DEPTH_FORMAT, HDR_FORMAT, MOTION_FORMAT, NORMALS_FORMAT, SURFACE_MATERIAL_FORMAT,
@@ -187,7 +187,7 @@ fn surface_program_pipeline(
     } else {
         LIT_WGSL.to_owned()
     };
-    let composed = compose_mesh_material(&lit_surface_source(&lit, output)?, indirect)?;
+    let composed = mesh_program(device, &lit_surface_source(&lit, output)?, indirect)?;
     scoped(device, || {
         let module = module(device, "engine surface material", &composed);
         Ok(surface_material_pipeline(
@@ -443,6 +443,9 @@ impl MeshRenderer {
             shadow_layout,
             shadow_index,
             sampler,
+            neutral_map: crate::resources::map_support(&device.limits())
+                .then(|| crate::GpuMaterialMap::rgba8(device, [1, 1], &[255; 4]))
+                .transpose()?,
             white,
         })
     }
@@ -493,9 +496,9 @@ impl MeshRenderer {
                 indirect && source.is_none(),
                 "lightmaps need the native indirect path and the built-in lit shader"
             );
-            compose_mesh_material(&lit_lightmap_source()?, true)?
+            mesh_program(&gpu.device, &lit_lightmap_source()?, true)?
         } else {
-            compose_mesh_material(key, indirect)?
+            mesh_program(&gpu.device, key, indirect)?
         };
         let device = &gpu.device;
         let layout = layout.context("indirect material layout unavailable")?;

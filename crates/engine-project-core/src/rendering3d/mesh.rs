@@ -243,6 +243,18 @@ pub struct MeshMaterial {
     pub metallic_roughness_texture: Option<String>,
     /// Normal map asset.
     pub normal_texture: Option<String>,
+    /// Linear RGB radiance multiplier. Defaults to black.
+    #[serde(skip_serializing_if = "no_emission")]
+    pub emissive: [f32; 3],
+    /// sRGB emission texture asset.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub emissive_texture: Option<String>,
+    /// Linear red-channel ambient occlusion asset.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub occlusion_texture: Option<String>,
+    /// Indirect occlusion strength in 0..=1.
+    #[serde(skip_serializing_if = "full_strength")]
+    pub occlusion_strength: f32,
     /// Optional built-in direct diffuse scattering profile.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subsurface: Option<Subsurface>,
@@ -266,6 +278,14 @@ pub struct MeshMaterial {
     /// Whether the draw receives shadows.
     pub receive_shadows: bool,
 }
+fn no_emission(rgb: &[f32; 3]) -> bool {
+    *rgb == [0.0; 3]
+}
+
+fn full_strength(strength: &f32) -> bool {
+    *strength == 1.0
+}
+
 impl Default for MeshMaterial {
     fn default() -> Self {
         Self {
@@ -274,6 +294,10 @@ impl Default for MeshMaterial {
             texture: None,
             metallic_roughness_texture: None,
             normal_texture: None,
+            emissive: [0.0; 3],
+            emissive_texture: None,
+            occlusion_texture: None,
+            occlusion_strength: 1.0,
             subsurface: None,
             normal_scale: 1.0,
             tint: [1.0; 4],
@@ -294,6 +318,26 @@ impl MeshMaterial {
     /// Returns `material.invalid` when the version, a factor, the tint or an asset reference is
     /// invalid.
     pub fn validate(&self) -> Result<()> {
+        if !self
+            .emissive
+            .iter()
+            .all(|v| v.is_finite() && *v >= 0.0 && *v <= 65504.0)
+            || !(0.0..=1.0).contains(&self.occlusion_strength)
+            || self.emissive_texture.as_ref().is_some_and(String::is_empty)
+            || self
+                .occlusion_texture
+                .as_ref()
+                .is_some_and(String::is_empty)
+            || (self.shader.is_some()
+                && (self.emissive != [0.0; 3]
+                    || self.emissive_texture.is_some()
+                    || self.occlusion_texture.is_some()))
+        {
+            return Err(Error::new(
+                "material.invalid",
+                "Built-in mesh emission requires finite RGB in 0..65504, nonempty map IDs and occlusion strength in 0..1",
+            ));
+        }
         if let Some(cutoff) = self.alpha_cutoff
             && (!(0.0..=1.0).contains(&cutoff) || self.transparent || self.shader.is_some())
         {

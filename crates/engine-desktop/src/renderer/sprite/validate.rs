@@ -67,7 +67,14 @@ impl<B: RenderBackend> SpriteRenderer<B> {
         let extra: Vec<_> = frame
             .meshes
             .iter()
-            .flat_map(|d| [&d.metallic_roughness_texture, &d.normal_texture])
+            .flat_map(|d| {
+                [
+                    &d.metallic_roughness_texture,
+                    &d.normal_texture,
+                    &d.emissive_texture,
+                    &d.occlusion_texture,
+                ]
+            })
             .flatten()
             .cloned()
             .chain(

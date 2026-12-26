@@ -90,6 +90,8 @@ fn frame_of(size: u32, scene_value: f32, generation: FrameGenerationSettings) ->
         texture: None,
         metallic_roughness_texture: None,
         normal_texture: None,
+        emissive_texture: None,
+        occlusion_texture: None,
         model: Mat4::from_translation(Vec3::new(0.0, 0.0, -2.0)).to_cols_array_2d(),
         material: MeshMaterial {
             tint: [1.0; 4],

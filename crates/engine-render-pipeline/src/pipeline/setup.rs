@@ -71,17 +71,20 @@ pub(super) fn layouts(device: &wgpu::Device) -> PipelineLayouts {
         }),
         material_textures: device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("engine::material textures"),
-            entries: &[
-                texture(0, float, d2),
-                wgpu::BindGroupLayoutEntry {
-                    binding: 1,
-                    visibility: all,
-                    ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
-                    count: None,
-                },
-                texture(2, float, d2),
-                texture(3, float, d2),
-            ],
+            entries: &crate::resources::map_layout(
+                device,
+                &[
+                    texture(0, float, d2),
+                    wgpu::BindGroupLayoutEntry {
+                        binding: 1,
+                        visibility: all,
+                        ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
+                        count: None,
+                    },
+                    texture(2, float, d2),
+                    texture(3, float, d2),
+                ],
+            ),
         }),
         material_params: device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("engine::material uniforms"),

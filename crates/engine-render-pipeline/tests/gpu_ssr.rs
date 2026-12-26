@@ -102,6 +102,8 @@ impl Harness {
             base_color: None,
             metallic_roughness: None,
             normal_map: None,
+            emissive_map: None,
+            occlusion_map: None,
             lightmap: None,
         }
     }
@@ -120,6 +122,8 @@ impl Harness {
             base_color: None,
             metallic_roughness: None,
             normal_map: None,
+            emissive_map: None,
+            occlusion_map: None,
             lightmap: None,
         }
     }
@@ -668,6 +672,8 @@ fn the_surface_material_describes_lit_surfaces_and_marks_the_rest_non_reflective
         base_color: None,
         metallic_roughness: None,
         normal_map: None,
+        emissive_map: None,
+        occlusion_map: None,
         lightmap: None,
     });
     let mut view = h.view(ViewId::MAIN, SIZE);

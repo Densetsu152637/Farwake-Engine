@@ -185,6 +185,8 @@ fn scene_mesh<'a>(id: &'a str, mesh: &Arc<GpuMesh>, position: Vec3) -> SceneMesh
         base_color: None,
         metallic_roughness: None,
         normal_map: None,
+        emissive_map: None,
+        occlusion_map: None,
         lightmap: None,
     }
 }
