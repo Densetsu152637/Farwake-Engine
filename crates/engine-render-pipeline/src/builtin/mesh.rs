@@ -47,8 +47,41 @@ pub struct Subsurface {
     pub quality: SubsurfaceQuality,
 }
 
-/// Six vec4s in mesh EngineMaterial. Sprites have a separate layout.
-pub(crate) const MATERIAL_BYTES: u64 = 96;
+/// Optional direct-light surface layers, all channels in 0..=1.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MaterialLayers {
+    /// Strength of the dielectric top layer.
+    pub clear_coat: f32,
+    /// Perceptual roughness of the coat, independent of the base.
+    pub coat_roughness: f32,
+    /// Strength of the grazing fabric lobe beneath the coat.
+    pub sheen: f32,
+    /// Linear fabric colour.
+    pub sheen_tint: [f32; 3],
+}
+
+impl Default for MaterialLayers {
+    fn default() -> Self {
+        Self {
+            clear_coat: 0.0,
+            coat_roughness: 0.2,
+            sheen: 0.0,
+            sheen_tint: [1.0; 3],
+        }
+    }
+}
+
+impl MaterialLayers {
+    fn valid(self) -> bool {
+        self.sheen_tint
+            .into_iter()
+            .chain([self.clear_coat, self.coat_roughness, self.sheen])
+            .all(|v| (0.0..=1.0).contains(&v))
+    }
+}
+
+/// Eight vec4s in mesh EngineMaterial. Sprites have a separate layout.
+pub(crate) const MATERIAL_BYTES: u64 = 128;
 
 /// Material values of the built-in contract (`EngineMaterial` + `maps`).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -65,6 +98,8 @@ pub struct MaterialParams {
     pub metallic: f32,
     /// Perceptual roughness, `0..=1`.
     pub roughness: f32,
+    /// Dielectric coat and fabric sheen for built-in lit meshes.
+    pub layers: Option<MaterialLayers>,
     /// Built-in mesh diffuse scattering. Disabled by default.
     pub subsurface: Option<Subsurface>,
     /// Strength of the normal map.
@@ -88,6 +123,7 @@ impl Default for MaterialParams {
             unlit: false,
             metallic: 0.0,
             roughness: 0.5,
+            layers: None,
             subsurface: None,
             normal_scale: 1.0,
             receive_shadows: true,
@@ -207,7 +243,7 @@ struct TextureKey([u64; 9]);
 struct MaterialKey {
     program: u64,
     textures: TextureKey,
-    values: [u32; 28],
+    values: [u32; 36],
     indirect: Option<Vec<u32>>,
 }
 
@@ -330,10 +366,10 @@ impl GpuInstance {
 }
 
 /// `EngineMaterial` (tint, options) and `maps` of a mesh.
-fn material_values(mesh: &SceneMesh<'_>) -> ([f32; 24], [f32; 4]) {
+fn material_values(mesh: &SceneMesh<'_>) -> ([f32; 32], [f32; 4]) {
     let p = &mesh.params;
     let flag = |b: bool| if b { 1.0 } else { 0.0 };
-    let mut material = [0.0; 24];
+    let mut material = [0.0; 32];
     material[..8].copy_from_slice(&[
         p.tint[0],
         p.tint[1],
@@ -352,6 +388,16 @@ fn material_values(mesh: &SceneMesh<'_>) -> ([f32; 24], [f32; 4]) {
     } else {
         0.0
     };
+    if let Some(layers) = p.layers
+        && mesh.shader.is_none()
+        && !p.unlit
+        && (layers.clear_coat > 0.0 || layers.sheen > 0.0)
+    {
+        material[24] = layers.clear_coat;
+        material[25] = layers.coat_roughness;
+        material[28..31].copy_from_slice(&layers.sheen_tint);
+        material[31] = layers.sheen;
+    }
     if let Some(s) = p.subsurface
         && mesh.shader.is_none()
         && !p.unlit
@@ -414,6 +460,10 @@ pub fn validate_params(params: &MaterialParams) -> Result<()> {
         params.emissive.iter().all(|v| (0.0..=65504.0).contains(v))
             && (0.0..=1.0).contains(&params.occlusion_strength),
         "invalid emissive factor or occlusion strength"
+    );
+    ensure!(
+        params.layers.is_none_or(MaterialLayers::valid),
+        "coat and sheen values must be in 0..1"
     );
     if let Some(profile) = params.subsurface {
         ensure!(

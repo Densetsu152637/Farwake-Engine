@@ -417,8 +417,12 @@ HDR colour, alpha for blending). It declares **no bindings**: any
   present, y normal scale, z metallic-roughness map present). Mesh uniforms
   append three vec4s (`scatter`, `scatter_tint`, `slab`) for
   [subsurface scattering](rendering-subsurface.md). The mesh material binding
-  now appends `emission` (linear RGB and effective occlusion strength) for
-  96 bytes total. Sprite uniforms keep the original two vec4s.
+  appends `emission` (linear RGB and effective occlusion strength), followed
+  by two vec4s for [surface layers](rendering3d.md#clear-coat-and-sheen).
+  `coat.xy` stores weight and roughness. `sheen` stores RGB tint and weight.
+  The mesh material totals 128 bytes. Sprite uniforms keep the original two vec4s.
+  Low-level WGSL that constructs `EngineLightPoint` directly needs a final
+  `EngineLayers()` argument for disabled layers. `EngineSurface` is unchanged.
 - On devices with seven fragment storage bindings, mesh group 1 bindings 9
   and 10 hold read-only [emission and occlusion](rendering3d.md#emission-and-occlusion)
   buffers. Existing texture slots and sampler counts stay unchanged.

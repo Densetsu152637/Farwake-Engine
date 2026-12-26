@@ -1359,3 +1359,6 @@ fn shared_shadow_tiles_and_light_metadata_are_isolated_and_reset_each_frame() ->
 
 #[path = "gpu_lights/subsurface.rs"]
 mod subsurface;
+
+#[path = "gpu_lights/layers.rs"]
+mod layers;

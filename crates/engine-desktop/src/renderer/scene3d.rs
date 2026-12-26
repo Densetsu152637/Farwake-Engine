@@ -256,6 +256,12 @@ pub(crate) fn material_params(draw: &MeshDraw3D) -> MaterialParams {
         metallic: m.metallic,
         roughness: m.roughness,
         normal_scale: m.normal_scale,
+        layers: m.layers.map(|l| engine_render_pipeline::MaterialLayers {
+            clear_coat: l.clear_coat,
+            coat_roughness: l.coat_roughness,
+            sheen: l.sheen,
+            sheen_tint: l.sheen_tint,
+        }),
         subsurface: m.subsurface.map(|s| engine_render_pipeline::Subsurface {
             distance: s.distance,
             strength: s.strength,

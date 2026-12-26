@@ -229,6 +229,40 @@ impl Subsurface {
     }
 }
 
+/// Optional direct-light surface layers, all channels in 0..=1.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct MaterialLayers {
+    /// Strength of the dielectric top layer.
+    pub clear_coat: f32,
+    /// Perceptual roughness of the coat, independent of the base.
+    pub coat_roughness: f32,
+    /// Strength of the grazing fabric lobe beneath the coat.
+    pub sheen: f32,
+    /// Linear fabric colour.
+    pub sheen_tint: [f32; 3],
+}
+
+impl Default for MaterialLayers {
+    fn default() -> Self {
+        Self {
+            clear_coat: 0.0,
+            coat_roughness: 0.2,
+            sheen: 0.0,
+            sheen_tint: [1.0; 3],
+        }
+    }
+}
+
+impl MaterialLayers {
+    fn valid(self) -> bool {
+        self.sheen_tint
+            .into_iter()
+            .chain([self.clear_coat, self.coat_roughness, self.sheen])
+            .all(|v| (0.0..=1.0).contains(&v))
+    }
+}
+
 /// Material of a mesh draw.
 #[derive(Component, Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(default, deny_unknown_fields)]
@@ -255,6 +289,9 @@ pub struct MeshMaterial {
     /// Indirect occlusion strength in 0..=1.
     #[serde(skip_serializing_if = "full_strength")]
     pub occlusion_strength: f32,
+    /// Dielectric coat and fabric sheen for built-in lit meshes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub layers: Option<MaterialLayers>,
     /// Optional built-in direct diffuse scattering profile.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subsurface: Option<Subsurface>,
@@ -298,6 +335,7 @@ impl Default for MeshMaterial {
             emissive_texture: None,
             occlusion_texture: None,
             occlusion_strength: 1.0,
+            layers: None,
             subsurface: None,
             normal_scale: 1.0,
             tint: [1.0; 4],
@@ -336,6 +374,12 @@ impl MeshMaterial {
             return Err(Error::new(
                 "material.invalid",
                 "Built-in mesh emission requires finite RGB in 0..65504, nonempty map IDs and occlusion strength in 0..1",
+            ));
+        }
+        if self.layers.is_some_and(|layers| !layers.valid()) {
+            return Err(Error::new(
+                "material.invalid",
+                "Coat and sheen values must be in 0..1",
             ));
         }
         if let Some(cutoff) = self.alpha_cutoff

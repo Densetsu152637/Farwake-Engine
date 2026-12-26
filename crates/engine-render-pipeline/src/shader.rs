@@ -548,6 +548,23 @@ mod tests {
     use super::*;
 
     #[test]
+    fn surface_layers_use_arithmetic_only() {
+        let brdf = validate_wgsl(BRDF_WGSL).unwrap();
+        assert!(
+            brdf.functions
+                .iter()
+                .any(|(_, f)| f.name.as_deref() == Some("engine_layered_light"))
+        );
+        assert!(brdf.global_variables.is_empty());
+        assert!(
+            !brdf
+                .types
+                .iter()
+                .any(|(_, ty)| matches!(ty.inner, naga::TypeInner::Image { .. }))
+        );
+    }
+
+    #[test]
     fn restricted_mesh_layout_keeps_constant_emission_without_map_bindings() {
         let mut limits = wgpu::Limits::default();
         assert!(crate::resources::map_support(&limits));

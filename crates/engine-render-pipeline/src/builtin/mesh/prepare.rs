@@ -274,7 +274,7 @@ impl MeshRenderer {
                 indirect_sources.insert(textures, value.environments);
             }
             let (material, maps) = material_values(mesh);
-            let mut bits = [0u32; 28];
+            let mut bits = [0u32; 36];
             for (slot, value) in bits.iter_mut().zip(material.iter().chain(&maps)) {
                 *slot = value.to_bits();
             }

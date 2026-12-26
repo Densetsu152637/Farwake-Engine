@@ -16,6 +16,7 @@ struct EngineLightPoint {
     v: vec3<f32>,
     shadows: bool,
     profile: EngineDiffusion,
+    layers: EngineLayers,
 }
 
 fn engine_diffusion(n: vec3<f32>, scatter: vec4<f32>, tint: vec4<f32>, slab: f32) -> EngineDiffusion {

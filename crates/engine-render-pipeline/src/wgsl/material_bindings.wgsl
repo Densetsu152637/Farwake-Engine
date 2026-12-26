@@ -16,6 +16,9 @@ struct EngineMaterial {
     slab: vec4<f32>,
     // Linear RGB radiance and occlusion strength (zero when absent).
     emission: vec4<f32>,
+    // Coat weight and roughness, then fabric RGB and weight.
+    coat: vec4<f32>,
+    sheen: vec4<f32>,
 }
 
 @group(1) @binding(0) var image: texture_2d<f32>;
@@ -33,7 +36,8 @@ fn engine_lit_direct(surface: EngineSurface, world: vec3<f32>, v: vec3<f32>, fra
         profile = engine_diffusion(surface.normal, material.scatter, material.scatter_tint,
             select(material.slab.x, material.slab.x * red, material.slab.y > 0.5));
     }
-    let point = EngineLightPoint(surface, world, v, material.options.w > 0.5, profile);
+    let layers = EngineLayers(material.coat.xy, material.sheen);
+    let point = EngineLightPoint(surface, world, v, material.options.w > 0.5, profile, layers);
     return engine_direct_at(point, frag, sun);
 }
 

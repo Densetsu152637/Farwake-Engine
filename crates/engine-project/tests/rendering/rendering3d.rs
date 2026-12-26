@@ -804,3 +804,61 @@ fn alpha_cutout_extracts_and_rejects_invalid_or_conflicting_modes() {
         );
     }
 }
+
+#[test]
+fn surface_layers_extract_with_defaults_and_reject_invalid_controls() {
+    let dir = fixture();
+    let path = dir.path().join("scene.json");
+    let mut scene: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    scene["entities"][2]["components"]["MeshMaterial"] =
+        json!({"layers":{"clear_coat":0.75,"sheen":0.5,"sheen_tint":[0.25,0.5,1]}});
+    fs::write(path, scene.to_string()).unwrap();
+    let project = Project::load(dir.path().join("project.json")).unwrap();
+    let game = Runtime::new(project).unwrap();
+    let layers = game.extract_scene_frame().unwrap().meshes[0]
+        .material
+        .layers
+        .unwrap();
+    assert_eq!(
+        layers,
+        MaterialLayers {
+            clear_coat: 0.75,
+            coat_roughness: 0.2,
+            sheen: 0.5,
+            sheen_tint: [0.25, 0.5, 1.0]
+        }
+    );
+    assert!(
+        serde_json::to_value(MeshMaterial::default())
+            .unwrap()
+            .get("layers")
+            .is_none()
+    );
+    for invalid in [
+        MaterialLayers {
+            clear_coat: -0.1,
+            ..layers
+        },
+        MaterialLayers {
+            coat_roughness: f32::NAN,
+            ..layers
+        },
+        MaterialLayers {
+            sheen: 1.1,
+            ..layers
+        },
+        MaterialLayers {
+            sheen_tint: [f32::INFINITY; 3],
+            ..layers
+        },
+    ] {
+        assert!(
+            MeshMaterial {
+                layers: Some(invalid),
+                ..Default::default()
+            }
+            .validate()
+            .is_err()
+        );
+    }
+}

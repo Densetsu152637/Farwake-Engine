@@ -101,8 +101,9 @@ roughness floor to bound the specular singularity. Every light of the view
 (clustered for local lights) contributes through `engine::lighting`. Direct lighting is linear;
 RGBA8 sRGB targets encode output. Values above the target range clip. Ambient is
 a simple diffuse term, not environment-map lighting or global illumination.
-There is no HDR tone mapper, IBL, clear coat, transmission or multi-scattering
-compensation in this shader.
+For direct dielectric highlights and fabric response, see
+[clear coat and sheen](#clear-coat-and-sheen). Environment lighting is handled
+by the [indirect material path](rendering-indirect.md).
 
 Base-color textures decode as sRGB, multiplied by linear vertex color and tint.
 Metallic-roughness data uses **B for metalness and G for roughness**, multiplied
@@ -156,6 +157,50 @@ The model and texture-channel conventions follow the
 [Khronos glTF 2.0 specification, materials and Appendix B](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#materials)
 (accessed 2026-10-24). This renderer implements the specified base BRDF components;
 it does not claim complete glTF rendering conformance.
+
+## Clear coat and sheen
+
+Use `MeshMaterial.layers` on a built-in lit mesh. For example, this lacquered
+fabric has a neutral highlight above a warm grazing sheen.
+
+```json
+{
+  "layers": {
+    "clear_coat": 0.65,
+    "coat_roughness": 0.25,
+    "sheen": 0.4,
+    "sheen_tint": [1.0, 0.35, 0.15]
+  }
+}
+```
+
+All values are finite in [0, 1]. The two weights default to zero, coat
+roughness to 0.2 and linear tint to white. Omitting the block or setting both
+weights to zero uses the original lighting calculation. Unlit meshes, custom
+shaders and sprites ignore the block.
+
+These are direct-light approximations using the shaded normal, existing
+shadow visibility and light selection. They do not add a second environment
+lookup, alter baked lighting, or dim emission.
+
+- The fabric lobe brightens when both the viewer and the light graze the
+  surface. For direction `d`, let `g(d) = (1 - clamp(N·d, 0, 1))²`. The
+  lobe is `sheen × tint × 6/π × g(view) × g(light)`. The cosine-weighted
+  integral of `g(light)` is π/6. Reserving the larger directional weight
+  from the substrate bounds how much reflected energy the fabric can add.
+- The outer dielectric uses a neutral Smith GGX lobe. Its Schlick reflectance
+  starts at 4%. Reflection uses the smallest of the view, light and
+  half-vector Fresnel factors, while the base loses the larger view/light
+  share. This conservative approximation can darken the base at grazing
+  angles. Roughness is independent of the underlying material. GGX alpha is
+  at least 0.02, even at zero roughness, and widens for area emitters.
+
+At 1920 × 1080, enabling either layer adds arithmetic per incident light,
+zero passes, zero texture samples, zero transient GPU bytes, no geometry and
+no persistent textures. The material uniform grows by 32 bytes before alignment
+even when disabled. For lower cost, omit the block or enable just one lobe.
+Rust `MeshMaterial` and `MaterialParams` literals can use `layers: None`.
+For the native WGSL layout see the [material contract](rendering-architecture.md#material-shader-contract).
 
 ## Emission and occlusion
 
@@ -236,7 +281,7 @@ bytes and zero extra geometry. Color reuses its base sample. Each enabled
 auxiliary pass above adds one base sample per cutout fragment (per shadow view
 for shadows). The threshold occupies existing uniform padding. Bind groups
 reference the existing textures and uniforms. Solid draws share an unused
-96-byte persistent buffer for compatible layouts and skip auxiliary texture
+128-byte persistent buffer for compatible layouts and skip auxiliary texture
 sampling. A new RGBA8 base image costs four persistent bytes per texel at mip
 zero. For cheaper foliage, disable shadow casting or use ordinary opaque geometry.
 

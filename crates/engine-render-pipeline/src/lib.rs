@@ -75,8 +75,8 @@ mod view;
 pub mod visibility;
 
 pub use builtin::mesh::{
-    GpuInstance, MAX_SCENE_MESHES, MaterialParams, SceneMesh, Subsurface, SubsurfaceQuality,
-    id_hash, validate_params,
+    GpuInstance, MAX_SCENE_MESHES, MaterialLayers, MaterialParams, SceneMesh, Subsurface,
+    SubsurfaceQuality, id_hash, validate_params,
 };
 pub use builtin::passes::{DepthExport, HdrOutputJob, HdrOutputPass};
 pub use context::{

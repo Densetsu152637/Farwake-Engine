@@ -342,6 +342,7 @@ fn material(digest: &mut Digest, material: &MeshMaterial) {
         occlusion_texture: _,
         occlusion_strength: _,
         normal_scale: _,
+        layers: _,     // Direct lighting only.
         subsurface: _, // Direct lighting only.
         tint: [red, green, blue, _],
         unlit,

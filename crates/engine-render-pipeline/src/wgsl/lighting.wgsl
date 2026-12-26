@@ -340,7 +340,7 @@ fn engine_shadow_map_visibility(light: EngineLight, world: vec3<f32>, n: vec3<f3
 // (x visibility, y 1 = replace the shadow-map visibility, 0 = multiply it).
 fn engine_light_contribution_screen(light: EngineLight, surface: EngineSurface, world: vec3<f32>, v: vec3<f32>, receive_shadows: bool, screen: vec2<f32>) -> vec3<f32> {
     var local: EngineDiffusion;
-    return engine_light_at(light, EngineLightPoint(surface, world, v, receive_shadows, local), screen);
+    return engine_light_at(light, EngineLightPoint(surface, world, v, receive_shadows, local, EngineLayers()), screen);
 }
 
 fn engine_light_at(light: EngineLight, point: EngineLightPoint, screen: vec2<f32>) -> vec3<f32> {
@@ -363,19 +363,26 @@ fn engine_light_at(light: EngineLight, point: EngineLightPoint, screen: vec2<f32
     }
     let brdf = engine_brdf(surface, v, incident.l);
     var specular = brdf.specular;
+    var extent = 0.0;
     if light.kind == ENGINE_LIGHT_AREA {
         // Representative-point energy normalisation (widened lobe).
         let alpha = max(surface.roughness, 0.045) * max(surface.roughness, 0.045);
         let radius = sqrt(4.0 * light.params.x * light.params.y / ENGINE_PI);
-        let wide = clamp(alpha + radius / (2.0 * max(length(light.position - world), 0.0001)), 0.0, 1.0);
+        extent = radius / (2.0 * max(length(light.position - world), 0.0001));
+        let wide = clamp(alpha + extent, 0.0, 1.0);
         specular *= (alpha / wide) * (alpha / wide);
     }
+    var substrate: vec3<f32>;
     if point.profile.samples > 0u {
         let diffuse = engine_diffuse_irradiance(light, point, incident.irradiance * visibility, screen);
-        return brdf.diffuse * diffuse + specular * incident.irradiance * visibility
+        substrate = brdf.diffuse * diffuse + specular * incident.irradiance * visibility
             + engine_slab_radiance(light, point, screen);
+    } else {
+        substrate = (brdf.diffuse + specular) * incident.irradiance * visibility;
     }
-    return (brdf.diffuse + specular) * incident.irradiance * visibility;
+    if point.layers.coat.x == 0.0 && point.layers.sheen.w == 0.0 { return substrate; }
+    return engine_layered_light(point.layers, surface.normal, v, incident.l, extent,
+                                incident.irradiance * visibility, substrate);
 }
 
 // --------------------------------------------------------- clustering
@@ -431,7 +438,7 @@ fn engine_direct_lighting(surface: EngineSurface, world: vec3<f32>, v: vec3<f32>
 // screen visibility replaces it. The other lights are unchanged.
 fn engine_direct_lighting_with_sun(surface: EngineSurface, world: vec3<f32>, v: vec3<f32>, frag: vec2<f32>, receive_shadows: bool, sun: f32) -> vec3<f32> {
     var local: EngineDiffusion;
-    return engine_direct_at(EngineLightPoint(surface, world, v, receive_shadows, local), frag, sun);
+    return engine_direct_at(EngineLightPoint(surface, world, v, receive_shadows, local, EngineLayers()), frag, sun);
 }
 
 fn engine_direct_at(point: EngineLightPoint, frag: vec2<f32>, sun: f32) -> vec3<f32> {
