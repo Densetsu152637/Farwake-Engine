@@ -45,6 +45,7 @@
   "blockedReason": "",
   "depends": [
     "lit-translucent-particles",
+    "vfx-effect-shaders",
     "vfx-particle-appearance"
   ],
   "forest": "F-phy-fields-wind",

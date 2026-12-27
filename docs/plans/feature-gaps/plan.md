@@ -111,7 +111,7 @@ Open gates: none.
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| vfx-cpu-particles-events | Add a CPU particle mode with game access, events, sub-emitters, lights and decals | pr | large | pending | fnd-scene-extract, fnd-script-builtins, vfx-particle-motion | yes |  |
+| vfx-cpu-particles-events | Add a CPU particle mode with game access, events, sub-emitters, lights and decals | pr | large | pending | fnd-scene-extract, fnd-script-builtins, vfx-particle-appearance, vfx-particle-motion | yes |  |
 | vfx-effect-instances | Add effect assets with spawnable instances controlled by scripts, gameplay and timelines | pr | large | pending | ani-skeleton-modular, fnd-scene-extract, fnd-script-builtins, fnd-sequencer-tracks-split, phy-contact-data, vfx-emission-timing, wld-prefab-spawn, wld-sequence-tracks | yes |  |
 | vfx-effect-scalability | Add project-driven effect budgets, significance culling, bounds and debug reports | pr | few-medium | pending | edt-shell-registries, fnd-play-channel, fnd-scene-extract, plt-scalability, vfx-effect-instances, vfx-emission-timing | yes |  |
 | vfx-effect-shaders | Allow custom WGSL, particle material graphs and scene-data sampling in effects | pr | large | pending | aud-mix-inspection, mat-displacement, mat-graph-nodes, vfx-emission-shapes, vfx-module-stack | yes |  |
@@ -120,7 +120,7 @@ Open gates: none.
 | vfx-module-stack | Add a reusable effect module stack with custom particle attributes | pr | large | pending | vfx-cpu-particles-events, vfx-effect-instances, vfx-particle-appearance, vfx-particle-motion | yes |  |
 | vfx-particle-appearance | Add per-particle variation, lifetime curves, alignment, flipbooks and mesh particles | pr | large | pending | fnd-scene-extract, vfx-emission-timing |  |  |
 | vfx-particle-motion | Add particle forces, scene wind, drag limits and collider or kill-volume interaction | pr | large | pending | fnd-scene-extract, lit-shared-wind, vfx-emission-timing |  |  |
-| vfx-particle-shading | Improve particle lighting, fading, sorting, distortion and motion vectors | pr | large | pending | lit-translucent-particles, vfx-particle-appearance |  |  |
+| vfx-particle-shading | Improve particle lighting, fading, sorting, distortion and motion vectors | pr | large | pending | lit-translucent-particles, vfx-effect-shaders, vfx-particle-appearance |  |  |
 | vfx-preview-templates | Add editor effect preview with stepping and a sample effect library | pr | few-medium | pending | edt-shell-registries, vfx-effect-instances, vfx-emission-timing, vfx-particle-appearance | yes |  |
 | vfx-screen-effects | Add staged full-screen passes with frame history, see-through highlight and screen fade or flash | pr | large | pending | fnd-script-builtins, mat-scene-inputs, ren-view-layers, wld-sequence-tracks | yes |  |
 | vfx-trails-lines | Add ribbon, trail, beam and scripted line rendering | pr | large | pending | fnd-components-split, fnd-scene-extract, fnd-script-builtins, vfx-emission-timing | yes |  |
@@ -1065,6 +1065,7 @@ graph TD
   n216 --> n223
   n85 --> n224
   n86 --> n224
+  n231 --> n224
   n232 --> n224
   n29 --> n225
   n85 --> n225
@@ -1100,6 +1101,7 @@ graph TD
   n129 --> n232
   n229 --> n232
   n132 --> n233
+  n227 --> n233
   n231 --> n233
   n76 --> n234
   n225 --> n234
@@ -6572,10 +6574,10 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: yes, Extends the capability-checked script boundary with particle built-ins and event payloads.
-- Depends on: `fnd-scene-extract`, `fnd-script-builtins`, `vfx-particle-motion`
+- Depends on: `fnd-scene-extract`, `fnd-script-builtins`, `vfx-particle-appearance`, `vfx-particle-motion`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/events.rs`, `crates/engine-project-core/src/particles/cpu_particles_events.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project-logic/src/scripting/cpu_particles_events.rs`, `crates/engine-project/src/runtime/render3d/light.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/cpu_particles_events.rs`, `docs/particles-cpu-particles-events.md`, `crates/engine-render-pipeline/src/particles`, `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-project/src/runtime/cpu_particles_events.rs`, `crates/engine-project/src/runtime/render3d/camera.rs`
+- Paths: `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-project-core/src/events.rs`, `crates/engine-project-core/src/particles/cpu_particles_events.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project-logic/src/scripting/cpu_particles_events.rs`, `crates/engine-project/src/runtime/cpu_particles_events.rs`, `crates/engine-project/src/runtime/render3d/camera.rs`, `crates/engine-project/src/runtime/render3d/light.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/cpu_particles_events.rs`, `docs/particles-cpu-particles-events.md`
 - PRs: none
 - Issues: none
 
@@ -6798,7 +6800,7 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: no
-- Depends on: `lit-translucent-particles`, `vfx-particle-appearance`
+- Depends on: `lit-translucent-particles`, `vfx-effect-shaders`, `vfx-particle-appearance`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-project-core/src/particles/particle_shading.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/builtin/mesh.rs`, `crates/engine-render-pipeline/src/builtin/mesh/draw.rs`, `crates/engine-render-pipeline/src/particles`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/particle_shading.rs`, `crates/engine-render-pipeline/src/wgsl/motion.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_composite.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_order.wgsl`, `crates/engine-render-pipeline/tests/gpu_particles`, `docs/particles-particle-shading.md`, `docs/rendering-temporal.md`
