@@ -23,6 +23,7 @@
     "motion-history",
     "world-render"
   ],
+  "forest": "F-gpu-meshes",
   "group": "assets",
   "id": "gpu-meshes",
   "issues": [],
@@ -37,5 +38,6 @@
   "securityReason": "",
   "size": "large",
   "status": "pending",
-  "title": "Stream static geometry and demote GPU buffers into the RAM cache"
+  "title": "Stream static geometry and demote GPU buffers into the RAM cache",
+  "tree": "gpu-meshes"
 }

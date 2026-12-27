@@ -16,6 +16,7 @@
   "depends": [
     "io-workers"
   ],
+  "forest": "F-asset-audio",
   "group": "assets",
   "id": "asset-audio",
   "issues": [],
@@ -30,5 +31,6 @@
   "securityReason": "",
   "size": "large",
   "status": "pending",
-  "title": "Stream audio into RAM by default through persistent workers"
+  "title": "Stream audio into RAM by default through persistent workers",
+  "tree": "asset-audio"
 }
