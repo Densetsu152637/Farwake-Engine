@@ -23,7 +23,7 @@
     {
       "done": false,
       "origin": "lit-sky-sources",
-      "text": "Are existing atmosphere images unchanged by default, and do malformed HDR files return errors?"
+      "text": "Are existing atmosphere images unchanged by default, and do malformed or oversized HDR files (stated caps on dimension, file size and decoded bytes) return errors?"
     }
   ],
   "aliases": [],

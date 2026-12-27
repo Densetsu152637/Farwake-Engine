@@ -1,25 +1,27 @@
 {
   "acceptance": [
     {
-      "text": "Does an editor test zoom and multi-select nodes on the graph canvas and edit a parameter through a typed widget in place of raw JSON?",
       "done": false,
-      "origin": "edt-anim-editors"
+      "origin": "edt-anim-editors",
+      "text": "Does an editor test zoom and multi-select nodes on the graph canvas and edit a parameter through a typed widget in place of raw JSON?"
     },
     {
-      "text": "Does a test read active state, transition progress, node weights and parameters from a running player through a public API and an MCP tool?",
       "done": false,
-      "origin": "edt-anim-editors"
+      "origin": "edt-anim-editors",
+      "text": "Does a test read active state, transition progress, node weights and parameters from a running player through a public API and an MCP tool?"
     },
     {
-      "text": "Does an editor test step an in-editor preview of an animation graph and show the canvas highlighting the active state and transition?",
       "done": false,
-      "origin": "edt-anim-editors"
+      "origin": "edt-anim-editors",
+      "text": "Does an editor test step an in-editor preview of an animation graph and show the canvas highlighting the active state and transition?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
     "ani-clip-curves-sync",
+    "ani-graph-composition",
+    "ani-layers-additive",
     "edt-shell-registries"
   ],
   "forest": "F-ais-live-debug",
@@ -45,5 +47,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add zoom, typed widgets and live debugging to the animation graph editor",
-  "tree": "edt-anim-editors"
+  "tree": "ais-live-debug"
 }

@@ -26,18 +26,20 @@
   "depends": [
     "fnd-scene3d-split",
     "lit-light-properties",
+    "lit-sky-sources",
     "mat-params-instances",
     "mat-texture-import"
   ],
-  "forest": "F-aud-video-playback",
+  "forest": "F-mat-scene-inputs",
   "group": "mat",
   "id": "mat-ui-light-textures",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes mat-038, mat-039, mat-078. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-ui/src/ui_tree/mod.rs, crates/engine-project/src/runtime/render3d/light.rs, crates/engine-render-pipeline/src/lighting/sky.rs; these are not path conflicts. This node adds the textured skybox pass, and lighting/sky.rs is a full edit, not a hook line. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (asset kind entry and validation arm), crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-tooling/src/lightmap/collect/digest.rs, crates/engine-desktop/src/renderer/paths/inputs.rs, crates/engine-project/src/runtime/weather/particles.rs. Struct-literal field lines in tests, benches and examples that a new field stops compiling are allowed too. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
+  "notes": "Priority medium. Closes mat-038, mat-039, mat-078. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-ui/src/ui_tree/mod.rs, crates/engine-project/src/runtime/render3d/light.rs, crates/engine-render-pipeline/src/lighting/sky.rs; these are not path conflicts. lit-sky-sources owns the sky pass; this node adds the cubemap asset, the material cube sample and feeds the asset to that sky source; lighting/sky.rs is a full edit, not a hook line. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (asset kind entry and validation arm), crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-tooling/src/lightmap/collect/digest.rs, crates/engine-desktop/src/renderer/paths/inputs.rs, crates/engine-project/src/runtime/weather/particles.rs. Struct-literal field lines in tests, benches and examples that a new field stops compiling are allowed too. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
   "paths": [
     "crates/engine-desktop/src/renderer/material2d.rs",
     "crates/engine-desktop/src/renderer/scene3d/light.rs",
+    "crates/engine-desktop/src/renderer/scene3d/upload.rs",
     "crates/engine-desktop/src/renderer/sprite.rs",
     "crates/engine-project-core/src/catalog.rs",
     "crates/engine-project-core/src/content/loaders.rs",

@@ -57,7 +57,11 @@
     "crates/engine-render-wgpu/src/frame.rs",
     "crates/engine-render/src/command.rs",
     "crates/engine-render/src/headless.rs",
-    "crates/engine-render/src/resources.rs"
+    "crates/engine-render/src/resources.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/prepare.rs",
+    "crates/engine-project/src/runtime/render.rs",
+    "crates/engine-project-core/src/runtime/frame.rs",
+    "crates/engine-render/src/state.rs"
   ],
   "prs": [],
   "repos": [],

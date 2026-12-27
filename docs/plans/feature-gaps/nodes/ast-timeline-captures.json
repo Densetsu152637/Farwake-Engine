@@ -19,6 +19,11 @@
       "done": false,
       "origin": "ast-timeline-captures",
       "text": "Does a test replay a recorded gameplay session visually using the ren-take-replay take format rather than a new recorder?"
+    },
+    {
+      "done": false,
+      "origin": "ast-timeline-captures",
+      "text": "Do named tests show oversized, truncated, wrong-version and over-count capture files rejected with an error before large allocation, and capture history bounded by a stated cap?"
     }
   ],
   "aliases": [],

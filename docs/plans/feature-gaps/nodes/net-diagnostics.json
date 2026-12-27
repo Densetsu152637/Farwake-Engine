@@ -19,6 +19,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "net-replication-objects",
     "uiu-debug-tools"
   ],
   "forest": "F-net-backend-services",
@@ -30,10 +31,10 @@
   "paths": [
     "crates/engine-net-replication/src/server",
     "crates/engine-net-replication/src/telemetry.rs",
+    "crates/engine-project-net/src/networking/delta",
     "crates/engine-project-net/src/networking/inspect.rs",
     "crates/engine-project-net/src/networking/status.rs",
-    "crates/engine-project-ui/src/diagnostics.rs",
-    "crates/engine-project-net/src/networking/delta"
+    "crates/engine-project-ui/src/diagnostics.rs"
   ],
   "prs": [],
   "repos": [],

@@ -24,6 +24,11 @@
       "text": "Does an engine-project test load a project whose mix declaration authors a group effect chain and a send, and hear both in offline output?",
       "done": false,
       "origin": "aud-bus-effects"
+    },
+    {
+      "done": false,
+      "origin": "aud-bus-effects",
+      "text": "Does a test show non-finite or out-of-stated-range delay, feedback, frequency and Q values, more effects or sends than stated caps, and send cycles rejected with a typed error before any buffer is allocated?"
     }
   ],
   "aliases": [],
@@ -51,8 +56,8 @@
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Sizes audio buffers and filters from authored project documents.",
   "size": "large",
   "status": "pending",
   "title": "Add authored filters, dynamics, echo, ducking and sends",

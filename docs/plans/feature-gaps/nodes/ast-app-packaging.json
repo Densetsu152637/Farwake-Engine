@@ -18,7 +18,7 @@
     {
       "done": false,
       "origin": "ast-app-packaging",
-      "text": "Do pre and post package hooks run only when explicitly allowed, and does a build report list steps, included assets and sizes?"
+      "text": "Does a test show pre and post package hooks refused unless allowed by a command-line flag or per-user setting, never by any project file, run without a shell and with a stated timeout, and does a build report list steps, included assets and sizes?"
     },
     {
       "done": false,
@@ -28,7 +28,7 @@
     {
       "done": false,
       "origin": "ast-app-packaging",
-      "text": "Does a test show signing, installer and notarisation tool paths and identities taken only from flags, environment or per-user settings, never from project files, and run without a shell?"
+      "text": "Does a test show signing, installer and notarisation tool paths and identities, and the FFmpeg source path, taken only from flags, environment or per-user settings, never from project files, with the tools run without a shell?"
     }
   ],
   "aliases": [],

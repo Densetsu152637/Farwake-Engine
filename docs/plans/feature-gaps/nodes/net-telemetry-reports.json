@@ -24,6 +24,11 @@
       "done": false,
       "origin": "net-telemetry-reports",
       "text": "Does a test show nothing uploaded without consent or an endpoint, and a deletion request removing that player's stored data?"
+    },
+    {
+      "done": false,
+      "origin": "net-telemetry-reports",
+      "text": "Do tests show the collector rejecting oversized, malformed and over-rate uploads before storing them, with stated per-upload, rate and total storage caps, and a deletion request honoured only with the unguessable per-install secret that uploaded the data?"
     }
   ],
   "aliases": [],

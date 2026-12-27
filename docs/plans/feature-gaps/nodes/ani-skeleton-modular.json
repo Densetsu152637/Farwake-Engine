@@ -19,6 +19,11 @@
       "text": "Does an opt-in recompute produce correct normals and tangents for a morph without normal deltas, leaving default output unchanged?",
       "done": false,
       "origin": "ani-skeleton-modular"
+    },
+    {
+      "done": false,
+      "origin": "ani-skeleton-modular",
+      "text": "Does the skeleton asset loader reject oversize files, joint and socket counts over stated caps, parent cycles, duplicate names and sockets on unknown bones with typed errors, shown by fixtures?"
     }
   ],
   "aliases": [],

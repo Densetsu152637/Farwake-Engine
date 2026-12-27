@@ -25,14 +25,15 @@
   "blockedReason": "",
   "depends": [
     "fnd-scene3d-split",
-    "fnd-scene-extract"
+    "fnd-scene-extract",
+    "ren-view-layers"
   ],
   "forest": "F-geo-decals",
   "group": "geo",
   "id": "geo-decals",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes geo-084, geo-086, geo-088. Add an opt-out receive_decals flag, default true, written to a per-pixel mask in the prepass. Entity decals are extracted in runtime/render3d/decals.rs, which resolves their texture IDs, and are drawn together with Camera3D.decals. Registration lines allowed in: crates/engine-project/src/runtime/render3d.rs, crates/engine-project/src/runtime/render3d/camera.rs, crates/engine-render-pipeline/src/context.rs, crates/engine-render-pipeline/src/pipeline.rs, and existing struct literals of the extended frame and mesh-draw types (runtime/retained.rs, runtime/weather/particles.rs, tests, examples, benches). Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
+  "notes": "Priority high. Closes geo-084, geo-086, geo-088. Add an opt-out receive_decals flag, default true, written to a per-pixel mask in the prepass. Entity decals are extracted in runtime/render3d/decals.rs, which resolves their texture IDs, and are drawn together with Camera3D.decals. Registration lines allowed in: crates/engine-project/src/runtime/render3d.rs, crates/engine-project/src/runtime/render3d/camera.rs, crates/engine-render-pipeline/src/context.rs, crates/engine-render-pipeline/src/pipeline.rs, and existing struct literals of the extended frame and mesh-draw types (runtime/retained.rs, runtime/weather/particles.rs, tests, examples, benches). Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. Receiver layer masks use the object layer bits that ren-view-layers carries to SceneMesh; add no second layer field.",
   "paths": [
     "crates/engine-desktop/src/renderer/decals.rs",
     "crates/engine-desktop/src/renderer/scene3d/upload.rs",

@@ -19,6 +19,11 @@
       "done": false,
       "origin": "lit-lightmap-shading",
       "text": "Is bicubic sampling an opt-in setting verified by an image test, with existing lightmap assets loading and rendering unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "lit-lightmap-shading",
+      "text": "Do malformed-input tests show oversized, truncated or dimension-mismatched directional and shadowmask payloads rejected with an error, counted against the existing indirect byte limit?"
     }
   ],
   "aliases": [],

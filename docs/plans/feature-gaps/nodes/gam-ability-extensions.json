@@ -19,6 +19,11 @@
       "done": false,
       "origin": "gam-ability-extensions",
       "text": "Does a loopback test show a predicted ability confirmed and rolled back, including a periodic effect, without game-written RPCs?"
+    },
+    {
+      "done": false,
+      "origin": "gam-ability-extensions",
+      "text": "Do tests show the server rejecting activation for an actor the peer does not own, for an ungranted or unknown ability and for malformed wire data, and capping request rate and pending predictions per peer at stated caps?"
     }
   ],
   "aliases": [],

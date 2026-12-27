@@ -14,6 +14,11 @@
       "done": false,
       "origin": "ani-2d-skeletal",
       "text": "Do rigid sprites produce the same draws as before?"
+    },
+    {
+      "done": false,
+      "origin": "ani-2d-skeletal",
+      "text": "Does a test show a sprite skin with more vertices or bones than stated caps, out-of-range triangle or bone indices, or non-finite weights rejected with a typed error before a draw is built?"
     }
   ],
   "aliases": [],
@@ -39,8 +44,8 @@
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Indexes authored mesh and weight data from project content.",
   "size": "large",
   "status": "pending",
   "title": "Add 2D skeletal rigging and skinned sprites",

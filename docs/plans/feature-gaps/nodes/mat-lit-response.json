@@ -52,7 +52,13 @@
     "crates/engine-render-pipeline/src/wgsl/material_bindings.wgsl",
     "crates/engine-render-pipeline/tests/gpu_lights",
     "crates/engine-tooling/src/lightmap/collect/digest.rs",
-    "crates/engine-world-render/src/foliage"
+    "crates/engine-world-render/src/foliage",
+    "crates/engine-project-core/src/rendering3d/frame.rs",
+    "crates/engine-project/src/runtime/retained.rs",
+    "crates/engine-desktop/src/renderer/scene3d/upload.rs",
+    "crates/engine-render-pipeline/src/pipeline/setup.rs",
+    "crates/engine-render-pipeline/src/indirect/scene.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/prepare.rs"
   ],
   "prs": [],
   "repos": [],

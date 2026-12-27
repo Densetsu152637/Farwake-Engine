@@ -1,59 +1,62 @@
 {
   "acceptance": [
     {
-      "text": "Do synthetic-signal fixtures show, each when on, noise suppression cutting stationary noise by at least 10 dB, echo return loss enhancement of at least 20 dB after 2 s, gain control holding output within 3 dB of target, and voice activity detection with at least 200 ms hangover?",
       "done": false,
-      "origin": "aud-voice-processing"
+      "origin": "aud-voice-processing",
+      "text": "Do synthetic-signal fixtures show, each when on, noise suppression cutting stationary noise by at least 10 dB, echo return loss enhancement of at least 20 dB after 2 s, gain control holding output within 3 dB of target, and voice activity detection with at least 200 ms hangover?"
     },
     {
-      "text": "Do tests show capture and voice-activity transmission off until the game enables them and the player opts in, a queryable transmitting state, and default device and push-to-talk behaviour unchanged?",
       "done": false,
-      "origin": "aud-voice-processing"
+      "origin": "aud-voice-processing",
+      "text": "Do tests show capture and voice-activity transmission off until the game enables them and the player opts in, a queryable transmitting state, and default device and push-to-talk behaviour unchanged?"
     },
     {
-      "text": "Does a fake-device test read raw PCM only while capture is on, never when it is off?",
       "done": false,
-      "origin": "aud-voice-processing"
+      "origin": "aud-voice-processing",
+      "text": "Does a fake-device test read raw PCM only while capture is on, never when it is off?"
     },
     {
-      "text": "Does a test list and select input and output devices by ID and show mic and per-speaker volume changing the output?",
       "done": false,
-      "origin": "aud-voice-processing"
+      "origin": "aud-voice-processing",
+      "text": "Does a test list and select input and output devices by ID and show mic and per-speaker volume changing the output?"
     },
     {
-      "text": "Is per-participant talking state and energy level queryable for local and remote speakers in a named test?",
       "done": false,
-      "origin": "aud-voice-processing"
+      "origin": "aud-voice-processing",
+      "text": "Is per-participant talking state and energy level queryable for local and remote speakers in a named test?"
     },
     {
-      "text": "Can a game depending only on the engine facade run capture-to-playback voice in an example?",
       "done": false,
-      "origin": "aud-voice-processing"
+      "origin": "aud-voice-processing",
+      "text": "Can a game depending only on the engine facade run capture-to-playback voice in an example?"
     }
   ],
   "aliases": [],
   "blockedReason": "Owner decision: Which permissively licensed echo cancellation and noise suppression dependency to approve, including any unsafe or native code it brings.",
-  "depends": [],
+  "depends": [
+    "aud-voice-budget",
+    "aud-voice-channels"
+  ],
   "group": "aud",
   "id": "aud-voice-processing",
   "issues": [],
   "kind": "pr",
   "notes": "Priority high. Closes aud-079, aud-080, aud-086, aud-117, aud-118, net-082, net-125. Expects: a permissively licensed echo cancellation and noise suppression library approved as a dependency; manual listening check with a real microphone and speakers. Output device listing and switching by ID already exist in engine-audio; reuse them and add input device selection to CaptureSession. The echo canceller takes its far-end reference from the engine-audio mixed output, so game audio is cancelled as well as voice playback. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it.",
   "paths": [
-    "crates/engine-net-voice/src",
-    "crates/engine-net-voice/src/receiver.rs",
-    "crates/engine-project-net/src/networking/voice.rs",
-    "crates/engine-voice-audio/src",
-    "crates/engine/src/lib.rs",
-    "docs/voice-audio.md",
-    "crates/engine-voice-audio/Cargo.toml",
-    "crates/engine/Cargo.toml",
-    "crates/engine/examples",
-    "crates/engine-project-net/src/networking/mod.rs",
+    "crates/engine-audio/src/device.rs",
+    "crates/engine-audio/src/lib.rs",
     "crates/engine-audio/src/output",
     "crates/engine-audio/src/output.rs",
-    "crates/engine-audio/src/device.rs",
-    "crates/engine-audio/src/lib.rs"
+    "crates/engine-net-voice/src",
+    "crates/engine-net-voice/src/receiver.rs",
+    "crates/engine-project-net/src/networking/mod.rs",
+    "crates/engine-project-net/src/networking/voice.rs",
+    "crates/engine-voice-audio/Cargo.toml",
+    "crates/engine-voice-audio/src",
+    "crates/engine/Cargo.toml",
+    "crates/engine/examples",
+    "crates/engine/src/lib.rs",
+    "docs/voice-audio.md"
   ],
   "prs": [],
   "repos": [],

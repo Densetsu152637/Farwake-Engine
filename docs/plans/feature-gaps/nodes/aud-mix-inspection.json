@@ -29,6 +29,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "aud-bus-effects",
     "aud-mix-tree",
     "edt-shell-registries",
     "fnd-play-channel"

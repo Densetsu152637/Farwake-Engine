@@ -51,7 +51,9 @@
     "crates/engine-render-pipeline/src/shader.rs",
     "crates/engine-render-pipeline/src/wgsl/lit.wgsl",
     "crates/engine-render-pipeline/src/wgsl/material_bindings.wgsl",
-    "crates/engine-render-pipeline/src/wgsl/mesh_maps.wgsl"
+    "crates/engine-render-pipeline/src/wgsl/mesh_maps.wgsl",
+    "crates/engine-desktop/src/renderer/scene3d/upload.rs",
+    "crates/engine-desktop/src/renderer/scene3d/mesh.rs"
   ],
   "prs": [],
   "repos": [],

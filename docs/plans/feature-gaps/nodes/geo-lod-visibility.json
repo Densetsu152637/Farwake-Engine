@@ -32,14 +32,15 @@
     "fnd-components-split",
     "fnd-scene3d-split",
     "geo-instance-data",
-    "ren-debug-views"
+    "ren-debug-views",
+    "ren-view-layers"
   ],
   "forest": "F-ais-debug-draw",
   "group": "geo",
   "id": "geo-lod-visibility",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes geo-040, geo-115, geo-021, geo-047, geo-048, mat-117. Expects: Import-time LOD generation from the mesh-levels node, for authored test content only. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/rendering3d.rs; these are not path conflicts. No render layer exists: add a layer u8 (default 0) and draw distance in a new MeshVisibilityRange component in rendering3d/lod_visibility.rs; hook line allowed in components.rs. Registration lines allowed in: crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/rendering3d/camera.rs (field for per-layer distances, LOD bias and maximum level, if held on the camera), crates/engine-project/src/runtime/render3d.rs, crates/engine-desktop/src/renderer/render.rs, and existing struct literals of the extended frame types (tests, examples, benches). Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
+  "notes": "Priority high. Closes geo-040, geo-115, geo-021, geo-047, geo-048, mat-117. Expects: Import-time LOD generation from the mesh-levels node, for authored test content only. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/rendering3d.rs; these are not path conflicts. Use the wld-entity-state layer component; add no second layer. MeshVisibilityRange in rendering3d/lod_visibility.rs holds only the draw distance, and per-layer distances are keyed by those layers; hook line allowed in components.rs. Registration lines allowed in: crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/rendering3d/camera.rs (field for per-layer distances, LOD bias and maximum level, if held on the camera), crates/engine-project/src/runtime/render3d.rs, crates/engine-desktop/src/renderer/render.rs, and existing struct literals of the extended frame types (tests, examples, benches). Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
   "paths": [
     "crates/engine-desktop/src/renderer/scene3d/lod.rs",
     "crates/engine-desktop/src/renderer/scene3d/upload.rs",

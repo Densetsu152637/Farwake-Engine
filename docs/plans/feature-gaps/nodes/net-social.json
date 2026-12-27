@@ -19,6 +19,11 @@
       "done": false,
       "origin": "net-social",
       "text": "Does a fake-Steam test show friends, presence and a join request surfaced to the game?"
+    },
+    {
+      "done": false,
+      "origin": "net-social",
+      "text": "Do tests show stated caps in OnlineLimits on friends, blocks, pending requests and invites per user (incoming and outgoing), party size and total stored entries, with over-limit requests refused with a typed error and pending invites expiring?"
     }
   ],
   "aliases": [],

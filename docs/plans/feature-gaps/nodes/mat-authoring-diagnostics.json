@@ -24,6 +24,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "edt-anim-editors",
     "edt-shell-registries",
     "fnd-scene3d-split",
     "fnd-scene-extract",

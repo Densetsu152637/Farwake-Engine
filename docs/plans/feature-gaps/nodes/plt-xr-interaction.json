@@ -44,10 +44,10 @@
     "crates/engine-project-core/src/xr",
     "crates/engine-project-core/src/xr.rs",
     "crates/engine-project-ui/src/xr_interaction.rs",
+    "crates/engine-project/src/xr",
     "crates/engine-project/src/xr.rs",
     "crates/engine-xr/src/bridge.rs",
-    "docs/xr.md",
-    "crates/engine-project/src/xr"
+    "docs/xr.md"
   ],
   "prs": [],
   "repos": [],
@@ -56,5 +56,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add XR grab and select, locomotion, UI ray pointer and a keyboard and mouse simulator",
-  "tree": "plt-xr-host"
+  "tree": "plt-scalability"
 }

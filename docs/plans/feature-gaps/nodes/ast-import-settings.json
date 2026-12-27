@@ -13,7 +13,7 @@
     {
       "done": false,
       "origin": "ast-import-settings",
-      "text": "Do tests show cubic-spline clips playing, every clip attached to the prefab, and strip and fan primitives importing?"
+      "text": "Do tests show every step and linear clip attached to the prefab, and strip and fan primitives importing?"
     },
     {
       "done": false,
@@ -29,22 +29,19 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-ast-content-cook",
+  "forest": "F-ast-import-settings",
   "group": "ast",
   "id": "ast-import-settings",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ast-014, ast-015, ast-002, ast-019, ast-022. Expects: Coordinate with optimisation-0.12/asset-release, which also edits engine-assets import.rs. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts. Cubic clips need a cubic mode through engine-animation, ClipDocument sampling (simulation/clip.rs, which has only step and linear) and simulation/imported.rs, which rejects them today. AnimationPlayer holds a single clip, so attaching every clip needs a defaulted addition that leaves existing documents unchanged. Keep stored import settings in this node's own file beside the asset, not a new manifest field.",
+  "notes": "Priority high. Closes ast-014, ast-015, ast-002, ast-019, ast-022. Expects: Coordinate with optimisation-0.12/asset-release, which also edits engine-assets import.rs. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts. AnimationPlayer holds a single clip, so attaching every clip needs a defaulted addition that leaves existing documents unchanged. Keep stored import settings in this node's own file beside the asset, not a new manifest field. Cubic sampling belongs to ani-import-fidelity.",
   "paths": [
-    "crates/engine-animation/src/clip.rs",
     "crates/engine-animation/src/player.rs",
     "crates/engine-assets/src/import",
     "crates/engine-assets/src/import.rs",
     "crates/engine-mcp/src/tools/model_import.rs",
     "crates/engine-project-core/src/model_import",
     "crates/engine-project-core/src/model_import.rs",
-    "crates/engine-project-core/src/simulation/clip.rs",
-    "crates/engine-project-core/src/simulation/imported.rs",
     "crates/engine-project-core/src/simulation/types.rs",
     "crates/engine-tooling/src/cli/import_settings.rs"
   ],
@@ -55,5 +52,5 @@
   "size": "large",
   "status": "pending",
   "title": "Store per-asset import settings and reimport in place when sources change",
-  "tree": "ast-content-cook"
+  "tree": "ast-import-settings"
 }

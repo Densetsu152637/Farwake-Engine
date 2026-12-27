@@ -110,6 +110,12 @@
       "title": "Content-only updates and layout report"
     },
     {
+      "id": "F-ast-import-settings",
+      "pinned": false,
+      "repo": "",
+      "title": "Stored import settings and reimport"
+    },
+    {
       "id": "F-ast-play-debug",
       "pinned": false,
       "repo": "",
@@ -1258,6 +1264,30 @@
       "note": "moved lit-translucent-particles to forest F-lit-planar-translucent-reflections",
       "op": "forest-move",
       "rev": 98
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-ast-import-settings with ast-import-settings",
+      "op": "forest-add",
+      "rev": 99
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees wld-world-build and geo-proxy-bake of forest F-geo-foliage-rendering",
+      "op": "forest-join",
+      "rev": 100
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees ais-live-debug and edt-anim-editors of forest F-ais-live-debug",
+      "op": "forest-join",
+      "rev": 101
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved mat-ui-light-textures to forest F-mat-scene-inputs",
+      "op": "forest-move",
+      "rev": 102
     }
   ],
   "schema": 3,

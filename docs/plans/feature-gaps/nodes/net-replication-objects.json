@@ -39,21 +39,21 @@
   "notes": "[foundation] Priority high. Closes net-026, net-027, net-028, net-031, net-118, net-119. Expects: Prefab instantiation from the project/world area that can be called at runtime by prefab ID. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-net/src/networking/attach.rs, crates/engine-project-net/src/networking/replica.rs; these are not path conflicts. Client-side and server-side prefab spawns go through the wld-prefab-spawn API; engine-project-net cannot depend on engine-project, so anything it calls must be reachable from engine-project-core. Add no second spawn path. Registration lines allowed in: crates/engine-net-replication/src/error.rs, crates/engine-project/src/runtime/mod.rs.",
   "paths": [
     "crates/engine-net-replication/src/client.rs",
+    "crates/engine-net-replication/src/lib.rs",
+    "crates/engine-net-replication/src/limits.rs",
+    "crates/engine-net-replication/src/packet.rs",
+    "crates/engine-net-replication/src/registry.rs",
     "crates/engine-net-replication/src/server",
     "crates/engine-net-replication/src/value.rs",
+    "crates/engine-net-replication/src/wire.rs",
     "crates/engine-project-core/src/networking",
+    "crates/engine-project-core/src/runtime/spawn.rs",
     "crates/engine-project-net/src/networking/attach.rs",
     "crates/engine-project-net/src/networking/delta",
-    "crates/engine-project-net/src/networking/registry.rs",
-    "crates/engine-project-net/src/networking/replica.rs",
-    "crates/engine-net-replication/src/registry.rs",
-    "crates/engine-net-replication/src/packet.rs",
-    "crates/engine-net-replication/src/wire.rs",
-    "crates/engine-net-replication/src/limits.rs",
-    "crates/engine-net-replication/src/lib.rs",
     "crates/engine-project-net/src/networking/delta.rs",
     "crates/engine-project-net/src/networking/mod.rs",
-    "crates/engine-project-core/src/runtime/spawn.rs",
+    "crates/engine-project-net/src/networking/registry.rs",
+    "crates/engine-project-net/src/networking/replica.rs",
     "crates/engine-project/src/runtime/prefab_spawn.rs"
   ],
   "prs": [],
@@ -63,5 +63,5 @@
   "size": "large",
   "status": "pending",
   "title": "Replicate runtime objects, components, parents, entity references, collections and player objects",
-  "tree": "net-replication-objects"
+  "tree": "net-online-identity"
 }

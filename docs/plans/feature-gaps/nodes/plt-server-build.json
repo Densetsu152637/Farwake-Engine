@@ -26,7 +26,7 @@
   "id": "plt-server-build",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes plt-036, net-003. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/mod.rs; these are not path conflicts. The server package and server-only or client-only content separation are plt-server-package. A dedicated-server game depends on `engine` with default-features = false.",
+  "notes": "Priority high. Closes plt-036, net-003. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/mod.rs; these are not path conflicts. The server package and server-only or client-only content separation are plt-server-package. A dedicated-server game depends on `engine` with default-features = false. With video compiled out, keep register, tick and shutdown in src/video.rs as no-op stubs so runtime/ needs no edit.",
   "paths": [
     "crates/engine-audio/Cargo.toml",
     "crates/engine-audio/src/lib.rs",
@@ -49,7 +49,6 @@
     "crates/engine-desktop/src/lib.rs",
     "crates/engine-tooling/src/lib.rs",
     "crates/engine-project/src/lib.rs",
-    "crates/engine-project/src/runtime",
     "crates/engine/Cargo.toml",
     "crates/engine-tooling/src/cli/run.rs"
   ],

@@ -29,14 +29,15 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "ani-graph-core"
+    "ani-graph-core",
+    "plt-game-cpu"
   ],
   "forest": "F-ais-anim-coupling",
   "group": "ani",
   "id": "ani-crowd-performance",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ani-093, ani-094, ani-096, ani-111. Expects: Visibility and camera distance supplied by the runtime (crates/engine-project/src/runtime/cull.rs); engine-cpu worker pool. The headless crowd example is crates/engine-project/examples/animation_crowd.rs. Visibility and camera distance are passed from engine-project into engine-project-sim, which cannot depend on engine-project. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it.",
+  "notes": "Priority high. Closes ani-093, ani-094, ani-096, ani-111. Expects: Visibility and camera distance supplied by the runtime (crates/engine-project/src/runtime/cull.rs); engine-cpu worker pool. The headless crowd example is crates/engine-project/examples/animation_crowd.rs. Visibility and camera distance are passed from engine-project into engine-project-sim, which cannot depend on engine-project. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. Offscreen and distance reduced-rate evaluation feeds the plt-game-cpu significance and budget scheduler; add no second update-rate mechanism.",
   "paths": [
     "crates/engine-project-core/src/simulation/descriptors.rs",
     "crates/engine-project-core/src/simulation/types.rs",

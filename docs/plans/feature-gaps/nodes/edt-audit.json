@@ -19,6 +19,11 @@
       "done": false,
       "origin": "edt-audit",
       "text": "Does analysis output grouped performance findings while default validate results stay unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "edt-audit",
+      "text": "Does a test show cyclic and over-limit asset references and an oversize rule file ending in a diagnostic within stated node, depth and byte caps?"
     }
   ],
   "aliases": [],
@@ -37,7 +42,7 @@
     "crates/engine-editor/src/portable/audit.rs",
     "crates/engine-mcp/src/tools/assets.rs",
     "crates/engine-mcp/src/tools/project.rs",
-    "crates/engine-project-core/src/schema/validate.rs",
+    "crates/engine-project-core/src/schema/audit.rs",
     "crates/engine-tooling/src/cli/project.rs"
   ],
   "prs": [],

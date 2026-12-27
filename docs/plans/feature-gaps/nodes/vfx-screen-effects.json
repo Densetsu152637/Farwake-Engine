@@ -29,6 +29,11 @@
       "done": false,
       "origin": "vfx-screen-effects",
       "text": "Is the frame byte-identical when nothing is enabled?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-screen-effects",
+      "text": "Does a named test show stated caps on screen passes per view, material source size and history targets, with over-cap input rejected by a named diagnostic before any GPU allocation while the frame still renders?"
     }
   ],
   "aliases": [],

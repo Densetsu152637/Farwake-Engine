@@ -19,6 +19,11 @@
       "done": false,
       "origin": "net-session-lifecycle",
       "text": "With reconnect retention off by default, does disconnect still revoke ownership as today?"
+    },
+    {
+      "done": false,
+      "origin": "net-session-lifecycle",
+      "text": "Does a test show retained disconnected slots capped by a stated limit (default no larger than the peer limit), with those beyond the cap revoked and despawned, and expired slots removed?"
     }
   ],
   "aliases": [],

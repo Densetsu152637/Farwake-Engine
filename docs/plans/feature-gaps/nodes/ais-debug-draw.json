@@ -25,6 +25,7 @@
   "blockedReason": "",
   "depends": [
     "ais-movement",
+    "ais-navmesh-queries",
     "edt-shell-registries"
   ],
   "forest": "F-ais-debug-draw",

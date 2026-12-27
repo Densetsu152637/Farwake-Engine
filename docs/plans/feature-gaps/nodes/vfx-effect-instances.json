@@ -24,6 +24,11 @@
       "done": false,
       "origin": "vfx-effect-instances",
       "text": "Do scenes without effect assets or the new fields behave as before?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-instances",
+      "text": "Are effect documents over stated caps on bytes, emitters, parameters and events, and spawn requests or event payloads over their stated caps, rejected with named errors before allocation, shown by named tests?"
     }
   ],
   "aliases": [],
