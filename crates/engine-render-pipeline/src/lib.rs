@@ -67,6 +67,7 @@ pub mod readback;
 mod resources;
 pub mod shader;
 pub mod shadows;
+mod source_cache;
 pub mod sprite_lighting;
 pub mod ssr;
 mod streams;
@@ -130,6 +131,8 @@ pub use resources::{
 };
 pub use shader::{LIT_WGSL, MaterialTarget, ShaderComposer, compose_material, validate_wgsl};
 pub use shadows::{ShadowAtlasConfig, ShadowRenderView, cascade_splits};
+#[doc(hidden)]
+pub use source_cache::SourceCache;
 pub use ssr::{MAX_SSR_STEPS, SsrSettings};
 pub use streams::{MAX_STREAMS, StreamMode, TextureStreams};
 pub use targets::{
