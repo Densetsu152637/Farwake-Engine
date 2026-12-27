@@ -8,7 +8,7 @@
     {
       "done": false,
       "origin": "geo-tile-painting",
-      "text": "Does one Undo revert a whole tile stroke, including its asset file change on save?"
+      "text": "Does `cargo test -p engine-editor tile_paint_undo_redo` show one Undo reverting a whole tile paint stroke and one Redo reapplying it, each including its asset file change on save?"
     },
     {
       "done": false,

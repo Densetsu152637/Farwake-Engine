@@ -97,6 +97,7 @@ digraph plan {
   "gam-input-devices" [label="gam-input-devices\npending"];
   "gam-interaction-damage" [label="gam-interaction-damage\npending"];
   "gam-script-authoring" [label="gam-script-authoring\npending"];
+  "gam-text-script-debug" [label="gam-text-script-debug\npending"];
   "gam-time-timers" [label="gam-time-timers\npending"];
   "geo-2d-drawing" [label="geo-2d-drawing\npending"];
   "geo-decals" [label="geo-decals\npending"];
@@ -331,6 +332,7 @@ digraph plan {
   "geo-mesh-geometry" -> "ast-importers";
   "fnd-play-channel" -> "ast-play-debug";
   "gam-script-authoring" -> "ast-play-debug";
+  "gam-text-script-debug" -> "ast-play-debug";
   "ast-perf-markers" -> "ast-timeline-captures";
   "edt-shell-registries" -> "ast-timeline-captures";
   "net-diagnostics" -> "ast-timeline-captures";
@@ -428,6 +430,7 @@ digraph plan {
   "fnd-editor-controller-modules" -> "gam-script-authoring";
   "fnd-play-channel" -> "gam-script-authoring";
   "gam-time-timers" -> "gam-script-authoring";
+  "gam-script-authoring" -> "gam-text-script-debug";
   "fnd-script-builtins" -> "gam-time-timers";
   "fnd-components-split" -> "geo-2d-drawing";
   "fnd-scene3d-split" -> "geo-decals";
@@ -565,6 +568,7 @@ digraph plan {
   "lit-sky-sources" -> "mat-ui-light-textures";
   "mat-params-instances" -> "mat-ui-light-textures";
   "mat-texture-import" -> "mat-ui-light-textures";
+  "uiu-text-effects" -> "mat-ui-light-textures";
   "net-replication-objects" -> "net-ability-replication";
   "net-online-identity" -> "net-backend-services";
   "ast-content-archive" -> "net-content-delivery";

@@ -594,7 +594,6 @@ Parts of a planned gap that no plan node delivers.
 | uiu-023 | Reading notch and rounded-corner insets from a mobile or console operating system | No mobile or console host exists (docs/features/deferred.md); desktop insets are authored or host-provided. |
 | uiu-031 | Touch drag and touch inertia scrolling | Touch input is deferred (gam-096 in docs/features/deferred.md: needs touch hardware); inertia is delivered for pointer drag. |
 | uiu-067 | Keyboards of touch devices and consoles | No mobile or console host exists (docs/features/deferred.md); this node covers the Steam platform keyboard request and the built-in fallback. |
-| uiu-059 | Project material shaders on glyph faces (gradients are delivered by uiu-text-effects) | They need the UI custom material of mat-ui-light-textures, and a dependency of uiu-text-effects on it closes a forest cycle. |
 | edt-070 | Static analysis of code | Game code is Rust, checked by cargo and clippy; the engine has no code analyser and no plan node owns one. |
 | edt-083 | Mesh generation and editing calls from graph and text scripts | The engine's scripting library for this is native Rust (engine::mesh_edit); the script host has no mesh value or mesh asset handle and no plan node adds one. |
 | edt-100 | Array slice preview | The engine has no texture array asset type to preview and no node adds one. |
@@ -607,3 +606,8 @@ Parts of a planned gap that no plan node delivers.
 | plt-122 | Mobile and console software keyboards | No mobile or console host exists. |
 | plt-068 | Vendor passthrough extensions beyond environment blend modes | Vendor specific and unverifiable without a headset. |
 | plt-058 | AR interaction simulation | The engine has no AR features to simulate (plt-070 to plt-073 are deferred in docs/features/deferred.md). |
+| ani-111 | Import-time generation of skeletal mesh LOD chains | Authored chains are accepted; import-time generation is not planned. |
+| ast-049 | Compressed texture formats other than BC | The targets are desktop, where BC with an RGBA8 fallback serves; no target needs another format. |
+| plt-043 | Verification of the OpenXR host on a worn headset | Head tracking needs a worn headset. |
+| plt-048 | Verification of controller tracking on hardware | Tracking needs a worn headset. |
+| plt-056 | Verification of controller haptics on hardware | Haptics need a worn headset. |

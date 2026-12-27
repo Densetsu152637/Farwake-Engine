@@ -1,29 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Does a GPU readback test show a UI widget drawn with a custom material, with widgets without one unchanged?",
       "done": false,
-      "origin": "mat-ui-light-textures"
+      "origin": "mat-ui-light-textures",
+      "text": "Does a GPU readback test show a UI widget drawn with a custom material, with widgets without one unchanged?"
     },
     {
-      "text": "Does a GPU readback test show a time-animated light function material, alone and combined with the lit-light-properties cookie, shaping the lit area of spot, point and directional lights?",
       "done": false,
-      "origin": "mat-ui-light-textures"
+      "origin": "mat-ui-light-textures",
+      "text": "Does a GPU readback test show a time-animated light function material, alone and combined with the lit-light-properties cookie, shaping the lit area of spot, point and directional lights?"
     },
     {
-      "text": "Does a named GPU test load both a six-face and an equirectangular cubemap asset and show each as a skybox, as a reflection on a glossy surface and as a material cube sample?",
       "done": false,
-      "origin": "mat-ui-light-textures"
+      "origin": "mat-ui-light-textures",
+      "text": "Does a named GPU test load both a six-face and an equirectangular cubemap asset and show each as a skybox, as a reflection on a glossy surface and as a material cube sample?"
     },
     {
-      "text": "Does a rejection test show malformed, oversized and mismatched-face cubemaps, invalid UI shaders and invalid light function shaders each refused with a diagnostic within stated limits?",
       "done": false,
-      "origin": "mat-ui-light-textures"
+      "origin": "mat-ui-light-textures",
+      "text": "Does a rejection test show malformed, oversized and mismatched-face cubemaps, invalid UI shaders and invalid light function shaders each refused with a diagnostic within stated limits?"
     },
     {
-      "text": "Do readback tests show lights, UI and sky pixel-identical to the pre-change baseline when none of these fields is set?",
       "done": false,
-      "origin": "mat-ui-light-textures"
+      "origin": "mat-ui-light-textures",
+      "text": "Do readback tests show lights, UI and sky pixel-identical to the pre-change baseline when none of these fields is set?"
+    },
+    {
+      "done": false,
+      "origin": "mat-ui-light-textures",
+      "text": "Does `cargo test -p engine-desktop ui_material_glyphs` show by GPU readback a project UI material drawn on glyph faces within the glyph coverage, with text without a material unchanged?"
     }
   ],
   "aliases": [],
@@ -33,14 +38,15 @@
     "lit-light-properties",
     "lit-sky-sources",
     "mat-params-instances",
-    "mat-texture-import"
+    "mat-texture-import",
+    "uiu-text-effects"
   ],
   "forest": "F-mat-scene-inputs",
   "group": "mat",
   "id": "mat-ui-light-textures",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes mat-038, mat-039, mat-078. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-ui/src/ui_tree/mod.rs, crates/engine-project/src/runtime/render3d/light.rs, crates/engine-render-pipeline/src/lighting/sky.rs; these are not path conflicts. lit-sky-sources owns the sky pass; this node adds the cubemap asset, the material cube sample and feeds the asset to that sky source; lighting/sky.rs is a full edit, not a hook line. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (asset kind entry and validation arm), crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-tooling/src/lightmap/collect/digest.rs, crates/engine-desktop/src/renderer/paths/inputs.rs, crates/engine-project/src/runtime/weather/particles.rs. Struct-literal field lines in tests, benches and examples that a new field stops compiling are allowed too. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. Cookie textures are owned by lit-light-properties; this node adds light function materials and combines them with those cookies.",
+  "notes": "Priority medium. Closes mat-038, mat-039, mat-078. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-ui/src/ui_tree/mod.rs, crates/engine-project/src/runtime/render3d/light.rs, crates/engine-render-pipeline/src/lighting/sky.rs; these are not path conflicts. lit-sky-sources owns the sky pass; this node adds the cubemap asset, the material cube sample and feeds the asset to that sky source; lighting/sky.rs is a full edit, not a hook line. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (asset kind entry and validation arm), crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-tooling/src/lightmap/collect/digest.rs, crates/engine-desktop/src/renderer/paths/inputs.rs, crates/engine-project/src/runtime/weather/particles.rs. Struct-literal field lines in tests, benches and examples that a new field stops compiling are allowed too. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. Cookie textures are owned by lit-light-properties; this node adds light function materials and combines them with those cookies. Project materials on glyph faces (uiu-059) are drawn here, over the glyph effects of uiu-text-effects.",
   "paths": [
     "crates/engine-desktop/src/renderer/material2d.rs",
     "crates/engine-desktop/src/renderer/scene3d/light.rs",
@@ -57,6 +63,7 @@
     "crates/engine-project-core/src/ui_tree/render/node.rs",
     "crates/engine-project-core/src/ui_tree/style.rs",
     "crates/engine-project-core/src/ui_tree/ui_light_textures.rs",
+    "crates/engine-project-ui/src/ui_tree/gpu.rs",
     "crates/engine-project-ui/src/ui_tree/ui_light_textures.rs",
     "crates/engine-project/src/runtime/render3d.rs",
     "crates/engine-project/src/runtime/render.rs",

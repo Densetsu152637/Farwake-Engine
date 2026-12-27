@@ -29,6 +29,11 @@
       "text": "Do existing `physics_character` tests pass unchanged, with crouch, swimming, flying and custom modes inactive by default?",
       "done": false,
       "origin": "phy-character-modes"
+    },
+    {
+      "done": false,
+      "origin": "phy-character-modes",
+      "text": "Does `cargo test -p engine-project --test physics water_state` show a rigid body and a character beside it in one `engine.WaterBody` each reporting its water state (inside or outside, and depth), updated as each leaves the water?"
     }
   ],
   "aliases": [],
@@ -39,7 +44,7 @@
   "id": "phy-character-modes",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes phy-070, phy-071, phy-075. Registration lines allowed in: crates/engine-project-sim/src/simulation/physics/mod.rs, crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project/src/simulation/physics.rs, crates/engine-project-world/src/world/water/service.rs (additive hook lines only; these are not path conflicts).",
+  "notes": "Priority high. Closes phy-070, phy-071, phy-075. Registration lines allowed in: crates/engine-project-sim/src/simulation/physics/mod.rs, crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project/src/simulation/physics.rs, crates/engine-project-world/src/world/water/service.rs (additive hook lines only; these are not path conflicts). Water state covers rigid bodies as well as characters, through one public query of the water service.",
   "paths": [
     "crates/engine-physics/src/features/character",
     "crates/engine-physics/src/features/character.rs",

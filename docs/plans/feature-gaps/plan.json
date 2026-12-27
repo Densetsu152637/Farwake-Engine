@@ -1490,6 +1490,18 @@
       "note": "joined trees aud-gameplay-sounds and uiu-localization-io of forest F-aud-gameplay-sounds",
       "op": "forest-join",
       "rev": 124
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved gam-text-script-debug to forest F-ast-play-debug",
+      "op": "forest-move",
+      "rev": 125
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees ast-play-debug and gam-text-script-debug of forest F-ast-play-debug",
+      "op": "forest-join",
+      "rev": 126
     }
   ],
   "schema": 3,

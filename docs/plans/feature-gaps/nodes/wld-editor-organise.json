@@ -39,6 +39,11 @@
       "text": "Does a test narrow the edt-outliner tree by layer and keep the layer term in a saved filter?",
       "done": false,
       "origin": "wld-editor-organise"
+    },
+    {
+      "done": false,
+      "origin": "wld-editor-organise",
+      "text": "Does `cargo test -p engine-editor layer_selection_filter` show viewport picking and multi-select choosing only objects on the layers the selection filter allows, with every layer selectable by default?"
     }
   ],
   "aliases": [],
@@ -54,7 +59,7 @@
   "id": "wld-editor-organise",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes wld-037, wld-013, wld-123, wld-008, wld-014, edt-026, edt-028, edt-025. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/picking.rs, crates/engine-editor/src/portable/viewport.rs; these are not path conflicts. Reuse edt-outliner hide, lock and groups; add no second store. Layer filtering in the tree belongs to this node.",
+  "notes": "Priority high. Closes wld-037, wld-013, wld-123, wld-008, wld-014, edt-026, edt-028, edt-025. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/picking.rs, crates/engine-editor/src/portable/viewport.rs; these are not path conflicts. Reuse edt-outliner hide, lock and groups; add no second store. Layer filtering in the tree belongs to this node. Filtering viewport selection by layer belongs to this node too.",
   "paths": [
     "crates/engine-editor-settings/src",
     "crates/engine-editor/src/controller/editor_organise.rs",
