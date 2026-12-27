@@ -56,6 +56,7 @@
   "depends": [
     "ani-clip-curves-sync",
     "ani-import-fidelity",
+    "ani-root-motion",
     "edt-anim-clip-editor",
     "edt-navigation",
     "edt-shell-registries",
@@ -69,12 +70,11 @@
   "id": "wld-sequence-editor",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes wld-044, wld-048, wld-049, wld-088, wld-068, edt-103, edt-104, edt-105, edt-112. Expects: Editor UI: a dockable panel able to draw tracks and curves.. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/mod.rs, crates/engine-sequencer/src/lib.rs; these are not path conflicts. Effect rows edit the vfx-effect-instances track and audio rows the aud-music-timeline track (present through wld-sequence-clips); add no second track kind. Registration lines allowed in: crates/engine-editor/src/portable/viewport.rs. Timeline tangents use the cubic interpolation added by ani-import-fidelity in engine-animation; add no second curve type. Reuse edt-navigation camera piloting, the edt-anim-clip-editor clip document save, the wld-sequence-clips edit operations and the ani-clip-curves-sync keyframe reduction.",
+  "notes": "Priority high. Closes wld-044, wld-048, wld-049, wld-088, wld-068, edt-103, edt-104, edt-105, edt-112. Expects: Editor UI: a dockable panel able to draw tracks and curves.. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/mod.rs, crates/engine-sequencer/src/lib.rs; these are not path conflicts. Effect rows edit the vfx-effect-instances track and audio rows the aud-music-timeline track (present through wld-sequence-clips); add no second track kind. Registration lines allowed in: crates/engine-editor/src/portable/viewport.rs. Timeline tangents use the cubic interpolation added by ani-import-fidelity in engine-animation; add no second curve type. Reuse edt-navigation camera piloting, the edt-anim-clip-editor clip document save, the wld-sequence-clips edit operations and the ani-clip-curves-sync keyframe reduction. Follows ani-root-motion in engine-animation/src/clip.rs. The dockable panel is under portable/; the native Win32 smoke controls are not extended.",
   "paths": [
     "crates/engine-animation/src/clip.rs",
     "crates/engine-editor/Cargo.toml",
     "crates/engine-editor/src/controller/sequence_editor.rs",
-    "crates/engine-editor/src/native",
     "crates/engine-editor/src/portable/sequence_editor.rs",
     "crates/engine-project-core/src/sequencer",
     "crates/engine-project-core/src/sequencer.rs",

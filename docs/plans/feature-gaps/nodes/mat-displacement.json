@@ -1,43 +1,44 @@
 {
   "acceptance": [
     {
-      "text": "Does a GPU readback test show a displaced opaque and alpha-masked material with matching colour, depth prepass, normals prepass and shadow silhouettes from both a hand-written hook and a graph vertex offset?",
       "done": false,
-      "origin": "mat-displacement"
+      "origin": "mat-displacement",
+      "text": "Does a GPU readback test show a displaced opaque and alpha-masked material with matching colour, depth prepass, normals prepass and shadow silhouettes from both a hand-written hook and a graph vertex offset?"
     },
     {
-      "text": "Does a named test show the motion prepass receiving previous-frame displaced positions, giving non-zero velocity for time-animated displacement on a still object from both a hand-written hook and a graph vertex offset?",
       "done": false,
-      "origin": "mat-displacement"
+      "origin": "mat-displacement",
+      "text": "Does a named test show the motion prepass receiving previous-frame displaced positions, giving non-zero velocity for time-animated displacement on a still object from both a hand-written hook and a graph vertex offset?"
     },
     {
-      "text": "Does a named test show the authored displacement bound keeping a displaced mesh at the view edge from being culled from the main view and a displaced off-screen caster from being culled from shadow views?",
       "done": false,
-      "origin": "mat-displacement"
+      "origin": "mat-displacement",
+      "text": "Does a named test show the authored displacement bound keeping a displaced mesh at the view edge from being culled from the main view and a displaced off-screen caster from being culled from shadow views?"
     },
     {
-      "text": "Do tests show negative and non-finite displacement bounds each rejected?",
       "done": false,
-      "origin": "mat-displacement"
+      "origin": "mat-displacement",
+      "text": "Do tests show negative and non-finite displacement bounds each rejected?"
     },
     {
-      "text": "Do existing tests show materials without displacement using the same pipelines and passes as before?",
       "done": false,
-      "origin": "mat-displacement"
+      "origin": "mat-displacement",
+      "text": "Do existing tests show materials without displacement using the same pipelines and passes as before?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
     "fnd-scene3d-split",
-    "mat-graph-outputs"
+    "mat-graph-outputs",
+    "ren-view-layers"
   ],
   "forest": "F-mat-displacement",
   "group": "mat",
   "id": "mat-displacement",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes mat-029, mat-120. The displacement bound must widen main-view and shadow-caster culling. lightmap/collect/digest.rs destructures MeshMaterial without a rest pattern, so a new field must be handled there. Registration lines allowed in: crates/engine-project/src/runtime/render3d.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
+  "notes": "Priority medium. Closes mat-029, mat-120. The displacement bound must widen main-view and shadow-caster culling. lightmap/collect/digest.rs destructures MeshMaterial without a rest pattern, so a new field must be handled there. Registration lines allowed in: crates/engine-project/src/runtime/render3d.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. Follows ren-view-layers in the mesh pipelines and cull.",
   "paths": [
     "crates/engine-desktop/src/renderer/scene3d/mesh.rs",
     "crates/engine-material-graph/src",

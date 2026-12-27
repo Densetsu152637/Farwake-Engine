@@ -34,6 +34,11 @@
       "text": "Does a test show a project that opts into nothing keeping its accessibility settings and UI output unchanged?",
       "done": false,
       "origin": "uiu-pointer-platform"
+    },
+    {
+      "done": false,
+      "origin": "uiu-pointer-platform",
+      "text": "Do `cargo test -p engine-desktop cursor_image_limits` and `cargo test -p engine-project-ui platform_keyboard_limits` show a malformed cursor image, one over 256x256 pixels or 1 MiB, and returned keyboard text over 4096 bytes each rejected with a named error, keeping the system cursor and the field text?"
     }
   ],
   "aliases": [],
@@ -72,8 +77,8 @@
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Reads OS settings across a process boundary, loads project image files as hardware cursors and takes text back from the Steam overlay.",
   "size": "large",
   "status": "pending",
   "title": "Add UI cursors, a gamepad virtual cursor, platform keyboard requests and OS accessibility preferences",

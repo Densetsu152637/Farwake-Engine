@@ -29,6 +29,11 @@
       "done": false,
       "origin": "ani-montage-slots",
       "text": "Do tests show the montage built-ins refused without their declared capability, and unknown montage, slot, section or snapshot names and over-cap section or snapshot counts rejected with a typed error?"
+    },
+    {
+      "done": false,
+      "origin": "ani-montage-slots",
+      "text": "Does `cargo test -p engine-animation montage_state` read each slot's montage, section, time and blend weight from a GraphPlayer, set them on a second player that then gives the same pose, and reject unknown names and non-finite values with a typed error?"
     }
   ],
   "aliases": [],
@@ -42,7 +47,7 @@
   "id": "ani-montage-slots",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ani-030, ani-031, ani-032. Expects: A script or native command surface to start, stop and jump sections of a montage. Declare the montage built-ins through fnd-script-builtins in the new montage.rs modules; add no bodies to builtins.rs. Registration lines also allowed in: crates/engine-project-core/src/scripting/mod.rs, crates/engine-project-core/src/scripting/functions.rs, crates/engine-project-logic/src/scripting/mod.rs, crates/engine-project/tests/animation/main.rs (mod line).",
+  "notes": "Priority high. Closes ani-030, ani-031, ani-032. Expects: A script or native command surface to start, stop and jump sections of a montage. Declare the montage built-ins through fnd-script-builtins in the new montage.rs modules; add no bodies to builtins.rs. Registration lines also allowed in: crates/engine-project-core/src/scripting/mod.rs, crates/engine-project-core/src/scripting/functions.rs, crates/engine-project-logic/src/scripting/mod.rs, crates/engine-project/tests/animation/main.rs (mod line). The slot state accessors serve late joiners in net-remote-presentation.",
   "paths": [
     "crates/engine-animation/src",
     "crates/engine-animation/src/graph",

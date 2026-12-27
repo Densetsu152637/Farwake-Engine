@@ -29,7 +29,8 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "fnd-components-split"
+    "fnd-components-split",
+    "fnd-scene-extract"
   ],
   "forest": "F-lit-planar-translucent-reflections",
   "group": "lit",
