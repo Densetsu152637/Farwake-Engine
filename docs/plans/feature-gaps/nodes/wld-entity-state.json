@@ -1,29 +1,44 @@
 {
   "acceptance": [
     {
+      "text": "Does a test find and test tagged entities through both a native query and a script built-in, including entities spawned at runtime, streamed from cells and despawned?",
       "done": false,
-      "origin": "wld-entity-state",
-      "text": "Does a test find exactly the tagged entities through a native query, including entities spawned at runtime, streamed from cells and despawned?"
+      "origin": "wld-entity-state"
     },
     {
+      "text": "Does a render-extraction test show a camera culling mask omitting meshes, sprites, particles and lights on excluded layers, with the default mask drawing everything and physics layer filtering of raycasts and collisions unchanged?",
       "done": false,
-      "origin": "wld-entity-state",
-      "text": "Does a render-extraction test show a camera culling mask omitting meshes on excluded layers, and the default mask drawing everything as before?"
+      "origin": "wld-entity-state"
     },
     {
+      "text": "Does a test show deactivating an entity, and separately its data layer, from authored data and from a script call, hiding it and suspending collision, scripts, audio and AI, and reactivating restoring them, in partitioned and unpartitioned scenes?",
       "done": false,
-      "origin": "wld-entity-state",
-      "text": "Does a test show that deactivating an entity or its data layer, from authored data or a script call, hides it and suspends its collision and scripts, and reactivating restores them without a partition?"
+      "origin": "wld-entity-state"
     },
     {
+      "text": "Does a test show gameplay activating a data layer in a partitioned scene loading its cells with no streaming source in range, and deactivating it unloading them again?",
       "done": false,
-      "origin": "wld-entity-state",
-      "text": "Does a test show entities marked persistent keeping state and scripts across a scene transition while unmarked ones are destroyed?"
+      "origin": "wld-entity-state"
     },
     {
+      "text": "Does a test show a single component (renderer, collider, script, audio emitter and AI agent) switched off and on without destroying or deactivating its entity?",
       "done": false,
-      "origin": "wld-entity-state",
-      "text": "Do scenes without the new components load and serialize byte-identically and extract and simulate as before (existing tests pass)?"
+      "origin": "wld-entity-state"
+    },
+    {
+      "text": "Does a test show the tag query built-ins declaring a pure read and the activation built-ins declaring a capability, with activation refused under default capabilities?",
+      "done": false,
+      "origin": "wld-entity-state"
+    },
+    {
+      "text": "Does a test show entities marked persistent, and a scene marked persistent, keeping state and scripts across a scene transition while unmarked ones are destroyed?",
+      "done": false,
+      "origin": "wld-entity-state"
+    },
+    {
+      "text": "Do scenes without the new components load and serialize byte-identically and extract and simulate as before (existing tests pass)?",
+      "done": false,
+      "origin": "wld-entity-state"
     }
   ],
   "aliases": [],
@@ -61,12 +76,15 @@
     "crates/engine-project-core/src/services.rs",
     "crates/engine-project-sim/src/simulation/physics/bodies.rs",
     "crates/engine-project/src/runtime/render3d/particles.rs",
-    "crates/engine-project-core/src/scripting/entity_state.rs"
+    "crates/engine-project-core/src/scripting/entity_state.rs",
+    "crates/engine-project/src/audio.rs",
+    "crates/engine-project-logic/src/ai/runtime.rs",
+    "crates/engine-project-logic/src/ai/perception/runtime.rs"
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Adds script calls that deactivate entities and layers, a capability boundary.",
   "size": "large",
   "status": "pending",
   "title": "Add entity tags, object layers, active state and entity data layers",

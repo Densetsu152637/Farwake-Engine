@@ -1,24 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Does a navmesh test show area types making a path cheaper, dearer and blocked, including an area type blocked by default?",
       "done": false,
-      "origin": "ais-navmesh-queries",
-      "text": "Does a navmesh test show the path preferring a cheaper area and a per-query filter excluding an area?"
+      "origin": "ais-navmesh-queries"
     },
     {
+      "text": "Does a test show two per-query filters for different agents taking different routes, one by excluding an area and one by overriding an area cost?",
       "done": false,
-      "origin": "ais-navmesh-queries",
-      "text": "Does a test show an unreachable target returning a partial path to the closest reachable point only when requested?"
+      "origin": "ais-navmesh-queries"
     },
     {
+      "text": "Does a test show an unreachable target returning a partial path to the closest reachable point only when requested?",
       "done": false,
-      "origin": "ais-navmesh-queries",
-      "text": "Do tests cover navmesh raycast, seeded random reachable point in a radius and distance to edge?"
+      "origin": "ais-navmesh-queries"
     },
     {
+      "text": "Do tests cover navmesh raycast, seeded random reachable point in a radius, projection (sampling) of a point onto the mesh, and distance to edge?",
       "done": false,
-      "origin": "ais-navmesh-queries",
-      "text": "Does a navigation document without areas produce the same polygons and paths as before?"
+      "origin": "ais-navmesh-queries"
+    },
+    {
+      "text": "Does a test show invalid area costs and area definitions over a stated cap each rejected with typed errors?",
+      "done": false,
+      "origin": "ais-navmesh-queries"
+    },
+    {
+      "text": "Does a navigation document without areas produce the same polygons and paths as before, shown by a test comparing polygons and paths?",
+      "done": false,
+      "origin": "ais-navmesh-queries"
     }
   ],
   "aliases": [],

@@ -3,22 +3,32 @@
     {
       "done": false,
       "origin": "geo-mesh-geometry",
-      "text": "Does a `cargo test -p engine-assets` test show that a glTF without normals or tangents gets generated ones under a chosen smoothing angle, and that authored attributes are unchanged by default?"
+      "text": "Does a `cargo test -p engine-assets` test show a glTF without normals or tangents getting generated ones under a chosen smoothing angle, with authored attributes unchanged by default?"
     },
     {
       "done": false,
       "origin": "geo-mesh-geometry",
-      "text": "Does a test show that import with collision generation enabled produces a simple or convex-decomposed collider that a physics query hits, and no collider when disabled?"
+      "text": "Does a `cargo test -p engine-assets` test show an opt-in recompute replacing authored normals and tangents at the chosen smoothing angle?"
     },
     {
       "done": false,
       "origin": "geo-mesh-geometry",
-      "text": "Does an editor controller test create a box, sphere, cylinder and plane as scene entities that can be saved, reloaded and undone?"
+      "text": "Does a physics test show import with collision generation producing both a simple collider and a convex-decomposed collider that a physics query hits, and no collider when disabled?"
     },
     {
       "done": false,
       "origin": "geo-mesh-geometry",
-      "text": "Does a test show degenerate, non-finite and over-limit meshes returning errors, with stated vertex and hull-count caps?"
+      "text": "Does an editor controller test create a box, sphere, cylinder, plane, stairs and arch with chosen parameters through the edt-geometry generators, each saved, reloaded and undone?"
+    },
+    {
+      "done": false,
+      "origin": "geo-mesh-geometry",
+      "text": "Does an egui harness test create each of box, sphere, cylinder, plane, stairs and arch from the mesh geometry panel?"
+    },
+    {
+      "done": false,
+      "origin": "geo-mesh-geometry",
+      "text": "Does a test show degenerate, non-finite and over-limit meshes returning typed errors, with stated vertex and hull-count caps?"
     }
   ],
   "aliases": [],
@@ -28,7 +38,7 @@
     "edt-shell-registries",
     "fnd-editor-controller-modules"
   ],
-  "forest": "F-ani-import-fidelity",
+  "forest": "F-edt-geometry",
   "group": "geo",
   "id": "geo-mesh-geometry",
   "issues": [],
@@ -41,7 +51,8 @@
     "crates/engine-editor/src/portable/panels/mesh_geometry.rs",
     "crates/engine-mcp/src/tools/model_import.rs",
     "crates/engine-project-core/src/model_import",
-    "crates/engine-project-core/src/model_import.rs"
+    "crates/engine-project-core/src/model_import.rs",
+    "crates/engine-project/tests/physics"
   ],
   "prs": [],
   "repos": [],
@@ -50,5 +61,5 @@
   "size": "large",
   "status": "pending",
   "title": "Generate mesh tangents and collision, and add primitive shapes",
-  "tree": "geo-mesh-geometry"
+  "tree": "edt-geometry"
 }

@@ -3,44 +3,51 @@
     {
       "done": false,
       "origin": "ais-navmesh-tiles",
-      "text": "Does a test show a tiled bake with a configurable tile size finding paths across tile borders?"
+      "text": "Does a test show tiled bakes at configured voxel (cell) sizes and tile sizes finding paths across tile borders?"
     },
     {
       "done": false,
       "origin": "ais-navmesh-tiles",
-      "text": "Does a test show one tile rebuilt and hot swapped during play, with affected agents repathing?"
+      "text": "Does a test show adding, moving and removing geometry during play each triggering a rebuild and hot swap of only the affected tiles, with affected agents repathing?"
     },
     {
       "done": false,
       "origin": "ais-navmesh-tiles",
-      "text": "Does a test show paths gaining and losing reach as a streamed cell loads and unloads?"
+      "text": "Does a test show paths gaining and losing reach, across the joined boundary, as a streamed cell and an additively loaded section each load and unload?"
     },
     {
       "done": false,
       "origin": "ais-navmesh-tiles",
-      "text": "Does a mesh with no tile size set behave as the current single mesh?"
+      "text": "Does a test show tiles that would exceed the polygon limit across the loaded mesh refused with a typed error, leaving the live mesh unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "ais-navmesh-tiles",
+      "text": "Does a mesh with no tile size set behave as the current single mesh, shown by a test comparing baked output and paths?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
     "ais-movement",
-    "ais-navmesh-bake"
+    "ais-navmesh-bake",
+    "wld-scene-loading"
   ],
   "forest": "F-ais-action-library",
   "group": "ais",
   "id": "ais-navmesh-tiles",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ais-045, ais-047, ais-050. Expects: World: streaming cell load and unload notifications. project-world reaches tile rebuild, load and unload through public engine-project-sim functions defined in navigation.rs or crowds.rs. Tile size is a serde-default field of BakeSettings. Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project/src/simulation/mod.rs.",
+  "notes": "Priority medium. Closes ais-045, ais-047, ais-050. Expects: World: streaming cell load and unload notifications. project-world reaches tile rebuild, load and unload through public engine-project-sim functions defined in navigation.rs or crowds.rs. Tile size is a serde-default field of BakeSettings. Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project/src/simulation/mod.rs. Additively loaded sections are those of wld-scene-loading.",
   "paths": [
     "crates/engine-navigation/src/navmesh",
     "crates/engine-navigation/src/navmesh.rs",
+    "crates/engine-project-core/src/simulation/navmesh.rs",
     "crates/engine-project-sim/src/simulation/crowds.rs",
     "crates/engine-project-sim/src/simulation/navigation.rs",
     "crates/engine-project-world/src/world/streaming",
-    "docs/navigation.md",
-    "crates/engine-project-core/src/simulation/navmesh.rs"
+    "crates/engine-project/src/runtime/scene.rs",
+    "docs/navigation.md"
   ],
   "prs": [],
   "repos": [],

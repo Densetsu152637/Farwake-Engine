@@ -1,24 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does a GPU readback test show a displaced opaque and alpha-masked material with matching colour, depth prepass, normals prepass and shadow silhouettes from both a hand-written hook and a graph vertex offset?",
       "done": false,
-      "origin": "mat-displacement",
-      "text": "Does a GPU readback test show a displaced mesh with matching colour, depth and shadow silhouettes from both a hand-written hook and a graph vertex offset?"
+      "origin": "mat-displacement"
     },
     {
+      "text": "Does a named test show the motion prepass receiving previous-frame displaced positions, giving non-zero velocity for time-animated displacement on a still object from both a hand-written hook and a graph vertex offset?",
       "done": false,
-      "origin": "mat-displacement",
-      "text": "Does a named test show the motion prepass receiving previous-frame displaced positions, giving non-zero velocity for a time-animated displacement on a still object?"
+      "origin": "mat-displacement"
     },
     {
+      "text": "Does a named test show the authored displacement bound keeping a displaced mesh at the view edge from being culled from the main view and a displaced off-screen caster from being culled from shadow views?",
       "done": false,
-      "origin": "mat-displacement",
-      "text": "Is culling given an authored displacement bound so a displaced mesh is not clipped at the view edge, shown by a named test?"
+      "origin": "mat-displacement"
     },
     {
+      "text": "Do tests show negative and non-finite displacement bounds each rejected?",
       "done": false,
-      "origin": "mat-displacement",
-      "text": "Do materials without displacement use the same pipelines and passes as before?"
+      "origin": "mat-displacement"
+    },
+    {
+      "text": "Do existing tests show materials without displacement using the same pipelines and passes as before?",
+      "done": false,
+      "origin": "mat-displacement"
     }
   ],
   "aliases": [],

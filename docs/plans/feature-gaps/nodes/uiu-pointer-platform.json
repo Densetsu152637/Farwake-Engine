@@ -1,12 +1,12 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show a node selecting, hiding or replacing the cursor, with the system cursor unchanged by default?",
+      "text": "Does a test show a node selecting a system cursor shape, hiding the cursor, replacing it with a project hardware image cursor and replacing it with a widget cursor, with the system cursor unchanged by default?",
       "done": false,
       "origin": "uiu-pointer-platform"
     },
     {
-      "text": "Does a test drive hover and click with a stick-controlled virtual cursor when enabled?",
+      "text": "Does a test drive hover, click and drag with a stick-controlled virtual cursor, off unless enabled?",
       "done": false,
       "origin": "uiu-pointer-platform"
     },
@@ -16,7 +16,22 @@
       "origin": "uiu-pointer-platform"
     },
     {
-      "text": "Do injected OS text scale, contrast, motion and caption preferences reach the accessibility settings only when the project opts in?",
+      "text": "Do tests show injected OS text scale, bold text, contrast, motion and caption preferences each reaching the accessibility settings and taking effect, only when the project opts in?",
+      "done": false,
+      "origin": "uiu-pointer-platform"
+    },
+    {
+      "text": "Do tests feed raw Windows, Linux and macOS setting values through each platform's reader and see them mapped to those preferences, with unavailable ones reported as unknown?",
+      "done": false,
+      "origin": "uiu-pointer-platform"
+    },
+    {
+      "text": "Does a recorded manual check on Windows show the real reader picking up changed OS settings, and do the Linux and macOS builds compile their real OS readers?",
+      "done": false,
+      "origin": "uiu-pointer-platform"
+    },
+    {
+      "text": "Does a test show a project that opts into nothing keeping its accessibility settings and UI output unchanged?",
       "done": false,
       "origin": "uiu-pointer-platform"
     }
@@ -31,7 +46,7 @@
   "id": "uiu-pointer-platform",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes uiu-091, uiu-092, uiu-067, uiu-099. Expects: gamepad stick state from the input area. The built-in on-screen keyboard is delivered by gam-input-devices. Do not add another; add only a platform-keyboard request that falls back to it. engine-desktop does not depend on engine-steam: publish the request through the runtime world, where the Steam plugin reads it. Registration lines allowed in: crates/engine-project-ui/src/ui_tree/mod.rs, crates/engine-project/src/runtime/mod.rs.",
+  "notes": "Priority high. Closes uiu-091, uiu-092, uiu-067, uiu-099. Expects: gamepad stick state from the input area. The built-in on-screen keyboard is delivered by gam-input-devices. Do not add another; add only a platform-keyboard request that falls back to it. engine-desktop does not depend on engine-steam: publish the request through the runtime world, where the Steam plugin reads it. Registration lines allowed in: crates/engine-project-ui/src/ui_tree/mod.rs, crates/engine-project/src/runtime/mod.rs. No bold-text setting exists in the accessibility settings yet; add it with a default of off. Real Linux and macOS hardware is unverified, so state that limit in the docs.",
   "paths": [
     "crates/engine-desktop/src/accessibility.rs",
     "crates/engine-desktop/src/input",

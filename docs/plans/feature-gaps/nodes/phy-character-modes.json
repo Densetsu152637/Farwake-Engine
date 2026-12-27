@@ -1,29 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Do 2D and 3D tests show crouch shrinking the capsule, refusing to stand under a low ceiling and standing again once clear?",
       "done": false,
-      "origin": "phy-character-modes",
-      "text": "Does a test show crouch shrinking the capsule and refusing to stand under a low ceiling?"
+      "origin": "phy-character-modes"
     },
     {
+      "text": "Do 2D and 3D tests show authored acceleration, braking friction and air control each changing character velocity over time?",
       "done": false,
-      "origin": "phy-character-modes",
-      "text": "Do tests show authored acceleration, braking friction and air control changing velocity over time?"
+      "origin": "phy-character-modes"
     },
     {
+      "text": "Does a 3D test show a character entering swim mode in an `engine.WaterBody`, reporting water state, being lifted by buoyancy toward the surface and leaving swim mode there?",
       "done": false,
-      "origin": "phy-character-modes",
-      "text": "Does a test show a character entering swim mode in an `engine.WaterBody`, reporting water state, and leaving it at the surface, plus an explicit fly mode?"
+      "origin": "phy-character-modes"
     },
     {
+      "text": "Do 2D and 3D tests show an explicit fly mode moving the character freely up, down and sideways without gravity, and falling again when the mode ends?",
       "done": false,
-      "origin": "phy-character-modes",
-      "text": "Can a game register a named custom movement mode that receives the per-substep state, shown by a test?"
+      "origin": "phy-character-modes"
     },
     {
+      "text": "Do 2D and 3D tests show a game-registered named movement mode receiving the per-substep state and changing the character's motion with its own physics?",
       "done": false,
-      "origin": "phy-character-modes",
-      "text": "Do existing `physics_character` tests pass with defaults unchanged?"
+      "origin": "phy-character-modes"
+    },
+    {
+      "text": "Do existing `physics_character` tests pass unchanged, with crouch, swimming, flying and custom modes inactive by default?",
+      "done": false,
+      "origin": "phy-character-modes"
     }
   ],
   "aliases": [],

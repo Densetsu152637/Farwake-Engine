@@ -1,24 +1,44 @@
 {
   "acceptance": [
     {
+      "text": "Does a fake-backend test set low and high motor strength and pause, resume and reset them on the active controller?",
       "done": false,
-      "origin": "aud-gamepad-rumble",
-      "text": "Does a fake-backend test set low and high motor strength and pause, resume and reset them on the active controller?"
+      "origin": "aud-gamepad-rumble"
     },
     {
+      "text": "Does an engine-desktop unit test show the desktop backend mapping low and high strength to the gilrs strong and weak force-feedback effects of the active pad?",
       "done": false,
-      "origin": "aud-gamepad-rumble",
-      "text": "Does an authored effect with per-motor curves play with the expected values per tick, and does a world emitter weaken with distance?"
+      "origin": "aud-gamepad-rumble"
     },
     {
+      "text": "Does a fake-backend test load an authored effect with per-motor curves and show the expected values per tick?",
       "done": false,
-      "origin": "aud-gamepad-rumble",
-      "text": "Do headless runs, unsupported platforms and disconnected pads ignore requests without error?"
+      "origin": "aud-gamepad-rumble"
     },
     {
+      "text": "Does a fake-backend test show a per-device override replacing an effect's curves for that device only?",
       "done": false,
-      "origin": "aud-gamepad-rumble",
-      "text": "Do motors stop on pause, scene unload and exit, with no vibration unless a game asks for it?"
+      "origin": "aud-gamepad-rumble"
+    },
+    {
+      "text": "Does a fake-backend test show a placed world emitter weakening with distance from the player?",
+      "done": false,
+      "origin": "aud-gamepad-rumble"
+    },
+    {
+      "text": "Do fake-backend tests show headless runs, unsupported platforms and disconnected pads ignoring requests without error?",
+      "done": false,
+      "origin": "aud-gamepad-rumble"
+    },
+    {
+      "text": "Do fake-backend tests show motors stopping on pause, scene unload and exit, with no vibration unless a game asks for it?",
+      "done": false,
+      "origin": "aud-gamepad-rumble"
+    },
+    {
+      "text": "Do tests show non-finite or out-of-range strengths and curve points, unsorted curves and effect, point, override or duration counts over stated caps rejected with a typed error?",
+      "done": false,
+      "origin": "aud-gamepad-rumble"
     }
   ],
   "aliases": [],
@@ -29,7 +49,7 @@
   "id": "aud-gamepad-rumble",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes aud-090, aud-091, aud-092. Expects: optimisation plan node player-controls (PR in review) lands first; it edits gamepad.rs; a physical gamepad for the live check. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/runner.rs, crates/engine-desktop/src/runner/desktop.rs, crates/engine-project/src/lib.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes aud-090, aud-091, aud-092. Expects: optimisation plan node player-controls (PR in review) lands first; it edits gamepad.rs; a physical gamepad for the live check. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/runner.rs, crates/engine-desktop/src/runner/desktop.rs, crates/engine-project/src/lib.rs; these are not path conflicts. The desktop backend uses the force-feedback API of the gilrs dependency already used by input/gamepad.rs.",
   "paths": [
     "crates/engine-desktop/src/input/gamepad.rs",
     "crates/engine-desktop/src/runner/gamepad_rumble.rs",
@@ -38,8 +58,8 @@
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Loads new vibration effect assets from project files that downloaded packs can supply.",
   "size": "few-medium",
   "status": "pending",
   "title": "Add gamepad rumble with authored and spatial vibration effects",

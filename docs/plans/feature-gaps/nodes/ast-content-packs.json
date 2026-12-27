@@ -1,50 +1,70 @@
 {
   "acceptance": [
     {
-      "text": "Does a test mount a versioned pack holding scenes, prefabs and scripts against a base release, activate it at runtime and unload it?",
       "done": false,
-      "origin": "ast-content-packs"
+      "origin": "ast-content-packs",
+      "text": "Does a test mount a versioned pack holding scenes, prefabs, scripts and assets against a base release, activate its features at runtime, deactivate and unload it?"
     },
     {
-      "text": "Does a runtime-imported glTF or JPEG become a renderable entity in a headless test?",
       "done": false,
-      "origin": "ast-content-packs"
+      "origin": "ast-content-packs",
+      "text": "Does a CLI test build a versioned pack against a base release as one distributable file and install that file into a second copy of the game?"
     },
     {
-      "text": "Are incompatible versions, path escapes and failed ownership checks rejected in named tests?",
       "done": false,
-      "origin": "ast-content-packs"
+      "origin": "ast-content-packs",
+      "text": "Does a headless test turn a runtime-imported glTF model into a renderable entity, and apply a runtime-imported JPEG texture and PNG texture to a rendered entity?"
     },
     {
-      "text": "Does a named test show a pack script running under default restricted capabilities, with scene loading and other host access refused unless the game grants it?",
       "done": false,
-      "origin": "ast-content-packs"
+      "origin": "ast-content-packs",
+      "text": "Does a test show a project enabling a plugin that bundles native Rust code, scripts and content, with all of it built, loaded and packaged, and disabling it, with none of it built, loaded or packaged?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-packs",
+      "text": "Are incompatible versions, path escapes and failed ownership checks rejected in named tests?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-packs",
+      "text": "Does a named test show a pack script running under default restricted capabilities, with scene loading and other host access refused unless the game grants it?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-packs",
+      "text": "Does a test show malformed, oversized and over-count packs and runtime-imported files rejected, and native code in a mounted pack never built or run?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "ast-content-archive"
+    "ast-content-archive",
+    "mat-texture-import"
   ],
   "forest": "F-ast-content-packs",
   "group": "ast",
   "id": "ast-content-packs",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ast-018, ast-041, ast-045, ast-110, ast-112, ast-115. Expects: optimisation-0.12/asset-runtime for on-demand residency; Gameplay scripting area: rules for loading pack scripts; An entitlement check supplied by the store or game; the engine only exposes a hook. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/content/loaders.rs, crates/engine-project-core/src/content/mod.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-tooling/src/packaging.rs; these are not path conflicts. Download, resume and cache are net-content-delivery; this node mounts packs already on disk (Workshop or a local directory). The game supplies the base release version and any script grants through the runtime API, not through pack contents.",
+  "notes": "Priority medium. Closes ast-018, ast-045, ast-110, ast-112, ast-115. Expects: optimisation-0.12/asset-runtime for on-demand residency; Gameplay scripting area: rules for loading pack scripts; An entitlement check supplied by the store or game; the engine only exposes a hook. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/content/loaders.rs, crates/engine-project-core/src/content/mod.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-tooling/src/packaging.rs; these are not path conflicts. Download, resume and cache are net-content-delivery; this node mounts packs already on disk (Workshop or a local directory). The game supplies the base release version and any script grants through the runtime API, not through pack contents. Native plugin code is a project-declared crate compiled with the game; mounted packs carry data and scripts only. Module, re-export and match-arm lines are also allowed in crates/engine-tooling/src/cli.rs (with its USAGE line) and crates/engine-project-core/src/schema/mod.rs.",
   "paths": [
     "crates/engine-project-core/src/content/content_packs.rs",
     "crates/engine-project-core/src/content_roots.rs",
+    "crates/engine-project-core/src/schema/content_packs.rs",
+    "crates/engine-project-core/src/schema/project.rs",
+    "crates/engine-project-core/src/scripting/component.rs",
+    "crates/engine-project-logic/src/scripting",
     "crates/engine-project/src/runtime/content_packs.rs",
     "crates/engine-steam/src/workshop",
-    "crates/engine-tooling/src/packaging/content_packs.rs",
-    "crates/engine-project-logic/src/scripting",
-    "crates/engine-project-core/src/scripting/component.rs"
+    "crates/engine-tooling/src/cli/content_packs.rs",
+    "crates/engine-tooling/src/compiler",
+    "crates/engine-tooling/src/packaging/content_packs.rs"
   ],
   "prs": [],
   "repos": [],
   "security": true,
-  "securityReason": "Mounts third-party content, including scripts.",
+  "securityReason": "Mounts third-party content including scripts, parses model, texture and pack files at runtime and builds project-declared plugin crates.",
   "size": "large",
   "status": "pending",
   "title": "Ship downloadable packs and plugins with scenes and scripts, activated at runtime",

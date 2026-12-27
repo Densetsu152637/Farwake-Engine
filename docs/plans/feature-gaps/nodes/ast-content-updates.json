@@ -1,24 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Does a test show a content update built against a base release changing only the listed chunks?",
       "done": false,
-      "origin": "ast-content-updates",
-      "text": "Does a test show a content update built against a base release changing only the listed chunks?"
+      "origin": "ast-content-updates"
     },
     {
+      "text": "Does a test apply a valid update to an installed package and see the game load the new content with the executable unchanged?",
       "done": false,
-      "origin": "ast-content-updates",
-      "text": "Does a test show a failed, truncated or digest-mismatched update rolling back to the base release unchanged?"
+      "origin": "ast-content-updates"
     },
     {
+      "text": "Does a test show failed, truncated and digest-mismatched updates each rolling back to the base release unchanged?",
       "done": false,
-      "origin": "ast-content-updates",
-      "text": "Does a test show an update for a different base release, or with paths or sizes outside the archive limits, rejected before any file changes?"
+      "origin": "ast-content-updates"
     },
     {
+      "text": "Does a test show an update for a different base release, and updates with paths and sizes outside the archive limits, rejected before any file changes?",
       "done": false,
-      "origin": "ast-content-updates",
-      "text": "Does packaging write a report of chunk sizes, compression and duplicated assets, shown by a named test?"
+      "origin": "ast-content-updates"
+    },
+    {
+      "text": "Does a test show tampered and unsigned updates rejected when archive verification is enabled?",
+      "done": false,
+      "origin": "ast-content-updates"
+    },
+    {
+      "text": "Does a test show the packaging report listing for each chunk its size, compression, assets and why each asset is included, plus assets duplicated across chunks?",
+      "done": false,
+      "origin": "ast-content-updates"
     }
   ],
   "aliases": [],

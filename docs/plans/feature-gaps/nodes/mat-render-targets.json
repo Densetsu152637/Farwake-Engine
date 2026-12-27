@@ -1,29 +1,39 @@
 {
   "acceptance": [
     {
+      "text": "Does a GPU test show a camera with a texture target rendering a second view that a mesh material samples, with feedback loops and view count bounded?",
       "done": false,
-      "origin": "mat-render-targets",
-      "text": "Does a GPU test show a camera with a texture target rendering a second view that a mesh material samples, with feedback loops and view count bounded?"
+      "origin": "mat-render-targets"
     },
     {
+      "text": "Does a GPU readback test show a render feature registered on the stock runner drawing into a named stream texture that a mesh material then samples?",
       "done": false,
-      "origin": "mat-render-targets",
-      "text": "Does a test show a render feature registered on the stock runner drawing into a named stream texture?"
+      "origin": "mat-render-targets"
     },
     {
+      "text": "Does a named GPU readback test show both a graph script and a text script drawing a rectangle, a circle, a line and a material-shaded quad into a texture, with earlier contents kept across frames unless cleared?",
       "done": false,
-      "origin": "mat-render-targets",
-      "text": "Does a named test show a script or project-level call drawing shapes and a material into a texture within a per-frame budget?"
+      "origin": "mat-render-targets"
     },
     {
+      "text": "Does a non-blocking readback test show a native game call receiving correct RGBA8 and RGBA16F data without stalling the frame?",
       "done": false,
-      "origin": "mat-render-targets",
-      "text": "Does a non-blocking readback test return correct data for RGBA8 and RGBA16F without stalling the frame?"
+      "origin": "mat-render-targets"
     },
     {
+      "text": "Does a rejection test show an oversized target, more targets than allowed, more draws than the per-frame budget and too many pending readbacks each refused with a named error against stated caps that project data cannot raise?",
       "done": false,
-      "origin": "mat-render-targets",
-      "text": "Do scenes without capture cameras render the same number of passes as before?"
+      "origin": "mat-render-targets"
+    },
+    {
+      "text": "Does a test show the script drawing built-ins refused under default capabilities?",
+      "done": false,
+      "origin": "mat-render-targets"
+    },
+    {
+      "text": "Does a pass-count test show scenes without capture cameras or texture draws running the same number of passes as before?",
+      "done": false,
+      "origin": "mat-render-targets"
     }
   ],
   "aliases": [],
@@ -62,7 +72,7 @@
   "prs": [],
   "repos": [],
   "security": true,
-  "securityReason": "Adds script-reachable GPU drawing, which needs size and count limits against hostile project scripts.",
+  "securityReason": "Adds script-reachable GPU drawing and render targets, which need size and count limits and a capability grant against hostile project scripts.",
   "size": "large",
   "status": "pending",
   "title": "Add camera capture, render-to-texture and async readback for games",

@@ -1,29 +1,39 @@
 {
   "acceptance": [
     {
+      "text": "With a fixed seed, does an engine-project test show sequential, shuffle and random selection with repeat avoidance, and volume and pitch inside the authored ranges?",
       "done": false,
-      "origin": "aud-sound-containers",
-      "text": "With a fixed seed, does an engine-project test show sequential, shuffle and random selection with repeat avoidance, and volume and pitch inside the authored ranges?"
+      "origin": "aud-sound-containers"
     },
     {
+      "text": "Does a named test show retrigger at fixed and randomized intervals and gaps, with finite and infinite repeat counts, stopping when the source is stopped?",
       "done": false,
-      "origin": "aud-sound-containers",
-      "text": "Does a named test show timed retrigger with fixed or ranged gaps and a finite repeat count?"
+      "origin": "aud-sound-containers"
     },
     {
+      "text": "Does a test show an authored ambient spawner starting sounds at bounded random intervals and positions around the player as the player moves, and stopping when removed?",
       "done": false,
-      "origin": "aud-sound-containers",
-      "text": "Does an authored ambient spawner start sounds at bounded random intervals and positions and stop them when removed?"
+      "origin": "aud-sound-containers"
     },
     {
+      "text": "Does a test show the spawner picking its palette from tagged game states, changing palette when the state changes and staying silent when none matches?",
       "done": false,
-      "origin": "aud-sound-containers",
-      "text": "After a locale switch, does an emitter play the locale's override clip, falling back to the base clip when none exists?"
+      "origin": "aud-sound-containers"
     },
     {
+      "text": "Does a test show an emitter playing the locale's override clip after a locale switch, falling back to the base clip when none exists?",
       "done": false,
-      "origin": "aud-sound-containers",
-      "text": "Do existing emitter documents load and behave unchanged?"
+      "origin": "aud-sound-containers"
+    },
+    {
+      "text": "Does a test show existing emitter documents loading and behaving unchanged?",
+      "done": false,
+      "origin": "aud-sound-containers"
+    },
+    {
+      "text": "Do tests show empty or over-cap containers and palettes, missing clips, inverted or non-finite ranges, zero intervals and live spawn counts over a stated cap rejected or bounded with a typed error?",
+      "done": false,
+      "origin": "aud-sound-containers"
     }
   ],
   "aliases": [],
@@ -36,19 +46,20 @@
   "id": "aud-sound-containers",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes aud-009, aud-010, aud-011, aud-060, aud-088. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/mod.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes aud-009, aud-010, aud-011, aud-060, aud-088. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/mod.rs; these are not path conflicts. This node owns per-locale audio clip resolution, built on LocaleAssetMap.asset_overrides; uiu-localization-io reuses it. Registration lines also allowed in: crates/engine-project/tests/media/main.rs (mod line).",
   "paths": [
     "crates/engine-project-core/src/acoustics",
     "crates/engine-project-core/src/schema/sound_containers.rs",
     "crates/engine-project-ui/src/localization/runtime.rs",
     "crates/engine-project/src/audio",
     "crates/engine-project/src/audio.rs",
-    "crates/engine-project/src/runtime/locale.rs"
+    "crates/engine-project/src/runtime/locale.rs",
+    "crates/engine-project/tests/media/sound_containers.rs"
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Loads new container and palette documents from project files that downloaded packs can supply, and spawns sounds from them.",
   "size": "few-medium",
   "status": "pending",
   "title": "Add sound containers, retrigger, ambience and localized voice clips",

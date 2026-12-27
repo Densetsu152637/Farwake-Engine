@@ -1,19 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Does a graph test show a spring chain node with stiffness, damping and gravity lagging its root and settling after it stops, with low damping overshooting before settling?",
       "done": false,
-      "origin": "ani-spring-bones",
-      "text": "Does a test show a chain with stiffness, damping, gravity, angle limits and sphere or capsule colliders lagging and settling after its root stops?"
+      "origin": "ani-spring-bones"
     },
     {
+      "text": "Does a test show angle limits never exceeded and no penetration of a sphere collider and of a capsule collider?",
       "done": false,
-      "origin": "ani-spring-bones",
-      "text": "Does a test show identical results for identical inputs and stable output at a large time step or teleport?"
+      "origin": "ani-spring-bones"
     },
     {
+      "text": "Does a graph test show a trail node making a chain follow a moving root with delay and converge after it stops?",
       "done": false,
-      "origin": "ani-spring-bones",
-      "text": "Is a graph without spring nodes unchanged?"
+      "origin": "ani-spring-bones"
+    },
+    {
+      "text": "Does a test show, for both spring and trail nodes, identical results for identical inputs, and finite positions with preserved bone lengths at a large time step and after a teleport?",
+      "done": false,
+      "origin": "ani-spring-bones"
+    },
+    {
+      "text": "Do the existing animation graph tests in `cargo test -p engine-animation` and `cargo test -p engine-project --test animation` pass with identical poses for graphs without spring or trail nodes?",
+      "done": false,
+      "origin": "ani-spring-bones"
+    },
+    {
+      "text": "Do tests show unknown bones, non-finite or out-of-range parameters and chain or collider counts over stated caps rejected with a typed error at graph load?",
+      "done": false,
+      "origin": "ani-spring-bones"
     }
   ],
   "aliases": [],
@@ -26,17 +41,18 @@
   "id": "ani-spring-bones",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ani-085, ani-086.",
+  "notes": "Priority high. Closes ani-085, ani-086, phy-066.",
   "paths": [
     "crates/engine-animation/src",
     "crates/engine-animation/src/graph",
     "crates/engine-project-sim/src/simulation/animation_graph.rs",
-    "docs/animation-graph.md"
+    "docs/animation-graph.md",
+    "crates/engine-animation/tests/spring.rs"
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Sizes simulation state from spring, trail and collider data in graph documents that downloaded packs can supply.",
   "size": "few-medium",
   "status": "pending",
   "title": "Add spring and trail bone follow-through nodes",

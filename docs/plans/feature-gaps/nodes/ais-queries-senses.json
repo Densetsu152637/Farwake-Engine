@@ -1,24 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Do env_query tests cover cone, component-search, composite and native custom generators, and tag, overlap and native custom tests, each used from a template authored in a scene?",
       "done": false,
-      "origin": "ais-queries-senses",
-      "text": "Do env_query tests cover cone, component-search, composite and native custom generators, plus tag, overlap and custom tests?"
+      "origin": "ais-queries-senses"
     },
     {
+      "text": "Does a test show a template with an over-limit composite generator and a template with a self-nesting composite generator each rejected?",
       "done": false,
-      "origin": "ais-queries-senses",
-      "text": "Does a perception test show a touch stimulus from a physics contact?"
+      "origin": "ais-queries-senses"
     },
     {
+      "text": "Does a perception test show a touch stimulus from a physics contact?",
       "done": false,
-      "origin": "ais-queries-senses",
-      "text": "Does a test show a perceived target shared with a nearby teammate only when sharing is enabled?"
+      "origin": "ais-queries-senses"
     },
     {
+      "text": "Does a test show a perceived target shared with a nearby teammate when sharing is enabled, nothing received by an out-of-range teammate or a non-teammate, and nothing shared when disabled?",
       "done": false,
-      "origin": "ais-queries-senses",
-      "text": "Does a test show a predicted position following a moving target's velocity?"
+      "origin": "ais-queries-senses"
+    },
+    {
+      "text": "Does a test show the predicted position of a moving target after a given time following its velocity?",
+      "done": false,
+      "origin": "ais-queries-senses"
+    },
+    {
+      "text": "Do existing environment query and perception tests pass unchanged?",
+      "done": false,
+      "origin": "ais-queries-senses"
     }
   ],
   "aliases": [],
@@ -37,7 +47,8 @@
     "crates/engine-project-logic/src/ai/env_query.rs",
     "crates/engine-project-logic/src/ai/perception",
     "docs/ai-environment-queries.md",
-    "docs/ai-perception.md"
+    "docs/ai-perception.md",
+    "crates/engine-project-core/src/ai/env_query"
   ],
   "prs": [],
   "repos": [],

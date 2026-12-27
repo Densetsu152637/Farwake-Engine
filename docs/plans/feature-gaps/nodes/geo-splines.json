@@ -8,7 +8,7 @@
     {
       "done": false,
       "origin": "geo-splines",
-      "text": "Does an editor test draw, add, move and delete spline control points in the viewport with undo?"
+      "text": "Does an editor test draw, add, move, reshape and delete spline control points in the viewport with undo?"
     },
     {
       "done": false,
@@ -18,34 +18,46 @@
     {
       "done": false,
       "origin": "geo-splines",
-      "text": "Does a PCG test show output regenerating when its surface or spline changes, without a manual revision bump?"
+      "text": "Does a PCG test show output regenerating when its surface and when its spline changes, without a manual revision bump?"
+    },
+    {
+      "done": false,
+      "origin": "geo-splines",
+      "text": "Does a test show a script sampling a spline position and tangent by arc length through a built-in registered with fnd-script-builtins, declared as a pure read?"
+    },
+    {
+      "done": false,
+      "origin": "geo-splines",
+      "text": "Do tests show unknown splines, non-finite distances from scripts and over-limit control point counts from files rejected with typed errors?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "edt-shell-registries"
+    "edt-shell-registries",
+    "fnd-script-builtins"
   ],
   "forest": "F-base-geo",
   "group": "geo",
   "id": "geo-splines",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes geo-078, geo-072, edt-087. Expects: Scripting area: expose spline sampling to scripts. No later node in this plan registers a new module in this node's files. Spline math in engine-core uses plain [f32;3]. Spline PCG kinds are registered with Registry::register from engine-project-world/src/world/pcg, capturing the spline snapshot; engine-pcg gets no engine-core dependency. Registration lines allowed in: crates/engine-editor/src/portable/viewport.rs, crates/engine-editor/src/portable/mod.rs.",
+  "notes": "[foundation] Priority high. Closes geo-078, geo-072, edt-087. No later node in this plan registers a new module in this node's files. Spline math in engine-core uses plain [f32;3]. Spline PCG kinds are registered with Registry::register from engine-project-world/src/world/pcg, capturing the spline snapshot; engine-pcg gets no engine-core dependency. Registration lines allowed in: crates/engine-editor/src/portable/viewport.rs, crates/engine-editor/src/portable/mod.rs. This node exposes spline sampling to scripts. Registration lines also allowed in crates/engine-project/src/runtime/mod.rs, crates/engine-project-core/src/scripting/mod.rs, crates/engine-project-core/src/scripting/functions.rs and crates/engine-project-logic/src/scripting/mod.rs.",
   "paths": [
     "crates/engine-core/src",
     "crates/engine-editor/src/portable/gizmo.rs",
+    "crates/engine-editor/src/portable/viewport/splines.rs",
     "crates/engine-mcp/src/tools/pcg.rs",
     "crates/engine-pcg/src/nodes",
     "crates/engine-project-core/src/catalog.rs",
     "crates/engine-project-core/src/world",
     "crates/engine-project-world/src/world/pcg",
-    "crates/engine-editor/src/portable/viewport/splines.rs"
+    "crates/engine-project/src/runtime/spline_script.rs"
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Adds a script built-in taking script input and a component decoded from project files.",
   "size": "few-medium",
   "status": "pending",
   "title": "Add a general spline component with editing, sampling and PCG inputs",

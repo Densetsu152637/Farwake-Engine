@@ -3,12 +3,12 @@
     {
       "done": false,
       "origin": "mat-graph-outputs",
-      "text": "Does a GPU readback test show graph emissive and normal outputs changing the lit result?"
+      "text": "Does a GPU readback test show graph emissive and normal outputs each changing the lit result?"
     },
     {
       "done": false,
       "origin": "mat-graph-outputs",
-      "text": "Does a named test show graph-declared parameters and extra textures being overridden by a material instance?"
+      "text": "Does a named test show graph-declared scalar, vector and texture parameters and extra textures each being overridden by a material instance?"
     },
     {
       "done": false,
@@ -18,12 +18,22 @@
     {
       "done": false,
       "origin": "mat-graph-outputs",
-      "text": "Do existing graphs compile and render unchanged?"
+      "text": "Does a portable editor test add and wire the emissive and normal outputs, parameter nodes, extra texture nodes and a subgraph node, and save a graph that compiles?"
+    },
+    {
+      "done": false,
+      "origin": "mat-graph-outputs",
+      "text": "Do the existing material graph tests (material_graph.rs, including a comparison of generated WGSL for existing documents, and gpu_material_graph.rs readbacks) show existing graphs compiling and rendering unchanged?"
     },
     {
       "done": false,
       "origin": "mat-graph-outputs",
       "text": "Does a fan-out test show subgraph depth and total expanded node caps enforced before compile or execution?"
+    },
+    {
+      "done": false,
+      "origin": "mat-graph-outputs",
+      "text": "Does a compile test show a graph of more than 64 nodes compiling within a new stated node cap, and a graph past that cap and a graph past the source byte limit each rejected with a diagnostic?"
     }
   ],
   "aliases": [],
@@ -33,7 +43,7 @@
     "mat-graph-nodes",
     "mat-params-instances"
   ],
-  "forest": "F-aud-graph-cues",
+  "forest": "F-mat-graph-outputs",
   "group": "mat",
   "id": "mat-graph-outputs",
   "issues": [],
@@ -50,7 +60,7 @@
   "prs": [],
   "repos": [],
   "security": true,
-  "securityReason": "Expands nested material graphs that can come from downloaded packs.",
+  "securityReason": "Expands nested material graphs that can come from downloaded packs, and raises the graph node cap.",
   "size": "large",
   "status": "pending",
   "title": "Add graph surface outputs, custom parameters and reusable subgraphs",

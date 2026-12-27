@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Does a render extraction test order sprites by sorting layer, order-within-layer, Y axis, a custom sort axis and sorting group, keeping the current order by default?",
       "done": false,
-      "origin": "geo-2d-drawing",
-      "text": "Does a render extraction test order sprites by order-within-layer, Y axis and sorting group, keeping the current order by default?"
+      "origin": "geo-2d-drawing"
     },
     {
+      "text": "Does a GPU readback test show one sprite visible only inside a mask shape and another visible only outside it?",
       "done": false,
-      "origin": "geo-2d-drawing",
-      "text": "Does a GPU readback test show a sprite clipped by a mask?"
+      "origin": "geo-2d-drawing"
     },
     {
+      "text": "Does a GPU readback test show nine-slice and tiled world sprites keeping corners and borders undistorted at sizes smaller and larger than the source?",
       "done": false,
-      "origin": "geo-2d-drawing",
-      "text": "Does a test show nine-slice and tiled world sprites with fixed borders at any size?"
+      "origin": "geo-2d-drawing"
     },
     {
+      "text": "Does a GPU readback test show fewer draw calls for compatible sprites and for small moving meshes, with pixels identical to the unbatched frame?",
       "done": false,
-      "origin": "geo-2d-drawing",
-      "text": "Does a test show fewer draw calls for compatible sprites and small moving meshes with identical pixels?"
+      "origin": "geo-2d-drawing"
     }
   ],
   "aliases": [],

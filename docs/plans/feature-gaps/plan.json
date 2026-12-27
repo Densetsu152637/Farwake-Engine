@@ -80,6 +80,12 @@
       "title": "Add animation layers, bone masks, additive poses, blend profiles and aim offsets"
     },
     {
+      "id": "F-ani-skeleton-modular",
+      "pinned": false,
+      "repo": "",
+      "title": "Add shared skeleton assets with named sockets, leader-pose parts and normal recomputation"
+    },
+    {
       "id": "F-ast-app-packaging",
       "pinned": false,
       "repo": "",
@@ -116,6 +122,12 @@
       "title": "Stored import settings and reimport"
     },
     {
+      "id": "F-ast-importers",
+      "pinned": false,
+      "repo": "",
+      "title": "Add an importer registry with import hooks and Blender-based FBX and .blend conversion"
+    },
+    {
       "id": "F-ast-play-debug",
       "pinned": false,
       "repo": "",
@@ -146,10 +158,34 @@
       "title": "Add sample-based cue nodes and parameter modulation to audio graphs"
     },
     {
+      "id": "F-aud-mix-inspection",
+      "pinned": false,
+      "repo": "",
+      "title": "Add live meters, solo, bypass, spectrum and voice inspection"
+    },
+    {
+      "id": "F-aud-music-timeline",
+      "pinned": false,
+      "repo": "",
+      "title": "Add a musical clock and audio tracks on timelines"
+    },
+    {
+      "id": "F-aud-reverb-zones",
+      "pinned": false,
+      "repo": "",
+      "title": "Add attenuation curves and designer-placed reverb zones"
+    },
+    {
       "id": "F-aud-video-playback",
       "pinned": false,
       "repo": "",
       "title": "Complete video playback with loop, speed, UI, fullscreen and alpha"
+    },
+    {
+      "id": "F-aud-voice-budget",
+      "pinned": false,
+      "repo": "",
+      "title": "Add voice priority, concurrency rules, virtualization and output settings"
     },
     {
       "id": "F-aud-voice-channels",
@@ -291,22 +327,22 @@
       "title": "Foundations: Scenes and cinematics"
     },
     {
-      "id": "F-edt-audit",
-      "pinned": false,
-      "repo": "",
-      "title": "Add a dependency graph, size reports, project validation rules and performance findings"
-    },
-    {
       "id": "F-edt-extensions",
       "pinned": false,
       "repo": "",
       "title": "Add an editor extension API for windows, tools, inspectors and actions with startup scripts and package toggles"
     },
     {
+      "id": "F-edt-geometry",
+      "pinned": false,
+      "repo": "",
+      "title": "Add a mesh editing library and generate mesh tangents, collision and primitive shapes"
+    },
+    {
       "id": "F-edt-import",
       "pinned": false,
       "repo": "",
-      "title": "Add an import panel with reimport on source change, import hooks and a texture settings viewer"
+      "title": "Add an import panel with consented reimport on source change and a texture viewer"
     },
     {
       "id": "F-edt-inspector",
@@ -375,6 +411,12 @@
       "title": "Deform meshes along splines and build spline-shaped 2D terrain"
     },
     {
+      "id": "F-geo-terrain-tools",
+      "pinned": false,
+      "repo": "",
+      "title": "Add heightmap import and export, stamps, erosion and edit layers"
+    },
+    {
       "id": "F-geo-tile-painting",
       "pinned": false,
       "repo": "",
@@ -423,6 +465,12 @@
       "title": "Support vertex displacement in every geometry pass"
     },
     {
+      "id": "F-mat-graph-outputs",
+      "pinned": false,
+      "repo": "",
+      "title": "Add graph surface outputs, custom parameters and reusable subgraphs"
+    },
+    {
       "id": "F-mat-render-targets",
       "pinned": false,
       "repo": "",
@@ -433,6 +481,12 @@
       "pinned": false,
       "repo": "",
       "title": "Expose scene depth, colour, object IDs and fullscreen materials"
+    },
+    {
+      "id": "F-mat-texture-import",
+      "pinned": false,
+      "repo": "",
+      "title": "Import JPEG, TGA, HDR and EXR project textures"
     },
     {
       "id": "F-net-backend-services",
@@ -531,10 +585,22 @@
       "title": "Add a free render scale with selectable spatial filters, sharpening and texture mip bias"
     },
     {
+      "id": "F-ren-take-replay",
+      "pinned": false,
+      "repo": "",
+      "title": "Record gameplay takes of actors and cameras and play them back"
+    },
+    {
       "id": "F-uiu-controls",
       "pinned": false,
       "repo": "",
       "title": "Add radio, spin box, range slider, busy and radial widgets and typed text input"
+    },
+    {
+      "id": "F-uiu-debug-tools",
+      "pinned": false,
+      "repo": "",
+      "title": "Add an immediate-mode debug overlay with UI inspector and input debugger"
     },
     {
       "id": "F-uiu-drag-menus",
@@ -1304,6 +1370,126 @@
       "note": "replaced wld-sequence-tracks check 1",
       "op": "replace-check",
       "rev": 104
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-ani-skeleton-modular with ani-skeleton-modular",
+      "op": "forest-add",
+      "rev": 105
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-mat-texture-import with mat-texture-import",
+      "op": "forest-add",
+      "rev": 106
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-edt-geometry with edt-geometry, geo-mesh-geometry",
+      "op": "forest-add",
+      "rev": 107
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-aud-mix-inspection with aud-mix-inspection",
+      "op": "forest-add",
+      "rev": 108
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-geo-terrain-tools with geo-terrain-tools",
+      "op": "forest-add",
+      "rev": 109
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-aud-reverb-zones with aud-reverb-zones",
+      "op": "forest-add",
+      "rev": 110
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-aud-voice-budget with aud-voice-budget",
+      "op": "forest-add",
+      "rev": 111
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-uiu-debug-tools with uiu-debug-tools",
+      "op": "forest-add",
+      "rev": 112
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-aud-music-timeline with aud-music-timeline",
+      "op": "forest-add",
+      "rev": 113
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-mat-graph-outputs with mat-graph-outputs",
+      "op": "forest-add",
+      "rev": 114
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-ren-take-replay with ren-take-replay",
+      "op": "forest-add",
+      "rev": 115
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-ast-importers with ast-importers",
+      "op": "forest-add",
+      "rev": 116
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved edt-audit to forest F-ast-asset-database",
+      "op": "forest-move",
+      "rev": 117
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-ani-import-fidelity",
+      "op": "forest-set",
+      "rev": 118
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-aud-bus-effects",
+      "op": "forest-set",
+      "rev": 119
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-aud-graph-cues",
+      "op": "forest-set",
+      "rev": 120
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-edt-import",
+      "op": "forest-set",
+      "rev": 121
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees ais-movement and ais-pcg-sampling of forest F-base-ais",
+      "op": "forest-join",
+      "rev": 122
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees edt-navigation and edt-outliner of forest F-edt-navigation",
+      "op": "forest-join",
+      "rev": 123
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees aud-gameplay-sounds and uiu-localization-io of forest F-aud-gameplay-sounds",
+      "op": "forest-join",
+      "rev": 124
     }
   ],
   "schema": 3,

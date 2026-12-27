@@ -3,12 +3,22 @@
     {
       "done": false,
       "origin": "net-remote-presentation",
-      "text": "Does a test show server animation parameters and state changes appearing on a remote replica that carries animation pose components?"
+      "text": "Does a loopback test show server animation parameters and state changes appearing on a remote replica that carries animation pose components?"
     },
     {
       "done": false,
       "origin": "net-remote-presentation",
-      "text": "Does a test show per-entity send thresholds, axis selection, position quantization and a delta-mode interpolation delay taking effect from project data?"
+      "text": "Does a loopback test show a server montage start, section jump and stop appearing on a remote replica, including for a late joiner during playback?"
+    },
+    {
+      "done": false,
+      "origin": "net-remote-presentation",
+      "text": "Does a test show a replica with an animation player still refused when animation sync is not configured?"
+    },
+    {
+      "done": false,
+      "origin": "net-remote-presentation",
+      "text": "Do tests show per-entity send thresholds, axis selection for position, rotation and scale, position quantization and a delta-mode interpolation delay each taking effect from project data?"
     },
     {
       "done": false,
@@ -18,13 +28,19 @@
     {
       "done": false,
       "origin": "net-remote-presentation",
-      "text": "With none of these set, is replicated output and smoothing unchanged?"
+      "text": "Do tests show unknown animation parameters, states and montages, non-finite values, over-limit counts and out-of-range replication settings rejected under stated caps?"
+    },
+    {
+      "done": false,
+      "origin": "net-remote-presentation",
+      "text": "Do the existing networking tests show replicated output and smoothing unchanged when none of these is set?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
     "ani-graph-composition",
+    "ani-montage-slots",
     "net-replication-objects"
   ],
   "forest": "F-net-physics-prediction",
@@ -32,7 +48,7 @@
   "id": "net-remote-presentation",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes net-050, net-051, net-120. This node adds the readable and settable graph parameters and state on the entity and permits animation players on remote replicas only when animation sync is configured, keeping today's refusal otherwise (POSE_WRITERS in replica.rs and attach.rs, and the replica check in animation_graph.rs). Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project-core/src/simulation/descriptors.rs, crates/engine-project-core/src/simulation/mod.rs, crates/engine-project-net/src/networking/mod.rs.",
+  "notes": "Priority high. Closes net-050, net-051, net-120. This node adds the readable and settable graph parameters and state on the entity and permits animation players on remote replicas only when animation sync is configured, keeping today's refusal otherwise (POSE_WRITERS in replica.rs and attach.rs, and the replica check in animation_graph.rs). Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project-core/src/simulation/descriptors.rs, crates/engine-project-core/src/simulation/mod.rs, crates/engine-project-net/src/networking/mod.rs. Montage playback comes from ani-montage-slots; replicate its state and add no second montage player.",
   "paths": [
     "crates/engine-network/src/state.rs",
     "crates/engine-project-core/src/networking",

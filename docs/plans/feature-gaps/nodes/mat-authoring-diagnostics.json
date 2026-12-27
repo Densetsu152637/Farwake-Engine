@@ -3,22 +3,32 @@
     {
       "done": false,
       "origin": "mat-authoring-diagnostics",
-      "text": "Does a named editor test show that saving a graph refreshes the viewport and that a selected node shows a preview in the graph editor?"
+      "text": "Does a named editor test show that saving a graph refreshes the viewport and that the graph editor shows a preview of a selected node and of the whole material?"
     },
     {
       "done": false,
       "origin": "mat-authoring-diagnostics",
-      "text": "Does a named test show an invalid shader drawing a fallback material with a diagnostic instead of failing the frame in editor preview, while strict runtime loading still errors by default?"
+      "text": "Does a named test show an invalid shader and a missing shader each drawing a fallback material with a diagnostic in editor preview instead of failing the frame and load, while strict runtime loading still errors by default?"
     },
     {
       "done": false,
       "origin": "mat-authoring-diagnostics",
-      "text": "Does a GPU readback test show overdraw, shader cost estimate and base colour, normal, roughness and metallic channel view modes?"
+      "text": "Does a named test show graph node errors and custom code errors reported with the failing node path?"
     },
     {
       "done": false,
       "origin": "mat-authoring-diagnostics",
-      "text": "Is the normal rendered output unchanged when no view mode is selected?"
+      "text": "Does a GPU readback test show overdraw, shader cost estimate, and base colour, normal, roughness, metallic, occlusion, emissive and opacity channel view modes?"
+    },
+    {
+      "done": false,
+      "origin": "mat-authoring-diagnostics",
+      "text": "Does an editor test select each of these view modes in the viewport through the edt-view-modes selector?"
+    },
+    {
+      "done": false,
+      "origin": "mat-authoring-diagnostics",
+      "text": "Does a readback test show the normal rendered output unchanged when no view mode is selected?"
     }
   ],
   "aliases": [],
@@ -26,6 +36,7 @@
   "depends": [
     "edt-anim-editors",
     "edt-shell-registries",
+    "edt-view-modes",
     "fnd-scene3d-split",
     "fnd-scene-extract",
     "mat-graph-nodes",
@@ -36,7 +47,7 @@
   "id": "mat-authoring-diagnostics",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes mat-043, mat-113, mat-118. Expects: optimisation-0.12/graph-authoring (in review) edits the same editor graph files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/viewport.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs; these are not path conflicts. compile_material accepts only material_output as the sink, so the selected-node preview needs a compile entry point with a chosen sink node. Registration lines allowed in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-editor-graph/src/lib.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
+  "notes": "Priority medium. Closes mat-043, mat-113, mat-118. Expects: optimisation-0.12/graph-authoring (in review) edits the same editor graph files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/viewport.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs; these are not path conflicts. compile_material accepts only material_output as the sink, so the selected-node preview needs a compile entry point with a chosen sink node. Registration lines allowed in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-editor-graph/src/lib.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. Register the material debug view modes in the edt-view-modes selector; add no second selector.",
   "paths": [
     "crates/engine-desktop/src/renderer/scene3d/material.rs",
     "crates/engine-editor-graph/src/canvas.rs",

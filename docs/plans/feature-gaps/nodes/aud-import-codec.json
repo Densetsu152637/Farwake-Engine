@@ -1,24 +1,39 @@
 {
   "acceptance": [
     {
+      "text": "Does a named engine-tooling test show an audio asset declaring PCM16 and ADPCM with a per-platform override, and packaging emitting the chosen format for each?",
       "done": false,
-      "origin": "aud-import-codec",
-      "text": "Can an audio asset declare PCM16 or ADPCM with a per-platform override, and does packaging emit that format (named engine-tooling test)?"
+      "origin": "aud-import-codec"
     },
     {
+      "text": "Does an engine-audio test show ADPCM round-tripping within a stated error bound?",
       "done": false,
-      "origin": "aud-import-codec",
-      "text": "Does ADPCM round-trip within a stated error bound and reject malformed blocks in engine-audio tests?"
+      "origin": "aud-import-codec"
     },
     {
+      "text": "Does a test show cooked ADPCM playing both as a resident clip and as a stream?",
       "done": false,
-      "origin": "aud-import-codec",
-      "text": "Do force-to-mono and peak normalization options change the cooked samples as expected?"
+      "origin": "aud-import-codec"
     },
     {
+      "text": "Does a test show force-to-mono giving one channel equal to the per-frame average of the source channels?",
       "done": false,
-      "origin": "aud-import-codec",
-      "text": "Are assets without settings packaged byte-for-byte as before?"
+      "origin": "aud-import-codec"
+    },
+    {
+      "text": "Does a test show peak normalization bringing the largest sample to a stated target peak, leaving a silent clip unchanged?",
+      "done": false,
+      "origin": "aud-import-codec"
+    },
+    {
+      "text": "Does a test show assets without settings packaged byte-for-byte as before?",
+      "done": false,
+      "origin": "aud-import-codec"
+    },
+    {
+      "text": "Do tests show malformed, truncated and over-limit ADPCM blocks and unknown format or platform settings rejected with a typed error?",
+      "done": false,
+      "origin": "aud-import-codec"
     }
   ],
   "aliases": [],

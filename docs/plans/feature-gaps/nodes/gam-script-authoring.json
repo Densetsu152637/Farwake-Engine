@@ -8,7 +8,17 @@
     {
       "done": false,
       "origin": "gam-script-authoring",
-      "text": "Does a compile test show a graph calling a function from another asset, with cycles and missing targets rejected?"
+      "text": "Does an editor test against a play process set a breakpoint, pause, step, show live values and highlight the executing node on the graph canvas?"
+    },
+    {
+      "done": false,
+      "origin": "gam-script-authoring",
+      "text": "Does a test show a graph calling a function, a subgraph and a macro from another asset, each compiling and executing with the correct result?"
+    },
+    {
+      "done": false,
+      "origin": "gam-script-authoring",
+      "text": "Do compile tests reject cycles and missing targets, and enforce the depth and total expanded node caps before compile or execution?"
     },
     {
       "done": false,
@@ -18,12 +28,17 @@
     {
       "done": false,
       "origin": "gam-script-authoring",
-      "text": "Does a test show a changed script or graph file reloading in play with state kept, a failed compile keeping the old version, and no watching or reload outside editor play?"
+      "text": "Does a test show a changed script file and a changed graph file each reloading in play with state kept, and a failed compile of each keeping the old version?"
     },
     {
       "done": false,
       "origin": "gam-script-authoring",
-      "text": "Does a fan-out test show subgraph depth and total expanded node caps enforced before compile or execution?"
+      "text": "Does a named test show no file watching, reload messages or debug messages outside editor play?"
+    },
+    {
+      "done": false,
+      "origin": "gam-script-authoring",
+      "text": "Do named tests show malformed, oversize and unknown debug messages and reload messages dropped?"
     }
   ],
   "aliases": [],
@@ -31,6 +46,7 @@
   "depends": [
     "edt-anim-editors",
     "edt-inspector",
+    "edt-play-session",
     "edt-shell-registries",
     "fnd-editor-controller-modules",
     "fnd-play-channel",
@@ -41,7 +57,7 @@
   "id": "gam-script-authoring",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes gam-038, gam-036, gam-047, gam-039. Expects: State-preserving hot patching of native Rust is out of scope; native changes still rebuild and restart. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs; these are not path conflicts. reload_asset already exists in scripting/runtime/reload.rs; extend it to keep state. Watching is off unless the run is editor play: the editor sends changed script sources to the play process and a handler in runtime_entry/script_reload.rs applies them. The listed test files are there only to update EventBinding struct literals. Use the fnd-play-channel transport and handler registry. Additive hook lines also allowed in crates/engine-tooling/src/runtime_entry.rs and crates/engine-tooling/src/play_host.rs. Put the event binding inspector UI in portable/panels/script_authoring.rs; inspector.rs gets only a one-line call into it. Additive hook lines also allowed in crates/engine-editor/src/portable/panels/inspector.rs.",
+  "notes": "Priority high. Closes gam-038, gam-036, gam-047, gam-039. Expects: State-preserving hot patching of native Rust is out of scope; native changes still rebuild and restart. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs; these are not path conflicts. reload_asset already exists in scripting/runtime/reload.rs; extend it to keep state. Watching is off unless the run is editor play: the editor sends changed script sources to the play process and a handler in runtime_entry/script_reload.rs applies them. The listed test files are there only to update EventBinding struct literals. Use the fnd-play-channel transport and handler registry. Additive hook lines also allowed in crates/engine-tooling/src/runtime_entry.rs and crates/engine-tooling/src/play_host.rs. Put the event binding inspector UI in portable/panels/script_authoring.rs; inspector.rs gets only a one-line call into it. Additive hook lines also allowed in crates/engine-editor/src/portable/panels/inspector.rs. Graph debugging in play goes over fnd-play-channel with its handler in runtime_entry/script_debug.rs; reuse the pause and step of edt-play-session and the canvas highlight layer of edt-anim-editors.",
   "paths": [
     "crates/engine-desktop/src/runner/desktop/pipelined_tests.rs",
     "crates/engine-desktop/tests/headless_runner.rs",
@@ -60,6 +76,7 @@
     "crates/engine-project/tests/physics/physics_ragdoll.rs",
     "crates/engine-script/src/graph",
     "crates/engine-script/src/text",
+    "crates/engine-tooling/src/runtime_entry/script_debug.rs",
     "crates/engine-tooling/src/runtime_entry/script_reload.rs",
     "docs/editor-hot-reload.md",
     "docs/visual-scripting.md"
@@ -67,7 +84,7 @@
   "prs": [],
   "repos": [],
   "security": true,
-  "securityReason": "Reloads and runs changed script files during play.",
+  "securityReason": "Reloads and runs changed script files during play and adds debugger commands to the play-session channel.",
   "size": "large",
   "status": "pending",
   "title": "Add graph debugging, shared subgraphs, inspector event wiring and script file reload",

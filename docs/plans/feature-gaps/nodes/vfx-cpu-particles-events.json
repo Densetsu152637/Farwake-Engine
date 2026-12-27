@@ -1,24 +1,39 @@
 {
   "acceptance": [
     {
+      "text": "Can a named test read and modify the particles of a CPU-mode emitter from game code and see the change in the next extracted frame?",
       "done": false,
-      "origin": "vfx-cpu-particles-events",
-      "text": "Can a named test read and modify the particles of a CPU-mode emitter from game code and see the change in the next extracted frame?"
+      "origin": "vfx-cpu-particles-events"
     },
     {
+      "text": "Do named tests show particle birth, collision and death each spawning child-emitter particles that inherit the parent particle's position, velocity and colour?",
       "done": false,
-      "origin": "vfx-cpu-particles-events",
-      "text": "Do tests show spawn, collision and death events reaching scripts and spawning child-emitter particles, with a per-tick cap?"
+      "origin": "vfx-cpu-particles-events"
     },
     {
+      "text": "Do named tests show a script receiving spawn, collision and death events with position and velocity, and, for a collision with an entity's collider, the hit entity?",
       "done": false,
-      "origin": "vfx-cpu-particles-events",
-      "text": "Do tests show CPU particles producing a bounded number of lights and decals?"
+      "origin": "vfx-cpu-particles-events"
     },
     {
+      "text": "Does a test show events and child spawns held to a stated per-tick cap with a reported drop count?",
       "done": false,
-      "origin": "vfx-cpu-particles-events",
-      "text": "Do existing GPU emitters run unchanged, with identical output for identical seeds?"
+      "origin": "vfx-cpu-particles-events"
+    },
+    {
+      "text": "Does a test show CPU particles producing lights that take each particle's position, colour and radius, held to a stated light cap?",
+      "done": false,
+      "origin": "vfx-cpu-particles-events"
+    },
+    {
+      "text": "Does a test show CPU particles spawning decals projected onto the surface at the particle's contact point and normal, held within the camera decal cap?",
+      "done": false,
+      "origin": "vfx-cpu-particles-events"
+    },
+    {
+      "text": "Do existing GPU emitters run unchanged, with identical output for identical seeds, shown by a named test?",
+      "done": false,
+      "origin": "vfx-cpu-particles-events"
     }
   ],
   "aliases": [],

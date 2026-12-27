@@ -3,17 +3,37 @@
     {
       "done": false,
       "origin": "edt-anim-editors",
-      "text": "Does an editor test zoom and multi-select nodes on the graph canvas and edit a parameter through a typed widget in place of raw JSON?"
+      "text": "Does an editor test zoom and multi-select nodes on the graph canvas and edit every parameter type through typed widgets in place of raw JSON?"
     },
     {
       "done": false,
       "origin": "edt-anim-editors",
-      "text": "Does a test read active state, transition progress, node weights and parameters from a running player through a public API and an MCP tool?"
+      "text": "Does an editor test add states, transitions and blend nodes on the canvas with undo, save, and evaluate the saved graph?"
     },
     {
       "done": false,
       "origin": "edt-anim-editors",
-      "text": "Does an editor test step an in-editor preview of an animation graph and show the canvas highlighting the active state and transition?"
+      "text": "Does a test read active state, transition progress, node weights, parameters and a chosen node's intermediate pose from a running player through both a public API and an MCP tool?"
+    },
+    {
+      "done": false,
+      "origin": "edt-anim-editors",
+      "text": "Does an editor test step an in-editor preview of an animation graph and show the canvas highlighting the active state and transition with node weights?"
+    },
+    {
+      "done": false,
+      "origin": "edt-anim-editors",
+      "text": "Does an editor test watch a chosen node and show its intermediate pose on the preview mesh?"
+    },
+    {
+      "done": false,
+      "origin": "edt-anim-editors",
+      "text": "Does a headless play-session test show the canvas following the running game's active state, transition, weights and watched pose over fnd-play-channel?"
+    },
+    {
+      "done": false,
+      "origin": "edt-anim-editors",
+      "text": "Do rejection tests show oversized, malformed and unknown-target debug messages each refused without ending the game, and no new socket opened?"
     }
   ],
   "aliases": [],
@@ -22,6 +42,7 @@
     "ani-clip-curves-sync",
     "ani-graph-composition",
     "ani-layers-additive",
+    "edt-play-session",
     "edt-shell-registries"
   ],
   "forest": "F-ais-live-debug",
@@ -29,21 +50,23 @@
   "id": "edt-anim-editors",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes edt-108, ani-098. Expects: editor graph authoring from optimisation-0.12 node graph-authoring merged first. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-mcp/src/tools/mod.rs; these are not path conflicts. Live debugging is in-process only. The editor steps its own preview Runtime and the MCP tool steps a headless Runtime for a given tick count; no channel to the native play process. Additive hook lines also allowed in crates/engine-project-sim/src/simulation/mod.rs and crates/engine-project/src/simulation/mod.rs.",
+  "notes": "Priority high. Closes edt-108, ani-098. Expects: editor graph authoring from optimisation-0.12 node graph-authoring merged first. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-mcp/src/tools/mod.rs; these are not path conflicts. Additive hook lines also allowed in crates/engine-project-sim/src/simulation/mod.rs and crates/engine-project/src/simulation/mod.rs. Live debugging also covers the running play session, over fnd-play-channel and the edt-play-session handlers. The editor also steps its own preview Runtime, and the MCP tool steps a headless Runtime for a given tick count. An additive module hook line is allowed in crates/engine-tooling/src/runtime_entry.rs.",
   "paths": [
     "crates/engine-animation/src",
     "crates/engine-animation/src/graph/runtime.rs",
     "crates/engine-editor-graph/src/canvas",
     "crates/engine-editor-graph/src/canvas.rs",
+    "crates/engine-editor/src/portable/anim_debug.rs",
     "crates/engine-editor/src/portable/graph.rs",
     "crates/engine-mcp/src/tools/anim_editors.rs",
     "crates/engine-project-core/src/graphs.rs",
-    "crates/engine-project-sim/src/simulation/animation_graph.rs"
+    "crates/engine-project-sim/src/simulation/animation_graph.rs",
+    "crates/engine-tooling/src/runtime_entry/anim_debug.rs"
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Parses animation debug messages from the running game process and adds an MCP tool.",
   "size": "large",
   "status": "pending",
   "title": "Add zoom, typed widgets and live debugging to the animation graph editor",

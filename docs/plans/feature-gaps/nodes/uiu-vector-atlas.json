@@ -1,19 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does a test import an SVG and draw it as a UI image at two scales, each within a stated per-pixel tolerance of a reference rasterisation at that size?",
       "done": false,
-      "origin": "uiu-vector-atlas",
-      "text": "Does a test import an SVG and draw it sharply at two scales?"
+      "origin": "uiu-vector-atlas"
     },
     {
+      "text": "Do fixture tests show SVG external references, scripts, oversized documents and over-cap raster sizes each rejected before allocation?",
       "done": false,
-      "origin": "uiu-vector-atlas",
-      "text": "Are external references, scripts and oversized SVG documents rejected by tests?"
+      "origin": "uiu-vector-atlas"
     },
     {
+      "text": "Does a render test show a UI image referencing a named entry of a geo-sprite-assets atlas drawing the same pixels as the loose image?",
       "done": false,
-      "origin": "uiu-vector-atlas",
-      "text": "Does a UI image reference a named entry of an atlas built by the geo-sprite-assets packer and render the same pixels as the loose image?"
+      "origin": "uiu-vector-atlas"
+    },
+    {
+      "text": "Does a test show several images from one atlas page drawn in fewer batches than the same loose images?",
+      "done": false,
+      "origin": "uiu-vector-atlas"
+    },
+    {
+      "text": "Do existing UI images with paths and UV rectangles render as before (existing tests pass)?",
+      "done": false,
+      "origin": "uiu-vector-atlas"
     }
   ],
   "aliases": [],
@@ -34,7 +44,9 @@
     "crates/engine-project-core/src/content/vector_atlas.rs",
     "crates/engine-project-core/src/ui_tree/render/node.rs",
     "crates/engine-project-core/src/ui_tree/widget.rs",
-    "docs/asset-pipeline.md"
+    "docs/asset-pipeline.md",
+    "crates/engine-ui-render/src/gpu.rs",
+    "crates/engine-project-ui/src/ui_tree/gpu.rs"
   ],
   "prs": [],
   "repos": [],

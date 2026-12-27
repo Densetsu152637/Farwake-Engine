@@ -1,34 +1,49 @@
 {
   "acceptance": [
     {
+      "text": "Does a child-process test show a panic report with stack, in the ast-crash-symbols report format, uploaded to a local collector automatically on the next run without player action, only with consent and a configured endpoint?",
       "done": false,
-      "origin": "net-telemetry-reports",
-      "text": "Does a child-process test show a panic report with stack uploaded to a local collector on the next run, only with consent and a configured endpoint?"
+      "origin": "net-telemetry-reports"
     },
     {
+      "text": "Does a test show user names and personal paths scrubbed from uploaded reports and logs?",
       "done": false,
-      "origin": "net-telemetry-reports",
-      "text": "Does a test show user names and personal paths scrubbed from uploaded reports and logs?"
+      "origin": "net-telemetry-reports"
     },
     {
+      "text": "Does a test show an in-game report bundling screenshot, logs and user text, uploaded to the local collector only with consent and listed with those contents on the collector's dashboard page?",
       "done": false,
-      "origin": "net-telemetry-reports",
-      "text": "Does a test show an in-game report bundling screenshot, logs and user text?"
+      "origin": "net-telemetry-reports"
     },
     {
+      "text": "Does a test show the collector grouping uploaded crash reports with the same stack, with a count per group shown on the dashboard page?",
       "done": false,
-      "origin": "net-telemetry-reports",
-      "text": "Does a test show analytics events batched, retried and aggregated by the local collector?"
+      "origin": "net-telemetry-reports"
     },
     {
+      "text": "Does a test show custom events and the standard session-start and session-end events batched, retried and aggregated by the local collector?",
       "done": false,
-      "origin": "net-telemetry-reports",
-      "text": "Does a test show nothing uploaded without consent or an endpoint, and a deletion request removing that player's stored data?"
+      "origin": "net-telemetry-reports"
     },
     {
+      "text": "Do tests show nothing uploaded in each of three cases: no configured endpoint, no opt-in consent (the default) and consent withdrawn?",
       "done": false,
-      "origin": "net-telemetry-reports",
-      "text": "Do tests show the collector rejecting oversized, malformed and over-rate uploads before storing them, with stated per-upload, rate and total storage caps, and a deletion request honoured only with the unguessable per-install secret that uploaded the data?"
+      "origin": "net-telemetry-reports"
+    },
+    {
+      "text": "Does a test show a deletion request removing that player's stored reports, crashes and events, honoured only with the unguessable per-install secret that uploaded them?",
+      "done": false,
+      "origin": "net-telemetry-reports"
+    },
+    {
+      "text": "Do tests show the collector rejecting oversized, malformed and over-rate uploads before storing them, with stated per-upload, rate and total storage caps?",
+      "done": false,
+      "origin": "net-telemetry-reports"
+    },
+    {
+      "text": "Do tests show dashboard reads refused without the collector's access secret and uploaded text escaped on the page?",
+      "done": false,
+      "origin": "net-telemetry-reports"
     }
   ],
   "aliases": [],
@@ -43,7 +58,7 @@
   "id": "net-telemetry-reports",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes net-124, net-113, net-104, net-128. Expects: Rendering area: screenshot capture callable from game code; A hosted collector for real deployment; tests use a local one. The collector and upload client live in crates/engine-telemetry; this node does not edit engine-online.",
+  "notes": "Priority high. Closes net-124, net-113, net-104, net-128. Expects: Rendering area: screenshot capture callable from game code; A hosted collector for real deployment; tests use a local one. The collector and upload client live in crates/engine-telemetry; this node does not edit engine-online. Account deletion (the account half of net-128) is covered by net-online-identity.",
   "paths": [
     "Cargo.toml",
     "crates/engine-log/src",
@@ -54,7 +69,7 @@
   "prs": [],
   "repos": [],
   "security": true,
-  "securityReason": "Sends logs and memory dumps that may hold personal data and runs a collector that parses uploads.",
+  "securityReason": "Sends logs and crash records that may hold personal data and runs a collector that parses uploads and serves stored reports.",
   "size": "large",
   "status": "pending",
   "title": "Add crash report upload, bug reports and consent-gated analytics",

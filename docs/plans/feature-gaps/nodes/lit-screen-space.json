@@ -8,27 +8,29 @@
     {
       "done": false,
       "origin": "lit-screen-space",
-      "text": "Does a test scene without ray query show coloured bounce light from a lit surface that changes when the light moves?"
+      "text": "Does a test show screen-space GI, selected on both ray-query and non-ray-query devices, giving denoised coloured bounce light from a lit surface that changes when the light moves?"
     },
     {
       "done": false,
       "origin": "lit-screen-space",
-      "text": "Does a contact-shadow image test darken a small caster contact that the shadow map misses?"
+      "text": "Do contact-shadow image tests darken a small caster contact that the shadow map misses, for directional, point and spot lights?"
     },
     {
       "done": false,
       "origin": "lit-screen-space",
-      "text": "Does an image test show specular occlusion reducing reflections in an occluded cavity?"
+      "text": "Do image tests show screen AO and authored occlusion maps each reducing environment, SSR and ray-traced reflections in an occluded cavity, with a result that varies with roughness?"
     },
     {
       "done": false,
       "origin": "lit-screen-space",
-      "text": "Are images unchanged with all new settings off?"
+      "text": "Are images unchanged in the existing render tests with all new settings off?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "fnd-components-split"
+  ],
   "forest": "F-lit-planar-translucent-reflections",
   "group": "lit",
   "id": "lit-screen-space",
@@ -38,13 +40,15 @@
   "paths": [
     "crates/engine-desktop/src/renderer/rt.rs",
     "crates/engine-desktop/src/renderer/rt.wgsl",
+    "crates/engine-desktop/src/renderer/ssr.rs",
     "crates/engine-project-core/src/rendering3d/camera.rs",
     "crates/engine-project-core/src/rendering3d/screen_space.rs",
     "crates/engine-project-core/src/schema/post_docs.rs",
     "crates/engine-render-pipeline/src/builtin/screen_space.rs",
     "crates/engine-render-pipeline/src/targets.rs",
     "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
-    "crates/engine-render-pipeline/src/wgsl/screen_space.wgsl"
+    "crates/engine-render-pipeline/src/wgsl/screen_space.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/ssr.wgsl"
   ],
   "prs": [],
   "repos": [],

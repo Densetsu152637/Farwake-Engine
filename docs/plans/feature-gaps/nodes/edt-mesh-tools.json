@@ -1,17 +1,32 @@
 {
   "acceptance": [
     {
-      "text": "Does the inspector preview a mesh with normal, UV, collision and bounds overlays and triangle counts?",
+      "text": "Does a harness test show the mesh inspector preview with normal, UV, collision and bounds overlays and correct triangle counts?",
       "done": false,
       "origin": "edt-mesh-tools"
     },
     {
-      "text": "Can a user set LOD meshes and thresholds, import LODs and regenerate them from the editor, undoably?",
+      "text": "Does an editor test set LOD meshes and screen thresholds, import LODs and regenerate them, each undoably?",
       "done": false,
       "origin": "edt-mesh-tools"
     },
     {
-      "text": "Does an editor test generate a hull, decomposition or trimesh from the mesh inspector using the phy-collision-authoring generator and assign it to the entity undoably?",
+      "text": "Do editor tests generate a hull, a decomposition and a trimesh with the phy-collision-authoring generator and assign each to the entity undoably?",
+      "done": false,
+      "origin": "edt-mesh-tools"
+    },
+    {
+      "text": "Does an editor test edit a generated shape and convert it to each of hull, decomposition, trimesh, box, ball and capsule from the mesh inspector, undoably?",
+      "done": false,
+      "origin": "edt-mesh-tools"
+    },
+    {
+      "text": "Do tests show degenerate, non-finite and over-limit meshes and thresholds each rejected with an error from both editor and CLI, with no file written or overwritten?",
+      "done": false,
+      "origin": "edt-mesh-tools"
+    },
+    {
+      "text": "Does a regression test show existing projects with hand-authored LODs and colliders loading and rendering unchanged?",
       "done": false,
       "origin": "edt-mesh-tools"
     }
@@ -38,8 +53,8 @@
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Adds editor and CLI commands that process project meshes and write LOD mesh asset files.",
   "size": "large",
   "status": "pending",
   "title": "Add a mesh inspector with LOD authoring and collision shape generation",

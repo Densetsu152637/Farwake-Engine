@@ -1,29 +1,39 @@
 {
   "acceptance": [
     {
+      "text": "Does a fake-device test show two players joining by device, each receiving only that device's actions with separate bindings?",
       "done": false,
-      "origin": "gam-input-devices",
-      "text": "Does a fake-device test show two players joining by device, each receiving only that device's actions with separate bindings?"
+      "origin": "gam-input-devices"
     },
     {
+      "text": "Does a test show connect and disconnect events reaching gameplay and a paired user keeping its slot after reconnect?",
       "done": false,
-      "origin": "gam-input-devices",
-      "text": "Does a test show connect and disconnect events reaching gameplay and a paired user keeping its slot after reconnect?"
+      "origin": "gam-input-devices"
     },
     {
+      "text": "Does a fake-backend test show both a rumble intensity curve and fixed motor speeds sent to the chosen player's pad and stopped on pause, disconnect and shutdown?",
       "done": false,
-      "origin": "gam-input-devices",
-      "text": "Does a fake-backend test show a rumble intensity curve sent to the chosen player's pad and stopped on pause, disconnect and shutdown?"
+      "origin": "gam-input-devices"
     },
     {
+      "text": "Does a test show bindings grouped into keyboard-mouse and gamepad schemes, with the active scheme and its bindings switching on the last-used device?",
       "done": false,
-      "origin": "gam-input-devices",
-      "text": "Does a test show the public prompt lookup changing its string and glyph key when the last active device switches between keyboard and gamepad?"
+      "origin": "gam-input-devices"
     },
     {
+      "text": "Does a test show the public prompt lookup changing its string and glyph key when the last active device switches between keyboard-mouse and gamepad?",
       "done": false,
-      "origin": "gam-input-devices",
-      "text": "Does a UI test show text entered into a text field using only gamepad actions on the on-screen keyboard, with the keyboard off unless enabled?"
+      "origin": "gam-input-devices"
+    },
+    {
+      "text": "Does a UI test show text entered into a text field using only gamepad actions on the on-screen keyboard, with the keyboard off unless enabled?",
+      "done": false,
+      "origin": "gam-input-devices"
+    },
+    {
+      "text": "With no player joined and no scheme declared, do the existing input and IME composition tests pass unchanged?",
+      "done": false,
+      "origin": "gam-input-devices"
     }
   ],
   "aliases": [],

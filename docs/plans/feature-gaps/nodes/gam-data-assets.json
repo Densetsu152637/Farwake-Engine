@@ -1,29 +1,54 @@
 {
   "acceptance": [
     {
+      "text": "Does a test load a game-declared data asset kind, validate it against its schema and reject bad data with a stable code?",
       "done": false,
-      "origin": "gam-data-assets",
-      "text": "Does a test load a game-declared data asset kind, validate it against its schema and reject bad data with a stable code?"
+      "origin": "gam-data-assets"
     },
     {
+      "text": "Does a test import a CSV into a typed table and look rows up by ID, rejecting duplicate IDs, bad types and oversize files?",
       "done": false,
-      "origin": "gam-data-assets",
-      "text": "Does a test import a CSV into a typed table and look rows up by ID, rejecting duplicate IDs, bad types and oversize files?"
+      "origin": "gam-data-assets"
     },
     {
+      "text": "Does a test evaluate a curve asset at keys, between keys and outside its range?",
       "done": false,
-      "origin": "gam-data-assets",
-      "text": "Does a test evaluate a curve asset at keys, between keys and outside its range?"
+      "origin": "gam-data-assets"
     },
     {
+      "text": "Does a derive-macro test show a generated component descriptor matching the hand-written equivalent, including entity references?",
       "done": false,
-      "origin": "gam-data-assets",
-      "text": "Does a derive-macro test show a generated component descriptor matching the hand-written equivalent, including entity references?"
+      "origin": "gam-data-assets"
     },
     {
+      "text": "Does a headless editor test open, change and save a data asset, rejecting invalid values?",
       "done": false,
-      "origin": "gam-data-assets",
-      "text": "Can the editor open, change and save a data asset in a headless editor test?"
+      "origin": "gam-data-assets"
+    },
+    {
+      "text": "Does a headless editor test add, change and delete a table row and save it, rejecting duplicate IDs and bad types?",
+      "done": false,
+      "origin": "gam-data-assets"
+    },
+    {
+      "text": "Does a headless editor test add, move and delete a curve key and save the curve?",
+      "done": false,
+      "origin": "gam-data-assets"
+    },
+    {
+      "text": "Do tests reject malformed data asset, table and curve files and those over stated caps on bytes, rows and keys with named errors?",
+      "done": false,
+      "origin": "gam-data-assets"
+    },
+    {
+      "text": "Does an MCP tool test read, change and save a data asset, a table row and a curve, refusing invalid data and paths outside the project?",
+      "done": false,
+      "origin": "gam-data-assets"
+    },
+    {
+      "text": "Do the existing tests show projects with no data assets and hand-written component descriptors loading and behaving as before?",
+      "done": false,
+      "origin": "gam-data-assets"
     }
   ],
   "aliases": [],
@@ -52,7 +77,7 @@
   "prs": [],
   "repos": [],
   "security": true,
-  "securityReason": "Parses CSV and JSON data files supplied from outside the engine, including by mods.",
+  "securityReason": "Parses CSV and JSON data files supplied from outside the engine, including by mods, and adds an MCP tool that writes project files.",
   "size": "large",
   "status": "pending",
   "title": "Add typed data assets, data tables with CSV import, curves and derived reflection",

@@ -1,7 +1,17 @@
 {
   "acceptance": [
     {
-      "text": "Do GPU tests in `cargo test -p engine-world-render --test gpu_water -- --ignored --test-threads=1` show scene reflections of geometry above the water?",
+      "text": "Do GPU tests in `cargo test -p engine-world-render --test gpu_water -- --ignored --test-threads=1` show screen-space reflections of geometry above the water, and environment-map reflection where the screen-space trace misses?",
+      "done": false,
+      "origin": "vfx-water-surface"
+    },
+    {
+      "text": "Do the same GPU tests show light scattering through the water changing with sun direction, and depth absorption still applied?",
+      "done": false,
+      "origin": "vfx-water-surface"
+    },
+    {
+      "text": "Do the same GPU tests show refraction of opaque geometry, transparent meshes and particles below the surface?",
       "done": false,
       "origin": "vfx-water-surface"
     },
@@ -11,12 +21,17 @@
       "origin": "vfx-water-surface"
     },
     {
-      "text": "Does a readback test show no water drawn inside an authored exclusion volume?",
+      "text": "Does a readback test show no water or underwater effect inside authored exclusion volumes, both a volume moving with a hull and a static cave volume?",
       "done": false,
       "origin": "vfx-water-surface"
     },
     {
-      "text": "Do existing water bodies keep their current output with the new options off?",
+      "text": "Does a test show sampled water height and buoyancy reporting no water inside an exclusion volume?",
+      "done": false,
+      "origin": "vfx-water-surface"
+    },
+    {
+      "text": "Do existing water bodies keep their current output with the new options off, shown by the existing water tests?",
       "done": false,
       "origin": "vfx-water-surface"
     }
@@ -35,7 +50,8 @@
     "crates/engine-project-world/src/world/water",
     "crates/engine-world-render/src/water",
     "docs/world-water.md",
-    "crates/engine-world-render/tests/gpu_water"
+    "crates/engine-world-render/tests/gpu_water",
+    "crates/engine-world-render/src/water.rs"
   ],
   "prs": [],
   "repos": [],

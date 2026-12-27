@@ -1,29 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Does a test show an ordinary mesh with its own draw distance, and separately a mesh on a layer with a draw distance, omitted beyond it and drawn within it?",
       "done": false,
-      "origin": "geo-lod-visibility",
-      "text": "Does a test show an ordinary mesh with a draw distance, or on a layer with one, being omitted beyond it and drawn within it?"
+      "origin": "geo-lod-visibility"
     },
     {
+      "text": "Does a test show a global LOD bias and a maximum LOD level changing the selected level of MeshLods meshes and foliage, with selection unchanged at defaults?",
       "done": false,
-      "origin": "geo-lod-visibility",
-      "text": "Does a test show a global LOD bias and maximum level changing the selected MeshLods level, with selection unchanged at defaults?"
+      "origin": "geo-lod-visibility"
     },
     {
+      "text": "Does a GPU readback test show a mesh LOD switch and a foliage LOD switch each cross-fading with complementary dither in colour, depth and shadows when enabled, with hard switches by default?",
       "done": false,
-      "origin": "geo-lod-visibility",
-      "text": "Does a GPU readback test show screen-door coverage in colour, depth and shadows and two LOD levels cross-fading with complementary dither when enabled, with hard switches and opaque materials unchanged otherwise?"
+      "origin": "geo-lod-visibility"
     },
     {
+      "text": "Does a GPU readback test show screen-door opacity for soft masked edges in colour, depth and shadows, with a temporal pattern that varies across frames when enabled and opaque materials unchanged?",
       "done": false,
-      "origin": "geo-lod-visibility",
-      "text": "Does a test receive became-visible, became-hidden and distance-band events for a registered group?"
+      "origin": "geo-lod-visibility"
     },
     {
+      "text": "Does a test register spheres and receive became-visible, became-hidden and distance-band-changed callbacks?",
       "done": false,
-      "origin": "geo-lod-visibility",
-      "text": "Does a GPU test show the freeze-culling view and occlusion overlay keeping the frozen visible set while the camera moves?"
+      "origin": "geo-lod-visibility"
+    },
+    {
+      "text": "Does a GPU test show the freeze-culling view keeping the frozen visible set while the camera moves, the occlusion overlay marking the occluded objects, and visibility statistics reporting visible and culled counts?",
+      "done": false,
+      "origin": "geo-lod-visibility"
     }
   ],
   "aliases": [],

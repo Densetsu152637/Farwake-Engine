@@ -1,24 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Do tests drag a typed payload with a drag visual onto one target that accepts it and receives it and another that rejects it, leaving the source unchanged, and cancel a drag?",
       "done": false,
-      "origin": "uiu-drag-menus",
-      "text": "Does a test drag a typed payload with a drag visual onto a target that accepts or rejects it?"
+      "origin": "uiu-drag-menus"
     },
     {
+      "text": "Do tests reorder list items by pointer, by keyboard and by gamepad, each reporting old and new index?",
       "done": false,
-      "origin": "uiu-drag-menus",
-      "text": "Does a test reorder list items by pointer and by keyboard or gamepad and report old and new index?"
+      "origin": "uiu-drag-menus"
     },
     {
+      "text": "Does a named test open a context menu with submenus at the pointer, select both a top-level entry and a submenu entry so each action fires once and the menu closes, and close on cancel without firing?",
       "done": false,
-      "origin": "uiu-drag-menus",
-      "text": "Does a context menu with submenus open at the pointer and close on cancel?"
+      "origin": "uiu-drag-menus"
     },
     {
+      "text": "Do tests show both an open menu and an open dialog capturing input until dismissed?",
       "done": false,
-      "origin": "uiu-drag-menus",
-      "text": "Can a modal dialog have more than four buttons, shown by a test?"
+      "origin": "uiu-drag-menus"
+    },
+    {
+      "text": "Does a test show a modal dialog with more than four buttons, each reachable and firing?",
+      "done": false,
+      "origin": "uiu-drag-menus"
+    },
+    {
+      "text": "Do existing dialog, list and pointer tests pass unchanged?",
+      "done": false,
+      "origin": "uiu-drag-menus"
     }
   ],
   "aliases": [],

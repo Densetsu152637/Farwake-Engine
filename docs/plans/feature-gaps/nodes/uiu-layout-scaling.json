@@ -1,24 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Does a layout test pin nodes to each parent edge and to the centre, and place a node by fractional anchors and pivot, at two viewport sizes?",
       "done": false,
-      "origin": "uiu-layout-scaling",
-      "text": "Does a layout test place a node by fractional anchors and pivot at two viewport sizes?"
+      "origin": "uiu-layout-scaling"
     },
     {
+      "text": "Does a render test show a node translated, rotated, sheared and non-uniformly scaled about a custom pivot drawing its transformed pixels, with sibling layout unchanged?",
       "done": false,
-      "origin": "uiu-layout-scaling",
-      "text": "Does a hit test follow a rotated, sheared, non-uniformly scaled node about a custom pivot?"
+      "origin": "uiu-layout-scaling"
     },
     {
+      "text": "Does a hit test follow a translated, rotated, sheared, non-uniformly scaled node about a custom pivot?",
       "done": false,
-      "origin": "uiu-layout-scaling",
-      "text": "With a scaling rule selected, do tests show the scale following OS DPI and a resolution curve, with text rasterised at physical pixel size?"
+      "origin": "uiu-layout-scaling"
     },
     {
+      "text": "With a scaling rule selected, do tests show the scale following OS DPI and a resolution curve, with text rasterised at physical pixel size?",
       "done": false,
-      "origin": "uiu-layout-scaling",
-      "text": "Are safe-zone insets applied only when enabled, and is default letterbox output unchanged?"
+      "origin": "uiu-layout-scaling"
+    },
+    {
+      "text": "With a scaling rule selected, does a test show layout viewport, drawing and pointer hits agreeing at two window sizes and DPI values?",
+      "done": false,
+      "origin": "uiu-layout-scaling"
+    },
+    {
+      "text": "Do tests show safe-zone insets for authored and host-provided notch, rounded-corner and overscan margins applied only when enabled, with default letterbox output unchanged?",
+      "done": false,
+      "origin": "uiu-layout-scaling"
     }
   ],
   "aliases": [],

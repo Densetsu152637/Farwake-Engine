@@ -80,6 +80,7 @@ Gaps that the [gap plan](../plans/feature-gaps/plan.md) leaves out, with the rea
 | lit-115 | Caustics | low | Low value: caustics project reachability and water/glass caustics. |
 | mat-071 | Block-compressed GPU formats | high | BC7/BC5 with RGBA8 fallback is already planned in performance node block-textures; ASTC and ETC need mobile hardware nobody here has. |
 | mat-073 | Mipmap generation options | high | Mip chains are already planned in performance node block-textures. Filter choice and alpha coverage preservation should be added to that node's acceptance rather than planned twice. |
+| mat-084 | Procedural texture graph baking | low | Low value, large: a texture node graph editor and baker suit external content tools. |
 | mat-086 | Mipmap streaming with memory budget | medium | Already planned: optimisation-0.12 nodes texture-residency (in review) and gpu-textures (default range uploads, releases CPU payloads). |
 | mat-089 | Asynchronous texture upload | medium | Already planned: optimisation-0.12 nodes gpu-textures and transfer-window (pooled worker reads, bounded asynchronous transfers). |
 | mat-003, mat-004, mat-009, mat-010, mat-011, mat-014, mat-015, mat-016, mat-017, mat-018, mat-021 | - | - | Low value: extra shading models and lobes; none comes free with a planned node. |
@@ -555,3 +556,54 @@ Gaps that the [gap plan](../plans/feature-gaps/plan.md) leaves out, with the rea
 | plt-123 | Mobile device vibration and haptics | none | No value; no mobile target. |
 | plt-128 | Anti-cheat integration | low | Not in the input gap list; anti-cheat needs a vendor account. |
 | plt-129 | User-generated content and mod sharing | medium | Not in the input gap list; Steam Workshop code already exists. |
+
+## Parts not planned
+
+Parts of a planned gap that no plan node delivers.
+
+| Gap | Part | Reason |
+| --- | --- | --- |
+| lit-060 | Script placement of probes at runtime | Runtime probe authoring API is deferred as lit-119 in docs/features/deferred.md. |
+| lit-077 | TLAS refit | wgpu 30 has no TLAS refit, so the TLAS is rebuilt. |
+| lit-077 | Hardware ray tracing on backends other than Vulkan | wgpu ray query is experimental and engine-render-rt has verified it on Vulkan only; DX12 also needs DXC and shader model 6.5 (status.rs), so each further backend needs its own hardware validation. |
+| lit-041 | Software-traced GI from off-screen geometry | The fallback here is the screen-space trace; off-screen software tracing needs the distance-field or surface-cache subsystems already deferred (lit-032, lit-037, lit-042). |
+| phy-115 | Wind driving hair | Strand hair simulation does not exist and is deferred as phy-090 in docs/features/deferred.md. |
+| lit-095 | Fog inside the sky capture | Fog is tinted from the sky capture, so capturing fog would feed it back into itself. |
+| mat-109 | Persisting the compiled pipeline cache on disk between runs | wgpu offers a persistent pipeline cache only on Vulkan, and creating it from stored data is an unsafe call while the workspace forbids unsafe code; load-time warm-up delivers precompilation on every backend. |
+| ast-058 | Persisted on-disk pipeline cache | Same wgpu and unsafe-code limit as mat-109; the precompile step is delivered by the warm-up. |
+| mat-082 | Gamma colour-space rendering option | The engine shades only in linear space; a gamma mode would need a second variant of every lighting and post pipeline. |
+| ren-017 | Barrier inspection | wgpu manages resource barriers internally and exposes none to the engine. |
+| ren-017 | Graphical render graph inspector | The engine has no render graph (recorded as rejected in docs/rendering-architecture.md); the pass and resource listing is the inspection surface. |
+| vfx-005 | Hand-written HLSL source | The engine's shaders are WGSL; custom particle code is written in WGSL. |
+| vfx-083 | Ray-traced reflection on water | The promise names reflection without a technique; this node delivers screen-space and environment-map reflection, and no node adds displaced water surfaces to ray tracing. |
+| phy-043 | Speculative CCD for fast rotating bodies | Rapier 0.36.1 soft CCD widens the contact prediction distance from linear velocity only (narrow_phase/pair_update.rs), so spin alone is not predicted. |
+| phy-117 | Per-body depenetration velocity cap | Rapier 0.36.1 exposes this only project-wide in IntegrationParameters. |
+| phy-071 | Swimming and buoyancy for 2D characters | engine.WaterBody and engine.Buoyancy are 3D only (buoyancy requires PhysicsBody3D). |
+| phy-120 | A script handler run on every physics substep | Script handlers are dispatched once per runtime tick (docs/scripting.md) and the physics step has no script dispatch; the gap accepts a public or script callback, and the public Rust substep callback covers it. |
+| ani-084 | Storing the bake in mesh UV channels instead of textures | The gap accepts textures or UVs; the second UV channel carries lightmap coordinates, so bakes are stored in textures. |
+| ani-082 | Recomputing normals and tangents after custom deformers move vertices | The engine has no custom vertex deformer (only morphs and skinning), and ani-080 and ani-081 deformers are deferred in docs/features/deferred.md. |
+| aud-005 | Lossy codec choice with adjustable quality at cook time | The engine only decodes Vorbis and MP3 (symphonia); it has no lossy encoder, and adding one needs a new native dependency and licence review. ADPCM is the compressed choice here. |
+| aud-003 | Surround output | The mixer is stereo only; deferred as aud-016 in docs/features/deferred.md. |
+| aud-075 | Quad and 5.1/7.1 speaker modes | The mixer, acoustic and binaural path is stereo only; surround is already deferred as aud-016 in docs/features/deferred.md. |
+| aud-076 | Logging in to a hosted voice service | A hosted service needs an operated backend outside the engine; channels run on the project's own server. |
+| gam-039 | State-preserving hot patching of native Rust code | Native Rust cannot be patched in the running process; native changes rebuild and restart. |
+| ais-054 | Adaptive velocity sampling as a second avoidance algorithm | The existing ORCA solver fills this role; a sampling solver would duplicate it. |
+| plt-091 | A hosted voice service independent of a game session | Engine voice runs over the game session and no node owns a voice media server; this node covers hosted text chat and voice over a relayed session. |
+| net-092 | Console platform sign-in providers | Console targets are deferred in docs/features/deferred.md (plt-030, plt-031, plt-032): they need licensed SDKs and hardware. The custom provider seam accepts them later. |
+| net-079 | Invites across different games | The engine online service is deployed for one game and has no cross-title account network; cross-platform invites go through the engine identity and Steam. |
+| uiu-023 | Reading notch and rounded-corner insets from a mobile or console operating system | No mobile or console host exists (docs/features/deferred.md); desktop insets are authored or host-provided. |
+| uiu-031 | Touch drag and touch inertia scrolling | Touch input is deferred (gam-096 in docs/features/deferred.md: needs touch hardware); inertia is delivered for pointer drag. |
+| uiu-067 | Keyboards of touch devices and consoles | No mobile or console host exists (docs/features/deferred.md); this node covers the Steam platform keyboard request and the built-in fallback. |
+| uiu-059 | Project material shaders on glyph faces (gradients are delivered by uiu-text-effects) | They need the UI custom material of mat-ui-light-textures, and a dependency of uiu-text-effects on it closes a forest cycle. |
+| edt-070 | Static analysis of code | Game code is Rust, checked by cargo and clippy; the engine has no code analyser and no plan node owns one. |
+| edt-083 | Mesh generation and editing calls from graph and text scripts | The engine's scripting library for this is native Rust (engine::mesh_edit); the script host has no mesh value or mesh asset handle and no plan node adds one. |
+| edt-100 | Array slice preview | The engine has no texture array asset type to preview and no node adds one. |
+| edt-061 | Check-out as an exclusive file lock | Git working copies are editable without check-out and locking needs a lock server such as git LFS. |
+| edt-009 | Emulating another platform's GPU and graphics API output | The editor renders only on the host adapter; preview applies the platform profile settings. |
+| ast-070 | Console and mobile store package formats | The engine has no console or mobile targets. |
+| ast-106 | Capturing native faults that do not panic (access violation, stack overflow, abort) | The workspace forbids unsafe code, which a native fault handler needs. |
+| ren-009 | A separate low-end renderer implementation | Tiers select pass sets on the one wgpu pipeline; a distinct low-end renderer targets mobile-class hosts, which the engine lacks (plt-011 is deferred). |
+| plt-084 | Adapters for other stores and consoles | Needs platform developer accounts and SDKs; the interface is backend neutral. |
+| plt-122 | Mobile and console software keyboards | No mobile or console host exists. |
+| plt-068 | Vendor passthrough extensions beyond environment blend modes | Vendor specific and unverifiable without a headset. |
+| plt-058 | AR interaction simulation | The engine has no AR features to simulate (plt-070 to plt-073 are deferred in docs/features/deferred.md). |

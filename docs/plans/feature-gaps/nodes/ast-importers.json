@@ -37,7 +37,7 @@
     "ast-import-settings",
     "geo-mesh-geometry"
   ],
-  "forest": "F-edt-import",
+  "forest": "F-ast-importers",
   "group": "ast",
   "id": "ast-importers",
   "issues": [],

@@ -3,38 +3,46 @@
     {
       "done": false,
       "origin": "mat-texture-import",
-      "text": "Do named loader tests decode small JPEG, TGA, Radiance HDR and EXR fixtures to the expected texels, with PNG and PPM output unchanged?"
+      "text": "Do named loader tests decode small JPEG, TGA, Radiance HDR, EXR and PSD (flattened composite) fixtures to the expected texels, with PNG and PPM output unchanged?"
     },
     {
       "done": false,
       "origin": "mat-texture-import",
-      "text": "Does a named test show truncated, oversized and bomb-like inputs returning asset.texture.invalid within fixed size limits and without panics?"
+      "text": "Does a named test show truncated, oversized and bomb-like JPEG, TGA, HDR, EXR and PSD inputs each returning asset.texture.invalid within fixed size limits and without panics?"
     },
     {
       "done": false,
       "origin": "mat-texture-import",
-      "text": "Does a GPU readback test show an HDR texel above 1.0 surviving sampling as a linear float texture?"
+      "text": "Do GPU readback tests show an HDR texel and an EXR texel above 1.0 each surviving sampling as linear float textures?"
     },
     {
       "done": false,
       "origin": "mat-texture-import",
-      "text": "Do the docs state the linear colour pipeline, with no gamma colour-space option and no layered source formats?"
+      "text": "Does a test show a project with JPEG, TGA, HDR, EXR and PSD textures passing validate, lightmap texture sizing and MCP inspection, with the correct size and format reported for each?"
+    },
+    {
+      "done": false,
+      "origin": "mat-texture-import",
+      "text": "Does a docs check show docs/texture-formats.md listing every accepted format, the linear colour pipeline, no gamma colour-space option and PSD import as the flattened image only?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "fnd-scene3d-split"
+    "fnd-scene3d-split",
+    "fnd-scene-extract"
   ],
-  "forest": "F-ani-import-fidelity",
+  "forest": "F-mat-texture-import",
   "group": "mat",
   "id": "mat-texture-import",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes mat-068, mat-082, ast-010. Expects: performance/block-textures and optimisation-0.12/asset-release (glTF JPEG, in review) for shared decode code. Keep content::Texture unchanged for LDR; add a separate float texture type or payload for HDR and EXR, uploaded as Rgba16Float. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it.",
+  "notes": "Priority high. Closes mat-068, mat-082, ast-010. Expects: performance/block-textures and optimisation-0.12/asset-release (glTF JPEG, in review) for shared decode code. Keep content::Texture unchanged for LDR; add a separate float texture type or payload for HDR and EXR, uploaded as Rgba16Float. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. lit-sky-sources edits engine-tooling lightmap files after this node. ast-asset-database and edt-audit also list crates/engine-mcp/src/tools/assets.rs: change only the texture format detection there. Use one PSD parser with geo-sprite-import; whichever lands second reuses the first.",
   "paths": [
+    "crates/engine-assets/Cargo.toml",
     "crates/engine-assets/src/import.rs",
     "crates/engine-desktop/src/renderer/scene3d/upload.rs",
+    "crates/engine-mcp/src/tools/assets.rs",
     "crates/engine-project-core/Cargo.toml",
     "crates/engine-project-core/src/catalog.rs",
     "crates/engine-project-core/src/content/graphics",
@@ -44,7 +52,9 @@
     "crates/engine-project/src/runtime/render3d.rs",
     "crates/engine-project/src/runtime/render.rs",
     "crates/engine-project/src/runtime/retained.rs",
-    "crates/engine-render-pipeline/src/resources.rs"
+    "crates/engine-render-pipeline/src/resources.rs",
+    "crates/engine-tooling/src/lightmap/collect/limits.rs",
+    "docs/texture-formats.md"
   ],
   "prs": [],
   "repos": [],

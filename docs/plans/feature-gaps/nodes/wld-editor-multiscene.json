@@ -1,17 +1,32 @@
 {
   "acceptance": [
     {
-      "text": "Do editor tests open two scenes, place into the chosen one, move entities between them and save each file separately with undo intact?",
+      "text": "Do editor tests open two scenes, place new objects into the chosen one, move entities between them and save each file separately with undo intact?",
       "done": false,
       "origin": "wld-editor-multiscene"
     },
     {
-      "text": "Does a test load only chosen cells of a partition manifest for editing, save those cell documents and their manifest entries, and leave all other cell files byte-identical, with entities that crossed a cell boundary neither lost nor duplicated?",
+      "text": "Does an editor test choose regions on a minimap of the partitioned world and load exactly those cells?",
       "done": false,
       "origin": "wld-editor-multiscene"
     },
     {
-      "text": "Does a bookmark restore camera, loaded regions and layer visibility?",
+      "text": "Does a test edit only the chosen cells, save those cell documents and their manifest entries, and leave all other cell files byte-identical, with entities that crossed a cell boundary neither lost nor duplicated?",
+      "done": false,
+      "origin": "wld-editor-multiscene"
+    },
+    {
+      "text": "Does a test save a bookmark to a shareable project file, restart the editor and restore camera, loaded regions and layer visibility?",
+      "done": false,
+      "origin": "wld-editor-multiscene"
+    },
+    {
+      "text": "Does a test show escaping cell paths, symlinked cell paths and an over-cap manifest, from both a manifest and a bookmark, each rejected with no file written?",
+      "done": false,
+      "origin": "wld-editor-multiscene"
+    },
+    {
+      "text": "Do single-scene editing and MCP partitioning behave as before (existing tests pass)?",
       "done": false,
       "origin": "wld-editor-multiscene"
     }
@@ -28,19 +43,21 @@
   "id": "wld-editor-multiscene",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes wld-002, wld-020, wld-021, edt-024. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/mod.rs, crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-world/src/world/streaming/partition.rs; these are not path conflicts. A partitioned scene means the cell documents and manifest written by streaming partitioning, not a filtered view of the source scene. Registration lines allowed in: crates/engine-editor/src/portable/viewport.rs, crates/engine-project/src/lib.rs.",
+  "notes": "Priority medium. Closes wld-002, wld-020, wld-021, edt-024. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/mod.rs, crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-world/src/world/streaming/partition.rs; these are not path conflicts. A partitioned scene means the cell documents and manifest written by streaming partitioning, not a filtered view of the source scene. Registration lines allowed in: crates/engine-editor/src/portable/viewport.rs, crates/engine-project/src/lib.rs. Move the cell and manifest writer into crates/engine-project/src/partition_write.rs (it uses SceneDocument, so it cannot live in engine-project-world) so the editor and the MCP partition tool share it; add no second writer.",
   "paths": [
     "crates/engine-editor-settings/src",
     "crates/engine-editor/src/controller/editor_multiscene.rs",
     "crates/engine-editor/src/portable/editor_multiscene.rs",
     "crates/engine-project-core/src/schema/editor_multiscene.rs",
     "crates/engine-project/src/document.rs",
-    "crates/engine-project-world/src/world/streaming/partition.rs"
+    "crates/engine-project-world/src/world/streaming/partition.rs",
+    "crates/engine-mcp/src/tools/streaming/partition.rs",
+    "crates/engine-project/src/partition_write.rs"
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Loads and rewrites cell files named by a project-supplied manifest.",
   "size": "large",
   "status": "pending",
   "title": "Edit several scenes and regions of large worlds",

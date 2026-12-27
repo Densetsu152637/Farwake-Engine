@@ -1,24 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does a fake-device test show prompt glyphs swapping from keyboard-mouse to gamepad and back when the last-used device changes, with distinct glyphs for Xbox, PlayStation and Nintendo pads?",
       "done": false,
-      "origin": "uiu-input-prompts",
-      "text": "Does a test show prompt glyphs swapping from keyboard to gamepad when the last-used device changes, without Steam present?"
+      "origin": "uiu-input-prompts"
     },
     {
+      "text": "Does a render test without Steam present draw the built-in keyboard, mouse, Xbox, PlayStation and Nintendo glyph images?",
       "done": false,
-      "origin": "uiu-input-prompts",
-      "text": "Does the action bar list only the top screen's actions with their glyphs?"
+      "origin": "uiu-input-prompts"
     },
     {
+      "text": "Does a UI test show the action bar listing only the top screen's actions with their glyphs, and updating on screen push, screen pop and device change?",
       "done": false,
-      "origin": "uiu-input-prompts",
-      "text": "Does a hold button fire only after its duration, show progress and reset on early release?"
+      "origin": "uiu-input-prompts"
     },
     {
+      "text": "Does a headless test show a hold button firing only after its duration, showing progress and resetting on early release?",
       "done": false,
-      "origin": "uiu-input-prompts",
-      "text": "Do buttons without a hold duration behave as before?"
+      "origin": "uiu-input-prompts"
+    },
+    {
+      "text": "Does a headless test show buttons without a hold duration behaving as before?",
+      "done": false,
+      "origin": "uiu-input-prompts"
     }
   ],
   "aliases": [],
@@ -33,7 +38,7 @@
   "id": "uiu-input-prompts",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes uiu-096, uiu-121, uiu-120. Expects: active input device and action bindings from the input area. Registration lines allowed in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-core/src/ui_tree/builder.rs, crates/engine-project-ui/src/ui_tree/mod.rs.",
+  "notes": "Priority high. Closes uiu-096, uiu-121, uiu-120. Expects: active input device and action bindings from the input area. Registration lines allowed in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-core/src/ui_tree/builder.rs, crates/engine-project-ui/src/ui_tree/mod.rs. Reuse the device-switching prompt lookup of gam-input-devices; add no second lookup or last-active-device tracker. State the licence of the shipped glyph art. Registration lines also allowed in crates/engine-project-ui/src/lib.rs (module line for input_glyphs).",
   "paths": [
     "crates/engine-desktop/src/input",
     "crates/engine-project-core/src/ui_tree/render/node.rs",
@@ -45,7 +50,9 @@
     "crates/engine-project-core/src/ui_tree/selector.rs",
     "crates/engine-project-core/src/ui_tree/layout/measure.rs",
     "crates/engine-project-ui/src/ui_tree/accessibility/describe.rs",
-    "crates/engine-project-ui/src/ui_tree/interaction.rs"
+    "crates/engine-project-ui/src/ui_tree/interaction.rs",
+    "crates/engine-project-ui/src/input_glyphs.rs",
+    "crates/engine-project-ui/assets/input_glyphs"
   ],
   "prs": [],
   "repos": [],

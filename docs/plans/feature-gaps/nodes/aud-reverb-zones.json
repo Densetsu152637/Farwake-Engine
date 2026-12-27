@@ -1,43 +1,54 @@
 {
   "acceptance": [
     {
-      "text": "Does `cargo test -p engine-audio --test spatial` verify logarithmic and custom-point attenuation curves at sampled distances on both the plain and the acoustic voice path?",
       "done": false,
-      "origin": "aud-reverb-zones"
+      "origin": "aud-reverb-zones",
+      "text": "Does `cargo test -p engine-audio --test spatial` verify linear, logarithmic, inverse and custom-point attenuation with min and max distances on both the plain and the acoustic voice path?"
     },
     {
-      "text": "Does an engine-project test show a zone's chosen preset applied inside it, blended over its blend distance, with priority deciding overlaps?",
       "done": false,
-      "origin": "aud-reverb-zones"
+      "origin": "aud-reverb-zones",
+      "text": "Does an engine-project test load a designer-authored custom curve from a project and hear it at sampled distances?"
     },
     {
-      "text": "With no zone and the default curve, do the acoustic and spatial test suites pass unchanged?",
       "done": false,
-      "origin": "aud-reverb-zones"
+      "origin": "aud-reverb-zones",
+      "text": "Does an engine-project test show a zone's chosen preset applied inside it, blended over its blend distance, with priority deciding overlaps?"
+    },
+    {
+      "done": false,
+      "origin": "aud-reverb-zones",
+      "text": "With no zone and the default curve, do the acoustic and spatial test suites pass unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "aud-reverb-zones",
+      "text": "Do tests show non-finite, unsorted or over-count curve points and invalid zone preset, size, blend distance and priority values rejected with a typed error?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-aud-bus-effects",
+  "forest": "F-aud-reverb-zones",
   "group": "aud",
   "id": "aud-reverb-zones",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes aud-013, aud-025. Registration lines allowed in: crates/engine-project/src/acoustics.rs (the zone component registration and the call into this node's module).",
+  "notes": "Priority medium. Closes aud-013, aud-025. Registration lines allowed in: crates/engine-project/src/acoustics.rs (the zone component registration and the call into this node's module). Registration lines also allowed in: crates/engine-project/tests/media/main.rs (mod line).",
   "paths": [
     "crates/engine-audio/src/acoustic.rs",
+    "crates/engine-audio/src/dsp/voice.rs",
     "crates/engine-audio/src/lib.rs",
     "crates/engine-audio/src/mixer/legacy.rs",
+    "crates/engine-audio/tests/spatial.rs",
     "crates/engine-project-core/src/acoustics",
     "crates/engine-project/src/acoustics",
-    "crates/engine-audio/src/dsp/voice.rs",
-    "crates/engine-audio/tests/spatial.rs"
+    "crates/engine-project/tests/media/reverb_zones.rs"
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Loads authored curve points and zone values from project files that downloaded packs can supply.",
   "size": "few-medium",
   "status": "pending",
   "title": "Add attenuation curves and designer-placed reverb zones",

@@ -1,29 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Does a named runtime test show time scale 0.5 halving and 2 doubling simulated elapsed time, 0 freezing gameplay, 1 unchanged, UI ticking on unscaled time, and negative and non-finite scales rejected?",
       "done": false,
-      "origin": "gam-time-timers",
-      "text": "Does a named runtime test show that time scale 0.5 halves simulated elapsed time, scale 0 freezes gameplay, and UI ticking still advances on unscaled time, with scale 1 producing unchanged results?"
+      "origin": "gam-time-timers"
     },
     {
+      "text": "Do named tests show one-shot timers firing once after their delay and repeating timers firing each period, both paused, resumed, cancelled and queried for elapsed and remaining time by handle, from both native Rust and scripts?",
       "done": false,
-      "origin": "gam-time-timers",
-      "text": "Do named tests show one-shot and repeating timers can be paused, resumed, cancelled and queried for elapsed and remaining time by handle, from both native Rust and scripts?"
+      "origin": "gam-time-timers"
     },
     {
+      "text": "Does a test show a script with a tick interval updating only at that interval, an opted-out script never updating, and scripts without the setting updating every tick?",
       "done": false,
-      "origin": "gam-time-timers",
-      "text": "Does a test show a script with a tick interval updates only at that interval and an opted-out script never updates, while scripts without the setting update every tick?"
+      "origin": "gam-time-timers"
     },
     {
+      "text": "Does a test show script tweens of a float, a vector and a colour with several keyframes reaching the expected values at each intermediate keyframe, between keyframes and at the end?",
       "done": false,
-      "origin": "gam-time-timers",
-      "text": "Does a test show a script tween of a float, vector and colour reaching the expected values at the midpoint and end?"
+      "origin": "gam-time-timers"
     },
     {
+      "text": "Does a test show a native coroutine and a script each resuming after a number of ticks, when an event fires and when awaited work completes?",
       "done": false,
-      "origin": "gam-time-timers",
-      "text": "Does a test show a native coroutine and a script wait-for-event both resuming when the event or completion fires?"
+      "origin": "gam-time-timers"
+    },
+    {
+      "text": "Do tests show script timers, tweens and waiters over stated per-script and total caps refused with a named error, and released when their script or entity is removed?",
+      "done": false,
+      "origin": "gam-time-timers"
     }
   ],
   "aliases": [],
@@ -57,8 +62,8 @@
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Project scripts allocate timers, tweens and waiters held by the runtime, which need caps.",
   "size": "large",
   "status": "pending",
   "title": "Add game time scale, pausable timers, tweens and cross-frame coroutines",

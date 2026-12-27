@@ -1,24 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Do headless render tests show unlit, wireframe and lighting-only modes producing images that differ from lit, with no required optional wgpu feature?",
       "done": false,
-      "origin": "edt-view-modes",
-      "text": "Do headless render tests show unlit, wireframe and lighting-only modes producing images that differ from lit, with no required optional wgpu feature?"
+      "origin": "edt-view-modes"
     },
     {
+      "text": "Does a harness test select each of the depth, normal, motion and upscaler input buffer views of ren-debug-views from the editor view-mode selector and see the preview change?",
       "done": false,
-      "origin": "edt-view-modes",
-      "text": "Does a toggle test show each feature or debug overlay, physics shapes included, removed from the preview frame?"
+      "origin": "edt-view-modes"
     },
     {
+      "text": "Does a toggle test show each rendering feature and debug overlay, physics shapes included, removed from the preview frame and restored on toggling back, with the scene document unchanged?",
       "done": false,
-      "origin": "edt-view-modes",
-      "text": "Does choosing a resolution, aspect or quality preset change the preview target size and settings, with 640x360 lit as the default?"
+      "origin": "edt-view-modes"
     },
     {
+      "text": "Does a test select each target platform preview and see the preview use that platform's plt-scalability device profile preset, leaving project files and game settings unchanged?",
       "done": false,
-      "origin": "edt-view-modes",
-      "text": "Are game and screenshot outputs unchanged when no view mode is set (existing render tests pass)?"
+      "origin": "edt-view-modes"
+    },
+    {
+      "text": "Does a headless test show each resolution, aspect ratio and named display-target preset changing the preview target size and each quality preset changing the render settings, with picking still hitting the expected entity and 640x360 lit as the default?",
+      "done": false,
+      "origin": "edt-view-modes"
+    },
+    {
+      "text": "Are game and screenshot outputs unchanged when no view mode is set (existing render tests pass)?",
+      "done": false,
+      "origin": "edt-view-modes"
     }
   ],
   "aliases": [],
@@ -36,7 +46,7 @@
   "id": "edt-view-modes",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes edt-007, edt-008, edt-009, edt-012. Expects: rendering: debug output selection in the scene passes and quality tiers selectable per frame (shares the 4K preset planned in performance node resolution). This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/renderer/render.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-project-core/src/rendering3d.rs, crates/engine-render-pipeline/src/lib.rs; these are not path conflicts. The preview size is fixed at 640x360 in render_preview (portable/mod.rs) and in PREVIEW_WIDTH and PREVIEW_HEIGHT (viewport.rs, also used by picking); make it a setting with 640x360 as the default. Toggle the physics shapes drawn by phy-collision-authoring; add no second physics overlay. Registration lines allowed in: crates/engine-render-pipeline/src/shader.rs and crates/engine-render-pipeline/src/pipeline.rs. The quality selector lists and applies the plt-scalability presets; define no preset type here.",
+  "notes": "Priority medium. Closes edt-007, edt-008, edt-009, edt-012. Expects: rendering: debug output selection in the scene passes and quality tiers selectable per frame (shares the 4K preset planned in performance node resolution). This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/renderer/render.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-project-core/src/rendering3d.rs, crates/engine-render-pipeline/src/lib.rs; these are not path conflicts. The preview size is fixed at 640x360 in render_preview (portable/mod.rs) and in PREVIEW_WIDTH and PREVIEW_HEIGHT (viewport.rs, also used by picking); make it a setting with 640x360 as the default. Toggle the physics shapes drawn by phy-collision-authoring; add no second physics overlay. Registration lines allowed in: crates/engine-render-pipeline/src/shader.rs and crates/engine-render-pipeline/src/pipeline.rs. The quality selector lists and applies the plt-scalability presets; define no preset type here. This node owns the editor view-mode selector; other nodes register their views in it. Platform preview applies the plt-scalability device profile rules of the chosen platform.",
   "paths": [
     "crates/engine-desktop/src/renderer/view_modes.rs",
     "crates/engine-editor/src/portable/collision_authoring.rs",

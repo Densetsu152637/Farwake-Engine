@@ -1,24 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does a bake test show probes placed automatically, denser near geometry, and an image test show a large moving mesh with spatially varying indirect light sampled per pixel?",
       "done": false,
-      "origin": "lit-probe-volume",
-      "text": "Does a bake place probes automatically, denser near geometry, with a large moving mesh showing spatially varying indirect light?"
+      "origin": "lit-probe-volume"
     },
     {
+      "text": "Does a thin-wall image test show the leak-prevention masks and offsets keeping light from leaking between a lit and a dark room?",
       "done": false,
-      "origin": "lit-probe-volume",
-      "text": "Does a thin-wall test keep light from leaking between a lit and a dark room?"
+      "origin": "lit-probe-volume"
     },
     {
+      "text": "Does a test show a sky colour change altering sky-occluded probe lighting without a rebake, with an enclosed probe changing less than an open-sky probe?",
       "done": false,
-      "origin": "lit-probe-volume",
-      "text": "Does changing the sky colour change sky-occluded probe lighting without a rebake?"
+      "origin": "lit-probe-volume"
     },
     {
+      "text": "Do malformed-input tests enforce the probe-grid asset size limits?",
       "done": false,
-      "origin": "lit-probe-volume",
-      "text": "Are asset size limits enforced by malformed-input tests, and is rendering unchanged without a grid?"
+      "origin": "lit-probe-volume"
+    },
+    {
+      "text": "Do existing render tests show output unchanged without a grid?",
+      "done": false,
+      "origin": "lit-probe-volume"
     }
   ],
   "aliases": [],

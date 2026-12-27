@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Does a GPU readback test show indirect coat reflection, a coat normal map and a coat texture each changing the result?",
       "done": false,
-      "origin": "mat-lit-response",
-      "text": "Does a GPU readback test show indirect coat reflection, a coat normal map and a coat texture each changing the result?"
+      "origin": "mat-lit-response"
     },
     {
+      "text": "Do GPU readback tests show direct and indirect backlit transmission on both built-in meshes and instanced foliage?",
       "done": false,
-      "origin": "mat-lit-response",
-      "text": "Does a GPU readback test show backlit instanced foliage and an indirect transmission term?"
+      "origin": "mat-lit-response"
     },
     {
+      "text": "Does a readback test show reduced specular variance on a high-frequency normal surface with specular antialiasing enabled?",
       "done": false,
-      "origin": "mat-lit-response",
-      "text": "Does a readback test show reduced specular variance on a high-frequency normal surface with antialiasing enabled?"
+      "origin": "mat-lit-response"
     },
     {
+      "text": "Do readback tests show pixels identical to the pre-change baseline with these options at their defaults?",
       "done": false,
-      "origin": "mat-lit-response",
-      "text": "Are pixels unchanged with these options at their defaults?"
+      "origin": "mat-lit-response"
     }
   ],
   "aliases": [],

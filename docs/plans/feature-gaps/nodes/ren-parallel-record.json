@@ -1,19 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Does a readback test show identical images with serial and parallel recording and the same submission order?",
       "done": false,
-      "origin": "ren-parallel-record",
-      "text": "Does a readback test show identical images with serial and parallel recording and the same submission order?"
+      "origin": "ren-parallel-record"
     },
     {
+      "text": "Does a test with parallel recording enabled observe at least two independent passes being recorded on at least two different threads?",
       "done": false,
-      "origin": "ren-parallel-record",
-      "text": "Does a benchmark on a many-shadow-caster scene report CPU record time for both modes?"
+      "origin": "ren-parallel-record"
     },
     {
+      "text": "Does a benchmark on a many-shadow-caster scene report CPU record time for both modes?",
       "done": false,
-      "origin": "ren-parallel-record",
-      "text": "Is serial recording still the default unless the measured CPU times recorded in the PR justify changing it?"
+      "origin": "ren-parallel-record"
+    },
+    {
+      "text": "Does a test show serial recording as the default?",
+      "done": false,
+      "origin": "ren-parallel-record"
     }
   ],
   "aliases": [],

@@ -1,29 +1,44 @@
 {
   "acceptance": [
     {
+      "text": "Does an egui harness test dock a panel to another area and float it, save the layout and restore both after reopening?",
       "done": false,
-      "origin": "edt-shell-ux",
-      "text": "Does an egui harness test move a panel to another dock area, save the layout and restore it after reopening?"
+      "origin": "edt-shell-ux"
     },
     {
+      "text": "Does a harness test export a layout to a file and load it back to the same arrangement?",
       "done": false,
-      "origin": "edt-shell-ux",
-      "text": "Does a test rebind a command to a new key, see the new key run it (including undo and save in the scene view) and the old key do nothing?"
+      "origin": "edt-shell-ux"
     },
     {
+      "text": "Does a test view and reassign bindings in a rebinding window, see the new key run the command (including undo and save in the scene view) and the old key do nothing?",
       "done": false,
-      "origin": "edt-shell-ux",
-      "text": "Does a test type into the search window and reach an entity, an asset, a command and a setting?"
+      "origin": "edt-shell-ux"
     },
     {
+      "text": "Does a harness test warn on a conflicting binding, switch between two binding profiles and keep bindings and profiles after reopening?",
       "done": false,
-      "origin": "edt-shell-ux",
-      "text": "Does a searchable project settings window write a validated value that survives reload?"
+      "origin": "edt-shell-ux"
     },
     {
+      "text": "Does a test type into the search window and reach and act on an entity, an asset, a menu command and a setting?",
       "done": false,
-      "origin": "edt-shell-ux",
-      "text": "With no saved layout or bindings, do the existing engine-editor tests pass with the default layout and keys?"
+      "origin": "edt-shell-ux"
+    },
+    {
+      "text": "Does a test filter the project settings window by search text, write a valid value that survives reload, and show an invalid value rejected with the file unchanged?",
+      "done": false,
+      "origin": "edt-shell-ux"
+    },
+    {
+      "text": "Do tests show malformed and oversize layout files and binding files rejected with an error, keeping the current layout and bindings?",
+      "done": false,
+      "origin": "edt-shell-ux"
+    },
+    {
+      "text": "With no saved layout or bindings, do the existing engine-editor tests pass with the default layout and keys?",
+      "done": false,
+      "origin": "edt-shell-ux"
     }
   ],
   "aliases": [],
@@ -44,12 +59,15 @@
     "crates/engine-editor/src/portable/mod.rs",
     "crates/engine-editor/src/portable/panels.rs",
     "crates/engine-editor/src/portable/tests.rs",
-    "crates/engine-editor/src/portable/viewport.rs"
+    "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-editor/src/portable/panels/project_settings.rs",
+    "crates/engine-editor/src/portable/panels/global_search.rs",
+    "crates/engine-editor/src/portable/panels/key_bindings.rs"
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Loads exported layout and binding files that may come from other people and writes project settings and layout files.",
   "size": "large",
   "status": "pending",
   "title": "Add docking, rebindable keys, global search and a project settings window to the editor",

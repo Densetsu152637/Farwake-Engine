@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does a GPU image test show an authored, scrolling cookie modulating spot, point and directional lights?",
       "done": false,
-      "origin": "lit-light-properties",
-      "text": "Does a GPU image test show an authored, scrolling cookie modulating spot, point and directional lights?"
+      "origin": "lit-light-properties"
     },
     {
+      "text": "Does a test show that a light on channel 2 lights and shadows objects on channel 2 and neither lights nor shadows an object outside it, through light clustering, shading and shadow passes?",
       "done": false,
-      "origin": "lit-light-properties",
-      "text": "Does a test show that a light on channel 2 neither lights nor shadows an object outside channel 2?"
+      "origin": "lit-light-properties"
     },
     {
+      "text": "Does a unit test convert Kelvin to colour at stated reference temperatures combined with a filter colour, and does a GPU image test show a light authored in Kelvin with a filter colour rendering that combined colour?",
       "done": false,
-      "origin": "lit-light-properties",
-      "text": "Does a unit test convert Kelvin combined with a filter colour?"
+      "origin": "lit-light-properties"
     },
     {
+      "text": "Do image tests show wider point, spot and sun highlights with a larger source size, and correct shadows-only and two-sided caster modes?",
       "done": false,
-      "origin": "lit-light-properties",
-      "text": "Do image tests show wider point, spot and sun highlights with a larger source size, and correct shadows-only and two-sided caster modes?"
+      "origin": "lit-light-properties"
     },
     {
+      "text": "Do existing light image tests pass unchanged when none of the new fields is set?",
       "done": false,
-      "origin": "lit-light-properties",
-      "text": "Do existing light image tests pass unchanged when none of the new fields is set?"
+      "origin": "lit-light-properties"
     }
   ],
   "aliases": [],

@@ -1,19 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does a runtime test spawn a prefab by asset ID from native code, at a given transform, with internal entity references remapped, and despawn it?",
       "done": false,
-      "origin": "wld-prefab-spawn",
-      "text": "Does a runtime test spawn a prefab by asset ID from native code with internal entity references remapped, and despawn it?"
+      "origin": "wld-prefab-spawn"
     },
     {
+      "text": "Does a test show that despawn leaves no entity, child entity, physics body and running script of the instance?",
       "done": false,
-      "origin": "wld-prefab-spawn",
-      "text": "Does a pool test show a released instance being reused with reset state and no new entity allocation?"
+      "origin": "wld-prefab-spawn"
     },
     {
+      "text": "Does a pool test show a released instance being reused with reset component, body and script state and no new entity allocation?",
       "done": false,
-      "origin": "wld-prefab-spawn",
-      "text": "Does a fan-out bomb test show fixed caps on total expanded entities, overrides and bytes per runtime spawn refusing the spawn before allocation?"
+      "origin": "wld-prefab-spawn"
+    },
+    {
+      "text": "Does a test in crates/engine-project request both spawn and despawn using only the engine-project-core API (as engine-project-net and engine-project-logic callers must) and see both carried out by the same spawn path?",
+      "done": false,
+      "origin": "wld-prefab-spawn"
+    },
+    {
+      "text": "Does a fan-out bomb test show fixed caps on total expanded entities, overrides and bytes per runtime spawn each refusing the spawn before allocation, and an unknown asset ID and a non-prefab asset ID each refused with an error that leaves the world unchanged?",
+      "done": false,
+      "origin": "wld-prefab-spawn"
     }
   ],
   "aliases": [],
@@ -26,7 +36,7 @@
   "id": "wld-prefab-spawn",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes gam-120. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project/src/runtime/mod.rs; these are not path conflicts.",
+  "notes": "[foundation] Priority high. Closes gam-120. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project/src/runtime/mod.rs; these are not path conflicts. The request type for spawn and despawn lives in engine-project-core so that crates which cannot depend on engine-project can call it.",
   "paths": [
     "crates/engine-project-core/src/runtime",
     "crates/engine-project-core/src/runtime/spawn.rs",

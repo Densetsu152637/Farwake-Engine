@@ -1,29 +1,44 @@
 {
   "acceptance": [
     {
+      "text": "Do fake-session tests show depth layers with eye depth swapchains, the hidden-area mesh and the refresh rate request used only when the runtime reports each matching extension, with quad layers (core OpenXR) available without one?",
       "done": false,
-      "origin": "plt-xr-composition",
-      "text": "Do tests show the frame submission assembling projection, quad and depth layers only when the runtime reports the matching extension?"
+      "origin": "plt-xr-composition"
     },
     {
+      "text": "Does an offscreen GPU test show the eye depth image submitted for each eye holding the scene depth of that eye?",
       "done": false,
-      "origin": "plt-xr-composition",
-      "text": "Does an offscreen GPU test show pixels inside a given hidden-area mesh being skipped by the scene passes?"
+      "origin": "plt-xr-composition"
     },
     {
+      "text": "Does a fake-session test show a game creating a quad layer with its own content, size and pose, updating it with video frames, and seeing it in the submitted frame?",
       "done": false,
-      "origin": "plt-xr-composition",
-      "text": "Do tests show refresh rates and environment blend modes listed and requested, with a structured unsupported result otherwise?"
+      "origin": "plt-xr-composition"
     },
     {
+      "text": "Does an offscreen GPU test show pixels inside a given hidden-area mesh being skipped by the scene passes?",
       "done": false,
-      "origin": "plt-xr-composition",
-      "text": "With defaults, is one opaque projection layer submitted as today?"
+      "origin": "plt-xr-composition"
     },
     {
+      "text": "Do fake-runtime tests show refresh rates and environment blend modes listed and requested, with a structured unsupported result otherwise?",
       "done": false,
-      "origin": "plt-xr-composition",
-      "text": "Does new unsafe code stay in named audited engine-xr modules with SAFETY comments, with a fake-runtime test bounds-checking runtime-returned mesh counts and indices?"
+      "origin": "plt-xr-composition"
+    },
+    {
+      "text": "Does an offscreen GPU test show that with alpha or additive blend selected the submitted eye image keeps uncovered pixels transparent or black respectively?",
+      "done": false,
+      "origin": "plt-xr-composition"
+    },
+    {
+      "text": "Does a fake-session test show one opaque projection layer submitted as today with defaults?",
+      "done": false,
+      "origin": "plt-xr-composition"
+    },
+    {
+      "text": "Does new unsafe code stay in named audited engine-xr modules with SAFETY comments, with a fake-runtime test bounds-checking runtime-returned mesh counts and indices?",
+      "done": false,
+      "origin": "plt-xr-composition"
     }
   ],
   "aliases": [],

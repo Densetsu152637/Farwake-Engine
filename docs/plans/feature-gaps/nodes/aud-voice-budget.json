@@ -3,22 +3,37 @@
     {
       "done": false,
       "origin": "aud-voice-budget",
-      "text": "At the voice cap, does a higher-priority or louder play steal per the group's rule, and does the default still return `audio.voice.limit` (tests in `cargo test -p engine-audio --test voices`)?"
+      "text": "Does each group rule behave at the group cap: reject new, stop oldest, stop farthest, stop quietest and stop lowest priority (tests in `cargo test -p engine-audio --test voices`)?"
     },
     {
       "done": false,
       "origin": "aud-voice-budget",
-      "text": "Does a virtualized looping voice advance its cursor silently and resume at the right frame when it becomes audible again?"
+      "text": "At the global voice cap, do a higher-priority play and a more audible play each steal a voice, and does the default still return `audio.voice.limit` (`cargo test -p engine-audio --test voices`)?"
     },
     {
       "done": false,
       "origin": "aud-voice-budget",
-      "text": "Do per-group concurrency limits, minimum retrigger interval and count-based volume scaling behave as configured in named tests?"
+      "text": "Do inaudible looping voices, inaudible one-shot voices and over-budget voices advance silently, resume at the right frame both on becoming audible and on returning within budget, and release a one-shot that ends while virtual (`cargo test -p engine-audio --test voices`)?"
     },
     {
       "done": false,
       "origin": "aud-voice-budget",
-      "text": "Can a game set sample rate, buffer size and voice count through run options and receive a device-change notification (fake-device test), with today's defaults unchanged?"
+      "text": "Do named tests show per-group concurrency limits, minimum retrigger interval, and volume reduction of both older and more distant group members as configured?"
+    },
+    {
+      "done": false,
+      "origin": "aud-voice-budget",
+      "text": "Does a fake-device test show a game setting speaker mode (stereo and mono), sample rate, buffer size and voice count through run options, with invalid values rejected?"
+    },
+    {
+      "done": false,
+      "origin": "aud-voice-budget",
+      "text": "Does a fake-device test show the game receiving a notification when the output device changes?"
+    },
+    {
+      "done": false,
+      "origin": "aud-voice-budget",
+      "text": "With no group rules or device options set, do today's defaults and the existing voice tests in `cargo test -p engine-audio --test voices` stay unchanged?"
     }
   ],
   "aliases": [],
@@ -26,12 +41,12 @@
   "depends": [
     "aud-mix-tree"
   ],
-  "forest": "F-aud-bus-effects",
+  "forest": "F-aud-voice-budget",
   "group": "aud",
   "id": "aud-voice-budget",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes aud-040, aud-041, aud-042, aud-043, aud-075. Expects: optimisation plan node player-controls (PR in review) lands first; it already owns device selection and recovery. Pass the buffer size as a separate device option, not a required AudioConfig field, so existing struct literals still compile. Per-group steal, concurrency, retrigger and volume-scaling rules are authored on the aud-mix-tree group declarations. Registration lines allowed in: crates/engine-tooling/src/runtime_entry.rs (new RunOptions field), crates/engine-audio/src/lib.rs.",
+  "notes": "Priority high. Closes aud-040, aud-041, aud-042, aud-043, aud-075. Expects: optimisation plan node player-controls (PR in review) lands first; it already owns device selection and recovery. Pass the buffer size as a separate device option, not a required AudioConfig field, so existing struct literals still compile. Per-group steal, concurrency, retrigger and volume-scaling rules are authored on the aud-mix-tree group declarations. Registration lines allowed in: crates/engine-tooling/src/runtime_entry.rs (new RunOptions field), crates/engine-audio/src/lib.rs. Speaker mode here means stereo (default) and a mono downmix; the mixer is stereo only and surround layouts are deferred under aud-016.",
   "paths": [
     "crates/engine-audio/src/device.rs",
     "crates/engine-audio/src/lib.rs",
@@ -53,5 +68,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add voice priority, concurrency rules, virtualization and output settings",
-  "tree": "aud-bus-effects"
+  "tree": "aud-voice-budget"
 }

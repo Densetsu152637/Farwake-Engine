@@ -1,24 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Does an image test show a moving object mirrored in an authored planar reflector?",
       "done": false,
-      "origin": "lit-planar-translucent-reflections",
-      "text": "Does an image test show a moving object mirrored in an authored planar reflector?"
+      "origin": "lit-planar-translucent-reflections"
     },
     {
+      "text": "Do image tests show the planar reflector appearing on water, glass and a non-glass blended mesh?",
       "done": false,
-      "origin": "lit-planar-translucent-reflections",
-      "text": "Does glass show on-screen scene reflections with probe or sky fallback off screen, and does water (reusing the vfx-water-surface reflections) show the planar reflector and the same fallback?"
+      "origin": "lit-planar-translucent-reflections"
     },
     {
+      "text": "Do image tests show on-screen scene reflections on glass, a non-glass blended mesh and water (reusing the vfx-water-surface reflections)?",
       "done": false,
-      "origin": "lit-planar-translucent-reflections",
-      "text": "Is the extra view bounded by a resolution setting with a measured cost?"
+      "origin": "lit-planar-translucent-reflections"
     },
     {
+      "text": "Do image tests show, for off-screen reflections on glass, a non-glass blended mesh and water, the covering probe used as fallback and the sky used where no probe covers?",
       "done": false,
-      "origin": "lit-planar-translucent-reflections",
-      "text": "Are images unchanged when neither feature is enabled?"
+      "origin": "lit-planar-translucent-reflections"
+    },
+    {
+      "text": "Does a test show the extra planar view rendered at the set resolution scale with out-of-range scales rejected, and a named measurement record its cost?",
+      "done": false,
+      "origin": "lit-planar-translucent-reflections"
+    },
+    {
+      "text": "Do existing render tests show images unchanged when neither feature is enabled?",
+      "done": false,
+      "origin": "lit-planar-translucent-reflections"
     }
   ],
   "aliases": [],

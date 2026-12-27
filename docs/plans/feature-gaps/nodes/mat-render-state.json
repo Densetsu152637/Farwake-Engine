@@ -8,22 +8,32 @@
     {
       "done": false,
       "origin": "mat-render-state",
-      "text": "Does a named test show that cull mode none, back and front changes which faces draw, including honouring glTF doubleSided only where the material opts in?"
+      "text": "Does a named GPU readback test show additive, premultiplied and multiply sprites each producing its own expected pixel over a known background, with a sprite that sets no blend mode still alpha blended?"
     },
     {
       "done": false,
       "origin": "mat-render-state",
-      "text": "Does a named test show that sort priority and a transparent depth prepass change the result of two intersecting transparent meshes, and that depth test and depth write settings take effect?"
+      "text": "Does a named test show cull mode none, back and front changing which faces draw, glTF doubleSided honoured only where the material opts in, and a drawn back face lit with a flipped normal?"
     },
     {
       "done": false,
       "origin": "mat-render-state",
-      "text": "Do materials with no new fields still use alpha blending, cull none and the current depth state, with existing renderer tests unchanged?"
+      "text": "Does a named test show that sort priority, a transparent depth prepass and a back-faces-then-front-faces option each change the result of overlapping transparent geometry?"
     },
     {
       "done": false,
       "origin": "mat-render-state",
-      "text": "Is stencil control either exposed and tested or documented as owned by the custom-ID node mat-scene-inputs?"
+      "text": "Does a named readback test show per-material depth test (compare function) and depth write settings taking effect for both built-in and custom shaders?"
+    },
+    {
+      "done": false,
+      "origin": "mat-render-state",
+      "text": "Does a named GPU readback test show one mesh material writing a stencil reference and another drawing only where its compare passes against it, with compare function, reference, read and write masks and pass, fail and depth-fail operations authorable, and the stencil-tested draw still depth-tested against the opaque scene?"
+    },
+    {
+      "done": false,
+      "origin": "mat-render-state",
+      "text": "Do existing renderer tests (including depth sampling paths) and a named readback comparison show materials with no new fields still using alpha blending, cull none, no stencil and the current depth state?"
     }
   ],
   "aliases": [],
@@ -38,26 +48,32 @@
   "id": "mat-render-state",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes mat-024, mat-027, mat-028, mat-053. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-core/src/rendering3d.rs, crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs; these are not path conflicts. Registration lines allowed in: crates/engine-tooling/src/lightmap/collect/digest.rs, crates/engine-desktop/src/renderer/material2d.rs. Struct-literal field lines in tests, benches and examples that a new field stops compiling are allowed too. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
+  "notes": "[foundation] Priority high. Closes mat-024, mat-027, mat-028, mat-053. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-core/src/rendering3d.rs, crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs; these are not path conflicts. Registration lines allowed in: crates/engine-tooling/src/lightmap/collect/digest.rs, crates/engine-desktop/src/renderer/material2d.rs, crates/engine-project/src/runtime/render.rs (one line in sprite_draw that copies the SpriteRenderer blend mode into the draw state). Struct-literal field lines in tests, benches and examples that a new field stops compiling are allowed too. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. This node owns per-material stencil; mat-scene-inputs adds only a readable per-object ID. DEPTH_FORMAT is Depth32Float and has no stencil aspect: use a stencil-capable attachment where a loaded material asks for stencil, keeping the depth sampling and copy paths working. mat-024 also covers sprites: SpriteRenderer gets the same blend modes, defaulting to alpha, in the schema/components files that fnd-components-split produces.",
   "paths": [
     "crates/engine-desktop/src/renderer/scene3d/material.rs",
+    "crates/engine-desktop/src/renderer/sprite/build.rs",
     "crates/engine-project-core/src/model_import",
     "crates/engine-project-core/src/rendering3d/frame.rs",
     "crates/engine-project-core/src/rendering3d/mesh.rs",
+    "crates/engine-project-core/src/runtime/frame.rs",
     "crates/engine-project-core/src/schema/components",
     "crates/engine-project-core/src/schema/docs.rs",
     "crates/engine-render-pipeline/src/builtin/mesh.rs",
     "crates/engine-render-pipeline/src/builtin/mesh/cutout.rs",
     "crates/engine-render-pipeline/src/builtin/mesh/draw.rs",
     "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
-    "crates/engine-render-pipeline/src/builtin/mesh/prepare.rs"
+    "crates/engine-render-pipeline/src/builtin/mesh/prepare.rs",
+    "crates/engine-render-pipeline/src/pipeline/view_stages.rs",
+    "crates/engine-render-pipeline/src/targets.rs",
+    "crates/engine-render-wgpu/src/translate.rs",
+    "crates/engine-render/src/state.rs"
   ],
   "prs": [],
   "repos": [],
   "security": false,
   "securityReason": "",
-  "size": "few-medium",
+  "size": "large",
   "status": "pending",
   "title": "Add per-material blend, cull, depth and sort state",
-  "tree": "mat-render-state"
+  "tree": "mat-graph-nodes"
 }

@@ -1,27 +1,37 @@
 {
   "acceptance": [
     {
-      "text": "Does an example crate register a window, a viewport tool, a custom inspector and a context menu action, verified by a harness test?",
+      "text": "Does a harness test on an example extension crate draw its window, send viewport input to its tool selected beside the built-in tools, and show its custom inspector and property widget in place of the defaults?",
       "done": false,
       "origin": "edt-extensions"
     },
     {
-      "text": "Does a test show a startup script running an editor action through revision-checked operations only after the user explicitly trusted the project, and an untrusted project running no script?",
+      "text": "Does a harness test run both a Rust action and a trusted editor script from each of an object context menu, an asset context menu and an inspector button, on the selection?",
       "done": false,
       "origin": "edt-extensions"
     },
     {
-      "text": "Does a test list, enable and disable a package from the editor, with the change visible after the example editor binary is rebuilt?",
+      "text": "Does a test show a startup script running asset and scene operations through revision-checked operations only after the user explicitly trusted the project, and an untrusted project running no script?",
       "done": false,
       "origin": "edt-extensions"
     },
     {
-      "text": "With no extensions, does the editor behave as before?",
+      "text": "Does a test show trust stored in per-user editor settings keyed by canonical project path and never read from the project?",
       "done": false,
       "origin": "edt-extensions"
     },
     {
-      "text": "Is trust stored in per-user editor settings keyed by canonical project path and never read from the project, shown by a test?",
+      "text": "Does a test install a package at a chosen version, list it with that version, disable, enable and remove it from the editor, with each change visible after the example editor binary is rebuilt?",
+      "done": false,
+      "origin": "edt-extensions"
+    },
+    {
+      "text": "Do tests show invalid package names, versions and paths each refused with the Cargo manifest unchanged, and installing running no build or project code by itself?",
+      "done": false,
+      "origin": "edt-extensions"
+    },
+    {
+      "text": "Do the existing engine-editor tests pass unchanged with no extensions registered?",
       "done": false,
       "origin": "edt-extensions"
     }

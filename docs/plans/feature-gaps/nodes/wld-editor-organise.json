@@ -1,27 +1,32 @@
 {
   "acceptance": [
     {
-      "text": "Can a harness test create a prefab from a selection, place it, edit it isolated or in context, save and return, with linked instances updating while overrides stay and detached copies unchanged?",
+      "text": "Does a harness test create a prefab from a selection, place it, edit it isolated and in context, save and return, with linked instances updating while overrides stay and detached copies unchanged?",
       "done": false,
       "origin": "wld-editor-organise"
     },
     {
-      "text": "Do revert and apply of a chosen override work from the editor, undoably?",
+      "text": "Does an editor harness test change a property on one instance to make an override, then revert it and apply a chosen override, each undoable?",
       "done": false,
       "origin": "wld-editor-organise"
     },
     {
-      "text": "Does a test show the edt-outliner hide, lock and saved groups also applying to viewport drawing and picking of linked prefab instances, with Play output unchanged?",
+      "text": "Does a test show hidden objects not drawn and locked objects not pickable in the viewport, for ordinary entities, saved groups and linked prefab instances through the edt-outliner store, with the scene file byte-identical and Play output unchanged?",
       "done": false,
       "origin": "wld-editor-organise"
     },
     {
-      "text": "Does a test create a new scene or level from a template that clones its starting entities?",
+      "text": "Does a test show that picking any member of a saved group in the viewport selects the whole group, which then moves, rotates and scales as one unit in one undo step?",
       "done": false,
       "origin": "wld-editor-organise"
     },
     {
-      "text": "Does a test show new objects joining the chosen active parent or layer, with nothing changed when none is chosen?",
+      "text": "Does a test create a new scene and level from a template, cloning its starting entities and keeping its prefab references linked?",
+      "done": false,
+      "origin": "wld-editor-organise"
+    },
+    {
+      "text": "Does a test show new objects joining the chosen active parent and the chosen active layer, with nothing changed when none is chosen?",
       "done": false,
       "origin": "wld-editor-organise"
     },

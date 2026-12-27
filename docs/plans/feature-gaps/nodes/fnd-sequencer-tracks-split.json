@@ -1,14 +1,19 @@
 {
   "acceptance": [
     {
+      "text": "Does a test register a new track kind from its own module with one line in timeline.rs (which later nodes may add) and find it in Track, Property and the target match?",
       "done": false,
-      "origin": "fnd-sequencer-tracks-split",
-      "text": "Does each track kind live in its own module under timeline/, with Track, Property and the target match generated from one per-track registration, so a new track is its own module plus one line in timeline.rs, which later nodes may add?"
+      "origin": "fnd-sequencer-tracks-split"
     },
     {
+      "text": "Does inspection show every existing track kind in its own module under timeline/, with Track, Property and the target match generated from its registration?",
       "done": false,
-      "origin": "fnd-sequencer-tracks-split",
-      "text": "Is the split mechanical: public paths, serialized timeline documents and all existing tests unchanged in `cargo test -p engine-sequencer --locked`?"
+      "origin": "fnd-sequencer-tracks-split"
+    },
+    {
+      "text": "Is the split mechanical: public paths, serialized timeline documents and all existing tests unchanged in `cargo test -p engine-sequencer --locked`?",
+      "done": false,
+      "origin": "fnd-sequencer-tracks-split"
     }
   ],
   "aliases": [],

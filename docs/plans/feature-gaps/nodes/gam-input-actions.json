@@ -1,29 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Does a mapper test show that enabling a higher priority context consumes a shared control, disabling it restores the lower one, and changing priorities changes which context wins?",
       "done": false,
-      "origin": "gam-input-actions",
-      "text": "Does a mapper test show that enabling a higher priority context consumes a shared control and disabling it restores the lower one?"
+      "origin": "gam-input-actions"
     },
     {
+      "text": "Do mapper tests show radial dead zone on stick input, and scale, sensitivity, inversion, response curve and swizzle on keyboard, mouse and gamepad bindings, producing the expected values?",
       "done": false,
-      "origin": "gam-input-actions",
-      "text": "Do mapper tests show radial dead zone, scale, inversion, response curve and swizzle producing the expected values?"
+      "origin": "gam-input-actions"
     },
     {
+      "text": "Do mapper tests with a fixed tick show hold, tap, multi-tap and repeat triggers each firing only on its pattern?",
       "done": false,
-      "origin": "gam-input-actions",
-      "text": "Do mapper tests with a fixed tick show hold, tap, multi-tap and repeat triggers firing only on their patterns?"
+      "origin": "gam-input-actions"
     },
     {
+      "text": "Does a mapper test show a chord, a two-key 1D composite and a four-key 2D composite producing the expected action values?",
       "done": false,
-      "origin": "gam-input-actions",
-      "text": "Does a mapper test show a chord and a four-key 2D composite producing the expected action values?"
+      "origin": "gam-input-actions"
     },
     {
+      "text": "Does a desktop runner test show a context, processor and trigger set on the Runtime changing the runner's action frame?",
       "done": false,
-      "origin": "gam-input-actions",
-      "text": "Do existing binding files and saved rebinding settings load and behave unchanged under the current input tests?"
+      "origin": "gam-input-actions"
+    },
+    {
+      "text": "Do the current input tests show existing binding files and saved rebinding settings loading and behaving unchanged?",
+      "done": false,
+      "origin": "gam-input-actions"
     }
   ],
   "aliases": [],

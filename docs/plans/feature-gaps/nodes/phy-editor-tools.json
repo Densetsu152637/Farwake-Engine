@@ -1,19 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Do editor tests show adding, removing and reshaping ragdoll bodies and editing joint limits as undoable commands, with the bodies and joint limits drawn in the scene viewport?",
       "done": false,
-      "origin": "phy-editor-tools",
-      "text": "Do editor tests show editing ragdoll bodies and joint limits as undoable commands, with a test simulation that leaves the document unchanged?"
+      "origin": "phy-editor-tools"
     },
     {
+      "text": "Does an editor test show a ragdoll test simulation running in the editor and leaving the document unchanged?",
       "done": false,
-      "origin": "phy-editor-tools",
-      "text": "Do editor tests show painting cloth pin and max-distance weights and saving them to the component?"
+      "origin": "phy-editor-tools"
     },
     {
+      "text": "Do editor tests show painting both cloth pin and max-distance weights and saving them to the component as undoable commands?",
       "done": false,
-      "origin": "phy-editor-tools",
-      "text": "Does a test show fracturing in the editor, saving the pieces and loading them at runtime without refracturing?"
+      "origin": "phy-editor-tools"
+    },
+    {
+      "text": "Does an editor test show fracturing a mesh and displaying the individual pieces for inspection before anything is saved?",
+      "done": false,
+      "origin": "phy-editor-tools"
+    },
+    {
+      "text": "Does a test show the saved pieces loading at runtime without refracturing?",
+      "done": false,
+      "origin": "phy-editor-tools"
+    },
+    {
+      "text": "Does a test show truncated, inconsistent, non-finite and over-cap piece data rejected with typed errors, and saving outside the project refused?",
+      "done": false,
+      "origin": "phy-editor-tools"
     }
   ],
   "aliases": [],
@@ -45,8 +60,8 @@
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Saves pre-fractured piece data to project files and loads it at runtime, so it is read from possibly untrusted packages.",
   "size": "large",
   "status": "pending",
   "title": "Add editor tools for ragdoll setup, cloth weight painting and pre-fracturing",

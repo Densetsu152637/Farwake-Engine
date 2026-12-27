@@ -1,19 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Does a packaging test show the server package omitting client-only texture and audio content, starting and ticking its scene headless and accepting a client?",
       "done": false,
-      "origin": "plt-server-package",
-      "text": "Does a packaging test show the server package omitting client-only texture and audio content, starting and ticking its scene headless and accepting a client?"
+      "origin": "plt-server-package"
     },
     {
+      "text": "Does a check of the packaged server binary's dependency graph (cargo tree of the generated build) show no wgpu, winit or engine-video dependency?",
       "done": false,
-      "origin": "plt-server-package",
-      "text": "Does a test over packaged bytes and at runtime show server-only entities and components absent from the client, and client-only ones absent from the server?"
+      "origin": "plt-server-package"
     },
     {
+      "text": "Does a test over packaged bytes and at runtime show server-only entities, components and assets absent from the client, and client-only entities, components and assets absent from the server?",
       "done": false,
-      "origin": "plt-server-package",
-      "text": "Do unmarked content and default client packaging behave as before?"
+      "origin": "plt-server-package"
+    },
+    {
+      "text": "Does a test show server-only and client-only game systems and scripts running only in their role, both in a packaged build and in a runtime started in that role?",
+      "done": false,
+      "origin": "plt-server-package"
+    },
+    {
+      "text": "Does a test show an unknown role marking rejected with an error and no package written?",
+      "done": false,
+      "origin": "plt-server-package"
+    },
+    {
+      "text": "Do existing packaging tests pass, showing unmarked content and default client packaging behaving as before?",
+      "done": false,
+      "origin": "plt-server-package"
     }
   ],
   "aliases": [],

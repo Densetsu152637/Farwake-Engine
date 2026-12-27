@@ -6,17 +6,27 @@
       "origin": "ast-crash-symbols"
     },
     {
-      "text": "Does a packaging test show a shipping configuration producing a package with no debug symbol file and a stripped executable, with the matching symbols archived under the build ID?",
+      "text": "Does a test show that with capture disabled, the default, a panic writes no report?",
       "done": false,
       "origin": "ast-crash-symbols"
     },
     {
-      "text": "Does a documented command symbolicate a captured report using those archived symbols?",
+      "text": "Does a packaging test show a shipping configuration producing a stripped executable with no debug symbol file, with each build's symbols archived under its own build ID?",
       "done": false,
       "origin": "ast-crash-symbols"
     },
     {
-      "text": "With capture enabled or not, does this feature only write to disk and open no network connection (test)?",
+      "text": "Does a test show a shipping package built without debug assertions and debug-only features, and a development package unchanged with its debug features and symbols?",
+      "done": false,
+      "origin": "ast-crash-symbols"
+    },
+    {
+      "text": "Does a test symbolicate a report from a stripped package with the documented command and the archived symbols?",
+      "done": false,
+      "origin": "ast-crash-symbols"
+    },
+    {
+      "text": "With capture enabled and with it disabled, does a test show this feature only writing to disk and opening no network connection?",
       "done": false,
       "origin": "ast-crash-symbols"
     }

@@ -1,19 +1,39 @@
 {
   "acceptance": [
     {
+      "text": "Does a software-adapter render test show a node drawn with a project material (authored shader)?",
       "done": false,
-      "origin": "uiu-effects",
-      "text": "Does a software-adapter render test show a node drawn with a project material and an alpha-mask clip?"
+      "origin": "uiu-effects"
     },
     {
+      "text": "Does a software-adapter test show a shaped alpha mask clipping a node and its children?",
       "done": false,
-      "origin": "uiu-effects",
-      "text": "Does a software-adapter test show element filters and backdrop blur behind a panel?"
+      "origin": "uiu-effects"
     },
     {
+      "text": "Does a software-adapter test show nested masks clipping to their intersection, also inside a rectangle clip?",
       "done": false,
-      "origin": "uiu-effects",
-      "text": "Are no extra passes recorded when no node uses these features, shown by pass or draw counts?"
+      "origin": "uiu-effects"
+    },
+    {
+      "text": "Does a software-adapter test show blur and colour grading each applied as an element filter?",
+      "done": false,
+      "origin": "uiu-effects"
+    },
+    {
+      "text": "Does a software-adapter test show blur and colour grading each applied to what sits behind a panel?",
+      "done": false,
+      "origin": "uiu-effects"
+    },
+    {
+      "text": "Do tests show an invalid material, a missing mask, an oversized mask, out-of-range filter values and over-limit mask nesting and filter passes rejected with a diagnostic under stated caps?",
+      "done": false,
+      "origin": "uiu-effects"
+    },
+    {
+      "text": "Do pass or draw counts show no extra passes recorded when no node uses these features?",
+      "done": false,
+      "origin": "uiu-effects"
     }
   ],
   "aliases": [],
