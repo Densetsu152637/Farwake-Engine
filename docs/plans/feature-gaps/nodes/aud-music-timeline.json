@@ -32,7 +32,7 @@
   "id": "aud-music-timeline",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes aud-061, aud-062, aud-066. Expects: editor or cinematics area if timeline audio tracks should be edited visually. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-sequencer/src/lib.rs, crates/engine-sequencer/src/timeline.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes aud-061, aud-062, aud-066. Expects: editor or cinematics area if timeline audio tracks should be edited visually. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project/src/audio.rs, crates/engine-sequencer/src/lib.rs, crates/engine-sequencer/src/timeline.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-audio/src/mixer",
     "crates/engine-audio/src/mixer.rs",

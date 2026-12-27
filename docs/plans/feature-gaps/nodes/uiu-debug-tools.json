@@ -31,7 +31,7 @@
   "id": "uiu-debug-tools",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes uiu-002, uiu-110, uiu-112.",
+  "notes": "Priority high. Closes uiu-002, uiu-110, uiu-112. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/ui_tree/stylesheet.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-desktop/src/runner.rs",
     "crates/engine-mcp/src/tools/ui.rs",

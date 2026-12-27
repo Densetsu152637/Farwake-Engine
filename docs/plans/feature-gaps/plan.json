@@ -423,12 +423,6 @@
       "title": "Expose scene depth, colour, object IDs and fullscreen materials"
     },
     {
-      "id": "F-mat-ui-light-textures",
-      "pinned": false,
-      "repo": "",
-      "title": "Add UI materials, light cookies and authored cubemaps"
-    },
-    {
       "id": "F-net-backend-services",
       "pinned": false,
       "repo": "",
@@ -1190,6 +1184,26 @@
       "note": "replaced fnd-components-split check 1",
       "op": "replace-check",
       "rev": 87
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved mat-texture-cook-settings to forest F-ast-content-cook",
+      "op": "forest-move",
+      "rev": 88
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved mat-ui-light-textures to forest F-aud-video-playback",
+      "op": "forest-move",
+      "rev": 89
+    },
+    {
+      "check": 1,
+      "date": "2026-12-27",
+      "node": "fnd-components-split",
+      "note": "replaced fnd-components-split check 1",
+      "op": "replace-check",
+      "rev": 90
     }
   ],
   "schema": 3,

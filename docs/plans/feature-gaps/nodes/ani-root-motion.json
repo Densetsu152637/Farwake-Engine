@@ -37,7 +37,7 @@
   "id": "ani-root-motion",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ani-042, ani-043, ani-045, ani-046, ani-047, phy-066, phy-073. Expects: Character controller movement input from the physics area.",
+  "notes": "Priority high. Closes ani-042, ani-043, ani-045, ani-046, ani-047, phy-066, phy-073. Expects: Character controller movement input from the physics area. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-logic/src/scripting/builtins.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-animation/src",
     "crates/engine-animation/src/clip.rs",

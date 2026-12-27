@@ -31,7 +31,7 @@
   "id": "plt-game-cpu",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes plt-119, plt-110, plt-109. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-sim/src/simulation/mod.rs; these are not path conflicts.",
+  "notes": "Priority medium. Closes plt-119, plt-110, plt-109. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-sim/src/simulation/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-animation/src",
     "crates/engine-core/src",

@@ -37,7 +37,7 @@
   "id": "geo-lod-visibility",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes geo-040, geo-115, geo-021, geo-047, geo-048, mat-117. Expects: Import-time LOD generation from the mesh-levels node, for authored test content only. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/rendering3d.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes geo-040, geo-115, geo-021, geo-047, geo-048, mat-117. Expects: Import-time LOD generation from the mesh-levels node, for authored test content only. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/rendering3d.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-desktop/src/renderer/scene3d/lod.rs",
     "crates/engine-project-core/src/rendering3d/lod_visibility.rs",

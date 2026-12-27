@@ -31,7 +31,7 @@
   "id": "edt-geometry",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes edt-083, edt-074, edt-075, edt-076, edt-082. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-editor/src/portable/viewport.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes edt-083, edt-074, edt-075, edt-076, edt-082. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/viewport.rs; these are not path conflicts.",
   "paths": [
     "Cargo.toml",
     "crates/engine-editor/src/portable/viewport/geometry.rs",

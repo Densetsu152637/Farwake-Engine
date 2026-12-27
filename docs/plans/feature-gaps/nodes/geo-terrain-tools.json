@@ -36,7 +36,7 @@
   "id": "geo-terrain-tools",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes geo-058, geo-054, geo-055, geo-060, edt-091, edt-092. Expects: Coordinate brush.rs changes with geo-viewport-brushes. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-editor/src/portable/mod.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts.",
+  "notes": "Priority high. Closes geo-058, geo-054, geo-055, geo-060, edt-091, edt-092. Expects: Coordinate brush.rs changes with geo-viewport-brushes. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts.",
   "paths": [
     "crates/engine-editor/src/portable/terrain_tools.rs",
     "crates/engine-mcp/src/tools/terrain.rs",

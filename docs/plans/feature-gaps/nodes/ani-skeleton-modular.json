@@ -31,7 +31,7 @@
   "id": "ani-skeleton-modular",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ani-005, ani-007, ani-082. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-editor/src/portable/mod.rs; these are not path conflicts.",
+  "notes": "Priority medium. Closes ani-005, ani-007, ani-082. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-animation/src/skeleton.rs",
     "crates/engine-editor/src/portable/skeleton_modular.rs",

@@ -27,16 +27,17 @@
     "ast-import-settings",
     "mat-texture-import"
   ],
-  "forest": "F-aud-gameplay-sounds",
+  "forest": "F-ast-content-cook",
   "group": "mat",
   "id": "mat-texture-cook-settings",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes mat-069, mat-072. Expects: performance/block-textures: BC cooking with mips must land first; optimisation-0.12/asset-pack range-readable payload format. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-tooling/src/lib.rs; these are not path conflicts.",
+  "notes": "Priority medium. Closes mat-069, mat-072. Expects: performance/block-textures: BC cooking with mips must land first; optimisation-0.12/asset-pack range-readable payload format. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/lib.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/content/loaders.rs",
     "crates/engine-project-core/src/schema/model.rs",
     "crates/engine-project-core/src/schema/texture_cook_settings.rs",
+    "crates/engine-tooling/src/packaging.rs",
     "crates/engine-tooling/src/texture_cook_settings.rs"
   ],
   "prs": [],
@@ -46,5 +47,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add per-platform texture overrides and size-optimised packaging",
-  "tree": "mat-texture-cook-settings"
+  "tree": "ast-import-settings"
 }

@@ -38,7 +38,7 @@
   "id": "wld-entity-state",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes wld-011, wld-012, wld-024, gam-007, gam-070, gam-073, gam-018, geo-119. Expects: Rendering: extraction honours a hidden entity and a camera culling mask.. Later nodes may add one-line registrations (module declaration, re-export, registry entry or match arm) to: crates/engine-project-core/src/rendering3d.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project/src/runtime/render3d.rs; these are not path conflicts. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project/src/runtime/render3d.rs; these are not path conflicts.",
+  "notes": "[foundation] Priority high. Closes wld-011, wld-012, wld-024, gam-007, gam-070, gam-073, gam-018, geo-119. Expects: Rendering: extraction honours a hidden entity and a camera culling mask.. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-core/src/catalog.rs, crates/engine-project-core/src/rendering3d.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/model.rs, crates/engine-project-world/src/world/streaming/partition.rs, crates/engine-project/src/runtime/lifecycle.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-project/src/runtime/render3d/mesh.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project/src/runtime/render3d.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/catalog.rs",
     "crates/engine-project-core/src/rendering3d/camera.rs",
@@ -47,6 +47,7 @@
     "crates/engine-project-core/src/schema/model.rs",
     "crates/engine-project-core/src/world/streaming/component.rs",
     "crates/engine-project-logic/src/scripting/builtins.rs",
+    "crates/engine-project-sim/src/simulation/physics/stepping.rs",
     "crates/engine-project-world/src/world/streaming",
     "crates/engine-project/src/runtime/cull.rs",
     "crates/engine-project/src/runtime/lifecycle.rs",
@@ -55,6 +56,7 @@
     "crates/engine-project/src/runtime/render3d/mesh.rs",
     "crates/engine-project/src/runtime/render.rs",
     "crates/engine-project/src/runtime/scene.rs",
+    "crates/engine-project/src/runtime/scripts.rs",
     "docs/project-format.md"
   ],
   "prs": [],
