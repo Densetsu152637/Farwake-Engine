@@ -1,0 +1,34 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "fnd-scene-extract",
+      "text": "Do camera, mesh, light, post and particle extraction live in separate modules under runtime/render3d, with all existing engine-project tests passing unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "fnd-scene-extract",
+      "text": "Does extract_scene_frame keep its public signature and its output for the existing fixtures (existing extraction tests pass)?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-scene",
+  "group": "ren",
+  "id": "fnd-scene-extract",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes no feature by itself.",
+  "paths": [
+    "crates/engine-project/src/runtime/render3d.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Split 3D scene extraction into modules",
+  "tree": "fnd-scene-extract"
+}

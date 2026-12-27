@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ani-skeleton-modular",
+      "text": "Does a test load one skeleton asset used by two meshes and attach an entity to a named socket?"
+    },
+    {
+      "done": false,
+      "origin": "ani-skeleton-modular",
+      "text": "Does a test show a part model with a different node order following the leader pose by bone name?"
+    },
+    {
+      "done": false,
+      "origin": "ani-skeleton-modular",
+      "text": "Can sockets be added and edited in the portable editor, checked by an editor test?"
+    },
+    {
+      "done": false,
+      "origin": "ani-skeleton-modular",
+      "text": "Does an opt-in recompute produce correct normals and tangents for a morph without normal deltas, leaving default output unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries"
+  ],
+  "forest": "F-ani-import-fidelity",
+  "group": "ani",
+  "id": "ani-skeleton-modular",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ani-005, ani-007, ani-082.",
+  "paths": [
+    "crates/engine-animation/src/skeleton.rs",
+    "crates/engine-editor/src/portable",
+    "crates/engine-project-core/src/graphs.rs",
+    "crates/engine-project-core/src/simulation/descriptors.rs",
+    "crates/engine-project-core/src/simulation/types.rs",
+    "crates/engine-project-sim/src/simulation/morph.rs",
+    "crates/engine-project-sim/src/simulation/skinning.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add shared skeleton assets with named sockets, leader-pose parts and normal recomputation",
+  "tree": "ani-skeleton-modular"
+}

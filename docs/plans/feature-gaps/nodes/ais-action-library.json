@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ais-action-library",
+      "text": "Do tests show rotate-to-face and a persistent focus target turning an agent independently of its movement direction?"
+    },
+    {
+      "done": false,
+      "origin": "ais-action-library",
+      "text": "Do tests show play animation, play sound, spawn, destroy, attach and detach tasks succeeding, failing and aborting cleanly?"
+    },
+    {
+      "done": false,
+      "origin": "ais-action-library",
+      "text": "Can each action be used from both behavior trees and state trees with no game Rust code?"
+    },
+    {
+      "done": false,
+      "origin": "ais-action-library",
+      "text": "Do agents without a focus keep their current rotation behaviour?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ais-movement",
+    "wld-prefab-spawn"
+  ],
+  "forest": "F-ais-action-library",
+  "group": "ais",
+  "id": "ais-action-library",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ais-009, ais-107. Expects: Audio: a play request reachable from project-logic; Animation: play-clip and completion query; Core: spawn/despawn and attach commands.",
+  "paths": [
+    "crates/engine-project-core/src/ai",
+    "crates/engine-project-logic/src/ai",
+    "docs/ai-behavior-trees.md",
+    "docs/ai-state-trees.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add built-in facing, animation, sound, spawn and attach AI actions",
+  "tree": "ais-action-library"
+}

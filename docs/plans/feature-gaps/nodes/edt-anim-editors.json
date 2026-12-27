@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-anim-editors",
+      "text": "Does an editor test zoom and multi-select nodes on the graph canvas and edit a parameter through a typed widget in place of raw JSON?"
+    },
+    {
+      "done": false,
+      "origin": "edt-anim-editors",
+      "text": "Does a test read active state, transition progress, node weights and parameters from a running player through a public API and an MCP tool?"
+    },
+    {
+      "done": false,
+      "origin": "edt-anim-editors",
+      "text": "Does an editor test show the graph canvas highlighting the active state and transition of a running animation graph?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ani-clip-curves-sync",
+    "edt-shell-registries"
+  ],
+  "forest": "F-ais-live-debug",
+  "group": "edt",
+  "id": "edt-anim-editors",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-108, ani-098. Expects: editor graph authoring from optimisation-0.12 node graph-authoring merged first.",
+  "paths": [
+    "crates/engine-animation/src",
+    "crates/engine-animation/src/graph/runtime.rs",
+    "crates/engine-editor-graph/src/canvas",
+    "crates/engine-editor-graph/src/canvas.rs",
+    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/graph.rs",
+    "crates/engine-mcp/src/tools",
+    "crates/engine-project-core/src/graphs.rs",
+    "crates/engine-project-sim/src/simulation/animation_graph.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add zoom, typed widgets and live debugging to the animation graph editor",
+  "tree": "edt-anim-editors"
+}

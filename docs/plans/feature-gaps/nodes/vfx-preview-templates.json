@@ -1,0 +1,53 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-preview-templates",
+      "text": "Do editor tests show play, pause, restart and single-step of a selected effect without modifying the saved scene?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-preview-templates",
+      "text": "Can the same preview controls be driven through a named MCP tool test?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-preview-templates",
+      "text": "Do the shipped smoke, fire, sparks, dust, explosion and rain-splash templates pass project validation in a named test?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-preview-templates",
+      "text": "Are existing templates and scenes unchanged unless an effect is added?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "vfx-emission-timing",
+    "vfx-particle-appearance"
+  ],
+  "forest": "F-vfx-preview-templates",
+  "group": "vfx",
+  "id": "vfx-preview-templates",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes vfx-112, vfx-008. Expects: editor viewport able to drive the particle tick.",
+  "paths": [
+    "crates/engine-editor/src/native",
+    "crates/engine-editor/src/portable",
+    "crates/engine-mcp/src/tools",
+    "docs/rendering-particles.md",
+    "examples",
+    "templates/game"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add editor effect preview with stepping and a sample effect library",
+  "tree": "vfx-preview-templates"
+}

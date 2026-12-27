@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "gam-debug-tools",
+      "text": "Does a test register, read, set and run a variable and command, and reject them when the console is disabled, which is the default?"
+    },
+    {
+      "done": false,
+      "origin": "gam-debug-tools",
+      "text": "Does a test show the overlay listing the selected actor's state including a game-registered category?"
+    },
+    {
+      "done": false,
+      "origin": "gam-debug-tools",
+      "text": "Does a test record snapshots, text and shapes, reload the file and scrub to a tick, rejecting malformed or oversize recordings?"
+    },
+    {
+      "done": false,
+      "origin": "gam-debug-tools",
+      "text": "Does a headless editor test show live archetypes, systems and structural change counts during play?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "uiu-debug-tools"
+  ],
+  "forest": "F-edt-mesh-tools",
+  "group": "gam",
+  "id": "gam-debug-tools",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes gam-116, gam-117, gam-118, gam-032. Expects: Debug line and text drawing from the rendering area.",
+  "paths": [
+    "crates/engine-editor/src/portable",
+    "crates/engine-mcp/src/tools",
+    "crates/engine-project-core/src",
+    "crates/engine-project-sim/src/simulation/physics/debug_view.rs",
+    "crates/engine-project/src/runtime",
+    "docs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Loads recorded log files and exposes runtime commands that can change game state.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add console variables, gameplay debugger overlay, visual log and ECS inspector",
+  "tree": "gam-debug-tools"
+}

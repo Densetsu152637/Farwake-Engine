@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-water-flow",
+      "text": "Do tests show lake and ocean current maps pushing buoyant bodies, and a river blending continuously into a lake or ocean in height and flow?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-water-flow",
+      "text": "Does a test show opted-in water bodies carving the terrain heights deterministically?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-water-flow",
+      "text": "Does a loopback test show a client water clock converging to the server clock and rejecting non-finite or out-of-range values?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-water-flow",
+      "text": "Are terrain and water unchanged for bodies that do not opt in?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-gam-ability-extensions",
+  "group": "vfx",
+  "id": "vfx-water-flow",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes vfx-075, vfx-076, vfx-079, vfx-087. Expects: terrain height editing; server-to-client replicated state.",
+  "paths": [
+    "crates/engine-mcp/src/tools/water.rs",
+    "crates/engine-net-replication/src",
+    "crates/engine-project-core/src/world/water",
+    "crates/engine-project-world/src/world/terrain",
+    "crates/engine-project-world/src/world/water",
+    "crates/engine-water/src",
+    "docs/world-water.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds a replicated server-to-client water clock, a network input that must be validated.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add current maps, river blending, terrain carving and replicated water time",
+  "tree": "vfx-water-flow"
+}

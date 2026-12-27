@@ -1,0 +1,58 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "lit-editor-tools",
+      "text": "Does a test list all scene lights and edit one inline with undo?"
+    },
+    {
+      "done": false,
+      "origin": "lit-editor-tools",
+      "text": "Do view modes show light complexity, cascades, AO and GI buffers, exposure and probe volumes?"
+    },
+    {
+      "done": false,
+      "origin": "lit-editor-tools",
+      "text": "Does one panel edit sun, sky, atmosphere, cloud and fog settings?"
+    },
+    {
+      "done": false,
+      "origin": "lit-editor-tools",
+      "text": "Can a light be piloted from its view and the transform committed?"
+    },
+    {
+      "done": false,
+      "origin": "lit-editor-tools",
+      "text": "Is game output unchanged when no debug view is selected?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-navigation",
+    "edt-shell-registries",
+    "ren-debug-views"
+  ],
+  "forest": "F-lit-editor-tools",
+  "group": "lit",
+  "id": "lit-editor-tools",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes lit-018, lit-021, lit-099, lit-019. Expects: Editor shell and undo support from the editor area.",
+  "paths": [
+    "crates/engine-editor/src/portable/gizmo.rs",
+    "crates/engine-editor/src/portable/mod.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-render-pipeline/src/overlay.rs",
+    "crates/engine-render-pipeline/src/wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a light table, environment panel, lighting debug views and light piloting to the editor",
+  "tree": "lit-editor-tools"
+}

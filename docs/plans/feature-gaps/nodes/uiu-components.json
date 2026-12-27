@@ -1,0 +1,46 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-components",
+      "text": "Does a test instance one saved component twice in a screen with distinct node ids and working bindings?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-components",
+      "text": "Does a test fill a named slot with parent content, and reject unknown slots and recursive components?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-components",
+      "text": "Does a test find widgets by class and add, remove and set widgets on a live root within node and depth limits?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-geo-spline-meshes",
+  "group": "uiu",
+  "id": "uiu-components",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes uiu-006, uiu-007, uiu-126. Expects: script API bindings from the scripting area for live widget add, remove and set.",
+  "paths": [
+    "crates/engine-project-core/src/content",
+    "crates/engine-project-core/src/ui_tree/builder.rs",
+    "crates/engine-project-core/src/ui_tree/root.rs",
+    "crates/engine-project-core/src/ui_tree/schema.rs",
+    "crates/engine-project-core/src/ui_tree/tree.rs",
+    "crates/engine-project-ui/src/ui_tree/document",
+    "crates/engine-project-ui/src/ui_tree/world.rs",
+    "docs/ui-authoring.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses component asset files from project content and lets scripts mutate UI trees.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add reusable UI component assets with named slots and runtime tree helpers",
+  "tree": "uiu-components"
+}

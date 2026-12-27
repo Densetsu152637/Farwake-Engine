@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ast-game-tests",
+      "text": "Does a level-authored assertion make the test command exit non-zero with a pass/fail report?"
+    },
+    {
+      "done": false,
+      "origin": "ast-game-tests",
+      "text": "Does image comparison against an approved reference fail beyond tolerance, write a diff image and update references only on an explicit flag?"
+    },
+    {
+      "done": false,
+      "origin": "ast-game-tests",
+      "text": "Does one command launch a server and clients, collect results and leave no child process after a timeout?"
+    },
+    {
+      "done": false,
+      "origin": "ast-game-tests",
+      "text": "Does a performance run fail when a configured frame-time or counter threshold is exceeded?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-ais-queries-senses",
+  "group": "ast",
+  "id": "ast-game-tests",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ast-085, ast-086, ast-088, ast-089. Expects: A software or real GPU adapter for screenshot runs; performance/frame-gate covers the engine CI gate; this node is for game projects.",
+  "paths": [
+    "crates/engine-project-core/src/scheduled_events.rs",
+    "crates/engine-replay/src/lib.rs",
+    "crates/engine-tooling/src/cli",
+    "crates/engine-tooling/src/cli.rs",
+    "crates/engine-tooling/src/mcp_tools",
+    "crates/engine-tooling/src/runtime_entry",
+    "crates/engine-tooling/src/runtime_entry.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Test orchestration launches processes and MCP tools may trigger runs.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add level functional tests, screenshot comparison, session orchestration and performance gates for games",
+  "tree": "ast-game-tests"
+}

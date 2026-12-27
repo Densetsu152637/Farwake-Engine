@@ -1,0 +1,49 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "net-backend-services",
+      "text": "Does a test show scores submitted, persisted across restart and queried by rank range and around a player, with friends filtering left to a supplied ID list?"
+    },
+    {
+      "done": false,
+      "origin": "net-backend-services",
+      "text": "Does a test show client score submission refused unless the board allows it, with server-authoritative submission working?"
+    },
+    {
+      "done": false,
+      "origin": "net-backend-services",
+      "text": "Does a test show a fake-Steam leaderboard upload and query?"
+    },
+    {
+      "done": false,
+      "origin": "net-backend-services",
+      "text": "Does a test show a client fetching versioned config and flags, falling back to built-in defaults when the service is absent?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-online-identity"
+  ],
+  "forest": "F-net-backend-services",
+  "group": "net",
+  "id": "net-backend-services",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes net-100, net-106. Expects: Steamworks app for live Steam leaderboard checks; tests use the fake backend.",
+  "paths": [
+    "crates/engine-online/src/client.rs",
+    "crates/engine-online/src/protocol.rs",
+    "crates/engine-online/src/service",
+    "crates/engine-steam/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Accepts untrusted score submissions and serves account-scoped data.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add self-hosted leaderboards and remote configuration",
+  "tree": "net-backend-services"
+}

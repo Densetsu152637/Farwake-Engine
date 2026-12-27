@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "net-multiplayer-authoring",
+      "text": "Does a headless play-host test launch one server and at least two clients and report all connected?"
+    },
+    {
+      "done": false,
+      "origin": "net-multiplayer-authoring",
+      "text": "Does stopping play terminate every launched process?"
+    },
+    {
+      "done": false,
+      "origin": "net-multiplayer-authoring",
+      "text": "Does a project created from the multiplayer template build and pass a headless join test?"
+    },
+    {
+      "done": false,
+      "origin": "net-multiplayer-authoring",
+      "text": "Is single-instance Play still the default?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "fnd-editor-controller-modules",
+    "net-session-lifecycle",
+    "plt-server-build"
+  ],
+  "forest": "F-net-multiplayer-authoring",
+  "group": "net",
+  "id": "net-multiplayer-authoring",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes net-069, net-071.",
+  "paths": [
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/portable",
+    "crates/engine-tooling/src/play_host.rs",
+    "templates"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Opens local sockets and generates development certificates for launched processes.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add multi-client editor play and a multiplayer game template",
+  "tree": "net-multiplayer-authoring"
+}

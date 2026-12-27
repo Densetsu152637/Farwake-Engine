@@ -1,0 +1,47 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "aud-voice-channels",
+      "text": "Can a peer join and leave several channels and choose which it transmits to, with the server routing only to members (engine-project-net test)?"
+    },
+    {
+      "done": false,
+      "origin": "aud-voice-channels",
+      "text": "Do channel and direct text messages arrive in order, with length and rate limits and the speaking ban enforced server-side?"
+    },
+    {
+      "done": false,
+      "origin": "aud-voice-channels",
+      "text": "Are malformed or unauthorized join and message packets rejected in tests?"
+    },
+    {
+      "done": false,
+      "origin": "aud-voice-channels",
+      "text": "Does a session that uses one channel and no text behave as before?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-aud-voice-channels",
+  "group": "aud",
+  "id": "aud-voice-channels",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes aud-076, aud-081. Expects: networking area: a reliable lane for text messages; hosted voice service is out of scope.",
+  "paths": [
+    "crates/engine-net-voice/src",
+    "crates/engine-project-net/src/networking/delta",
+    "crates/engine-project-net/src/networking/voice.rs",
+    "docs/networking-voice.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "New network message types carrying untrusted peer input and membership authorization.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add multi-channel voice membership and channel text chat",
+  "tree": "aud-voice-channels"
+}

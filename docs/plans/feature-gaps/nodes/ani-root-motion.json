@@ -1,0 +1,61 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ani-root-motion",
+      "text": "Does a test show root translation and yaw from a clip moving the entity and character capsule, with per-axis selection, stopped by a wall and summed by weight when blending?"
+    },
+    {
+      "done": false,
+      "origin": "ani-root-motion",
+      "text": "Does a test show a script or native hook reading and overriding the root delta?"
+    },
+    {
+      "done": false,
+      "origin": "ani-root-motion",
+      "text": "Does a test show motion warping ending within tolerance of a target transform?"
+    },
+    {
+      "done": false,
+      "origin": "ani-root-motion",
+      "text": "Does a test show stride and orientation warping matching a requested speed and direction?"
+    },
+    {
+      "done": false,
+      "origin": "ani-root-motion",
+      "text": "Is root motion off unless enabled, with existing poses and animation graph tests unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ani-clip-curves-sync",
+    "phy-character-modes"
+  ],
+  "forest": "F-ani-2d-skeletal",
+  "group": "ani",
+  "id": "ani-root-motion",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ani-042, ani-043, ani-045, ani-046, ani-047, phy-066, phy-073. Expects: Character controller movement input from the physics area.",
+  "paths": [
+    "crates/engine-animation/src",
+    "crates/engine-animation/src/clip.rs",
+    "crates/engine-animation/src/graph",
+    "crates/engine-project-core/src/simulation/types.rs",
+    "crates/engine-project-sim/src/simulation/animation.rs",
+    "crates/engine-project-sim/src/simulation/animation_graph.rs",
+    "crates/engine-project-sim/src/simulation/mod.rs",
+    "crates/engine-project-sim/src/simulation/physics",
+    "crates/engine-project-sim/src/simulation/physics/character.rs",
+    "docs/animation-graph.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Extract root motion and add motion, stride and orientation warping",
+  "tree": "ani-root-motion"
+}

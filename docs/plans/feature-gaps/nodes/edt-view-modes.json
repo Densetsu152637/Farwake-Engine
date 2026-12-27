@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-view-modes",
+      "text": "Do headless render tests show unlit, wireframe and lighting-only modes producing images that differ from lit, with no required optional wgpu feature?"
+    },
+    {
+      "done": false,
+      "origin": "edt-view-modes",
+      "text": "Does a toggle test show each feature or debug overlay, physics shapes included, removed from the preview frame?"
+    },
+    {
+      "done": false,
+      "origin": "edt-view-modes",
+      "text": "Does choosing a resolution, aspect or quality preset change the preview target size and settings, with 640x360 lit as the default?"
+    },
+    {
+      "done": false,
+      "origin": "edt-view-modes",
+      "text": "Are game and screenshot outputs unchanged when no view mode is set (existing render tests pass)?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "ren-debug-views"
+  ],
+  "forest": "F-edt-view-modes",
+  "group": "edt",
+  "id": "edt-view-modes",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes edt-007, edt-008, edt-009, edt-012. Expects: rendering: debug output selection in the scene passes and quality tiers selectable per frame (shares the 4K preset planned in performance node resolution).",
+  "paths": [
+    "crates/engine-desktop/src/renderer",
+    "crates/engine-editor/src/portable/mod.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-project-core/src/rendering3d",
+    "crates/engine-render-pipeline/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add viewport debug view modes, visibility toggles and quality, resolution and aspect preview",
+  "tree": "edt-view-modes"
+}

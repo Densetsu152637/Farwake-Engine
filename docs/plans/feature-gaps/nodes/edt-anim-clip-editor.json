@@ -1,0 +1,38 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-anim-clip-editor",
+      "text": "Does an editor test scrub a clip on a preview mesh and add, move and delete events, sync markers and curve keys with undo, saving a valid clip document?"
+    },
+    {
+      "done": false,
+      "origin": "edt-anim-clip-editor",
+      "text": "Does an editor test show that opening and saving a clip without edits leaves its file unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ani-clip-curves-sync",
+    "edt-shell-registries"
+  ],
+  "forest": "F-ani-layers-additive",
+  "group": "edt",
+  "id": "edt-anim-clip-editor",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ani-114.",
+  "paths": [
+    "crates/engine-animation/src",
+    "crates/engine-editor/src/portable"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add an animation clip editor with preview, event, marker and curve authoring",
+  "tree": "edt-anim-clip-editor"
+}

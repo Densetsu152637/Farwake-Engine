@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mat-authoring-diagnostics",
+      "text": "Does a named editor test show that saving a graph refreshes the viewport and that a selected node shows a preview in the graph editor?"
+    },
+    {
+      "done": false,
+      "origin": "mat-authoring-diagnostics",
+      "text": "Does a named test show an invalid shader drawing a fallback material with a diagnostic instead of failing the frame in editor preview, while strict runtime loading still errors by default?"
+    },
+    {
+      "done": false,
+      "origin": "mat-authoring-diagnostics",
+      "text": "Does a GPU readback test show overdraw, shader cost estimate and base colour, normal, roughness and metallic channel view modes?"
+    },
+    {
+      "done": false,
+      "origin": "mat-authoring-diagnostics",
+      "text": "Is the normal rendered output unchanged when no view mode is selected?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "fnd-scene-extract",
+    "mat-graph-nodes",
+    "ren-debug-views"
+  ],
+  "forest": "F-geo-foliage-authoring",
+  "group": "mat",
+  "id": "mat-authoring-diagnostics",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes mat-043, mat-113, mat-118. Expects: optimisation-0.12/graph-authoring (in review) edits the same editor graph files.",
+  "paths": [
+    "crates/engine-editor-graph/src/canvas.rs",
+    "crates/engine-editor/src/portable/graph.rs",
+    "crates/engine-editor/src/portable/mod.rs",
+    "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh",
+    "crates/engine-render-pipeline/src/shader.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add material previews, fallback shader and debug view modes",
+  "tree": "mat-authoring-diagnostics"
+}

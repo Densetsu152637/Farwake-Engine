@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "net-telemetry-reports",
+      "text": "Does a child-process test show a panic report with stack uploaded to a local collector on the next run, only with consent and a configured endpoint?"
+    },
+    {
+      "done": false,
+      "origin": "net-telemetry-reports",
+      "text": "Does a test show user names and personal paths scrubbed from uploaded reports and logs?"
+    },
+    {
+      "done": false,
+      "origin": "net-telemetry-reports",
+      "text": "Does a test show an in-game report bundling screenshot, logs and user text?"
+    },
+    {
+      "done": false,
+      "origin": "net-telemetry-reports",
+      "text": "Does a test show analytics events batched, retried and aggregated by the local collector?"
+    },
+    {
+      "done": false,
+      "origin": "net-telemetry-reports",
+      "text": "Does a test show nothing uploaded without consent or an endpoint, and a deletion request removing that player's stored data?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ast-crash-symbols",
+    "net-http-client",
+    "ren-capture"
+  ],
+  "forest": "F-edt-audit",
+  "group": "net",
+  "id": "net-telemetry-reports",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes net-124, net-113, net-104, net-128. Expects: Rendering area: screenshot capture callable from game code; A hosted collector for real deployment; tests use a local one.",
+  "paths": [
+    "crates",
+    "crates/engine-log/src",
+    "crates/engine-tooling/src/runtime_entry.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Sends logs and memory dumps that may hold personal data and runs a collector that parses uploads.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add crash report upload, bug reports and consent-gated analytics",
+  "tree": "net-telemetry-reports"
+}

@@ -1,0 +1,56 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-localization-io",
+      "text": "Do tests format numbers, dates, times and currency for at least three locales?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-localization-io",
+      "text": "Does a test show audio, sprite and other non-UI asset keys resolving to per-locale variants on language switch, with fallback to the base asset?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-localization-io",
+      "text": "Does an export and reimport round trip through XLIFF, PO and CSV preserve keys and messages?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-localization-io",
+      "text": "Are malformed or oversized import files rejected with a typed error and stable code?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-localization-io",
+      "text": "Does a command gather keys and hard-coded strings from scenes, UI, dialogue and source into a table and report deterministically?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-aud-gameplay-sounds",
+  "group": "uiu",
+  "id": "uiu-localization-io",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes uiu-075, uiu-076, uiu-078, gam-107, gam-109, gam-111, gam-112. Expects: audio asset lookup from the audio area for per-locale audio.",
+  "paths": [
+    "crates/engine-locale/src",
+    "crates/engine-mcp/src/tools/locale",
+    "crates/engine-mcp/src/tools/locale.rs",
+    "crates/engine-project-ui/src/localization",
+    "crates/engine-project-ui/src/localization.rs",
+    "crates/engine-project/src/runtime/locale.rs",
+    "crates/engine-tooling/src/cli",
+    "docs/localization.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses translator-supplied XLIFF, PO and CSV files. Imports translation files returned by external translators.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add locale number and date formats, asset variants and translation exchange files",
+  "tree": "uiu-localization-io"
+}

@@ -1,0 +1,64 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ast-content-archive",
+      "text": "Does a test load a packaged game from chunk archives with the same asset results as loose files, with loose files the default and projects without bundles unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-archive",
+      "text": "Does a CLI test pack a scene-and-prefab bundle that, when mounted, loads and adds objects to a base scene, which is unchanged when the bundle is absent?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-archive",
+      "text": "Do tests show path traversal, declared or actual decompressed size over caps, excess entry count, digest mismatch and base-asset overrides rejected whether or not verification is enabled?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-archive",
+      "text": "Are tampered, truncated or unsigned archives rejected when verification is enabled, in named tests?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-archive",
+      "text": "Does applying a content update built against a base release change only the listed chunks and roll back on failure?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-archive",
+      "text": "Does packaging write a report of chunk sizes, compression and duplicated assets?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "wld-prefab-links",
+    "wld-scene-loading"
+  ],
+  "forest": "F-base-ast",
+  "group": "ast",
+  "id": "ast-content-archive",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority medium. Closes ast-038, ast-039, ast-040, ast-043, ast-048, ast-117, wld-031, wld-026. Expects: optimisation-0.12/asset-pack range-readable payloads should be stored in the same archives rather than in a second format.",
+  "paths": [
+    "crates/engine-assets/src/store.rs",
+    "crates/engine-project-core/src/content",
+    "crates/engine-project-core/src/content_roots.rs",
+    "crates/engine-project-core/src/schema",
+    "crates/engine-tooling/src/cli",
+    "crates/engine-tooling/src/packaging",
+    "crates/engine-tooling/src/packaging.rs",
+    "docs/project-format.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses archives and updates from outside the build and verifies signatures. Parses untrusted downloadable archives that can add world content.",
+  "size": "large",
+  "status": "pending",
+  "title": "Package content into chunked, verified archives with content-only updates and a layout report",
+  "tree": "ast-content-archive"
+}

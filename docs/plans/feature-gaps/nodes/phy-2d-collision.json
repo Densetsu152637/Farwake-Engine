@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "phy-2d-collision",
+      "text": "Does a test show a dynamic 2D body resting on tilemap collision, with polygon tiles keeping their outline and merged edges causing no snagging?"
+    },
+    {
+      "done": false,
+      "origin": "phy-2d-collision",
+      "text": "Do tests show open polyline shapes and child-collider composites working?"
+    },
+    {
+      "done": false,
+      "origin": "phy-2d-collision",
+      "text": "Do tests show wheel, target, relative and friction joint presets behaving as documented?"
+    },
+    {
+      "done": false,
+      "origin": "phy-2d-collision",
+      "text": "Do tests show a one-way platform passing bodies from below and a conveyor or area effector moving them, for both rigid bodies and characters?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "phy-body-properties"
+  ],
+  "forest": "F-phy-2d-collision",
+  "group": "phy",
+  "id": "phy-2d-collision",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes phy-099, phy-100, phy-101, phy-102.",
+  "paths": [
+    "crates/engine-physics/src/dim2.rs",
+    "crates/engine-physics/src/features/joints/dim2.rs",
+    "crates/engine-physics/src/world.rs",
+    "crates/engine-project-core/src/simulation/physics/joints/component.rs",
+    "crates/engine-project-core/src/simulation/physics/types.rs",
+    "crates/engine-project-sim/src/simulation/physics/joints",
+    "crates/engine-project-world/src/world/tilemap/service.rs",
+    "crates/engine-tilemap/src/collision.rs",
+    "docs/physics-joints.md",
+    "docs/world-tilemap.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add 2D edge shapes, tilemap rigid-body collision, extra joints, one-way platforms and conveyors",
+  "tree": "phy-2d-collision"
+}

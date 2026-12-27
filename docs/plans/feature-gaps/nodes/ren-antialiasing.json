@@ -1,0 +1,46 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ren-antialiasing",
+      "text": "Does a readback test show intermediate edge values at 4x MSAA with depth-based effects still working, and a reported fallback where unsupported or incompatible?"
+    },
+    {
+      "done": false,
+      "origin": "ren-antialiasing",
+      "text": "Does a test show cutout edges using alpha-to-coverage when MSAA is on?"
+    },
+    {
+      "done": false,
+      "origin": "ren-antialiasing",
+      "text": "Is output unchanged with both options off?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "mat-render-state"
+  ],
+  "forest": "F-lit-planar-translucent-reflections",
+  "group": "ren",
+  "id": "ren-antialiasing",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ren-026, ren-030.",
+  "paths": [
+    "crates/engine-project-core/src/rendering3d/camera.rs",
+    "crates/engine-render-pipeline/src/builtin",
+    "crates/engine-render-pipeline/src/pipeline/view_targets.rs",
+    "crates/engine-render-pipeline/src/targets.rs",
+    "crates/engine-render-pipeline/src/wgsl/cutout.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/lit.wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add MSAA and alpha-to-coverage",
+  "tree": "ren-antialiasing"
+}

@@ -1,0 +1,59 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "phy-contact-data",
+      "text": "Does a test show a hit event reporting point, normal, impulse and relative speed for a known collision?"
+    },
+    {
+      "done": false,
+      "origin": "phy-contact-data",
+      "text": "Does a test show a surface type, separate from the material preset and settable per compound part or mesh triangle group, returned in ray hits and hit events and resolved through an authored surface-to-effect table?"
+    },
+    {
+      "done": false,
+      "origin": "phy-contact-data",
+      "text": "Do fracture events carry impact point, impulse and debris velocities?"
+    },
+    {
+      "done": false,
+      "origin": "phy-contact-data",
+      "text": "Do tests show penetration direction and depth, and collider-to-collider closest points, for overlapping and separated pairs?"
+    },
+    {
+      "done": false,
+      "origin": "phy-contact-data",
+      "text": "Do existing start/stop event consumers pass their tests unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "phy-body-properties"
+  ],
+  "forest": "F-phy-2d-collision",
+  "group": "phy",
+  "id": "phy-contact-data",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes phy-034, phy-039, phy-097, phy-051, phy-050. Expects: Audio and effects areas consume the surface type to pick footstep, impact and decal effects.",
+  "paths": [
+    "crates/engine-physics/src/features/queries.rs",
+    "crates/engine-physics/src/world.rs",
+    "crates/engine-project-core/src/simulation/physics/settings.rs",
+    "crates/engine-project-core/src/simulation/physics/types.rs",
+    "crates/engine-project-sim/src/simulation/physics/contacts.rs",
+    "crates/engine-project-sim/src/simulation/physics/destruction",
+    "crates/engine-project-sim/src/simulation/physics/queries.rs",
+    "docs/physics-destruction.md",
+    "docs/physics-queries.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Carry contact and surface data in collision, fracture and query results",
+  "tree": "phy-contact-data"
+}

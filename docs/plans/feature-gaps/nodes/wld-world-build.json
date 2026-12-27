@@ -1,0 +1,49 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "wld-world-build",
+      "text": "Does a CLI test build partition cells and proxies with output matching the MCP tools?"
+    },
+    {
+      "done": false,
+      "origin": "wld-world-build",
+      "text": "Does the CLI write a deterministic top-down minimap image for a partitioned scene?"
+    },
+    {
+      "done": false,
+      "origin": "wld-world-build",
+      "text": "Does a test show an opt-in proxy carrying a baked albedo texture from its source materials, with geometry-only proxies still the default?"
+    },
+    {
+      "done": false,
+      "origin": "wld-world-build",
+      "text": "Does a corrupt or stale proxy input produce a diagnostic without replacing the previous output?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-geo-foliage-rendering",
+  "group": "wld",
+  "id": "wld-world-build",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes wld-022, wld-023. Expects: Rendering: textured proxy materials drawn like ordinary meshes.; World streaming: multi-level proxy selection from optimisation-0.12 world-lods..",
+  "paths": [
+    "crates/engine-mcp/src/tools/streaming",
+    "crates/engine-mcp/src/tools/streaming.rs",
+    "crates/engine-mesh-lod/src/hlod.rs",
+    "crates/engine-tooling/src/cli",
+    "crates/engine-tooling/src/cli.rs",
+    "docs/streaming.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add batch world builds with a minimap and material-baked proxies",
+  "tree": "wld-world-build"
+}

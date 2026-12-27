@@ -1,0 +1,48 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "net-match-replay",
+      "text": "Does a test record a session and replay it offline with matching entity states at sampled ticks?"
+    },
+    {
+      "done": false,
+      "origin": "net-match-replay",
+      "text": "Does a test seek backward and forward through checkpoints to the same state as linear playback?"
+    },
+    {
+      "done": false,
+      "origin": "net-match-replay",
+      "text": "Does a truncated, oversized or schema-mismatched replay file return an error without panic?"
+    },
+    {
+      "done": false,
+      "origin": "net-match-replay",
+      "text": "Is recording off by default?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-replication-objects"
+  ],
+  "forest": "F-gam-ability-extensions",
+  "group": "net",
+  "id": "net-match-replay",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes net-114, net-115. Expects: Camera controls for free viewing from the project runtime.",
+  "paths": [
+    "crates/engine-net-replication/src",
+    "crates/engine-project-net/src/networking/delta",
+    "crates/engine-project-net/src/networking/lane.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses replay files that may come from others.",
+  "size": "large",
+  "status": "pending",
+  "title": "Record and play back replicated matches with seek checkpoints",
+  "tree": "net-match-replay"
+}

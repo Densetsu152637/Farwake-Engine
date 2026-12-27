@@ -1,0 +1,41 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mat-pipeline-warmup",
+      "text": "Does a named test show the load-time warm-up creating the recorded pipeline set, so the first gameplay frame of a multi-material scene creates no new pipelines, on any backend?"
+    },
+    {
+      "done": false,
+      "origin": "mat-pipeline-warmup",
+      "text": "With warm-up not enabled, is compilation lazy as today, with existing renderer tests unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "mat-render-state"
+  ],
+  "forest": "F-ais-debug-draw",
+  "group": "mat",
+  "id": "mat-pipeline-warmup",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes mat-109, ast-058. Expects: performance/shader-cache and performance/dx12-startup cover source hashing and DX12 compile time; do not repeat them.",
+  "paths": [
+    "crates/engine-desktop/src/defaults.rs",
+    "crates/engine-desktop/src/renderer",
+    "crates/engine-desktop/src/renderer/mod.rs",
+    "crates/engine-desktop/src/runner.rs",
+    "crates/engine-project-core/src/schema/project.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Prewarm material pipelines before the first gameplay frame",
+  "tree": "mat-pipeline-warmup"
+}

@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "aud-mix-tree",
+      "text": "Does `cargo test -p engine-audio --test mix_groups` show a child group's output scaled by every ancestor's gain and pitch, with Music, Effects and Dialogue present as built-in groups?"
+    },
+    {
+      "done": false,
+      "origin": "aud-mix-tree",
+      "text": "Does a test in the same file show a snapshot blend reaching its target gains after the authored duration of mixed frames, and not before?"
+    },
+    {
+      "done": false,
+      "origin": "aud-mix-tree",
+      "text": "Does pausing one group halt its voices' cursors while voices in a pause-exempt group keep advancing, and does opt-in time dilation scale only the groups that request it?"
+    },
+    {
+      "done": false,
+      "origin": "aud-mix-tree",
+      "text": "With no mix declared, do `cargo test -p engine-audio --test mix_math --test voices --locked` pass without expected-value changes?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-aud",
+  "group": "aud",
+  "id": "aud-mix-tree",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes aud-029, aud-035, aud-034, aud-114. Expects: project schema area: a place to declare mix groups and snapshots; simulation time-scale and pause state readable by the project audio adapter.",
+  "paths": [
+    "crates/engine-audio/src/lib.rs",
+    "crates/engine-audio/src/mixer",
+    "crates/engine-audio/src/mixer.rs",
+    "crates/engine-project-core/src/acoustics",
+    "crates/engine-project-core/src/schema",
+    "crates/engine-project/src/audio",
+    "crates/engine-project/src/audio.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add data-authored mix groups with snapshots and grouped pause",
+  "tree": "aud-mix-tree"
+}

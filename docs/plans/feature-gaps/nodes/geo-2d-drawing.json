@@ -1,0 +1,48 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-2d-drawing",
+      "text": "Does a render extraction test order sprites by order-within-layer, Y axis and sorting group, keeping the current order by default?"
+    },
+    {
+      "done": false,
+      "origin": "geo-2d-drawing",
+      "text": "Does a GPU readback test show a sprite clipped by a mask?"
+    },
+    {
+      "done": false,
+      "origin": "geo-2d-drawing",
+      "text": "Does a test show nine-slice and tiled world sprites with fixed borders at any size?"
+    },
+    {
+      "done": false,
+      "origin": "geo-2d-drawing",
+      "text": "Does a test show fewer draw calls for compatible sprites and small moving meshes with identical pixels?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-gam-game-framework",
+  "group": "geo",
+  "id": "geo-2d-drawing",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes geo-095, geo-096, geo-092, geo-036.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/sprite",
+    "crates/engine-desktop/src/renderer/sprite.rs",
+    "crates/engine-project-core/src/content/geometry.rs",
+    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project/src/runtime/render.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add 2D axis sorting, sprite masks, nine-slice and small-draw batching",
+  "tree": "geo-2d-drawing"
+}

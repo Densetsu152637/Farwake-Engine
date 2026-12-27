@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "gam-ability-extensions",
+      "text": "Does a seeded test show chance-to-apply and immunity tags blocking an effect deterministically?"
+    },
+    {
+      "done": false,
+      "origin": "gam-ability-extensions",
+      "text": "Does a test show a tag-to-cue mapping spawning and removing VFX and audio with the tag, independent of the effect definition?"
+    },
+    {
+      "done": false,
+      "origin": "gam-ability-extensions",
+      "text": "Does a test show a data-only ability waiting on a gameplay or animation event step and resuming or cancelling correctly?"
+    },
+    {
+      "done": false,
+      "origin": "gam-ability-extensions",
+      "text": "Does a loopback test show a predicted ability confirmed and rolled back, including a periodic effect, without game-written RPCs?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "gam-interaction-damage",
+    "net-ability-replication"
+  ],
+  "forest": "F-gam-ability-extensions",
+  "group": "gam",
+  "id": "gam-ability-extensions",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes gam-058, gam-059, gam-060, gam-061.",
+  "paths": [
+    "crates/engine-gameplay/src/ability",
+    "crates/engine-project-logic/src/gameplay",
+    "crates/engine-project-net/src",
+    "docs/gameplay-abilities.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Accepts ability activation requests from network clients.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add ability immunity, cues, event waits and built-in prediction",
+  "tree": "gam-ability-extensions"
+}

@@ -1,0 +1,49 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ani-constraints",
+      "text": "Do tests show a look-at node with angle limits and weight tracking a target?"
+    },
+    {
+      "done": false,
+      "origin": "ani-constraints",
+      "text": "Do tests show FABRIK or CCD reaching a reachable target on a chain of four or more joints and stopping at its iteration bound otherwise?"
+    },
+    {
+      "done": false,
+      "origin": "ani-constraints",
+      "text": "Do tests show twist distribution and weighted multi-source position, rotation and parent constraints?"
+    },
+    {
+      "done": false,
+      "origin": "ani-constraints",
+      "text": "Does a test show a set, offset or copy bone node surviving to the skinned mesh in the same tick?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ani-graph-core"
+  ],
+  "forest": "F-ani-constraints",
+  "group": "ani",
+  "id": "ani-constraints",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ani-049, ani-052, ani-055, ani-060, ani-061, ani-088.",
+  "paths": [
+    "crates/engine-animation/src/graph",
+    "crates/engine-animation/src/ik.rs",
+    "crates/engine-project-sim/src/simulation/animation_graph.rs",
+    "docs/animation-graph.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add aim, twist, chain IK, transform constraint and bone override pose nodes",
+  "tree": "ani-constraints"
+}

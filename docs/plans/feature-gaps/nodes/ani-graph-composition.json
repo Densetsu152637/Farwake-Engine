@@ -1,0 +1,49 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ani-graph-composition",
+      "text": "Does a test compile and evaluate a state that contains its own state machine as a sub-graph?"
+    },
+    {
+      "done": false,
+      "origin": "ani-graph-composition",
+      "text": "Does a test show an inactive sub-machine not advancing and resetting on re-entry?"
+    },
+    {
+      "done": false,
+      "origin": "ani-graph-composition",
+      "text": "Does a test swap a linked sub-graph at runtime and reject cycles and excessive depth?"
+    },
+    {
+      "done": false,
+      "origin": "ani-graph-composition",
+      "text": "Do flat graph documents behave as before?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ani-graph-core"
+  ],
+  "forest": "F-ani-constraints",
+  "group": "ani",
+  "id": "ani-graph-composition",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ani-013, ani-016.",
+  "paths": [
+    "crates/engine-animation/src/graph",
+    "crates/engine-project-core/src/graphs.rs",
+    "crates/engine-project-sim/src/simulation/animation_graph.rs",
+    "docs/animation-graph.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add nested sub-state machines and linked swappable sub-graphs",
+  "tree": "ani-graph-composition"
+}

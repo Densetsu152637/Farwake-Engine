@@ -1,0 +1,58 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ais-scripted-decisions",
+      "text": "Do engine-ai tests cover OR, NOT, key-to-key, distance, tag, cone and native custom conditions in both tree kinds?"
+    },
+    {
+      "done": false,
+      "origin": "ais-scripted-decisions",
+      "text": "Does a test show a script-implemented task, condition and service running under script budgets and failing safely on a trap?"
+    },
+    {
+      "done": false,
+      "origin": "ais-scripted-decisions",
+      "text": "Does a test show scripts reading and writing per-agent and shared blackboard keys, with observers reacting?"
+    },
+    {
+      "done": false,
+      "origin": "ais-scripted-decisions",
+      "text": "Does a test show a behavior tree event-wait node woken by a script-sent event?"
+    },
+    {
+      "done": false,
+      "origin": "ais-scripted-decisions",
+      "text": "Do existing tree documents compile and run unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-script-builtins"
+  ],
+  "forest": "F-base-ais",
+  "group": "ais",
+  "id": "ais-scripted-decisions",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes ais-005, ais-010, ais-011, ais-014. Expects: Scripting: budgeted text-script and script-graph invocation from a native service.",
+  "paths": [
+    "crates/engine-ai/src/behavior_tree",
+    "crates/engine-ai/src/blackboard.rs",
+    "crates/engine-ai/src/state_tree",
+    "crates/engine-project-core/src/scripting/functions.rs",
+    "crates/engine-project-logic/src/ai",
+    "crates/engine-project-logic/src/scripting",
+    "docs/ai-behavior-trees.md",
+    "docs/ai-state-trees.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Lets project scripts execute inside AI ticks and write shared state; needs budgets and bounds.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add script nodes, richer conditions, behavior events and shared blackboards",
+  "tree": "ais-scripted-decisions"
+}

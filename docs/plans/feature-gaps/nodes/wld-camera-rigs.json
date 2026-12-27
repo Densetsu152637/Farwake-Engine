@@ -1,0 +1,60 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "wld-camera-rigs",
+      "text": "Does a test show the highest-priority enabled camera becoming live through a timed eased blend that reaches the target exactly, a cut switching in one tick, and active-flag scenes behaving as before?"
+    },
+    {
+      "done": false,
+      "origin": "wld-camera-rigs",
+      "text": "Do tests show damped follow with a dead zone and offset for 2D, and orbit and third-person 3D rigs, converging independently of tick rate?"
+    },
+    {
+      "done": false,
+      "origin": "wld-camera-rigs",
+      "text": "Does a test show the rig pulling in front of an occluding collider and staying inside an authored 2D or 3D confine volume?"
+    },
+    {
+      "done": false,
+      "origin": "wld-camera-rigs",
+      "text": "Does a test show seeded impulse shake decaying to zero, replaying identically and leaving the authored camera transform unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "wld-camera-rigs",
+      "text": "Do Camera2D.follow scenes without damping settings behave as before (existing tests pass)?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract",
+    "fnd-script-builtins"
+  ],
+  "forest": "F-base-wld",
+  "group": "wld",
+  "id": "wld-camera-rigs",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes wld-078, wld-079, wld-083, wld-084, wld-085, ren-076, ren-077, ren-078. Expects: Physics: ray or shape casts for camera occlusion..",
+  "paths": [
+    "crates/engine-project-core/src/rendering3d/camera.rs",
+    "crates/engine-project-core/src/runtime",
+    "crates/engine-project-core/src/schema",
+    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project-logic/src/scripting",
+    "crates/engine-project/src/runtime",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render.rs",
+    "docs/gameplay2d.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add gameplay camera rigs with priority blending, collision, confinement and shake",
+  "tree": "wld-camera-rigs"
+}

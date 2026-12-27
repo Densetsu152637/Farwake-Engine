@@ -1,0 +1,64 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "plt-server-build",
+      "text": "Does a test show the server run mode advancing fixed ticks at wall-clock rate past the 1,000,000-tick and --ticks limits, and stopping cleanly (game cleanup runs) on a shutdown request?"
+    },
+    {
+      "done": false,
+      "origin": "plt-server-build",
+      "text": "Does `cargo tree` for a generated dedicated-server game show no wgpu, winit, editor, audio output device or engine-video dependency?"
+    },
+    {
+      "done": false,
+      "origin": "plt-server-build",
+      "text": "Does a packaging test show the server package omitting client-only texture and audio content, starting and ticking its scene headless and accepting a client?"
+    },
+    {
+      "done": false,
+      "origin": "plt-server-build",
+      "text": "Does a test over packaged bytes and at runtime show server-only entities and components absent from the client, and client-only ones absent from the server?"
+    },
+    {
+      "done": false,
+      "origin": "plt-server-build",
+      "text": "Do unmarked content, plain `engine run`, `--headless` and default client packaging behave as before?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "Owner decision: Whether the server may also handle OS termination signals, which needs audited unsafe code or a new dependency; without approval shutdown is by request only.",
+  "depends": [
+    "plt-server-gpu-free"
+  ],
+  "group": "plt",
+  "id": "plt-server-build",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes plt-035, plt-036, net-003, net-004.",
+  "paths": [
+    "crates/engine-desktop/Cargo.toml",
+    "crates/engine-desktop/src/runner.rs",
+    "crates/engine-desktop/src/runner/headless.rs",
+    "crates/engine-project-core/src/schema",
+    "crates/engine-project/Cargo.toml",
+    "crates/engine-project/src/runtime/lifecycle.rs",
+    "crates/engine-tooling/Cargo.toml",
+    "crates/engine-tooling/src/arguments.rs",
+    "crates/engine-tooling/src/cli.rs",
+    "crates/engine-tooling/src/cli/project.rs",
+    "crates/engine-tooling/src/compiler",
+    "crates/engine-tooling/src/packaging",
+    "crates/engine-tooling/src/packaging.rs",
+    "crates/engine-tooling/src/runtime_entry.rs",
+    "crates/engine/src/lib.rs",
+    "docs/platforms.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Separates server-only from client-only content; a leak ships server data to players.",
+  "size": "large",
+  "status": "blocked",
+  "title": "Add a paced, unbounded headless server run and a dedicated-server package"
+}

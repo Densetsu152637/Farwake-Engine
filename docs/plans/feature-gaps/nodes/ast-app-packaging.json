@@ -1,0 +1,58 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ast-app-packaging",
+      "text": "Does a package carry the manifest icon, version, publisher and splash (Windows exe resources, macOS Info.plist), with current defaults when the fields are absent?"
+    },
+    {
+      "done": false,
+      "origin": "ast-app-packaging",
+      "text": "Do tests with stub tools show the Windows signing, installer and notarisation steps invoked in order only when configured, without secrets in output?"
+    },
+    {
+      "done": false,
+      "origin": "ast-app-packaging",
+      "text": "Does a server package target omit client-only content and run headless, and can a saved named build configuration reproduce it?"
+    },
+    {
+      "done": false,
+      "origin": "ast-app-packaging",
+      "text": "Do pre and post package hooks run only when explicitly allowed, and does a build report list steps, included assets and sizes?"
+    },
+    {
+      "done": false,
+      "origin": "ast-app-packaging",
+      "text": "Does packaging copy a developer-supplied FFmpeg into tools/ only when requested?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "plt-server-build"
+  ],
+  "forest": "F-ast-app-packaging",
+  "group": "ast",
+  "id": "ast-app-packaging",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ast-012, ast-062, ast-064, ast-069, ast-070, ast-075, ast-116. Expects: A code-signing certificate and an Apple developer account for real signing and notarisation runs; only the stubbed command paths can be verified here.",
+  "paths": [
+    "crates/engine-project-core/src/schema/model.rs",
+    "crates/engine-project-core/src/schema/project.rs",
+    "crates/engine-tooling/src/cli",
+    "crates/engine-tooling/src/compiler",
+    "crates/engine-tooling/src/packaging",
+    "crates/engine-tooling/src/packaging.rs",
+    "crates/engine-tooling/src/runtime_entry.rs",
+    "docs/desktop-packaging.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Runs project build hooks and signing tools and handles signing identities.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add app identity, signing, installer, server target, hooks and build reports to packaging",
+  "tree": "ast-app-packaging"
+}

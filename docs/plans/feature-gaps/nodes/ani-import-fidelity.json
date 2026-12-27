@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ani-import-fidelity",
+      "text": "Does an imported cubic-spline translation, rotation and scale fixture sample within tolerance of the glTF formula in cargo test -p engine-project --test animation?"
+    },
+    {
+      "done": false,
+      "origin": "ani-import-fidelity",
+      "text": "Does a JOINTS_1 and WEIGHTS_1 fixture deform correctly on the CPU, with a GPU parity test for the compute path?"
+    },
+    {
+      "done": false,
+      "origin": "ani-import-fidelity",
+      "text": "Does a frame-range split setting produce named clips, with no settings giving the same output as before?"
+    },
+    {
+      "done": false,
+      "origin": "ani-import-fidelity",
+      "text": "Do malformed second weight sets and out-of-range split ranges return errors within existing import limits?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-ani-import-fidelity",
+  "group": "ani",
+  "id": "ani-import-fidelity",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ani-003, ani-004. Expects: FBX import is left out: it needs a new parser dependency and its own plan.",
+  "paths": [
+    "crates/engine-animation/src/skeleton.rs",
+    "crates/engine-assets/src/import",
+    "crates/engine-assets/src/import.rs",
+    "crates/engine-assets/src/model.rs",
+    "crates/engine-desktop/src/skin_compute.rs",
+    "crates/engine-desktop/src/skin_compute.wgsl",
+    "crates/engine-project-core/src/model_import",
+    "crates/engine-project-core/src/simulation/imported.rs",
+    "crates/engine-project-sim/src/simulation/region_lod.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses more of untrusted glTF/GLB input.",
+  "size": "large",
+  "status": "pending",
+  "title": "Sample cubic-spline channels, support eight skin influences and split clips on glTF import",
+  "tree": "ani-import-fidelity"
+}

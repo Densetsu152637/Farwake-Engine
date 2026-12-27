@@ -1,0 +1,53 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ais-pcg-editor",
+      "text": "Does an editor test create, edit, save and reopen a PCG graph without changing its asset format?"
+    },
+    {
+      "done": false,
+      "origin": "ais-pcg-editor",
+      "text": "Does a test show the viewport preview updating after an edit, with per-node point inspection?"
+    },
+    {
+      "done": false,
+      "origin": "ais-pcg-editor",
+      "text": "Does a test show a disabled node skipped in the run and its report?"
+    },
+    {
+      "done": false,
+      "origin": "ais-pcg-editor",
+      "text": "Do editor tests show painting, spline drawing and volume sketching as undoable document edits?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ais-pcg-sampling",
+    "edt-shell-registries",
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-ais-pcg-editor",
+  "group": "ais",
+  "id": "ais-pcg-editor",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ais-090, ais-099, ais-103. Expects: World: existing terrain and foliage paint operations; do not duplicate brush tools planned by the world area.",
+  "paths": [
+    "crates/engine-editor-graph/src",
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/portable",
+    "crates/engine-pcg/src",
+    "crates/engine-project-core/src/graphs.rs",
+    "docs/editor-graph.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a visual PCG graph editor with preview and in-viewport authoring tools",
+  "tree": "ais-pcg-editor"
+}

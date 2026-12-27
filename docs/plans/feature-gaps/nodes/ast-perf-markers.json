@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ast-perf-markers",
+      "text": "Do game-added nested scopes and counters from worker threads appear in a capture, with a disabled profiler recording no entry and growing no buffer (test)?"
+    },
+    {
+      "done": false,
+      "origin": "ast-perf-markers",
+      "text": "Is an on-screen overlay of frame, CPU, GPU and counter values off by default and shown by a screenshot when enabled?"
+    },
+    {
+      "done": false,
+      "origin": "ast-perf-markers",
+      "text": "Does a long run stream CSV rows including custom counters and per-asset read and load times?"
+    },
+    {
+      "done": false,
+      "origin": "ast-perf-markers",
+      "text": "Does a feature-gated export produce a trace that an external profiler opens, checked by a schema test?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-ast",
+  "group": "ast",
+  "id": "ast-perf-markers",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes ast-095, ast-096, ast-098, ast-101, ast-102. Expects: optimisation-0.12/timings merged first, since it edits profile.rs.",
+  "paths": [
+    "crates/engine-assets/src/store.rs",
+    "crates/engine-core/src/app",
+    "crates/engine-core/src/app.rs",
+    "crates/engine-core/src/profile.rs",
+    "crates/engine-desktop/src/present_timing.rs",
+    "crates/engine-desktop/src/renderer",
+    "crates/engine-desktop/src/runner"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add nested markers and counters, a stats overlay, load timing and profiler export",
+  "tree": "ast-perf-markers"
+}

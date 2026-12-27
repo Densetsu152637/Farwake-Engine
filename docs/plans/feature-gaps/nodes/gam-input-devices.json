@@ -1,0 +1,60 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "gam-input-devices",
+      "text": "Does a fake-device test show two players joining by device, each receiving only that device's actions with separate bindings?"
+    },
+    {
+      "done": false,
+      "origin": "gam-input-devices",
+      "text": "Does a test show connect and disconnect events reaching gameplay and a paired user keeping its slot after reconnect?"
+    },
+    {
+      "done": false,
+      "origin": "gam-input-devices",
+      "text": "Does a fake-backend test show a rumble intensity curve sent to the chosen player's pad and stopped on pause, disconnect and shutdown?"
+    },
+    {
+      "done": false,
+      "origin": "gam-input-devices",
+      "text": "Does a test show the public prompt lookup changing its string and glyph key when the last active device switches between keyboard and gamepad?"
+    },
+    {
+      "done": false,
+      "origin": "gam-input-devices",
+      "text": "Does a UI test show text entered into a text field using only gamepad actions on the on-screen keyboard, with the keyboard off unless enabled?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "aud-gamepad-rumble",
+    "fnd-script-builtins",
+    "gam-input-actions"
+  ],
+  "forest": "F-aud-video-playback",
+  "group": "gam",
+  "id": "gam-input-devices",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes gam-099, gam-100, gam-101, gam-122, gam-105. Expects: The controller selection and hot-unplug work of optimisation-0.12 node player-controls merged first; Physical controllers for a manual rumble check; automated tests use fake devices.",
+  "paths": [
+    "crates/engine-desktop/src/input",
+    "crates/engine-desktop/src/runner",
+    "crates/engine-project-core/src/input",
+    "crates/engine-project-logic/src/scripting/builtins.rs",
+    "crates/engine-project-ui/src/remap_ui.rs",
+    "crates/engine-project-ui/src/ui_tree",
+    "docs/custom-input.md",
+    "docs/desktop-input-ui.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add local player devices, control schemes, prompts, rumble and on-screen keyboard",
+  "tree": "gam-input-devices"
+}

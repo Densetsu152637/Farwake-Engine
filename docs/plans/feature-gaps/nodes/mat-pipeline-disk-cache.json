@@ -1,0 +1,54 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mat-pipeline-disk-cache",
+      "text": "On Vulkan, does a named test show a second run loading the saved pipeline cache?"
+    },
+    {
+      "done": false,
+      "origin": "mat-pipeline-disk-cache",
+      "text": "Does the file carry an engine-written header (adapter and driver key, length, digest), with a test showing a corrupt, truncated or mismatched file discarded before it reaches wgpu?"
+    },
+    {
+      "done": false,
+      "origin": "mat-pipeline-disk-cache",
+      "text": "Does a test show the cache stored only in a per-user directory and never read from project or package content?"
+    },
+    {
+      "done": false,
+      "origin": "mat-pipeline-disk-cache",
+      "text": "Is the unsafe call confined to one named crate with its own lints table, a SAFETY comment and a docs/coding-standards.md entry?"
+    },
+    {
+      "done": false,
+      "origin": "mat-pipeline-disk-cache",
+      "text": "Is disk caching off unless enabled, with backends that cannot cache running with warm-up alone and reporting it?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "Owner decision: Whether to approve an audited unsafe exception in a named crate for wgpu create_pipeline_cache.",
+  "depends": [
+    "mat-pipeline-warmup"
+  ],
+  "group": "mat",
+  "id": "mat-pipeline-disk-cache",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes no feature by itself.",
+  "paths": [
+    "crates/engine-project-core/src/schema/project.rs",
+    "crates/engine-render-wgpu/Cargo.toml",
+    "crates/engine-render-wgpu/src/context.rs",
+    "crates/engine-render-wgpu/src/requirements.rs",
+    "crates/engine-render-wgpu/src/shader.rs",
+    "docs/coding-standards.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Passes a cache blob read from disk to an unsafe driver API.",
+  "size": "few-medium",
+  "status": "blocked",
+  "title": "Persist the Vulkan pipeline cache between runs"
+}

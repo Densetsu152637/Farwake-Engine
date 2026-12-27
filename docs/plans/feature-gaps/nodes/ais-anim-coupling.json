@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ais-anim-coupling",
+      "text": "Does a test show an animation graph on a navigating entity receiving speed and direction parameters from path velocity?"
+    },
+    {
+      "done": false,
+      "origin": "ais-anim-coupling",
+      "text": "Does a test show a root-motion-driven agent advancing by clip root motion while staying on its path?"
+    },
+    {
+      "done": false,
+      "origin": "ais-anim-coupling",
+      "text": "With manual traversal enabled, does an agent stop at LinkEntered and resume only after the game completes the link, verified by a test?"
+    },
+    {
+      "done": false,
+      "origin": "ais-anim-coupling",
+      "text": "With both options off, do existing crowd link and animation graph tests pass unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ais-movement",
+    "ani-root-motion"
+  ],
+  "forest": "F-ais-anim-coupling",
+  "group": "ais",
+  "id": "ais-anim-coupling",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ais-105, ais-106. Expects: Animation: root-motion extraction from clips and graphs; if the animation plan already adds general root motion, consume it.",
+  "paths": [
+    "crates/engine-navigation/src/crowd/step.rs",
+    "crates/engine-project-sim/src/simulation/animation.rs",
+    "crates/engine-project-sim/src/simulation/animation_graph.rs",
+    "crates/engine-project-sim/src/simulation/crowds.rs",
+    "crates/engine-project-sim/src/simulation/navigation.rs",
+    "docs/animation-graph.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Couple navigation with animation and let games drive link traversal",
+  "tree": "ais-anim-coupling"
+}

@@ -1,0 +1,57 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-lod-visibility",
+      "text": "Does a test show an ordinary mesh with a draw distance, or on a layer with one, being omitted beyond it and drawn within it?"
+    },
+    {
+      "done": false,
+      "origin": "geo-lod-visibility",
+      "text": "Does a test show a global LOD bias and maximum level changing the selected MeshLods level, with selection unchanged at defaults?"
+    },
+    {
+      "done": false,
+      "origin": "geo-lod-visibility",
+      "text": "Does a GPU readback test show screen-door coverage in colour, depth and shadows and two LOD levels cross-fading with complementary dither when enabled, with hard switches and opaque materials unchanged otherwise?"
+    },
+    {
+      "done": false,
+      "origin": "geo-lod-visibility",
+      "text": "Does a test receive became-visible, became-hidden and distance-band events for a registered group?"
+    },
+    {
+      "done": false,
+      "origin": "geo-lod-visibility",
+      "text": "Does a GPU test show the freeze-culling view and occlusion overlay keeping the frozen visible set while the camera moves?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "geo-instance-data",
+    "ren-debug-views"
+  ],
+  "forest": "F-geo-foliage-rendering",
+  "group": "geo",
+  "id": "geo-lod-visibility",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes geo-040, geo-115, geo-021, geo-047, geo-048, mat-117. Expects: Import-time LOD generation from the mesh-levels node, for authored test content only.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/scene3d/lod.rs",
+    "crates/engine-project-core/src/rendering3d/mesh.rs",
+    "crates/engine-render-pipeline/src/pipeline.rs",
+    "crates/engine-render-pipeline/src/visibility",
+    "crates/engine-render-pipeline/src/wgsl/mesh.wgsl",
+    "crates/engine-world-render/src/foliage"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add draw distance, LOD bias, cross-fade, visibility events and culling debug views",
+  "tree": "geo-lod-visibility"
+}

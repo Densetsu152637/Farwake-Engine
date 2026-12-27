@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "wld-camera-framing",
+      "text": "Does a test show focus distance following a moving target with the authored smoothing?"
+    },
+    {
+      "done": false,
+      "origin": "wld-camera-framing",
+      "text": "Do tests show a target held at an authored screen position and a target group kept inside the frame?"
+    },
+    {
+      "done": false,
+      "origin": "wld-camera-framing",
+      "text": "Does a test move a camera along an authored spline rail at a given progress, including from a sequence?"
+    },
+    {
+      "done": false,
+      "origin": "wld-camera-framing",
+      "text": "Do tests show attach and look-at constraint sections applying over their time range and releasing afterwards?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "wld-camera-rigs",
+    "wld-sequence-tracks"
+  ],
+  "forest": "F-lit-gpu-bake",
+  "group": "wld",
+  "id": "wld-camera-framing",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes wld-076, wld-080, wld-081, wld-086, wld-114. Expects: Rendering: existing depth of field accepts a per-frame focus distance..",
+  "paths": [
+    "crates/engine-project-core/src/rendering3d",
+    "crates/engine-project-world/src/sequencer",
+    "crates/engine-project/src/runtime",
+    "crates/engine-sequencer/src",
+    "docs/cinematics.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add focus tracking, shot composition, group framing and camera paths",
+  "tree": "wld-camera-framing"
+}

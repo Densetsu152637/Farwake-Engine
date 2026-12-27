@@ -1,0 +1,40 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "fnd-editor-controller-modules",
+      "text": "Does each feature keep its state and operations in its own module under controller/, shown by a test that registers a new module without editing other features?"
+    },
+    {
+      "done": false,
+      "origin": "fnd-editor-controller-modules",
+      "text": "Do the existing engine-editor tests pass with undo, save, selection and play behaviour unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "fnd-editor-controller-modules",
+      "text": "Does a test add an optional PlayHost capability with existing hosts compiling unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-edt",
+  "group": "edt",
+  "id": "fnd-editor-controller-modules",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes no feature by itself.",
+  "paths": [
+    "crates/engine-editor/src/controller",
+    "crates/engine-editor/src/controller.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Split the editor controller into feature modules with an extension point",
+  "tree": "edt-shell-registries"
+}

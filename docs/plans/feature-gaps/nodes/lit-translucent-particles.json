@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "lit-translucent-particles",
+      "text": "Does an image test show particles and blended meshes changing with environment and probe lighting?"
+    },
+    {
+      "done": false,
+      "origin": "lit-translucent-particles",
+      "text": "Can a translucent object cast a shadow, with a quality setting selecting the mode?"
+    },
+    {
+      "done": false,
+      "origin": "lit-translucent-particles",
+      "text": "Does a test show emitter lights capped by an authored budget, with overflow reported?"
+    },
+    {
+      "done": false,
+      "origin": "lit-translucent-particles",
+      "text": "Are existing particle images unchanged by default?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "lit-light-properties"
+  ],
+  "forest": "F-lit-translucent-particles",
+  "group": "lit",
+  "id": "lit-translucent-particles",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes lit-117, lit-017. Expects: Particle positions for light emission (readback or CPU-side selection) from the VFX area.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/particles.rs",
+    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-render-pipeline/src/particles",
+    "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/shadow.wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Light translucents and particles with probes and shadows and let particles emit lights",
+  "tree": "lit-translucent-particles"
+}

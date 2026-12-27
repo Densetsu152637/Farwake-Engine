@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mat-surface-detail",
+      "text": "Does a GPU readback test show parallax from a height map shifting texels at a grazing view and not head on?"
+    },
+    {
+      "done": false,
+      "origin": "mat-surface-detail",
+      "text": "Does a readback test show tiled detail albedo and normal maps modulating the base surface?"
+    },
+    {
+      "done": false,
+      "origin": "mat-surface-detail",
+      "text": "Does a readback test show two surface layers blended by vertex colour and by height?"
+    },
+    {
+      "done": false,
+      "origin": "mat-surface-detail",
+      "text": "Do materials without these fields render identically and stay within device binding limits?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "mat-params-instances",
+    "mat-samplers-uv"
+  ],
+  "forest": "F-mat-surface-detail",
+  "group": "mat",
+  "id": "mat-surface-detail",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes mat-031, mat-032, mat-064.",
+  "paths": [
+    "crates/engine-project-core/src/rendering3d/mesh.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/upload.rs",
+    "crates/engine-render-pipeline/src/wgsl/lit.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/material_bindings.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/mesh_maps.wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add parallax, detail maps and height or vertex-colour blending",
+  "tree": "mat-surface-detail"
+}

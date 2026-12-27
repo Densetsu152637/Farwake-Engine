@@ -1,0 +1,63 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "plt-scalability",
+      "text": "Does a test show switching a named preset at runtime changing view distance, shadow, texture, effect and foliage density, feature toggles and render scale as one set without restart, reported in pipeline status?"
+    },
+    {
+      "done": false,
+      "origin": "plt-scalability",
+      "text": "Does a test show one group overridden independently of the preset and surviving a save and reload of player settings?"
+    },
+    {
+      "done": false,
+      "origin": "plt-scalability",
+      "text": "Does a test with fake adapter descriptions show device profile rules (platform and adapter match) and an opt-in hardware-tier default selecting presets, with a saved player choice taking precedence?"
+    },
+    {
+      "done": false,
+      "origin": "plt-scalability",
+      "text": "Does a test show UI brightness changing UI nits independently of scene paper white, authored as a project setting?"
+    },
+    {
+      "done": false,
+      "origin": "plt-scalability",
+      "text": "With no preset, profile or brightness set, is behaviour unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "plt-app-lifecycle",
+    "ren-resolution-scale"
+  ],
+  "forest": "F-base-plt",
+  "group": "plt",
+  "id": "plt-scalability",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes plt-115, plt-116, plt-117, ren-009, ren-011, ren-046, ast-065. Expects: Render scale percentage and dynamic resolution come from roadmap node resolution (performance plan); tiers should use it when present..",
+  "paths": [
+    "crates/engine-desktop/src/hdr.rs",
+    "crates/engine-desktop/src/pacing.rs",
+    "crates/engine-desktop/src/renderer",
+    "crates/engine-desktop/src/runner",
+    "crates/engine-desktop/src/window.rs",
+    "crates/engine-project-core/src/persistence/mod.rs",
+    "crates/engine-project-core/src/rendering3d",
+    "crates/engine-project-core/src/schema/project.rs",
+    "crates/engine-project-world/src",
+    "crates/engine-render-pipeline/src",
+    "crates/engine-render-pipeline/src/wgsl/hdr.wgsl",
+    "docs/rendering3d.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add quality presets, per-feature scalability groups and device profiles",
+  "tree": "plt-scalability"
+}

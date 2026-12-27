@@ -1,0 +1,45 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "phy-destruction-structure",
+      "text": "Does a test show a clustered object breaking into clusters first and smaller pieces only above the next threshold?"
+    },
+    {
+      "done": false,
+      "origin": "phy-destruction-structure",
+      "text": "Does a test show anchored pieces staying static while pieces that lose every support path fall?"
+    },
+    {
+      "done": false,
+      "origin": "phy-destruction-structure",
+      "text": "Do existing `physics_destruction` tests pass with clustering and anchoring unset?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "phy-contact-data"
+  ],
+  "forest": "F-phy-destruction-structure",
+  "group": "phy",
+  "id": "phy-destruction-structure",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes phy-094, phy-095.",
+  "paths": [
+    "crates/engine-destruction/src",
+    "crates/engine-physics/src/features/destruction.rs",
+    "crates/engine-project-core/src/simulation/physics/destruction/component.rs",
+    "crates/engine-project-sim/src/simulation/physics/destruction",
+    "docs/physics-destruction.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add destruction clustering, per-level damage thresholds and anchored connection graphs",
+  "tree": "phy-destruction-structure"
+}

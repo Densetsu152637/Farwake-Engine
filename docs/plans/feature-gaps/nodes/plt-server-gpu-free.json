@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "plt-server-gpu-free",
+      "text": "Does `cargo tree -p engine-project-core -e normal -i wgpu` report no path to wgpu?"
+    },
+    {
+      "done": false,
+      "origin": "plt-server-gpu-free",
+      "text": "With the runtime graph-compile feature disabled, does `cargo tree` for engine-project report no path to wgpu, while default features still compile material graphs?"
+    },
+    {
+      "done": false,
+      "origin": "plt-server-gpu-free",
+      "text": "Do the existing material graph compile and render tests pass with unchanged generated WGSL?"
+    },
+    {
+      "done": false,
+      "origin": "plt-server-gpu-free",
+      "text": "Does a project check test still reject an invalid material graph in a build without wgpu?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract"
+  ],
+  "forest": "F-base-plt",
+  "group": "plt",
+  "id": "plt-server-gpu-free",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes no feature by itself.",
+  "paths": [
+    "Cargo.toml",
+    "crates/engine-material-graph",
+    "crates/engine-project-core/Cargo.toml",
+    "crates/engine-project/Cargo.toml",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/lit2d.rs",
+    "crates/engine-render-pipeline"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Remove the wgpu dependency from the simulation crates",
+  "tree": "plt-server-gpu-free"
+}

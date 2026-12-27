@@ -1,0 +1,70 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-screen-effects",
+      "text": "Does a readback test show a project-authored full-screen material applied at each declared injection stage, sampling scene colour and depth?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-screen-effects",
+      "text": "Does a test show a pass reading last frame's colour and depth, with history reset on a camera cut or resize and no history copy when nothing requests it?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-screen-effects",
+      "text": "Does a readback test show a see-through highlight only on tagged objects?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-screen-effects",
+      "text": "Can a script and a timeline fade or flash the screen to a colour over a given duration, shown by named tests?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-screen-effects",
+      "text": "Is an invalid screen material rejected with a named diagnostic while the frame still renders?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-screen-effects",
+      "text": "Is the frame byte-identical when nothing is enabled?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-script-builtins",
+    "mat-scene-inputs",
+    "ren-view-layers"
+  ],
+  "forest": "F-mat-scene-inputs",
+  "group": "vfx",
+  "id": "vfx-screen-effects",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes vfx-089, vfx-091, vfx-120, ren-022, ren-025. Expects: material graph compilation; a sequencer fade track hook.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/post.rs",
+    "crates/engine-project-core/src/post",
+    "crates/engine-project-core/src/post.rs",
+    "crates/engine-project-core/src/schema/post_docs.rs",
+    "crates/engine-project-logic/src/scripting",
+    "crates/engine-render-pipeline/src/builtin",
+    "crates/engine-render-pipeline/src/context.rs",
+    "crates/engine-render-pipeline/src/feature.rs",
+    "crates/engine-render-pipeline/src/pipeline",
+    "crates/engine-render-pipeline/src/pipeline/view_targets.rs",
+    "crates/engine-render-pipeline/src/post",
+    "crates/engine-render-pipeline/src/wgsl/",
+    "docs/rendering-post.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Loads project-authored full-screen shader materials that run on the GPU and need validation and resource limits. Compiles project-authored shader source with new resource bindings.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add staged full-screen passes with frame history, see-through highlight and screen fade or flash",
+  "tree": "mat-scene-inputs"
+}

@@ -1,0 +1,49 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "aud-video-playback",
+      "text": "Does `cargo test -p engine-video` (with FFmpeg) show looping and playback speed keeping frames and audio in step, and selection of a second audio track?"
+    },
+    {
+      "done": false,
+      "origin": "aud-video-playback",
+      "text": "Does a UI video widget and a camera-plane mode with behind or in-front order and aspect fitting show decoded frames in named tests?"
+    },
+    {
+      "done": false,
+      "origin": "aud-video-playback",
+      "text": "Does a VP9 WebM alpha fixture decode with its alpha preserved?"
+    },
+    {
+      "done": false,
+      "origin": "aud-video-playback",
+      "text": "Can a game enable video from project or run options without inserting RuntimeVideos by hand, with existing components unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-aud-video-playback",
+  "group": "aud",
+  "id": "aud-video-playback",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes aud-096, aud-097, aud-098, aud-103, aud-105. Expects: engine roadmap node video-sprite-streams lands for sprite stream textures; rendering and UI areas: stream textures in UI widgets and a camera-plane pass; general render-target output is a rendering gap.",
+  "paths": [
+    "crates/engine-project-core/src/ui_tree",
+    "crates/engine-project-core/src/video",
+    "crates/engine-project-ui/src/ui_tree",
+    "crates/engine-project/src/video.rs",
+    "crates/engine-video/src",
+    "docs/video.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Runs an external decoder on untrusted video files; new options must not allow argument injection.",
+  "size": "large",
+  "status": "pending",
+  "title": "Complete video playback with loop, speed, UI, fullscreen and alpha",
+  "tree": "aud-video-playback"
+}

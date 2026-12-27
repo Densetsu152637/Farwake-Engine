@@ -1,0 +1,39 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-anim-skeleton-viewer",
+      "text": "Does a headless editor test show a bone tree and skinned preview and add a socket that an entity then attaches to?"
+    },
+    {
+      "done": false,
+      "origin": "edt-anim-skeleton-viewer",
+      "text": "Does an editor test auto-map a retarget map by bone name, correct one entry and preview the result?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ani-retarget-setup",
+    "ani-skeleton-modular",
+    "edt-shell-registries"
+  ],
+  "forest": "F-ais-live-debug",
+  "group": "edt",
+  "id": "edt-anim-skeleton-viewer",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-109, edt-110.",
+  "paths": [
+    "crates/engine-animation/src",
+    "crates/engine-editor/src/portable"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add a skeleton and socket viewer and a retarget mapper to the editor",
+  "tree": "edt-anim-skeleton-viewer"
+}

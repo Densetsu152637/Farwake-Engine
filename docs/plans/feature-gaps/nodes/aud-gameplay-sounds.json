@@ -1,0 +1,54 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "aud-gameplay-sounds",
+      "text": "Can a text script and a visual script play, stop, fade and set gain or pitch of a sound through built-in engine.audio functions (tests in engine-project)?"
+    },
+    {
+      "done": false,
+      "origin": "aud-gameplay-sounds",
+      "text": "Does an authored table map an animation event name to a sound without native game code, in a named test?"
+    },
+    {
+      "done": false,
+      "origin": "aud-gameplay-sounds",
+      "text": "Does a contact between colliders with surface types play the table's sound at the contact point, scaled by impact speed, with a default entry and rate limit?"
+    },
+    {
+      "done": false,
+      "origin": "aud-gameplay-sounds",
+      "text": "Do scripts without audio capability or a host without audio behave as before?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "aud-sound-containers",
+    "fnd-script-builtins",
+    "phy-contact-data"
+  ],
+  "forest": "F-aud-gameplay-sounds",
+  "group": "aud",
+  "id": "aud-gameplay-sounds",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes aud-113, aud-119, aud-120. Expects: physics area: surface type carried on colliders and contact events; animation area: the existing animation.event payload stays stable.",
+  "paths": [
+    "crates/engine-project-core/src/acoustics",
+    "crates/engine-project-core/src/scripting",
+    "crates/engine-project-core/src/simulation/physics/types.rs",
+    "crates/engine-project-logic/src/scripting/builtins.rs",
+    "crates/engine-project-sim/src/simulation",
+    "crates/engine-project/src/audio.rs",
+    "docs/visual-scripting.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Widens the host functions available to loaded scripts; needs per-tick limits and capability checks.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Play sounds from scripts, animation events and surface contacts",
+  "tree": "aud-gameplay-sounds"
+}

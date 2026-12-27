@@ -1,0 +1,54 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-sprite-import",
+      "text": "Does a test import an Aseprite fixture into frames, durations and tags?"
+    },
+    {
+      "done": false,
+      "origin": "geo-sprite-import",
+      "text": "Does a test import a layered PSD fixture into named, positioned and ordered sprites?"
+    },
+    {
+      "done": false,
+      "origin": "geo-sprite-import",
+      "text": "Do malformed and truncated import files return errors without panicking?"
+    },
+    {
+      "done": false,
+      "origin": "geo-sprite-import",
+      "text": "Are stated caps on file bytes, canvas size, layer, frame and cel counts and total decompressed bytes checked before allocation, shown with a bomb fixture?"
+    },
+    {
+      "done": false,
+      "origin": "geo-sprite-import",
+      "text": "Does a test show per-frame durations selecting the right frame, with frames_per_second behaviour unchanged when the list is absent?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "Owner decision: Whether to add a third-party Aseprite or PSD parser dependency (licence and deny.toml review) or write the parsers in the engine.",
+  "depends": [
+    "geo-sprite-assets"
+  ],
+  "group": "geo",
+  "id": "geo-sprite-import",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes geo-099, ani-105, ani-106, ani-115. Expects: A licence-compatible layered image parser (Aseprite or PSD).",
+  "paths": [
+    "crates/engine-assets/src",
+    "crates/engine-desktop/src/renderer/sprite.rs",
+    "crates/engine-project-core/src/content",
+    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-tooling/src",
+    "docs/gameplay2d.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "New parsers for untrusted binary art files.",
+  "size": "large",
+  "status": "blocked",
+  "title": "Import Aseprite and layered PSD art with per-frame durations"
+}

@@ -1,0 +1,57 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "gam-data-assets",
+      "text": "Does a test load a game-declared data asset kind, validate it against its schema and reject bad data with a stable code?"
+    },
+    {
+      "done": false,
+      "origin": "gam-data-assets",
+      "text": "Does a test import a CSV into a typed table and look rows up by ID, rejecting duplicate IDs, bad types and oversize files?"
+    },
+    {
+      "done": false,
+      "origin": "gam-data-assets",
+      "text": "Does a test evaluate a curve asset at keys, between keys and outside its range?"
+    },
+    {
+      "done": false,
+      "origin": "gam-data-assets",
+      "text": "Does a derive-macro test show a generated component descriptor matching the hand-written equivalent, including entity references?"
+    },
+    {
+      "done": false,
+      "origin": "gam-data-assets",
+      "text": "Can the editor open, change and save a data asset in a headless editor test?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries"
+  ],
+  "forest": "F-base-gam",
+  "group": "gam",
+  "id": "gam-data-assets",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes gam-074, gam-075, gam-076, gam-033.",
+  "paths": [
+    "crates",
+    "crates/engine-editor/src/portable",
+    "crates/engine-mcp/src/tools",
+    "crates/engine-project-core/src",
+    "crates/engine-project-core/src/catalog.rs",
+    "crates/engine-project-core/src/schema/project.rs",
+    "docs/project-format.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses CSV and JSON data files supplied from outside the engine, including by mods.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add typed data assets, data tables with CSV import, curves and derived reflection",
+  "tree": "gam-data-assets"
+}

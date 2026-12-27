@@ -1,0 +1,46 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-shell-registries",
+      "text": "Does an egui harness test register a panel from its own module and see it drawn, without editing a central panel list?"
+    },
+    {
+      "done": false,
+      "origin": "edt-shell-registries",
+      "text": "Does a test register a command from its own module, run it by its key binding and find it in the command registry?"
+    },
+    {
+      "done": false,
+      "origin": "edt-shell-registries",
+      "text": "With no new registrations, do the existing engine-editor tests pass and W/E/R keep their actions?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-base-edt",
+  "group": "edt",
+  "id": "edt-shell-registries",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority medium. Closes no feature by itself.",
+  "paths": [
+    "crates/engine-editor/Cargo.toml",
+    "crates/engine-editor/src/portable/graph.rs",
+    "crates/engine-editor/src/portable/mod.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/portable/tests.rs",
+    "crates/engine-editor/src/portable/viewport.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add panel and command registries to the editor shell",
+  "tree": "edt-shell-registries"
+}

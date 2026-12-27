@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-controls",
+      "text": "Does a test show radio group exclusivity and typed spin box and two-handle range values clamped to limits?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-controls",
+      "text": "Do tests render an indeterminate spinner, radial meter, radial layout and draggable arc slider?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-controls",
+      "text": "Does text input with integer, decimal, email or a custom validator reject or flag invalid input?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-controls",
+      "text": "Do existing toggle, slider and text input tests pass unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "uiu-paint-api"
+  ],
+  "forest": "F-uiu-controls",
+  "group": "uiu",
+  "id": "uiu-controls",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes uiu-026, uiu-027, uiu-028, uiu-122, uiu-124.",
+  "paths": [
+    "crates/engine-project-core/src/ui_tree/binding/value.rs",
+    "crates/engine-project-core/src/ui_tree/layout",
+    "crates/engine-project-core/src/ui_tree/render/node.rs",
+    "crates/engine-project-core/src/ui_tree/text_edit.rs",
+    "crates/engine-project-core/src/ui_tree/widget.rs",
+    "crates/engine-project-ui/src/ui_tree/accessibility",
+    "crates/engine-project-ui/src/ui_tree/interaction"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add radio, spin box, range slider, busy and radial widgets and typed text input",
+  "tree": "uiu-controls"
+}

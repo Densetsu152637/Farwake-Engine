@@ -1,0 +1,58 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-scene-safety",
+      "text": "After a killed editor test process, does reopening offer to restore the unsaved edits and never overwrite the authored file without consent?"
+    },
+    {
+      "done": false,
+      "origin": "edt-scene-safety",
+      "text": "Does an opt-in one-file-per-object layout round-trip to the same Scene, with the single document staying the default?"
+    },
+    {
+      "done": false,
+      "origin": "edt-scene-safety",
+      "text": "Does a three-way merge test combine non-conflicting scene and prefab edits and report conflicting fields?"
+    },
+    {
+      "done": false,
+      "origin": "edt-scene-safety",
+      "text": "Do editor status, diff, commit and revert actions work against a temporary git repository, and show a clear message when git is absent?"
+    },
+    {
+      "done": false,
+      "origin": "edt-scene-safety",
+      "text": "Do tests show per-object file names derived safely from IDs and confined to the scene directory, with caps on file count and total bytes and traversal and case-colliding IDs rejected?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-edt-inspector",
+  "group": "edt",
+  "id": "edt-scene-safety",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-115, edt-064, edt-117, edt-061, wld-015.",
+  "paths": [
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/portable/disk.rs",
+    "crates/engine-project-core/src/schema/files.rs",
+    "crates/engine-project-core/src/schema/model.rs",
+    "crates/engine-project/src",
+    "crates/engine-project/src/document.rs",
+    "crates/engine-tooling/src/cli/scene.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses recovery and merge inputs that may come from other people and runs an external version control program.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add autosave and recovery, per-object scene files, structural merge and editor version control actions",
+  "tree": "edt-scene-safety"
+}

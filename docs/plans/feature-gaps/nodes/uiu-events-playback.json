@@ -1,0 +1,45 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-events-playback",
+      "text": "Does a test play, queue and reverse a named animation and receive exactly one finished event?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-events-playback",
+      "text": "Do hover, press and focus emit the authored sound requests, and none when unauthored?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-events-playback",
+      "text": "Does a test cover one-time binding mode and a registered custom converter, with existing modes unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-uiu-events-playback",
+  "group": "uiu",
+  "id": "uiu-events-playback",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes uiu-082, uiu-116, uiu-104. Expects: one-shot UI sound playback from the audio area.",
+  "paths": [
+    "crates/engine-project-core/src/ui_tree/animation.rs",
+    "crates/engine-project-core/src/ui_tree/binding",
+    "crates/engine-project-core/src/ui_tree/stylesheet.rs",
+    "crates/engine-project-ui/src/ui_tree/binding",
+    "crates/engine-project-ui/src/ui_tree/interaction/widget_ops.rs",
+    "crates/engine-project-ui/src/ui_tree/resolve.rs",
+    "crates/engine-project/src/runtime/events.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add animation playback control and events, UI sounds and binding converters",
+  "tree": "uiu-events-playback"
+}

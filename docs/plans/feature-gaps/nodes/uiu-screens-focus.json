@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-screens-focus",
+      "text": "Does a test push and pop screens so only the top one takes input and prior focus is restored?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-screens-focus",
+      "text": "Does a test show keys not firing gameplay actions while a modal screen or text input has focus?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-screens-focus",
+      "text": "Does a test show block and ignore pointer flags, and focus gained and lost events?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-screens-focus",
+      "text": "Do two roots owned by different players keep separate viewport, focus and device routing, with single-player behaviour unchanged by default?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-uiu-drag-menus",
+  "group": "uiu",
+  "id": "uiu-screens-focus",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes uiu-011, uiu-013, uiu-087, uiu-090, uiu-095. Expects: per-player gamepad device identifiers from the input area.",
+  "paths": [
+    "crates/engine-desktop/src/input",
+    "crates/engine-project-core/src/ui_tree/root.rs",
+    "crates/engine-project-core/src/ui_tree/tree.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs",
+    "crates/engine-project-ui/src/ui_tree/navigation.rs",
+    "crates/engine-project/src/runtime/lifecycle.rs",
+    "docs/game-ui.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a screen stack, input modes, pointer blocking, focus events and per-player UI",
+  "tree": "uiu-input-prompts"
+}

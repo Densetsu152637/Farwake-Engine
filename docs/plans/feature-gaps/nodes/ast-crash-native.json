@@ -1,0 +1,42 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ast-crash-native",
+      "text": "Does a child-process test of an access violation or SIGSEGV leave a size-bounded crash record with stack data or a minidump, picked up on next start in the same report format as a panic?"
+    },
+    {
+      "done": false,
+      "origin": "ast-crash-native",
+      "text": "Is the handler confined to a named audited module or approved dependency, with SAFETY comments and a docs/coding-standards.md entry?"
+    },
+    {
+      "done": false,
+      "origin": "ast-crash-native",
+      "text": "Does the handler only write to disk and open no network connection (test)?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "Owner decision: Whether to approve an audited unsafe crate or a new dependency for the native fault handler.",
+  "depends": [
+    "ast-crash-symbols"
+  ],
+  "group": "ast",
+  "id": "ast-crash-native",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes no feature by itself.",
+  "paths": [
+    "Cargo.toml",
+    "crates/engine-log/Cargo.toml",
+    "crates/engine-log/src",
+    "docs/coding-standards.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Runs a handler in a faulting process and writes memory-derived data to disk.",
+  "size": "few-medium",
+  "status": "blocked",
+  "title": "Capture native faults in shipped games"
+}

@@ -1,0 +1,63 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-effect-instances",
+      "text": "Does a `cargo test -p engine-project` test spawn a one-shot effect from a script at a point and at an entity socket, see a completion event, and find the entity removed or returned to a pool?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-instances",
+      "text": "Can two instances of one effect asset override a published parameter independently, and can a named event with a payload restart or burst one of them, as shown by named tests?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-instances",
+      "text": "Do repeated spawn requests beyond the 16-emitter and particle limits pool, share or drop with a reported count instead of failing extraction?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-instances",
+      "text": "Do a fracture test and a sequencer test show that an opted-in destructible spawns its effect and a timeline track plays, stops and sets a parameter at the authored times?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-instances",
+      "text": "Do scenes without effect assets or the new fields behave as before?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract",
+    "fnd-script-builtins",
+    "vfx-emission-timing"
+  ],
+  "forest": "F-base-vfx",
+  "group": "vfx",
+  "id": "vfx-effect-instances",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes vfx-006, vfx-116, vfx-037, vfx-038, vfx-065, vfx-111. Expects: socket and bone world transforms from animation; project asset catalog entry for effect assets.",
+  "paths": [
+    "crates/engine-project-core/src/catalog.rs",
+    "crates/engine-project-core/src/events.rs",
+    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/runtime/spawn.rs",
+    "crates/engine-project-core/src/sequencer",
+    "crates/engine-project-logic/src/scripting",
+    "crates/engine-project-sim/src/simulation/physics/destruction",
+    "crates/engine-project-world/src/sequencer",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-sequencer/src/timeline.rs",
+    "docs/rendering-particles.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add effect assets with spawnable instances controlled by scripts, gameplay and timelines",
+  "tree": "vfx-effect-instances"
+}

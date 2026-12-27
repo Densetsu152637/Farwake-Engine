@@ -1,0 +1,49 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ani-layers-additive",
+      "text": "Does a graph test show a weighted layer with a bone mask changing only the masked joints?"
+    },
+    {
+      "done": false,
+      "origin": "ani-layers-additive",
+      "text": "Does a test show additive application of a difference pose at weight 0 leaving the base unchanged and at weight 1 adding the full delta?"
+    },
+    {
+      "done": false,
+      "origin": "ani-layers-additive",
+      "text": "Does a test show an aim offset built from a 2D additive blend following yaw and pitch parameters?"
+    },
+    {
+      "done": false,
+      "origin": "ani-layers-additive",
+      "text": "Does a test show per-bone blend weights making masked bones finish a transition at different times?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ani-graph-core"
+  ],
+  "forest": "F-ani-layers-additive",
+  "group": "ani",
+  "id": "ani-layers-additive",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ani-022, ani-023, ani-027, ani-028, ani-029.",
+  "paths": [
+    "crates/engine-animation/src/graph",
+    "crates/engine-animation/src/lib.rs",
+    "crates/engine-project-sim/src/simulation/animation_graph.rs",
+    "docs/animation-graph.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add animation layers, bone masks, additive poses, blend profiles and aim offsets",
+  "tree": "ani-layers-additive"
+}

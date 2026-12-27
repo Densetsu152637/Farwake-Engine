@@ -1,0 +1,56 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "aud-playback-control",
+      "text": "Does `cargo test -p engine-audio --test playback_control` show sample-ramped fade in, fade-out-then-stop and a crossfade between two voices?"
+    },
+    {
+      "done": false,
+      "origin": "aud-playback-control",
+      "text": "Does the same test show intro-then-loop between authored loop points without a gap for resident and streamed clips, plus start offset and seek for resident clips?"
+    },
+    {
+      "done": false,
+      "origin": "aud-playback-control",
+      "text": "Does a naturally finished source deliver one `audio.finished` event to gameplay on the next tick, and none when stopped by code, in an engine-project test?"
+    },
+    {
+      "done": false,
+      "origin": "aud-playback-control",
+      "text": "Do explicit stereo pan and downmix of files with more than two channels to stereo pass named tests (surround output excluded)?"
+    },
+    {
+      "done": false,
+      "origin": "aud-playback-control",
+      "text": "With pan, fades and loop points unset, is output bit-identical to before (mix_math tests unchanged)?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-aud",
+  "group": "aud",
+  "id": "aud-playback-control",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes aud-112, aud-115, aud-116, aud-003.",
+  "paths": [
+    "crates/engine-audio/src/clip.rs",
+    "crates/engine-audio/src/decode.rs",
+    "crates/engine-audio/src/lib.rs",
+    "crates/engine-audio/src/mixer",
+    "crates/engine-audio/src/mixer.rs",
+    "crates/engine-audio/src/sources.rs",
+    "crates/engine-project-core/src/acoustics/audio_components.rs",
+    "crates/engine-project/src/audio.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Changes decoding of untrusted audio files (channel count and loop positions).",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add fades, loop points, seek, finished events and stereo pan",
+  "tree": "aud-playback-control"
+}

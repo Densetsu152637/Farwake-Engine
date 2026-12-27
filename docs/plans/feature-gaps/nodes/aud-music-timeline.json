@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "aud-music-timeline",
+      "text": "Does an engine-audio test show a clip scheduled on the audio clock starting at the exact output frame?"
+    },
+    {
+      "done": false,
+      "origin": "aud-music-timeline",
+      "text": "Does a clock with tempo and meter emit beat and bar events and start quantized clips on the boundary?"
+    },
+    {
+      "done": false,
+      "origin": "aud-music-timeline",
+      "text": "Does `cargo test -p engine-sequencer` cover audio tracks with start, trim, fades and overlap, and do seek and pause keep audio aligned in an engine-project test?"
+    },
+    {
+      "done": false,
+      "origin": "aud-music-timeline",
+      "text": "Do timelines without audio tracks parse and sample unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "aud-playback-control"
+  ],
+  "forest": "F-aud-graph-cues",
+  "group": "aud",
+  "id": "aud-music-timeline",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes aud-061, aud-062, aud-066. Expects: editor or cinematics area if timeline audio tracks should be edited visually.",
+  "paths": [
+    "crates/engine-audio/src/mixer",
+    "crates/engine-audio/src/mixer.rs",
+    "crates/engine-audio/src/sources.rs",
+    "crates/engine-project-core/src/sequencer/component.rs",
+    "crates/engine-project-world/src/sequencer",
+    "crates/engine-sequencer/src",
+    "docs/cinematics.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a musical clock and audio tracks on timelines",
+  "tree": "aud-music-timeline"
+}

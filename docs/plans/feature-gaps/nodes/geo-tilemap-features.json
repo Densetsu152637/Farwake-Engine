@@ -1,0 +1,47 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-tilemap-features",
+      "text": "Does a `cargo test -p engine-tilemap` test map cell to world and back on isometric and hexagonal grids with correct draw order and collision?"
+    },
+    {
+      "done": false,
+      "origin": "geo-tilemap-features",
+      "text": "Does a test show an animated tile advancing frames and a scripted tile rule choosing its tile?"
+    },
+    {
+      "done": false,
+      "origin": "geo-tilemap-features",
+      "text": "Does a test apply line, random, group and object brushes with seeded determinism?"
+    },
+    {
+      "done": false,
+      "origin": "geo-tilemap-features",
+      "text": "Do existing orthogonal maps load and render unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-aud-video-playback",
+  "group": "geo",
+  "id": "geo-tilemap-features",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes geo-104, geo-106, geo-107, geo-105. Expects: Scripting area: a callback hook for custom tile logic.",
+  "paths": [
+    "crates/engine-mcp/src/tools/tilemap",
+    "crates/engine-project-core/src/world/tilemap",
+    "crates/engine-project-world/src/world/tilemap",
+    "crates/engine-tilemap/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add isometric grids, animated and scripted tiles and more tile brushes",
+  "tree": "geo-tilemap-features"
+}

@@ -1,0 +1,53 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "phy-cloth-rope",
+      "text": "Does a test show a skinned garment imported from a model staying within per-vertex max distance of its animated pose?"
+    },
+    {
+      "done": false,
+      "origin": "phy-cloth-rope",
+      "text": "Does a test show ragdoll bone bodies acting as cloth proxies, including triangle or edge contact, when enabled?"
+    },
+    {
+      "done": false,
+      "origin": "phy-cloth-rope",
+      "text": "Does a test show self and inter-cloth collision keeping layers separated within a stated thickness and time budget?"
+    },
+    {
+      "done": false,
+      "origin": "phy-cloth-rope",
+      "text": "Does a test show a rope or cable attached to two sockets, sagging under gravity within its length tolerance and rendering as a tube or line?"
+    },
+    {
+      "done": false,
+      "origin": "phy-cloth-rope",
+      "text": "Do `cargo test -p engine-xpbd --locked` determinism tests pass with the new options off?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-phy-character-modes",
+  "group": "phy",
+  "id": "phy-cloth-rope",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes phy-082, phy-084, phy-085, phy-061, geo-081. Expects: Asset and animation areas: imported mesh vertices and skinning weights.",
+  "paths": [
+    "crates/engine-physics-render/src",
+    "crates/engine-project-core/src/simulation/physics/deformables",
+    "crates/engine-project-sim/src/simulation/physics/deformables",
+    "crates/engine-xpbd/src",
+    "docs/physics-cloth.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add skinned garment cloth, ragdoll cloth proxies, self-collision and a rope component",
+  "tree": "phy-cloth-rope"
+}

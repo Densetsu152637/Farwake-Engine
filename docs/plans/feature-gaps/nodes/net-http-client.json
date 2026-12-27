@@ -1,0 +1,54 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "net-http-client",
+      "text": "Does a loopback test perform an async request and a WebSocket exchange without blocking the tick?"
+    },
+    {
+      "done": false,
+      "origin": "net-http-client",
+      "text": "Do tests show TLS certificate validation on by default and timeouts, response size and redirect limits enforced?"
+    },
+    {
+      "done": false,
+      "origin": "net-http-client",
+      "text": "Does a script test show requests refused unless the project allowlists the host?"
+    },
+    {
+      "done": false,
+      "origin": "net-http-client",
+      "text": "Do builds without the feature pull in no new dependency?"
+    },
+    {
+      "done": false,
+      "origin": "net-http-client",
+      "text": "Do tests show every redirect hop and WebSocket URL rechecked against the allowlist, no HTTPS downgrade, and loopback, link-local and private resolved addresses refused for scripts unless listed?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "Owner decision: Whether to approve a TLS-capable HTTP and WebSocket dependency and its licences.",
+  "depends": [
+    "fnd-script-builtins"
+  ],
+  "forest": "F-net-http",
+  "group": "net",
+  "id": "net-http-client",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes net-016. Expects: Dependency approval for a TLS-capable HTTP and WebSocket library.",
+  "paths": [
+    "Cargo.toml",
+    "crates",
+    "crates/engine-project-logic/src/scripting",
+    "crates/engine/src/lib.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Opens outbound network connections from game code and scripts and parses remote responses.",
+  "size": "few-medium",
+  "status": "blocked",
+  "title": "Add an asynchronous HTTP and WebSocket client API for game code and scripts",
+  "tree": "net-http-client"
+}

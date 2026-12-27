@@ -1,0 +1,49 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "lit-probe-capture",
+      "text": "Does one command capture and GGX-prefilter the probes of a sample scene with no hand-prepared cube faces?"
+    },
+    {
+      "done": false,
+      "origin": "lit-probe-capture",
+      "text": "Does a test show a real-time probe updating a moving object within a per-frame time-slice budget?"
+    },
+    {
+      "done": false,
+      "origin": "lit-probe-capture",
+      "text": "Do terrain and foliage receive probe lighting in an image test?"
+    },
+    {
+      "done": false,
+      "origin": "lit-probe-capture",
+      "text": "Do existing externally prepared probe assets load and render unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-lit-lightmap-shading",
+  "group": "lit",
+  "id": "lit-probe-capture",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes lit-060, lit-067, lit-068. Expects: Coordinate with the planned performance node probe-batches, which moves probe weights to instance data.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/scene3d/indirect.rs",
+    "crates/engine-project-core/src/indirect.rs",
+    "crates/engine-project/src/runtime/render.rs",
+    "crates/engine-render-pipeline/src/indirect",
+    "crates/engine-tooling/src/lightmap",
+    "crates/engine-world-render/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Capture and prefilter light and reflection probes inside the engine, including runtime updates",
+  "tree": "lit-lightmap-shading"
+}

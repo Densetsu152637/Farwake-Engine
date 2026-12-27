@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-text-effects",
+      "text": "Do preview or CPU raster tests show outline, drop shadow and gradient, all absent by default?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-text-effects",
+      "text": "Does a test rasterise a colour glyph into the atlas and draw it untinted?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-text-effects",
+      "text": "Does a project-defined text tag apply its style, with unknown tags handled as before?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-text-effects",
+      "text": "Does a test advance a typewriter reveal and a per-glyph effect over ticks and finish early on request?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-uiu-events-playback",
+  "group": "uiu",
+  "id": "uiu-text-effects",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes uiu-058, uiu-059, uiu-065, uiu-069, uiu-073. Expects: a small licensed colour emoji font fixture for tests.",
+  "paths": [
+    "crates/engine-project-core/src/ui_tree/style.rs",
+    "crates/engine-project-ui/src/ui_tree/shaped_text",
+    "crates/engine-text/src/atlas.rs",
+    "crates/engine-text/src/markup.rs",
+    "crates/engine-text/src/raster.rs",
+    "crates/engine-text/src/rich.rs",
+    "crates/engine-text/src/shader.rs",
+    "crates/engine-ui-render/src/sdf_text.rs",
+    "docs/text.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses colour glyph tables from font files.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add text outline, shadow, gradient, colour emoji, custom styles and glyph animation",
+  "tree": "uiu-text-effects"
+}

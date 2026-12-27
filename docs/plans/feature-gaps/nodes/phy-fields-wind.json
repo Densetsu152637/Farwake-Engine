@@ -1,0 +1,61 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "phy-fields-wind",
+      "text": "Do tests show shaped fields applying force, strain, anchoring and disabling only inside their region?"
+    },
+    {
+      "done": false,
+      "origin": "phy-fields-wind",
+      "text": "Does a test show a lit-shared-wind source changing cloth, rigid bodies and foliage sway parameters consistently?"
+    },
+    {
+      "done": false,
+      "origin": "phy-fields-wind",
+      "text": "Does a CPU-side test or readback show particles drifting with the wind source?"
+    },
+    {
+      "done": false,
+      "origin": "phy-fields-wind",
+      "text": "Does a test show a physics volume overriding drag or terminal velocity for bodies and characters inside it?"
+    },
+    {
+      "done": false,
+      "origin": "phy-fields-wind",
+      "text": "Are scenes without these components unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "lit-shared-wind",
+    "phy-character-modes",
+    "phy-destruction-structure",
+    "phy-forces-motion"
+  ],
+  "forest": "F-phy-fields-wind",
+  "group": "phy",
+  "id": "phy-fields-wind",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes phy-012, phy-116. Expects: Rendering area: particle simulation accepts a wind input; The scene wind component from lit-shared-wind; this node adds no wind source.",
+  "paths": [
+    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/simulation/physics",
+    "crates/engine-project-sim/src/simulation/physics",
+    "crates/engine-project-world/src/world/foliage",
+    "crates/engine-render-pipeline/src/particles",
+    "crates/engine-xpbd/src/world.rs",
+    "docs/physics.md",
+    "docs/rendering-particles.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add region physics fields and physics volumes that react to the shared wind",
+  "tree": "phy-fields-wind"
+}

@@ -1,0 +1,65 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "wld-entity-state",
+      "text": "Does a test find exactly the tagged entities through a native query, including entities spawned at runtime, streamed from cells and despawned?"
+    },
+    {
+      "done": false,
+      "origin": "wld-entity-state",
+      "text": "Does a render-extraction test show a camera culling mask omitting meshes on excluded layers, and the default mask drawing everything as before?"
+    },
+    {
+      "done": false,
+      "origin": "wld-entity-state",
+      "text": "Does a test show that deactivating an entity or its data layer, from authored data or a script call, hides it and suspends its collision and scripts, and reactivating restores them without a partition?"
+    },
+    {
+      "done": false,
+      "origin": "wld-entity-state",
+      "text": "Does a test show entities marked persistent keeping state and scripts across a scene transition while unmarked ones are destroyed?"
+    },
+    {
+      "done": false,
+      "origin": "wld-entity-state",
+      "text": "Do scenes without the new components load and serialize byte-identically and extract and simulate as before (existing tests pass)?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract",
+    "fnd-script-builtins"
+  ],
+  "forest": "F-base-wld",
+  "group": "wld",
+  "id": "wld-entity-state",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes wld-011, wld-012, wld-024, gam-007, gam-070, gam-073, gam-018, geo-119. Expects: Rendering: extraction honours a hidden entity and a camera culling mask..",
+  "paths": [
+    "crates/engine-project-core/src/catalog.rs",
+    "crates/engine-project-core/src/rendering3d/camera.rs",
+    "crates/engine-project-core/src/runtime",
+    "crates/engine-project-core/src/schema",
+    "crates/engine-project-core/src/schema/model.rs",
+    "crates/engine-project-core/src/world/streaming/component.rs",
+    "crates/engine-project-logic/src/scripting/builtins.rs",
+    "crates/engine-project-world/src/world/streaming",
+    "crates/engine-project/src/runtime/cull.rs",
+    "crates/engine-project/src/runtime/lifecycle.rs",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render.rs",
+    "crates/engine-project/src/runtime/scene.rs",
+    "docs/project-format.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add entity tags, object layers, active state and entity data layers",
+  "tree": "wld-camera-rigs"
+}

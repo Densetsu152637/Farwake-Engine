@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-import",
+      "text": "Does changing a source file reimport it and keep the asset ID, after consent or an opt-in auto setting?"
+    },
+    {
+      "done": false,
+      "origin": "edt-import",
+      "text": "Does a project-registered post-import hook change the imported result in a test?"
+    },
+    {
+      "done": false,
+      "origin": "edt-import",
+      "text": "Does the texture viewer show channels, size and format and save per-platform compression settings?"
+    },
+    {
+      "done": false,
+      "origin": "edt-import",
+      "text": "Do the existing import tests produce unchanged outputs with no settings or hooks?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ast-import-settings",
+    "ast-importers",
+    "edt-shell-registries"
+  ],
+  "forest": "F-edt-import",
+  "group": "edt",
+  "id": "edt-import",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-071, edt-072, edt-100. Expects: assets: texture cooking with mips and BC formats from performance node block-textures, which this node only configures and previews.",
+  "paths": [
+    "crates/engine-assets/src/import",
+    "crates/engine-assets/src/import.rs",
+    "crates/engine-editor/src/portable",
+    "crates/engine-mcp/src/tools/model_import.rs",
+    "crates/engine-project-core/src/model_import"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses untrusted model and texture files.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add an import panel with reimport on source change, import hooks and a texture settings viewer",
+  "tree": "edt-import"
+}

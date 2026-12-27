@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "plt-game-cpu",
+      "text": "Does a test show distant or low-significance animated entities updating at a reduced rate within a configured CPU budget, with correct accumulated time?"
+    },
+    {
+      "done": false,
+      "origin": "plt-game-cpu",
+      "text": "Does a test show a background task started through the engine facade resuming its continuation on the main thread at a tick boundary, and being cancelled when the runtime stops?"
+    },
+    {
+      "done": false,
+      "origin": "plt-game-cpu",
+      "text": "Does a test show tasks on one serial pipe never overlapping and running in submission order?"
+    },
+    {
+      "done": false,
+      "origin": "plt-game-cpu",
+      "text": "With no significance component or budget, is every entity updated every tick as today?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-ani-2d-skeletal",
+  "group": "plt",
+  "id": "plt-game-cpu",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes plt-119, plt-110, plt-109.",
+  "paths": [
+    "crates/engine-animation/src",
+    "crates/engine-core/src",
+    "crates/engine-cpu/src",
+    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project-sim/src/simulation",
+    "crates/engine/src/lib.rs",
+    "docs/threading.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add significance-based update throttling and main-thread async helpers for game code",
+  "tree": "plt-game-cpu"
+}

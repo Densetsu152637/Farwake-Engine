@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-lists",
+      "text": "Do tests show virtualised tile and variable-height views building only visible rows, with clickable row widgets?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-lists",
+      "text": "Does a test expand and collapse a tree and a collapsible section, and resize and sort-report a multi-column table?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-lists",
+      "text": "Does a test cover toggle and range selection, with single selection still the default?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-lists",
+      "text": "Is scroll inertia off unless enabled, shown by a test?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "uiu-paint-api"
+  ],
+  "forest": "F-uiu-controls",
+  "group": "uiu",
+  "id": "uiu-lists",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes uiu-031, uiu-032, uiu-033, uiu-118, uiu-035.",
+  "paths": [
+    "crates/engine-project-core/src/ui_tree/chrome.rs",
+    "crates/engine-project-core/src/ui_tree/layout",
+    "crates/engine-project-core/src/ui_tree/render/node.rs",
+    "crates/engine-project-core/src/ui_tree/widget.rs",
+    "crates/engine-project-ui/src/ui_tree/accessibility",
+    "crates/engine-project-ui/src/ui_tree/binding/template.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Extend scrolling and virtual lists with inertia, tiles, trees, tables and multi-select",
+  "tree": "uiu-lists"
+}

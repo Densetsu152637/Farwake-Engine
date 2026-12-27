@@ -1,0 +1,60 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ren-capture",
+      "text": "Does a test show a script with a capture capability writing a PNG of the next frame into a confined output folder, rejecting escaping paths, and refused under default capabilities?"
+    },
+    {
+      "done": false,
+      "origin": "ren-capture",
+      "text": "Does a single render request complete once without continuous recording, with no readback when nothing is requested?"
+    },
+    {
+      "done": false,
+      "origin": "ren-capture",
+      "text": "Does a CLI test write one numbered PNG per tick over a requested range at a fixed frame rate, named from output tokens and byte-identical with the same simulation state across two runs on a software adapter?"
+    },
+    {
+      "done": false,
+      "origin": "ren-capture",
+      "text": "Does a stub-encoder test show a movie produced only when the user supplies an FFmpeg path (never from project data), and otherwise the image sequence plus a clear diagnostic?"
+    },
+    {
+      "done": false,
+      "origin": "ren-capture",
+      "text": "Is the existing --screenshot behaviour unchanged (existing screenshot tests pass)?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-script-builtins",
+    "mat-render-targets"
+  ],
+  "forest": "F-edt-view-modes",
+  "group": "ren",
+  "id": "ren-capture",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ren-100, ren-101, ren-102, ren-085, wld-094, wld-102, wld-101. Expects: A script capability or permission model that gates file writes.",
+  "paths": [
+    "crates/engine-desktop/src/renderer",
+    "crates/engine-desktop/src/runner",
+    "crates/engine-project-logic/src/scripting",
+    "crates/engine-render-pipeline/src/pipeline/readback.rs",
+    "crates/engine-tooling/src/arguments.rs",
+    "crates/engine-tooling/src/cli.rs",
+    "crates/engine-tooling/src/runtime_entry",
+    "crates/engine-tooling/src/runtime_entry.rs",
+    "docs/cinematics.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Game scripts and command-line arguments trigger file writes to the user's disk. Local command writing to a user-chosen folder; runs only a user-supplied encoder path, never one named by project data.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add in-game screenshots, on-demand renders and fixed-step image sequence recording with optional video",
+  "tree": "ren-capture"
+}

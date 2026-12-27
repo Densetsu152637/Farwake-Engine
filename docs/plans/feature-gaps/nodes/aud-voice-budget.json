@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "aud-voice-budget",
+      "text": "At the voice cap, does a higher-priority or louder play steal per the group's rule, and does the default still return `audio.voice.limit` (tests in `cargo test -p engine-audio --test voices`)?"
+    },
+    {
+      "done": false,
+      "origin": "aud-voice-budget",
+      "text": "Does a virtualized looping voice advance its cursor silently and resume at the right frame when it becomes audible again?"
+    },
+    {
+      "done": false,
+      "origin": "aud-voice-budget",
+      "text": "Do per-group concurrency limits, minimum retrigger interval and count-based volume scaling behave as configured in named tests?"
+    },
+    {
+      "done": false,
+      "origin": "aud-voice-budget",
+      "text": "Can a game set sample rate, buffer size and voice count through run options and receive a device-change notification (fake-device test), with today's defaults unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "aud-mix-tree"
+  ],
+  "forest": "F-aud-bus-effects",
+  "group": "aud",
+  "id": "aud-voice-budget",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes aud-040, aud-041, aud-042, aud-043, aud-075. Expects: optimisation plan node player-controls (PR in review) lands first; it already owns device selection and recovery.",
+  "paths": [
+    "crates/engine-audio/src/lib.rs",
+    "crates/engine-audio/src/mixer",
+    "crates/engine-audio/src/mixer.rs",
+    "crates/engine-audio/src/output.rs",
+    "crates/engine-desktop/src/outputs.rs",
+    "crates/engine-desktop/src/runner.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add voice priority, concurrency rules, virtualization and output settings",
+  "tree": "aud-voice-budget"
+}

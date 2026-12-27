@@ -1,0 +1,56 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "phy-forces-motion",
+      "text": "Does a test show force, torque, acceleration, velocity-change and impulse-at-point modes from both Rust and a script or graph built-in?"
+    },
+    {
+      "done": false,
+      "origin": "phy-forces-motion",
+      "text": "Do tests show constant-force and radial-impulse components moving only in-range, layer-matched bodies with the authored falloff?"
+    },
+    {
+      "done": false,
+      "origin": "phy-forces-motion",
+      "text": "Do tests show a grab handle dragging and releasing a still-simulating body, and a projectile bouncing and homing without tunnelling?"
+    },
+    {
+      "done": false,
+      "origin": "phy-forces-motion",
+      "text": "Does a test show a registered game substep callback running once per physics substep, and not at all differently when none is registered?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-script-builtins",
+    "phy-body-properties"
+  ],
+  "forest": "F-phy-2d-collision",
+  "group": "phy",
+  "id": "phy-forces-motion",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes phy-009, phy-010, phy-011, phy-077, phy-118, phy-120.",
+  "paths": [
+    "crates/engine-physics/src/features",
+    "crates/engine-physics/src/world.rs",
+    "crates/engine-project-core/src/simulation/physics",
+    "crates/engine-project-logic/src/scripting/builtins.rs",
+    "crates/engine-project-sim/src/simulation/physics/api.rs",
+    "crates/engine-project-sim/src/simulation/physics/mod.rs",
+    "crates/engine-project-sim/src/simulation/physics/stepping.rs",
+    "crates/engine-project/src/simulation/physics.rs",
+    "docs/physics.md",
+    "docs/scripting.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add force and torque APIs, constant and radial force components, grab handle, projectiles and substep hooks",
+  "tree": "phy-forces-motion"
+}

@@ -1,0 +1,54 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "phy-character-modes",
+      "text": "Does a test show crouch shrinking the capsule and refusing to stand under a low ceiling?"
+    },
+    {
+      "done": false,
+      "origin": "phy-character-modes",
+      "text": "Do tests show authored acceleration, braking friction and air control changing velocity over time?"
+    },
+    {
+      "done": false,
+      "origin": "phy-character-modes",
+      "text": "Does a test show a character entering swim mode in an `engine.WaterBody`, reporting water state, and leaving it at the surface, plus an explicit fly mode?"
+    },
+    {
+      "done": false,
+      "origin": "phy-character-modes",
+      "text": "Can a game register a named custom movement mode that receives the per-substep state, shown by a test?"
+    },
+    {
+      "done": false,
+      "origin": "phy-character-modes",
+      "text": "Do existing `physics_character` tests pass with defaults unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-phy-character-modes",
+  "group": "phy",
+  "id": "phy-character-modes",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes phy-070, phy-071, phy-075.",
+  "paths": [
+    "crates/engine-physics/src/features/character",
+    "crates/engine-physics/src/features/character.rs",
+    "crates/engine-project-core/src/simulation/physics/character/component.rs",
+    "crates/engine-project-sim/src/simulation/physics/character.rs",
+    "crates/engine-project-world/src/world/water/service",
+    "docs/physics-character.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Extend character movement with crouch, acceleration, air control, swimming, flying and custom modes",
+  "tree": "phy-character-modes"
+}

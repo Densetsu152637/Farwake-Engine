@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ais-navmesh-tiles",
+      "text": "Does a test show a tiled bake with a configurable tile size finding paths across tile borders?"
+    },
+    {
+      "done": false,
+      "origin": "ais-navmesh-tiles",
+      "text": "Does a test show one tile rebuilt and hot swapped during play, with affected agents repathing?"
+    },
+    {
+      "done": false,
+      "origin": "ais-navmesh-tiles",
+      "text": "Does a test show paths gaining and losing reach as a streamed cell loads and unloads?"
+    },
+    {
+      "done": false,
+      "origin": "ais-navmesh-tiles",
+      "text": "Does a mesh with no tile size set behave as the current single mesh?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ais-movement",
+    "ais-navmesh-bake"
+  ],
+  "forest": "F-ais-action-library",
+  "group": "ais",
+  "id": "ais-navmesh-tiles",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ais-045, ais-047, ais-050. Expects: World: streaming cell load and unload notifications.",
+  "paths": [
+    "crates/engine-navigation/src/navmesh",
+    "crates/engine-navigation/src/navmesh.rs",
+    "crates/engine-project-sim/src/simulation/crowds.rs",
+    "crates/engine-project-sim/src/simulation/navigation.rs",
+    "crates/engine-project-world/src/world/streaming",
+    "docs/navigation.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add tiled navmeshes with runtime rebuild and streamed loading",
+  "tree": "ais-navmesh-tiles"
+}

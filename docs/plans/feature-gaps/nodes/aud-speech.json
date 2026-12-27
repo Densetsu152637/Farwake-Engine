@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "aud-speech",
+      "text": "Does a fake-backend test queue, stop and report completion of spoken text, returning a typed unsupported error where no system voice exists?"
+    },
+    {
+      "done": false,
+      "origin": "aud-speech",
+      "text": "Does a manual Windows run speak a given string, recorded in the PR?"
+    },
+    {
+      "done": false,
+      "origin": "aud-speech",
+      "text": "Does a test with fixture audio drive mouth-shape morph weights from amplitude and frequency bands, returning to closed on silence?"
+    },
+    {
+      "done": false,
+      "origin": "aud-speech",
+      "text": "Are both off unless a game enables them?"
+    },
+    {
+      "done": false,
+      "origin": "aud-speech",
+      "text": "Does a fake-backend test show text spoken in plain-text mode, with markup never interpreted?"
+    },
+    {
+      "done": false,
+      "origin": "aud-speech",
+      "text": "Does a test show text length and queue depth capped?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "Owner decision: Which safe-wrapper dependency, or approved unsafe crate, provides system text-to-speech.",
+  "depends": [],
+  "group": "aud",
+  "id": "aud-speech",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes aud-085, aud-087. Expects: animation area: morph targets named for mouth shapes; platform speech APIs; only the Windows path can be checked live here.",
+  "paths": [
+    "crates/engine-audio/src/dsp",
+    "crates/engine-platform/src",
+    "crates/engine-project-sim/src/simulation/morph.rs",
+    "crates/engine-project/src/audio.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Speaks untrusted text such as player chat through system speech services.",
+  "size": "large",
+  "status": "blocked",
+  "title": "Add system text-to-speech and audio-driven lip sync"
+}

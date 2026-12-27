@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "lit-time-of-day",
+      "text": "Does a runtime test show sun direction, light colour, sky, cloud and fog following an authored clock?"
+    },
+    {
+      "done": false,
+      "origin": "lit-time-of-day",
+      "text": "Do local override volumes change the values and restore them on leaving?"
+    },
+    {
+      "done": false,
+      "origin": "lit-time-of-day",
+      "text": "Do latitude, longitude, date and time give sun angles within a stated tolerance of reference values?"
+    },
+    {
+      "done": false,
+      "origin": "lit-time-of-day",
+      "text": "Are scenes without the cycle component unchanged, including weather presets?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "lit-light-properties"
+  ],
+  "forest": "F-lit-gpu-bake",
+  "group": "lit",
+  "id": "lit-time-of-day",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes lit-098, lit-097.",
+  "paths": [
+    "crates/engine-project-core/src/rendering3d",
+    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project/src/runtime/weather",
+    "crates/engine-project/src/runtime/weather.rs",
+    "crates/engine-sequencer/src/timeline.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add a clock-driven day-night cycle for sun, sky, clouds and fog",
+  "tree": "lit-time-of-day"
+}

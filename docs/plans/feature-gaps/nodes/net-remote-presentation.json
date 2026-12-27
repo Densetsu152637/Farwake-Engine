@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "net-remote-presentation",
+      "text": "Does a test show server animation parameters and state changes appearing on a remote replica that carries animation pose components?"
+    },
+    {
+      "done": false,
+      "origin": "net-remote-presentation",
+      "text": "Does a test show per-entity send thresholds, axis selection, position quantization and a delta-mode interpolation delay taking effect from project data?"
+    },
+    {
+      "done": false,
+      "origin": "net-remote-presentation",
+      "text": "Does a test show late snapshots projected by velocity only up to a configured maximum time?"
+    },
+    {
+      "done": false,
+      "origin": "net-remote-presentation",
+      "text": "With none of these set, is replicated output and smoothing unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-replication-objects"
+  ],
+  "forest": "F-net-physics-prediction",
+  "group": "net",
+  "id": "net-remote-presentation",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes net-050, net-051, net-120. Expects: Animation area: a readable and settable set of animation graph parameters and states on an entity.",
+  "paths": [
+    "crates/engine-network/src/state.rs",
+    "crates/engine-project-core/src/networking",
+    "crates/engine-project-net/src/networking/delta",
+    "crates/engine-project-net/src/networking/registry.rs",
+    "crates/engine-project-net/src/networking/replica.rs",
+    "crates/engine-project-net/src/networking/snapshot.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Decodes new replicated animation data from the network.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Sync animation, configure transform replication, and smooth or extrapolate remote replicas",
+  "tree": "net-remote-presentation"
+}

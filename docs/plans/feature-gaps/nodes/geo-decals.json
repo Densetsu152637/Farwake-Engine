@@ -1,0 +1,48 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-decals",
+      "text": "Does a GPU readback test show a decal entity with colour and normal textures following its Transform?"
+    },
+    {
+      "done": false,
+      "origin": "geo-decals",
+      "text": "Does a GPU readback test show a receiver excluded by mask or layer staying unchanged inside the decal box?"
+    },
+    {
+      "done": false,
+      "origin": "geo-decals",
+      "text": "Does a test show a decal fading out by distance and screen size when configured?"
+    },
+    {
+      "done": false,
+      "origin": "geo-decals",
+      "text": "Do existing Camera3D.decals scenes render unchanged in the gpu_decals tests?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-geo-decals",
+  "group": "geo",
+  "id": "geo-decals",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes geo-084, geo-086, geo-088.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/decals.rs",
+    "crates/engine-project-core/src/catalog.rs",
+    "crates/engine-project-core/src/rendering3d/decals.rs",
+    "crates/engine-render-pipeline/src/decals",
+    "crates/engine-render-pipeline/src/wgsl/decals.wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Make decals entities with textures, receiver masks and distance fading",
+  "tree": "geo-decals"
+}

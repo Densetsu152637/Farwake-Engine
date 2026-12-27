@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "phy-editor-tools",
+      "text": "Do editor tests show editing ragdoll bodies and joint limits as undoable commands, with a test simulation that leaves the document unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "phy-editor-tools",
+      "text": "Do editor tests show painting cloth pin and max-distance weights and saving them to the component?"
+    },
+    {
+      "done": false,
+      "origin": "phy-editor-tools",
+      "text": "Does a test show fracturing in the editor, saving the pieces and loading them at runtime without refracturing?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "phy-cloth-rope",
+    "phy-collision-authoring",
+    "phy-destruction-structure"
+  ],
+  "forest": "F-phy-destruction-structure",
+  "group": "phy",
+  "id": "phy-editor-tools",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes phy-063, phy-083, phy-093. Expects: Editor area: in-viewport play or isolated simulation.",
+  "paths": [
+    "crates/engine-editor/src/native",
+    "crates/engine-editor/src/portable",
+    "crates/engine-project-core/src/simulation/physics/deformables/cloth.rs",
+    "crates/engine-project-core/src/simulation/physics/destruction/component.rs",
+    "crates/engine-project-core/src/simulation/physics/ragdoll/component.rs",
+    "crates/engine-project-sim/src/simulation/physics/destruction/api.rs",
+    "docs/editor-scene.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add editor tools for ragdoll setup, cloth weight painting and pre-fracturing",
+  "tree": "phy-destruction-structure"
+}

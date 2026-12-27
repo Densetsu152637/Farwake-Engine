@@ -1,0 +1,61 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "wld-sequence-editor",
+      "text": "Do portable editor tests add, move, trim and delete tracks, keys and clips (including audio, effect and nested-shot rows) on a dope sheet with undo, scrub a preview and save a timeline the runtime loads?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-editor",
+      "text": "Does a test show auto key writing a key when a transform, FOV or other bound property changes while recording is on, and none when off?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-editor",
+      "text": "Do sampling tests show tangent edits changing sampled values, with Step and Linear results unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-editor",
+      "text": "Do editor tests show piloting a scene camera and previewing its view without entering Play?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-editor",
+      "text": "Do mute and lock stop a track from sampling in preview and from being edited?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-navigation",
+    "edt-shell-registries",
+    "fnd-editor-controller-modules",
+    "wld-sequence-clips"
+  ],
+  "forest": "F-vfx-preview-templates",
+  "group": "wld",
+  "id": "wld-sequence-editor",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes wld-044, wld-048, wld-049, wld-088, wld-068, edt-103, edt-104, edt-105, edt-112. Expects: Editor UI: a dockable panel able to draw tracks and curves..",
+  "paths": [
+    "crates/engine-animation/src/clip.rs",
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/native",
+    "crates/engine-editor/src/portable",
+    "crates/engine-project-core/src/sequencer",
+    "crates/engine-project-core/src/sequencer.rs",
+    "crates/engine-sequencer/src",
+    "docs/editor-scene.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a timeline editor with keyframing, curves and camera piloting",
+  "tree": "wld-sequence-editor"
+}

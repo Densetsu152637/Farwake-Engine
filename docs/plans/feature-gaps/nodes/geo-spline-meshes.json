@@ -1,0 +1,44 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-spline-meshes",
+      "text": "Does a test bend and repeat a mesh along a spline with vertices following the curve and no gaps between segments?"
+    },
+    {
+      "done": false,
+      "origin": "geo-spline-meshes",
+      "text": "Does a test produce matching collision geometry for the deformed mesh when enabled?"
+    },
+    {
+      "done": false,
+      "origin": "geo-spline-meshes",
+      "text": "Does a test build a filled and edge-textured 2D terrain shape with a polyline collider from a closed spline?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "geo-splines"
+  ],
+  "forest": "F-geo-spline-meshes",
+  "group": "geo",
+  "id": "geo-spline-meshes",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes geo-079, geo-100.",
+  "paths": [
+    "crates/engine-project-core/src/content",
+    "crates/engine-project-core/src/world",
+    "crates/engine-project-world/src/world",
+    "crates/engine-project/src/runtime/render.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Deform meshes along splines and build spline-shaped 2D terrain",
+  "tree": "geo-spline-meshes"
+}

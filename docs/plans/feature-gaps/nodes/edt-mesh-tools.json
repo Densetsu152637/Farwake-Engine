@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-mesh-tools",
+      "text": "Does the inspector preview a mesh with normal, UV, collision and bounds overlays and triangle counts?"
+    },
+    {
+      "done": false,
+      "origin": "edt-mesh-tools",
+      "text": "Can a user set LOD meshes and thresholds, import LODs and regenerate them from the editor, undoably?"
+    },
+    {
+      "done": false,
+      "origin": "edt-mesh-tools",
+      "text": "Does a test generate a convex hull, a decomposition and a trimesh from a mesh that load into physics?"
+    },
+    {
+      "done": false,
+      "origin": "edt-mesh-tools",
+      "text": "Can a generated collision shape be moved and resized with viewport handles?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "phy-collision-authoring"
+  ],
+  "forest": "F-edt-mesh-tools",
+  "group": "edt",
+  "id": "edt-mesh-tools",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-084, edt-085, edt-086. Expects: assets: import-time LOD generation from performance node mesh-levels, reused and not rebuilt.",
+  "paths": [
+    "crates/engine-editor/src/portable",
+    "crates/engine-mesh-lod/src",
+    "crates/engine-project-core/src/rendering3d/mesh.rs",
+    "crates/engine-project-core/src/simulation/physics/types.rs",
+    "crates/engine-tooling/src/cli"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a mesh inspector with LOD authoring and collision shape generation",
+  "tree": "edt-mesh-tools"
+}

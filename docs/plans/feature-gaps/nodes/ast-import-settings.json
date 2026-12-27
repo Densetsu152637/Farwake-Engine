@@ -1,0 +1,56 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ast-import-settings",
+      "text": "Does a test reimport an edited glTF with its stored settings, keeping asset IDs and references, and does a failed reimport leave the previous files and manifest intact?"
+    },
+    {
+      "done": false,
+      "origin": "ast-import-settings",
+      "text": "Is source watching off unless enabled, and does a test show that an enabled watcher reimports only the changed source?"
+    },
+    {
+      "done": false,
+      "origin": "ast-import-settings",
+      "text": "Do tests show cubic-spline clips playing, every clip attached to the prefab, and strip and fan primitives importing?"
+    },
+    {
+      "done": false,
+      "origin": "ast-import-settings",
+      "text": "Does a batch import of several sources report per-asset timing and give the same manifest as serial import?"
+    },
+    {
+      "done": false,
+      "origin": "ast-import-settings",
+      "text": "Does the existing one-shot import keep its current output and overwrite refusal when reimport is not requested?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-ast-content-cook",
+  "group": "ast",
+  "id": "ast-import-settings",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ast-014, ast-015, ast-002, ast-019, ast-022. Expects: Coordinate with optimisation-0.12/asset-release, which also edits engine-assets import.rs.",
+  "paths": [
+    "crates/engine-animation/src/clip.rs",
+    "crates/engine-animation/src/player.rs",
+    "crates/engine-assets/src/import",
+    "crates/engine-assets/src/import.rs",
+    "crates/engine-mcp/src/tools/model_import.rs",
+    "crates/engine-project-core/src/model_import",
+    "crates/engine-project-core/src/model_import.rs",
+    "crates/engine-tooling/src/cli"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses untrusted model files and writes over project files during reimport.",
+  "size": "large",
+  "status": "pending",
+  "title": "Store per-asset import settings and reimport in place when sources change",
+  "tree": "ast-import-settings"
+}

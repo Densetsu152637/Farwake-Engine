@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "aud-import-codec",
+      "text": "Can an audio asset declare PCM16 or ADPCM with a per-platform override, and does packaging emit that format (named engine-tooling test)?"
+    },
+    {
+      "done": false,
+      "origin": "aud-import-codec",
+      "text": "Does ADPCM round-trip within a stated error bound and reject malformed blocks in engine-audio tests?"
+    },
+    {
+      "done": false,
+      "origin": "aud-import-codec",
+      "text": "Do force-to-mono and peak normalization options change the cooked samples as expected?"
+    },
+    {
+      "done": false,
+      "origin": "aud-import-codec",
+      "text": "Are assets without settings packaged byte-for-byte as before?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ast-import-settings"
+  ],
+  "forest": "F-ast-content-cook",
+  "group": "aud",
+  "id": "aud-import-codec",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes aud-005, aud-006. Expects: asset pipeline area: per-asset import settings and per-platform cook step.",
+  "paths": [
+    "crates/engine-assets/src",
+    "crates/engine-audio/src/decode.rs",
+    "crates/engine-project-core/src/schema",
+    "crates/engine-tooling/src/packaging",
+    "docs/asset-pipeline.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds a decoder for a new audio format that parses untrusted files.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add per-asset audio import settings and compression choice",
+  "tree": "ast-import-settings"
+}

@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-splines",
+      "text": "Does a test sample position and tangent by arc length on a saved and reloaded spline component within tolerance?"
+    },
+    {
+      "done": false,
+      "origin": "geo-splines",
+      "text": "Does an editor test draw, add, move and delete spline control points in the viewport with undo?"
+    },
+    {
+      "done": false,
+      "origin": "geo-splines",
+      "text": "Does a PCG test scatter points along a spline and inside a closed spline?"
+    },
+    {
+      "done": false,
+      "origin": "geo-splines",
+      "text": "Does a PCG test show output regenerating when its surface or spline changes, without a manual revision bump?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries"
+  ],
+  "forest": "F-base-geo",
+  "group": "geo",
+  "id": "geo-splines",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes geo-078, geo-072, edt-087. Expects: Scripting area: expose spline sampling to scripts.",
+  "paths": [
+    "crates/engine-core/src",
+    "crates/engine-editor/src/portable/gizmo.rs",
+    "crates/engine-mcp/src/tools/pcg.rs",
+    "crates/engine-pcg/src/nodes",
+    "crates/engine-project-core/src/catalog.rs",
+    "crates/engine-project-core/src/world",
+    "crates/engine-project-world/src/world/pcg"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add a general spline component with editing, sampling and PCG inputs",
+  "tree": "geo-splines"
+}

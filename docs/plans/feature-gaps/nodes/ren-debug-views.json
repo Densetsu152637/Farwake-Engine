@@ -1,0 +1,46 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ren-debug-views",
+      "text": "Do readback tests show selectable depth, normal, motion, lighting-only and upscaler input views?"
+    },
+    {
+      "done": false,
+      "origin": "ren-debug-views",
+      "text": "Does pipeline status list each pass with the resources it reads and writes and its GPU time where available?"
+    },
+    {
+      "done": false,
+      "origin": "ren-debug-views",
+      "text": "Is output unchanged with the debug view off?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "mat-render-state"
+  ],
+  "forest": "F-mat-render-targets",
+  "group": "ren",
+  "id": "ren-debug-views",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ren-106, ren-017. Expects: MCP and editor surfaces may expose the view selector.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/mod.rs",
+    "crates/engine-desktop/src/renderer/status.rs",
+    "crates/engine-render-pipeline/src/feature.rs",
+    "crates/engine-render-pipeline/src/pipeline/presentation.rs",
+    "crates/engine-render-pipeline/src/wgsl",
+    "crates/engine-render-wgpu/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add rendering debug views and pass resource inspection",
+  "tree": "mat-render-targets"
+}

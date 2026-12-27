@@ -1,0 +1,53 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ais-live-debug",
+      "text": "Does a test show the editor receiving the active behavior tree path, state tree transitions and blackboard values from a separate play process?"
+    },
+    {
+      "done": false,
+      "origin": "ais-live-debug",
+      "text": "Does a test show a node breakpoint pausing the game and resume continuing it?"
+    },
+    {
+      "done": false,
+      "origin": "ais-live-debug",
+      "text": "Does a test record AI events and shapes to a bounded log and read back the state at a chosen time?"
+    },
+    {
+      "done": false,
+      "origin": "ais-live-debug",
+      "text": "Is no debug channel opened and nothing recorded unless a debug session is enabled?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ais-debug-draw",
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-ais-live-debug",
+  "group": "ais",
+  "id": "ais-live-debug",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ais-016, ais-022, ais-070. Expects: Editor: a graph canvas highlight layer.",
+  "paths": [
+    "crates/engine-editor-graph/src/canvas.rs",
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/portable",
+    "crates/engine-project-logic/src/ai",
+    "crates/engine-tooling/src/play_host",
+    "crates/engine-tooling/src/play_host.rs",
+    "crates/engine-tooling/src/runtime_entry"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Opens a channel between the play process and the editor that carries commands and data; must be local-only, authenticated and bounded.",
+  "size": "large",
+  "status": "pending",
+  "title": "Debug running AI graphs in the editor with breakpoints and a scrubbable AI log",
+  "tree": "ais-live-debug"
+}
