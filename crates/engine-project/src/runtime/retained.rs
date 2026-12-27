@@ -18,10 +18,11 @@
 //!
 //! The change ticks are this module's own (`last_run`, the tick of the previous extraction), as
 //! a system keeps its own, so a frame that was not extracted (an occluded window) loses
-//! nothing: the next extraction sees every change since the last one that ran. The records of
-//! everything are rebuilt after a failed collection, a scene transition, a change of the 2D
-//! lighting or fragment renderer (they decide which meshes the 3D pass draws), a shader reload,
-//! or a long gap in ticks.
+//! nothing: the next extraction sees every change since the last one that ran. An extraction
+//! that fails leaves `last_run` where it was, so everything is looked at again (but see below
+//! for thickness bakes). The records of everything are rebuilt after a scene transition, a
+//! change of the 2D lighting or fragment renderer (they decide which meshes the 3D pass draws),
+//! a shader reload, or a long gap in ticks.
 //!
 //! What a record does not depend on is the camera, the lights and the other entities; what
 //! depends on state outside the entity is "volatile" and rebuilt on every extraction: a mesh
@@ -50,8 +51,12 @@
 //! A scene frame without an active `Camera3D` leaves the records and the delta as they were.
 //!
 //! An extraction that fails while collecting the meshes leaves the records partly updated and
-//! the delta as the previous success left it. The next one rebuilds every record and reports a
-//! reset, so a holder of copies of the records starts over.
+//! the delta as the previous success left it. The next one looks at every change again, but a
+//! removed component (which leaves no change tick) that the failed pass already took into a
+//! record is not listed again, and after a failed from-scratch extraction dropped entities are
+//! not either. A holder of copies of the records must therefore start over after a failure.
+//! When a thickness bake is cached at the failure, the next extraction also rebuilds every
+//! record and reports a reset.
 //! The delta is also replaced by the next collection, including one whose extraction fails after
 //! collecting the meshes (post-processing or ray-tracing validation): read it after every
 //! extraction, not only after the successful ones.
@@ -369,7 +374,7 @@ impl Runtime {
     ) -> Result<ExtractionStats> {
         self.mesh_bounds.borrow_mut().begin_pass();
         let stats = self.update_records(frame, pass);
-        if stats.is_err() {
+        if stats.is_err() && self.mesh_bounds.borrow().has_bakes() {
             // The records are partly updated: rebuild all of them next time, so that none
             // relies on a bake swept here.
             self.retained.borrow_mut().last_run = None;
