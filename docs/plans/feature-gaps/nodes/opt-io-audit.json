@@ -28,7 +28,7 @@
   "id": "opt-io-audit",
   "issues": [],
   "kind": "pr",
-  "notes": "engine-cpu/src/io.rs admits at most 32 jobs and 128 MiB per class (background limited to worker count minus one) and runs them on bevy_tasks pools with no second queue. Existing coverage: engine-cpu/tests/io_workers.rs, io_serial.rs and examples/opt_io_workers.rs. Audit what the earlier nodes left: platform startup, compiler, packaging, diagnostics, metadata and templates. CLI and build processes may stay direct when recorded. Add the contention replay as a new example with real files; its command and baseline run are hosted or run by root, and no latency claim is made without them. A required fix outside the listed paths goes back to root. Moved from plan optimisation-0.12, node io-audit.",
+  "notes": "engine-cpu/src/io.rs admits at most 32 jobs and 128 MiB per class (background limited to worker count minus one) and runs them on bevy_tasks pools with no second queue. Existing coverage: engine-cpu/tests/io_workers.rs, io_serial.rs and examples/opt_io_workers.rs. Audit what the earlier nodes left: platform startup, compiler, packaging, diagnostics, metadata and templates. CLI and build processes may stay direct when recorded. Add the contention replay as a new example with real files; its command and baseline run are hosted or run by root, and no latency claim is made without them. A required fix outside the listed paths goes back to root. Moved from plan optimisation-0.12, node io-audit. Item 2: deliver the replay as one command with stated bounds and run a short local version. The hosted run is remote and belongs to the final remote run.",
   "paths": [
     "crates/engine-cpu/examples/opt_io_audit.rs",
     "crates/engine-cpu/src/io",
