@@ -301,11 +301,11 @@ impl GpuContext {
     ) -> Self {
         let errors = Arc::new(Mutex::new(Vec::new()));
         let sink = errors.clone();
-        // Validation errors of engine calls are caught per call by
+        // Validation and internal errors of engine calls are caught per call by
         // `GpuContext::validated`, so they never reach this handler. What arrives
-        // here is out-of-memory, internal errors, and validation errors of the
-        // host's own direct use of the public `device` outside any scope (custom
-        // native passes); those stay sticky, as `check_errors` documents.
+        // here is out-of-memory, and errors of the host's own direct use of the
+        // public `device` outside any scope (custom native passes); those stay
+        // sticky, as `check_errors` documents.
         device.on_uncaptured_error(Arc::new(move |error| {
             if let Ok(mut errors) = sink.lock()
                 && errors.len() < MAX_RECORDED_FAILURES
@@ -397,12 +397,14 @@ impl GpuContext {
         Self::open_with(options, open).await.map(|(gpu, ())| gpu)
     }
 
-    /// Run `body` inside a validation error scope. A validation error raised
-    /// by the GPU calls inside is returned from this call as
+    /// Run `body` inside validation and internal error scopes. An error of either
+    /// kind raised by the GPU calls inside is returned from this call as
     /// [`RenderError::Backend`] and never written to the sticky log, so one
-    /// rejected resource cannot poison later calls. A failure returned by `body`
-    /// itself wins over a captured one. The scope is a guard, so it is popped on
-    /// every return path, including `?`.
+    /// rejected resource cannot poison later calls. Internal errors are those of
+    /// the driver's shader compiler, such as DXC rejecting an oversized constant
+    /// buffer while a pipeline is built. A failure returned by `body` itself wins
+    /// over a captured one. The scopes are guards, so they are popped on every
+    /// return path, including `?`.
     ///
     /// Out-of-memory and device loss are not captured here; they stay sticky and
     /// are reported by [`crate::error::check_gpu`].
@@ -410,13 +412,19 @@ impl GpuContext {
         &self,
         body: impl FnOnce() -> engine_render::Result<T>,
     ) -> engine_render::Result<T> {
-        let scope = self.device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let internal = self.device.push_error_scope(wgpu::ErrorFilter::Internal);
+        let validation = self.device.push_error_scope(wgpu::ErrorFilter::Validation);
         let result = body();
-        let captured = pollster::block_on(scope.pop());
+        // Innermost scope first.
+        let invalid = pollster::block_on(validation.pop());
+        let faulted = pollster::block_on(internal.pop());
         let value = result?;
+        let captured = invalid
+            .map(|error| ("validation", error))
+            .or_else(|| faulted.map(|error| ("fault", error)));
         match captured {
-            Some(error) => Err(engine_render::RenderError::Backend(format!(
-                "GPU validation: {error}"
+            Some((kind, error)) => Err(engine_render::RenderError::Backend(format!(
+                "GPU {kind}: {error}"
             ))),
             None => Ok(value),
         }
@@ -437,10 +445,10 @@ impl GpuContext {
         Some((lost, message))
     }
 
-    /// Sticky device errors: device loss, out-of-memory, and validation errors of
+    /// Sticky device errors: device loss, out-of-memory, and errors of
     /// calls made directly on the public `device` outside a scope. Validation
-    /// errors of the backend's own calls are scoped (see `Self::validated`) and
-    /// never appear here. The caller can tear down and recreate the host.
+    /// and internal errors of the backend's own calls are scoped (see
+    /// `Self::validated`) and never appear here. The caller can tear down and recreate the host.
     ///
     /// # Errors
     /// [`GpuError::Faults`] with every recorded failure, or [`GpuError::ErrorLogPoisoned`].
