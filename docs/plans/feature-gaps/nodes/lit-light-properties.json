@@ -61,7 +61,6 @@
     "crates/engine-render-pipeline/src/wgsl/clusters.wgsl",
     "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
     "crates/engine-render-pipeline/src/wgsl/mesh.wgsl",
-    "crates/engine-sequencer/src/timeline/light.rs",
     "crates/engine-tooling/src/lightmap/collect"
   ],
   "prs": [],
