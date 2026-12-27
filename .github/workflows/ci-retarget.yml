@@ -1,0 +1,24 @@
+name: CI (retargeted)
+
+# A node pull request into release/** starts no CI. If its base is then changed to
+# main, GitHub sends only "edited", so this workflow runs the whole of ci.yml for it.
+# "edited" also fires for title and description edits: the one job here is then
+# skipped, without cancelling or hiding any check of the CI workflow.
+on:
+  pull_request:
+    types: [edited]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    if: github.event.changes.base.ref.from != ''
+    # ci.yml's scope job reads Actions and pull request records.
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    uses: ./.github/workflows/ci.yml

@@ -28,7 +28,7 @@ def _merged_train(pr: dict, event: dict, repo: str) -> bool:
         and base["repo"]["full_name"] == head["repo"]["full_name"] == repo
         and base["ref"] == "main"
         and base["sha"] == event["before"]
-        and head["ref"].startswith("train/")
+        and head["ref"].startswith("release/")
         and bool(SHA.fullmatch(head["sha"]))
         and type(pr["number"]) is int
     )

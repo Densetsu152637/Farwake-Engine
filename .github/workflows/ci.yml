@@ -3,22 +3,19 @@ name: CI
 # Fast checks always run. Only a main push with matching full train proof can
 # reuse the expensive jobs. Missing proof or an API error means full coverage.
 #
-# Release trains (docs/testing.md#release-trains): a pull request whose base branch
-# starts with `train/` runs only the fast-feedback jobs (lint, workspace-check,
-# wasm-portable-check, supply-chain). PRs to main always run the full suite.
-# The lint job runs for every pull request, but some of its steps carry the same
-# condition. For train-base pull requests:
-#   run:     cargo fmt (workspace and example crates), cargo clippy (workspace),
-#            x86-64-v3 baseline guard
-#   skipped: example-crate clippy, game template check, Steam clippy, build and facade
-#            check, default-features steamworks check
-# Only full main runs save the lint cache.
-# A skipped required check counts as passed. test-count-gate also requires success()
-# of its needed jobs, so it is skipped rather than failed when they are skipped.
+# Release trains (docs/testing.md#release-trains): node pull requests into release/**
+# start no CI. The pull request from release/<version> into main runs the full suite
+# and leaves the train proof that the merge to main reuses. A pull request whose base
+# is changed to main later is run by ci-retarget.yml, which calls this workflow.
 on:
   push:
     branches: [main]
   pull_request:
+    # "edited" is not listed: it also fires for title and description edits, whose
+    # skipped jobs would hide earlier results. ci-retarget.yml handles base changes.
+    types: [opened, synchronize, reopened]
+    branches-ignore: ['release/**']
+  workflow_call:
 
 permissions:
   contents: read
@@ -141,30 +138,30 @@ jobs:
       - name: x86-64-v3 baseline guard
         run: cargo test -p engine-cpu --lib --locked baseline_is_x86_64_v3
       - name: cargo clippy (standalone example crates)
-        if: ${{ !startsWith(github.base_ref, 'train/') && (needs.scope.outputs.reuse != 'true' || github.run_attempt != '1') }}
+        if: ${{ needs.scope.outputs.reuse != 'true' || github.run_attempt != '1' }}
         run: |
           for crate in examples/desktop-2d examples/first-project examples/native-extension examples/programmable-world assets/scripts/moving_entity; do
             cargo clippy --manifest-path "$crate/Cargo.toml" --all-targets -- -D warnings
           done
       # Compiles the whole template, including src/main.rs, against this checkout.
       - name: cargo check (game template)
-        if: ${{ !startsWith(github.base_ref, 'train/') && (needs.scope.outputs.reuse != 'true' || github.run_attempt != '1') }}
+        if: ${{ needs.scope.outputs.reuse != 'true' || github.run_attempt != '1' }}
         run: bash scripts/ci/check-template.sh
       # The Steam variant is opt-in (docs/steam.md). The Linux and macOS test jobs run
       # the same four steps.
       - name: cargo clippy (Steam feature)
-        if: ${{ !startsWith(github.base_ref, 'train/') && (needs.scope.outputs.reuse != 'true' || github.run_attempt != '1') }}
+        if: ${{ needs.scope.outputs.reuse != 'true' || github.run_attempt != '1' }}
         run: cargo clippy -p engine-steam --features steam,online --all-targets --locked -- -D warnings
       - name: cargo build (Steam feature)
-        if: ${{ !startsWith(github.base_ref, 'train/') && (needs.scope.outputs.reuse != 'true' || github.run_attempt != '1') }}
+        if: ${{ needs.scope.outputs.reuse != 'true' || github.run_attempt != '1' }}
         run: cargo build -p engine-steam --features steam --all-targets --locked
       - name: cargo check (facade Steam feature)
-        if: ${{ !startsWith(github.base_ref, 'train/') && (needs.scope.outputs.reuse != 'true' || github.run_attempt != '1') }}
+        if: ${{ needs.scope.outputs.reuse != 'true' || github.run_attempt != '1' }}
         run: cargo check -p engine --features steam --locked
       # A default build must not contain steamworks. The tree is captured first so a
       # cargo failure fails the step; only grep's exit 1 on zero matches is tolerated.
       - name: Default features exclude steamworks
-        if: ${{ !startsWith(github.base_ref, 'train/') && (needs.scope.outputs.reuse != 'true' || github.run_attempt != '1') }}
+        if: ${{ needs.scope.outputs.reuse != 'true' || github.run_attempt != '1' }}
         run: |
           tree=$(cargo tree -p engine -p engine-desktop -p engine-mcp -p engine-tooling -e normal --locked)
           count=$(printf '%s\n' "$tree" | grep -c steamworks || true)
@@ -184,7 +181,7 @@ jobs:
   workspace-tests:
     name: Workspace tests (Windows)
     needs: scope
-    if: ${{ !startsWith(github.base_ref, 'train/') && (needs.scope.outputs.reuse != 'true' || github.run_attempt != '1') }}
+    if: ${{ needs.scope.outputs.reuse != 'true' || github.run_attempt != '1' }}
     runs-on: windows-2025-vs2026
     timeout-minutes: 90
     steps:
@@ -245,7 +242,7 @@ jobs:
   example-tests:
     name: Example tests (${{ matrix.name }})
     needs: scope
-    if: ${{ !startsWith(github.base_ref, 'train/') && (needs.scope.outputs.reuse != 'true' || github.run_attempt != '1') }}
+    if: ${{ needs.scope.outputs.reuse != 'true' || github.run_attempt != '1' }}
     runs-on: windows-2025-vs2026
     timeout-minutes: 60
     strategy:
@@ -323,9 +320,9 @@ jobs:
     name: Test count gate
     needs: [scope, workspace-tests, example-tests, linux-tests, macos-tests]
     # success() is explicit because a custom if without a status function would not
-    # carry the implicit one. A skipped dependency (a train-base pull request) must
+    # carry the implicit one. A skipped dependency (a main push that reuses the proof) must
     # skip this gate, never make it fail or run on partial counts.
-    if: ${{ success() && !startsWith(github.base_ref, 'train/') && (needs.scope.outputs.reuse != 'true' || github.run_attempt != '1') }}
+    if: ${{ success() && (needs.scope.outputs.reuse != 'true' || github.run_attempt != '1') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -360,7 +357,7 @@ jobs:
             | tee -a "$GITHUB_STEP_SUMMARY"
 
   # Type-checks every workspace target on Linux, the only Linux compile of the workspace
-  # in a train-base pull request, and guards against the removed engine_core::anyhow
+  # on a main push that reuses the train proof, and guards against the removed engine_core::anyhow
   # re-export in files no compiler reads. RUSTFLAGS comes from scripts/ci/rustflags.sh,
   # which adds back the x86-64-v3 flag that a RUSTFLAGS value drops; the engine-cpu guard
   # proves it. The system packages match linux-tests, plus ripgrep for the guard.
@@ -405,7 +402,7 @@ jobs:
   linux-tests:
     name: Workspace tests (Linux)
     needs: scope
-    if: ${{ !startsWith(github.base_ref, 'train/') && (needs.scope.outputs.reuse != 'true' || github.run_attempt != '1') }}
+    if: ${{ needs.scope.outputs.reuse != 'true' || github.run_attempt != '1' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -525,7 +522,7 @@ jobs:
   appimage:
     name: AppImage (Linux)
     needs: scope
-    if: ${{ !startsWith(github.base_ref, 'train/') && (needs.scope.outputs.reuse != 'true' || github.run_attempt != '1') }}
+    if: ${{ needs.scope.outputs.reuse != 'true' || github.run_attempt != '1' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
@@ -590,7 +587,7 @@ jobs:
   macos-tests:
     name: Workspace tests (macOS)
     needs: scope
-    if: ${{ !startsWith(github.base_ref, 'train/') && (needs.scope.outputs.reuse != 'true' || github.run_attempt != '1') }}
+    if: ${{ needs.scope.outputs.reuse != 'true' || github.run_attempt != '1' }}
     runs-on: macos-26
     # The slowest passing run took 54 minutes. This job runs cold in practice (the
     # repository's 10 GB cache quota evicts its rust-cache), so keep at least 50%
@@ -665,7 +662,7 @@ jobs:
   macos-app:
     name: App bundle (macOS)
     needs: scope
-    if: ${{ !startsWith(github.base_ref, 'train/') && (needs.scope.outputs.reuse != 'true' || github.run_attempt != '1') }}
+    if: ${{ needs.scope.outputs.reuse != 'true' || github.run_attempt != '1' }}
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -767,7 +764,7 @@ jobs:
     name: Full train proof PR ${{ github.event.pull_request.number }} tree ${{ needs.scope.outputs.tree }}
     if: >-
       success() && github.event_name == 'pull_request' &&
-      github.base_ref == 'main' && startsWith(github.head_ref, 'train/') &&
+      github.base_ref == 'main' && startsWith(github.head_ref, 'release/') &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       needs.scope.outputs.tree != ''
     needs:
