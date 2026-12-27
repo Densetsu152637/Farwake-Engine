@@ -351,6 +351,11 @@ impl MeshBounds {
         Ok((key, baked))
     }
 
+    /// Whether any thickness bake is cached; each retained draw that uses one has its entry.
+    pub fn has_bakes(&self) -> bool {
+        !self.bakes.is_empty()
+    }
+
     /// Forget the boxes of the meshes nothing else holds any more, and every bake the last
     /// pass did not draw, whoever still holds it (a renderer or a frame in flight).
     pub fn sweep(&mut self) {
