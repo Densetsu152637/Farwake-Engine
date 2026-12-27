@@ -1,4 +1,4 @@
 ---
 section: Fixed
 ---
-- A shader the graphics compiler rejects while ray tracing, path tracing or the DLSS composite builds its pipeline now fails that step: ray tracing reports itself unavailable or the frame falls back as for other setup failures. Before, the error was not reported by the call that built the pipeline.
+- A shader the graphics compiler rejects while ray tracing, path tracing or frame generation builds a pipeline no longer enters the device's error log. Ray tracing and path tracing fall back with a reason, a rejected denoiser leaves its effect noisy, and a rejected DLSS composite still fails each frame that needs it.
