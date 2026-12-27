@@ -1,42 +1,43 @@
 {
   "acceptance": [
     {
-      "text": "Does a test generate a correct chain mapping and retarget poses (bases) for two rigs by bone name, reporting unmatched bones?",
       "done": false,
-      "origin": "ani-retarget-setup"
+      "origin": "ani-retarget-setup",
+      "text": "Does a test generate a correct chain mapping and retarget poses (bases) for two rigs by bone name, reporting unmatched bones?"
     },
     {
-      "text": "Do tests show retargeted feet keeping contact within tolerance through IK goals, speed-based planting and stride adjustment, each enabled by its own setting and off by default?",
       "done": false,
-      "origin": "ani-retarget-setup"
+      "origin": "ani-retarget-setup",
+      "text": "Does `cargo test -p engine-project --test animation retarget_feet` show retargeted feet keeping contact within tolerance through IK goals, speed-based planting and stride adjustment through the ani-root-motion stride warping, each enabled by its own setting and off by default?"
     },
     {
-      "text": "Does a test show one mirror swapping the left and right bone poses as expected for a clip pose, and mirroring twice returning the original?",
       "done": false,
-      "origin": "ani-retarget-setup"
+      "origin": "ani-retarget-setup",
+      "text": "Does a test show one mirror swapping the left and right bone poses as expected for a clip pose, and mirroring twice returning the original?"
     },
     {
-      "text": "Do the existing retarget tests in `cargo test -p engine-project --test animation` pass unchanged, showing hand-authored mappings produce the same output as before?",
       "done": false,
-      "origin": "ani-retarget-setup"
+      "origin": "ani-retarget-setup",
+      "text": "Do the existing retarget tests in `cargo test -p engine-project --test animation` pass unchanged, showing hand-authored mappings produce the same output as before?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "ani-foot-ik"
+    "ani-foot-ik",
+    "ani-root-motion"
   ],
   "forest": "F-ani-constraints",
   "group": "ani",
   "id": "ani-retarget-setup",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ani-038, ani-068, ani-070.",
+  "notes": "Priority medium. Closes ani-038, ani-068, ani-070. Stride adjustment calls the stride warping of ani-root-motion; add no second one.",
   "paths": [
     "crates/engine-animation/src/graph",
     "crates/engine-animation/src/retarget.rs",
-    "docs/animation-retargeting.md",
-    "crates/engine-project/tests/animation/animation_retarget.rs"
+    "crates/engine-project/tests/animation/animation_retarget.rs",
+    "docs/animation-retargeting.md"
   ],
   "prs": [],
   "repos": [],

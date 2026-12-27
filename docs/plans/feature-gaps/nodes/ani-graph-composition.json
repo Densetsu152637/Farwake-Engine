@@ -29,6 +29,11 @@
       "text": "Do existing animation graph tests (`cargo test -p engine-animation` and `cargo test -p engine-project --test animation`) pass unchanged for flat graph documents?",
       "done": false,
       "origin": "ani-graph-composition"
+    },
+    {
+      "done": false,
+      "origin": "ani-graph-composition",
+      "text": "Does `cargo test -p engine-animation graph_player_state` read the active state and transition progress of every state machine and sub-machine of a GraphPlayer, set them on a second player that then gives the same pose, and reject unknown states with a typed error?"
     }
   ],
   "aliases": [],
@@ -42,7 +47,7 @@
   "id": "ani-graph-composition",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ani-013, ani-016.",
+  "notes": "Priority medium. Closes ani-013, ani-016. The GraphPlayer state accessors serve net-remote-presentation.",
   "paths": [
     "crates/engine-animation/src/graph",
     "crates/engine-project-core/src/graphs.rs",

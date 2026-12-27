@@ -1502,6 +1502,12 @@
       "note": "joined trees ast-play-debug and gam-text-script-debug of forest F-ast-play-debug",
       "op": "forest-join",
       "rev": 126
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees vfx-effect-shaders and mat-displacement of forest F-mat-displacement",
+      "op": "forest-join",
+      "rev": 127
     }
   ],
   "schema": 3,

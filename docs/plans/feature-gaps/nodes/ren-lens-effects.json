@@ -40,7 +40,8 @@
   "blockedReason": "",
   "depends": [
     "fnd-components-split",
-    "fnd-scene3d-split"
+    "fnd-scene3d-split",
+    "fnd-scene-extract"
   ],
   "forest": "F-lit-editor-tools",
   "group": "ren",

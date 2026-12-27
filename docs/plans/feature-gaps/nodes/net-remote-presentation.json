@@ -48,7 +48,7 @@
   "id": "net-remote-presentation",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes net-050, net-051, net-120. This node adds the readable and settable graph parameters and state on the entity and permits animation players on remote replicas only when animation sync is configured, keeping today's refusal otherwise (POSE_WRITERS in replica.rs and attach.rs, and the replica check in animation_graph.rs). Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project-core/src/simulation/descriptors.rs, crates/engine-project-core/src/simulation/mod.rs, crates/engine-project-net/src/networking/mod.rs. Montage playback comes from ani-montage-slots; replicate its state and add no second montage player.",
+  "notes": "Priority high. Closes net-050, net-051, net-120. This node adds the readable and settable graph parameters and state on the entity and permits animation players on remote replicas only when animation sync is configured, keeping today's refusal otherwise (POSE_WRITERS in replica.rs and attach.rs, and the replica check in animation_graph.rs). Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project-core/src/simulation/descriptors.rs, crates/engine-project-core/src/simulation/mod.rs, crates/engine-project-net/src/networking/mod.rs. Montage playback comes from ani-montage-slots; replicate its state and add no second montage player. State and slot read and set come from the GraphPlayer accessors of ani-graph-composition and ani-montage-slots; this node does not edit engine-animation.",
   "paths": [
     "crates/engine-network/src/state.rs",
     "crates/engine-project-core/src/networking",

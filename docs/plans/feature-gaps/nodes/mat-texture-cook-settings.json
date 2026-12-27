@@ -29,6 +29,11 @@
       "done": false,
       "origin": "mat-texture-cook-settings",
       "text": "Does `cargo test -p engine-editor texture_cook_result` show the edt-import texture viewer giving, for each target platform, the cooked format, size and mip count that a cook with the current overrides produces?"
+    },
+    {
+      "done": false,
+      "origin": "mat-texture-cook-settings",
+      "text": "Does `cargo test -p engine-editor texture_mip_preview` show the edt-import texture viewer displaying each mip level that a cook with the current overrides generates?"
     }
   ],
   "aliases": [],

@@ -16,7 +16,7 @@
       "origin": "edt-import"
     },
     {
-      "text": "Does an editor test show the texture viewer displaying each channel, size, format and each mip level?",
+      "text": "Does `cargo test -p engine-editor texture_viewer` show the viewer displaying each channel, size, format and every mip level the loaded texture has (one level for a source without mips)?",
       "done": false,
       "origin": "edt-import"
     },
@@ -42,7 +42,7 @@
   "id": "edt-import",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes edt-071, edt-072, edt-100. Expects: assets: texture cooking with mips and BC formats from performance node block-textures, which this node only configures and previews. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs, crates/engine-project-core/src/schema/model.rs; these are not path conflicts. Reuse the reimport and watcher of ast-import-settings; hooks belong to ast-importers. This node adds only the panel, consent prompt and viewer. The auto-reimport opt-in is a per-user editor setting, never read from the project. The viewer saves no compression settings; mat-texture-cook-settings adds them later. Registration lines allowed in: crates/engine-editor/src/controller.rs, crates/engine-editor/Cargo.toml (an engine-assets dependency line if the registry needs it). The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. Where ast-import-settings reimport covers models only, this node adds texture and audio reimport in its controller module through the same transaction.",
+  "notes": "Priority high. Closes edt-071, edt-100. Expects: assets: texture cooking with mips and BC formats from performance node block-textures, which this node only configures and previews. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs, crates/engine-project-core/src/schema/model.rs; these are not path conflicts. Reuse the reimport and watcher of ast-import-settings; hooks belong to ast-importers. This node adds only the panel, consent prompt and viewer. The auto-reimport opt-in is a per-user editor setting, never read from the project. The viewer saves no compression settings; mat-texture-cook-settings adds them later. Registration lines allowed in: crates/engine-editor/src/controller.rs, crates/engine-editor/Cargo.toml (an engine-assets dependency line if the registry needs it). The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. Where ast-import-settings reimport covers models only, this node adds texture and audio reimport in its controller module through the same transaction. Preview of generated mip levels is in mat-texture-cook-settings.",
   "paths": [
     "crates/engine-editor-settings/src/lib.rs",
     "crates/engine-editor/src/controller/import.rs",

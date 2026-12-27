@@ -1,39 +1,40 @@
 {
   "acceptance": [
     {
-      "text": "Does a bake test with a transformed mesh-only wall and a transformed collider-only wall find paths going around each, with no hand-authored obstacle?",
       "done": false,
-      "origin": "ais-navmesh-bake"
+      "origin": "ais-navmesh-bake",
+      "text": "Does a bake test with a transformed mesh-only wall and a transformed collider-only wall find paths going around each, with no hand-authored obstacle?"
     },
     {
-      "text": "Does a bake test show box, ball, capsule, cylinder, convex hull, trimesh, heightfield and compound colliders each shaping the mesh, and sensor colliders ignored?",
       "done": false,
-      "origin": "ais-navmesh-bake"
+      "origin": "ais-navmesh-bake",
+      "text": "Does a bake test show box, ball, capsule, cylinder, convex hull, trimesh, heightfield and compound colliders each shaping the mesh, and sensor colliders ignored?"
     },
     {
-      "text": "Does a bake test show an authored modifier volume changing the area type, and another excluding geometry?",
       "done": false,
-      "origin": "ais-navmesh-bake"
+      "origin": "ais-navmesh-bake",
+      "text": "Does a bake test show an authored modifier volume changing the area type, and another excluding geometry?"
     },
     {
-      "text": "With link generation enabled, does a test show jump links and drop links across a gap and a ledge, and none of either when disabled?",
       "done": false,
-      "origin": "ais-navmesh-bake"
+      "origin": "ais-navmesh-bake",
+      "text": "With link generation enabled, does `cargo test -p engine-project navmesh_generated_links` show jump links and drop links across a gap and a ledge, with a route and a move_to agent crossing a generated link of each kind, and neither kind of link when disabled?"
     },
     {
-      "text": "Does a test show collected scene geometry over each of the BakeInput vertex, triangle and obstacle limits failing with a typed error and no partial mesh?",
       "done": false,
-      "origin": "ais-navmesh-bake"
+      "origin": "ais-navmesh-bake",
+      "text": "Does a test show collected scene geometry over each of the BakeInput vertex, triangle and obstacle limits failing with a typed error and no partial mesh?"
     },
     {
-      "text": "Do existing authored-triangle documents bake identically, shown by a test comparing baked output?",
       "done": false,
-      "origin": "ais-navmesh-bake"
+      "origin": "ais-navmesh-bake",
+      "text": "Do existing authored-triangle documents bake identically, shown by a test comparing baked output?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "ais-movement",
     "ais-navmesh-queries"
   ],
   "forest": "F-ais-navmesh-bake",
@@ -41,16 +42,18 @@
   "id": "ais-navmesh-bake",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ais-036, ais-042, ais-044. Expects: Physics: collider shape geometry readable from scene data. New bake inputs (link generation and the like) are serde-default fields of BakeSettings, which existing literals fill with ..Default; BakeInput and NavMeshDocument keep their shape. A scene-placed modifier volume, if used, is a component in simulation types and descriptors. Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project/src/simulation/mod.rs.",
+  "notes": "Priority high. Closes ais-036, ais-042, ais-044. Expects: Physics: collider shape geometry readable from scene data. New bake inputs (link generation and the like) are serde-default fields of BakeSettings, which existing literals fill with ..Default; BakeInput and NavMeshDocument keep their shape. A scene-placed modifier volume, if used, is a component in simulation types and descriptors. Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project/src/simulation/mod.rs. Generated links reach routes and agents through the ais-movement overlay (navmesh/overlay.rs, filled by crowds.rs); add no second link path.",
   "paths": [
     "crates/engine-mcp/src/tools/navigation.rs",
+    "crates/engine-navigation/src/navmesh.rs",
     "crates/engine-navigation/src/navmesh/bake.rs",
+    "crates/engine-navigation/src/navmesh/overlay.rs",
     "crates/engine-project-core/src/simulation/descriptors.rs",
     "crates/engine-project-core/src/simulation/navmesh.rs",
+    "crates/engine-project-core/src/simulation/types.rs",
+    "crates/engine-project-sim/src/simulation/crowds.rs",
     "crates/engine-project-world/src/world/terrain/navigation.rs",
-    "docs/navigation.md",
-    "crates/engine-navigation/src/navmesh.rs",
-    "crates/engine-project-core/src/simulation/types.rs"
+    "docs/navigation.md"
   ],
   "prs": [],
   "repos": [],

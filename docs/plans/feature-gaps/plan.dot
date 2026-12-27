@@ -272,6 +272,7 @@ digraph plan {
   "gam-debug-tools" -> "ais-live-debug";
   "ais-navmesh-queries" -> "ais-movement";
   "phy-character-modes" -> "ais-movement";
+  "ais-movement" -> "ais-navmesh-bake";
   "ais-navmesh-queries" -> "ais-navmesh-bake";
   "ais-movement" -> "ais-navmesh-tiles";
   "ais-navmesh-bake" -> "ais-navmesh-tiles";
@@ -309,6 +310,7 @@ digraph plan {
   "ani-layers-additive" -> "ani-montage-slots";
   "fnd-script-builtins" -> "ani-montage-slots";
   "ani-foot-ik" -> "ani-retarget-setup";
+  "ani-root-motion" -> "ani-retarget-setup";
   "ani-clip-curves-sync" -> "ani-root-motion";
   "fnd-script-builtins" -> "ani-root-motion";
   "phy-character-modes" -> "ani-root-motion";
@@ -324,6 +326,7 @@ digraph plan {
   "wld-prefab-links" -> "ast-content-archive";
   "wld-scene-loading" -> "ast-content-archive";
   "ast-content-archive" -> "ast-content-packs";
+  "edt-extensions" -> "ast-content-packs";
   "mat-texture-import" -> "ast-content-packs";
   "ast-content-archive" -> "ast-content-updates";
   "ast-crash-symbols" -> "ast-crash-native";
@@ -335,6 +338,7 @@ digraph plan {
   "gam-text-script-debug" -> "ast-play-debug";
   "ast-perf-markers" -> "ast-timeline-captures";
   "edt-shell-registries" -> "ast-timeline-captures";
+  "gam-debug-tools" -> "ast-timeline-captures";
   "net-diagnostics" -> "ast-timeline-captures";
   "ren-take-replay" -> "ast-timeline-captures";
   "aud-mix-tree" -> "aud-bus-effects";
@@ -367,15 +371,18 @@ digraph plan {
   "ani-clip-curves-sync" -> "edt-anim-editors";
   "ani-graph-composition" -> "edt-anim-editors";
   "ani-layers-additive" -> "edt-anim-editors";
+  "edt-anim-clip-editor" -> "edt-anim-editors";
   "edt-play-session" -> "edt-anim-editors";
   "edt-shell-registries" -> "edt-anim-editors";
   "ani-retarget-setup" -> "edt-anim-skeleton-viewer";
   "ani-skeleton-modular" -> "edt-anim-skeleton-viewer";
+  "edt-anim-clip-editor" -> "edt-anim-skeleton-viewer";
   "edt-shell-registries" -> "edt-anim-skeleton-viewer";
   "ast-asset-database" -> "edt-audit";
   "edt-shell-registries" -> "edt-audit";
   "edt-inspector" -> "edt-extensions";
   "edt-shell-registries" -> "edt-extensions";
+  "fnd-script-builtins" -> "edt-extensions";
   "edt-shell-registries" -> "edt-geometry";
   "ast-import-settings" -> "edt-import";
   "edt-shell-registries" -> "edt-import";
@@ -498,6 +505,7 @@ digraph plan {
   "lit-lightmap-shading" -> "lit-rt-hit-lighting";
   "lit-rt-geometry" -> "lit-rt-hit-lighting";
   "fnd-components-split" -> "lit-screen-space";
+  "fnd-scene-extract" -> "lit-screen-space";
   "fnd-components-split" -> "lit-shadow-budget";
   "fnd-scene3d-split" -> "lit-shadow-budget";
   "fnd-components-split" -> "lit-shared-wind";
@@ -521,10 +529,13 @@ digraph plan {
   "fnd-scene3d-split" -> "mat-authoring-diagnostics";
   "fnd-scene-extract" -> "mat-authoring-diagnostics";
   "mat-graph-nodes" -> "mat-authoring-diagnostics";
+  "mat-graph-outputs" -> "mat-authoring-diagnostics";
   "ren-debug-views" -> "mat-authoring-diagnostics";
   "fnd-scene3d-split" -> "mat-displacement";
   "mat-graph-outputs" -> "mat-displacement";
+  "ren-view-layers" -> "mat-displacement";
   "plt-server-gpu-free" -> "mat-graph-nodes";
+  "edt-anim-editors" -> "mat-graph-outputs";
   "edt-shell-registries" -> "mat-graph-outputs";
   "mat-graph-nodes" -> "mat-graph-outputs";
   "mat-params-instances" -> "mat-graph-outputs";
@@ -618,6 +629,7 @@ digraph plan {
   "phy-character-modes" -> "phy-fields-wind";
   "phy-destruction-structure" -> "phy-fields-wind";
   "phy-forces-motion" -> "phy-fields-wind";
+  "vfx-particle-motion" -> "phy-fields-wind";
   "fnd-script-builtins" -> "phy-forces-motion";
   "phy-body-properties" -> "phy-forces-motion";
   "ast-perf-markers" -> "phy-threading-batch";
@@ -634,11 +646,13 @@ digraph plan {
   "net-social" -> "plt-store-services";
   "uiu-pointer-platform" -> "plt-store-services";
   "plt-xr-host" -> "plt-xr-composition";
+  "edt-shell-registries" -> "plt-xr-interaction";
   "fnd-components-split" -> "plt-xr-interaction";
   "plt-xr-host" -> "plt-xr-interaction";
   "fnd-components-split" -> "ren-antialiasing";
   "fnd-scene3d-split" -> "ren-antialiasing";
   "mat-render-state" -> "ren-antialiasing";
+  "ren-view-layers" -> "ren-antialiasing";
   "fnd-components-split" -> "ren-camera-views";
   "fnd-scene3d-split" -> "ren-camera-views";
   "fnd-scene-extract" -> "ren-camera-views";
@@ -646,11 +660,13 @@ digraph plan {
   "ren-view-layers" -> "ren-camera-views";
   "fnd-script-builtins" -> "ren-capture";
   "mat-render-targets" -> "ren-capture";
+  "ren-take-replay" -> "ren-capture";
   "fnd-components-split" -> "ren-fsr";
   "ren-resolution-scale" -> "ren-fsr";
   "ren-debug-views" -> "ren-gpu-capture";
   "fnd-components-split" -> "ren-lens-effects";
   "fnd-scene3d-split" -> "ren-lens-effects";
+  "fnd-scene-extract" -> "ren-lens-effects";
   "fnd-components-split" -> "ren-resolution-scale";
   "fnd-components-split" -> "ren-view-layers";
   "fnd-scene3d-split" -> "ren-view-layers";
@@ -704,11 +720,13 @@ digraph plan {
   "wld-prefab-spawn" -> "vfx-effect-instances";
   "wld-sequence-tracks" -> "vfx-effect-instances";
   "edt-shell-registries" -> "vfx-effect-scalability";
+  "fnd-play-channel" -> "vfx-effect-scalability";
   "fnd-scene-extract" -> "vfx-effect-scalability";
   "plt-scalability" -> "vfx-effect-scalability";
   "vfx-effect-instances" -> "vfx-effect-scalability";
   "vfx-emission-timing" -> "vfx-effect-scalability";
   "aud-mix-inspection" -> "vfx-effect-shaders";
+  "mat-displacement" -> "vfx-effect-shaders";
   "mat-graph-nodes" -> "vfx-effect-shaders";
   "vfx-emission-shapes" -> "vfx-effect-shaders";
   "vfx-module-stack" -> "vfx-effect-shaders";
@@ -717,6 +735,7 @@ digraph plan {
   "vfx-emission-timing" -> "vfx-emission-shapes";
   "fnd-components-split" -> "vfx-emission-timing";
   "fnd-scene-extract" -> "vfx-emission-timing";
+  "vfx-cpu-particles-events" -> "vfx-module-stack";
   "vfx-effect-instances" -> "vfx-module-stack";
   "vfx-particle-appearance" -> "vfx-module-stack";
   "vfx-particle-motion" -> "vfx-module-stack";
@@ -725,6 +744,7 @@ digraph plan {
   "fnd-scene-extract" -> "vfx-particle-motion";
   "lit-shared-wind" -> "vfx-particle-motion";
   "vfx-emission-timing" -> "vfx-particle-motion";
+  "lit-translucent-particles" -> "vfx-particle-shading";
   "vfx-particle-appearance" -> "vfx-particle-shading";
   "edt-shell-registries" -> "vfx-preview-templates";
   "vfx-effect-instances" -> "vfx-preview-templates";
@@ -785,6 +805,7 @@ digraph plan {
   "wld-sequence-tracks" -> "wld-sequence-clips";
   "ani-clip-curves-sync" -> "wld-sequence-editor";
   "ani-import-fidelity" -> "wld-sequence-editor";
+  "ani-root-motion" -> "wld-sequence-editor";
   "edt-anim-clip-editor" -> "wld-sequence-editor";
   "edt-navigation" -> "wld-sequence-editor";
   "edt-shell-registries" -> "wld-sequence-editor";
