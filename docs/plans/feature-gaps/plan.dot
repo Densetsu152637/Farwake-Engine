@@ -710,6 +710,7 @@ digraph plan {
   "uiu-paint-api" -> "uiu-vector-atlas";
   "fnd-scene-extract" -> "vfx-cpu-particles-events";
   "fnd-script-builtins" -> "vfx-cpu-particles-events";
+  "vfx-particle-appearance" -> "vfx-cpu-particles-events";
   "vfx-particle-motion" -> "vfx-cpu-particles-events";
   "ani-skeleton-modular" -> "vfx-effect-instances";
   "fnd-scene-extract" -> "vfx-effect-instances";
@@ -745,6 +746,7 @@ digraph plan {
   "lit-shared-wind" -> "vfx-particle-motion";
   "vfx-emission-timing" -> "vfx-particle-motion";
   "lit-translucent-particles" -> "vfx-particle-shading";
+  "vfx-effect-shaders" -> "vfx-particle-shading";
   "vfx-particle-appearance" -> "vfx-particle-shading";
   "edt-shell-registries" -> "vfx-preview-templates";
   "vfx-effect-instances" -> "vfx-preview-templates";
