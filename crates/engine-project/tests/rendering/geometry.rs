@@ -76,3 +76,77 @@ fn authored_geometry_reuses_static_bakes_and_bypasses_disabled_profiles() {
     let frame = game.extract_scene_frame().unwrap();
     assert!(frame.meshes.iter().any(|draw| draw.mesh.uv2.is_empty()));
 }
+
+fn geometry_runtime(count: usize) -> (Runtime, tempfile::TempDir) {
+    let dir = fixture();
+    let mut mesh = Mesh::default();
+    slab(&mut mesh, 0., 0.2);
+    let mut assets = vec![json!({"id":"next","kind":"scene","path":"next.json"})];
+    let camera = json!({"id":"camera","name":"Camera","components":{"Transform":{"position":[0,0,4]},"Camera3D":{}}});
+    let mut entities = vec![camera.clone()];
+    for index in 0..=count {
+        let id = format!("slab-{index}");
+        let path = format!("{id}.cgmesh");
+        fs::write(dir.path().join(&path), serde_json::to_vec(&mesh).unwrap()).unwrap();
+        assets.push(json!({"id":id,"kind":"mesh","path":path}));
+        let entity = json!({"id":id,"name":id,"components":{"Transform":{"position":[0,0,0]},"MeshRenderer":{"mesh":id},"MeshMaterial":{"subsurface":{"quality":"geometry"}}}});
+        if index < count {
+            entities.push(entity);
+        } else {
+            let next = json!({"schema":1,"scene_id":"next","entities":[camera,entity]});
+            fs::write(
+                dir.path().join("next.json"),
+                serde_json::to_vec(&next).unwrap(),
+            )
+            .unwrap();
+        }
+    }
+    let scene = json!({"schema":1,"scene_id":"scene","entities":entities});
+    fs::write(
+        dir.path().join("scene.json"),
+        serde_json::to_vec(&scene).unwrap(),
+    )
+    .unwrap();
+    let project = json!({"schema":1,"name":"bakes","startup_scene":"scene.json","assets":assets});
+    let path = dir.path().join("project.json");
+    fs::write(&path, serde_json::to_vec(&project).unwrap()).unwrap();
+    (Runtime::new(Project::load(path).unwrap()).unwrap(), dir)
+}
+
+#[test]
+fn scene_switch_reclaims_unreferenced_bakes_before_applying_the_limit() {
+    let (mut game, _dir) = geometry_runtime(128);
+    game.start().unwrap();
+    let frame = game.extract_scene_frame().unwrap();
+    assert_eq!(frame.meshes.len(), 128);
+    drop(frame);
+    game.request_scene("next", "", "").unwrap();
+    game.tick(1. / 60., Default::default()).unwrap();
+    let next = game.extract_scene_frame().unwrap();
+    assert_eq!(next.meshes.len(), 1);
+    assert_eq!(next.meshes[0].id, "slab-128");
+}
+
+#[test]
+fn inserting_motion_invalidates_a_retained_geometry_draw() {
+    let (mut game, _dir) = geometry_runtime(1);
+    assert_eq!(game.extract_scene_frame().unwrap().meshes.len(), 1);
+    let id = game.entity("slab-0").unwrap();
+    game.app_mut()
+        .world_mut()
+        .entity_mut(id)
+        .insert(MeshMotion::default());
+    let retained = game
+        .extract_scene_frame()
+        .expect_err("retained bake accepted motion");
+    let scratch = game
+        .extract_scene_frame_from_scratch()
+        .expect_err("scratch bake accepted motion");
+    assert_eq!(retained.diagnostics[0].code, "material.subsurface.geometry");
+    assert_eq!(retained.diagnostics[0].code, scratch.diagnostics[0].code);
+    game.app_mut()
+        .world_mut()
+        .entity_mut(id)
+        .remove::<MeshMotion>();
+    assert_eq!(game.extract_scene_frame().unwrap().meshes.len(), 1);
+}

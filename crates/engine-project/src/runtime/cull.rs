@@ -302,6 +302,9 @@ impl MeshBounds {
         if let Some((_, baked)) = self.1.get(&key) {
             return Ok(baked.clone());
         }
+        // A scene reset drops the previous records before this pass, but
+        // the regular sweep only runs after a successful extraction.
+        self.sweep_bakes();
         // Bound the total expansion and quadratic work per live cache.
         let faces: usize = self
             .1
@@ -322,6 +325,10 @@ impl MeshBounds {
     /// Forget the meshes nothing else holds any more.
     pub fn sweep(&mut self) {
         self.0.retain(|_, (mesh, _)| Arc::strong_count(mesh) > 1);
+        self.sweep_bakes();
+    }
+
+    fn sweep_bakes(&mut self) {
         if !self.1.is_empty() {
             self.1
                 .retain(|_, (src, baked)| src.strong_count() > 0 && Arc::strong_count(baked) > 1);

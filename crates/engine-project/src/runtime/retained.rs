@@ -9,7 +9,7 @@
 //!    which components exist) and rebuilds the record of an entity only when something it
 //!    renders from changed since the previous extraction: the tick of `MeshRenderer`,
 //!    `GeometryOverride`, `MeshMaterial`, `MeshLightmap`, `MeshLods`, `HiZOccluder`,
-//!    `AuthoredId`, `Transform` or `Parent`, the set of those components it has, or an
+//!    `AuthoredId`, `Transform` or `Parent`, the presence of those components or `MeshMotion`, or an
 //!    ancestor's `Transform` or `Parent`;
 //! 2. drops the records of entities it did not meet (despawned, or without a `MeshRenderer`
 //!    any more);
@@ -72,9 +72,9 @@ use glam::Mat4;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Mask(u16);
 impl Mask {
-    /// The bit of a generated tile chunk (the last of [`Mask::of`]'s flags).
+    /// The bit of a generated tile chunk in [`Mask::of`].
     const TILE: u16 = 1 << 9;
-    fn of(present: [bool; 10]) -> Self {
+    fn of(present: [bool; 11]) -> Self {
         Self(
             present
                 .iter()
@@ -106,12 +106,14 @@ type RowData = (
     Option<Ref<'static, crate::Parent>>,
     Has<crate::simulation::physics::Fractured>,
     Has<crate::world::tilemap::TileChunkRender>,
+    Has<MeshMotion>,
 );
 
 /// Register the components of [`RowData`]: a typed query over a component that was never
 /// registered matches nothing, so the walk needs all of them known, used or not.
 pub(super) fn register_components(world: &mut World) {
     world.register_component::<MeshRenderer>();
+    world.register_component::<MeshMotion>();
     world.register_component::<crate::GeometryOverride>();
     world.register_component::<MeshMaterial>();
     world.register_component::<MeshLightmap>();
@@ -218,6 +220,7 @@ fn mask_of(row: &Row) -> Mask {
         parent,
         fractured,
         tile,
+        motion,
     ) = row;
     Mask::of([
         transform.is_some(),
@@ -230,6 +233,7 @@ fn mask_of(row: &Row) -> Mask {
         id.is_some(),
         *fractured,
         *tile,
+        *motion,
     ])
 }
 
@@ -249,7 +253,7 @@ impl Record {
         newer: &impl Fn(Tick) -> bool,
         rigid_updates: bool,
     ) -> Result<Update> {
-        let (entity, renderer, geometry, material, lightmap, lods, occluder, id, tr, parent, _, _) =
+        let (entity, renderer, geometry, material, lightmap, lods, occluder, id, tr, parent, ..) =
             row;
         if self.volatile
             || self.mask != mask
