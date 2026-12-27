@@ -594,54 +594,65 @@ fn engine_occlusion(uv: vec2<f32>) -> f32 { return 1.0; }"
 mod tests {
     use super::*;
 
-    /// Call sites of the function `name` in `function` and everything it calls.
+    /// Calls of the function `name` once everything `function` calls is inlined:
+    /// a function called twice counts its own calls twice.
     fn call_sites(module: &naga::Module, function: &naga::Function, name: &str) -> usize {
         fn walk(
             module: &naga::Module,
             block: &naga::Block,
-            seen: &mut Vec<naga::Handle<naga::Function>>,
             calls: &mut Vec<naga::Handle<naga::Function>>,
         ) {
             use naga::Statement as S;
             for statement in block {
                 match statement {
-                    S::Block(b) => walk(module, b, seen, calls),
+                    S::Block(b) => walk(module, b, calls),
                     S::If { accept, reject, .. } => {
-                        walk(module, accept, seen, calls);
-                        walk(module, reject, seen, calls);
+                        walk(module, accept, calls);
+                        walk(module, reject, calls);
                     }
                     S::Switch { cases, .. } => {
                         for case in cases {
-                            walk(module, &case.body, seen, calls);
+                            walk(module, &case.body, calls);
                         }
                     }
                     S::Loop {
                         body, continuing, ..
                     } => {
-                        walk(module, body, seen, calls);
-                        walk(module, continuing, seen, calls);
+                        walk(module, body, calls);
+                        walk(module, continuing, calls);
                     }
                     S::Call { function, .. } => {
                         calls.push(*function);
-                        if !seen.contains(function) {
-                            seen.push(*function);
-                            walk(module, &module.functions[*function].body, seen, calls);
-                        }
+                        walk(module, &module.functions[*function].body, calls);
                     }
                     _ => {}
                 }
             }
         }
-        let (mut seen, mut calls) = (Vec::new(), Vec::new());
-        walk(module, &function.body, &mut seen, &mut calls);
+        let mut calls = Vec::new();
+        walk(module, &function.body, &mut calls);
         calls
             .iter()
             .filter(|&&f| module.functions[f].name.as_deref() == Some(name))
             .count()
     }
 
-    /// Each call of the per-light path inlines every shadow filter; a second one
-    /// lost the device on NVIDIA's Vulkan driver (see `engine_direct_at`).
+    #[test]
+    fn call_sites_count_every_inlined_copy() {
+        let module = validate_wgsl(
+            "fn leaf() {}
+            fn helper() { leaf(); }
+            @compute @workgroup_size(1) fn cs_main() { helper(); helper(); }",
+        )
+        .unwrap();
+        assert_eq!(
+            call_sites(&module, &module.entry_points[0].function, "leaf"),
+            2
+        );
+    }
+
+    /// Each call of the per-light path inlines every shadow filter; keep one (see
+    /// `engine_direct_at`).
     #[test]
     fn lit_shaders_reach_the_per_light_path_from_one_call_site() {
         let plain = LIT_WGSL.to_owned();

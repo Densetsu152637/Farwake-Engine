@@ -442,9 +442,9 @@ fn engine_direct_lighting_with_sun(surface: EngineSurface, world: vec3<f32>, v: 
 }
 
 // One loop over the directional and then the local lights, with a single call of
-// engine_light_at. The whole per-light path, every shadow filter included, is
-// inlined at each call: with a call per light list, NVIDIA driver 621.47 lost the
-// device (RTX 5080, Vulkan). Keep it the only one.
+// engine_light_at. With four call sites, one per light list, NVIDIA driver 621.47
+// lost the device (RTX 5080, Vulkan); with one it did not. The amount of inlined
+// code (every shadow filter at each call) is suspected. Keep it the only one.
 fn engine_direct_at(point: EngineLightPoint, frag: vec2<f32>, sun: f32) -> vec3<f32> {
     let directional = engine_lights.counts.y;
     // Every local light, or those of the fragment's cluster.
