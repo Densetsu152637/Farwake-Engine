@@ -45,6 +45,7 @@
   "blockedReason": "",
   "depends": [
     "lit-translucent-particles",
+    "mat-render-state",
     "vfx-effect-shaders",
     "vfx-particle-appearance"
   ],
