@@ -1,0 +1,27 @@
+graph TD
+  n0["block-textures"]
+  n1["cloud-quality"]
+  n2["default-ocean"]
+  n3["denoiser-memory"]
+  n4["dx12-startup"]
+  n5["extraction-copies"]
+  n6["foliage-shadows"]
+  n7["frame-gate"]
+  n8["light-loop"]
+  n9["mesh-levels"]
+  n10["motion-120"]
+  n11["ocean-volume"]
+  n12["probe-batches"]
+  n13["resolution"]
+  n14["shader-cache"]
+  n15["shadow-batches"]
+  n11 --> n2
+  n8 --> n4
+  n10 --> n5
+  n14 --> n7
+  n15 --> n9
+  n15 --> n12
+  n14 --> n13
+  n14 --> n15
+  classDef done fill:#d4f4d4
+  class n11 done

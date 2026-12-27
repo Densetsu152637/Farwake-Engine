@@ -1,0 +1,36 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "shadow-batches",
+      "text": "One caster at a coarser level leaves the other casters instanced. Draw calls are counted before and after."
+    },
+    {
+      "done": false,
+      "origin": "shadow-batches",
+      "text": "Distant casters can use a coarser level with an authored bias."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "shader-cache"
+  ],
+  "forest": "F-shadow-batches",
+  "group": "frame",
+  "id": "shadow-batches",
+  "issues": [],
+  "kind": "pr",
+  "notes": "",
+  "paths": [
+    "crates/engine-render-pipeline/src/builtin/mesh"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Keep shadow casters batched across detail levels",
+  "tree": "shadow-batches"
+}

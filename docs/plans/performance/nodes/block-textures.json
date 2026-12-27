@@ -1,0 +1,35 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "block-textures",
+      "text": "Imported textures get mips and BC7 or BC5 data with an RGBA8 fallback."
+    },
+    {
+      "done": false,
+      "origin": "block-textures",
+      "text": "Memory, upload bytes and image error are measured on one scene."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-block-textures",
+  "group": "assets",
+  "id": "block-textures",
+  "issues": [],
+  "kind": "pr",
+  "notes": "",
+  "paths": [
+    "crates/engine-assets",
+    "crates/engine-tooling"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Cook compressed textures with mips",
+  "tree": "block-textures"
+}

@@ -1,0 +1,29 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "foliage-shadows",
+      "text": "Shadow tiles skip cells outside their view and do not copy the level tracker. Instances visited are counted before and after."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-denoiser-memory",
+  "group": "world",
+  "id": "foliage-shadows",
+  "issues": [],
+  "kind": "pr",
+  "notes": "",
+  "paths": [
+    "crates/engine-world-render/src/foliage"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Cull foliage cells before shadow instances",
+  "tree": "foliage-shadows"
+}

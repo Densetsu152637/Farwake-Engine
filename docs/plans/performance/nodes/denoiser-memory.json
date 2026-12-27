@@ -1,0 +1,29 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "denoiser-memory",
+      "text": "Bytes allocated at 3840 by 2160 are reported for each signal before and after, with image tests unchanged."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-denoiser-memory",
+  "group": "resolution",
+  "id": "denoiser-memory",
+  "issues": [],
+  "kind": "pr",
+  "notes": "",
+  "paths": [
+    "crates/engine-render-rt/src/denoiser.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Size denoiser targets to their signals",
+  "tree": "denoiser-memory"
+}

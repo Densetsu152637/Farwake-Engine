@@ -1,0 +1,37 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "resolution",
+      "text": "Frame time and image difference are measured for each upscaler quality at 3840 by 2160."
+    },
+    {
+      "done": false,
+      "origin": "resolution",
+      "text": "A frame-time target lowers and restores the render scale without visible oscillation. The default choice is recorded with the owner."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "shader-cache"
+  ],
+  "forest": "F-frame-gate",
+  "group": "resolution",
+  "id": "resolution",
+  "issues": [],
+  "kind": "pr",
+  "notes": "",
+  "paths": [
+    "crates/engine-desktop/src/renderer",
+    "crates/engine-project-core/src/rendering3d/upscaling.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Offer a 4K quality preset and dynamic resolution",
+  "tree": "resolution"
+}

@@ -1,0 +1,28 @@
+digraph plan {
+  rankdir=LR;
+  node [shape=box];
+  "block-textures" [label="block-textures\npending"];
+  "cloud-quality" [label="cloud-quality\npending"];
+  "default-ocean" [label="default-ocean\npending"];
+  "denoiser-memory" [label="denoiser-memory\npending"];
+  "dx12-startup" [label="dx12-startup\npending"];
+  "extraction-copies" [label="extraction-copies\npending"];
+  "foliage-shadows" [label="foliage-shadows\npending"];
+  "frame-gate" [label="frame-gate\npending"];
+  "light-loop" [label="light-loop\nin progress"];
+  "mesh-levels" [label="mesh-levels\npending"];
+  "motion-120" [label="motion-120\npending"];
+  "ocean-volume" [label="ocean-volume\ndone"];
+  "probe-batches" [label="probe-batches\npending"];
+  "resolution" [label="resolution\npending"];
+  "shader-cache" [label="shader-cache\nin progress"];
+  "shadow-batches" [label="shadow-batches\npending"];
+  "ocean-volume" -> "default-ocean";
+  "light-loop" -> "dx12-startup";
+  "motion-120" -> "extraction-copies";
+  "shader-cache" -> "frame-gate";
+  "shadow-batches" -> "mesh-levels";
+  "shadow-batches" -> "probe-batches";
+  "shader-cache" -> "resolution";
+  "shader-cache" -> "shadow-batches";
+}

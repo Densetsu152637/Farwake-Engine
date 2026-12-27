@@ -1,0 +1,31 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "probe-batches",
+      "text": "100 copies of a mesh across a blend band share one batch, and 5,000 copies render."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "shadow-batches"
+  ],
+  "forest": "F-probe-batches",
+  "group": "frame",
+  "id": "probe-batches",
+  "issues": [],
+  "kind": "pr",
+  "notes": "",
+  "paths": [
+    "crates/engine-render-pipeline/src/indirect"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Move probe weights to instance data",
+  "tree": "probe-batches"
+}

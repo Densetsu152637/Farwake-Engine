@@ -1,0 +1,37 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "dx12-startup",
+      "text": "The first lit frame is measured with DXC and FXC before and after."
+    },
+    {
+      "done": false,
+      "origin": "dx12-startup",
+      "text": "Development runs use DXC when it is available and report the compiler in use."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "light-loop"
+  ],
+  "forest": "F-dx12-startup",
+  "group": "startup",
+  "id": "dx12-startup",
+  "issues": [],
+  "kind": "pr",
+  "notes": "",
+  "paths": [
+    "crates/engine-render-pipeline",
+    "crates/engine-render-wgpu"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Compile DirectX 12 shaders in parallel",
+  "tree": "dx12-startup"
+}

@@ -1,0 +1,37 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "frame-gate",
+      "text": "A deterministic check counts shader compositions, allocations and draw calls of a fixed scene and fails on growth."
+    },
+    {
+      "done": false,
+      "origin": "frame-gate",
+      "text": "A documented command reports CPU and GPU frame time at 3840 by 2160 for the reference scenes."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "shader-cache"
+  ],
+  "forest": "F-frame-gate",
+  "group": "measurement",
+  "id": "frame-gate",
+  "issues": [],
+  "kind": "pr",
+  "notes": "",
+  "paths": [
+    ".github/workflows/ci.yml",
+    "crates/engine-replay"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Fail CI when CPU frame work regresses",
+  "tree": "frame-gate"
+}
