@@ -24,6 +24,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "ais-pcg-graph-runtime",
     "ais-pcg-sampling",
     "edt-anim-editors",
     "edt-shell-registries",
@@ -35,7 +36,7 @@
   "id": "ais-pcg-editor",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ais-090, ais-099, ais-103. Expects: World: existing terrain and foliage paint operations; do not duplicate brush tools planned by the world area. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/mod.rs; these are not path conflicts. The pcg asset stays engine_pcg::Graph JSON; adapt it to the canvas with a lossless conversion, do not switch it to GraphDocument. Spline drawing calls the geo-splines viewport editing; add no second spline tool. Registration lines allowed in: crates/engine-editor/Cargo.toml and crates/engine-editor-graph/Cargo.toml (dependency lines), crates/engine-editor/src/portable/viewport.rs (call into this node's module). Painting uses the geo-viewport-brushes brushes and their undo; add no brush.",
+  "notes": "Priority high. Closes ais-090, ais-099, ais-103. Expects: World: existing terrain and foliage paint operations; do not duplicate brush tools planned by the world area. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/mod.rs; these are not path conflicts. The pcg asset stays engine_pcg::Graph JSON; adapt it to the canvas with a lossless conversion, do not switch it to GraphDocument. Spline drawing calls the geo-splines viewport editing; add no second spline tool. Registration lines allowed in: crates/engine-editor/Cargo.toml and crates/engine-editor-graph/Cargo.toml (dependency lines), crates/engine-editor/src/portable/viewport.rs (call into this node's module). Painting uses the geo-viewport-brushes brushes and their undo; add no brush. The canvas conversion preserves the ais-pcg-graph-runtime parameters and subgraphs.",
   "paths": [
     "crates/engine-editor-graph/src",
     "crates/engine-editor/src/controller/pcg_editor.rs",

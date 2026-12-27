@@ -273,6 +273,7 @@ digraph plan {
   "ais-navmesh-queries" -> "ais-navmesh-bake";
   "ais-movement" -> "ais-navmesh-tiles";
   "ais-navmesh-bake" -> "ais-navmesh-tiles";
+  "ais-pcg-graph-runtime" -> "ais-pcg-editor";
   "ais-pcg-sampling" -> "ais-pcg-editor";
   "edt-anim-editors" -> "ais-pcg-editor";
   "edt-shell-registries" -> "ais-pcg-editor";
@@ -290,9 +291,12 @@ digraph plan {
   "ani-graph-core" -> "ani-clip-curves-sync";
   "ani-graph-core" -> "ani-constraints";
   "ani-graph-core" -> "ani-crowd-performance";
+  "ani-import-fidelity" -> "ani-crowd-performance";
+  "ani-skeleton-modular" -> "ani-crowd-performance";
   "plt-game-cpu" -> "ani-crowd-performance";
   "ani-constraints" -> "ani-foot-ik";
   "ani-graph-core" -> "ani-foot-ik";
+  "ani-clip-curves-sync" -> "ani-graph-composition";
   "ani-graph-core" -> "ani-graph-composition";
   "ani-clip-curves-sync" -> "ani-import-fidelity";
   "ast-import-settings" -> "ani-import-fidelity";
@@ -324,6 +328,7 @@ digraph plan {
   "net-diagnostics" -> "ast-timeline-captures";
   "ren-take-replay" -> "ast-timeline-captures";
   "aud-mix-tree" -> "aud-bus-effects";
+  "aud-playback-control" -> "aud-bus-effects";
   "aud-sound-containers" -> "aud-gameplay-sounds";
   "fnd-script-builtins" -> "aud-gameplay-sounds";
   "phy-contact-data" -> "aud-gameplay-sounds";
@@ -331,6 +336,7 @@ digraph plan {
   "ast-import-settings" -> "aud-import-codec";
   "aud-bus-effects" -> "aud-mix-inspection";
   "aud-mix-tree" -> "aud-mix-inspection";
+  "aud-voice-budget" -> "aud-mix-inspection";
   "edt-shell-registries" -> "aud-mix-inspection";
   "fnd-play-channel" -> "aud-mix-inspection";
   "aud-playback-control" -> "aud-music-timeline";
@@ -473,6 +479,7 @@ digraph plan {
   "vfx-emission-timing" -> "lit-shared-wind";
   "fnd-scene-extract" -> "lit-sky-sources";
   "lit-probe-capture" -> "lit-sky-sources";
+  "mat-texture-import" -> "lit-sky-sources";
   "fnd-components-split" -> "lit-time-of-day";
   "fnd-scene-extract" -> "lit-time-of-day";
   "fnd-sequencer-tracks-split" -> "lit-time-of-day";
@@ -655,6 +662,7 @@ digraph plan {
   "vfx-emission-timing" -> "vfx-effect-scalability";
   "aud-mix-inspection" -> "vfx-effect-shaders";
   "mat-graph-nodes" -> "vfx-effect-shaders";
+  "vfx-emission-shapes" -> "vfx-effect-shaders";
   "vfx-module-stack" -> "vfx-effect-shaders";
   "fnd-scene-extract" -> "vfx-emission-shapes";
   "vfx-emission-timing" -> "vfx-emission-shapes";
@@ -680,6 +688,8 @@ digraph plan {
   "fnd-script-builtins" -> "vfx-trails-lines";
   "vfx-emission-timing" -> "vfx-trails-lines";
   "geo-spline-terrain" -> "vfx-water-flow";
+  "net-session-lifecycle" -> "vfx-water-flow";
+  "vfx-water-interaction" -> "vfx-water-flow";
   "vfx-water-surface" -> "vfx-water-flow";
   "vfx-water-surface" -> "vfx-water-interaction";
   "fnd-sequencer-tracks-split" -> "wld-camera-framing";
@@ -709,6 +719,7 @@ digraph plan {
   "wld-prefab-spawn" -> "wld-script-world-api";
   "fnd-sequencer-tracks-split" -> "wld-sequence-assets";
   "gam-time-timers" -> "wld-sequence-assets";
+  "net-replication-objects" -> "wld-sequence-assets";
   "ren-take-replay" -> "wld-sequence-assets";
   "wld-prefab-spawn" -> "wld-sequence-assets";
   "wld-sequence-tracks" -> "wld-sequence-assets";

@@ -114,7 +114,7 @@ Open gates: none.
 | vfx-cpu-particles-events | Add a CPU particle mode with game access, events, sub-emitters, lights and decals | pr | large | pending | fnd-scene-extract, fnd-script-builtins, vfx-particle-motion |  |  |
 | vfx-effect-instances | Add effect assets with spawnable instances controlled by scripts, gameplay and timelines | pr | large | pending | ani-skeleton-modular, fnd-scene-extract, fnd-script-builtins, fnd-sequencer-tracks-split, vfx-emission-timing, wld-prefab-spawn, wld-sequence-tracks | yes |  |
 | vfx-effect-scalability | Add project-driven effect budgets, significance culling, bounds and debug reports | pr | few-medium | pending | edt-shell-registries, fnd-scene-extract, plt-scalability, vfx-effect-instances, vfx-emission-timing |  |  |
-| vfx-effect-shaders | Allow custom WGSL, particle material graphs and scene-data sampling in effects | pr | large | pending | aud-mix-inspection, mat-graph-nodes, vfx-module-stack | yes |  |
+| vfx-effect-shaders | Allow custom WGSL, particle material graphs and scene-data sampling in effects | pr | large | pending | aud-mix-inspection, mat-graph-nodes, vfx-emission-shapes, vfx-module-stack | yes |  |
 | vfx-emission-shapes | Emit particles from primitive, static mesh and skinned sources | pr | few-medium | pending | fnd-scene-extract, vfx-emission-timing |  |  |
 | vfx-emission-timing | Add emitter timing, bursts, distance spawn, local space and velocity inheritance | pr | large | pending | fnd-scene-extract |  |  |
 | vfx-module-stack | Add a reusable effect module stack with custom particle attributes | pr | large | pending | vfx-effect-instances, vfx-particle-appearance, vfx-particle-motion | yes |  |
@@ -124,7 +124,7 @@ Open gates: none.
 | vfx-preview-templates | Add editor effect preview with stepping and a sample effect library | pr | few-medium | pending | edt-shell-registries, vfx-emission-timing, vfx-particle-appearance |  |  |
 | vfx-screen-effects | Add staged full-screen passes with frame history, see-through highlight and screen fade or flash | pr | large | pending | fnd-script-builtins, mat-scene-inputs, ren-view-layers, wld-sequence-tracks | yes |  |
 | vfx-trails-lines | Add ribbon, trail, beam and scripted line rendering | pr | large | pending | fnd-components-split, fnd-scene-extract, fnd-script-builtins, vfx-emission-timing |  |  |
-| vfx-water-flow | Add current maps, river blending and replicated water time | pr | large | pending | geo-spline-terrain, vfx-water-surface | yes |  |
+| vfx-water-flow | Add current maps, river blending and replicated water time | pr | large | pending | geo-spline-terrain, net-session-lifecycle, vfx-water-interaction, vfx-water-surface | yes |  |
 | vfx-water-interaction | Add ripples, wakes, local water deformers and persistent foam | pr | large | pending | vfx-water-surface |  |  |
 | vfx-water-surface | Improve water reflections, mesh level of detail, horizon coverage and exclusion volumes | pr | large | pending | none |  |  |
 
@@ -146,7 +146,7 @@ Open gates: none.
 | lit-screen-space | Add screen-space ambient occlusion, contact shadows and global illumination | pr | large | pending | none |  |  |
 | lit-shadow-budget | Wire cached shadows and shadow atlas budgets to project settings | pr | few-medium | pending | fnd-scene3d-split |  |  |
 | lit-shared-wind | Add one scene wind with directional and radial sources for foliage, cloth and particles | pr | large | pending | fnd-components-split, vfx-emission-timing |  |  |
-| lit-sky-sources | Add HDRI, gradient, custom-material and celestial skies, a 2D cloud layer and sky capture for fog | pr | large | pending | fnd-scene-extract, lit-probe-capture | yes |  |
+| lit-sky-sources | Add HDRI, gradient, custom-material and celestial skies, a 2D cloud layer and sky capture for fog | pr | large | pending | fnd-scene-extract, lit-probe-capture, mat-texture-import | yes |  |
 | lit-time-of-day | Add a clock-driven day-night cycle for sun, sky, clouds and fog | pr | few-medium | pending | fnd-components-split, fnd-scene-extract, fnd-sequencer-tracks-split, lit-light-properties |  |  |
 | lit-translucent-particles | Light translucents and particles with probes and shadows and let particles emit lights | pr | large | pending | fnd-scene3d-split, lit-light-properties, lit-probe-capture, vfx-cpu-particles-events, vfx-emission-timing |  |  |
 
@@ -215,7 +215,7 @@ Open gates: none.
 | wld-prefab-spawn | Spawn prefabs at runtime by asset ID, with despawn and pooling | pr | few-medium | pending | wld-prefab-links | yes |  |
 | wld-scene-loading | Load scenes additively and asynchronously with load volumes and seamless travel | pr | large | pending | fnd-script-builtins, wld-entity-state, wld-script-world-api | yes |  |
 | wld-script-world-api | Expose spawning, level scripting and per-scene rules to game code and scripts | pr | few-medium | pending | fnd-script-builtins, wld-entity-state, wld-prefab-spawn | yes |  |
-| wld-sequence-assets | Make sequences reusable assets with dynamic cast, clocks, recording and replication | pr | large | pending | fnd-sequencer-tracks-split, gam-time-timers, ren-take-replay, wld-prefab-spawn, wld-sequence-tracks | yes |  |
+| wld-sequence-assets | Make sequences reusable assets with dynamic cast, clocks, recording and replication | pr | large | pending | fnd-sequencer-tracks-split, gam-time-timers, net-replication-objects, ren-take-replay, wld-prefab-spawn, wld-sequence-tracks | yes |  |
 | wld-sequence-clips | Add animation clip tracks, blending, subsequences and time warp | pr | large | pending | ani-layers-additive, aud-music-timeline, fnd-sequencer-tracks-split, wld-sequence-assets, wld-sequence-tracks |  |  |
 | wld-sequence-editor | Add a timeline editor with keyframing, curves and camera piloting | pr | large | pending | ani-clip-curves-sync, ani-import-fidelity, edt-navigation, edt-shell-registries, fnd-editor-controller-modules, fnd-sequencer-tracks-split, vfx-effect-instances, wld-sequence-clips |  |  |
 | wld-sequence-tracks | Add property, activation, material, fade and event tracks to sequences | pr | large | pending | fnd-scene-extract, fnd-sequencer-tracks-split, mat-params-instances, wld-entity-state |  |  |
@@ -229,9 +229,9 @@ Open gates: none.
 | ani-baked-instancing | Bake animation banks and vertex textures and draw animated crowds instanced | pr | large | pending | fnd-components-split | yes |  |
 | ani-clip-curves-sync | Add clip float curves, sync markers, phase matching and keyframe reduction | pr | few-medium | pending | ani-graph-core |  |  |
 | ani-constraints | Add aim, twist, chain IK, transform constraint and bone override pose nodes | pr | large | pending | ani-graph-core |  |  |
-| ani-crowd-performance | Cull, throttle, parallelise and share animation evaluation and add bone LOD | pr | large | pending | ani-graph-core, plt-game-cpu |  |  |
+| ani-crowd-performance | Cull, throttle, parallelise and share animation evaluation and add bone LOD | pr | large | pending | ani-graph-core, ani-import-fidelity, ani-skeleton-modular, plt-game-cpu |  |  |
 | ani-foot-ik | Add humanoid hand, foot and look IK with ground tracing and foot locking | pr | few-medium | pending | ani-constraints, ani-graph-core |  |  |
-| ani-graph-composition | Add nested sub-state machines and linked swappable sub-graphs | pr | large | pending | ani-graph-core |  |  |
+| ani-graph-composition | Add nested sub-state machines and linked swappable sub-graphs | pr | large | pending | ani-clip-curves-sync, ani-graph-core | yes |  |
 | ani-graph-core | Extend graph transitions, clip overrides, state events and the custom pose-node hook | pr | large | pending | none |  |  |
 | ani-import-fidelity | Sample cubic-spline channels, support eight skin influences and split clips on glTF import | pr | large | pending | ani-clip-curves-sync, ast-import-settings | yes |  |
 | ani-layers-additive | Add animation layers, bone masks, additive poses, blend profiles and aim offsets | pr | large | pending | ani-graph-core |  |  |
@@ -245,12 +245,12 @@ Open gates: none.
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| aud-bus-effects | Add authored filters, dynamics, echo, ducking and sends | pr | large | pending | aud-mix-tree | yes |  |
+| aud-bus-effects | Add authored filters, dynamics, echo, ducking and sends | pr | large | pending | aud-mix-tree, aud-playback-control | yes |  |
 | aud-gamepad-rumble | Add gamepad rumble with authored and spatial vibration effects | pr | few-medium | pending | none |  |  |
 | aud-gameplay-sounds | Play sounds from scripts, animation events and surface contacts | pr | few-medium | pending | aud-sound-containers, fnd-script-builtins, phy-contact-data | yes |  |
 | aud-graph-cues | Add sample-based cue nodes and parameter modulation to audio graphs | pr | large | pending | none |  |  |
 | aud-import-codec | Add per-asset audio import settings and compression choice | pr | few-medium | pending | ast-content-cook, ast-import-settings | yes |  |
-| aud-mix-inspection | Add live meters, solo, bypass, spectrum and voice inspection | pr | large | pending | aud-bus-effects, aud-mix-tree, edt-shell-registries, fnd-play-channel | yes |  |
+| aud-mix-inspection | Add live meters, solo, bypass, spectrum and voice inspection | pr | large | pending | aud-bus-effects, aud-mix-tree, aud-voice-budget, edt-shell-registries, fnd-play-channel | yes |  |
 | aud-mix-tree | Add data-authored mix groups with snapshots and grouped pause | pr | large | pending | none |  |  |
 | aud-music-timeline | Add a musical clock and audio tracks on timelines | pr | large | pending | aud-playback-control, aud-voice-budget, fnd-sequencer-tracks-split, wld-sequence-tracks |  |  |
 | aud-playback-control | Add fades, loop points, seek, finished events and stereo pan | pr | few-medium | pending | none | yes |  |
@@ -326,7 +326,7 @@ Open gates: none.
 | ais-navmesh-bake | Bake navmeshes from scene geometry with modifier volumes and automatic jump and drop links | pr | large | pending | ais-navmesh-queries |  |  |
 | ais-navmesh-queries | Add navmesh area costs, per-query filters, partial paths and spatial queries | pr | large | pending | none |  |  |
 | ais-navmesh-tiles | Add tiled navmeshes with runtime rebuild and streamed loading | pr | large | pending | ais-movement, ais-navmesh-bake |  |  |
-| ais-pcg-editor | Add a visual PCG graph editor with preview and in-viewport authoring tools | pr | large | pending | ais-pcg-sampling, edt-anim-editors, edt-shell-registries, fnd-editor-controller-modules, geo-viewport-brushes |  |  |
+| ais-pcg-editor | Add a visual PCG graph editor with preview and in-viewport authoring tools | pr | large | pending | ais-pcg-graph-runtime, ais-pcg-sampling, edt-anim-editors, edt-shell-registries, fnd-editor-controller-modules, geo-viewport-brushes |  |  |
 | ais-pcg-graph-runtime | Add PCG parameters, subgraphs, biomes and partitioned generation around moving sources | pr | large | pending | ais-pcg-sampling | yes |  |
 | ais-pcg-sampling | Add wider PCG sampling and point attributes on the existing spline component | pr | large | pending | geo-splines |  |  |
 | ais-population | Add a population spawner with representation and update-rate level of detail | pr | large | pending | ais-movement, wld-prefab-spawn |  |  |
@@ -627,6 +627,7 @@ graph TD
   n7 --> n6
   n5 --> n8
   n6 --> n8
+  n10 --> n9
   n11 --> n9
   n64 --> n9
   n76 --> n9
@@ -644,9 +645,12 @@ graph TD
   n23 --> n18
   n23 --> n19
   n23 --> n20
+  n24 --> n20
+  n29 --> n20
   n181 --> n20
   n19 --> n21
   n23 --> n21
+  n18 --> n22
   n23 --> n22
   n18 --> n24
   n40 --> n24
@@ -678,6 +682,7 @@ graph TD
   n152 --> n45
   n200 --> n45
   n52 --> n46
+  n54 --> n46
   n56 --> n48
   n86 --> n48
   n173 --> n48
@@ -685,6 +690,7 @@ graph TD
   n40 --> n50
   n46 --> n51
   n52 --> n51
+  n60 --> n51
   n76 --> n51
   n83 --> n51
   n54 --> n53
@@ -827,6 +833,7 @@ graph TD
   n228 --> n128
   n85 --> n129
   n121 --> n129
+  n147 --> n129
   n81 --> n130
   n85 --> n130
   n87 --> n130
@@ -1009,6 +1016,7 @@ graph TD
   n228 --> n225
   n51 --> n226
   n134 --> n226
+  n227 --> n226
   n229 --> n226
   n85 --> n227
   n228 --> n227
@@ -1034,6 +1042,8 @@ graph TD
   n86 --> n235
   n228 --> n235
   n106 --> n236
+  n165 --> n236
+  n237 --> n236
   n238 --> n236
   n238 --> n237
   n87 --> n239
@@ -1063,6 +1073,7 @@ graph TD
   n245 --> n247
   n87 --> n248
   n96 --> n248
+  n163 --> n248
   n200 --> n248
   n245 --> n248
   n251 --> n248
@@ -1296,14 +1307,14 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: no
-- Depends on: `ais-pcg-sampling`, `edt-anim-editors`, `edt-shell-registries`, `fnd-editor-controller-modules`, `geo-viewport-brushes`
+- Depends on: `ais-pcg-graph-runtime`, `ais-pcg-sampling`, `edt-anim-editors`, `edt-shell-registries`, `fnd-editor-controller-modules`, `geo-viewport-brushes`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-editor-graph/src`, `crates/engine-editor/src/controller/pcg_editor.rs`, `crates/engine-editor/src/portable/pcg_editor.rs`, `crates/engine-pcg/src`, `crates/engine-project-core/src/graphs.rs`, `crates/engine-project-world/src/world/pcg`, `docs/editor-graph.md`, `docs/pcg.md`
 - PRs: none
 - Issues: none
 
-> Priority high. Closes ais-090, ais-099, ais-103. Expects: World: existing terrain and foliage paint operations; do not duplicate brush tools planned by the world area. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/mod.rs; these are not path conflicts. The pcg asset stays engine_pcg::Graph JSON; adapt it to the canvas with a lossless conversion, do not switch it to GraphDocument. Spline drawing calls the geo-splines viewport editing; add no second spline tool. Registration lines allowed in: crates/engine-editor/Cargo.toml and crates/engine-editor-graph/Cargo.toml (dependency lines), crates/engine-editor/src/portable/viewport.rs (call into this node's module). Painting uses the geo-viewport-brushes brushes and their undo; add no brush.
+> Priority high. Closes ais-090, ais-099, ais-103. Expects: World: existing terrain and foliage paint operations; do not duplicate brush tools planned by the world area. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/mod.rs; these are not path conflicts. The pcg asset stays engine_pcg::Graph JSON; adapt it to the canvas with a lossless conversion, do not switch it to GraphDocument. Spline drawing calls the geo-splines viewport editing; add no second spline tool. Registration lines allowed in: crates/engine-editor/Cargo.toml and crates/engine-editor-graph/Cargo.toml (dependency lines), crates/engine-editor/src/portable/viewport.rs (call into this node's module). Painting uses the geo-viewport-brushes brushes and their undo; add no brush. The canvas conversion preserves the ais-pcg-graph-runtime parameters and subgraphs.
 
 Acceptance:
 - [ ] Does an editor test create, edit, save and reopen a PCG graph, with existing assets loading unchanged and the only format addition an optional node disabled field omitted when false?
@@ -1542,14 +1553,14 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: no
-- Depends on: `ani-graph-core`, `plt-game-cpu`
+- Depends on: `ani-graph-core`, `ani-import-fidelity`, `ani-skeleton-modular`, `plt-game-cpu`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-project-core/src/simulation/descriptors.rs`, `crates/engine-project-core/src/simulation/types.rs`, `crates/engine-project-sim/Cargo.toml`, `crates/engine-project-sim/src/simulation/animation.rs`, `crates/engine-project-sim/src/simulation/animation_graph.rs`, `crates/engine-project-sim/src/simulation/mod.rs`, `crates/engine-project-sim/src/simulation/region_lod.rs`, `crates/engine-project-sim/src/simulation/skinning.rs`, `crates/engine-project/examples/animation_crowd.rs`, `crates/engine-project/src/runtime/cull.rs`, `crates/engine-project/src/runtime/lifecycle.rs`
 - PRs: none
 - Issues: none
 
-> Priority high. Closes ani-093, ani-094, ani-096, ani-111. Expects: Visibility and camera distance supplied by the runtime (crates/engine-project/src/runtime/cull.rs); engine-cpu worker pool. The headless crowd example is crates/engine-project/examples/animation_crowd.rs. Visibility and camera distance are passed from engine-project into engine-project-sim, which cannot depend on engine-project. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. Offscreen and distance reduced-rate evaluation feeds the plt-game-cpu significance and budget scheduler; add no second update-rate mechanism.
+> Priority high. Closes ani-093, ani-094, ani-096, ani-111. Expects: Visibility and camera distance supplied by the runtime (crates/engine-project/src/runtime/cull.rs); engine-cpu worker pool. The headless crowd example is crates/engine-project/examples/animation_crowd.rs. Visibility and camera distance are passed from engine-project into engine-project-sim, which cannot depend on engine-project. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. Offscreen and distance reduced-rate evaluation feeds the plt-game-cpu significance and budget scheduler; add no second update-rate mechanism. Build follower groups on the leader-pose mechanism of ani-skeleton-modular; add no second follow component.
 
 Acceptance:
 - [ ] Does a test show offscreen or distant characters evaluating at the configured reduced rate while events and clocks stay correct?
@@ -1586,8 +1597,8 @@ Acceptance:
 - Kind: pr
 - Size: large
 - Status: pending
-- Security: no
-- Depends on: `ani-graph-core`
+- Security: yes, Expands nested and linked graphs from project content.
+- Depends on: `ani-clip-curves-sync`, `ani-graph-core`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-animation/src/graph`, `crates/engine-project-core/src/graphs.rs`, `crates/engine-project-sim/src/simulation/animation_graph.rs`, `docs/animation-graph.md`
@@ -1601,6 +1612,7 @@ Acceptance:
 - [ ] Does a test show an inactive sub-machine not advancing and resetting on re-entry?
 - [ ] Does a test swap a linked sub-graph at runtime and reject cycles and excessive depth?
 - [ ] Do flat graph documents behave as before?
+- [ ] Does a fan-out test show stated caps on sub-graph depth and total expanded nodes enforced with a typed error before compile or runtime swap?
 
 ### ani-graph-core: Extend graph transitions, clip overrides, state events and the custom pose-node hook
 
@@ -1859,17 +1871,18 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-animation/src/clip.rs`, `crates/engine-assets/src`, `crates/engine-project-core/src/content/loaders.rs`, `crates/engine-tooling/src/content_cook.rs`, `crates/engine-tooling/src/packaging.rs`, `crates/engine-assets/Cargo.toml`, `crates/engine-tooling/src/cli/content_cook.rs`
+- Paths: `crates/engine-animation/src/quantize.rs`, `crates/engine-assets/src`, `crates/engine-project-core/src/content/loaders.rs`, `crates/engine-tooling/src/content_cook.rs`, `crates/engine-tooling/src/packaging.rs`, `crates/engine-assets/Cargo.toml`, `crates/engine-tooling/src/cli/content_cook.rs`
 - PRs: none
 - Issues: none
 
-> Priority medium. Closes ast-033, ast-049, ast-050, ast-054, ast-055, ast-056. Expects: performance/block-textures for compressed texture output; optimisation-0.12/asset-pack for the cooked payload format. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/lib.rs; these are not path conflicts. Put the general compression codec and its limits in engine-assets as a public API (flate2 is already used by engine-tooling); ast-content-archive and other nodes reuse it. Opt in to cooking through a new `project cook` subcommand or a manifest-free packaging API; do not change the existing package flag parsing in cli/project.rs. Registration lines allowed in: crates/engine-tooling/Cargo.toml (dependency line). Keyframe reduction belongs to ani-clip-curves-sync; add none here.
+> Priority medium. Closes ast-033, ast-049, ast-050, ast-054, ast-055, ast-056. Expects: performance/block-textures for compressed texture output; optimisation-0.12/asset-pack for the cooked payload format. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/lib.rs; these are not path conflicts. Put the general compression codec and its limits in engine-assets as a public API (flate2 is already used by engine-tooling); ast-content-archive and other nodes reuse it. Opt in to cooking through a new `project cook` subcommand or a manifest-free packaging API; do not change the existing package flag parsing in cli/project.rs. Registration lines allowed in: crates/engine-tooling/Cargo.toml (dependency line). Keyframe reduction belongs to ani-clip-curves-sync; add none here. The quantized key decoder in quantize.rs decodes to the existing Clip. Registration lines allowed in: crates/engine-animation/src/lib.rs and crates/engine-project-core/src/simulation/clip.rs (one call that decodes a cooked clip).
 
 Acceptance:
 - [ ] Does a second cook of unchanged inputs do no conversion work and report cache hits, and does changing one input recook only its dependants?
 - [ ] Can a target platform be selected and recorded in the cooked output, with packaging shipping authored files unchanged when cooking is off?
 - [ ] Do round-trip tests show quantized meshes and quantized animation keys staying within declared error bounds?
 - [ ] Does a general compression codec reject corrupt and over-limit input before allocating, in named tests?
+- [ ] Does a test load a project cooked with cooking on in the runtime, with its meshes and clips within the stated error bounds of the authored ones?
 
 ### ast-content-packs: Ship downloadable packs and plugins with scenes and scripts, activated at runtime
 
@@ -2092,6 +2105,7 @@ Acceptance:
 - [ ] Does loading leave files on disk unchanged, with a separate explicit upgrade command that rewrites them atomically?
 - [ ] Does a three-way merge command combine non-overlapping entity and component edits of scene, prefab and manifest fixtures, keyed by stable ID, in a named test?
 - [ ] Do overlapping edits produce a non-zero exit and a conflict report naming entity and field, without overwriting an input?
+- [ ] Do named tests show merge and upgrade inputs over the existing document size cap (16 MiB), over the entity and asset count caps or nested beyond a stated depth rejected with an error, with no file written?
 
 ### ast-timeline-captures: Add a timeline view, memory tags and snapshots, network traffic history and gameplay recording
 
@@ -2123,10 +2137,10 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: yes, Sizes audio buffers and filters from authored project documents.
-- Depends on: `aud-mix-tree`
+- Depends on: `aud-mix-tree`, `aud-playback-control`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-audio/src/acoustic.rs`, `crates/engine-audio/src/dsp`, `crates/engine-audio/src/lib.rs`, `crates/engine-audio/src/mixer`, `crates/engine-project-core/src/acoustics`, `crates/engine-audio/src/mixer.rs`, `crates/engine-audio/tests/effects.rs`, `crates/engine-project-core/src/schema/mix_tree.rs`, `crates/engine-project/src/audio`, `crates/engine-project/src/audio.rs`
+- Paths: `crates/engine-audio/src/acoustic.rs`, `crates/engine-audio/src/dsp`, `crates/engine-audio/src/lib.rs`, `crates/engine-audio/src/mixer`, `crates/engine-audio/src/mixer.rs`, `crates/engine-audio/tests/effects.rs`, `crates/engine-project-core/src/acoustics`, `crates/engine-project-core/src/schema/mix_tree.rs`, `crates/engine-project/src/audio`, `crates/engine-project/src/audio.rs`
 - PRs: none
 - Issues: none
 
@@ -2235,7 +2249,7 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: yes, Adds mixer data and solo and mute commands to the play-session channel.
-- Depends on: `aud-bus-effects`, `aud-mix-tree`, `edt-shell-registries`, `fnd-play-channel`
+- Depends on: `aud-bus-effects`, `aud-mix-tree`, `aud-voice-budget`, `edt-shell-registries`, `fnd-play-channel`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-audio/src/dsp/fft.rs`, `crates/engine-audio/src/mixer`, `crates/engine-audio/src/mixer.rs`, `crates/engine-editor/src/controller/mix_inspection.rs`, `crates/engine-editor/src/portable/mix_inspection.rs`, `crates/engine-mcp/Cargo.toml`, `crates/engine-mcp/src/tools/mix_inspection.rs`, `crates/engine-tooling/src/runtime_entry/mix_inspection.rs`
@@ -2305,7 +2319,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-audio/src/clip.rs`, `crates/engine-audio/src/decode.rs`, `crates/engine-audio/src/lib.rs`, `crates/engine-audio/src/mixer`, `crates/engine-audio/src/mixer.rs`, `crates/engine-audio/src/sources.rs`, `crates/engine-project-core/src/acoustics/audio_components.rs`, `crates/engine-project/src/audio.rs`, `crates/engine-audio/src/decode_worker.rs`, `crates/engine-audio/src/stream.rs`, `crates/engine-audio/tests/playback_control.rs`, `crates/engine-project-core/src/acoustics/descriptors.rs`
+- Paths: `crates/engine-audio/src/clip.rs`, `crates/engine-audio/src/decode.rs`, `crates/engine-audio/src/decode_worker.rs`, `crates/engine-audio/src/lib.rs`, `crates/engine-audio/src/mixer`, `crates/engine-audio/src/mixer.rs`, `crates/engine-audio/src/sources.rs`, `crates/engine-audio/src/stream.rs`, `crates/engine-audio/tests/playback_control.rs`, `crates/engine-project-core/src/acoustics/audio_components.rs`, `crates/engine-project-core/src/acoustics/descriptors.rs`, `crates/engine-project/src/audio.rs`
 - PRs: none
 - Issues: none
 
@@ -2441,7 +2455,7 @@ Acceptance:
 - Depends on: `aud-mix-tree`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-audio/src/lib.rs`, `crates/engine-audio/src/mixer`, `crates/engine-audio/src/mixer.rs`, `crates/engine-audio/src/output.rs`, `crates/engine-desktop/src/outputs.rs`, `crates/engine-desktop/src/runner.rs`, `crates/engine-audio/src/device.rs`, `crates/engine-audio/src/output/tests.rs`, `crates/engine-audio/tests/voices.rs`, `crates/engine-project-core/src/schema/mix_tree.rs`, `crates/engine-project/src/audio`, `crates/engine-project/src/audio.rs`
+- Paths: `crates/engine-audio/src/device.rs`, `crates/engine-audio/src/lib.rs`, `crates/engine-audio/src/mixer`, `crates/engine-audio/src/mixer.rs`, `crates/engine-audio/src/output.rs`, `crates/engine-audio/src/output/tests.rs`, `crates/engine-audio/tests/voices.rs`, `crates/engine-desktop/src/outputs.rs`, `crates/engine-desktop/src/runner.rs`, `crates/engine-project-core/src/schema/mix_tree.rs`, `crates/engine-project/src/audio`, `crates/engine-project/src/audio.rs`
 - PRs: none
 - Issues: none
 
@@ -3963,14 +3977,14 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: yes, Imports and parses user-supplied HDR panorama files.
-- Depends on: `fnd-scene-extract`, `lit-probe-capture`
+- Depends on: `fnd-scene-extract`, `lit-probe-capture`, `mat-texture-import`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-assets/Cargo.toml`, `crates/engine-assets/src/import/hdr.rs`, `crates/engine-desktop/src/renderer/atmosphere.rs`, `crates/engine-desktop/src/renderer/clouds.rs`, `crates/engine-desktop/src/renderer/fog.rs`, `crates/engine-desktop/src/renderer/scene3d/indirect.rs`, `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-project-core/src/rendering3d/volumetrics.rs`, `crates/engine-project-core/src/schema/post_docs.rs`, `crates/engine-project/src/runtime/render3d/sky_sources.rs`, `crates/engine-render-pipeline/src/atmosphere`, `crates/engine-render-pipeline/src/atmosphere.rs`, `crates/engine-render-pipeline/src/clouds`, `crates/engine-render-pipeline/src/clouds.rs`, `crates/engine-render-pipeline/src/indirect/data.rs`, `crates/engine-render-pipeline/src/lighting/fog.rs`, `crates/engine-render-pipeline/src/lighting/sky.rs`, `crates/engine-render-pipeline/src/wgsl/sky_sources.wgsl`, `crates/engine-tooling/src/lightmap`
+- Paths: `crates/engine-desktop/src/renderer/atmosphere.rs`, `crates/engine-desktop/src/renderer/clouds.rs`, `crates/engine-desktop/src/renderer/fog.rs`, `crates/engine-desktop/src/renderer/scene3d/indirect.rs`, `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-project-core/src/rendering3d/volumetrics.rs`, `crates/engine-project-core/src/schema/post_docs.rs`, `crates/engine-project/src/runtime/render3d/sky_sources.rs`, `crates/engine-render-pipeline/src/atmosphere`, `crates/engine-render-pipeline/src/atmosphere.rs`, `crates/engine-render-pipeline/src/clouds`, `crates/engine-render-pipeline/src/clouds.rs`, `crates/engine-render-pipeline/src/indirect/data.rs`, `crates/engine-render-pipeline/src/lighting/fog.rs`, `crates/engine-render-pipeline/src/lighting/sky.rs`, `crates/engine-render-pipeline/src/wgsl/sky_sources.wgsl`, `crates/engine-tooling/src/lightmap`
 - PRs: none
 - Issues: none
 
-> Priority high. Closes lit-088, lit-089, lit-090, lit-095, lit-096, lit-101, lit-105. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-assets/src/import.rs, crates/engine-render-pipeline/src/shader.rs; these are not path conflicts. Reuse the GGX prefilter of lit-probe-capture for HDR and sky lighting. Registration lines allowed in: crates/engine-project/src/runtime/render3d.rs, crates/engine-project-core/src/rendering3d/frame.rs, crates/engine-desktop/src/renderer/scene3d.rs, crates/engine-desktop/src/renderer/render.rs.
+> Priority high. Closes lit-088, lit-089, lit-090, lit-095, lit-096, lit-101, lit-105. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-render-pipeline/src/shader.rs; these are not path conflicts. Reuse the GGX prefilter of lit-probe-capture for HDR and sky lighting. Registration lines allowed in: crates/engine-project/src/runtime/render3d.rs, crates/engine-project-core/src/rendering3d/frame.rs, crates/engine-desktop/src/renderer/scene3d.rs, crates/engine-desktop/src/renderer/render.rs. Load HDR panoramas through the mat-texture-import loader and its float texture payload, within its size limits; add no second decoder or float texture type.
 
 Acceptance:
 - [ ] Does importing an HDR panorama give both a visible background and matching ambient and specular light?
@@ -4735,6 +4749,7 @@ Acceptance:
 - [ ] Does a test show a joining peer receiving its own player object from a configured template and a per-player state record visible to other peers?
 - [ ] Does a test show a registered extra component and an array or map replicating, with a one-element change sending only a per-element delta?
 - [ ] With no new settings, do existing networking tests pass and do authored-template sessions behave as before, with the protocol or schema version rejecting mismatched builds?
+- [ ] Do tests show over-limit collection lengths and element indices, excess or unknown-prefab spawns, unregistered component types and entity references the sending peer cannot see rejected before allocation, under stated caps in ReplicationLimits?
 
 ### net-script-api: Expose RPCs and replicated state to text scripts and visual graphs
 
@@ -6111,14 +6126,14 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: yes, Compiles project-supplied shader code on the GPU: needs validation, resource and loop limits, and failure isolation.
-- Depends on: `aud-mix-inspection`, `mat-graph-nodes`, `vfx-module-stack`
+- Depends on: `aud-mix-inspection`, `mat-graph-nodes`, `vfx-emission-shapes`, `vfx-module-stack`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-material-graph/src/lib.rs`, `crates/engine-project-core/src/particles/effect_shaders.rs`, `crates/engine-project-core/src/particles/module_stack.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles`, `crates/engine-render-pipeline/src/particles/effect_shaders.rs`, `crates/engine-render-pipeline/src/shader.rs`, `crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl`, `docs/particles-effect-shaders.md`
 - PRs: none
 - Issues: none
 
-> Priority medium. Closes vfx-005, vfx-046, vfx-063. Expects: material graph compilation; depth, camera, texture, mesh and audio-level data bindings. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/particles.rs, crates/engine-project-core/src/particles.rs, crates/engine-render-pipeline/src/particles.rs; these are not path conflicts. The audio level is the runtime meter of aud-mix-inspection. Custom modules need their own pipelines and bind-group entries in the particle pass; shader source, mesh, camera and audio data go through extraction and the desktop particle driver. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (shader asset validation), crates/engine-mcp/src/tools/assets.rs (asset references), crates/engine-render-pipeline/tests/gpu_particles.rs (mod line for tests under tests/gpu_particles/). Reuse the custom-WGSL validation of mat-graph-nodes; add no second validator.
+> Priority medium. Closes vfx-005, vfx-046, vfx-063. Expects: material graph compilation; depth, camera, texture, mesh and audio-level data bindings. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/particles.rs, crates/engine-project-core/src/particles.rs, crates/engine-render-pipeline/src/particles.rs; these are not path conflicts. The audio level is the runtime meter of aud-mix-inspection. Custom modules need their own pipelines and bind-group entries in the particle pass; shader source, mesh, camera and audio data go through extraction and the desktop particle driver. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (shader asset validation), crates/engine-mcp/src/tools/assets.rs (asset references), crates/engine-render-pipeline/tests/gpu_particles.rs (mod line for tests under tests/gpu_particles/). Reuse the custom-WGSL validation of mat-graph-nodes; add no second validator. Sample mesh data through the mesh buffers of vfx-emission-shapes; add no second mesh upload.
 
 Acceptance:
 - [ ] Do tests show a custom WGSL module and a particle material graph with vertex motion compiling and changing GPU readback output?
@@ -6205,7 +6220,7 @@ Acceptance:
 - Depends on: `fnd-scene-extract`, `vfx-emission-timing`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-project-core/src/particles/particle_appearance.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/particle_appearance.rs`, `crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl`, `docs/particles-particle-appearance.md`, `crates/engine-render-pipeline/src/particles`, `crates/engine-render-pipeline/tests/gpu_particles`
+- Paths: `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-project-core/src/particles/particle_appearance.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/particle_appearance.rs`, `crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl`, `crates/engine-render-pipeline/tests/gpu_particles`, `docs/particles-particle-appearance.md`
 - PRs: none
 - Issues: none
 
@@ -6338,14 +6353,14 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: yes, Adds a replicated server-to-client water clock, a network input that must be validated.
-- Depends on: `geo-spline-terrain`, `vfx-water-surface`
+- Depends on: `geo-spline-terrain`, `net-session-lifecycle`, `vfx-water-interaction`, `vfx-water-surface`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-mcp/src/tools/water.rs`, `crates/engine-project-core/src/world/water`, `crates/engine-project-net/src/networking`, `crates/engine-project-world/src/world/water`, `crates/engine-water/src`, `crates/engine-world-render/src/water`, `docs/world-water.md`
 - PRs: none
 - Issues: none
 
-> Priority medium. Closes vfx-075, vfx-079, vfx-087. Expects: server-to-client replicated state. Game replication is wired in engine-project-net, which does not depend on engine-project-world (home of WaterClock): put the replicated clock data in engine-project-core/src/world/water and add no such dependency. Touch engine-net-replication only if a generic feature is needed, and then report it. The drawn river blend must match the sampled height. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (current map reference validation), crates/engine-project/src/world/water.rs (re-export). Terrain carving is owned by geo-spline-terrain; add no second carve. It also edits engine-water/src/river.rs, so this node follows it.
+> Priority medium. Closes vfx-075, vfx-079, vfx-087. Expects: server-to-client replicated state. Game replication is wired in engine-project-net, which does not depend on engine-project-world (home of WaterClock): put the replicated clock data in engine-project-core/src/world/water and add no such dependency. Touch engine-net-replication only if a generic feature is needed, and then report it. The drawn river blend must match the sampled height. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (current map reference validation), crates/engine-project/src/world/water.rs (re-export). Terrain carving is owned by geo-spline-terrain; add no second carve. It also edits engine-water/src/river.rs, so this node follows it. Derive the client water time from the synchronized server-tick clock of net-session-lifecycle; add no second clock sync; keep the non-finite and out-of-range rejection.
 
 Acceptance:
 - [ ] Do tests show lake and ocean current maps pushing buoyant bodies, and a river blending continuously into a lake or ocean in height and flow?
@@ -6608,14 +6623,14 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: yes, Replicated playback state is parsed from network messages.
-- Depends on: `fnd-sequencer-tracks-split`, `gam-time-timers`, `ren-take-replay`, `wld-prefab-spawn`, `wld-sequence-tracks`
+- Depends on: `fnd-sequencer-tracks-split`, `gam-time-timers`, `net-replication-objects`, `ren-take-replay`, `wld-prefab-spawn`, `wld-sequence-tracks`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-project-core/src/schema/sequence_assets.rs`, `crates/engine-project-core/src/sequencer`, `crates/engine-project-net/src/networking`, `crates/engine-project-world/src/sequencer`, `crates/engine-project-world/src/sequencer.rs`, `crates/engine-sequencer/src/sequence_assets.rs`, `crates/engine-sequencer/src/timeline.rs`, `docs/cinematics.md`
 - PRs: none
 - Issues: none
 
-> Priority medium. Closes wld-045, wld-056, wld-057, wld-118, wld-116, wld-089. Expects: Networking: a server-authoritative replicated channel for playback state.; Audio: a DSP clock reading for the optional audio time source.. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-core/src/schema/model.rs, crates/engine-sequencer/src/lib.rs; these are not path conflicts. Unscaled time is defined by gam-time-timers. Temporary entities are spawned and despawned through wld-prefab-spawn. Registration lines allowed in: crates/engine-project-core/src/catalog.rs, crates/engine-project-core/src/schema/project.rs (asset kind entry and validation arm), crates/engine-project-core/src/content/loaders.rs, crates/engine-project/src/runtime/lifecycle.rs. Record through the ren-take-replay take capture and convert the take into a sequence asset; add no second recorder.
+> Priority medium. Closes wld-045, wld-056, wld-057, wld-118, wld-116, wld-089. Expects: Networking: a server-authoritative replicated channel for playback state.; Audio: a DSP clock reading for the optional audio time source.. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-core/src/schema/model.rs, crates/engine-sequencer/src/lib.rs; these are not path conflicts. Unscaled time is defined by gam-time-timers. Temporary entities are spawned and despawned through wld-prefab-spawn. Registration lines allowed in: crates/engine-project-core/src/catalog.rs, crates/engine-project-core/src/schema/project.rs (asset kind entry and validation arm), crates/engine-project-core/src/content/loaders.rs, crates/engine-project/src/runtime/lifecycle.rs. Record through the ren-take-replay take capture and convert the take into a sequence asset; add no second recorder. Replicate playback state through the net-replication-objects registered-component path.
 
 Acceptance:
 - [ ] Does a test show one sequence asset driving two players with different bindings, with inline timelines still accepted?

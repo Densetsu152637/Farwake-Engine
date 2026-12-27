@@ -33,15 +33,15 @@
   "kind": "pr",
   "notes": "Priority high. Closes aud-040, aud-041, aud-042, aud-043, aud-075. Expects: optimisation plan node player-controls (PR in review) lands first; it already owns device selection and recovery. Pass the buffer size as a separate device option, not a required AudioConfig field, so existing struct literals still compile. Per-group steal, concurrency, retrigger and volume-scaling rules are authored on the aud-mix-tree group declarations. Registration lines allowed in: crates/engine-tooling/src/runtime_entry.rs (new RunOptions field), crates/engine-audio/src/lib.rs.",
   "paths": [
+    "crates/engine-audio/src/device.rs",
     "crates/engine-audio/src/lib.rs",
     "crates/engine-audio/src/mixer",
     "crates/engine-audio/src/mixer.rs",
     "crates/engine-audio/src/output.rs",
-    "crates/engine-desktop/src/outputs.rs",
-    "crates/engine-desktop/src/runner.rs",
-    "crates/engine-audio/src/device.rs",
     "crates/engine-audio/src/output/tests.rs",
     "crates/engine-audio/tests/voices.rs",
+    "crates/engine-desktop/src/outputs.rs",
+    "crates/engine-desktop/src/runner.rs",
     "crates/engine-project-core/src/schema/mix_tree.rs",
     "crates/engine-project/src/audio",
     "crates/engine-project/src/audio.rs"
@@ -53,5 +53,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add voice priority, concurrency rules, virtualization and output settings",
-  "tree": "aud-voice-budget"
+  "tree": "aud-bus-effects"
 }

@@ -31,6 +31,7 @@
   "depends": [
     "aud-bus-effects",
     "aud-mix-tree",
+    "aud-voice-budget",
     "edt-shell-registries",
     "fnd-play-channel"
   ],

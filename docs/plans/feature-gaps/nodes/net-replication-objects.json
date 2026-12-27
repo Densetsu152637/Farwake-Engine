@@ -24,6 +24,11 @@
       "done": false,
       "origin": "net-replication-objects",
       "text": "With no new settings, do existing networking tests pass and do authored-template sessions behave as before, with the protocol or schema version rejecting mismatched builds?"
+    },
+    {
+      "done": false,
+      "origin": "net-replication-objects",
+      "text": "Do tests show over-limit collection lengths and element indices, excess or unknown-prefab spawns, unregistered component types and entity references the sending peer cannot see rejected before allocation, under stated caps in ReplicationLimits?"
     }
   ],
   "aliases": [],

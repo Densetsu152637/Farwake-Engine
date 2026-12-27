@@ -20,6 +20,8 @@
   "blockedReason": "",
   "depends": [
     "geo-spline-terrain",
+    "net-session-lifecycle",
+    "vfx-water-interaction",
     "vfx-water-surface"
   ],
   "forest": "F-gam-ability-extensions",
@@ -27,7 +29,7 @@
   "id": "vfx-water-flow",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes vfx-075, vfx-079, vfx-087. Expects: server-to-client replicated state. Game replication is wired in engine-project-net, which does not depend on engine-project-world (home of WaterClock): put the replicated clock data in engine-project-core/src/world/water and add no such dependency. Touch engine-net-replication only if a generic feature is needed, and then report it. The drawn river blend must match the sampled height. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (current map reference validation), crates/engine-project/src/world/water.rs (re-export). Terrain carving is owned by geo-spline-terrain; add no second carve. It also edits engine-water/src/river.rs, so this node follows it.",
+  "notes": "Priority medium. Closes vfx-075, vfx-079, vfx-087. Expects: server-to-client replicated state. Game replication is wired in engine-project-net, which does not depend on engine-project-world (home of WaterClock): put the replicated clock data in engine-project-core/src/world/water and add no such dependency. Touch engine-net-replication only if a generic feature is needed, and then report it. The drawn river blend must match the sampled height. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (current map reference validation), crates/engine-project/src/world/water.rs (re-export). Terrain carving is owned by geo-spline-terrain; add no second carve. It also edits engine-water/src/river.rs, so this node follows it. Derive the client water time from the synchronized server-tick clock of net-session-lifecycle; add no second clock sync; keep the non-finite and out-of-range rejection.",
   "paths": [
     "crates/engine-mcp/src/tools/water.rs",
     "crates/engine-project-core/src/world/water",
