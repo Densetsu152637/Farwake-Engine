@@ -594,6 +594,100 @@ fn engine_occlusion(uv: vec2<f32>) -> f32 { return 1.0; }"
 mod tests {
     use super::*;
 
+    /// Calls of the function `name` once everything `function` calls is inlined:
+    /// a function called twice counts its own calls twice.
+    fn call_sites(module: &naga::Module, function: &naga::Function, name: &str) -> usize {
+        fn walk(
+            module: &naga::Module,
+            block: &naga::Block,
+            calls: &mut Vec<naga::Handle<naga::Function>>,
+        ) {
+            use naga::Statement as S;
+            for statement in block {
+                match statement {
+                    S::Block(b) => walk(module, b, calls),
+                    S::If { accept, reject, .. } => {
+                        walk(module, accept, calls);
+                        walk(module, reject, calls);
+                    }
+                    S::Switch { cases, .. } => {
+                        for case in cases {
+                            walk(module, &case.body, calls);
+                        }
+                    }
+                    S::Loop {
+                        body, continuing, ..
+                    } => {
+                        walk(module, body, calls);
+                        walk(module, continuing, calls);
+                    }
+                    S::Call { function, .. } => {
+                        calls.push(*function);
+                        walk(module, &module.functions[*function].body, calls);
+                    }
+                    _ => {}
+                }
+            }
+        }
+        let mut calls = Vec::new();
+        walk(module, &function.body, &mut calls);
+        calls
+            .iter()
+            .filter(|&&f| module.functions[f].name.as_deref() == Some(name))
+            .count()
+    }
+
+    #[test]
+    fn call_sites_count_every_inlined_copy() {
+        let module = validate_wgsl(
+            "fn leaf() {}
+            fn helper() { leaf(); }
+            @compute @workgroup_size(1) fn cs_main() { helper(); helper(); }",
+        )
+        .unwrap();
+        assert_eq!(
+            call_sites(&module, &module.entry_points[0].function, "leaf"),
+            2
+        );
+    }
+
+    /// Each call of the per-light path inlines every shadow filter; keep one (see
+    /// `engine_direct_at`).
+    #[test]
+    fn lit_shaders_reach_the_per_light_path_from_one_call_site() {
+        let plain = LIT_WGSL.to_owned();
+        let lightmapped = lit_lightmap_source().unwrap();
+        let geometry = lit_geometry_source().unwrap();
+        for (source, indirect) in [
+            (&plain, false),
+            (&plain, true),
+            (&lightmapped, true),
+            (&geometry, false),
+            (&geometry, true),
+        ] {
+            let composed = compose_mesh_material(source, indirect).unwrap();
+            let module = validate_wgsl(&composed).unwrap();
+            let fragment = module
+                .entry_points
+                .iter()
+                .find(|e| e.name == "fs_main")
+                .unwrap();
+            for (name, sites) in [
+                ("engine_direct_at", 1),
+                ("engine_light_at", 1),
+                ("engine_diffuse_irradiance", 1),
+                // The diffusion samples and the slab behind the surface.
+                ("engine_entry_light", 2),
+            ] {
+                assert_eq!(
+                    call_sites(&module, &fragment.function, name),
+                    sites,
+                    "{name}, indirect {indirect}"
+                );
+            }
+        }
+    }
+
     #[test]
     fn geometry_diffusion_composes_without_new_bindings() {
         let source = lit_geometry_source().unwrap();
