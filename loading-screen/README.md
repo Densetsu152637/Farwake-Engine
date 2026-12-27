@@ -73,3 +73,5 @@ To measure it, including both compute passes:
 ```sh
 cargo run --locked --release -p engine-render-wgpu --example farwake -- 730 31 ocean-path 3840 2160 measure
 ```
+
+On a Windows RTX 5080 at 3840 × 2160, starting at frame 730, three runs with Vulkan took 11.4 to 12.0 ms/frame. One run with DirectX 12 took 14.9 ms/frame. The earlier version, which traced every light path per pixel, took 249 ms/frame at the same frame. In the same session one run of the default ocean took 41.2 ms/frame and one of `ocean-reuse` 22.2 ms/frame. The high-frequency grain in the left cloud bank, measured as the standard deviation of a Laplacian on 0–255 luma, fell from 3.94 to 0.80. The default ocean measures 0.84 there.
