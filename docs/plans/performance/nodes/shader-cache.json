@@ -1,12 +1,12 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "shader-cache",
       "text": "A second identical frame composes, validates and hashes no shader source. Invalid sources still fail on each frame."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "shader-cache",
       "text": "CPU time of the four-mesh and 1,000-mesh frames is measured before and after."
     }
@@ -18,7 +18,7 @@
   "id": "shader-cache",
   "issues": [],
   "kind": "pr",
-  "notes": "",
+  "notes": "Merged locally 0ab3fdb4. Times and tests: docs/optimisation/audit.md.",
   "paths": [
     "crates/engine-desktop/src/renderer",
     "crates/engine-render-pipeline/src/builtin/mesh"
@@ -28,6 +28,6 @@
   "security": false,
   "securityReason": "",
   "size": "few-medium",
-  "status": "in progress",
+  "status": "done",
   "title": "Validate and hash each shader source once"
 }
