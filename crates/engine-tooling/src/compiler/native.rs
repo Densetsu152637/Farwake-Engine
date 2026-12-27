@@ -1,6 +1,6 @@
 //! The native compiler: prepares, builds and checks generated workspaces.
 
-use super::diagnostics::build_outcome;
+use super::diagnostics::{build_outcome, explain_path_limit};
 use super::engine_source::{engine_patches, engine_source_warning};
 use super::fingerprint::fingerprint;
 use super::process::run_compiler;
@@ -129,7 +129,8 @@ impl NativeCompiler {
                 }
             }
         }
-        build_outcome(&output, &diagnostics, "compiler.build")?;
+        build_outcome(&output, &diagnostics, "compiler.build")
+            .map_err(|failed| explain_path_limit(failed, &prepared.target_dir(request)))?;
         self.verify_unchanged(request, &prepared)?;
         let built = executable.ok_or_else(|| {
             failure(
@@ -194,7 +195,8 @@ impl NativeCompiler {
                         .map(|value| value["message"].clone()),
                 )
                 .collect::<Vec<_>>();
-            build_outcome(&output, &diagnostics, "compiler.check")?;
+            build_outcome(&output, &diagnostics, "compiler.check")
+                .map_err(|failed| explain_path_limit(failed, &prepared.target_dir(request)))?;
             self.verify_unchanged(request, &prepared)?;
             Ok(CheckReport {
                 fingerprint: prepared.fingerprint.clone(),

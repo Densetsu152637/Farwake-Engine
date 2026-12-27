@@ -174,6 +174,8 @@ pixels.
   exit `2`); otherwise the tool uses the checkout it was built from, then searches
   the directories above its executable.
 - `ENGINE_NATIVE_TARGET_DIR`: shared Cargo target directory for generation builds.
+  On Windows, point it at a short folder when the project or checkout is deeply
+  nested: a long target directory makes `link.exe` fail with LNK1181.
 
 ## Compilation model
 

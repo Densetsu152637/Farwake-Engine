@@ -34,6 +34,18 @@ pub(super) fn baseline_config_args() -> impl Iterator<Item = String> {
     })
 }
 
+impl PreparedGeneration {
+    /// The Cargo target directory of this generation, as it is passed to Cargo.
+    pub(super) fn target_dir(&self, request: &CompileRequest) -> PathBuf {
+        match &request.target_dir {
+            Some(directory) => directory
+                .canonicalize()
+                .unwrap_or_else(|_| directory.clone()),
+            None => self.cache.join("target"),
+        }
+    }
+}
+
 impl NativeCompiler {
     pub(super) fn run_cargo(
         &self,
@@ -54,13 +66,10 @@ impl NativeCompiler {
         request: &CompileRequest,
         subcommand: &str,
     ) -> Result<Command, BuildFailure> {
-        let target_dir = match &request.target_dir {
-            Some(directory) => {
-                fs::create_dir_all(directory).map_err(io_error)?;
-                directory.canonicalize().map_err(io_error)?
-            }
-            None => prepared.cache.join("target"),
-        };
+        if let Some(directory) = &request.target_dir {
+            fs::create_dir_all(directory).map_err(io_error)?;
+        }
+        let target_dir = prepared.target_dir(request);
         let mut command = self.cargo_command(&prepared.neutral, request);
         command
             .arg(subcommand)

@@ -22,7 +22,12 @@ fn engine_root() -> PathBuf {
         .unwrap()
 }
 fn shared_target() -> PathBuf {
-    engine_root().join("target/native-generation-shared")
+    // A deeply nested checkout sets the variable: the default can then exceed
+    // the Windows path limit (LNK1181).
+    std::env::var_os("ENGINE_NATIVE_TARGET_DIR").map_or_else(
+        || engine_root().join("target/native-generation-shared"),
+        PathBuf::from,
+    )
 }
 fn engine_path(name: &str) -> String {
     engine_root()
