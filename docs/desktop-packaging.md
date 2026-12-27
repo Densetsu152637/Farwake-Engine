@@ -417,8 +417,8 @@ formats with the dev profile and uploads nothing.
   Steam packaging input (`crates/engine-steam/src/redistributable.rs`,
   `crates/engine-steam/build.rs`, `crates/engine-tooling/build.rs`) changes, so a
   change to the pipeline or the packaging code runs end to end before it merges (with
-  the default project and profile). A pull request into `train/*` skips every job
-  ([release trains](testing.md#release-trains)). It is not a required check.
+  the default project and profile). A pull request into `release/**` does not
+  start it ([release trains](testing.md#release-trains)). It is not a required check.
 
 **Inputs are validated** by `scripts/package/release-meta.sh` before any build: the
 project must be a relative path of letters, digits, `.`, `_`, `-` and `/` with no
