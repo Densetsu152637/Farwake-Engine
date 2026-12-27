@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-paint-api",
+      "text": "Does a test register a widget kind with its own validated properties, load it from scene JSON and see its draws, while an unregistered kind is still rejected?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-paint-api",
+      "text": "Does a test show line, arc, filled and stroked path paint calls producing clipped UI draws inside the node bounds?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-paint-api",
+      "text": "Does a test emit a custom mesh with its own vertices and UVs that goes through paint transform, clip and layer order?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-paint-api",
+      "text": "Do existing render and preview tests pass unchanged when nothing is registered?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-uiu",
+  "group": "uiu",
+  "id": "uiu-paint-api",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes uiu-008, uiu-009, uiu-010.",
+  "paths": [
+    "crates/engine-project-core/src/ui_tree/layout",
+    "crates/engine-project-core/src/ui_tree/render",
+    "crates/engine-project-core/src/ui_tree/render.rs",
+    "crates/engine-project-core/src/ui_tree/schema.rs",
+    "crates/engine-project-core/src/ui_tree/tree.rs",
+    "crates/engine-project-core/src/ui_tree/widget.rs",
+    "crates/engine-project-ui/src/ui_tree/resolve.rs",
+    "docs/game-ui.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a custom widget registry, vector paint and UI mesh API",
+  "tree": "uiu-box-styles-assets"
+}

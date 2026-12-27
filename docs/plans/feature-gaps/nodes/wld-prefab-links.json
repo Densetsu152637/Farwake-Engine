@@ -1,0 +1,57 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "wld-prefab-links",
+      "text": "Does a test show a prefab edit reaching every linked instance while per-instance overrides stay, and apply, revert and unpack of an instance working with undo?"
+    },
+    {
+      "done": false,
+      "origin": "wld-prefab-links",
+      "text": "Does a test show nested prefabs and variants inheriting base changes with stable entity IDs, and cyclic or over-limit nesting rejected with a stable error code?"
+    },
+    {
+      "done": false,
+      "origin": "wld-prefab-links",
+      "text": "Does a fan-out bomb test show fixed caps on total expanded entities, overrides and bytes per scene load checked before allocation?"
+    },
+    {
+      "done": false,
+      "origin": "wld-prefab-links",
+      "text": "Do existing scenes with detached prefab copies load and save unchanged (existing project and document tests pass)?"
+    },
+    {
+      "done": false,
+      "origin": "wld-prefab-links",
+      "text": "Can an MCP scene tool instantiate a linked prefab, set and revert an override, and unpack an instance to ordinary entities (tool tests)?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "wld-entity-state"
+  ],
+  "forest": "F-base-wld",
+  "group": "wld",
+  "id": "wld-prefab-links",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes wld-036, wld-038, wld-040, gam-005, gam-006, geo-038.",
+  "paths": [
+    "crates/engine-mcp/src/tools/edit.rs",
+    "crates/engine-mcp/src/tools/scene.rs",
+    "crates/engine-project-core/src/schema",
+    "crates/engine-project-core/src/schema/prefab.rs",
+    "crates/engine-project/src/document",
+    "crates/engine-project/src/document.rs",
+    "docs/project-format.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Expands nested prefab data from project and downloaded content; expansion must be bounded.",
+  "size": "large",
+  "status": "pending",
+  "title": "Keep placed prefabs linked, with nesting and per-instance overrides",
+  "tree": "wld-camera-rigs"
+}

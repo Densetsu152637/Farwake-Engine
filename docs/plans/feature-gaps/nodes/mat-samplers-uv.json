@@ -1,0 +1,53 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mat-samplers-uv",
+      "text": "Does a GPU readback test show nearest, linear, repeat, mirror and clamp each producing the expected texels on a built-in mesh and sprite?"
+    },
+    {
+      "done": false,
+      "origin": "mat-samplers-uv",
+      "text": "Does a named test show MeshMaterial tiling, offset and rotation transforming sampled UVs in colour, depth and shadow passes?"
+    },
+    {
+      "done": false,
+      "origin": "mat-samplers-uv",
+      "text": "Does a named import test show glTF sampler settings and a required KHR_texture_transform extension being accepted and applied?"
+    },
+    {
+      "done": false,
+      "origin": "mat-samplers-uv",
+      "text": "Do existing materials still sample nearest and clamp with identity UVs?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "mat-params-instances"
+  ],
+  "forest": "F-geo-decals",
+  "group": "mat",
+  "id": "mat-samplers-uv",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes mat-074, mat-114. Expects: performance/block-textures for mip chains, without which linear and anisotropic filtering alias on minification; UV maths nodes in material graphs come from mat-graph-nodes.",
+  "paths": [
+    "crates/engine-assets/src/import.rs",
+    "crates/engine-assets/src/model.rs",
+    "crates/engine-project-core/src/model_import",
+    "crates/engine-project-core/src/rendering3d/mesh.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/upload.rs",
+    "crates/engine-render-pipeline/src/wgsl/lit.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/material_bindings.wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Extends the glTF importer, which parses untrusted files.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add texture filtering, addressing and UV transforms",
+  "tree": "mat-samplers-uv"
+}

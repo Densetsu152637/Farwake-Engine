@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-effect-shaders",
+      "text": "Do tests show a custom WGSL module and a particle material graph with vertex motion compiling and changing GPU readback output?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-shaders",
+      "text": "Is invalid or over-limit shader source rejected at load with a diagnostic and without a device error or panic, shown by named tests?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-shaders",
+      "text": "Can a module sample a texture, mesh data, camera data and an audio level in a GPU test?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-shaders",
+      "text": "Are custom shaders absent by default, leaving built-in particle pipelines unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "vfx-module-stack"
+  ],
+  "forest": "F-mat-displacement",
+  "group": "vfx",
+  "id": "vfx-effect-shaders",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes vfx-005, vfx-046, vfx-063. Expects: material graph compilation; depth, camera, texture, mesh and audio-level data bindings.",
+  "paths": [
+    "crates/engine-material-graph/src/lib.rs",
+    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-render-pipeline/src/particles/",
+    "crates/engine-render-pipeline/src/shader.rs",
+    "crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",
+    "docs/rendering-particles.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Compiles project-supplied shader code on the GPU: needs validation, resource and loop limits, and failure isolation.",
+  "size": "large",
+  "status": "pending",
+  "title": "Allow custom WGSL, particle material graphs and scene-data sampling in effects",
+  "tree": "vfx-effect-shaders"
+}

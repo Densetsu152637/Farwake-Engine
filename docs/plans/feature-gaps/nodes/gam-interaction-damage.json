@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "gam-interaction-damage",
+      "text": "Does a test show point and radial damage with falloff delivering a victim event carrying instigator and hit info?"
+    },
+    {
+      "done": false,
+      "origin": "gam-interaction-damage",
+      "text": "Does a test show the focus detector picking the best interactable, offering its actions and running the chosen one, only for entities that have the component?"
+    },
+    {
+      "done": false,
+      "origin": "gam-interaction-damage",
+      "text": "Does a test show equipping an item attaching its visual, granting and removing abilities, and updating a quick bar slot?"
+    },
+    {
+      "done": false,
+      "origin": "gam-interaction-damage",
+      "text": "Does a test show a dialogue line resolving its voice asset and speaker or listener variant, with text-only lines unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-aud-video-playback",
+  "group": "gam",
+  "id": "gam-interaction-damage",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes gam-062, gam-066, gam-065, gam-068. Expects: Physics overlap and ray queries from the simulation area; Device-aware prompt strings from node gam-input-devices; action names are shown until then.",
+  "paths": [
+    "crates/engine-gameplay/src",
+    "crates/engine-gameplay/src/dialogue",
+    "crates/engine-gameplay/src/inventory.rs",
+    "crates/engine-project-core/src/gameplay",
+    "crates/engine-project-logic/src/gameplay",
+    "docs/gameplay-abilities.md",
+    "docs/gameplay-inventory-quests-dialogue.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add damage events, interaction, equipment visuals and voiced dialogue lines",
+  "tree": "gam-interaction-damage"
+}

@@ -1,0 +1,49 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "lit-shadow-budget",
+      "text": "Does a project-runtime test show a project setting atlas size, page budget, resolution tiers and static caching?"
+    },
+    {
+      "done": false,
+      "origin": "lit-shadow-budget",
+      "text": "Does an overflow test show lights rescaled to a lower tier instead of dropped, with the status reporting it?"
+    },
+    {
+      "done": false,
+      "origin": "lit-shadow-budget",
+      "text": "Does a test show static casters reused while a moving caster is composited and updates its shadow?"
+    },
+    {
+      "done": false,
+      "origin": "lit-shadow-budget",
+      "text": "Is the output identical when the settings are absent?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-lit-planar-translucent-reflections",
+  "group": "lit",
+  "id": "lit-shadow-budget",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes lit-025, lit-026. Expects: Coordinate with the planned performance nodes shadow-batches and foliage-shadows, which edit shadow submission.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/scene3d.rs",
+    "crates/engine-project-core/src/rendering3d/camera.rs",
+    "crates/engine-project-core/src/schema/post_docs.rs",
+    "crates/engine-render-pipeline/src/pipeline.rs",
+    "crates/engine-render-pipeline/src/pipeline/shadow.rs",
+    "crates/engine-render-pipeline/src/shadows.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Wire cached shadows and shadow atlas budgets to project settings",
+  "tree": "lit-shadow-budget"
+}

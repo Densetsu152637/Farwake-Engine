@@ -1,0 +1,47 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "aud-video-codec",
+      "text": "Does a WebM fixture in the chosen open codec play with audio with no ffmpeg on the machine, in an engine-video test on all CI platforms?"
+    },
+    {
+      "done": false,
+      "origin": "aud-video-codec",
+      "text": "Do truncated and malformed fixtures return errors within memory and time bounds?"
+    },
+    {
+      "done": false,
+      "origin": "aud-video-codec",
+      "text": "Does opt-in hardware decoding fall back to software and report which was used, with FFmpeg playback unchanged by default?"
+    },
+    {
+      "done": false,
+      "origin": "aud-video-codec",
+      "text": "Does packaging include the decoder and its licence notice?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "Owner decision: Which codec and decoder library licence to approve, including any native or unsafe code it brings.",
+  "depends": [
+    "aud-video-playback"
+  ],
+  "group": "aud",
+  "id": "aud-video-codec",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes aud-102, aud-101. Expects: owner approval of the codec and library licence (for example an open AV1 decoder with WebM and Opus or Vorbis); a GPU machine to check hardware decoding.",
+  "paths": [
+    "crates/engine-tooling/src/packaging",
+    "crates/engine-video/src",
+    "crates/engine-video/tests",
+    "docs/video.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Loads native codec code and parses untrusted media containers in process.",
+  "size": "large",
+  "status": "blocked",
+  "title": "Ship a built-in video decoder and opt-in hardware decoding"
+}

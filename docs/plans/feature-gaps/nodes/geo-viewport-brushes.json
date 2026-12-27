@@ -1,0 +1,57 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-viewport-brushes",
+      "text": "Does an editor test sculpt and layer-paint terrain by a viewport drag with custom brush shapes?"
+    },
+    {
+      "done": false,
+      "origin": "geo-viewport-brushes",
+      "text": "Does an editor test paint and erase foliage on terrain and static meshes, and scatter prefabs deterministically from a seed with instance select and erase?"
+    },
+    {
+      "done": false,
+      "origin": "geo-viewport-brushes",
+      "text": "Does one Undo revert a whole foliage or terrain stroke, including its asset file change on save?"
+    },
+    {
+      "done": false,
+      "origin": "geo-viewport-brushes",
+      "text": "Do existing MCP terrain and foliage tool tests pass unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-base-geo",
+  "group": "geo",
+  "id": "geo-viewport-brushes",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes geo-053, geo-067, edt-047, edt-095.",
+  "paths": [
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/portable/picking.rs",
+    "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-foliage/src",
+    "crates/engine-foliage/src/paint.rs",
+    "crates/engine-mcp/src/tools/foliage.rs",
+    "crates/engine-mcp/src/tools/terrain.rs",
+    "crates/engine-project-world/src/world/foliage",
+    "crates/engine-project/src/document.rs",
+    "crates/engine-terrain/src/brush.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add editor viewport brushes for terrain and foliage",
+  "tree": "geo-viewport-brushes"
+}

@@ -1,0 +1,56 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-effect-scalability",
+      "text": "Do tests show project-authored distance, instance-count and quality-tier limits culling or throttling effects by significance without dropping ones marked as gameplay cues?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-scalability",
+      "text": "Do tests show offscreen emitters with bounds being skipped or paused and resuming by the authored rule?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-scalability",
+      "text": "Does a report, visible in a debug panel, list per-effect alive count, pool memory, pass time where timestamps exist and cull reason?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-scalability",
+      "text": "With no budget data set, are the simulated emitters and output unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "fnd-scene-extract",
+    "vfx-emission-timing"
+  ],
+  "forest": "F-lit-translucent-particles",
+  "group": "vfx",
+  "id": "vfx-effect-scalability",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes vfx-103, vfx-104, vfx-108. Expects: batched emitter work from optimisation-0.12 vfx-budget.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/particles.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
+    "crates/engine-render-pipeline/src/particles.rs",
+    "crates/engine-render-pipeline/src/particles/budget.rs",
+    "docs/rendering-particles.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add project-driven effect budgets, significance culling, bounds and debug reports",
+  "tree": "vfx-effect-scalability"
+}

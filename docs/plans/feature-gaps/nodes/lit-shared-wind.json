@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "lit-shared-wind",
+      "text": "Does a runtime test show one authored wind source moving foliage, cloth and particles?"
+    },
+    {
+      "done": false,
+      "origin": "lit-shared-wind",
+      "text": "Does a unit test show a radial source with gusts falling off with distance?"
+    },
+    {
+      "done": false,
+      "origin": "lit-shared-wind",
+      "text": "Do per-system wind settings behave as before when no scene wind exists?"
+    },
+    {
+      "done": false,
+      "origin": "lit-shared-wind",
+      "text": "Does a test place a directional and a local wind component in a scene and get the same wind after save and reload?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "vfx-emission-timing"
+  ],
+  "forest": "F-base-lit",
+  "group": "lit",
+  "id": "lit-shared-wind",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority medium. Closes lit-112, phy-115. Expects: Foliage, cloth and VFX owners to consume the shared wind.",
+  "paths": [
+    "crates/engine-foliage/src/wind.rs",
+    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/rendering3d/weather.rs",
+    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project-core/src/simulation/physics/deformables/cloth.rs",
+    "crates/engine-project/src/runtime/weather/particles.rs",
+    "crates/engine-render-pipeline/src/particles/sim.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add one scene wind with directional and radial sources for foliage, cloth and particles",
+  "tree": "lit-shared-wind"
+}

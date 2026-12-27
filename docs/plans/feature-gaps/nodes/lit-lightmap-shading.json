@@ -1,0 +1,53 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "lit-lightmap-shading",
+      "text": "Does a bake test show a lit material's emissive colour or texture lighting a neighbouring surface, with RT GI picking up the same emission?"
+    },
+    {
+      "done": false,
+      "origin": "lit-lightmap-shading",
+      "text": "Does a normal-mapped surface respond to baked light direction in directional mode?"
+    },
+    {
+      "done": false,
+      "origin": "lit-lightmap-shading",
+      "text": "Does a shadowmask bake keep static sun shadows beyond the real-time shadow distance without double shadowing?"
+    },
+    {
+      "done": false,
+      "origin": "lit-lightmap-shading",
+      "text": "Is bicubic sampling an opt-in setting verified by an image test, with existing lightmap assets loading and rendering unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "lit-light-properties"
+  ],
+  "forest": "F-lit-lightmap-shading",
+  "group": "lit",
+  "id": "lit-lightmap-shading",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes lit-013, lit-052, lit-056, lit-035.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/rt/sync.rs",
+    "crates/engine-desktop/src/renderer/scene3d/indirect.rs",
+    "crates/engine-lightmap/src",
+    "crates/engine-project-core/src/indirect.rs",
+    "crates/engine-project-core/src/rendering3d/lightmap_static.rs",
+    "crates/engine-render-pipeline/src/indirect",
+    "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
+    "crates/engine-tooling/src/lightmap"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Extends the binary lightmap asset format that is loaded from project files.",
+  "size": "large",
+  "status": "pending",
+  "title": "Light bakes from emissive materials and add directional, bicubic and shadowmask lightmaps",
+  "tree": "lit-lightmap-shading"
+}

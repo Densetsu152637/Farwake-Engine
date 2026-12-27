@@ -1,0 +1,47 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "wld-editor-multiscene",
+      "text": "Do editor tests open two scenes, place into the chosen one, move entities between them and save each file separately with undo intact?"
+    },
+    {
+      "done": false,
+      "origin": "wld-editor-multiscene",
+      "text": "Does a test load only a chosen map region of a partitioned scene for editing and save without losing unloaded entities?"
+    },
+    {
+      "done": false,
+      "origin": "wld-editor-multiscene",
+      "text": "Does a bookmark restore camera, loaded regions and layer visibility?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-scene-safety",
+    "fnd-editor-controller-modules",
+    "wld-editor-organise"
+  ],
+  "forest": "F-ais-pcg-editor",
+  "group": "wld",
+  "id": "wld-editor-multiscene",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes wld-002, wld-020, wld-021, edt-024.",
+  "paths": [
+    "crates/engine-editor-settings/src",
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/portable",
+    "crates/engine-project-core/src/schema",
+    "crates/engine-project/src/document.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Edit several scenes and regions of large worlds",
+  "tree": "wld-editor-multiscene"
+}

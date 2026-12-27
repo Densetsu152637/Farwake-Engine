@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "lit-2d-shadows",
+      "text": "Does an image test show sprite and tilemap occluders casting shadows from point and directional 2D lights?"
+    },
+    {
+      "done": false,
+      "origin": "lit-2d-shadows",
+      "text": "Are the added light shapes authorable from project data and rendered in an image test?"
+    },
+    {
+      "done": false,
+      "origin": "lit-2d-shadows",
+      "text": "Is the occluder count bounded, with overflow reported?"
+    },
+    {
+      "done": false,
+      "origin": "lit-2d-shadows",
+      "text": "Are existing Light2D and SpriteLit images unchanged without occluders?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract"
+  ],
+  "forest": "F-gam-game-framework",
+  "group": "lit",
+  "id": "lit-2d-shadows",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes lit-113. Expects: Sprite and tilemap geometry from the 2D area; drop this node if that area already plans 2D shadows.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/sprite.rs",
+    "crates/engine-project-core/src/lighting2d.rs",
+    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project/src/runtime/render3d/lit2d.rs",
+    "crates/engine-render-pipeline/src/sprite_lighting"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add 2D occluders, shadow casting and more 2D light shapes",
+  "tree": "lit-2d-shadows"
+}

@@ -1,0 +1,57 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "aud-voice-processing",
+      "text": "Do synthetic-signal fixtures show noise suppression, echo cancellation, gain control and voice activity detection with hangover meeting stated thresholds when each is on?"
+    },
+    {
+      "done": false,
+      "origin": "aud-voice-processing",
+      "text": "Do tests show capture and voice-activity transmission off until the game enables them and the player opts in, a queryable transmitting state, and default device and push-to-talk behaviour unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "aud-voice-processing",
+      "text": "Does a fake-device test read raw PCM only while capture is on, never when it is off?"
+    },
+    {
+      "done": false,
+      "origin": "aud-voice-processing",
+      "text": "Does a test list and select input and output devices by ID and show mic and per-speaker volume changing the output?"
+    },
+    {
+      "done": false,
+      "origin": "aud-voice-processing",
+      "text": "Is per-participant talking state and energy level queryable for local and remote speakers in a named test?"
+    },
+    {
+      "done": false,
+      "origin": "aud-voice-processing",
+      "text": "Can a game depending only on the engine facade run capture-to-playback voice in an example?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "Owner decision: Which permissively licensed echo cancellation and noise suppression dependency to approve, including any unsafe or native code it brings.",
+  "depends": [],
+  "group": "aud",
+  "id": "aud-voice-processing",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes aud-079, aud-080, aud-086, aud-117, aud-118, net-082, net-125. Expects: a permissively licensed echo cancellation and noise suppression library approved as a dependency; manual listening check with a real microphone and speakers.",
+  "paths": [
+    "crates/engine-net-voice/src",
+    "crates/engine-net-voice/src/receiver.rs",
+    "crates/engine-project-net/src/networking/voice.rs",
+    "crates/engine-voice-audio/src",
+    "crates/engine/src/lib.rs",
+    "docs/voice-audio.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Controls when the microphone transmits and exposes raw microphone audio to game code.",
+  "size": "large",
+  "status": "blocked",
+  "title": "Add microphone processing, voice activity, levels and device controls"
+}

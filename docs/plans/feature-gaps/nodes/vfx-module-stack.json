@@ -1,0 +1,54 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-module-stack",
+      "text": "Do tests compile an ordered spawn, update and render module stack into a simulation that reproduces the fixed emitter behaviour exactly for the default stack?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-module-stack",
+      "text": "Can one named module asset be reused by two effects with different parameters, and can a custom attribute written by one module be read by another?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-module-stack",
+      "text": "Are invalid stacks, unknown modules and oversized attribute layouts rejected with stable error codes by named tests?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-module-stack",
+      "text": "Do existing emitters without a stack keep their current behaviour?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "vfx-effect-instances",
+    "vfx-particle-appearance",
+    "vfx-particle-motion"
+  ],
+  "forest": "F-mat-displacement",
+  "group": "vfx",
+  "id": "vfx-module-stack",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes vfx-003, vfx-004, vfx-007. Expects: editor inspector support for ordered lists.",
+  "paths": [
+    "crates/engine-project-core/src/catalog.rs",
+    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-render-pipeline/src/particles.rs",
+    "crates/engine-render-pipeline/src/particles/",
+    "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",
+    "docs/rendering-particles.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses new module documents that downloaded packs can supply.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a reusable effect module stack with custom particle attributes",
+  "tree": "vfx-effect-shaders"
+}

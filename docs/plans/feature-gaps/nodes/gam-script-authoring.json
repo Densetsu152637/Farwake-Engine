@@ -1,0 +1,60 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "gam-script-authoring",
+      "text": "Does a VM test show a breakpoint pausing at a node, single stepping and reading live pin values, with no behavior change when no debugger is attached?"
+    },
+    {
+      "done": false,
+      "origin": "gam-script-authoring",
+      "text": "Does a compile test show a graph calling a function from another asset, with cycles and missing targets rejected?"
+    },
+    {
+      "done": false,
+      "origin": "gam-script-authoring",
+      "text": "Does a headless editor test bind a widget event to a target and function picked in the inspector and see it fire in play?"
+    },
+    {
+      "done": false,
+      "origin": "gam-script-authoring",
+      "text": "Does a test show a changed script or graph file reloading in play with state kept, and a failed compile keeping the old version?"
+    },
+    {
+      "done": false,
+      "origin": "gam-script-authoring",
+      "text": "Does a fan-out test show subgraph depth and total expanded node caps enforced before compile or execution?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "fnd-editor-controller-modules",
+    "gam-time-timers"
+  ],
+  "forest": "F-ast-play-debug",
+  "group": "gam",
+  "id": "gam-script-authoring",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes gam-038, gam-036, gam-047, gam-039. Expects: State-preserving hot patching of native Rust is out of scope; native changes still rebuild and restart.",
+  "paths": [
+    "crates/engine-editor-graph/src",
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/portable/graph.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-project-logic/src/scripting/runtime",
+    "crates/engine-script/src/graph",
+    "docs/editor-hot-reload.md",
+    "docs/visual-scripting.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Reloads and runs changed script files during play.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add graph debugging, shared subgraphs, inspector event wiring and script file reload",
+  "tree": "ast-play-debug"
+}

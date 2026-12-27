@@ -1,0 +1,53 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ais-subtrees-state",
+      "text": "Do tests show a subtree asset with variable overrides running, being swapped at runtime, and recursion being rejected?"
+    },
+    {
+      "done": false,
+      "origin": "ais-subtrees-state",
+      "text": "Does a test show a smart object slot's behavior id selecting and running a subtree on the claiming agent?"
+    },
+    {
+      "done": false,
+      "origin": "ais-subtrees-state",
+      "text": "Does a test show a state task input bound to a parameter and to an earlier node output?"
+    },
+    {
+      "done": false,
+      "origin": "ais-subtrees-state",
+      "text": "Does a save/restore test produce the same subsequent tick trace as an uninterrupted run, and reject corrupt or mismatched data with a diagnostic?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ais-scripted-decisions"
+  ],
+  "forest": "F-ais-subtrees-state",
+  "group": "ais",
+  "id": "ais-subtrees-state",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ais-012, ais-013, ais-015, ais-021, ais-108. Expects: Core persistence: a save slot that accepts a versioned AI state blob.",
+  "paths": [
+    "crates/engine-ai/src/behavior_tree",
+    "crates/engine-ai/src/blackboard.rs",
+    "crates/engine-ai/src/state_tree",
+    "crates/engine-project-logic/src/ai/runtime.rs",
+    "crates/engine-project-logic/src/ai/state_tree",
+    "crates/engine-project-logic/src/ai/tasks.rs",
+    "docs/ai-behavior-trees.md",
+    "docs/ai-state-trees.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Restoring saved state parses data that a player can edit.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add subtrees, input binding, slot behaviors and save/restore of running AI",
+  "tree": "ais-subtrees-state"
+}

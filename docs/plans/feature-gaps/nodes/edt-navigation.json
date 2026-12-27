@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-navigation",
+      "text": "Does a unit test show Frame selection setting a distance that fits the entity bounds in the view?"
+    },
+    {
+      "done": false,
+      "origin": "edt-navigation",
+      "text": "Does a harness test fly the camera with held keys and change speed, FOV and near/far, with defaults equal to the current camera?"
+    },
+    {
+      "done": false,
+      "origin": "edt-navigation",
+      "text": "Do tests show top, front and side orthographic projections of a 3D scene picking the expected entity?"
+    },
+    {
+      "done": false,
+      "origin": "edt-navigation",
+      "text": "Does piloting a scene camera write one undoable transform edit, and does copying the view to an object match the view matrix?"
+    },
+    {
+      "done": false,
+      "origin": "edt-navigation",
+      "text": "Does a measure tool report the known distance between two picked points?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries"
+  ],
+  "forest": "F-edt-navigation",
+  "group": "edt",
+  "id": "edt-navigation",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-001, edt-002, edt-004, edt-006, edt-121.",
+  "paths": [
+    "crates/engine-editor-settings/src/lib.rs",
+    "crates/engine-editor/src/portable/mod.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/portable/picking.rs",
+    "crates/engine-editor/src/portable/viewport.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add fly mode, fitted framing, orthographic views, camera settings and camera piloting",
+  "tree": "edt-navigation"
+}

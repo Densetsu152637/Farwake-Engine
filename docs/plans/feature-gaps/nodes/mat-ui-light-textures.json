@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mat-ui-light-textures",
+      "text": "Does a GPU readback test show a UI widget drawn with a custom material, with widgets without one unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "mat-ui-light-textures",
+      "text": "Does a GPU readback test show a spot light cookie texture and a time-animated light function shaping the lit area?"
+    },
+    {
+      "done": false,
+      "origin": "mat-ui-light-textures",
+      "text": "Does a named test load a six-face or equirectangular cubemap asset and show it as a skybox and as a material cube sample?"
+    },
+    {
+      "done": false,
+      "origin": "mat-ui-light-textures",
+      "text": "Do lights, UI and sky render unchanged when none of these fields is set?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "lit-light-properties",
+    "mat-params-instances",
+    "mat-texture-import"
+  ],
+  "forest": "F-mat-ui-light-textures",
+  "group": "mat",
+  "id": "mat-ui-light-textures",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes mat-038, mat-039, mat-078. Expects: Sky rendering support for a textured skybox beside the atmosphere sky.",
+  "paths": [
+    "crates/engine-project-core/src/content/loaders.rs",
+    "crates/engine-project-core/src/lights.rs",
+    "crates/engine-project-core/src/ui_tree",
+    "crates/engine-project-ui/src/ui_tree",
+    "crates/engine-render-pipeline/src/indirect",
+    "crates/engine-render-pipeline/src/lights.rs",
+    "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
+    "crates/engine-ui-render/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "UI materials load project-authored shaders and cubemap assets parse image files.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add UI materials, light cookies and authored cubemaps",
+  "tree": "mat-ui-light-textures"
+}

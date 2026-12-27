@@ -1,0 +1,36 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "plt-server-signals",
+      "text": "Does a test show the server run mode running game cleanup and exiting on SIGTERM and SIGINT, or the Windows console control events?"
+    },
+    {
+      "done": false,
+      "origin": "plt-server-signals",
+      "text": "Is the signal handling confined to the approved audited module or dependency, with a docs/coding-standards.md entry for any new unsafe code?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "Owner decision: Whether the server may handle OS termination signals, which needs audited unsafe code or a new dependency; without approval shutdown is by request only.",
+  "depends": [
+    "plt-server-build"
+  ],
+  "group": "plt",
+  "id": "plt-server-signals",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes no feature by itself.",
+  "paths": [
+    "crates/engine-desktop/Cargo.toml",
+    "crates/engine-desktop/src/runner/headless.rs",
+    "docs/platforms.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds OS signal handling that needs unsafe code or a new dependency.",
+  "size": "few-medium",
+  "status": "blocked",
+  "title": "Stop the dedicated server cleanly on OS termination signals"
+}

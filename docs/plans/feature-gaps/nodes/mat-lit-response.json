@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mat-lit-response",
+      "text": "Does a GPU readback test show indirect coat reflection, a coat normal map and a coat texture each changing the result?"
+    },
+    {
+      "done": false,
+      "origin": "mat-lit-response",
+      "text": "Does a GPU readback test show backlit instanced foliage and an indirect transmission term?"
+    },
+    {
+      "done": false,
+      "origin": "mat-lit-response",
+      "text": "Does a readback test show reduced specular variance on a high-frequency normal surface with antialiasing enabled?"
+    },
+    {
+      "done": false,
+      "origin": "mat-lit-response",
+      "text": "Are pixels unchanged with these options at their defaults?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "lit-light-properties",
+    "mat-params-instances"
+  ],
+  "forest": "F-edt-mesh-tools",
+  "group": "mat",
+  "id": "mat-lit-response",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes mat-005, mat-008, mat-034, ren-031. Expects: Binding slots for coat maps must be coordinated with mat-params-instances.",
+  "paths": [
+    "crates/engine-project-core/src/rendering3d/mesh.rs",
+    "crates/engine-render-pipeline/src/wgsl/brdf.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/lit.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/material_bindings.wgsl",
+    "crates/engine-world-render/src/foliage/foliage.wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Complete clear coat, foliage transmission and specular antialiasing",
+  "tree": "mat-lit-response"
+}

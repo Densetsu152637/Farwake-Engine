@@ -1,0 +1,60 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-extensions",
+      "text": "Does an example crate register a window, a viewport tool, a custom inspector and a context menu action, verified by a harness test?"
+    },
+    {
+      "done": false,
+      "origin": "edt-extensions",
+      "text": "Does a test show a startup script running an editor action through revision-checked operations only after the user explicitly trusted the project, and an untrusted project running no script?"
+    },
+    {
+      "done": false,
+      "origin": "edt-extensions",
+      "text": "Can a package be listed, enabled and disabled from the editor, with the change visible after rebuild?"
+    },
+    {
+      "done": false,
+      "origin": "edt-extensions",
+      "text": "With no extensions, does the editor behave as before?"
+    },
+    {
+      "done": false,
+      "origin": "edt-extensions",
+      "text": "Is trust stored in per-user editor settings keyed by canonical project path and never read from the project, shown by a test?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-inspector",
+    "edt-shell-registries"
+  ],
+  "forest": "F-edt-extensions",
+  "group": "edt",
+  "id": "edt-extensions",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes edt-055, edt-056, edt-057, edt-034, edt-058, edt-060. Expects: tooling: an editor build that links the project extension crate.",
+  "paths": [
+    "crates/engine-editor-settings/src/lib.rs",
+    "crates/engine-editor/src/lib.rs",
+    "crates/engine-editor/src/portable/mod.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-script/src",
+    "crates/engine-tooling/src/cli/editor.rs",
+    "crates/engine/src/lib.rs",
+    "examples/native-extension"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Loads and runs project-supplied code and scripts inside the editor.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add an editor extension API for windows, tools, inspectors and actions with startup scripts and package toggles",
+  "tree": "edt-extensions"
+}

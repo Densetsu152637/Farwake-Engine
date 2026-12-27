@@ -1,0 +1,60 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ren-camera-views",
+      "text": "Does a headless readback test show two cameras with viewport rectangles drawing different views into one frame?"
+    },
+    {
+      "done": false,
+      "origin": "ren-camera-views",
+      "text": "Does a test show a camera component targeting a named texture that a mesh material and a sprite then sample?"
+    },
+    {
+      "done": false,
+      "origin": "ren-camera-views",
+      "text": "Does a test show an overlay 3D camera drawing only its masked layer over the base view with its own depth clear?"
+    },
+    {
+      "done": false,
+      "origin": "ren-camera-views",
+      "text": "Do tests show letterbox, crop and stretch aspect presets producing the expected viewport for 2D and 3D?"
+    },
+    {
+      "done": false,
+      "origin": "ren-camera-views",
+      "text": "Does a scene with one active camera and no new fields render as before?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract",
+    "mat-render-targets",
+    "ren-view-layers"
+  ],
+  "forest": "F-mat-scene-inputs",
+  "group": "ren",
+  "id": "ren-camera-views",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ren-082, ren-083, ren-079, ren-075. Expects: UI and input map pointer positions through each viewport rectangle.",
+  "paths": [
+    "crates/engine-desktop/src/camera.rs",
+    "crates/engine-desktop/src/renderer/host.rs",
+    "crates/engine-desktop/src/renderer/mod.rs",
+    "crates/engine-desktop/src/renderer/render.rs",
+    "crates/engine-project-core/src/rendering3d/camera.rs",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/camera.rs",
+    "crates/engine-render-pipeline/src/streams.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Support multiple camera views: split screen, camera to texture, overlay camera and aspect rules",
+  "tree": "ren-camera-views"
+}

@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mat-displacement",
+      "text": "Does a GPU readback test show a displaced mesh with matching colour, depth and shadow silhouettes from both a hand-written hook and a graph vertex offset?"
+    },
+    {
+      "done": false,
+      "origin": "mat-displacement",
+      "text": "Does a named test show the motion prepass receiving previous-frame displaced positions, giving non-zero velocity for a time-animated displacement on a still object?"
+    },
+    {
+      "done": false,
+      "origin": "mat-displacement",
+      "text": "Is culling given an authored displacement bound so a displaced mesh is not clipped at the view edge, shown by a named test?"
+    },
+    {
+      "done": false,
+      "origin": "mat-displacement",
+      "text": "Do materials without displacement use the same pipelines and passes as before?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "mat-graph-outputs"
+  ],
+  "forest": "F-mat-displacement",
+  "group": "mat",
+  "id": "mat-displacement",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes mat-029, mat-120.",
+  "paths": [
+    "crates/engine-material-graph/src",
+    "crates/engine-render-pipeline/src/builtin/mesh/cutout.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/history.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
+    "crates/engine-render-pipeline/src/shader.rs",
+    "crates/engine-render-pipeline/src/wgsl/motion.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/shadow.wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Support vertex displacement in every geometry pass",
+  "tree": "mat-displacement"
+}

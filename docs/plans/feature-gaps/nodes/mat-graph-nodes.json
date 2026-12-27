@@ -1,0 +1,48 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mat-graph-nodes",
+      "text": "Do named compile tests cover vec2 and UV maths, channel split and combine, colour adjustment, trig, dot, time, fresnel and world-position nodes, each producing WGSL that validates?"
+    },
+    {
+      "done": false,
+      "origin": "mat-graph-nodes",
+      "text": "Does a GPU readback test show noise, voronoi, checker and triplanar nodes giving deterministic expected pixels?"
+    },
+    {
+      "done": false,
+      "origin": "mat-graph-nodes",
+      "text": "Does a custom WGSL node with typed pins compile when valid, and fail with a node-path diagnostic when it declares bindings, entry points or exceeds the source limit?"
+    },
+    {
+      "done": false,
+      "origin": "mat-graph-nodes",
+      "text": "Do existing graph documents compile to unchanged shaders, with node and source limits still enforced?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "plt-server-gpu-free"
+  ],
+  "forest": "F-base-mat",
+  "group": "mat",
+  "id": "mat-graph-nodes",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes mat-045, mat-046, mat-047, mat-048.",
+  "paths": [
+    "crates/engine-material-graph/src",
+    "crates/engine-material-graph/tests",
+    "docs/material-graph.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "The custom code node splices project-authored WGSL into engine shaders.",
+  "size": "large",
+  "status": "pending",
+  "title": "Expand the material graph node library",
+  "tree": "mat-graph-nodes"
+}

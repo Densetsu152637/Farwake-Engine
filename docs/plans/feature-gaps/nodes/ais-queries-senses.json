@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ais-queries-senses",
+      "text": "Do env_query tests cover cone, component-search, composite and native custom generators, plus tag, overlap and custom tests?"
+    },
+    {
+      "done": false,
+      "origin": "ais-queries-senses",
+      "text": "Does a perception test show a touch stimulus from a physics contact?"
+    },
+    {
+      "done": false,
+      "origin": "ais-queries-senses",
+      "text": "Does a test show a perceived target shared with a nearby teammate only when sharing is enabled?"
+    },
+    {
+      "done": false,
+      "origin": "ais-queries-senses",
+      "text": "Does a test show a predicted position following a moving target's velocity?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-ais-queries-senses",
+  "group": "ais",
+  "id": "ais-queries-senses",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ais-024, ais-025, ais-031, ais-032, ais-033. Expects: Physics: contact events and overlap queries.",
+  "paths": [
+    "crates/engine-ai/src/env_query",
+    "crates/engine-ai/src/perception",
+    "crates/engine-project-core/src/ai/perception",
+    "crates/engine-project-logic/src/ai/env_query.rs",
+    "crates/engine-project-logic/src/ai/perception",
+    "docs/ai-environment-queries.md",
+    "docs/ai-perception.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Extend environment query generators and tests and perception senses",
+  "tree": "ais-queries-senses"
+}

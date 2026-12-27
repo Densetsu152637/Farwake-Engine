@@ -1,0 +1,58 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "plt-xr-interaction",
+      "text": "Do headless tests with injected poses show hover, grab, throw and select on interactable entities?"
+    },
+    {
+      "done": false,
+      "origin": "plt-xr-interaction",
+      "text": "Do headless tests show teleport, snap turn and smooth movement respecting character collision, each selectable?"
+    },
+    {
+      "done": false,
+      "origin": "plt-xr-interaction",
+      "text": "Does a test show a controller ray hovering and pressing a widget on a world-space panel?"
+    },
+    {
+      "done": false,
+      "origin": "plt-xr-interaction",
+      "text": "Does a scripted keyboard and mouse run move a simulated head and controllers and trigger a grab without a headset?"
+    },
+    {
+      "done": false,
+      "origin": "plt-xr-interaction",
+      "text": "Are simulation and locomotion inactive unless enabled by a component or setting?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "plt-xr-host"
+  ],
+  "forest": "F-base-plt",
+  "group": "plt",
+  "id": "plt-xr-interaction",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority medium. Closes plt-054, plt-055, plt-057, plt-058.",
+  "paths": [
+    "crates/engine-project-core/src/input",
+    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project-core/src/xr",
+    "crates/engine-project-core/src/xr.rs",
+    "crates/engine-project-ui/src",
+    "crates/engine-project/src/xr.rs",
+    "crates/engine-xr/src/bridge.rs",
+    "docs/xr.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add XR grab and select, locomotion, UI ray pointer and a keyboard and mouse simulator",
+  "tree": "plt-xr-host"
+}

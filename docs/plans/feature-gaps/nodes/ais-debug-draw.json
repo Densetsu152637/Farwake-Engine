@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ais-debug-draw",
+      "text": "Does a headless test show debug segments and labels for navmesh, agent path, senses, query scores, tree path and blackboard when the overlay is enabled?"
+    },
+    {
+      "done": false,
+      "origin": "ais-debug-draw",
+      "text": "Does an editor test show the baked navmesh drawn in the viewport?"
+    },
+    {
+      "done": false,
+      "origin": "ais-debug-draw",
+      "text": "Does an editor test show environment query points and scores previewed without pressing Play?"
+    },
+    {
+      "done": false,
+      "origin": "ais-debug-draw",
+      "text": "With the overlay disabled by default, are no AI debug segments extracted?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries"
+  ],
+  "forest": "F-ais-debug-draw",
+  "group": "ais",
+  "id": "ais-debug-draw",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ais-027, ais-052, ais-069. Expects: Rendering/UI: on-screen text for the overlay.",
+  "paths": [
+    "crates/engine-desktop/src/defaults.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-physics-render/src/extract.rs",
+    "crates/engine-physics-render/src/lines.rs",
+    "crates/engine-project-logic/src/ai",
+    "crates/engine-project-sim/src/simulation/navigation.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Draw navmesh and AI debug views in game and in the editor",
+  "tree": "ais-debug-draw"
+}

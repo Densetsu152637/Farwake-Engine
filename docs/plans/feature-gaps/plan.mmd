@@ -1,0 +1,570 @@
+graph TD
+  n0["ais-action-library"]
+  n1["ais-anim-coupling"]
+  n2["ais-crowd-steering"]
+  n3["ais-debug-draw"]
+  n4["ais-live-debug"]
+  n5["ais-movement"]
+  n6["ais-navmesh-bake"]
+  n7["ais-navmesh-queries"]
+  n8["ais-navmesh-tiles"]
+  n9["ais-pcg-editor"]
+  n10["ais-pcg-graph-runtime"]
+  n11["ais-pcg-sampling"]
+  n12["ais-population"]
+  n13["ais-queries-senses"]
+  n14["ais-scripted-decisions"]
+  n15["ais-subtrees-state"]
+  n16["ani-2d-skeletal"]
+  n17["ani-baked-instancing"]
+  n18["ani-clip-curves-sync"]
+  n19["ani-constraints"]
+  n20["ani-crowd-performance"]
+  n21["ani-foot-ik"]
+  n22["ani-graph-composition"]
+  n23["ani-graph-core"]
+  n24["ani-import-fidelity"]
+  n25["ani-layers-additive"]
+  n26["ani-montage-slots"]
+  n27["ani-retarget-setup"]
+  n28["ani-root-motion"]
+  n29["ani-skeleton-modular"]
+  n30["ani-spring-bones"]
+  n31["ast-app-packaging"]
+  n32["ast-asset-database"]
+  n33["ast-content-archive"]
+  n34["ast-content-cook"]
+  n35["ast-content-packs"]
+  n36["ast-crash-native"]
+  n37["ast-crash-symbols"]
+  n38["ast-game-tests"]
+  n39["ast-import-settings"]
+  n40["ast-importers"]
+  n41["ast-perf-markers"]
+  n42["ast-play-debug"]
+  n43["ast-project-versioning"]
+  n44["ast-timeline-captures"]
+  n45["aud-bus-effects"]
+  n46["aud-gamepad-rumble"]
+  n47["aud-gameplay-sounds"]
+  n48["aud-graph-cues"]
+  n49["aud-import-codec"]
+  n50["aud-mix-inspection"]
+  n51["aud-mix-tree"]
+  n52["aud-music-timeline"]
+  n53["aud-playback-control"]
+  n54["aud-reverb-zones"]
+  n55["aud-sound-containers"]
+  n56["aud-speech"]
+  n57["aud-video-codec"]
+  n58["aud-video-playback"]
+  n59["aud-voice-budget"]
+  n60["aud-voice-channels"]
+  n61["aud-voice-processing"]
+  n62["edt-anim-clip-editor"]
+  n63["edt-anim-editors"]
+  n64["edt-anim-skeleton-viewer"]
+  n65["edt-audit"]
+  n66["edt-extensions"]
+  n67["edt-geometry"]
+  n68["edt-import"]
+  n69["edt-inspector"]
+  n70["edt-mesh-tools"]
+  n71["edt-navigation"]
+  n72["edt-outliner"]
+  n73["edt-play-session"]
+  n74["edt-scene-safety"]
+  n75["edt-shell-registries"]
+  n76["edt-shell-ux"]
+  n77["edt-snapping-pivots"]
+  n78["edt-undo-history"]
+  n79["edt-view-modes"]
+  n80["fnd-editor-controller-modules"]
+  n81["fnd-scene-extract"]
+  n82["fnd-script-builtins"]
+  n83["gam-ability-extensions"]
+  n84["gam-data-assets"]
+  n85["gam-debug-tools"]
+  n86["gam-game-framework"]
+  n87["gam-input-actions"]
+  n88["gam-input-devices"]
+  n89["gam-interaction-damage"]
+  n90["gam-script-authoring"]
+  n91["gam-time-timers"]
+  n92["geo-2d-drawing"]
+  n93["geo-decals"]
+  n94["geo-foliage-authoring"]
+  n95["geo-foliage-rendering"]
+  n96["geo-instance-data"]
+  n97["geo-lod-visibility"]
+  n98["geo-mesh-geometry"]
+  n99["geo-proxy-bake"]
+  n100["geo-spline-meshes"]
+  n101["geo-spline-terrain"]
+  n102["geo-splines"]
+  n103["geo-sprite-assets"]
+  n104["geo-sprite-import"]
+  n105["geo-terrain-surface"]
+  n106["geo-terrain-tools"]
+  n107["geo-tile-painting"]
+  n108["geo-tilemap-features"]
+  n109["geo-viewport-brushes"]
+  n110["lit-2d-shadows"]
+  n111["lit-editor-tools"]
+  n112["lit-gpu-bake"]
+  n113["lit-light-properties"]
+  n114["lit-lightmap-shading"]
+  n115["lit-planar-translucent-reflections"]
+  n116["lit-probe-capture"]
+  n117["lit-probe-shapes"]
+  n118["lit-probe-volume"]
+  n119["lit-rt-geometry"]
+  n120["lit-rt-hit-lighting"]
+  n121["lit-screen-space"]
+  n122["lit-shadow-budget"]
+  n123["lit-shared-wind"]
+  n124["lit-sky-sources"]
+  n125["lit-time-of-day"]
+  n126["lit-translucent-particles"]
+  n127["mat-authoring-diagnostics"]
+  n128["mat-displacement"]
+  n129["mat-graph-nodes"]
+  n130["mat-graph-outputs"]
+  n131["mat-lit-response"]
+  n132["mat-params-instances"]
+  n133["mat-pipeline-disk-cache"]
+  n134["mat-pipeline-warmup"]
+  n135["mat-render-state"]
+  n136["mat-render-targets"]
+  n137["mat-samplers-uv"]
+  n138["mat-scene-inputs"]
+  n139["mat-surface-detail"]
+  n140["mat-terrain-decals"]
+  n141["mat-texture-cook-settings"]
+  n142["mat-texture-import"]
+  n143["mat-ui-light-textures"]
+  n144["net-ability-replication"]
+  n145["net-backend-services"]
+  n146["net-content-delivery"]
+  n147["net-diagnostics"]
+  n148["net-host-migration"]
+  n149["net-http-client"]
+  n150["net-level-travel"]
+  n151["net-lobby-connect"]
+  n152["net-match-replay"]
+  n153["net-multiplayer-authoring"]
+  n154["net-online-identity"]
+  n155["net-physics-prediction"]
+  n156["net-predicted-movement"]
+  n157["net-remote-presentation"]
+  n158["net-replication-objects"]
+  n159["net-script-api"]
+  n160["net-session-lifecycle"]
+  n161["net-social"]
+  n162["net-telemetry-reports"]
+  n163["phy-2d-collision"]
+  n164["phy-body-properties"]
+  n165["phy-character-modes"]
+  n166["phy-cloth-rope"]
+  n167["phy-collision-authoring"]
+  n168["phy-contact-data"]
+  n169["phy-destruction-structure"]
+  n170["phy-editor-tools"]
+  n171["phy-fields-wind"]
+  n172["phy-forces-motion"]
+  n173["phy-threading-batch"]
+  n174["plt-app-lifecycle"]
+  n175["plt-build-configs"]
+  n176["plt-game-cpu"]
+  n177["plt-scalability"]
+  n178["plt-server-build"]
+  n179["plt-server-gpu-free"]
+  n180["plt-server-signals"]
+  n181["plt-store-services"]
+  n182["plt-xr-composition"]
+  n183["plt-xr-host"]
+  n184["plt-xr-interaction"]
+  n185["ren-antialiasing"]
+  n186["ren-camera-views"]
+  n187["ren-capture"]
+  n188["ren-debug-views"]
+  n189["ren-fsr"]
+  n190["ren-gpu-capture"]
+  n191["ren-lens-effects"]
+  n192["ren-parallel-record"]
+  n193["ren-resolution-scale"]
+  n194["ren-take-replay"]
+  n195["ren-view-layers"]
+  n196["uiu-box-styles-assets"]
+  n197["uiu-components"]
+  n198["uiu-controls"]
+  n199["uiu-debug-tools"]
+  n200["uiu-designer"]
+  n201["uiu-designer-timeline"]
+  n202["uiu-drag-menus"]
+  n203["uiu-effects"]
+  n204["uiu-events-playback"]
+  n205["uiu-input-prompts"]
+  n206["uiu-layout-scaling"]
+  n207["uiu-lists"]
+  n208["uiu-localization-io"]
+  n209["uiu-paint-api"]
+  n210["uiu-pointer-platform"]
+  n211["uiu-render-cache"]
+  n212["uiu-screens-focus"]
+  n213["uiu-surfaces-markers"]
+  n214["uiu-text-effects"]
+  n215["uiu-text-layout"]
+  n216["uiu-vector-atlas"]
+  n217["vfx-cpu-particles-events"]
+  n218["vfx-effect-instances"]
+  n219["vfx-effect-scalability"]
+  n220["vfx-effect-shaders"]
+  n221["vfx-emission-shapes"]
+  n222["vfx-emission-timing"]
+  n223["vfx-module-stack"]
+  n224["vfx-particle-appearance"]
+  n225["vfx-particle-motion"]
+  n226["vfx-particle-shading"]
+  n227["vfx-preview-templates"]
+  n228["vfx-screen-effects"]
+  n229["vfx-trails-lines"]
+  n230["vfx-water-flow"]
+  n231["vfx-water-interaction"]
+  n232["vfx-water-surface"]
+  n233["wld-camera-framing"]
+  n234["wld-camera-rigs"]
+  n235["wld-editor-multiscene"]
+  n236["wld-editor-organise"]
+  n237["wld-entity-state"]
+  n238["wld-prefab-links"]
+  n239["wld-prefab-spawn"]
+  n240["wld-scene-loading"]
+  n241["wld-script-world-api"]
+  n242["wld-sequence-assets"]
+  n243["wld-sequence-clips"]
+  n244["wld-sequence-editor"]
+  n245["wld-sequence-tracks"]
+  n246["wld-world-build"]
+  n5 --> n0
+  n47 --> n0
+  n239 --> n0
+  n5 --> n1
+  n28 --> n1
+  n5 --> n2
+  n75 --> n3
+  n3 --> n4
+  n80 --> n4
+  n165 --> n5
+  n7 --> n6
+  n5 --> n8
+  n6 --> n8
+  n11 --> n9
+  n75 --> n9
+  n80 --> n9
+  n11 --> n10
+  n102 --> n11
+  n5 --> n12
+  n239 --> n12
+  n82 --> n14
+  n14 --> n15
+  n103 --> n16
+  n23 --> n18
+  n23 --> n19
+  n23 --> n21
+  n23 --> n22
+  n23 --> n25
+  n25 --> n26
+  n21 --> n27
+  n18 --> n28
+  n165 --> n28
+  n75 --> n29
+  n23 --> n30
+  n178 --> n31
+  n75 --> n32
+  n80 --> n32
+  n238 --> n33
+  n240 --> n33
+  n33 --> n35
+  n37 --> n36
+  n39 --> n40
+  n98 --> n40
+  n90 --> n42
+  n41 --> n44
+  n75 --> n44
+  n194 --> n44
+  n51 --> n45
+  n55 --> n47
+  n82 --> n47
+  n168 --> n47
+  n39 --> n49
+  n51 --> n50
+  n75 --> n50
+  n53 --> n52
+  n53 --> n55
+  n58 --> n57
+  n51 --> n59
+  n18 --> n62
+  n75 --> n62
+  n18 --> n63
+  n75 --> n63
+  n27 --> n64
+  n29 --> n64
+  n75 --> n64
+  n75 --> n65
+  n69 --> n66
+  n75 --> n66
+  n75 --> n67
+  n39 --> n68
+  n40 --> n68
+  n75 --> n68
+  n75 --> n69
+  n80 --> n69
+  n75 --> n70
+  n167 --> n70
+  n75 --> n71
+  n75 --> n72
+  n80 --> n72
+  n75 --> n73
+  n80 --> n73
+  n75 --> n74
+  n80 --> n74
+  n80 --> n75
+  n75 --> n76
+  n75 --> n77
+  n75 --> n78
+  n80 --> n78
+  n75 --> n79
+  n188 --> n79
+  n89 --> n83
+  n144 --> n83
+  n75 --> n84
+  n75 --> n85
+  n199 --> n85
+  n237 --> n86
+  n46 --> n88
+  n82 --> n88
+  n87 --> n88
+  n75 --> n90
+  n80 --> n90
+  n91 --> n90
+  n82 --> n91
+  n109 --> n94
+  n123 --> n95
+  n96 --> n97
+  n188 --> n97
+  n75 --> n98
+  n80 --> n98
+  n102 --> n100
+  n100 --> n101
+  n102 --> n101
+  n106 --> n101
+  n75 --> n102
+  n75 --> n103
+  n103 --> n104
+  n106 --> n105
+  n75 --> n106
+  n75 --> n107
+  n80 --> n107
+  n109 --> n107
+  n75 --> n109
+  n80 --> n109
+  n81 --> n110
+  n71 --> n111
+  n75 --> n111
+  n188 --> n111
+  n75 --> n112
+  n114 --> n112
+  n113 --> n114
+  n232 --> n115
+  n116 --> n117
+  n114 --> n118
+  n114 --> n120
+  n222 --> n123
+  n116 --> n124
+  n113 --> n125
+  n113 --> n126
+  n75 --> n127
+  n81 --> n127
+  n129 --> n127
+  n188 --> n127
+  n130 --> n128
+  n179 --> n129
+  n75 --> n130
+  n129 --> n130
+  n132 --> n130
+  n113 --> n131
+  n132 --> n131
+  n81 --> n132
+  n179 --> n132
+  n134 --> n133
+  n135 --> n134
+  n179 --> n135
+  n82 --> n136
+  n132 --> n137
+  n81 --> n138
+  n132 --> n138
+  n132 --> n139
+  n137 --> n139
+  n93 --> n140
+  n105 --> n140
+  n168 --> n140
+  n39 --> n141
+  n142 --> n141
+  n113 --> n143
+  n132 --> n143
+  n142 --> n143
+  n158 --> n144
+  n154 --> n145
+  n33 --> n146
+  n149 --> n146
+  n199 --> n147
+  n160 --> n148
+  n82 --> n149
+  n158 --> n150
+  n240 --> n150
+  n154 --> n151
+  n158 --> n152
+  n75 --> n153
+  n80 --> n153
+  n160 --> n153
+  n178 --> n153
+  n156 --> n155
+  n164 --> n155
+  n165 --> n155
+  n158 --> n156
+  n165 --> n156
+  n158 --> n157
+  n239 --> n158
+  n82 --> n159
+  n158 --> n159
+  n158 --> n160
+  n151 --> n161
+  n37 --> n162
+  n149 --> n162
+  n187 --> n162
+  n164 --> n163
+  n75 --> n167
+  n98 --> n167
+  n164 --> n167
+  n164 --> n168
+  n168 --> n169
+  n75 --> n170
+  n166 --> n170
+  n167 --> n170
+  n169 --> n170
+  n123 --> n171
+  n165 --> n171
+  n169 --> n171
+  n172 --> n171
+  n82 --> n172
+  n164 --> n172
+  n164 --> n173
+  n178 --> n175
+  n174 --> n177
+  n193 --> n177
+  n179 --> n178
+  n81 --> n179
+  n178 --> n180
+  n145 --> n181
+  n161 --> n181
+  n183 --> n182
+  n183 --> n184
+  n135 --> n185
+  n81 --> n186
+  n136 --> n186
+  n195 --> n186
+  n82 --> n187
+  n136 --> n187
+  n135 --> n188
+  n193 --> n189
+  n188 --> n190
+  n81 --> n195
+  n237 --> n195
+  n209 --> n196
+  n209 --> n198
+  n209 --> n199
+  n75 --> n200
+  n80 --> n200
+  n200 --> n201
+  n204 --> n201
+  n209 --> n202
+  n143 --> n203
+  n196 --> n203
+  n88 --> n205
+  n209 --> n205
+  n212 --> n205
+  n209 --> n206
+  n209 --> n207
+  n88 --> n210
+  n209 --> n211
+  n136 --> n213
+  n209 --> n213
+  n209 --> n216
+  n81 --> n217
+  n82 --> n217
+  n225 --> n217
+  n81 --> n218
+  n82 --> n218
+  n222 --> n218
+  n239 --> n218
+  n245 --> n218
+  n75 --> n219
+  n81 --> n219
+  n222 --> n219
+  n223 --> n220
+  n81 --> n221
+  n222 --> n221
+  n81 --> n222
+  n218 --> n223
+  n224 --> n223
+  n225 --> n223
+  n81 --> n224
+  n222 --> n224
+  n81 --> n225
+  n123 --> n225
+  n222 --> n225
+  n224 --> n226
+  n75 --> n227
+  n222 --> n227
+  n224 --> n227
+  n82 --> n228
+  n138 --> n228
+  n195 --> n228
+  n245 --> n228
+  n81 --> n229
+  n82 --> n229
+  n222 --> n229
+  n232 --> n231
+  n234 --> n233
+  n245 --> n233
+  n81 --> n234
+  n82 --> n234
+  n74 --> n235
+  n80 --> n235
+  n236 --> n235
+  n72 --> n236
+  n75 --> n236
+  n80 --> n236
+  n238 --> n236
+  n81 --> n237
+  n82 --> n237
+  n237 --> n238
+  n238 --> n239
+  n82 --> n240
+  n237 --> n240
+  n241 --> n240
+  n82 --> n241
+  n237 --> n241
+  n239 --> n241
+  n245 --> n242
+  n245 --> n243
+  n71 --> n244
+  n75 --> n244
+  n80 --> n244
+  n243 --> n244
+  n81 --> n245
+  n132 --> n245
+  n237 --> n245
+  classDef blocked fill:#f8d4d4
+  class n36,n40,n56,n57,n61,n104,n133,n149,n180,n189,n190 blocked

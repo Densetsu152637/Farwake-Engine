@@ -1,0 +1,47 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ast-content-cook",
+      "text": "Does a second cook of unchanged inputs do no conversion work and report cache hits, and does changing one input recook only its dependants?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-cook",
+      "text": "Can a target platform be selected and recorded in the cooked output, with packaging shipping authored files unchanged when cooking is off?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-cook",
+      "text": "Do round-trip tests show quantized meshes and reduced animation keys staying within declared error bounds?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-cook",
+      "text": "Does a general compression codec reject corrupt and over-limit input before allocating, in named tests?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-ast-content-cook",
+  "group": "ast",
+  "id": "ast-content-cook",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ast-033, ast-049, ast-050, ast-054, ast-055, ast-056. Expects: performance/block-textures for compressed texture output; optimisation-0.12/asset-pack for the cooked payload format.",
+  "paths": [
+    "crates/engine-animation/src/clip.rs",
+    "crates/engine-assets/src",
+    "crates/engine-project-core/src/content/loaders.rs",
+    "crates/engine-tooling/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Decodes compressed data and reads cache entries that could be tampered with.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add an opt-in cook step with a derived-data cache and mesh, animation and data compression",
+  "tree": "ast-content-cook"
+}

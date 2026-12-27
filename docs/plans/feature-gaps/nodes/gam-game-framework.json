@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "gam-game-framework",
+      "text": "Does a test show a scene's rules object selecting the controller, body and state classes, with no rules meaning current behavior?"
+    },
+    {
+      "done": false,
+      "origin": "gam-game-framework",
+      "text": "Does a loopback network test show one match state and one player state per connection, replicated and removed on disconnect, with client writes rejected?"
+    },
+    {
+      "done": false,
+      "origin": "gam-game-framework",
+      "text": "Does a test show a controller possessing, releasing and switching bodies, driving only the possessed one?"
+    },
+    {
+      "done": false,
+      "origin": "gam-game-framework",
+      "text": "Does a test show session, world and local-player services created and torn down at their scope boundaries?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "wld-entity-state"
+  ],
+  "forest": "F-gam-game-framework",
+  "group": "gam",
+  "id": "gam-game-framework",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes gam-014, gam-015, gam-016, gam-019. Expects: Per-player input frames from node gam-input-devices for local multiplayer possession; a single ActionFrame is used until then.",
+  "paths": [
+    "crates/engine-project-core/src/networking/components.rs",
+    "crates/engine-project-core/src/runtime",
+    "crates/engine-project-net/src",
+    "crates/engine-project/src/runtime/construct.rs",
+    "crates/engine-project/src/runtime/scene.rs",
+    "docs/using-the-engine.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds per-connection replicated state on the network surface; client authority must be checked.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add game rules, match and player state, possession and scoped services",
+  "tree": "gam-game-framework"
+}

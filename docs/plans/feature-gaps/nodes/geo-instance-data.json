@@ -1,0 +1,45 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-instance-data",
+      "text": "Does a GPU readback test show two entities sharing one material and one batch with different tints from per-instance values?"
+    },
+    {
+      "done": false,
+      "origin": "geo-instance-data",
+      "text": "Does a GPU readback test draw a mesh instanced with indirect arguments written into a game buffer, without a game-written pipeline?"
+    },
+    {
+      "done": false,
+      "origin": "geo-instance-data",
+      "text": "Do existing instancing and render tests pass with unchanged output when no per-instance data is set?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-ais-debug-draw",
+  "group": "geo",
+  "id": "geo-instance-data",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes geo-033, geo-116. Expects: Start after instance-upload is integrated, since it changes instance ranges.",
+  "paths": [
+    "crates/engine-desktop/src/defaults.rs",
+    "crates/engine-project-core/src/rendering3d/mesh.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh",
+    "crates/engine-render-pipeline/src/builtin/mesh.rs",
+    "crates/engine-render-pipeline/src/context.rs",
+    "crates/engine-render-pipeline/src/instancing.rs",
+    "crates/engine-render-pipeline/src/wgsl/mesh.wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add per-instance shader data and indirect instanced draws from game buffers",
+  "tree": "geo-instance-data"
+}

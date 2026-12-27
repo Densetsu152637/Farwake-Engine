@@ -1,0 +1,46 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ast-project-versioning",
+      "text": "Does a test show an older-schema fixture passing through a registered migration chain on load, while schema 1 projects load unchanged and unknown newer schemas are still rejected?"
+    },
+    {
+      "done": false,
+      "origin": "ast-project-versioning",
+      "text": "Does loading leave files on disk unchanged, with a separate explicit upgrade command that rewrites them atomically?"
+    },
+    {
+      "done": false,
+      "origin": "ast-project-versioning",
+      "text": "Does a three-way merge command combine non-overlapping entity and component edits of scene, prefab and manifest fixtures, keyed by stable ID, in a named test?"
+    },
+    {
+      "done": false,
+      "origin": "ast-project-versioning",
+      "text": "Do overlapping edits produce a non-zero exit and a conflict report naming entity and field, without overwriting an input?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-ast",
+  "group": "ast",
+  "id": "ast-project-versioning",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority medium. Closes ast-120, ast-121. Expects: Other areas that change a document format register an upgrade step here instead of rejecting older schemas.",
+  "paths": [
+    "crates/engine-project-core/src/schema",
+    "crates/engine-tooling/src/cli",
+    "crates/engine-tooling/src/cli.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses project and merge-input files that may come from other people.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Upgrade older project, scene and asset documents on load and merge them semantically",
+  "tree": "ast-project-versioning"
+}

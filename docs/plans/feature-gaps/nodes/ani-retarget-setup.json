@@ -1,0 +1,48 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ani-retarget-setup",
+      "text": "Does a test generate a correct mapping and bases for two rigs by bone name, reporting unmatched bones?"
+    },
+    {
+      "done": false,
+      "origin": "ani-retarget-setup",
+      "text": "Does a test show retargeted feet keeping contact within tolerance when the fix is enabled?"
+    },
+    {
+      "done": false,
+      "origin": "ani-retarget-setup",
+      "text": "Does a test show mirroring a clip pose twice returning the original?"
+    },
+    {
+      "done": false,
+      "origin": "ani-retarget-setup",
+      "text": "Do hand-authored mappings produce the same result as before?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ani-foot-ik"
+  ],
+  "forest": "F-ani-constraints",
+  "group": "ani",
+  "id": "ani-retarget-setup",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ani-038, ani-068, ani-070.",
+  "paths": [
+    "crates/engine-animation/src/graph",
+    "crates/engine-animation/src/retarget.rs",
+    "docs/animation-retargeting.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add automatic retarget mapping, retarget contact fixes and mirroring",
+  "tree": "ani-foot-ik"
+}

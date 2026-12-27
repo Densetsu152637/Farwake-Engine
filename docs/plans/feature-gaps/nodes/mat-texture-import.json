@@ -1,0 +1,47 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mat-texture-import",
+      "text": "Do named loader tests decode small JPEG, TGA, Radiance HDR and EXR fixtures to the expected texels, with PNG and PPM output unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "mat-texture-import",
+      "text": "Does a named test show truncated, oversized and bomb-like inputs returning asset.texture.invalid within fixed size limits and without panics?"
+    },
+    {
+      "done": false,
+      "origin": "mat-texture-import",
+      "text": "Does a GPU readback test show an HDR texel above 1.0 surviving sampling as a linear float texture?"
+    },
+    {
+      "done": false,
+      "origin": "mat-texture-import",
+      "text": "Do the docs state the linear colour pipeline, with no gamma colour-space option and no layered source formats?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-ani-import-fidelity",
+  "group": "mat",
+  "id": "mat-texture-import",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes mat-068, mat-082, ast-010. Expects: performance/block-textures and optimisation-0.12/asset-release (glTF JPEG, in review) for shared decode code.",
+  "paths": [
+    "crates/engine-assets/src/import.rs",
+    "crates/engine-project-core/src/content/graphics",
+    "crates/engine-project-core/src/content/loaders.rs",
+    "crates/engine-render-pipeline/src/resources.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds decoders for untrusted binary image files.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Import JPEG, TGA, HDR and EXR project textures",
+  "tree": "mat-texture-import"
+}

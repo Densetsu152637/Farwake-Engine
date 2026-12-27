@@ -1,0 +1,58 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-emission-timing",
+      "text": "Do tests in `cargo test -p engine-render-pipeline --locked` show that start delay, duration, loop, prewarm, timed and repeating bursts and per-metre spawning give the expected spawn counts at fixed ticks?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-timing",
+      "text": "Does a test show that local-space particles follow a moved and rotated emitter, and that velocity inheritance adds the configured fraction of emitter velocity?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-timing",
+      "text": "Do the CPU reference and GPU pool agree for the new modes in `cargo test -p engine-render-pipeline --test gpu_particles --locked -- --include-ignored --test-threads=1`?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-timing",
+      "text": "Does an emitter document without the new fields round-trip unchanged and produce the same spawn plan as before?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-timing",
+      "text": "Are particle sources split into separate spawn, motion and draw modules, with existing particle tests passing unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract"
+  ],
+  "forest": "F-base-vfx",
+  "group": "vfx",
+  "id": "vfx-emission-timing",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes vfx-009, vfx-010, vfx-115, vfx-114, vfx-024.",
+  "paths": [
+    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
+    "crates/engine-render-pipeline/src/particles.rs",
+    "crates/engine-render-pipeline/src/particles/",
+    "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",
+    "docs/rendering-particles.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add emitter timing, bursts, distance spawn, local space and velocity inheritance",
+  "tree": "vfx-effect-instances"
+}

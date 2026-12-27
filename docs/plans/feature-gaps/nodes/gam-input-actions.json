@@ -1,0 +1,53 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "gam-input-actions",
+      "text": "Does a mapper test show that enabling a higher priority context consumes a shared control and disabling it restores the lower one?"
+    },
+    {
+      "done": false,
+      "origin": "gam-input-actions",
+      "text": "Do mapper tests show radial dead zone, scale, inversion, response curve and swizzle producing the expected values?"
+    },
+    {
+      "done": false,
+      "origin": "gam-input-actions",
+      "text": "Do mapper tests with a fixed tick show hold, tap, multi-tap and repeat triggers firing only on their patterns?"
+    },
+    {
+      "done": false,
+      "origin": "gam-input-actions",
+      "text": "Does a mapper test show a chord and a four-key 2D composite producing the expected action values?"
+    },
+    {
+      "done": false,
+      "origin": "gam-input-actions",
+      "text": "Do existing binding files and saved rebinding settings load and behave unchanged under the current input tests?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-gam",
+  "group": "gam",
+  "id": "gam-input-actions",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes gam-087, gam-088, gam-089, gam-090.",
+  "paths": [
+    "crates/engine-project-core/src/input",
+    "crates/engine-project-core/src/persistence/mod.rs",
+    "crates/engine-project-core/src/runtime/resources.rs",
+    "crates/engine-project-ui/src/remap_ui.rs",
+    "docs/custom-input.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add input contexts, value processors, triggers and composite bindings",
+  "tree": "fnd-script-builtins"
+}

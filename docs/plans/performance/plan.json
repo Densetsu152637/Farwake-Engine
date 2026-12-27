@@ -1,0 +1,101 @@
+{
+  "forestBase": 1,
+  "forests": [
+    {
+      "id": "F-block-textures",
+      "pinned": false,
+      "repo": "",
+      "title": "Cook compressed textures with mips"
+    },
+    {
+      "id": "F-denoiser-memory",
+      "pinned": false,
+      "repo": "",
+      "title": "Size denoiser targets to their signals"
+    },
+    {
+      "id": "F-dx12-startup",
+      "pinned": false,
+      "repo": "",
+      "title": "Compile DirectX 12 shaders in parallel"
+    },
+    {
+      "id": "F-extraction-copies",
+      "pinned": false,
+      "repo": "",
+      "title": "Share draw records instead of copying them"
+    },
+    {
+      "id": "F-frame-gate",
+      "pinned": false,
+      "repo": "",
+      "title": "Fail CI when CPU frame work regresses"
+    },
+    {
+      "id": "F-mesh-levels",
+      "pinned": false,
+      "repo": "",
+      "title": "Generate mesh detail levels at import"
+    },
+    {
+      "id": "F-probe-batches",
+      "pinned": false,
+      "repo": "",
+      "title": "Move probe weights to instance data"
+    },
+    {
+      "id": "F-shadow-batches",
+      "pinned": false,
+      "repo": "",
+      "title": "Keep shadow casters batched across detail levels"
+    }
+  ],
+  "gates": [],
+  "groups": [
+    {
+      "id": "loading",
+      "title": "loading"
+    },
+    {
+      "id": "frame",
+      "title": "frame"
+    },
+    {
+      "id": "measurement",
+      "title": "measurement"
+    },
+    {
+      "id": "startup",
+      "title": "startup"
+    },
+    {
+      "id": "resolution",
+      "title": "resolution"
+    },
+    {
+      "id": "assets",
+      "title": "assets"
+    },
+    {
+      "id": "world",
+      "title": "world"
+    }
+  ],
+  "moves": [],
+  "revisions": [
+    {
+      "date": "2026-12-27",
+      "note": "plan created",
+      "op": "init",
+      "rev": 1
+    },
+    {
+      "date": "2026-12-27",
+      "note": "grouped 13 node(s) into forests",
+      "op": "forest-group",
+      "rev": 2
+    }
+  ],
+  "schema": 3,
+  "title": "Engine performance"
+}

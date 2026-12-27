@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "plt-store-services",
+      "text": "Do tests on the fake Steam backend upload a score and query global and friend leaderboard entries through the store-neutral interface?"
+    },
+    {
+      "done": false,
+      "origin": "plt-store-services",
+      "text": "Do fake-backend tests list friends and blocked users, read presence, set rich presence at runtime, open an overlay page and request gamepad text input?"
+    },
+    {
+      "done": false,
+      "origin": "plt-store-services",
+      "text": "Does the null backend answer each new call with a structured unavailable result?"
+    },
+    {
+      "done": false,
+      "origin": "plt-store-services",
+      "text": "Do default builds still contain no steamworks dependency?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-backend-services",
+    "net-social"
+  ],
+  "forest": "F-plt-store-services",
+  "group": "plt",
+  "id": "plt-store-services",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes plt-084, plt-087, plt-089, plt-095, plt-122.",
+  "paths": [
+    "crates/engine-online/src",
+    "crates/engine-online/src/lib.rs",
+    "crates/engine-steam/src",
+    "crates/engine/src/lib.rs",
+    "docs/online-services.md",
+    "docs/steam.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Handles account identity, friend data and untrusted strings returned by the platform.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add one game-side online services interface with Steam leaderboards, friends, presence and overlay",
+  "tree": "plt-store-services"
+}

@@ -1,0 +1,56 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-outliner",
+      "text": "Does a harness test create, rename, delete and drag-reparent entities from the tree, each undone by one Undo?"
+    },
+    {
+      "done": false,
+      "origin": "edt-outliner",
+      "text": "Does duplicate and paste of a parent copy its children with fresh IDs and remapped internal references, within one level and into another project level?"
+    },
+    {
+      "done": false,
+      "origin": "edt-outliner",
+      "text": "Does a filter test narrow the tree by name, component, tag and layer and save the filter?"
+    },
+    {
+      "done": false,
+      "origin": "edt-outliner",
+      "text": "Do hide, isolate and lock affect only the editor view and selection, leaving the scene file byte-identical?"
+    },
+    {
+      "done": false,
+      "origin": "edt-outliner",
+      "text": "Does selecting one member of a saved group select all of it and move it as one undo step?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-edt-navigation",
+  "group": "edt",
+  "id": "edt-outliner",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-020, edt-021, edt-022, edt-023, edt-114, edt-120, edt-019.",
+  "paths": [
+    "crates/engine-editor-settings/src/lib.rs",
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/portable/selection.rs",
+    "crates/engine-project/src/document.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Turn the hierarchy into a tree outliner with duplicate and paste, search, groups and editor-only hide and lock",
+  "tree": "edt-outliner"
+}

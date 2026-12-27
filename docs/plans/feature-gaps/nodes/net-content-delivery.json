@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "net-content-delivery",
+      "text": "Does a test fetch a published title file and serve the cached copy when offline?"
+    },
+    {
+      "done": false,
+      "origin": "net-content-delivery",
+      "text": "Does a test publish two bundle versions and show a client downloading only changed files and resuming an interrupted download?"
+    },
+    {
+      "done": false,
+      "origin": "net-content-delivery",
+      "text": "Does a test show bundles accepted only when signed by a key pinned in the shipped project, with no option to mount unsigned network content?"
+    },
+    {
+      "done": false,
+      "origin": "net-content-delivery",
+      "text": "Do tests reject a bad hash, a downgraded manifest version, a download over the size cap and a path escaping the cache?"
+    },
+    {
+      "done": false,
+      "origin": "net-content-delivery",
+      "text": "Is nothing downloaded unless the project configures a source?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ast-content-archive",
+    "net-http-client"
+  ],
+  "forest": "F-net-http",
+  "group": "net",
+  "id": "net-content-delivery",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes net-108, net-109. Expects: Asset area: mounting a downloaded content bundle; Any static file host for real deployment; tests use a local server.",
+  "paths": [
+    "Cargo.toml",
+    "crates/engine-content-delivery",
+    "crates/engine-project/src",
+    "crates/engine-tooling/src/packaging"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Downloads and mounts remote content; needs signature and path checks.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add downloadable title files and versioned content bundle delivery",
+  "tree": "net-content-delivery"
+}

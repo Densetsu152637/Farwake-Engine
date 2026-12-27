@@ -1,0 +1,56 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-sprite-assets",
+      "text": "Does a test slice a sheet by grid and by alpha into named sprites referenced by a SpriteRenderer?"
+    },
+    {
+      "done": false,
+      "origin": "geo-sprite-assets",
+      "text": "Does a test pack textures into an atlas with padding and variants, load it on demand and render identical pixels?"
+    },
+    {
+      "done": false,
+      "origin": "geo-sprite-assets",
+      "text": "Does a test generate a Collider2D outline from sprite alpha that can be edited in the editor?"
+    },
+    {
+      "done": false,
+      "origin": "geo-sprite-assets",
+      "text": "Does a test swap sprites by library category and label across a multi-part character?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries"
+  ],
+  "forest": "F-ani-2d-skeletal",
+  "group": "geo",
+  "id": "geo-sprite-assets",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes geo-090, geo-091, geo-094, ani-104.",
+  "paths": [
+    "crates/engine-assets/src",
+    "crates/engine-desktop/src/renderer/sprite",
+    "crates/engine-desktop/src/renderer/sprite.rs",
+    "crates/engine-editor/src/portable",
+    "crates/engine-mcp/src/tools/assets.rs",
+    "crates/engine-project-core/src/content",
+    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project-core/src/schema/validate.rs",
+    "crates/engine-project/src/runtime/render.rs",
+    "crates/engine-tooling/src",
+    "docs/gameplay2d.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Processes untrusted project image data into atlases and collision outlines.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add sprite slicing, atlas packing, sprite libraries and alpha collision shapes",
+  "tree": "ani-2d-skeletal"
+}

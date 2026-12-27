@@ -1,0 +1,60 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "wld-sequence-tracks",
+      "text": "Do sequencer tests show float, vector, colour and boolean tracks driving a named component field such as light intensity, and restoring it on stop?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-tracks",
+      "text": "Do tests show activation and material-parameter tracks applying on play and after seek?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-tracks",
+      "text": "Does a pixel or extraction test show a fade track reaching the authored colour, with no added pass when no fade is active?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-tracks",
+      "text": "Do tests show events for started, paused, stopped and finished, and markers with authored parameters and range events?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-tracks",
+      "text": "Does a test show the opt-in input lock and player or HUD hide releasing on finish, stop and owner despawn?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract",
+    "mat-params-instances",
+    "wld-entity-state"
+  ],
+  "forest": "F-base-wld",
+  "group": "wld",
+  "id": "wld-sequence-tracks",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes wld-113, wld-058, wld-066, wld-065, wld-054, wld-117, wld-047, ani-036. Expects: Rendering: a screen colour fade applied in the final output, and runtime writes to material and particle parameters..",
+  "paths": [
+    "crates/engine-project-core/src/sequencer",
+    "crates/engine-project-world/src/sequencer",
+    "crates/engine-project-world/src/sequencer.rs",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/mesh.rs",
+    "crates/engine-project/src/runtime/render3d/post.rs",
+    "crates/engine-sequencer/src",
+    "docs/cinematics.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add property, activation, material, fade and event tracks to sequences",
+  "tree": "wld-camera-rigs"
+}

@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-emission-shapes",
+      "text": "Do CPU reference tests show spawn positions lying on or in sphere, cylinder, torus, line and surface-only shapes within tolerance?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-shapes",
+      "text": "Does a test show spawns on mesh vertices, edges and triangles weighted by length or area?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-shapes",
+      "text": "Does a test show spawns following a posed skinned surface or named bone?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-shapes",
+      "text": "Is the existing box and cone behaviour unchanged by default, with GPU and CPU agreement in `cargo test -p engine-render-pipeline --test gpu_particles --locked -- --include-ignored --test-threads=1`?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract",
+    "vfx-emission-timing"
+  ],
+  "forest": "F-lit-translucent-particles",
+  "group": "vfx",
+  "id": "vfx-emission-shapes",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes vfx-011, vfx-012, vfx-013. Expects: mesh vertex and triangle data from assets; skinned bone poses from animation.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/particles.rs",
+    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
+    "crates/engine-render-pipeline/src/particles.rs",
+    "crates/engine-render-pipeline/src/particles/",
+    "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",
+    "docs/rendering-particles.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Emit particles from primitive, static mesh and skinned sources",
+  "tree": "vfx-emission-shapes"
+}

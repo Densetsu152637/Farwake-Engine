@@ -1,0 +1,49 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-foliage-rendering",
+      "text": "Does a test show two foliage components reading the lit-shared-wind directional and local sources, including sway on the CPU fallback?"
+    },
+    {
+      "done": false,
+      "origin": "geo-foliage-rendering",
+      "text": "Does a GPU readback test show blades bending away from a registered interactor and recovering?"
+    },
+    {
+      "done": false,
+      "origin": "geo-foliage-rendering",
+      "text": "Does a bake command produce a multi-angle impostor atlas from a mesh, and does a GPU test show views blending with angle?"
+    },
+    {
+      "done": false,
+      "origin": "geo-foliage-rendering",
+      "text": "Is rendering unchanged when no global wind, interactor or baked atlas is configured?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "lit-shared-wind"
+  ],
+  "forest": "F-geo-foliage-rendering",
+  "group": "geo",
+  "id": "geo-foliage-rendering",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes geo-073, geo-118, geo-024. Expects: The scene wind component from lit-shared-wind; Run after foliage-shadows to avoid conflicts in the foliage GPU code.",
+  "paths": [
+    "crates/engine-foliage/src/types.rs",
+    "crates/engine-tooling/src",
+    "crates/engine-world-render/src/foliage",
+    "crates/engine-world-render/src/foliage.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add shared-wind foliage sway, foliage interaction and impostor baking",
+  "tree": "geo-foliage-rendering"
+}

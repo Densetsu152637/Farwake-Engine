@@ -1,0 +1,47 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-effects",
+      "text": "Does a software-adapter render test show a node drawn with a project material and an alpha-mask clip?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-effects",
+      "text": "Does a software-adapter test show element filters and backdrop blur behind a panel?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-effects",
+      "text": "Are no extra passes recorded when no node uses these features, shown by pass or draw counts?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "mat-ui-light-textures",
+    "uiu-box-styles-assets"
+  ],
+  "forest": "F-gam-game-framework",
+  "group": "uiu",
+  "id": "uiu-effects",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes uiu-046, uiu-047, uiu-048. Expects: authorable 2D material assets from the materials area.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/material2d.rs",
+    "crates/engine-desktop/src/renderer/sprite",
+    "crates/engine-project-core/src/runtime",
+    "crates/engine-project-core/src/ui_tree/render/painter.rs",
+    "crates/engine-project-core/src/ui_tree/style.rs",
+    "crates/engine-ui-render/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Compiles project-supplied UI shader or material code.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add UI materials, shaped masks and backdrop blur",
+  "tree": "uiu-effects"
+}

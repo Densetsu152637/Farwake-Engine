@@ -1,0 +1,47 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "aud-gamepad-rumble",
+      "text": "Does a fake-backend test set low and high motor strength and pause, resume and reset them on the active controller?"
+    },
+    {
+      "done": false,
+      "origin": "aud-gamepad-rumble",
+      "text": "Does an authored effect with per-motor curves play with the expected values per tick, and does a world emitter weaken with distance?"
+    },
+    {
+      "done": false,
+      "origin": "aud-gamepad-rumble",
+      "text": "Do headless runs, unsupported platforms and disconnected pads ignore requests without error?"
+    },
+    {
+      "done": false,
+      "origin": "aud-gamepad-rumble",
+      "text": "Do motors stop on pause, scene unload and exit, with no vibration unless a game asks for it?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-ais-queries-senses",
+  "group": "aud",
+  "id": "aud-gamepad-rumble",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes aud-090, aud-091, aud-092. Expects: optimisation plan node player-controls (PR in review) lands first; it edits gamepad.rs; a physical gamepad for the live check.",
+  "paths": [
+    "crates/engine-desktop/src/input/gamepad.rs",
+    "crates/engine-desktop/src/runner",
+    "crates/engine-project-core/src/input",
+    "crates/engine-project/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add gamepad rumble with authored and spatial vibration effects",
+  "tree": "aud-gamepad-rumble"
+}

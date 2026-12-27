@@ -1,0 +1,47 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ren-take-replay",
+      "text": "Does a test record a run of moving actors and a camera and play it back with matching transforms per tick?"
+    },
+    {
+      "done": false,
+      "origin": "ren-take-replay",
+      "text": "Can a recorded take be loaded as a sequence and rendered by the headless runner?"
+    },
+    {
+      "done": false,
+      "origin": "ren-take-replay",
+      "text": "Are oversized, truncated or wrong-version take files rejected with a named error?"
+    },
+    {
+      "done": false,
+      "origin": "ren-take-replay",
+      "text": "Is nothing recorded unless recording is started?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-aud-graph-cues",
+  "group": "ren",
+  "id": "ren-take-replay",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ren-103. Expects: Network state replay belongs to the networking area and is not covered here.",
+  "paths": [
+    "crates/engine-project-world/src/sequencer",
+    "crates/engine-project/src/runtime",
+    "crates/engine-tooling/src/arguments.rs",
+    "docs/cinematics.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses take files that may come from other people.",
+  "size": "large",
+  "status": "pending",
+  "title": "Record gameplay takes of actors and cameras and play them back",
+  "tree": "ren-take-replay"
+}

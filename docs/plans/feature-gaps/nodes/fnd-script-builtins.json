@@ -1,0 +1,54 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "fnd-script-builtins",
+      "text": "Does a test declare a built-in signature in a feature module inside engine-project-core and register its implementation by name from a downstream crate, without editing a fixed-size table?"
+    },
+    {
+      "done": false,
+      "origin": "fnd-script-builtins",
+      "text": "Do tests show startup failing on a signature with no implementation, and a duplicate or missing name returning a typed error?"
+    },
+    {
+      "done": false,
+      "origin": "fnd-script-builtins",
+      "text": "Does a test check a graph calling a module-declared built-in without starting game code?"
+    },
+    {
+      "done": false,
+      "origin": "fnd-script-builtins",
+      "text": "Does a test show every built-in declaring a capability or an explicit 'none' for pure reads, registration without it failing with a typed error, and the dispatcher refusing a module built-in under Capabilities::default() before its implementation runs?"
+    },
+    {
+      "done": false,
+      "origin": "fnd-script-builtins",
+      "text": "Do the existing eleven built-ins keep their names, signatures, effects and behaviour (existing script tests pass)?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-gam",
+  "group": "gam",
+  "id": "fnd-script-builtins",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes no feature by itself.",
+  "paths": [
+    "crates/engine-project-core/src/scripting",
+    "crates/engine-project-core/src/scripting/functions.rs",
+    "crates/engine-project-logic/src/scripting",
+    "crates/engine-project-logic/src/scripting/builtins.rs",
+    "crates/engine-project-logic/src/scripting/register.rs",
+    "crates/engine-project/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Script capability enforcement",
+  "size": "large",
+  "status": "pending",
+  "title": "Let feature modules register engine script built-ins",
+  "tree": "fnd-script-builtins"
+}

@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ais-movement",
+      "text": "Does a new engine-project test show move_to honouring an authored OffMeshLink and a NavigationObstacle that the bare mesh path would ignore, and an EQS path test agreeing?"
+    },
+    {
+      "done": false,
+      "origin": "ais-movement",
+      "text": "Does a new test with two move_to agents on crossing paths keep their separation at or above the sum of radii when avoidance is enabled?"
+    },
+    {
+      "done": false,
+      "origin": "ais-movement",
+      "text": "Does a test show acceleration, deceleration, turn rate and stopping distance bounding motion, and a character-controller entity following a path?"
+    },
+    {
+      "done": false,
+      "origin": "ais-movement",
+      "text": "With no new fields set, do the existing navigation and crowd tests pass unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "phy-character-modes"
+  ],
+  "forest": "F-base-ais",
+  "group": "ais",
+  "id": "ais-movement",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes ais-038, ais-043, ais-046, ais-053. Expects: Physics: character controller velocity drive (exists) accepted as a navigation output.",
+  "paths": [
+    "crates/engine-navigation/src/lib.rs",
+    "crates/engine-project-core/src/simulation/descriptors.rs",
+    "crates/engine-project-core/src/simulation/types.rs",
+    "crates/engine-project-logic/src/ai/env_query.rs",
+    "crates/engine-project-logic/src/ai/host.rs",
+    "crates/engine-project-logic/src/ai/tasks.rs",
+    "crates/engine-project-sim/src/simulation/crowds.rs",
+    "crates/engine-project-sim/src/simulation/navigation.rs",
+    "crates/engine-project-sim/src/simulation/physics/character.rs",
+    "docs/navigation.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Route all AI movement through one navigation service with kinematics, links, carving and avoidance",
+  "tree": "ais-movement"
+}

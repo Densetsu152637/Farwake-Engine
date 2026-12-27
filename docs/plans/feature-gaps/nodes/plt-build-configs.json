@@ -1,0 +1,54 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "plt-build-configs",
+      "text": "Does `project package` with a named configuration from the project apply its profile, format, target and identifiers, with command-line flags overriding it and unknown names rejected?"
+    },
+    {
+      "done": false,
+      "origin": "plt-build-configs",
+      "text": "Does a CI job package a Linux build on Windows with a documented toolchain, and a Linux job start that package headless?"
+    },
+    {
+      "done": false,
+      "origin": "plt-build-configs",
+      "text": "Does a missing cross toolchain produce a structured diagnostic naming what to install?"
+    },
+    {
+      "done": false,
+      "origin": "plt-build-configs",
+      "text": "Is packaging without a configuration or target unchanged and host-native?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "plt-server-build"
+  ],
+  "forest": "F-ast-app-packaging",
+  "group": "plt",
+  "id": "plt-build-configs",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes plt-024, plt-005.",
+  "paths": [
+    ".github/workflows/ci.yml",
+    "crates/engine-platform/src/lib.rs",
+    "crates/engine-project-core/src/schema/project.rs",
+    "crates/engine-tooling/src/cli",
+    "crates/engine-tooling/src/cli.rs",
+    "crates/engine-tooling/src/compiler",
+    "crates/engine-tooling/src/packaging",
+    "crates/engine-tooling/src/packaging.rs",
+    "docs/desktop-packaging.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add saved build configurations and Linux cross-packaging from Windows",
+  "tree": "plt-build-configs"
+}

@@ -1,0 +1,60 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-particle-shading",
+      "text": "Do GPU readback tests show normal-mapped and six-way lit particles changing with light direction, and near-camera fade reducing alpha?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-particle-shading",
+      "text": "Does a readback test show two alpha emitters and a transparent mesh composited in depth or authored sort-key order?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-particle-shading",
+      "text": "Does a readback test show distortion particles offsetting the background without sampling nearer geometry?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-particle-shading",
+      "text": "Do opted-in particles write non-zero motion vectors when moving, checked by a named GPU test?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-particle-shading",
+      "text": "Is output unchanged when none of these settings is enabled?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "vfx-particle-appearance"
+  ],
+  "forest": "F-phy-fields-wind",
+  "group": "vfx",
+  "id": "vfx-particle-shading",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes vfx-047, vfx-048, vfx-050, vfx-052, vfx-053, vfx-117. Expects: opaque colour snapshot for distortion; motion vector target from the temporal path.",
+  "paths": [
+    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-render-pipeline/src/particles.rs",
+    "crates/engine-render-pipeline/src/particles/",
+    "crates/engine-render-pipeline/src/wgsl/motion.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/particles_composite.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/particles_order.wgsl",
+    "docs/rendering-particles.md",
+    "docs/rendering-temporal.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Improve particle lighting, fading, sorting, distortion and motion vectors",
+  "tree": "vfx-particle-shading"
+}

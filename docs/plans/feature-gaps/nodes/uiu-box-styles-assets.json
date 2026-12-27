@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-box-styles-assets",
+      "text": "Does a preview test show corner radius and border width with anti-aliased edges, with square borderless output when unset?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-box-styles-assets",
+      "text": "Does a test load one theme asset file into two roots, including a per-state nine-slice brush?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-box-styles-assets",
+      "text": "Does a test show a tooltip with styled rich content or a widget subtree?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-box-styles-assets",
+      "text": "With reload enabled, does editing a theme, UI scene, image or font file change a following frame in a test, and is nothing watched by default?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "uiu-paint-api"
+  ],
+  "forest": "F-base-uiu",
+  "group": "uiu",
+  "id": "uiu-box-styles-assets",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes uiu-041, uiu-043, uiu-052, uiu-036, uiu-113. Expects: file change watching from the editor hot-reload or asset pipeline area, if a shared watcher exists.",
+  "paths": [
+    "crates/engine-project-core/src/ui_tree/render",
+    "crates/engine-project-core/src/ui_tree/style.rs",
+    "crates/engine-project-core/src/ui_tree/style_schema.rs",
+    "crates/engine-project-core/src/ui_tree/stylesheet.rs",
+    "crates/engine-project-ui/src/ui_tree/raster.rs",
+    "crates/engine-project-ui/src/ui_tree/resolve.rs",
+    "docs/ui-styling.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses theme files and reloads project files from disk at runtime.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add rounded borders, image brushes, shared theme files and live UI reload",
+  "tree": "uiu-box-styles-assets"
+}

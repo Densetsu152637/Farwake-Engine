@@ -1,0 +1,53 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-mesh-geometry",
+      "text": "Does a `cargo test -p engine-assets` test show that a glTF without normals or tangents gets generated ones under a chosen smoothing angle, and that authored attributes are unchanged by default?"
+    },
+    {
+      "done": false,
+      "origin": "geo-mesh-geometry",
+      "text": "Does a test show that import with collision generation enabled produces a simple or convex-decomposed collider that a physics query hits, and no collider when disabled?"
+    },
+    {
+      "done": false,
+      "origin": "geo-mesh-geometry",
+      "text": "Does an editor controller test create a box, sphere, cylinder and plane as scene entities that can be saved, reloaded and undone?"
+    },
+    {
+      "done": false,
+      "origin": "geo-mesh-geometry",
+      "text": "Does a test attach an entity to a named socket with an offset and show that it follows the bone during animation playback?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-ani-import-fidelity",
+  "group": "geo",
+  "id": "geo-mesh-geometry",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes geo-112, geo-111, geo-008, geo-110. Expects: Animation area: coordinate socket lookup with any script or attach API planned there; Coordinate with mesh-levels, which also changes model import output.",
+  "paths": [
+    "crates/engine-assets/src/import",
+    "crates/engine-assets/src/import.rs",
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-mcp/src/tools/model_import.rs",
+    "crates/engine-project-core/src/model_import",
+    "crates/engine-project-sim/src/simulation/skinning.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Processes untrusted imported geometry into collision data.",
+  "size": "large",
+  "status": "pending",
+  "title": "Generate mesh tangents and collision, and add primitive shapes and sockets",
+  "tree": "geo-mesh-geometry"
+}

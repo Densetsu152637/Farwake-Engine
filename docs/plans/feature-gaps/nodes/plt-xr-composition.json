@@ -1,0 +1,56 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "plt-xr-composition",
+      "text": "Do tests show the frame submission assembling projection, quad and depth layers only when the runtime reports the matching extension?"
+    },
+    {
+      "done": false,
+      "origin": "plt-xr-composition",
+      "text": "Does an offscreen GPU test show pixels inside a given hidden-area mesh being skipped by the scene passes?"
+    },
+    {
+      "done": false,
+      "origin": "plt-xr-composition",
+      "text": "Do tests show refresh rates and environment blend modes listed and requested, with a structured unsupported result otherwise?"
+    },
+    {
+      "done": false,
+      "origin": "plt-xr-composition",
+      "text": "With defaults, is one opaque projection layer submitted as today?"
+    },
+    {
+      "done": false,
+      "origin": "plt-xr-composition",
+      "text": "Does new unsafe code stay in named audited engine-xr modules with SAFETY comments, with a fake-runtime test bounds-checking runtime-returned mesh counts and indices?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "plt-xr-host"
+  ],
+  "forest": "F-edt-view-modes",
+  "group": "plt",
+  "id": "plt-xr-composition",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes plt-064, plt-066, plt-067, plt-068, plt-130. Expects: Live headset checks stay with roadmap node hw-verification..",
+  "paths": [
+    "crates/engine-desktop/src/renderer",
+    "crates/engine-xr/src/render.rs",
+    "crates/engine-xr/src/runtime.rs",
+    "crates/engine-xr/src/session.rs",
+    "crates/engine-xr/src/session/live",
+    "docs/xr.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds OpenXR and Vulkan FFI and consumes runtime-returned mesh data.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add compositor quad layers, hidden-area masking, depth submission, refresh rate and blend mode",
+  "tree": "plt-xr-composition"
+}

@@ -1,0 +1,53 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-input-prompts",
+      "text": "Does a test show prompt glyphs swapping from keyboard to gamepad when the last-used device changes, without Steam present?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-input-prompts",
+      "text": "Does the action bar list only the top screen's actions with their glyphs?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-input-prompts",
+      "text": "Does a hold button fire only after its duration, show progress and reset on early release?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-input-prompts",
+      "text": "Do buttons without a hold duration behave as before?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "gam-input-devices",
+    "uiu-paint-api",
+    "uiu-screens-focus"
+  ],
+  "forest": "F-uiu-drag-menus",
+  "group": "uiu",
+  "id": "uiu-input-prompts",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes uiu-096, uiu-121, uiu-120. Expects: active input device and action bindings from the input area.",
+  "paths": [
+    "crates/engine-desktop/src/input",
+    "crates/engine-project-core/src/ui_tree/render/node.rs",
+    "crates/engine-project-core/src/ui_tree/widget.rs",
+    "crates/engine-project-ui/src/remap_ui.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction",
+    "crates/engine-steam/src/input.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add device-aware input prompts, an action bar widget and hold-to-activate buttons",
+  "tree": "uiu-input-prompts"
+}

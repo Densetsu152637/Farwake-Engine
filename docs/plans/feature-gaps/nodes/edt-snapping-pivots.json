@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-snapping-pivots",
+      "text": "Do tests drop an object onto geometry with and without normal alignment and snap a vertex to a vertex?"
+    },
+    {
+      "done": false,
+      "origin": "edt-snapping-pivots",
+      "text": "Does a custom pivot persist across reload and serve as the rotate and scale centre?"
+    },
+    {
+      "done": false,
+      "origin": "edt-snapping-pivots",
+      "text": "Can a project-declared debug shape or draggable handle appear in the editor view and edit a component value?"
+    },
+    {
+      "done": false,
+      "origin": "edt-snapping-pivots",
+      "text": "With surface snapping off, do the existing gizmo tests pass unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries"
+  ],
+  "forest": "F-edt-navigation",
+  "group": "edt",
+  "id": "edt-snapping-pivots",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-016, edt-017, edt-018.",
+  "paths": [
+    "crates/engine-editor-settings/src/lib.rs",
+    "crates/engine-editor/src/portable/gizmo.rs",
+    "crates/engine-editor/src/portable/picking.rs",
+    "crates/engine-editor/src/portable/selection.rs",
+    "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-project-core/src/schema/components.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add surface and vertex snapping, persistent editable pivots and custom debug gizmos",
+  "tree": "edt-snapping-pivots"
+}

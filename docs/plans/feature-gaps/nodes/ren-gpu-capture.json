@@ -1,0 +1,42 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ren-gpu-capture",
+      "text": "Does a named test with an injected capture backend show one explicit request starting and stopping a capture around exactly one frame, with no claim about whether a debugger is attached?"
+    },
+    {
+      "done": false,
+      "origin": "ren-gpu-capture",
+      "text": "Are the unsafe calls confined to one named crate with its own lints table, SAFETY comments and a docs/coding-standards.md entry?"
+    },
+    {
+      "done": false,
+      "origin": "ren-gpu-capture",
+      "text": "Is capture off by default and unreachable from scripts and project data, shown by a test?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "Owner decision: Whether to approve an audited unsafe exception for wgpu's graphics debugger capture calls.",
+  "depends": [
+    "ren-debug-views"
+  ],
+  "group": "ren",
+  "id": "ren-gpu-capture",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ren-107.",
+  "paths": [
+    "crates/engine-desktop/src/renderer",
+    "crates/engine-render-wgpu/Cargo.toml",
+    "crates/engine-render-wgpu/src",
+    "docs/coding-standards.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds unsafe graphics debugger calls.",
+  "size": "few-medium",
+  "status": "blocked",
+  "title": "Trigger a GPU frame capture from the engine"
+}

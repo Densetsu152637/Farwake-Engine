@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-inspector",
+      "text": "Does a harness test add and remove a component through a searchable picker, each as one undo step?"
+    },
+    {
+      "done": false,
+      "origin": "edt-inspector",
+      "text": "Do built-in components other than Transform and catalogued custom components show typed widgets, with invalid values rejected?"
+    },
+    {
+      "done": false,
+      "origin": "edt-inspector",
+      "text": "Does a changed-from-default field show a marker, and does reset restore the default?"
+    },
+    {
+      "done": false,
+      "origin": "edt-inspector",
+      "text": "Does editing one field with several entities selected change only that field on all of them?"
+    },
+    {
+      "done": false,
+      "origin": "edt-inspector",
+      "text": "Does a property filter narrow the shown fields?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-edt-inspector",
+  "group": "edt",
+  "id": "edt-inspector",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-029, edt-119, edt-031, edt-030. Expects: core: default values and field types readable for built-in and registered components.",
+  "paths": [
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-project-core/src/catalog.rs",
+    "crates/engine-project-core/src/schema/components.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Build a component inspector with typed widgets, an add and remove picker, reset markers and multi-selection editing",
+  "tree": "edt-inspector"
+}

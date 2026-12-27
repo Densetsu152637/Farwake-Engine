@@ -1,0 +1,43 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "aud-reverb-zones",
+      "text": "Does `cargo test -p engine-audio --test spatial` verify logarithmic and custom-point attenuation curves at sampled distances?"
+    },
+    {
+      "done": false,
+      "origin": "aud-reverb-zones",
+      "text": "Does an engine-project test show a zone's chosen preset applied inside it, blended over its blend distance, with priority deciding overlaps?"
+    },
+    {
+      "done": false,
+      "origin": "aud-reverb-zones",
+      "text": "With no zone and the default curve, do the acoustic and spatial test suites pass unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-aud-bus-effects",
+  "group": "aud",
+  "id": "aud-reverb-zones",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes aud-013, aud-025.",
+  "paths": [
+    "crates/engine-audio/src/acoustic.rs",
+    "crates/engine-audio/src/lib.rs",
+    "crates/engine-audio/src/mixer/legacy.rs",
+    "crates/engine-project-core/src/acoustics",
+    "crates/engine-project/src/acoustics"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add attenuation curves and designer-placed reverb zones",
+  "tree": "aud-reverb-zones"
+}

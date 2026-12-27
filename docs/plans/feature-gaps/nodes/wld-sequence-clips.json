@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "wld-sequence-clips",
+      "text": "Does a test cross-fade two overlapping skeletal clips with a masked override replacing only chosen bones, writing animation-owned bones with defined authority and releasing them?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-clips",
+      "text": "Does a test show an audio clip starting at its timeline offset, triggering after a seek and staying aligned after pause?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-clips",
+      "text": "Does a test show a nested sequence playing with local time and offset, with cycles rejected?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-clips",
+      "text": "Does a test show per-clip speed and a time-warp curve changing sampled time, with version 1 timelines playing as before?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "wld-sequence-tracks"
+  ],
+  "forest": "F-ais-live-debug",
+  "group": "wld",
+  "id": "wld-sequence-clips",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes wld-050, wld-051, wld-052, wld-053, wld-059, wld-064, ani-063. Expects: Animation: sequence-owned pose layer with bone masks.; Audio: play a source from an offset and stay in step with the sequence clock..",
+  "paths": [
+    "crates/engine-animation/src",
+    "crates/engine-project-core/src/sequencer",
+    "crates/engine-project-world/src/sequencer",
+    "crates/engine-project/src/audio",
+    "crates/engine-sequencer/src",
+    "docs/cinematics.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add animation and audio clip tracks, blending, subsequences and time warp",
+  "tree": "wld-sequence-clips"
+}

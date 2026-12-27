@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mat-terrain-decals",
+      "text": "Does a GPU readback test show per-layer normal, roughness, metallic, height blend and triplanar projection on terrain?"
+    },
+    {
+      "done": false,
+      "origin": "mat-terrain-decals",
+      "text": "Does a readback test show a project-authored Decal3D with albedo and normal textures from project data?"
+    },
+    {
+      "done": false,
+      "origin": "mat-terrain-decals",
+      "text": "Does a named test return the authored surface type from a ray hit on a mesh and on a painted terrain layer?"
+    },
+    {
+      "done": false,
+      "origin": "mat-terrain-decals",
+      "text": "Do existing terrains and flat decals render unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "geo-decals",
+    "geo-terrain-surface",
+    "phy-contact-data"
+  ],
+  "forest": "F-geo-decals",
+  "group": "mat",
+  "id": "mat-terrain-decals",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes mat-041, mat-036, mat-066. Expects: Physics and audio areas: consume the surface type for footsteps and impact effects.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/decals.rs",
+    "crates/engine-project-core/src/rendering3d/decals.rs",
+    "crates/engine-project-core/src/rendering3d/mesh.rs",
+    "crates/engine-project-core/src/world/terrain",
+    "crates/engine-render-pipeline/src/decals",
+    "crates/engine-render-pipeline/src/wgsl/decals.wgsl",
+    "crates/engine-terrain/src",
+    "crates/engine-world-render/src/terrain"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Give terrain layers and decals full materials and surface types",
+  "tree": "geo-decals"
+}

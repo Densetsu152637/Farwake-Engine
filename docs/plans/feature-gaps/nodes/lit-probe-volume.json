@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "lit-probe-volume",
+      "text": "Does a bake place probes automatically, denser near geometry, with a large moving mesh showing spatially varying indirect light?"
+    },
+    {
+      "done": false,
+      "origin": "lit-probe-volume",
+      "text": "Does a thin-wall test keep light from leaking between a lit and a dark room?"
+    },
+    {
+      "done": false,
+      "origin": "lit-probe-volume",
+      "text": "Does changing the sky colour change sky-occluded probe lighting without a rebake?"
+    },
+    {
+      "done": false,
+      "origin": "lit-probe-volume",
+      "text": "Are asset size limits enforced by malformed-input tests, and is rendering unchanged without a grid?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "lit-lightmap-shading"
+  ],
+  "forest": "F-lit-lightmap-shading",
+  "group": "lit",
+  "id": "lit-probe-volume",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes lit-061, lit-063, lit-065.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/scene3d/indirect.rs",
+    "crates/engine-lightmap/src",
+    "crates/engine-project-core/src/indirect",
+    "crates/engine-project-core/src/indirect.rs",
+    "crates/engine-render-pipeline/src/indirect",
+    "crates/engine-tooling/src/lightmap"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds a new binary probe-grid asset parsed from project files.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a baked volumetric probe grid sampled per pixel with leak prevention and sky occlusion",
+  "tree": "lit-lightmap-shading"
+}

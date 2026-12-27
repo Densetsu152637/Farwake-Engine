@@ -1,0 +1,45 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "net-level-travel",
+      "text": "Does a two-client test show a server scene change moving both clients to the new scene without reconnecting?"
+    },
+    {
+      "done": false,
+      "origin": "net-level-travel",
+      "text": "Does a test show objects in an unloaded sub-level or cell withheld from a client until it reports that cell loaded?"
+    },
+    {
+      "done": false,
+      "origin": "net-level-travel",
+      "text": "Does a client-initiated scene change while attached still fail with runtime.scene.network_attached?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-replication-objects",
+    "wld-scene-loading"
+  ],
+  "forest": "F-net-level-travel",
+  "group": "net",
+  "id": "net-level-travel",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes net-052, net-123. Expects: Streaming cell and sub-level load-state notifications from the world area.",
+  "paths": [
+    "crates/engine-project-net/src/networking/delta",
+    "crates/engine-project-net/src/networking/mod.rs",
+    "crates/engine-project-world/src",
+    "crates/engine-project/src/runtime/scene.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses new client load-state messages and server travel commands.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add server-driven scene transitions and visibility-gated replication for streamed levels",
+  "tree": "net-level-travel"
+}

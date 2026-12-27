@@ -1,0 +1,42 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ren-fsr",
+      "text": "Does a GPU test show the FSR path (WGSL port over wgpu) producing output-size images from scaled input using depth and motion?"
+    },
+    {
+      "done": false,
+      "origin": "ren-fsr",
+      "text": "Does a test show an ordered upscaler list picking the first supported entry and reporting why earlier ones were skipped?"
+    },
+    {
+      "done": false,
+      "origin": "ren-fsr",
+      "text": "Does the existing DLSS then native temporal behaviour stay the default?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "Owner decision: Whether to accept ported MIT FidelityFX shader code, with its licence notice in packaged builds.",
+  "depends": [
+    "ren-resolution-scale"
+  ],
+  "group": "ren",
+  "id": "ren-fsr",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ren-036, ren-038. Expects: A licence notice for the ported MIT FidelityFX shader code in packaged builds.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/render.rs",
+    "crates/engine-desktop/src/renderer/upscale.rs",
+    "crates/engine-project-core/src/rendering3d/upscaling.rs",
+    "crates/engine-render-post-effects/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "blocked",
+  "title": "Add FSR temporal upscaling and a project-ordered upscaler fallback list"
+}

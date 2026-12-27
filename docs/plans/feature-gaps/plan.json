@@ -1,0 +1,1133 @@
+{
+  "forestBase": 1,
+  "forests": [
+    {
+      "id": "F-ais-action-library",
+      "pinned": false,
+      "repo": "",
+      "title": "Add built-in facing, animation, sound, spawn and attach AI actions"
+    },
+    {
+      "id": "F-ais-anim-coupling",
+      "pinned": false,
+      "repo": "",
+      "title": "Couple navigation with animation and let games drive link traversal"
+    },
+    {
+      "id": "F-ais-debug-draw",
+      "pinned": false,
+      "repo": "",
+      "title": "Draw navmesh and AI debug views in game and in the editor"
+    },
+    {
+      "id": "F-ais-live-debug",
+      "pinned": false,
+      "repo": "",
+      "title": "Debug running AI graphs in the editor with breakpoints and a scrubbable AI log"
+    },
+    {
+      "id": "F-ais-navmesh-bake",
+      "pinned": false,
+      "repo": "",
+      "title": "Bake navmeshes from scene geometry with modifier volumes and automatic jump and drop links"
+    },
+    {
+      "id": "F-ais-pcg-editor",
+      "pinned": false,
+      "repo": "",
+      "title": "Add a visual PCG graph editor with preview and in-viewport authoring tools"
+    },
+    {
+      "id": "F-ais-pcg-graph-runtime",
+      "pinned": false,
+      "repo": "",
+      "title": "Add PCG parameters, subgraphs, biomes and partitioned generation around moving sources"
+    },
+    {
+      "id": "F-ais-queries-senses",
+      "pinned": false,
+      "repo": "",
+      "title": "Extend environment query generators and tests and perception senses"
+    },
+    {
+      "id": "F-ais-subtrees-state",
+      "pinned": false,
+      "repo": "",
+      "title": "Add subtrees, input binding, slot behaviors and save/restore of running AI"
+    },
+    {
+      "id": "F-ani-2d-skeletal",
+      "pinned": false,
+      "repo": "",
+      "title": "Add 2D skeletal rigging and skinned sprites"
+    },
+    {
+      "id": "F-ani-constraints",
+      "pinned": false,
+      "repo": "",
+      "title": "Add aim, twist, chain IK, transform constraint and bone override pose nodes"
+    },
+    {
+      "id": "F-ani-import-fidelity",
+      "pinned": false,
+      "repo": "",
+      "title": "Sample cubic-spline channels, support eight skin influences and split clips on glTF import"
+    },
+    {
+      "id": "F-ani-layers-additive",
+      "pinned": false,
+      "repo": "",
+      "title": "Add animation layers, bone masks, additive poses, blend profiles and aim offsets"
+    },
+    {
+      "id": "F-ast-app-packaging",
+      "pinned": false,
+      "repo": "",
+      "title": "Add app identity, signing, installer, server target, hooks and build reports to packaging"
+    },
+    {
+      "id": "F-ast-asset-database",
+      "pinned": false,
+      "repo": "",
+      "title": "Add asset move, tags, dependency queries, rules and a searchable editor browser"
+    },
+    {
+      "id": "F-ast-content-cook",
+      "pinned": false,
+      "repo": "",
+      "title": "Add an opt-in cook step with a derived-data cache and mesh, animation and data compression"
+    },
+    {
+      "id": "F-ast-content-packs",
+      "pinned": false,
+      "repo": "",
+      "title": "Ship downloadable packs and plugins with scenes, scripts and server delivery, activated at runtime"
+    },
+    {
+      "id": "F-ast-play-debug",
+      "pinned": false,
+      "repo": "",
+      "title": "Enter play without a rebuild for script-only changes and add graph breakpoints and debugger attach"
+    },
+    {
+      "id": "F-ast-timeline-captures",
+      "pinned": false,
+      "repo": "",
+      "title": "Add a timeline view, memory tags and snapshots, network traffic history and gameplay recording"
+    },
+    {
+      "id": "F-aud-bus-effects",
+      "pinned": false,
+      "repo": "",
+      "title": "Add authored filters, dynamics, echo, ducking and sends"
+    },
+    {
+      "id": "F-aud-gameplay-sounds",
+      "pinned": false,
+      "repo": "",
+      "title": "Play sounds from scripts, animation events and surface contacts"
+    },
+    {
+      "id": "F-aud-graph-cues",
+      "pinned": false,
+      "repo": "",
+      "title": "Add sample-based cue nodes and parameter modulation to audio graphs"
+    },
+    {
+      "id": "F-aud-video-playback",
+      "pinned": false,
+      "repo": "",
+      "title": "Complete video playback with loop, speed, UI, fullscreen and alpha"
+    },
+    {
+      "id": "F-aud-voice-channels",
+      "pinned": false,
+      "repo": "",
+      "title": "Add multi-channel voice membership and channel text chat"
+    },
+    {
+      "id": "F-base-ais",
+      "pinned": true,
+      "reason": "Shared foundation, built before the forests that depend on it",
+      "repo": "",
+      "title": "Foundations: AI and procedural generation"
+    },
+    {
+      "id": "F-base-ani",
+      "pinned": true,
+      "reason": "Shared foundation, built before the forests that depend on it",
+      "repo": "",
+      "title": "Foundations: Animation"
+    },
+    {
+      "id": "F-base-ast",
+      "pinned": true,
+      "reason": "Shared foundation, built before the forests that depend on it",
+      "repo": "",
+      "title": "Foundations: Assets, build and quality"
+    },
+    {
+      "id": "F-base-aud",
+      "pinned": true,
+      "reason": "Shared foundation, built before the forests that depend on it",
+      "repo": "",
+      "title": "Foundations: Audio and media"
+    },
+    {
+      "id": "F-base-edt",
+      "pinned": true,
+      "reason": "Shared foundation, built before the forests that depend on it",
+      "repo": "",
+      "title": "Foundations: Editor"
+    },
+    {
+      "id": "F-base-gam",
+      "pinned": true,
+      "reason": "Shared foundation, built before the forests that depend on it",
+      "repo": "",
+      "title": "Foundations: Gameplay and scripting"
+    },
+    {
+      "id": "F-base-geo",
+      "pinned": true,
+      "reason": "Shared foundation, built before the forests that depend on it",
+      "repo": "",
+      "title": "Foundations: Geometry, terrain and sprites"
+    },
+    {
+      "id": "F-base-lit",
+      "pinned": true,
+      "reason": "Shared foundation, built before the forests that depend on it",
+      "repo": "",
+      "title": "Foundations: Lighting and atmosphere"
+    },
+    {
+      "id": "F-base-mat",
+      "pinned": true,
+      "reason": "Shared foundation, built before the forests that depend on it",
+      "repo": "",
+      "title": "Foundations: Materials and textures"
+    },
+    {
+      "id": "F-base-net",
+      "pinned": true,
+      "reason": "Shared foundation",
+      "repo": "",
+      "title": "Foundations: Networking and online"
+    },
+    {
+      "id": "F-base-phy",
+      "pinned": true,
+      "reason": "Shared foundation, built before the forests that depend on it",
+      "repo": "",
+      "title": "Foundations: Physics"
+    },
+    {
+      "id": "F-base-plt",
+      "pinned": true,
+      "reason": "Shared foundation, built before the forests that depend on it",
+      "repo": "",
+      "title": "Foundations: Platforms and XR"
+    },
+    {
+      "id": "F-base-ren",
+      "pinned": true,
+      "reason": "Shared foundation",
+      "repo": "",
+      "title": "Foundation: view layers and masks"
+    },
+    {
+      "id": "F-base-scene",
+      "pinned": true,
+      "reason": "Shared foundation",
+      "repo": "",
+      "title": "Foundation: scene extraction modules"
+    },
+    {
+      "id": "F-base-uiu",
+      "pinned": true,
+      "reason": "Shared foundation, built before the forests that depend on it",
+      "repo": "",
+      "title": "Foundations: User interface"
+    },
+    {
+      "id": "F-base-vfx",
+      "pinned": true,
+      "reason": "Shared foundation, built before the forests that depend on it",
+      "repo": "",
+      "title": "Foundations: Visual effects"
+    },
+    {
+      "id": "F-base-wld",
+      "pinned": true,
+      "reason": "Shared foundation, built before the forests that depend on it",
+      "repo": "",
+      "title": "Foundations: Scenes and cinematics"
+    },
+    {
+      "id": "F-edt-audit",
+      "pinned": false,
+      "repo": "",
+      "title": "Add a dependency graph, size reports, project validation rules and performance findings"
+    },
+    {
+      "id": "F-edt-extensions",
+      "pinned": false,
+      "repo": "",
+      "title": "Add an editor extension API for windows, tools, inspectors and actions with startup scripts and package toggles"
+    },
+    {
+      "id": "F-edt-import",
+      "pinned": false,
+      "repo": "",
+      "title": "Add an import panel with reimport on source change, import hooks and a texture settings viewer"
+    },
+    {
+      "id": "F-edt-inspector",
+      "pinned": false,
+      "repo": "",
+      "title": "Build a component inspector with typed widgets, an add and remove picker, reset markers and multi-selection editing"
+    },
+    {
+      "id": "F-edt-mesh-tools",
+      "pinned": false,
+      "repo": "",
+      "title": "Add a mesh inspector with LOD authoring and collision shape generation"
+    },
+    {
+      "id": "F-edt-navigation",
+      "pinned": false,
+      "repo": "",
+      "title": "Add fly mode, fitted framing, orthographic views, camera settings and camera piloting"
+    },
+    {
+      "id": "F-edt-undo-history",
+      "pinned": false,
+      "repo": "",
+      "title": "Add a history list that jumps to a chosen editor state"
+    },
+    {
+      "id": "F-edt-view-modes",
+      "pinned": false,
+      "repo": "",
+      "title": "Add viewport debug view modes, visibility toggles and quality, resolution and aspect preview"
+    },
+    {
+      "id": "F-gam-ability-extensions",
+      "pinned": false,
+      "repo": "",
+      "title": "Add ability immunity, cues, event waits and built-in prediction"
+    },
+    {
+      "id": "F-gam-game-framework",
+      "pinned": false,
+      "repo": "",
+      "title": "Add game rules, match and player state, possession and scoped services"
+    },
+    {
+      "id": "F-geo-decals",
+      "pinned": false,
+      "repo": "",
+      "title": "Make decals entities with textures, receiver masks and distance fading"
+    },
+    {
+      "id": "F-geo-foliage-authoring",
+      "pinned": false,
+      "repo": "",
+      "title": "Add foliage collision and single-instance editing"
+    },
+    {
+      "id": "F-geo-foliage-rendering",
+      "pinned": false,
+      "repo": "",
+      "title": "Add shared-wind foliage sway, foliage interaction and impostor baking"
+    },
+    {
+      "id": "F-geo-spline-meshes",
+      "pinned": false,
+      "repo": "",
+      "title": "Deform meshes along splines and build spline-shaped 2D terrain"
+    },
+    {
+      "id": "F-geo-tile-painting",
+      "pinned": false,
+      "repo": "",
+      "title": "Add tile palette painting in the editor viewport"
+    },
+    {
+      "id": "F-lit-editor-tools",
+      "pinned": false,
+      "repo": "",
+      "title": "Add a light table, environment panel, lighting debug views and light piloting to the editor"
+    },
+    {
+      "id": "F-lit-gpu-bake",
+      "pinned": false,
+      "repo": "",
+      "title": "Bake lightmaps on the GPU with progressive preview"
+    },
+    {
+      "id": "F-lit-lightmap-shading",
+      "pinned": false,
+      "repo": "",
+      "title": "Light bakes from emissive materials and add directional, bicubic and shadowmask lightmaps"
+    },
+    {
+      "id": "F-lit-planar-translucent-reflections",
+      "pinned": false,
+      "repo": "",
+      "title": "Add planar reflections and scene reflections on water and translucent surfaces"
+    },
+    {
+      "id": "F-lit-probe-shapes",
+      "pinned": false,
+      "repo": "",
+      "title": "Add sphere probes, parallax projection and per-pixel probe blending"
+    },
+    {
+      "id": "F-lit-translucent-particles",
+      "pinned": false,
+      "repo": "",
+      "title": "Light translucents and particles with probes and shadows and let particles emit lights"
+    },
+    {
+      "id": "F-mat-displacement",
+      "pinned": false,
+      "repo": "",
+      "title": "Support vertex displacement in every geometry pass"
+    },
+    {
+      "id": "F-mat-render-targets",
+      "pinned": false,
+      "repo": "",
+      "title": "Add camera capture, render-to-texture and async readback for games"
+    },
+    {
+      "id": "F-mat-scene-inputs",
+      "pinned": false,
+      "repo": "",
+      "title": "Expose scene depth, colour, object IDs and fullscreen materials"
+    },
+    {
+      "id": "F-mat-surface-detail",
+      "pinned": false,
+      "repo": "",
+      "title": "Add parallax, detail maps and height or vertex-colour blending"
+    },
+    {
+      "id": "F-mat-ui-light-textures",
+      "pinned": false,
+      "repo": "",
+      "title": "Add UI materials, light cookies and authored cubemaps"
+    },
+    {
+      "id": "F-net-backend-services",
+      "pinned": false,
+      "repo": "",
+      "title": "Add self-hosted leaderboards and remote configuration"
+    },
+    {
+      "id": "F-net-http",
+      "pinned": false,
+      "repo": "",
+      "title": "Add the HTTP client, content bundle delivery and telemetry upload"
+    },
+    {
+      "id": "F-net-level-travel",
+      "pinned": false,
+      "repo": "",
+      "title": "Add server-driven scene transitions and visibility-gated replication for streamed levels"
+    },
+    {
+      "id": "F-net-lobby-connect",
+      "pinned": false,
+      "repo": "",
+      "title": "Add one-call join codes, quick join, member data, chat, LAN discovery and region probes"
+    },
+    {
+      "id": "F-net-multiplayer-authoring",
+      "pinned": false,
+      "repo": "",
+      "title": "Add multi-client editor play and a multiplayer game template"
+    },
+    {
+      "id": "F-net-physics-prediction",
+      "pinned": false,
+      "repo": "",
+      "title": "Replicate rigid bodies with client resimulation and selectable smoothing modes"
+    },
+    {
+      "id": "F-net-script-api",
+      "pinned": false,
+      "repo": "",
+      "title": "Expose RPCs and replicated state to text scripts and visual graphs"
+    },
+    {
+      "id": "F-phy-2d-collision",
+      "pinned": false,
+      "repo": "",
+      "title": "Add 2D edge shapes, tilemap rigid-body collision, extra joints, one-way platforms and conveyors"
+    },
+    {
+      "id": "F-phy-character-modes",
+      "pinned": false,
+      "repo": "",
+      "title": "Extend character movement with crouch, acceleration, air control, swimming, flying and custom modes"
+    },
+    {
+      "id": "F-phy-collision-authoring",
+      "pinned": false,
+      "repo": "",
+      "title": "Cook collision from model meshes and add viewport collider handles and physics overlays"
+    },
+    {
+      "id": "F-phy-destruction-structure",
+      "pinned": false,
+      "repo": "",
+      "title": "Add destruction clustering, per-level damage thresholds and anchored connection graphs"
+    },
+    {
+      "id": "F-phy-fields-wind",
+      "pinned": false,
+      "repo": "",
+      "title": "Add region physics fields and physics volumes that react to the shared wind"
+    },
+    {
+      "id": "F-plt-app-lifecycle",
+      "pinned": false,
+      "repo": "",
+      "title": "Deliver application lifecycle events, a close veto and a frame rate cap"
+    },
+    {
+      "id": "F-plt-server-build",
+      "pinned": false,
+      "repo": "",
+      "title": "Add a paced, unbounded headless server run and a dedicated-server package"
+    },
+    {
+      "id": "F-plt-store-services",
+      "pinned": false,
+      "repo": "",
+      "title": "Add one game-side online services interface with Steam leaderboards, friends, presence and overlay"
+    },
+    {
+      "id": "F-ren-resolution-scale",
+      "pinned": false,
+      "repo": "",
+      "title": "Add a free render scale with selectable spatial filters, sharpening and texture mip bias"
+    },
+    {
+      "id": "F-uiu-controls",
+      "pinned": false,
+      "repo": "",
+      "title": "Add radio, spin box, range slider, busy and radial widgets and typed text input"
+    },
+    {
+      "id": "F-uiu-drag-menus",
+      "pinned": false,
+      "repo": "",
+      "title": "Add drag and drop, reorderable lists and context menus"
+    },
+    {
+      "id": "F-uiu-events-playback",
+      "pinned": false,
+      "repo": "",
+      "title": "Add animation playback control and events, UI sounds and binding converters"
+    },
+    {
+      "id": "F-uiu-render-cache",
+      "pinned": false,
+      "repo": "",
+      "title": "Cache UI geometry, batch compatible draws and report UI timings"
+    },
+    {
+      "id": "F-vfx-cpu-particles-events",
+      "pinned": false,
+      "repo": "",
+      "title": "Add a CPU particle mode with game access, events, sub-emitters, lights and decals"
+    },
+    {
+      "id": "F-vfx-particle-motion",
+      "pinned": false,
+      "repo": "",
+      "title": "Add particle forces, scene wind, drag limits and collider or kill-volume interaction"
+    },
+    {
+      "id": "F-vfx-preview-templates",
+      "pinned": false,
+      "repo": "",
+      "title": "Add editor effect preview with stepping and a sample effect library"
+    },
+    {
+      "id": "F-wld-scene-loading",
+      "pinned": false,
+      "repo": "",
+      "title": "Load scenes additively and asynchronously with load volumes and seamless travel"
+    },
+    {
+      "id": "F-wld-sequence-assets",
+      "pinned": false,
+      "repo": "",
+      "title": "Make sequences reusable assets with dynamic cast, clocks, recording and replication"
+    }
+  ],
+  "gates": [],
+  "groups": [
+    {
+      "id": "edt",
+      "title": "edt"
+    },
+    {
+      "id": "geo",
+      "title": "geo"
+    },
+    {
+      "id": "mat",
+      "title": "mat"
+    },
+    {
+      "id": "ren",
+      "title": "ren"
+    },
+    {
+      "id": "vfx",
+      "title": "vfx"
+    },
+    {
+      "id": "lit",
+      "title": "lit"
+    },
+    {
+      "id": "ast",
+      "title": "ast"
+    },
+    {
+      "id": "gam",
+      "title": "gam"
+    },
+    {
+      "id": "phy",
+      "title": "phy"
+    },
+    {
+      "id": "wld",
+      "title": "wld"
+    },
+    {
+      "id": "ani",
+      "title": "ani"
+    },
+    {
+      "id": "aud",
+      "title": "aud"
+    },
+    {
+      "id": "net",
+      "title": "net"
+    },
+    {
+      "id": "uiu",
+      "title": "uiu"
+    },
+    {
+      "id": "ais",
+      "title": "ais"
+    },
+    {
+      "id": "plt",
+      "title": "plt"
+    }
+  ],
+  "moves": [],
+  "revisions": [
+    {
+      "date": "2026-12-27",
+      "note": "plan created",
+      "op": "init",
+      "rev": 1
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-geo with geo-splines, geo-viewport-brushes",
+      "op": "forest-add",
+      "rev": 2
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-geo",
+      "op": "forest-set",
+      "rev": 3
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-geo: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 4
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-lit with lit-light-properties, lit-shared-wind",
+      "op": "forest-add",
+      "rev": 5
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-lit",
+      "op": "forest-set",
+      "rev": 6
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-lit: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 7
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-mat with mat-render-state, mat-params-instances, mat-graph-nodes",
+      "op": "forest-add",
+      "rev": 8
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-mat",
+      "op": "forest-set",
+      "rev": 9
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-mat: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 10
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-vfx with vfx-emission-timing, vfx-effect-instances",
+      "op": "forest-add",
+      "rev": 11
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-vfx",
+      "op": "forest-set",
+      "rev": 12
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-vfx: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 13
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-phy with phy-body-properties",
+      "op": "forest-add",
+      "rev": 14
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-phy",
+      "op": "forest-set",
+      "rev": 15
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-phy: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 16
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-ani with ani-graph-core, ani-clip-curves-sync",
+      "op": "forest-add",
+      "rev": 17
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-ani",
+      "op": "forest-set",
+      "rev": 18
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-ani: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 19
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-aud with aud-mix-tree, aud-playback-control",
+      "op": "forest-add",
+      "rev": 20
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-aud",
+      "op": "forest-set",
+      "rev": 21
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-aud: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 22
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-gam with gam-time-timers, gam-input-actions, gam-data-assets, fnd-script-builtins",
+      "op": "forest-add",
+      "rev": 23
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-gam",
+      "op": "forest-set",
+      "rev": 24
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-gam: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 25
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-ais with ais-movement, ais-navmesh-queries, ais-scripted-decisions, ais-pcg-sampling",
+      "op": "forest-add",
+      "rev": 26
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-ais",
+      "op": "forest-set",
+      "rev": 27
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-ais: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 28
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-net with net-replication-objects, net-online-identity, net-http-client",
+      "op": "forest-add",
+      "rev": 29
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-net",
+      "op": "forest-set",
+      "rev": 30
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-net: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 31
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-uiu with uiu-paint-api, uiu-box-styles-assets",
+      "op": "forest-add",
+      "rev": 32
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-uiu",
+      "op": "forest-set",
+      "rev": 33
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-uiu: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 34
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-wld with wld-prefab-links, wld-prefab-spawn, wld-entity-state, wld-sequence-tracks, wld-camera-rigs",
+      "op": "forest-add",
+      "rev": 35
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-wld",
+      "op": "forest-set",
+      "rev": 36
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-wld: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 37
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-edt with edt-shell-registries, fnd-editor-controller-modules",
+      "op": "forest-add",
+      "rev": 38
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-edt",
+      "op": "forest-set",
+      "rev": 39
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-edt: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 40
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-ast with ast-project-versioning, ast-content-archive, ast-perf-markers",
+      "op": "forest-add",
+      "rev": 41
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-ast",
+      "op": "forest-set",
+      "rev": 42
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-ast: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 43
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-plt with plt-server-gpu-free, plt-scalability, plt-xr-host, plt-xr-interaction",
+      "op": "forest-add",
+      "rev": 44
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-plt",
+      "op": "forest-set",
+      "rev": 45
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-plt: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 46
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-scene with fnd-scene-extract",
+      "op": "forest-add",
+      "rev": 47
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-scene",
+      "op": "forest-set",
+      "rev": 48
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-scene: Shared foundation",
+      "op": "forest-pin",
+      "rev": 49
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-ren with ren-view-layers",
+      "op": "forest-add",
+      "rev": 50
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-base-ren",
+      "op": "forest-set",
+      "rev": 51
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-ren: Shared foundation",
+      "op": "forest-pin",
+      "rev": 52
+    },
+    {
+      "date": "2026-12-27",
+      "note": "grouped 188 node(s) into forests",
+      "op": "forest-group",
+      "rev": 53
+    },
+    {
+      "date": "2026-12-27",
+      "note": "unpinned forest F-base-net",
+      "op": "forest-unpin",
+      "rev": 54
+    },
+    {
+      "date": "2026-12-27",
+      "note": "split forest F-base-net: net-http-client are now forest F-net-http",
+      "op": "forest-split",
+      "rev": 55
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-net: Shared foundation",
+      "op": "forest-pin",
+      "rev": 56
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees gam-input-actions and fnd-script-builtins of forest F-base-gam",
+      "op": "forest-join",
+      "rev": 57
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees mat-graph-nodes and mat-params-instances of forest F-base-mat",
+      "op": "forest-join",
+      "rev": 58
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees wld-camera-rigs and wld-entity-state of forest F-base-wld",
+      "op": "forest-join",
+      "rev": 59
+    },
+    {
+      "date": "2026-12-27",
+      "note": "grouped 3 node(s) into forests",
+      "op": "forest-group",
+      "rev": 60
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved plt-server-gpu-free to forest F-base-scene",
+      "op": "forest-move",
+      "rev": 61
+    },
+    {
+      "check": 2,
+      "date": "2026-12-27",
+      "node": "wld-sequence-tracks",
+      "note": "replaced wld-sequence-tracks check 2",
+      "op": "replace-check",
+      "rev": 62
+    },
+    {
+      "check": 1,
+      "date": "2026-12-27",
+      "node": "fnd-scene-extract",
+      "note": "replaced fnd-scene-extract check 1",
+      "op": "replace-check",
+      "rev": 63
+    },
+    {
+      "check": 4,
+      "date": "2026-12-27",
+      "node": "vfx-screen-effects",
+      "note": "replaced vfx-screen-effects check 4",
+      "op": "replace-check",
+      "rev": 64
+    },
+    {
+      "check": 2,
+      "date": "2026-12-27",
+      "node": "ast-play-debug",
+      "note": "replaced ast-play-debug check 2",
+      "op": "replace-check",
+      "rev": 65
+    },
+    {
+      "check": 3,
+      "date": "2026-12-27",
+      "node": "geo-viewport-brushes",
+      "note": "replaced geo-viewport-brushes check 3",
+      "op": "replace-check",
+      "rev": 66
+    },
+    {
+      "date": "2026-12-27",
+      "from": "geo-viewport-brushes",
+      "into": [
+        "geo-tile-painting",
+        "edt-undo-history"
+      ],
+      "note": "split geo-tile-painting, edt-undo-history out of geo-viewport-brushes",
+      "op": "split",
+      "rev": 67
+    },
+    {
+      "check": 3,
+      "date": "2026-12-27",
+      "node": "geo-viewport-brushes",
+      "note": "replaced geo-viewport-brushes check 3",
+      "op": "replace-check",
+      "rev": 68
+    },
+    {
+      "check": 4,
+      "date": "2026-12-27",
+      "node": "geo-viewport-brushes",
+      "note": "replaced geo-viewport-brushes check 4",
+      "op": "replace-check",
+      "rev": 69
+    },
+    {
+      "date": "2026-12-27",
+      "note": "removed forest F-base-geo",
+      "op": "forest-rm",
+      "rev": 70
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-geo with geo-splines, geo-viewport-brushes",
+      "op": "forest-add",
+      "rev": 71
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-geo: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 72
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-geo-tile-painting with geo-tile-painting",
+      "op": "forest-add",
+      "rev": 73
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-edt-undo-history with edt-undo-history",
+      "op": "forest-add",
+      "rev": 74
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-plt-server-build with plt-server-build",
+      "op": "forest-add",
+      "rev": 75
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved ast-importers to forest F-edt-import",
+      "op": "forest-move",
+      "rev": 76
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved net-content-delivery, net-telemetry-reports to forest F-net-http",
+      "op": "forest-move",
+      "rev": 77
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-net-http",
+      "op": "forest-set",
+      "rev": 78
+    }
+  ],
+  "schema": 3,
+  "title": "Feature gaps against Unreal Engine and Unity"
+}

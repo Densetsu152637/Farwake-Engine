@@ -1,0 +1,49 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mat-texture-cook-settings",
+      "text": "Does a named packaging test show a per-target max size and format override producing different cooked payloads for two targets?"
+    },
+    {
+      "done": false,
+      "origin": "mat-texture-cook-settings",
+      "text": "Does a documented command report package texture bytes and image error with size-optimised encoding off and on for a fixture set?"
+    },
+    {
+      "done": false,
+      "origin": "mat-texture-cook-settings",
+      "text": "Does a named test reject corrupt or over-limit encoded payloads with an error?"
+    },
+    {
+      "done": false,
+      "origin": "mat-texture-cook-settings",
+      "text": "Is cooked output byte-identical to the pre-change output when no override or option is set?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ast-import-settings",
+    "mat-texture-import"
+  ],
+  "forest": "F-aud-gameplay-sounds",
+  "group": "mat",
+  "id": "mat-texture-cook-settings",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes mat-069, mat-072. Expects: performance/block-textures: BC cooking with mips must land first; optimisation-0.12/asset-pack range-readable payload format.",
+  "paths": [
+    "crates/engine-project-core/src/content/loaders.rs",
+    "crates/engine-project-core/src/schema",
+    "crates/engine-tooling/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds a decoder for encoded texture payloads read from packages.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add per-platform texture overrides and size-optimised packaging",
+  "tree": "mat-texture-cook-settings"
+}

@@ -1,0 +1,58 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-play-session",
+      "text": "Does a headless test play, pause and step exactly one tick with frames shown in the editor viewport?"
+    },
+    {
+      "done": false,
+      "origin": "edt-play-session",
+      "text": "Does a console test show game log records filtered by severity with source location or stack trace?"
+    },
+    {
+      "done": false,
+      "origin": "edt-play-session",
+      "text": "Does the command console autocomplete and run a registered command and console variable in the running game?"
+    },
+    {
+      "done": false,
+      "origin": "edt-play-session",
+      "text": "Can chosen runtime changes be copied into the authored level as one undoable edit, with nothing copied by default?"
+    },
+    {
+      "done": false,
+      "origin": "edt-play-session",
+      "text": "Do rejection tests show the channel is local-only, authenticated per session and size-bounded?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-edt-inspector",
+  "group": "edt",
+  "id": "edt-play-session",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-011, edt-052, edt-053, edt-118. Expects: desktop runtime: offscreen frame readback, input forwarding, pause and single-step in the running game.",
+  "paths": [
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/portable/mod.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-log/src",
+    "crates/engine-tooling/src/compiler",
+    "crates/engine-tooling/src/play_host.rs",
+    "crates/engine-tooling/src/runtime_entry.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds an inter-process control channel that accepts commands and returns data between the editor and the game.",
+  "size": "large",
+  "status": "pending",
+  "title": "Play inside the editor viewport with pause and step, live log and command consoles, and keep-changes",
+  "tree": "edt-play-session"
+}

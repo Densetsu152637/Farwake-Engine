@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-terrain-surface",
+      "text": "Does a GPU readback test show more than eight layers with normal maps and height-based blending?"
+    },
+    {
+      "done": false,
+      "origin": "geo-terrain-surface",
+      "text": "Does a test show no height or normal gap between two adjacent tiles at different LOD levels?"
+    },
+    {
+      "done": false,
+      "origin": "geo-terrain-surface",
+      "text": "Does a test show one brush stroke across a tile border editing both tiles?"
+    },
+    {
+      "done": false,
+      "origin": "geo-terrain-surface",
+      "text": "Do existing eight-layer albedo terrains render unchanged by default?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "geo-terrain-tools"
+  ],
+  "forest": "F-geo-decals",
+  "group": "geo",
+  "id": "geo-terrain-surface",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes geo-056, geo-059.",
+  "paths": [
+    "crates/engine-project-core/src/world/terrain",
+    "crates/engine-terrain/src/brush.rs",
+    "crates/engine-terrain/src/lod.rs",
+    "crates/engine-terrain/src/mesh.rs",
+    "crates/engine-world-render/src/terrain",
+    "crates/engine-world-render/src/terrain.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Extend terrain material layers and stitch adjacent tiles",
+  "tree": "geo-decals"
+}

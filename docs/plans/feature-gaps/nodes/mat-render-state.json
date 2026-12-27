@@ -1,0 +1,56 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mat-render-state",
+      "text": "Does a named GPU readback test show additive, premultiplied and multiply mesh materials each producing its own expected pixel over a known background, for both built-in and custom shaders?"
+    },
+    {
+      "done": false,
+      "origin": "mat-render-state",
+      "text": "Does a named test show that cull mode none, back and front changes which faces draw, including honouring glTF doubleSided only where the material opts in?"
+    },
+    {
+      "done": false,
+      "origin": "mat-render-state",
+      "text": "Does a named test show that sort priority and a transparent depth prepass change the result of two intersecting transparent meshes, and that depth test and depth write settings take effect?"
+    },
+    {
+      "done": false,
+      "origin": "mat-render-state",
+      "text": "Do materials with no new fields still use alpha blending, cull none and the current depth state, with existing renderer tests unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "mat-render-state",
+      "text": "Is stencil control either exposed and tested or documented as owned by the custom-ID node mat-scene-inputs?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "plt-server-gpu-free"
+  ],
+  "forest": "F-base-mat",
+  "group": "mat",
+  "id": "mat-render-state",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes mat-024, mat-027, mat-028, mat-053.",
+  "paths": [
+    "crates/engine-project-core/src/model_import",
+    "crates/engine-project-core/src/rendering3d/frame.rs",
+    "crates/engine-project-core/src/rendering3d/mesh.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/draw.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/prepare.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add per-material blend, cull, depth and sort state",
+  "tree": "mat-render-state"
+}

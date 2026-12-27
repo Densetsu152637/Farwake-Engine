@@ -1,0 +1,56 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ren-view-layers",
+      "text": "Does a readback test show that a mesh on a layer excluded by the camera mask is absent from colour, depth and motion, with its shadow behaviour documented and asserted?"
+    },
+    {
+      "done": false,
+      "origin": "ren-view-layers",
+      "text": "Does a readback test show a layer-filtered redraw with an override material and depth or stencil state at a chosen stage?"
+    },
+    {
+      "done": false,
+      "origin": "ren-view-layers",
+      "text": "Does a test show an outline drawn only around objects marked in the object mask, including where they are occluded if that option is on?"
+    },
+    {
+      "done": false,
+      "origin": "ren-view-layers",
+      "text": "Do existing scenes with no layers or masks render identically to before (existing render tests unchanged)?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract",
+    "wld-entity-state"
+  ],
+  "forest": "F-base-ren",
+  "group": "ren",
+  "id": "ren-view-layers",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes ren-112, ren-020, ren-023. Expects: World systems that emit meshes (terrain, foliage, water) accept a default layer.",
+  "paths": [
+    "crates/engine-project-core/src/rendering3d/camera.rs",
+    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project/src/runtime/cull.rs",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/camera.rs",
+    "crates/engine-project/src/runtime/render3d/mesh.rs",
+    "crates/engine-render-pipeline/src/builtin",
+    "crates/engine-render-pipeline/src/context.rs",
+    "crates/engine-render-pipeline/src/targets.rs",
+    "crates/engine-render-pipeline/src/wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add 3D object layers, camera culling masks, masked redraws and an object outline mask",
+  "tree": "ren-view-layers"
+}

@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "phy-threading-batch",
+      "text": "Does a test show parallel rigid, cloth and fluid stepping on the engine pools matching single-thread results, or the deterministic mode refusing parallel stepping?"
+    },
+    {
+      "done": false,
+      "origin": "phy-threading-batch",
+      "text": "Does a test show a batch of queries returning the same hits as the same queries run one at a time?"
+    },
+    {
+      "done": false,
+      "origin": "phy-threading-batch",
+      "text": "Do physics timings, query counts and memory estimates appear in a status value checked by a test?"
+    },
+    {
+      "done": false,
+      "origin": "phy-threading-batch",
+      "text": "Is single-threaded stepping still the default, and does an ignored benchmark report the speed-up?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "phy-body-properties"
+  ],
+  "forest": "F-net-physics-prediction",
+  "group": "phy",
+  "id": "phy-threading-batch",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes phy-020, phy-049, phy-114. Expects: CPU thread pools from engine-cpu; Profiler display from the tooling area; optimisation node timings covers system timing only.",
+  "paths": [
+    "crates/engine-fluids/src",
+    "crates/engine-physics/Cargo.toml",
+    "crates/engine-physics/src/features/debug/shared.rs",
+    "crates/engine-physics/src/features/queries.rs",
+    "crates/engine-physics/src/world.rs",
+    "crates/engine-project-sim/src/simulation/physics/pressure.rs",
+    "crates/engine-project-sim/src/simulation/physics/queries.rs",
+    "crates/engine-project-sim/src/simulation/physics/stepping.rs",
+    "crates/engine-xpbd/src",
+    "docs/threading.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Run physics on worker threads with batched queries and profiler counters",
+  "tree": "phy-threading-batch"
+}

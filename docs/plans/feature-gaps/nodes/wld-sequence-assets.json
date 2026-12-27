@@ -1,0 +1,57 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "wld-sequence-assets",
+      "text": "Does a test show one sequence asset driving two players with different bindings, with inline timelines still accepted?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-assets",
+      "text": "Do tests show a temporary entity existing only during playback and a runtime rebind to a chosen entity without restarting?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-assets",
+      "text": "Do tests show selectable unscaled and manual clocks, with the tick clock as default?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-assets",
+      "text": "Does a loopback test show a late-joining client receiving play state and position, and rejecting out-of-range messages?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-assets",
+      "text": "Does a test record actor transforms during play into a sequence asset that replays them within a stated tolerance?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "wld-sequence-tracks"
+  ],
+  "forest": "F-wld-sequence-assets",
+  "group": "wld",
+  "id": "wld-sequence-assets",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes wld-045, wld-056, wld-057, wld-118, wld-116, wld-089. Expects: Networking: a server-authoritative replicated channel for playback state.; Audio: a DSP clock reading for the optional audio time source..",
+  "paths": [
+    "crates/engine-project-core/src/schema",
+    "crates/engine-project-core/src/sequencer",
+    "crates/engine-project-net/src/networking",
+    "crates/engine-project-world/src/sequencer",
+    "crates/engine-project-world/src/sequencer.rs",
+    "crates/engine-sequencer/src",
+    "docs/cinematics.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Replicated playback state is parsed from network messages.",
+  "size": "large",
+  "status": "pending",
+  "title": "Make sequences reusable assets with dynamic cast, clocks, recording and replication",
+  "tree": "wld-sequence-assets"
+}

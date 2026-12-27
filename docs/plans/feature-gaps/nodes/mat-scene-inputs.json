@@ -1,0 +1,57 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mat-scene-inputs",
+      "text": "Does a GPU readback test show a transparent custom material reading scene depth and colour for a soft intersection and a distortion, with no self-feedback?"
+    },
+    {
+      "done": false,
+      "origin": "mat-scene-inputs",
+      "text": "Does a named test show a per-object ID or stencil value written by one mesh being read by a material and by a fullscreen effect to draw an outline?"
+    },
+    {
+      "done": false,
+      "origin": "mat-scene-inputs",
+      "text": "Does a project-data fullscreen material asset with parameters run as a post-process without any Rust render feature?"
+    },
+    {
+      "done": false,
+      "origin": "mat-scene-inputs",
+      "text": "Are no extra targets or copies allocated when nothing requests them, checked by a named test?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract",
+    "mat-params-instances"
+  ],
+  "forest": "F-mat-scene-inputs",
+  "group": "mat",
+  "id": "mat-scene-inputs",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes mat-058, mat-115, mat-037.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/render.rs",
+    "crates/engine-project-core/src/rendering3d",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/mesh.rs",
+    "crates/engine-project/src/runtime/render3d/post.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh",
+    "crates/engine-render-pipeline/src/context.rs",
+    "crates/engine-render-pipeline/src/shader.rs",
+    "crates/engine-render-pipeline/src/targets.rs",
+    "crates/engine-render-pipeline/src/wgsl/material_bindings.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/opaque_snapshot.wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Fullscreen material assets load project-authored shader code into new passes.",
+  "size": "large",
+  "status": "pending",
+  "title": "Expose scene depth, colour, object IDs and fullscreen materials",
+  "tree": "mat-scene-inputs"
+}

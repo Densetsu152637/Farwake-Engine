@@ -1,0 +1,58 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "phy-body-properties",
+      "text": "Do new tests in `cargo test -p engine-physics --locked` show mass, centre of mass and inertia overrides, linear and angular damping, translation and rotation locks (2D and 3D) and gravity scale each changing motion as specified?"
+    },
+    {
+      "done": false,
+      "origin": "phy-body-properties",
+      "text": "Does a test show linear, angular and depenetration velocity caps (per body and project-wide) holding when exceeded, and soft CCD stopping a fast body when enabled?"
+    },
+    {
+      "done": false,
+      "origin": "phy-body-properties",
+      "text": "Do existing `physics_*` tests in engine-project pass unchanged, with a scene that omits the new fields serialising and simulating as before?"
+    },
+    {
+      "done": false,
+      "origin": "phy-body-properties",
+      "text": "Does docs/physics.md list each new field with its default and range?"
+    },
+    {
+      "done": false,
+      "origin": "phy-body-properties",
+      "text": "Is engine-physics/src/world.rs split into stepping, bodies, contacts and settings modules with an unchanged public API and existing tests passing?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-phy",
+  "group": "phy",
+  "id": "phy-body-properties",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes phy-004, phy-005, phy-006, phy-013, phy-117, phy-043.",
+  "paths": [
+    "crates/engine-physics/src",
+    "crates/engine-physics/src/dim2.rs",
+    "crates/engine-physics/src/dim3.rs",
+    "crates/engine-physics/src/world.rs",
+    "crates/engine-physics/tests",
+    "crates/engine-project-core/src/simulation/physics/descriptors.rs",
+    "crates/engine-project-core/src/simulation/physics/settings.rs",
+    "crates/engine-project-core/src/simulation/physics/types.rs",
+    "crates/engine-project-sim/src/simulation/physics/bodies.rs",
+    "docs/physics.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add per-body mass, damping, axis lock, gravity scale and velocity limit settings",
+  "tree": "phy-body-properties"
+}

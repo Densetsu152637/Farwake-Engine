@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "aud-mix-inspection",
+      "text": "Does a named engine-audio test read per-group peak and RMS and a spectrum whose largest bin matches a test tone?"
+    },
+    {
+      "done": false,
+      "origin": "aud-mix-inspection",
+      "text": "Do solo, mute and bypass set at run time change offline mix output as expected, in a named test?"
+    },
+    {
+      "done": false,
+      "origin": "aud-mix-inspection",
+      "text": "Does an MCP tool report live voices with group, gain, state and mix CPU time, checked by an engine-mcp test?"
+    },
+    {
+      "done": false,
+      "origin": "aud-mix-inspection",
+      "text": "Does the editor show group meters with solo and mute controls, checked by an editor controller test?"
+    },
+    {
+      "done": false,
+      "origin": "aud-mix-inspection",
+      "text": "Is metering off by default, with mix output unchanged when it is enabled?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "aud-mix-tree",
+    "edt-shell-registries"
+  ],
+  "forest": "F-ast-asset-database",
+  "group": "aud",
+  "id": "aud-mix-inspection",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes aud-037, aud-068, aud-069. Expects: editor area: a panel slot for the mixer view.",
+  "paths": [
+    "crates/engine-audio/src/dsp/fft.rs",
+    "crates/engine-audio/src/mixer",
+    "crates/engine-editor/src/portable",
+    "crates/engine-mcp/src/tools"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add live meters, solo, bypass, spectrum and voice inspection",
+  "tree": "aud-mix-inspection"
+}

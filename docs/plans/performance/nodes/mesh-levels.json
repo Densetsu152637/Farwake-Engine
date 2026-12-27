@@ -1,0 +1,37 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mesh-levels",
+      "text": "Import creates levels with recorded error bounds and an opt-out."
+    },
+    {
+      "done": false,
+      "origin": "mesh-levels",
+      "text": "Triangles submitted by a distant scene are counted before and after."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "shadow-batches"
+  ],
+  "forest": "F-mesh-levels",
+  "group": "assets",
+  "id": "mesh-levels",
+  "issues": [],
+  "kind": "pr",
+  "notes": "",
+  "paths": [
+    "crates/engine-mesh-lod",
+    "crates/engine-tooling"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Generate mesh detail levels at import",
+  "tree": "mesh-levels"
+}

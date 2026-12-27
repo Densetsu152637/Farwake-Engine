@@ -1,0 +1,49 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "lit-gpu-bake",
+      "text": "Does a named test show GPU and CPU bakes of a reference room matching within a stated error?"
+    },
+    {
+      "done": false,
+      "origin": "lit-gpu-bake",
+      "text": "Does a measured run show the GPU bake faster than the CPU bake?"
+    },
+    {
+      "done": false,
+      "origin": "lit-gpu-bake",
+      "text": "Does the editor show progressive results and allow cancel without publishing a partial bake?"
+    },
+    {
+      "done": false,
+      "origin": "lit-gpu-bake",
+      "text": "Is the CPU baker still the default and used when no suitable adapter exists?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "lit-lightmap-shading"
+  ],
+  "forest": "F-lit-gpu-bake",
+  "group": "lit",
+  "id": "lit-gpu-bake",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes lit-049. Expects: A compute-capable GPU under the hardware lock.",
+  "paths": [
+    "crates/engine-editor/src/portable/lightmap",
+    "crates/engine-lightmap/src",
+    "crates/engine-tooling/src/lightmap"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Bake lightmaps on the GPU with progressive preview",
+  "tree": "lit-gpu-bake"
+}

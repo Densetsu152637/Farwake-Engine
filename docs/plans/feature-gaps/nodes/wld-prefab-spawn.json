@@ -1,0 +1,45 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "wld-prefab-spawn",
+      "text": "Does a runtime test spawn a prefab by asset ID from native code with internal entity references remapped, and despawn it?"
+    },
+    {
+      "done": false,
+      "origin": "wld-prefab-spawn",
+      "text": "Does a pool test show a released instance being reused with reset state and no new entity allocation?"
+    },
+    {
+      "done": false,
+      "origin": "wld-prefab-spawn",
+      "text": "Does a fan-out bomb test show fixed caps on total expanded entities, overrides and bytes per runtime spawn refusing the spawn before allocation?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "wld-prefab-links"
+  ],
+  "forest": "F-base-wld",
+  "group": "wld",
+  "id": "wld-prefab-spawn",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes gam-120.",
+  "paths": [
+    "crates/engine-project-core/src/runtime",
+    "crates/engine-project-core/src/runtime/spawn.rs",
+    "crates/engine-project-core/src/schema/prefab.rs",
+    "crates/engine-project/src/runtime",
+    "docs/using-the-engine.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Instantiates nested prefab data from project and downloaded content at runtime; expansion must be bounded.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Spawn prefabs at runtime by asset ID, with despawn and pooling",
+  "tree": "wld-camera-rigs"
+}

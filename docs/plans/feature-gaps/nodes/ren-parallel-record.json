@@ -1,0 +1,42 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ren-parallel-record",
+      "text": "Does a readback test show identical images with serial and parallel recording and the same submission order?"
+    },
+    {
+      "done": false,
+      "origin": "ren-parallel-record",
+      "text": "Does a benchmark on a many-shadow-caster scene report CPU record time for both modes?"
+    },
+    {
+      "done": false,
+      "origin": "ren-parallel-record",
+      "text": "Is serial recording still the default unless the measured CPU times recorded in the PR justify changing it?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-phy-character-modes",
+  "group": "ren",
+  "id": "ren-parallel-record",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ren-016. Expects: The CPU task pool from engine-cpu.",
+  "paths": [
+    "crates/engine-render-pipeline/src/pipeline/shadow",
+    "crates/engine-render-pipeline/src/pipeline/shadow.rs",
+    "crates/engine-render-pipeline/src/pipeline/view.rs",
+    "crates/engine-render-pipeline/src/pipeline/view_stages.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Record independent render passes on multiple CPU threads",
+  "tree": "ren-parallel-record"
+}

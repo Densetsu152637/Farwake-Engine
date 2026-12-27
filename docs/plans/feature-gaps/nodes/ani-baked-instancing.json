@@ -1,0 +1,53 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ani-baked-instancing",
+      "text": "Does a bake test produce a bank whose sampled vertex positions match CPU skinning within tolerance?"
+    },
+    {
+      "done": false,
+      "origin": "ani-baked-instancing",
+      "text": "Does a GPU readback test show instances with different clip offsets drawn from one bank in one draw call?"
+    },
+    {
+      "done": false,
+      "origin": "ani-baked-instancing",
+      "text": "Do recorded frame statistics show no per-instance CPU skinning for baked characters?"
+    },
+    {
+      "done": false,
+      "origin": "ani-baked-instancing",
+      "text": "Are scenes without the baked component rendered as before?"
+    },
+    {
+      "done": false,
+      "origin": "ani-baked-instancing",
+      "text": "Does the bank loader validate counts against length under size caps and return typed errors, tested with truncated and inconsistent fixtures?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-ais-debug-draw",
+  "group": "ani",
+  "id": "ani-baked-instancing",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ani-084, ani-116. Expects: Instanced draw path from the rendering area; A GPU runner for readback tests.",
+  "paths": [
+    "crates/engine-desktop/src/renderer",
+    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project/src/runtime",
+    "crates/engine-render-pipeline/src",
+    "crates/engine-tooling/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Loads a new binary animation bank from packages and indexes it in shaders.",
+  "size": "large",
+  "status": "pending",
+  "title": "Bake animation banks and vertex textures and draw animated crowds instanced",
+  "tree": "ani-baked-instancing"
+}

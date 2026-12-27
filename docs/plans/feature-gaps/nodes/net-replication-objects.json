@@ -1,0 +1,58 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "net-replication-objects",
+      "text": "Does an in-process two-runtime test show two server-spawned copies of one prefab and their despawn on the client, with a distinct NetId each?"
+    },
+    {
+      "done": false,
+      "origin": "net-replication-objects",
+      "text": "Does a test show that an entity reference in a property and in an RPC argument, and a replicated parent, resolve to the client's local entities?"
+    },
+    {
+      "done": false,
+      "origin": "net-replication-objects",
+      "text": "Does a test show a joining peer receiving its own player object from a configured template and a per-player state record visible to other peers?"
+    },
+    {
+      "done": false,
+      "origin": "net-replication-objects",
+      "text": "Does a test show a registered extra component and an array or map replicating, with a one-element change sending only a per-element delta?"
+    },
+    {
+      "done": false,
+      "origin": "net-replication-objects",
+      "text": "With no new settings, do existing networking tests pass and do authored-template sessions behave as before, with the protocol or schema version rejecting mismatched builds?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "wld-prefab-spawn"
+  ],
+  "forest": "F-base-net",
+  "group": "net",
+  "id": "net-replication-objects",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes net-026, net-027, net-028, net-031, net-118, net-119. Expects: Prefab instantiation from the project/world area that can be called at runtime by prefab ID.",
+  "paths": [
+    "crates/engine-net-replication/src/client.rs",
+    "crates/engine-net-replication/src/server",
+    "crates/engine-net-replication/src/value.rs",
+    "crates/engine-project-core/src/networking",
+    "crates/engine-project-net/src/networking/attach.rs",
+    "crates/engine-project-net/src/networking/delta",
+    "crates/engine-project-net/src/networking/registry.rs",
+    "crates/engine-project-net/src/networking/replica.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Extends decoding of untrusted peer data (new value kinds, spawn messages, references) and lets remote joins create objects.",
+  "size": "large",
+  "status": "pending",
+  "title": "Replicate runtime objects, components, parents, entity references, collections and player objects",
+  "tree": "net-replication-objects"
+}

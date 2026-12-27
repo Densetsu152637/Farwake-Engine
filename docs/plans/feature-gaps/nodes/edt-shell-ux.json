@@ -1,0 +1,57 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-shell-ux",
+      "text": "Does an egui harness test move a panel to another dock area, save the layout and restore it after reopening?"
+    },
+    {
+      "done": false,
+      "origin": "edt-shell-ux",
+      "text": "Does a test rebind a command to a new key, see the new key run it (including undo and save in the scene view) and the old key do nothing?"
+    },
+    {
+      "done": false,
+      "origin": "edt-shell-ux",
+      "text": "Does a test type into the search window and reach an entity, an asset, a command and a setting?"
+    },
+    {
+      "done": false,
+      "origin": "edt-shell-ux",
+      "text": "Does a searchable project settings window write a validated value that survives reload?"
+    },
+    {
+      "done": false,
+      "origin": "edt-shell-ux",
+      "text": "With no saved layout or bindings, do the existing engine-editor tests pass with the default layout and keys?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries"
+  ],
+  "forest": "F-edt-navigation",
+  "group": "edt",
+  "id": "edt-shell-ux",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes edt-050, edt-051, edt-044, edt-122.",
+  "paths": [
+    "crates/engine-editor-settings/src/lib.rs",
+    "crates/engine-editor/Cargo.toml",
+    "crates/engine-editor/src/portable/graph.rs",
+    "crates/engine-editor/src/portable/mod.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/portable/tests.rs",
+    "crates/engine-editor/src/portable/viewport.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add docking, rebindable keys, global search and a project settings window to the editor",
+  "tree": "edt-shell-ux"
+}

@@ -1,0 +1,63 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ren-lens-effects",
+      "text": "Do readback tests show chromatic aberration and distortion changing edge pixels and leaving the centre fixed?"
+    },
+    {
+      "done": false,
+      "origin": "ren-lens-effects",
+      "text": "Does an image test show an authored flare attached to a light or the sun following it and fading out when occluded?"
+    },
+    {
+      "done": false,
+      "origin": "ren-lens-effects",
+      "text": "Does a readback test show screen-space ghosts from a bright source?"
+    },
+    {
+      "done": false,
+      "origin": "ren-lens-effects",
+      "text": "Do radial sun shafts appear behind an occluder without froxel fog?"
+    },
+    {
+      "done": false,
+      "origin": "ren-lens-effects",
+      "text": "Does the optional fog blur soften a distant edge in thick fog?"
+    },
+    {
+      "done": false,
+      "origin": "ren-lens-effects",
+      "text": "Are all effects off by default, with images and existing post tests unchanged and volume blending covering the new fields?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-lit-editor-tools",
+  "group": "ren",
+  "id": "ren-lens-effects",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ren-066, ren-064, ren-065, ren-069, lit-118, lit-110, lit-109.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/post_effects.rs",
+    "crates/engine-project-core/src/lights.rs",
+    "crates/engine-project-core/src/post",
+    "crates/engine-project-core/src/post.rs",
+    "crates/engine-project-core/src/post/settings.rs",
+    "crates/engine-project-core/src/schema/post_docs.rs",
+    "crates/engine-render-pipeline/src/pipeline/presentation.rs",
+    "crates/engine-render-pipeline/src/post/settings.rs",
+    "crates/engine-render-pipeline/src/wgsl",
+    "crates/engine-render-post-effects/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add chromatic aberration, lens distortion and data-driven and screen-space lens flares",
+  "tree": "ren-lens-effects"
+}

@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ais-population",
+      "text": "Does a test show a spawner keeping an authored population count with spawn and despawn lifecycle within existing agent caps?"
+    },
+    {
+      "done": false,
+      "origin": "ais-population",
+      "text": "Does a test show agents switching between full actor, light actor, instance and none as a viewer moves?"
+    },
+    {
+      "done": false,
+      "origin": "ais-population",
+      "text": "Does a test show tree, perception and movement update rates dropping with distance?"
+    },
+    {
+      "done": false,
+      "origin": "ais-population",
+      "text": "Without a spawner or LOD settings, do agent ticks match current behaviour?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ais-movement",
+    "wld-prefab-spawn"
+  ],
+  "forest": "F-ais-anim-coupling",
+  "group": "ais",
+  "id": "ais-population",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ais-058, ais-059, ais-060. Expects: Rendering: instanced mesh representation; Core: prefab spawn and despawn.",
+  "paths": [
+    "crates/engine-project-core/src/simulation/descriptors.rs",
+    "crates/engine-project-core/src/simulation/types.rs",
+    "crates/engine-project-logic/src/ai/perception/runtime.rs",
+    "crates/engine-project-logic/src/ai/runtime.rs",
+    "crates/engine-project-logic/src/ai/state_tree/runtime.rs",
+    "crates/engine-project-sim/src/simulation"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a population spawner with representation and update-rate level of detail",
+  "tree": "ais-population"
+}

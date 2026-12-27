@@ -1,0 +1,44 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "net-host-migration",
+      "text": "Does an in-process three-peer test show the elected client becoming server with replicated entities and player state restored after the host drops?"
+    },
+    {
+      "done": false,
+      "origin": "net-host-migration",
+      "text": "Does a test show messages or state from a stale migration epoch being rejected?"
+    },
+    {
+      "done": false,
+      "origin": "net-host-migration",
+      "text": "With migration not enabled, does host loss still end the session as today?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-session-lifecycle"
+  ],
+  "forest": "F-aud-voice-channels",
+  "group": "net",
+  "id": "net-host-migration",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes net-021.",
+  "paths": [
+    "crates/engine-online/src/migration.rs",
+    "crates/engine-project-net/src/networking/attach.rs",
+    "crates/engine-project-net/src/networking/control.rs",
+    "crates/engine-project-net/src/networking/delta"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "A peer becomes authority and supplies state that others accept.",
+  "size": "large",
+  "status": "pending",
+  "title": "Promote a client to host and restore replicated state after the host leaves",
+  "tree": "net-host-migration"
+}

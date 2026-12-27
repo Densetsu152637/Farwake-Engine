@@ -1,0 +1,54 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ren-resolution-scale",
+      "text": "Does a test show the authored scale, both below 1 without temporal or DLSS and above 1, setting the 3D render size while UI stays at output size?"
+    },
+    {
+      "done": false,
+      "origin": "ren-resolution-scale",
+      "text": "Does a readback test show bilinear, Catmull-Rom and FSR 1 style edge-adaptive filters producing distinct results?"
+    },
+    {
+      "done": false,
+      "origin": "ren-resolution-scale",
+      "text": "Does a readback test show sharpening raising edge contrast, and no change at strength zero?"
+    },
+    {
+      "done": false,
+      "origin": "ren-resolution-scale",
+      "text": "Does a test show the material sampler bias derived from the render to output ratio, and zero at scale 1?"
+    },
+    {
+      "done": false,
+      "origin": "ren-resolution-scale",
+      "text": "Are output images at default settings unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-ren-resolution-scale",
+  "group": "ren",
+  "id": "ren-resolution-scale",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ren-041, ren-034, ren-039, ren-040. Expects: Mip chains on imported 3D textures from performance:block-textures before the mip bias has a visible effect; Coordinate with performance:resolution (dynamic resolution), which edits the same upscaling settings.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/super_resolution.rs",
+    "crates/engine-desktop/src/renderer/upscale.rs",
+    "crates/engine-project-core/src/rendering3d/upscaling.rs",
+    "crates/engine-render-pipeline/src/context.rs",
+    "crates/engine-render-pipeline/src/resources.rs",
+    "crates/engine-render-pipeline/src/wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add a free render scale with selectable spatial filters, sharpening and texture mip bias",
+  "tree": "ren-resolution-scale"
+}

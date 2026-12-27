@@ -1,0 +1,46 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-designer",
+      "text": "Does a headless editor test add, move, resize and delete widgets through document operations with undo and save a loadable scene?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-designer",
+      "text": "Does the panel preview device presets, orientation and safe-zone guides?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-designer",
+      "text": "Is the authored scene byte-identical when opened and closed without edits?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-phy-collision-authoring",
+  "group": "uiu",
+  "id": "uiu-designer",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes uiu-004, uiu-024. Expects: editor panel hosting and undo from the editor area.",
+  "paths": [
+    "crates/engine-editor/src/controller",
+    "crates/engine-editor/src/native",
+    "crates/engine-editor/src/portable",
+    "crates/engine-project-ui/src/ui_tree/document",
+    "crates/engine-project-ui/src/ui_tree/preview.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a visual UI designer panel to the editor",
+  "tree": "uiu-designer"
+}

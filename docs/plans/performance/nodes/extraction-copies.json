@@ -1,0 +1,36 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "extraction-copies",
+      "text": "Extraction of 10,000 unchanged visible meshes allocates nothing per mesh."
+    },
+    {
+      "done": false,
+      "origin": "extraction-copies",
+      "text": "3D meshes skip the 2D material lookup."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "motion-120"
+  ],
+  "forest": "F-extraction-copies",
+  "group": "frame",
+  "id": "extraction-copies",
+  "issues": [],
+  "kind": "pr",
+  "notes": "",
+  "paths": [
+    "crates/engine-project/src/runtime"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Share draw records instead of copying them",
+  "tree": "extraction-copies"
+}

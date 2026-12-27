@@ -1,0 +1,57 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "phy-collision-authoring",
+      "text": "Does a test generate welded trimesh, convex hull and convex-decomposition colliders from an imported model, deterministically and within stated vertex and part limits, rejecting degenerate or oversize input with an error?"
+    },
+    {
+      "done": false,
+      "origin": "phy-collision-authoring",
+      "text": "Do editor tests show viewport handles resizing and moving box, ball, capsule and compound parts as undoable document commands?"
+    },
+    {
+      "done": false,
+      "origin": "phy-collision-authoring",
+      "text": "Does the editor viewport draw true hull and mesh outlines, queries and contacts with per-category toggles, off by default?"
+    },
+    {
+      "done": false,
+      "origin": "phy-collision-authoring",
+      "text": "Do existing scenes with inline shapes load and simulate unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "geo-mesh-geometry",
+    "phy-body-properties"
+  ],
+  "forest": "F-phy-collision-authoring",
+  "group": "phy",
+  "id": "phy-collision-authoring",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes phy-029, phy-119, phy-112. Expects: Asset pipeline area: access to imported model mesh data.",
+  "paths": [
+    "crates/engine-destruction/src",
+    "crates/engine-editor/src/native",
+    "crates/engine-editor/src/portable",
+    "crates/engine-physics/src/dim3.rs",
+    "crates/engine-physics/src/features/debug",
+    "crates/engine-project-core/src/simulation/physics/types.rs",
+    "crates/engine-project-sim/src/simulation/physics/bodies.rs",
+    "crates/engine-project-sim/src/simulation/physics/debug_view.rs",
+    "docs/editor-scene.md",
+    "docs/physics.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Cooks geometry derived from imported model files, which may be hostile or degenerate, so it needs bounded, validated processing.",
+  "size": "large",
+  "status": "pending",
+  "title": "Cook collision from model meshes and add viewport collider handles and physics overlays",
+  "tree": "phy-collision-authoring"
+}

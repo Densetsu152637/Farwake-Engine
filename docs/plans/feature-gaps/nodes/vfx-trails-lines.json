@@ -1,0 +1,60 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-trails-lines",
+      "text": "Do geometry unit tests show ribbons through ordered particles and per-particle and moving-entity trails with bounded point counts, age-based fade and expiry after their lifetime?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-trails-lines",
+      "text": "Can a script create and update a camera-facing polyline with per-point width and colour and a two-endpoint beam, shown by a `cargo test -p engine-project` test?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-trails-lines",
+      "text": "Do ignored GPU readback tests show a ribbon, a trail, a beam and a line drawn with correct depth occlusion?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-trails-lines",
+      "text": "Do scenes with none of the new components add no draw calls and render unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract",
+    "fnd-script-builtins",
+    "vfx-emission-timing"
+  ],
+  "forest": "F-edt-view-modes",
+  "group": "vfx",
+  "id": "vfx-trails-lines",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes vfx-054, vfx-056, vfx-057, vfx-058, vfx-059, geo-082, geo-083. Expects: script-visible component writes.",
+  "paths": [
+    "crates/engine-desktop/src/renderer",
+    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/rendering3d",
+    "crates/engine-project-core/src/schema",
+    "crates/engine-project-logic/src/scripting",
+    "crates/engine-project/src/runtime",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/mesh.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
+    "crates/engine-render-pipeline/src/builtin",
+    "crates/engine-render-pipeline/src/particles/",
+    "crates/engine-render-pipeline/src/wgsl/",
+    "docs/rendering-particles.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add ribbon, trail, beam and scripted line rendering",
+  "tree": "vfx-trails-lines"
+}

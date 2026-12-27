@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ast-content-packs",
+      "text": "Does a test mount a versioned pack holding scenes, prefabs and scripts against a base release, activate it at runtime and unload it?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-packs",
+      "text": "Does a runtime-imported glTF or JPEG become a renderable entity in a headless test?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-packs",
+      "text": "Does a download from a local test server verify digests, resume or fail cleanly and reuse its cache, with no network access unless configured?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-packs",
+      "text": "Are incompatible versions, path escapes and failed ownership checks rejected in named tests?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ast-content-archive"
+  ],
+  "forest": "F-ast-content-packs",
+  "group": "ast",
+  "id": "ast-content-packs",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ast-018, ast-041, ast-045, ast-110, ast-112, ast-115. Expects: optimisation-0.12/asset-runtime for on-demand residency; Gameplay scripting area: rules for loading pack scripts; An entitlement check supplied by the store or game; the engine only exposes a hook.",
+  "paths": [
+    "crates/engine-project-core/src/content",
+    "crates/engine-project-core/src/content_roots.rs",
+    "crates/engine-project/src/runtime",
+    "crates/engine-steam/src/workshop",
+    "crates/engine-tooling/src/packaging"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Downloads and mounts third-party content, including scripts.",
+  "size": "large",
+  "status": "pending",
+  "title": "Ship downloadable packs and plugins with scenes, scripts and server delivery, activated at runtime",
+  "tree": "ast-content-packs"
+}

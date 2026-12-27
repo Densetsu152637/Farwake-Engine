@@ -1,0 +1,31 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "default-ocean",
+      "text": "A 4K frame of the default scene is measured before and after, with side-by-side images accepted by the owner."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ocean-volume"
+  ],
+  "forest": "F-block-textures",
+  "group": "loading",
+  "id": "default-ocean",
+  "issues": [],
+  "kind": "pr",
+  "notes": "",
+  "paths": [
+    "loading-screen"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Bake noise for the default ocean film",
+  "tree": "default-ocean"
+}

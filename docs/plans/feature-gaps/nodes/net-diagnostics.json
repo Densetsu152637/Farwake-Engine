@@ -1,0 +1,45 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "net-diagnostics",
+      "text": "Does a test show bytes attributed by entity, component, property and RPC over a time window in the inspect report?"
+    },
+    {
+      "done": false,
+      "origin": "net-diagnostics",
+      "text": "Does a UI test show an overlay drawing RTT, loss and bandwidth from NetworkStatus?"
+    },
+    {
+      "done": false,
+      "origin": "net-diagnostics",
+      "text": "Is the overlay off and detailed accounting disabled by default?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "uiu-debug-tools"
+  ],
+  "forest": "F-net-backend-services",
+  "group": "net",
+  "id": "net-diagnostics",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes net-066, net-067. Expects: Editor area if a graphical profiler panel is wanted beyond the report output.",
+  "paths": [
+    "crates/engine-net-replication/src/server",
+    "crates/engine-net-replication/src/telemetry.rs",
+    "crates/engine-project-net/src/networking/inspect.rs",
+    "crates/engine-project-net/src/networking/status.rs",
+    "crates/engine-project-ui/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add per-entity and per-RPC bandwidth breakdown and an in-game statistics overlay",
+  "tree": "net-diagnostics"
+}

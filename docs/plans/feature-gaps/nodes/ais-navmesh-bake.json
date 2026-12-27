@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ais-navmesh-bake",
+      "text": "Does a test bake a scene with transformed mesh instances and box colliders and find a path that goes around a wall with no hand-authored obstacle?"
+    },
+    {
+      "done": false,
+      "origin": "ais-navmesh-bake",
+      "text": "Does a test show an authored modifier volume changing the area type or excluding geometry at bake?"
+    },
+    {
+      "done": false,
+      "origin": "ais-navmesh-bake",
+      "text": "With link generation enabled, does a test show jump and drop links across a ledge and gap, and none when disabled?"
+    },
+    {
+      "done": false,
+      "origin": "ais-navmesh-bake",
+      "text": "Do existing authored-triangle documents bake identically?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ais-navmesh-queries"
+  ],
+  "forest": "F-ais-navmesh-bake",
+  "group": "ais",
+  "id": "ais-navmesh-bake",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ais-036, ais-042, ais-044. Expects: Physics: collider shape geometry readable from scene data.",
+  "paths": [
+    "crates/engine-mcp/src/tools/navigation.rs",
+    "crates/engine-navigation/src/navmesh/bake.rs",
+    "crates/engine-project-core/src/simulation/descriptors.rs",
+    "crates/engine-project-core/src/simulation/navmesh.rs",
+    "crates/engine-project-world/src/world/terrain/navigation.rs",
+    "docs/navigation.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Bake navmeshes from scene geometry with modifier volumes and automatic jump and drop links",
+  "tree": "ais-navmesh-bake"
+}

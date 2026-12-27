@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ani-foot-ik",
+      "text": "Does a headless test on a slope or step place both feet on the ground and lower the pelvis within a set limit?"
+    },
+    {
+      "done": false,
+      "origin": "ani-foot-ik",
+      "text": "Does a test show a planted foot staying fixed in world space until released?"
+    },
+    {
+      "done": false,
+      "origin": "ani-foot-ik",
+      "text": "Does a test show hand rotation goals and a gaze goal from a named humanoid chain definition?"
+    },
+    {
+      "done": false,
+      "origin": "ani-foot-ik",
+      "text": "Is grounding disabled unless a node or component enables it?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ani-graph-core"
+  ],
+  "forest": "F-ani-constraints",
+  "group": "ani",
+  "id": "ani-foot-ik",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ani-051, ani-112. Expects: Physics raycasts against world colliders from the animation stage.",
+  "paths": [
+    "crates/engine-animation/src/graph",
+    "crates/engine-animation/src/ik.rs",
+    "crates/engine-project-sim/src/simulation/animation_graph.rs",
+    "crates/engine-project-sim/src/simulation/physics",
+    "docs/animation-graph.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add humanoid hand, foot and look IK with ground tracing and foot locking",
+  "tree": "ani-foot-ik"
+}

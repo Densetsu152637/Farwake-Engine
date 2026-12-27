@@ -1,0 +1,65 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ast-asset-database",
+      "text": "Does a test move and rename an asset, updating the manifest and every referring file with validation passing, the old ID still resolving and a failed move rolled back?"
+    },
+    {
+      "done": false,
+      "origin": "ast-asset-database",
+      "text": "Do MCP and CLI queries filter by kind, tag, label and metadata, and return a transitive dependency graph with rolled-up file and estimated memory size?"
+    },
+    {
+      "done": false,
+      "origin": "ast-asset-database",
+      "text": "Does a harness test browse folders with thumbnails, create a folder, drag an asset into the scene, see referencers and save search filters?"
+    },
+    {
+      "done": false,
+      "origin": "ast-asset-database",
+      "text": "Does project validate apply optional project-declared asset rules and fail on a violating fixture, with no change for projects without rules?"
+    },
+    {
+      "done": false,
+      "origin": "ast-asset-database",
+      "text": "Do create, move and batch operations apply atomically and only when MCP writes are enabled?"
+    },
+    {
+      "done": false,
+      "origin": "ast-asset-database",
+      "text": "Does export and import with another project copy dependencies, confine every path to the destination root, refuse silent overwrites and roll back on failure?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-ast-asset-database",
+  "group": "ast",
+  "id": "ast-asset-database",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ast-023, ast-024, ast-025, ast-026, ast-027, ast-028, ast-029, ast-031, edt-036, edt-038, edt-040, edt-041. Expects: Editor area: coordinate other changes to the portable editor panels.",
+  "paths": [
+    "crates/engine-assets/src/store.rs",
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-mcp/src/tools/assets.rs",
+    "crates/engine-project-core/src",
+    "crates/engine-project/src/document.rs",
+    "crates/engine-tooling/src/artifacts.rs",
+    "crates/engine-tooling/src/mcp_tools"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds write-gated MCP operations that move and rewrite project files. Reads and writes files across project roots from manifest-supplied paths.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add asset move, tags, dependency queries, rules and a searchable editor browser",
+  "tree": "ast-asset-database"
+}

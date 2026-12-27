@@ -1,0 +1,68 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "wld-editor-organise",
+      "text": "Can a harness test create a prefab from a selection, place it, edit it isolated or in context, save and return, with linked instances updating while overrides stay and detached copies unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "wld-editor-organise",
+      "text": "Do revert and apply of a chosen override work from the editor, undoably?"
+    },
+    {
+      "done": false,
+      "origin": "wld-editor-organise",
+      "text": "Does a test show hidden objects not drawn and locked objects not picked in the viewport, a grouped member selecting its whole group, and Play output unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "wld-editor-organise",
+      "text": "Does a test create a new scene or level from a template that clones its starting entities?"
+    },
+    {
+      "done": false,
+      "origin": "wld-editor-organise",
+      "text": "Does a test show new objects joining the chosen active parent or layer, with nothing changed when none is chosen?"
+    },
+    {
+      "done": false,
+      "origin": "wld-editor-organise",
+      "text": "Does an editor test toggle a data layer from a layer panel and see its entities hidden and shown?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-outliner",
+    "edt-shell-registries",
+    "fnd-editor-controller-modules",
+    "wld-prefab-links"
+  ],
+  "forest": "F-ais-pcg-editor",
+  "group": "wld",
+  "id": "wld-editor-organise",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes wld-037, wld-013, wld-123, wld-008, wld-014, edt-026, edt-028, edt-025.",
+  "paths": [
+    "crates/engine-editor-settings/src",
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/native",
+    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/mod.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-project-core/src/schema/model.rs",
+    "crates/engine-project-core/src/schema/prefab.rs",
+    "crates/engine-project/src/document.rs",
+    "docs/editor-scene.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add prefab editing, grouping, hide and pick lock, and scene templates to the editor",
+  "tree": "wld-editor-multiscene"
+}

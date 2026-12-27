@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ani-clip-curves-sync",
+      "text": "Does a test show two cycles of different length in one sync group staying at the same normalised phase while blended?"
+    },
+    {
+      "done": false,
+      "origin": "ani-clip-curves-sync",
+      "text": "Does a test show a named clip curve driving a graph parameter?"
+    },
+    {
+      "done": false,
+      "origin": "ani-clip-curves-sync",
+      "text": "Does a test show keyframe reduction keeping every sampled pose within the given error threshold and reducing key count?"
+    },
+    {
+      "done": false,
+      "origin": "ani-clip-curves-sync",
+      "text": "Do existing clip JSON files without curves or markers load and sample identically, with reduction off unless requested?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ani-graph-core"
+  ],
+  "forest": "F-base-ani",
+  "group": "ani",
+  "id": "ani-clip-curves-sync",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes ani-024, ani-035, ani-090.",
+  "paths": [
+    "crates/engine-animation/src/clip.rs",
+    "crates/engine-animation/src/graph",
+    "crates/engine-project-core/src/model_import/generate.rs",
+    "crates/engine-project-core/src/simulation/clip.rs",
+    "docs/animation-graph.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add clip float curves, sync markers, phase matching and keyframe reduction",
+  "tree": "ani-clip-curves-sync"
+}

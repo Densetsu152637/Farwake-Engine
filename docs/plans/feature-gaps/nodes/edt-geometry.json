@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-geometry",
+      "text": "Do unit tests generate box, sphere, cylinder, stairs and arch meshes with valid normals and UVs from parameters?"
+    },
+    {
+      "done": false,
+      "origin": "edt-geometry",
+      "text": "Can a harness test draw a polygon, extrude it and place a blockout on a grid, each as one undo step?"
+    },
+    {
+      "done": false,
+      "origin": "edt-geometry",
+      "text": "Do merge, mirror, array and align operations on selected objects give the expected transforms or merged mesh?"
+    },
+    {
+      "done": false,
+      "origin": "edt-geometry",
+      "text": "Can a game script build and modify a mesh through the public library within bounded vertex limits?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries"
+  ],
+  "forest": "F-edt-audit",
+  "group": "edt",
+  "id": "edt-geometry",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-083, edt-074, edt-075, edt-076, edt-082.",
+  "paths": [
+    "Cargo.toml",
+    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-mesh-edit",
+    "crates/engine-project-core/src/rendering3d/geometry.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a mesh editing library with parametric shapes, draw-and-extrude and grid blockout tools",
+  "tree": "edt-geometry"
+}

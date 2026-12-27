@@ -1,0 +1,46 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-foliage-authoring",
+      "text": "Does a test show a raycast and a character controller blocked by an instance of a type with a collision shape, and not by types without one?"
+    },
+    {
+      "done": false,
+      "origin": "geo-foliage-authoring",
+      "text": "Does a test select, move, rotate and delete one instance, persist it and update its collider?"
+    },
+    {
+      "done": false,
+      "origin": "geo-foliage-authoring",
+      "text": "Does a test show collider count bounded to a radius around physics bodies on a large foliage field?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "geo-viewport-brushes"
+  ],
+  "forest": "F-geo-foliage-authoring",
+  "group": "geo",
+  "id": "geo-foliage-authoring",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes geo-117, geo-034.",
+  "paths": [
+    "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-foliage/src",
+    "crates/engine-mcp/src/tools/foliage.rs",
+    "crates/engine-project-core/src/world/foliage",
+    "crates/engine-project-sim/src/simulation/physics",
+    "crates/engine-project-world/src/world/foliage"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add foliage collision and single-instance editing",
+  "tree": "geo-foliage-authoring"
+}

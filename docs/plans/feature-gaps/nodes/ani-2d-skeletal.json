@@ -1,0 +1,45 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ani-2d-skeletal",
+      "text": "Does a test show a weighted sprite mesh deforming under a bone clip?"
+    },
+    {
+      "done": false,
+      "origin": "ani-2d-skeletal",
+      "text": "Does a readback or draw-data test show correct layer order and UVs?"
+    },
+    {
+      "done": false,
+      "origin": "ani-2d-skeletal",
+      "text": "Do rigid sprites produce the same draws as before?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "geo-sprite-assets"
+  ],
+  "forest": "F-ani-2d-skeletal",
+  "group": "ani",
+  "id": "ani-2d-skeletal",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ani-102.",
+  "paths": [
+    "crates/engine-animation/src",
+    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project-sim/src/simulation",
+    "crates/engine-project/src/runtime/render.rs",
+    "docs/gameplay2d.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add 2D skeletal rigging and skinned sprites",
+  "tree": "ani-2d-skeletal"
+}

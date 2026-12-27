@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-debug-tools",
+      "text": "Does a test declare overlay widgets from code each tick and see them drawn and clickable?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-debug-tools",
+      "text": "Does a test pick an element and report its computed style and matching cascade rules?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-debug-tools",
+      "text": "Does a test list input routing, focus changes and hit tests?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-debug-tools",
+      "text": "Is the overlay absent unless explicitly enabled?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "uiu-paint-api"
+  ],
+  "forest": "F-aud-bus-effects",
+  "group": "uiu",
+  "id": "uiu-debug-tools",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes uiu-002, uiu-110, uiu-112.",
+  "paths": [
+    "crates/engine-desktop/src/runner.rs",
+    "crates/engine-mcp/src/tools/ui.rs",
+    "crates/engine-project-ui/src/ui_tree",
+    "crates/engine-project-ui/src/ui_tree/inspect.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/api.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add an immediate-mode debug overlay with UI inspector and input debugger",
+  "tree": "uiu-debug-tools"
+}

@@ -1,0 +1,53 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ast-timeline-captures",
+      "text": "Does an editor view show per-thread CPU scopes and per-pass GPU spans frame by frame from a saved capture, with GPU marked unavailable where unsupported?"
+    },
+    {
+      "done": false,
+      "origin": "ast-timeline-captures",
+      "text": "With memory tracking enabled by feature, does a test diff two snapshots of the bytes subsystems report under their tags?"
+    },
+    {
+      "done": false,
+      "origin": "ast-timeline-captures",
+      "text": "Does a capture report replication bytes by object and field over time, and can two captures be compared through the facade?"
+    },
+    {
+      "done": false,
+      "origin": "ast-timeline-captures",
+      "text": "Does a test replay a recorded gameplay session visually using the ren-take-replay take format rather than a new recorder?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ast-perf-markers",
+    "edt-shell-registries",
+    "ren-take-replay"
+  ],
+  "forest": "F-ast-timeline-captures",
+  "group": "ast",
+  "id": "ast-timeline-captures",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ast-093, ast-099, ast-100, ast-103, ast-104, ast-105. Expects: Networking area: per-object and per-field byte counts from replication.",
+  "paths": [
+    "crates/engine-core/src/profile.rs",
+    "crates/engine-desktop/src/present_timing.rs",
+    "crates/engine-editor/src/portable",
+    "crates/engine-project-core/src/scheduled_events.rs",
+    "crates/engine-project-net/src/networking/inspect.rs",
+    "crates/engine-render-pipeline/src/pipeline.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Loads capture and recording files and records network-derived data.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a timeline view, memory tags and snapshots, network traffic history and gameplay recording",
+  "tree": "ast-timeline-captures"
+}

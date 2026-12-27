@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ais-pcg-sampling",
+      "text": "Do engine-pcg tests cover sampling on meshes, along splines, in 3D volumes and on a navmesh with seeded determinism?"
+    },
+    {
+      "done": false,
+      "origin": "ais-pcg-sampling",
+      "text": "Does a test show content placed along an authored spline component and regenerated when it is edited?"
+    },
+    {
+      "done": false,
+      "origin": "ais-pcg-sampling",
+      "text": "Does a test show custom point attributes and attribute math driving a filter?"
+    },
+    {
+      "done": false,
+      "origin": "ais-pcg-sampling",
+      "text": "Do existing PCG graphs give identical output?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "geo-splines"
+  ],
+  "forest": "F-base-ais",
+  "group": "ais",
+  "id": "ais-pcg-sampling",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes ais-091, ais-092, ais-100. Expects: Assets: mesh triangle access from project models; Water and other spline users may later adopt the shared spline component.",
+  "paths": [
+    "crates/engine-mcp/src/tools/pcg.rs",
+    "crates/engine-pcg/src",
+    "crates/engine-project-core/src/world",
+    "crates/engine-project-world/src/world/pcg",
+    "docs/pcg.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add editable splines, wider PCG sampling and point attributes",
+  "tree": "ais-pcg-sampling"
+}

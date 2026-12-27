@@ -1,0 +1,59 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "gam-time-timers",
+      "text": "Does a named runtime test show that time scale 0.5 halves simulated elapsed time, scale 0 freezes gameplay, and UI ticking still advances on unscaled time, with scale 1 producing unchanged results?"
+    },
+    {
+      "done": false,
+      "origin": "gam-time-timers",
+      "text": "Do named tests show one-shot and repeating timers can be paused, resumed, cancelled and queried for elapsed and remaining time by handle, from both native Rust and scripts?"
+    },
+    {
+      "done": false,
+      "origin": "gam-time-timers",
+      "text": "Does a test show a script with a tick interval updates only at that interval and an opted-out script never updates, while scripts without the setting update every tick?"
+    },
+    {
+      "done": false,
+      "origin": "gam-time-timers",
+      "text": "Does a test show a script tween of a float, vector and colour reaching the expected values at the midpoint and end?"
+    },
+    {
+      "done": false,
+      "origin": "gam-time-timers",
+      "text": "Does a test show a native coroutine and a script wait-for-event both resuming when the event or completion fires?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-script-builtins"
+  ],
+  "forest": "F-base-gam",
+  "group": "gam",
+  "id": "gam-time-timers",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes gam-012, gam-051, gam-052, gam-009, gam-041, gam-119. Expects: Audio, video, particles and UI animation owners to honor the split between scaled and unscaled time where they read their own delta.",
+  "paths": [
+    "crates/engine-core/src/app.rs",
+    "crates/engine-desktop/src/runner",
+    "crates/engine-desktop/src/runner.rs",
+    "crates/engine-project-core/src/runtime",
+    "crates/engine-project-logic/src/scripting",
+    "crates/engine-project/src/runtime/lifecycle.rs",
+    "crates/engine-script/src/graph",
+    "crates/engine-script/src/text/instance",
+    "docs/scripting.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add game time scale, pausable timers, tweens and cross-frame coroutines",
+  "tree": "fnd-script-builtins"
+}

@@ -1,0 +1,44 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "net-predicted-movement",
+      "text": "Does a simulation test with loss show a predicted character with at least two swappable movement modes converging to server state after correction?"
+    },
+    {
+      "done": false,
+      "origin": "net-predicted-movement",
+      "text": "Does a test show a predicted spawn replaced by the matching server entity with no duplicate, and removed when the server rejects it?"
+    },
+    {
+      "done": false,
+      "origin": "net-predicted-movement",
+      "text": "Do sessions that configure no movement component behave as before?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-replication-objects",
+    "phy-character-modes"
+  ],
+  "forest": "F-net-physics-prediction",
+  "group": "net",
+  "id": "net-predicted-movement",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes net-056, net-061. Expects: Character controller from the physics area that can step deterministically from saved state.",
+  "paths": [
+    "crates/engine-net-predict/src",
+    "crates/engine-project-core/src/networking",
+    "crates/engine-project-net/src/networking/delta"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Server processes client inputs and predicted-spawn keys.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add modular predicted movement and predicted spawning",
+  "tree": "net-physics-prediction"
+}

@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ast-play-debug",
+      "text": "Does a second Play with only scene, script or graph changes start without invoking Cargo, shown by a test on the build log?"
+    },
+    {
+      "done": false,
+      "origin": "ast-play-debug",
+      "text": "Does this node add no graph breakpoint or step debugger of its own, leaving graph debugging to gam-script-authoring?"
+    },
+    {
+      "done": false,
+      "origin": "ast-play-debug",
+      "text": "Is there a documented attach configuration for native code, with fuller variable inspection enabled only in an opt-in profile?"
+    },
+    {
+      "done": false,
+      "origin": "ast-play-debug",
+      "text": "Do release builds contain no debug hooks or listening socket?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "gam-script-authoring"
+  ],
+  "forest": "F-ast-play-debug",
+  "group": "ast",
+  "id": "ast-play-debug",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ast-079, ast-122. Expects: Gameplay scripting area: debug hooks in the script and graph runtime.",
+  "paths": [
+    "crates/engine-editor-graph/src",
+    "crates/engine-editor/src/portable",
+    "crates/engine-script/src",
+    "crates/engine-tooling/src/compiler",
+    "crates/engine-tooling/src/play_host",
+    "crates/engine-tooling/src/play_host.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "A debug channel into a running game is a new control surface.",
+  "size": "large",
+  "status": "pending",
+  "title": "Enter play without a rebuild for script-only changes and add native debugger attach",
+  "tree": "ast-play-debug"
+}

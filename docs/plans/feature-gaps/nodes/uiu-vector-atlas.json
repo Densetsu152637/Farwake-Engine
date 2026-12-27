@@ -1,0 +1,45 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-vector-atlas",
+      "text": "Does a test import an SVG and draw it sharply at two scales?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-vector-atlas",
+      "text": "Are external references, scripts and oversized SVG documents rejected by tests?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-vector-atlas",
+      "text": "Does the packer produce a deterministic atlas whose named entries render the same pixels as the loose images?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "uiu-paint-api"
+  ],
+  "forest": "F-ast-content-cook",
+  "group": "uiu",
+  "id": "uiu-vector-atlas",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes uiu-050, uiu-051. Expects: asset import and packaging hooks from the asset pipeline area.",
+  "paths": [
+    "crates/engine-assets/src",
+    "crates/engine-project-core/src/content",
+    "crates/engine-project-core/src/ui_tree/render/node.rs",
+    "crates/engine-project-core/src/ui_tree/widget.rs",
+    "docs/asset-pipeline.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses SVG and image files.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add SVG image assets and a UI atlas packer",
+  "tree": "uiu-vector-atlas"
+}

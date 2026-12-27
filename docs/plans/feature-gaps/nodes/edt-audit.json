@@ -1,0 +1,50 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-audit",
+      "text": "Does a test report forward and reverse dependencies of an asset, shown in a graph view in the editor?"
+    },
+    {
+      "done": false,
+      "origin": "edt-audit",
+      "text": "Does a size report total disk and estimated memory including dependencies for a fixture project?"
+    },
+    {
+      "done": false,
+      "origin": "edt-audit",
+      "text": "Does a project-defined rule file flag a violating asset when validation is scoped to a folder or selection?"
+    },
+    {
+      "done": false,
+      "origin": "edt-audit",
+      "text": "Does analysis output grouped performance findings while default validate results stay unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries"
+  ],
+  "forest": "F-edt-audit",
+  "group": "edt",
+  "id": "edt-audit",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes edt-042, edt-043, edt-068, edt-070.",
+  "paths": [
+    "crates/engine-editor/src/portable",
+    "crates/engine-mcp/src/tools/assets.rs",
+    "crates/engine-mcp/src/tools/project.rs",
+    "crates/engine-project-core/src/schema/validate.rs",
+    "crates/engine-tooling/src/cli/project.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses project-supplied rule files.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add a dependency graph, size reports, project validation rules and performance findings",
+  "tree": "edt-audit"
+}

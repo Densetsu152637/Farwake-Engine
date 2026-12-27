@@ -1,0 +1,54 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-proxy-bake",
+      "text": "Does a named test show a merged proxy writing a deterministic texture atlas with remapped UVs and normals from several source materials, its albedo matching the sources?"
+    },
+    {
+      "done": false,
+      "origin": "geo-proxy-bake",
+      "text": "Does a test bake normal and ambient occlusion maps from a high-poly mesh onto a low-poly mesh and match known values on a fixture?"
+    },
+    {
+      "done": false,
+      "origin": "geo-proxy-bake",
+      "text": "Can a CLI or MCP call build a proxy for a chosen set of entities in an unpartitioned scene?"
+    },
+    {
+      "done": false,
+      "origin": "geo-proxy-bake",
+      "text": "Do existing single-proxy manifests load unchanged, with white proxies kept unless baking is enabled?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-geo-foliage-rendering",
+  "group": "geo",
+  "id": "geo-proxy-bake",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes geo-022, geo-023, geo-013, mat-116. Expects: world-lods and world-cache integrated (proxy selection and persistence); Streaming area: proxies for non-partitioned scenes only if it owns scene grouping.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/scene3d/lod.rs",
+    "crates/engine-lightmap/src",
+    "crates/engine-mcp/src/tools/streaming/hlod.rs",
+    "crates/engine-mesh-lod/src",
+    "crates/engine-mesh-lod/src/hlod.rs",
+    "crates/engine-project-world/src/world/streaming/partition",
+    "crates/engine-project-world/src/world/streaming/partition/proxy.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh",
+    "crates/engine-render-pipeline/src/wgsl/lit.wgsl",
+    "crates/engine-tooling/src",
+    "docs/streaming.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Bake textured HLOD proxies and high-to-low detail maps",
+  "tree": "geo-proxy-bake"
+}

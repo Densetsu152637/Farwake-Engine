@@ -1,0 +1,48 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "lit-rt-hit-lighting",
+      "text": "Does an RT test show point, spot, area and emissive light bounced by GI and seen in reflections with textured albedo?"
+    },
+    {
+      "done": false,
+      "origin": "lit-rt-hit-lighting",
+      "text": "Do rough surfaces show a glossy lobe in RT reflections rather than a mirror ray?"
+    },
+    {
+      "done": false,
+      "origin": "lit-rt-hit-lighting",
+      "text": "Does an image test show a local light using ray-traced shadows?"
+    },
+    {
+      "done": false,
+      "origin": "lit-rt-hit-lighting",
+      "text": "Is the hit light list bounded with a reported overflow, and is the raster fallback unchanged without ray query?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "lit-lightmap-shading"
+  ],
+  "forest": "F-lit-probe-shapes",
+  "group": "lit",
+  "id": "lit-rt-hit-lighting",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes lit-040, lit-045, lit-074, lit-078, lit-083. Expects: A Vulkan ray-query GPU under the hardware lock; Coordinate with the path-tracing node camera (in progress), which edits the same RT scene.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/rt",
+    "crates/engine-project-core/src/raytracing.rs",
+    "crates/engine-render-rt/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Light ray-traced hits with local lights and textures and extend RT shadows and reflections",
+  "tree": "lit-rt-hit-lighting"
+}

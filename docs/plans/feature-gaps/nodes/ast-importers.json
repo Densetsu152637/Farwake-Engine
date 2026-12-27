@@ -1,0 +1,63 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ast-importers",
+      "text": "Does a test register a project importer for a new extension, with pre and post hooks changing settings and output, through the same publish transaction as glTF?"
+    },
+    {
+      "done": false,
+      "origin": "ast-importers",
+      "text": "With a stub converter, does a test import .blend and .fbx through glTF into meshes, hierarchy, skin and authored LOD and collision naming, and report a clear error when no tool is configured?"
+    },
+    {
+      "done": false,
+      "origin": "ast-importers",
+      "text": "Does a test show the converter run only when explicitly configured (never from the project manifest alone), without a shell, with a timeout, an engine-owned script and a size-capped fresh temp directory?"
+    },
+    {
+      "done": false,
+      "origin": "ast-importers",
+      "text": "Does a test assert that Blender is launched with --factory-startup and --disable-autoexec?"
+    },
+    {
+      "done": false,
+      "origin": "ast-importers",
+      "text": "Do truncated, oversized and deeply nested FBX inputs or converter outputs return errors without panicking in named tests?"
+    },
+    {
+      "done": false,
+      "origin": "ast-importers",
+      "text": "Does the existing glTF import output stay identical?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "Owner decision: Confirm FBX is imported only through a developer-installed Blender; approving a native FBX crate (deny.toml and licence review) would change this node.",
+  "depends": [
+    "ast-import-settings",
+    "geo-mesh-geometry"
+  ],
+  "forest": "F-edt-import",
+  "group": "ast",
+  "id": "ast-importers",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ast-001, ast-006, ast-016, ast-017, geo-003, geo-002. Expects: A developer-installed Blender for FBX and .blend conversion; the engine does not bundle it.",
+  "paths": [
+    "crates/engine-assets/src",
+    "crates/engine-assets/src/import.rs",
+    "crates/engine-assets/src/lib.rs",
+    "crates/engine-mcp/src/tools/model_import.rs",
+    "crates/engine-project-core/src/model_import",
+    "crates/engine-project-core/src/model_import.rs",
+    "crates/engine-tooling/src/cli"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Runs an external program and project code on untrusted asset files and adds image parsers. Parses untrusted binary and text model files and adds an extension point that runs importer code.",
+  "size": "large",
+  "status": "blocked",
+  "title": "Add an importer registry with import hooks and Blender-based FBX and .blend conversion",
+  "tree": "ast-importers"
+}

@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ast-crash-symbols",
+      "text": "Does a test with a panicking packaged game, with capture enabled, write a report holding message, backtrace, engine version, build ID and recent log lines, while the run result still reports runtime.panic?"
+    },
+    {
+      "done": false,
+      "origin": "ast-crash-symbols",
+      "text": "Does a shipping configuration strip debug features and symbols from the package and archive the matching symbols under the build ID?"
+    },
+    {
+      "done": false,
+      "origin": "ast-crash-symbols",
+      "text": "Does a documented command symbolicate a captured report using those archived symbols?"
+    },
+    {
+      "done": false,
+      "origin": "ast-crash-symbols",
+      "text": "With capture enabled or not, does this feature only write to disk and open no network connection (test)?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-ais-queries-senses",
+  "group": "ast",
+  "id": "ast-crash-symbols",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ast-071, ast-106, ast-118, plt-126.",
+  "paths": [
+    "Cargo.toml",
+    "crates/engine-log/Cargo.toml",
+    "crates/engine-log/src",
+    "crates/engine-project-core/src/schema/project.rs",
+    "crates/engine-tooling/src/compiler/cargo.rs",
+    "crates/engine-tooling/src/packaging",
+    "crates/engine-tooling/src/packaging.rs",
+    "crates/engine-tooling/src/runtime_entry.rs",
+    "docs/desktop-services.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Writes diagnostic data that may contain personal information and runs code in a panic hook.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Capture crash reports and keep per-build symbols for symbolication",
+  "tree": "ast-crash-symbols"
+}
