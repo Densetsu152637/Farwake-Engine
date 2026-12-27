@@ -64,5 +64,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add script nodes, richer conditions, behavior events and shared blackboards",
-  "tree": "ais-population"
+  "tree": "ais-scripted-decisions"
 }

@@ -26,10 +26,16 @@
       "title": "Add wider PCG sampling and point attributes on the existing spline component; Add a visual PCG graph editor with preview and in-viewport authoring tools; Add PCG parameters, subgraphs, biomes and partitioned generation around moving sources"
     },
     {
+      "id": "F-ais-population",
+      "pinned": false,
+      "repo": "",
+      "title": "Add a population spawner with representation and update-rate level of detail"
+    },
+    {
       "id": "F-ais-scripted-decisions",
       "pinned": false,
       "repo": "",
-      "title": "Add script nodes, richer conditions, behavior events and shared blackboards; Add a population spawner with representation and update-rate level of detail; Add subtrees, input binding, slot behaviors and save/restore of running AI"
+      "title": "Add script nodes, richer conditions, behavior events and shared blackboards; Add subtrees, input binding, slot behaviors and save/restore of running AI"
     },
     {
       "id": "F-ani-baked-instancing",
@@ -71,7 +77,7 @@
       "id": "F-ast-content-archive",
       "pinned": false,
       "repo": "",
-      "title": "Package content into chunked, verified archives; Ship downloadable packs and plugins with scenes and scripts, activated at runtime; Add typed data assets, data tables with CSV import, curves and derived reflection"
+      "title": "Package content into chunked, verified archives; Ship downloadable packs and plugins with scenes and scripts, activated at runtime"
     },
     {
       "id": "F-ast-content-updates",
@@ -167,7 +173,7 @@
       "id": "F-edt-shell-registries",
       "pinned": false,
       "repo": "",
-      "title": "Add panel and command registries to the editor shell; Add a mesh editing library with parametric shapes, draw-and-extrude and grid blockout tools; Add a general spline component with editing, sampling and PCG inputs"
+      "title": "Add panel and command registries to the editor shell"
     },
     {
       "id": "F-fnd-components-split",
@@ -179,7 +185,7 @@
       "id": "F-fnd-play-channel",
       "pinned": false,
       "repo": "",
-      "title": "Add a bounded message channel between the editor and the separately running game process; Split the editor controller into feature modules with an extension point; Isolate blocking editor and automation operations from compute"
+      "title": "Add a bounded message channel between the editor and the separately running game process; Split the editor controller into feature modules with an extension point"
     },
     {
       "id": "F-fnd-scene-extract",
@@ -194,10 +200,22 @@
       "title": "Split the desktop 3D scene renderer into modules by concern; Cook compressed textures with mips"
     },
     {
+      "id": "F-fnd-script-builtins",
+      "pinned": false,
+      "repo": "",
+      "title": "Let feature modules register engine script built-ins"
+    },
+    {
       "id": "F-fnd-sequencer-tracks-split",
       "pinned": false,
       "repo": "",
       "title": "Split timeline tracks into one module per track kind; Add cookies, animated light textures, channels, source-size highlights, Kelvin and shadow caster modes; Add screen-space ambient occlusion, contact shadows and global illumination; Add a"
+    },
+    {
+      "id": "F-gam-data-assets",
+      "pinned": false,
+      "repo": "",
+      "title": "Add typed data assets, data tables with CSV import, curves and derived reflection"
     },
     {
       "id": "F-gam-debug-tools",
@@ -221,7 +239,7 @@
       "id": "F-gam-time-timers",
       "pinned": false,
       "repo": "",
-      "title": "Add game time scale, pausable timers, tweens and cross-frame coroutines; Let feature modules register engine script built-ins; Add input contexts, value processors, triggers and composite bindings"
+      "title": "Add game time scale, pausable timers, tweens and cross-frame coroutines; Add input contexts, value processors, triggers and composite bindings"
     },
     {
       "id": "F-geo-2d-drawing",
@@ -240,6 +258,12 @@
       "pinned": false,
       "repo": "",
       "title": "Add per-instance shader data and indirect instanced draws from game buffers; Add draw distance, LOD bias, cross-fade, visibility events and culling debug views; Bake textured HLOD proxies and high-to-low detail maps"
+    },
+    {
+      "id": "F-geo-splines",
+      "pinned": false,
+      "repo": "",
+      "title": "Add a general spline component with editing, sampling and PCG inputs; Add a mesh editing library with parametric shapes, draw-and-extrude and grid blockout tools"
     },
     {
       "id": "F-geo-sprite-assets",
@@ -281,7 +305,7 @@
       "id": "F-lit-probe-capture",
       "pinned": false,
       "repo": "",
-      "title": "Capture and prefilter light and reflection probes inside the engine, including runtime updates; Add planar reflections and scene reflections on water and translucent surfaces; Compile DirectX 12 shaders in parallel"
+      "title": "Capture and prefilter light and reflection probes inside the engine, including runtime updates; Add planar reflections and scene reflections on water and translucent surfaces"
     },
     {
       "id": "F-lit-probe-volume",
@@ -353,7 +377,7 @@
       "id": "F-net-session-lifecycle",
       "pinned": false,
       "repo": "",
-      "title": "Add listen-server mode, reconnect with persistent peer identity, and a synchronized network clock; Add game rules, match and player state, possession and scoped services; Add current maps, river blending and replicated water time"
+      "title": "Add listen-server mode, reconnect with persistent peer identity, and a synchronized network clock; Add game rules, match and player state, possession and scoped services"
     },
     {
       "id": "F-opt-asset-triggers",
@@ -366,6 +390,12 @@
       "pinned": false,
       "repo": "",
       "title": "Stream graphics textures into GPU storage and demote to RAM on eviction; Stream static geometry and demote GPU buffers into the RAM cache; Bound asynchronous graphics transfers by measured bandwidth"
+    },
+    {
+      "id": "F-opt-interactive-io",
+      "pinned": false,
+      "repo": "",
+      "title": "Isolate blocking editor and automation operations from compute"
     },
     {
       "id": "F-phy-body-properties",
@@ -425,7 +455,7 @@
       "id": "F-prf-cloud-quality",
       "pinned": false,
       "repo": "",
-      "title": "Choose the cloud resolution from measurements"
+      "title": "Choose the cloud resolution from measurements; Compile DirectX 12 shaders in parallel"
     },
     {
       "id": "F-prf-foliage-shadows",
@@ -534,6 +564,12 @@
       "pinned": false,
       "repo": "",
       "title": "Add particle forces, scene wind, drag limits and collider or kill-volume interaction; Add a CPU particle mode with game access, events, sub-emitters, lights and decals; Add ribbon, trail, beam and scripted line rendering"
+    },
+    {
+      "id": "F-vfx-water-flow",
+      "pinned": false,
+      "repo": "",
+      "title": "Add current maps, river blending and replicated water time"
     },
     {
       "id": "F-vfx-water-interaction",

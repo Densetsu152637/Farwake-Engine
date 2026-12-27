@@ -37,7 +37,7 @@
     "edt-shell-registries",
     "fnd-script-builtins"
   ],
-  "forest": "F-edt-shell-registries",
+  "forest": "F-geo-splines",
   "group": "geo",
   "id": "geo-splines",
   "issues": [],

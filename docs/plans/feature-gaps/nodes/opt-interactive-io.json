@@ -16,7 +16,7 @@
   "depends": [
     "fnd-editor-controller-modules"
   ],
-  "forest": "F-fnd-play-channel",
+  "forest": "F-opt-interactive-io",
   "group": "opt",
   "id": "opt-interactive-io",
   "issues": [],
@@ -42,5 +42,5 @@
   "size": "large",
   "status": "pending",
   "title": "Isolate blocking editor and automation operations from compute",
-  "tree": "fnd-editor-controller-modules"
+  "tree": "opt-interactive-io"
 }

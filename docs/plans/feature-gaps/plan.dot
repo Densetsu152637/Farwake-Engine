@@ -390,6 +390,7 @@ digraph plan {
   "aud-mix-tree" -> "aud-video-playback";
   "uiu-paint-api" -> "aud-video-playback";
   "aud-mix-tree" -> "aud-voice-budget";
+  "aud-playback-control" -> "aud-voice-budget";
   "aud-voice-budget" -> "aud-voice-processing";
   "aud-voice-channels" -> "aud-voice-processing";
   "ani-clip-curves-sync" -> "edt-anim-clip-editor";

@@ -39,7 +39,8 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "aud-mix-tree"
+    "aud-mix-tree",
+    "aud-playback-control"
   ],
   "forest": "F-aud-voice-budget",
   "group": "aud",

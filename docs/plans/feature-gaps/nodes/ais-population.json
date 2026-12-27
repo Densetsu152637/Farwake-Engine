@@ -33,7 +33,7 @@
     "plt-game-cpu",
     "wld-prefab-spawn"
   ],
-  "forest": "F-ais-scripted-decisions",
+  "forest": "F-ais-population",
   "group": "ais",
   "id": "ais-population",
   "issues": [],

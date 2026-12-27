@@ -64,5 +64,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add panel and command registries to the editor shell",
-  "tree": "edt-geometry"
+  "tree": "edt-shell-registries"
 }

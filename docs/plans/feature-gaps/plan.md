@@ -260,7 +260,7 @@ Open gates: none.
 | aud-speech | Add system text-to-speech and audio-driven lip sync | pr | large | blocked | none | yes |  |
 | aud-video-codec | Ship a built-in video decoder and opt-in hardware decoding | pr | large | blocked | aud-video-playback | yes |  |
 | aud-video-playback | Complete video playback with loop, speed, UI, fullscreen and alpha | pr | large | pending | aud-bus-effects, aud-mix-tree, uiu-paint-api | yes |  |
-| aud-voice-budget | Add voice priority, concurrency rules, virtualization and output settings | pr | large | pending | aud-mix-tree |  |  |
+| aud-voice-budget | Add voice priority, concurrency rules, virtualization and output settings | pr | large | pending | aud-mix-tree, aud-playback-control |  |  |
 | aud-voice-channels | Add multi-channel voice membership and channel text chat | pr | few-medium | pending | none | yes |  |
 | aud-voice-processing | Add microphone processing, voice activity, levels and device controls | pr | large | blocked | aud-voice-budget, aud-voice-channels | yes |  |
 
@@ -777,6 +777,7 @@ graph TD
   n52 --> n59
   n238 --> n59
   n52 --> n60
+  n54 --> n60
   n60 --> n62
   n61 --> n62
   n18 --> n63
@@ -2763,7 +2764,7 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: no
-- Depends on: `aud-mix-tree`
+- Depends on: `aud-mix-tree`, `aud-playback-control`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-audio/src/device.rs`, `crates/engine-audio/src/lib.rs`, `crates/engine-audio/src/mixer`, `crates/engine-audio/src/mixer.rs`, `crates/engine-audio/src/output.rs`, `crates/engine-audio/src/output/tests.rs`, `crates/engine-audio/tests/voices.rs`, `crates/engine-desktop/src/outputs.rs`, `crates/engine-desktop/src/runner.rs`, `crates/engine-project-core/src/schema/mix_tree.rs`, `crates/engine-project/src/audio`, `crates/engine-project/src/audio.rs`
@@ -4772,7 +4773,7 @@ Acceptance:
 - PRs: none
 - Issues: none
 
-> Priority high. Closes mat-058, mat-115, mat-037. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/rendering3d.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs; these are not path conflicts. Reuse the object mask of ren-view-layers; add only the material-readable ID value. A fullscreen material is a domain of the mat-params-instances material asset. Registration lines allowed in: crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/project.rs (asset validation arm), crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-desktop/src/renderer/paths/inputs.rs, crates/engine-project/src/runtime/weather/particles.rs. Struct-literal field lines in tests, benches and examples that a new field stops compiling are allowed too. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.
+> Priority high. Closes mat-058, mat-115, mat-037. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/rendering3d.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs; these are not path conflicts. Reuse the object mask of ren-view-layers; add only the material-readable ID value. A fullscreen material is a domain of the mat-params-instances material asset. Registration lines allowed in: crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/project.rs (asset validation arm), crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-desktop/src/renderer/paths/inputs.rs, crates/engine-project/src/runtime/weather/particles.rs. Struct-literal field lines in tests, benches and examples that a new field stops compiling are allowed too. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. The material domain is an extensible field that mat-ui-light-textures reuses; add no second discriminator.
 
 Acceptance:
 - [ ] Does a GPU readback test show a transparent custom material reading scene depth and colour for a soft intersection and a distortion, with no self-feedback?
@@ -4865,7 +4866,7 @@ Acceptance:
 - PRs: none
 - Issues: none
 
-> Priority high. Closes mat-068, mat-082, ast-010. Expects: prf-block-textures and optimisation-0.12/asset-release (glTF JPEG, in review) for shared decode code. Keep content::Texture unchanged for LDR; add a separate float texture type or payload for HDR and EXR, uploaded as Rgba16Float. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. lit-sky-sources edits engine-tooling lightmap files after this node. ast-asset-database and edt-audit also list crates/engine-mcp/src/tools/assets.rs: change only the texture format detection there. Use one PSD parser with geo-sprite-import; whichever lands second reuses the first.
+> Priority high. Closes mat-068, mat-082, ast-010. Expects: prf-block-textures and optimisation-0.12/asset-release (glTF JPEG, in review) for shared decode code. Keep content::Texture unchanged for LDR; add a separate float texture type or payload for HDR and EXR, uploaded as Rgba16Float. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. lit-sky-sources edits engine-tooling lightmap files after this node. ast-asset-database and edt-audit also list crates/engine-mcp/src/tools/assets.rs: change only the texture format detection there. Use one PSD parser with geo-sprite-import; whichever lands second reuses the first. Float textures keep an uncompressed float format in the cook of prf-block-textures.
 
 Acceptance:
 - [ ] Do named loader tests decode small JPEG, TGA, Radiance HDR, EXR and PSD (flattened composite) fixtures to the expected texels, with PNG and PPM output unchanged?
@@ -4888,7 +4889,7 @@ Acceptance:
 - PRs: none
 - Issues: none
 
-> Priority medium. Closes mat-038, mat-039, mat-078. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-ui/src/ui_tree/mod.rs, crates/engine-project/src/runtime/render3d/light.rs, crates/engine-render-pipeline/src/lighting/sky.rs; these are not path conflicts. lit-sky-sources owns the sky pass; this node adds the cubemap asset, the material cube sample and feeds the asset to that sky source; lighting/sky.rs is a full edit, not a hook line. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (asset kind entry and validation arm), crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-tooling/src/lightmap/collect/digest.rs, crates/engine-desktop/src/renderer/paths/inputs.rs, crates/engine-project/src/runtime/weather/particles.rs. Struct-literal field lines in tests, benches and examples that a new field stops compiling are allowed too. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. Cookie textures are owned by lit-light-properties; this node adds light function materials and combines them with those cookies. Project materials on glyph faces (uiu-059) are drawn here, over the glyph effects of uiu-text-effects.
+> Priority medium. Closes mat-038, mat-039, mat-078. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-ui/src/ui_tree/mod.rs, crates/engine-project/src/runtime/render3d/light.rs, crates/engine-render-pipeline/src/lighting/sky.rs; these are not path conflicts. lit-sky-sources owns the sky pass; this node adds the cubemap asset, the material cube sample and feeds the asset to that sky source; lighting/sky.rs is a full edit, not a hook line. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (asset kind entry and validation arm), crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-tooling/src/lightmap/collect/digest.rs, crates/engine-desktop/src/renderer/paths/inputs.rs, crates/engine-project/src/runtime/weather/particles.rs. Struct-literal field lines in tests, benches and examples that a new field stops compiling are allowed too. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. Cookie textures are owned by lit-light-properties; this node adds light function materials and combines them with those cookies. Project materials on glyph faces (uiu-059) are drawn here, over the glyph effects of uiu-text-effects. Extend the material domain field of mat-scene-inputs; add no second discriminator.
 
 Acceptance:
 - [ ] Does a GPU readback test show a UI widget drawn with a custom material, with widgets without one unchanged?
@@ -6136,7 +6137,7 @@ Acceptance:
 - PRs: none
 - Issues: none
 
-> cook (content/graphics/encode.rs) writes RGBA8 packs with a mip chain; Layout (layout.rs) has only Rgba8 and Mesh, packaging calls it from packaging/staging.rs, and nothing at runtime reads packs. Eager uploads use one mip level. Add BC7 and BC5 layouts (version the pack), request BC texture compression as an optional device feature, and upload cooked mips when present, fresh and supported; otherwise RGBA8. Keep colour space chosen by material; BC5 is for two-channel data such as normals, so shader reconstruction must match. A BC encoder is a new dependency to name to root. mat-texture-cook-settings owns overrides, opt-gpu-textures streaming. The builder supplies the measurement command; root runs it. Moved from plan performance, node block-textures.
+> cook (content/graphics/encode.rs) writes RGBA8 packs with a mip chain; Layout (layout.rs) has only Rgba8 and Mesh, packaging calls it from packaging/staging.rs, and nothing at runtime reads packs. Eager uploads use one mip level. Add BC7 and BC5 layouts (version the pack), request BC texture compression as an optional device feature, and upload cooked mips when present, fresh and supported; otherwise RGBA8. Keep colour space chosen by material; BC5 is for two-channel data such as normals, so shader reconstruction must match. A BC encoder is a new dependency to name to root. mat-texture-cook-settings owns overrides, opt-gpu-textures streaming. The builder supplies the measurement command; root runs it. Moved from plan performance, node block-textures. Float textures (HDR, EXR of mat-texture-import) keep an uncompressed float format in cook() and the pack, whichever node lands second.
 
 Acceptance:
 - [ ] Imported textures get mips and BC7 or BC5 data with an RGBA8 fallback.

@@ -34,7 +34,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-gam-time-timers",
+  "forest": "F-fnd-script-builtins",
   "group": "gam",
   "id": "fnd-script-builtins",
   "issues": [],

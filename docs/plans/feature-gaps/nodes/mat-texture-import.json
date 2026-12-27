@@ -37,7 +37,7 @@
   "id": "mat-texture-import",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes mat-068, mat-082, ast-010. Expects: prf-block-textures and optimisation-0.12/asset-release (glTF JPEG, in review) for shared decode code. Keep content::Texture unchanged for LDR; add a separate float texture type or payload for HDR and EXR, uploaded as Rgba16Float. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. lit-sky-sources edits engine-tooling lightmap files after this node. ast-asset-database and edt-audit also list crates/engine-mcp/src/tools/assets.rs: change only the texture format detection there. Use one PSD parser with geo-sprite-import; whichever lands second reuses the first.",
+  "notes": "Priority high. Closes mat-068, mat-082, ast-010. Expects: prf-block-textures and optimisation-0.12/asset-release (glTF JPEG, in review) for shared decode code. Keep content::Texture unchanged for LDR; add a separate float texture type or payload for HDR and EXR, uploaded as Rgba16Float. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. lit-sky-sources edits engine-tooling lightmap files after this node. ast-asset-database and edt-audit also list crates/engine-mcp/src/tools/assets.rs: change only the texture format detection there. Use one PSD parser with geo-sprite-import; whichever lands second reuses the first. Float textures keep an uncompressed float format in the cook of prf-block-textures.",
   "paths": [
     "crates/engine-assets/Cargo.toml",
     "crates/engine-assets/src/import.rs",
