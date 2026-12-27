@@ -73,5 +73,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add project-driven effect budgets, significance culling, bounds and debug reports",
-  "tree": "vfx-cpu-particles-events"
+  "tree": "vfx-effect-instances"
 }

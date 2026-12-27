@@ -31,7 +31,7 @@
   "depends": [
     "ais-movement"
   ],
-  "forest": "F-ais-movement",
+  "forest": "F-ani-skeleton-modular",
   "group": "ais",
   "id": "ais-crowd-steering",
   "issues": [],
@@ -51,5 +51,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add corridor steering and per-agent avoidance quality and priority",
-  "tree": "ais-crowd-steering"
+  "tree": "ais-anim-coupling"
 }

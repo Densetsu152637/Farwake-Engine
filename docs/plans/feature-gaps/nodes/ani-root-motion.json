@@ -43,7 +43,7 @@
     "fnd-script-builtins",
     "phy-character-modes"
   ],
-  "forest": "F-ani-root-motion",
+  "forest": "F-ani-skeleton-modular",
   "group": "ani",
   "id": "ani-root-motion",
   "issues": [],
@@ -71,5 +71,5 @@
   "size": "large",
   "status": "pending",
   "title": "Extract root motion and add motion, stride and orientation warping",
-  "tree": "ani-baked-instancing"
+  "tree": "ais-anim-coupling"
 }

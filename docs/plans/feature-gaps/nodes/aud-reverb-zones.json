@@ -52,5 +52,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add attenuation curves and designer-placed reverb zones",
-  "tree": "aud-graph-cues"
+  "tree": "aud-mix-tree"
 }

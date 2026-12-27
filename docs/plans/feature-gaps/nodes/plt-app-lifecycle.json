@@ -29,7 +29,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-gam-script-authoring",
+  "forest": "F-prf-resolution",
   "group": "plt",
   "id": "plt-app-lifecycle",
   "issues": [],
@@ -53,5 +53,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Deliver application lifecycle events, a close veto and a frame rate cap",
-  "tree": "ast-play-debug"
+  "tree": "plt-app-lifecycle"
 }

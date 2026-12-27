@@ -19,7 +19,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-prf-shadow-batches",
+  "forest": "F-lit-probe-capture",
   "group": "prf",
   "id": "prf-dx12-startup",
   "issues": [],
@@ -43,5 +43,5 @@
   "size": "large",
   "status": "pending",
   "title": "Compile DirectX 12 shaders in parallel",
-  "tree": "prf-dx12-startup"
+  "tree": "lit-planar-translucent-reflections"
 }

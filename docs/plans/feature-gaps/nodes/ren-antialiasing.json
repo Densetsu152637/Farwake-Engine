@@ -24,7 +24,7 @@
     "mat-render-state",
     "ren-view-layers"
   ],
-  "forest": "F-mat-samplers-uv",
+  "forest": "F-lit-shadow-budget",
   "group": "ren",
   "id": "ren-antialiasing",
   "issues": [],
@@ -55,5 +55,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add MSAA and alpha-to-coverage",
-  "tree": "geo-lod-visibility"
+  "tree": "lit-shadow-budget"
 }

@@ -36,7 +36,7 @@
   "depends": [
     "edt-shell-registries"
   ],
-  "forest": "F-edt-navigation",
+  "forest": "F-edt-outliner",
   "group": "edt",
   "id": "edt-navigation",
   "issues": [],
@@ -56,5 +56,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add fly mode, fitted framing, orthographic views, camera settings and camera piloting",
-  "tree": "edt-navigation"
+  "tree": "edt-import"
 }

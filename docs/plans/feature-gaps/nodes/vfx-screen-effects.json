@@ -54,7 +54,7 @@
     "ren-view-layers",
     "wld-sequence-tracks"
   ],
-  "forest": "F-vfx-water-interaction",
+  "forest": "F-lit-shadow-budget",
   "group": "vfx",
   "id": "vfx-screen-effects",
   "issues": [],
@@ -82,5 +82,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add staged full-screen passes with frame history, see-through highlight and screen fade or flash",
-  "tree": "vfx-preview-templates"
+  "tree": "lit-shadow-budget"
 }

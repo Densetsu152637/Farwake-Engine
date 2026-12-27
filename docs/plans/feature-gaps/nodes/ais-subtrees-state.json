@@ -36,7 +36,7 @@
   "depends": [
     "ais-scripted-decisions"
   ],
-  "forest": "F-ais-debug-draw",
+  "forest": "F-ais-scripted-decisions",
   "group": "ais",
   "id": "ais-subtrees-state",
   "issues": [],
@@ -59,5 +59,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add subtrees, input binding, slot behaviors and save/restore of running AI",
-  "tree": "ais-debug-draw"
+  "tree": "ais-population"
 }

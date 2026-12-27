@@ -32,7 +32,7 @@
     "fnd-scene-extract",
     "fnd-scene3d-split"
   ],
-  "forest": "F-mat-texture-import",
+  "forest": "F-wld-entity-state",
   "group": "mat",
   "id": "mat-texture-import",
   "issues": [],
@@ -63,5 +63,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Import JPEG, TGA, HDR and EXR project textures",
-  "tree": "geo-instance-data"
+  "tree": "mat-texture-import"
 }

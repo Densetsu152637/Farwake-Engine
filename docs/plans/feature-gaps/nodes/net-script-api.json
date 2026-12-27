@@ -32,7 +32,7 @@
     "fnd-script-builtins",
     "net-replication-objects"
   ],
-  "forest": "F-net-diagnostics",
+  "forest": "F-net-replication-objects",
   "group": "net",
   "id": "net-script-api",
   "issues": [],
@@ -50,5 +50,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Expose RPCs and replicated state to text scripts and visual graphs",
-  "tree": "net-diagnostics"
+  "tree": "net-ability-replication"
 }

@@ -50,7 +50,7 @@
     "wld-camera-rigs",
     "wld-sequence-tracks"
   ],
-  "forest": "F-fnd-sequencer-tracks-split",
+  "forest": "F-wld-sequence-clips",
   "group": "wld",
   "id": "wld-camera-framing",
   "issues": [],
@@ -73,5 +73,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add focus tracking, shot composition, group framing and camera paths",
-  "tree": "fnd-sequencer-tracks-split"
+  "tree": "wld-camera-framing"
 }

@@ -37,7 +37,7 @@
     "edt-shell-registries",
     "fnd-script-builtins"
   ],
-  "forest": "F-wld-entity-state",
+  "forest": "F-edt-shell-registries",
   "group": "geo",
   "id": "geo-splines",
   "issues": [],
@@ -61,5 +61,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add a general spline component with editing, sampling and PCG inputs",
-  "tree": "geo-splines"
+  "tree": "edt-geometry"
 }

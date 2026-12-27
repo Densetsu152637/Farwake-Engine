@@ -42,7 +42,7 @@
     "ast-asset-database",
     "edt-shell-registries"
   ],
-  "forest": "F-opt-interactive-io",
+  "forest": "F-ast-asset-database",
   "group": "edt",
   "id": "edt-audit",
   "issues": [],
@@ -62,5 +62,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add a dependency graph, size reports, project validation rules and performance findings",
-  "tree": "edt-audit"
+  "tree": "ast-asset-database"
 }

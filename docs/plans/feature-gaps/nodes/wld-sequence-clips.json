@@ -75,5 +75,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add animation clip tracks, blending, subsequences and time warp",
-  "tree": "wld-sequence-clips"
+  "tree": "wld-camera-framing"
 }

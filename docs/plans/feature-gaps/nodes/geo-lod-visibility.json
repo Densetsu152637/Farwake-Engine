@@ -42,7 +42,7 @@
     "ren-debug-views",
     "ren-view-layers"
   ],
-  "forest": "F-mat-samplers-uv",
+  "forest": "F-geo-instance-data",
   "group": "geo",
   "id": "geo-lod-visibility",
   "issues": [],
@@ -76,5 +76,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add draw distance, LOD bias, cross-fade, visibility events and culling debug views",
-  "tree": "geo-lod-visibility"
+  "tree": "geo-instance-data"
 }

@@ -14,7 +14,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-prf-foliage-shadows",
+  "forest": "F-fnd-scene-extract",
   "group": "prf",
   "id": "prf-motion-120",
   "issues": [],
@@ -37,5 +37,5 @@
   "size": "large",
   "status": "pending",
   "title": "Blend 3D cameras and meshes between ticks",
-  "tree": "prf-cloud-quality"
+  "tree": "fnd-scene-extract"
 }

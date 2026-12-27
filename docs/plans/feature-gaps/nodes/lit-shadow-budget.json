@@ -39,7 +39,7 @@
     "prf-foliage-shadows",
     "prf-shadow-batches"
   ],
-  "forest": "F-ren-debug-views",
+  "forest": "F-lit-shadow-budget",
   "group": "lit",
   "id": "lit-shadow-budget",
   "issues": [],

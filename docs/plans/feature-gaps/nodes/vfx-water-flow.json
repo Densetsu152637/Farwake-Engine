@@ -49,7 +49,7 @@
     "vfx-water-interaction",
     "vfx-water-surface"
   ],
-  "forest": "F-vfx-water-interaction",
+  "forest": "F-net-session-lifecycle",
   "group": "vfx",
   "id": "vfx-water-flow",
   "issues": [],
@@ -73,5 +73,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add current maps, river blending and replicated water time",
-  "tree": "vfx-preview-templates"
+  "tree": "gam-game-framework"
 }

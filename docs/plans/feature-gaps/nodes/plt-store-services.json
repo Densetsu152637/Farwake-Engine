@@ -67,5 +67,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add one game-side online services interface with Steam leaderboards, friends, presence and overlay",
-  "tree": "plt-store-services"
+  "tree": "net-backend-services"
 }

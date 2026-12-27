@@ -19,7 +19,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-plt-game-cpu",
+  "forest": "F-opt-gpu-textures",
   "group": "opt",
   "id": "opt-transfer-window",
   "issues": [],
@@ -38,5 +38,5 @@
   "size": "large",
   "status": "pending",
   "title": "Bound asynchronous graphics transfers by measured bandwidth",
-  "tree": "ani-2d-skeletal"
+  "tree": "opt-gpu-meshes"
 }

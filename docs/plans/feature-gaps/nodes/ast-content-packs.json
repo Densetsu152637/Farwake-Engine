@@ -44,7 +44,7 @@
     "mat-texture-import",
     "opt-asset-runtime"
   ],
-  "forest": "F-plt-build-configs",
+  "forest": "F-ast-content-archive",
   "group": "ast",
   "id": "ast-content-packs",
   "issues": [],
@@ -70,5 +70,5 @@
   "size": "large",
   "status": "pending",
   "title": "Ship downloadable packs and plugins with scenes and scripts, activated at runtime",
-  "tree": "ast-app-packaging"
+  "tree": "ast-content-archive"
 }

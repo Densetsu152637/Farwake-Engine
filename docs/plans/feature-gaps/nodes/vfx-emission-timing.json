@@ -70,5 +70,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add emitter timing, bursts, distance spawn, local space and velocity inheritance",
-  "tree": "vfx-emission-timing"
+  "tree": "lit-shared-wind"
 }

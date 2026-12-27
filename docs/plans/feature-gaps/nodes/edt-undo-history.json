@@ -12,7 +12,7 @@
     "edt-shell-registries",
     "fnd-editor-controller-modules"
   ],
-  "forest": "F-edt-inspector",
+  "forest": "F-edt-scene-safety",
   "group": "geo",
   "id": "edt-undo-history",
   "issues": [],
@@ -30,5 +30,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add a history list that jumps to a chosen editor state",
-  "tree": "edt-extensions"
+  "tree": "edt-scene-safety"
 }

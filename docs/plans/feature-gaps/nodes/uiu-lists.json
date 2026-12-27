@@ -36,7 +36,7 @@
   "depends": [
     "uiu-paint-api"
   ],
-  "forest": "F-uiu-screens-focus",
+  "forest": "F-uiu-paint-api",
   "group": "uiu",
   "id": "uiu-lists",
   "issues": [],
@@ -66,5 +66,5 @@
   "size": "large",
   "status": "pending",
   "title": "Extend scrolling and virtual lists with inertia, tiles, trees, tables and multi-select",
-  "tree": "uiu-input-prompts"
+  "tree": "uiu-debug-tools"
 }

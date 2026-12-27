@@ -16,7 +16,7 @@
   "depends": [
     "prf-probe-batches"
   ],
-  "forest": "F-opt-asset-runtime",
+  "forest": "F-ren-debug-views",
   "group": "opt",
   "id": "opt-world-render",
   "issues": [],
@@ -39,5 +39,5 @@
   "size": "large",
   "status": "pending",
   "title": "Prepare distant mesh batches in parallel and budget uploads",
-  "tree": "geo-spline-meshes"
+  "tree": "mat-samplers-uv"
 }

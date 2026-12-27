@@ -41,7 +41,7 @@
     "mat-texture-import",
     "uiu-text-effects"
   ],
-  "forest": "F-lit-lightmap-shading",
+  "forest": "F-ren-camera-views",
   "group": "mat",
   "id": "mat-ui-light-textures",
   "issues": [],
@@ -89,5 +89,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add UI materials, light functions and authored cubemaps",
-  "tree": "lit-lightmap-shading"
+  "tree": "lit-probe-shapes"
 }

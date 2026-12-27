@@ -78,5 +78,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add shared skeleton assets with named sockets, leader-pose parts and normal recomputation",
-  "tree": "ani-layers-additive"
+  "tree": "ais-anim-coupling"
 }

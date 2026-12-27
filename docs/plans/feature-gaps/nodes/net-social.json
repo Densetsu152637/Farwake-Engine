@@ -51,7 +51,7 @@
   "depends": [
     "net-lobby-connect"
   ],
-  "forest": "F-net-online-identity",
+  "forest": "F-plt-store-services",
   "group": "net",
   "id": "net-social",
   "issues": [],

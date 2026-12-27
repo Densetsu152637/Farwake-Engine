@@ -39,7 +39,7 @@
     "fnd-scene3d-split",
     "vfx-water-surface"
   ],
-  "forest": "F-lit-probe-volume",
+  "forest": "F-lit-probe-capture",
   "group": "lit",
   "id": "lit-planar-translucent-reflections",
   "issues": [],
@@ -73,5 +73,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add planar reflections and scene reflections on water and translucent surfaces",
-  "tree": "lit-2d-shadows"
+  "tree": "lit-planar-translucent-reflections"
 }

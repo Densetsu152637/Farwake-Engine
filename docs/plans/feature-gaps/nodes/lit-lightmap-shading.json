@@ -67,5 +67,5 @@
   "size": "large",
   "status": "pending",
   "title": "Light bakes from emissive materials and add directional, bicubic and shadowmask lightmaps",
-  "tree": "lit-lightmap-shading"
+  "tree": "lit-gpu-bake"
 }

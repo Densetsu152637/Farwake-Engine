@@ -47,7 +47,7 @@
     "edt-shell-registries",
     "geo-mesh-geometry"
   ],
-  "forest": "F-phy-contact-data",
+  "forest": "F-phy-collision-authoring",
   "group": "phy",
   "id": "phy-collision-authoring",
   "issues": [],
@@ -78,5 +78,5 @@
   "size": "large",
   "status": "pending",
   "title": "Cook collision from model meshes and add viewport collider handles and physics overlays",
-  "tree": "edt-geometry"
+  "tree": "geo-mesh-geometry"
 }

@@ -44,7 +44,7 @@
     "fnd-scene3d-split",
     "fnd-script-builtins"
   ],
-  "forest": "F-wld-entity-state",
+  "forest": "F-ren-view-layers",
   "group": "mat",
   "id": "mat-render-targets",
   "issues": [],
@@ -76,5 +76,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add camera capture, render-to-texture and async readback for games",
-  "tree": "geo-splines"
+  "tree": "mat-render-targets"
 }

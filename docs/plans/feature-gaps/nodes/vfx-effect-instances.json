@@ -90,5 +90,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add effect assets with spawnable instances controlled by scripts, gameplay and timelines",
-  "tree": "vfx-cpu-particles-events"
+  "tree": "vfx-effect-instances"
 }

@@ -52,7 +52,7 @@
     "aud-mix-tree",
     "aud-playback-control"
   ],
-  "forest": "F-aud-mix-tree",
+  "forest": "F-aud-voice-budget",
   "group": "aud",
   "id": "aud-bus-effects",
   "issues": [],

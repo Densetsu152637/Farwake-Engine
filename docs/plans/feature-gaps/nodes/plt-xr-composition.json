@@ -46,7 +46,7 @@
   "depends": [
     "plt-xr-host"
   ],
-  "forest": "F-plt-store-services",
+  "forest": "F-plt-xr-host",
   "group": "plt",
   "id": "plt-xr-composition",
   "issues": [],
@@ -71,5 +71,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add compositor quad layers, hidden-area masking, depth submission, refresh rate and blend mode",
-  "tree": "plt-store-services"
+  "tree": "plt-xr-composition"
 }

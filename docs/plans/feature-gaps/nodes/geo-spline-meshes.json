@@ -32,7 +32,7 @@
     "geo-splines",
     "phy-2d-collision"
   ],
-  "forest": "F-opt-asset-runtime",
+  "forest": "F-geo-2d-drawing",
   "group": "geo",
   "id": "geo-spline-meshes",
   "issues": [],
@@ -51,5 +51,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Deform meshes along splines and build spline-shaped 2D terrain",
-  "tree": "geo-spline-meshes"
+  "tree": "geo-2d-drawing"
 }

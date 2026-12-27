@@ -37,7 +37,7 @@
     "fnd-components-split",
     "fnd-scene-extract"
   ],
-  "forest": "F-lit-probe-volume",
+  "forest": "F-lit-2d-shadows",
   "group": "lit",
   "id": "lit-2d-shadows",
   "issues": [],

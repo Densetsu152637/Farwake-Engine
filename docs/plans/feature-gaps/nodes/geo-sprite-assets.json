@@ -73,5 +73,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add sprite slicing, atlas packing, sprite libraries and alpha collision shapes",
-  "tree": "geo-2d-drawing"
+  "tree": "ani-2d-skeletal"
 }

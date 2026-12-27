@@ -27,7 +27,7 @@
     "ais-movement",
     "ani-root-motion"
   ],
-  "forest": "F-ais-navmesh-bake",
+  "forest": "F-ani-skeleton-modular",
   "group": "ais",
   "id": "ais-anim-coupling",
   "issues": [],

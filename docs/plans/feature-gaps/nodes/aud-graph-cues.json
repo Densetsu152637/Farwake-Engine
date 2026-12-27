@@ -39,7 +39,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-aud-playback-control",
+  "forest": "F-aud-gameplay-sounds",
   "group": "aud",
   "id": "aud-graph-cues",
   "issues": [],
@@ -62,5 +62,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add sample-based cue nodes and parameter modulation to audio graphs",
-  "tree": "aud-graph-cues"
+  "tree": "aud-gameplay-sounds"
 }

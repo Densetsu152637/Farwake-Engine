@@ -32,7 +32,7 @@
     "edt-shell-registries",
     "fnd-components-split"
   ],
-  "forest": "F-edt-navigation",
+  "forest": "F-edt-inspector",
   "group": "edt",
   "id": "edt-snapping-pivots",
   "issues": [],
@@ -54,5 +54,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add surface and vertex snapping, persistent editable pivots and custom debug gizmos",
-  "tree": "edt-navigation"
+  "tree": "edt-extensions"
 }

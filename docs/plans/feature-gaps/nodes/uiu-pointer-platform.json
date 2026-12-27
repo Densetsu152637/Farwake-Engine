@@ -46,7 +46,7 @@
   "depends": [
     "gam-input-devices"
   ],
-  "forest": "F-ren-camera-views",
+  "forest": "F-aud-gamepad-rumble",
   "group": "uiu",
   "id": "uiu-pointer-platform",
   "issues": [],
@@ -82,5 +82,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add UI cursors, a gamepad virtual cursor, platform keyboard requests and OS accessibility preferences",
-  "tree": "ren-camera-views"
+  "tree": "aud-gamepad-rumble"
 }

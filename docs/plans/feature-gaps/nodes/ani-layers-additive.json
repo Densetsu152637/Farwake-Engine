@@ -41,7 +41,7 @@
   "depends": [
     "ani-graph-core"
   ],
-  "forest": "F-ani-skeleton-modular",
+  "forest": "F-ani-graph-composition",
   "group": "ani",
   "id": "ani-layers-additive",
   "issues": [],
@@ -61,5 +61,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add animation layers, bone masks, additive poses, blend profiles and aim offsets",
-  "tree": "ani-layers-additive"
+  "tree": "ani-clip-curves-sync"
 }

@@ -36,7 +36,7 @@
   "depends": [
     "prf-block-textures"
   ],
-  "forest": "F-plt-server-build",
+  "forest": "F-ast-import-settings",
   "group": "ast",
   "id": "ast-content-cook",
   "issues": [],

@@ -46,7 +46,7 @@
   "depends": [
     "gam-time-timers"
   ],
-  "forest": "F-aud-mix-tree",
+  "forest": "F-aud-playback-control",
   "group": "aud",
   "id": "aud-mix-tree",
   "issues": [],
@@ -70,5 +70,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add data-authored mix groups with snapshots and grouped pause",
-  "tree": "aud-bus-effects"
+  "tree": "aud-mix-tree"
 }

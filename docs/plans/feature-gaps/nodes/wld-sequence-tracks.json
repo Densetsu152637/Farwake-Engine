@@ -54,7 +54,7 @@
     "mat-params-instances",
     "wld-entity-state"
   ],
-  "forest": "F-fnd-sequencer-tracks-split",
+  "forest": "F-wld-sequence-tracks",
   "group": "wld",
   "id": "wld-sequence-tracks",
   "issues": [],
@@ -80,5 +80,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add property, activation, material, fade and event tracks to sequences",
-  "tree": "fnd-sequencer-tracks-split"
+  "tree": "wld-sequence-tracks"
 }

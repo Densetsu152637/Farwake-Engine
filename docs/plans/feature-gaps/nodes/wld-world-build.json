@@ -36,7 +36,7 @@
   "depends": [
     "geo-proxy-bake"
   ],
-  "forest": "F-wld-scene-loading",
+  "forest": "F-edt-scene-safety",
   "group": "wld",
   "id": "wld-world-build",
   "issues": [],
@@ -63,5 +63,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add batch world builds with a minimap and material-baked proxies",
-  "tree": "ast-content-archive"
+  "tree": "edt-scene-safety"
 }

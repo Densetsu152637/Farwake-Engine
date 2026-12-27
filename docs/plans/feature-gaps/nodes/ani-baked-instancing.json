@@ -47,7 +47,7 @@
     "fnd-components-split",
     "geo-instance-data"
   ],
-  "forest": "F-ani-root-motion",
+  "forest": "F-ani-baked-instancing",
   "group": "ani",
   "id": "ani-baked-instancing",
   "issues": [],

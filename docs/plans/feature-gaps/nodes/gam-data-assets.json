@@ -56,7 +56,7 @@
   "depends": [
     "edt-shell-registries"
   ],
-  "forest": "F-gam-interaction-damage",
+  "forest": "F-ast-content-archive",
   "group": "gam",
   "id": "gam-data-assets",
   "issues": [],
@@ -81,5 +81,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add typed data assets, data tables with CSV import, curves and derived reflection",
-  "tree": "gam-ability-extensions"
+  "tree": "ast-content-archive"
 }

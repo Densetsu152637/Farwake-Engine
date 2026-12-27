@@ -45,6 +45,8 @@
   "blockedReason": "",
   "depends": [
     "fnd-script-builtins",
+    "opt-asset-runtime",
+    "opt-runtime-io",
     "wld-entity-state",
     "wld-script-world-api",
     "wld-sequence-tracks"
@@ -54,7 +56,7 @@
   "id": "wld-scene-loading",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes wld-003, wld-004, wld-005, wld-006, gam-123, gam-078. Expects: Runtime I/O: background scene reads on the worker pool (optimisation-0.12 runtime-io, asset-runtime).; Networking: a travel hook for attached sessions; networked travel may stay refused if not supported.. Add a new scene-load effect and capability, denied by default and set through ScriptCapabilities. Registration lines allowed in: crates/engine-project/src/runtime/construct.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-logic/src/scripting/mod.rs. Whole-level show, hide, enable and disable on a timeline reuses the wld-sequence-tracks activation track; add no second track kind. Networked travel belongs to net-level-travel.",
+  "notes": "Priority high. Closes wld-003, wld-004, wld-005, wld-006, gam-123, gam-078. Expects: Runtime I/O: background scene reads on the worker pool (optimisation-0.12 runtime-io, asset-runtime).; Networking: a travel hook for attached sessions; networked travel may stay refused if not supported.. Add a new scene-load effect and capability, denied by default and set through ScriptCapabilities. Registration lines allowed in: crates/engine-project/src/runtime/construct.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-logic/src/scripting/mod.rs. Whole-level show, hide, enable and disable on a timeline reuses the wld-sequence-tracks activation track; add no second track kind. Networked travel belongs to net-level-travel. Build background loading on the nonblocking scene read of opt-runtime-io; request_scene stays blocking by default. Build the soft asset reference on the handles and request queue of opt-asset-runtime; add no second asset loader.",
   "paths": [
     "crates/engine-assets/src",
     "crates/engine-project-core/src/runtime/resources.rs",
@@ -76,5 +78,5 @@
   "size": "large",
   "status": "pending",
   "title": "Load scenes additively and asynchronously with load volumes and seamless travel",
-  "tree": "ast-content-archive"
+  "tree": "opt-runtime-io"
 }

@@ -28,7 +28,7 @@
     "lit-light-properties",
     "mat-params-instances"
   ],
-  "forest": "F-lit-light-properties",
+  "forest": "F-geo-decals",
   "group": "mat",
   "id": "mat-lit-response",
   "issues": [],
@@ -67,5 +67,5 @@
   "size": "large",
   "status": "pending",
   "title": "Complete clear coat, foliage transmission and specular antialiasing",
-  "tree": "lit-light-properties"
+  "tree": "geo-decals"
 }

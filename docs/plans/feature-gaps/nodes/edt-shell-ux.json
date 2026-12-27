@@ -46,7 +46,7 @@
   "depends": [
     "edt-shell-registries"
   ],
-  "forest": "F-edt-navigation",
+  "forest": "F-edt-inspector",
   "group": "edt",
   "id": "edt-shell-ux",
   "issues": [],
@@ -71,5 +71,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add docking, rebindable keys, global search and a project settings window to the editor",
-  "tree": "edt-navigation"
+  "tree": "edt-extensions"
 }

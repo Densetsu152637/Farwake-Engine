@@ -36,7 +36,7 @@
   "depends": [
     "ast-content-archive"
   ],
-  "forest": "F-ast-game-tests",
+  "forest": "F-ast-content-updates",
   "group": "ast",
   "id": "ast-content-updates",
   "issues": [],

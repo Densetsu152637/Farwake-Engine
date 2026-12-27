@@ -42,7 +42,7 @@
     "ast-content-cook",
     "ast-import-settings"
   ],
-  "forest": "F-plt-server-build",
+  "forest": "F-ast-import-settings",
   "group": "aud",
   "id": "aud-import-codec",
   "issues": [],

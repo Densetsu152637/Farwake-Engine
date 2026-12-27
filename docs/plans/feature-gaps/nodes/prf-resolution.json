@@ -14,6 +14,11 @@
       "done": false,
       "origin": "prf-resolution",
       "text": "Does a test in which a constant load above and then below the target settles the scale within a stated number of frames show no further direction reversals?"
+    },
+    {
+      "done": false,
+      "origin": "prf-resolution",
+      "text": "Does a test list the registered 4K quality preset and show the upscaler quality, render scale and frame-time target it sets at 3840 by 2160?"
     }
   ],
   "aliases": [],
@@ -46,5 +51,5 @@
   "size": "large",
   "status": "pending",
   "title": "Offer a 4K quality preset and dynamic resolution",
-  "tree": "prf-denoiser-memory"
+  "tree": "plt-app-lifecycle"
 }

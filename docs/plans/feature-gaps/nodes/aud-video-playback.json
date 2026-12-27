@@ -53,7 +53,7 @@
     "aud-mix-tree",
     "uiu-paint-api"
   ],
-  "forest": "F-aud-gameplay-sounds",
+  "forest": "F-aud-video-playback",
   "group": "aud",
   "id": "aud-video-playback",
   "issues": [],
@@ -82,5 +82,5 @@
   "size": "large",
   "status": "pending",
   "title": "Complete video playback with loop, speed, UI, fullscreen and alpha",
-  "tree": "aud-gameplay-sounds"
+  "tree": "aud-video-playback"
 }

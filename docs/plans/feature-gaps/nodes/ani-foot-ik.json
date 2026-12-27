@@ -42,7 +42,7 @@
     "ani-constraints",
     "ani-graph-core"
   ],
-  "forest": "F-ani-graph-composition",
+  "forest": "F-ani-graph-core",
   "group": "ani",
   "id": "ani-foot-ik",
   "issues": [],

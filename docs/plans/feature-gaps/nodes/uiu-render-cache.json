@@ -22,7 +22,7 @@
     "geo-2d-drawing",
     "uiu-paint-api"
   ],
-  "forest": "F-uiu-text-effects",
+  "forest": "F-uiu-box-styles-assets",
   "group": "uiu",
   "id": "uiu-render-cache",
   "issues": [],
@@ -45,5 +45,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Cache UI geometry, batch compatible draws and report UI timings",
-  "tree": "uiu-controls"
+  "tree": "uiu-box-styles-assets"
 }

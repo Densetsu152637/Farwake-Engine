@@ -37,5 +37,5 @@
   "size": "large",
   "status": "pending",
   "title": "Keep shadow casters batched across detail levels",
-  "tree": "prf-dx12-startup"
+  "tree": "prf-probe-batches"
 }

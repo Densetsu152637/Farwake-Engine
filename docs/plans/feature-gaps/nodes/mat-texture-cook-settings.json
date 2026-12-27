@@ -44,7 +44,7 @@
     "mat-texture-import",
     "prf-block-textures"
   ],
-  "forest": "F-mat-graph-nodes",
+  "forest": "F-plt-build-configs",
   "group": "mat",
   "id": "mat-texture-cook-settings",
   "issues": [],
@@ -68,5 +68,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add per-platform texture overrides and size-optimised packaging",
-  "tree": "mat-displacement"
+  "tree": "ast-app-packaging"
 }

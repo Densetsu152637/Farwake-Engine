@@ -48,7 +48,7 @@
     "fnd-play-channel",
     "uiu-debug-tools"
   ],
-  "forest": "F-fnd-play-channel",
+  "forest": "F-gam-debug-tools",
   "group": "gam",
   "id": "gam-debug-tools",
   "issues": [],
@@ -72,5 +72,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add console variables, gameplay debugger overlay, visual log and ECS inspector",
-  "tree": "edt-play-session"
+  "tree": "gam-debug-tools"
 }

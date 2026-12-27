@@ -27,7 +27,7 @@
     "ani-foot-ik",
     "ani-root-motion"
   ],
-  "forest": "F-ani-root-motion",
+  "forest": "F-geo-sprite-assets",
   "group": "ani",
   "id": "ani-retarget-setup",
   "issues": [],
@@ -46,5 +46,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add automatic retarget mapping, retarget contact fixes and mirroring",
-  "tree": "ani-baked-instancing"
+  "tree": "ani-2d-skeletal"
 }

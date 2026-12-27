@@ -33,5 +33,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Cull foliage cells before shadow instances",
-  "tree": "prf-cloud-quality"
+  "tree": "geo-foliage-rendering"
 }

@@ -19,7 +19,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-prf-shadow-batches",
+  "forest": "F-prf-frame-gate",
   "group": "prf",
   "id": "prf-frame-gate",
   "issues": [],
@@ -39,5 +39,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Fail CI when CPU frame work regresses",
-  "tree": "prf-dx12-startup"
+  "tree": "prf-frame-gate"
 }

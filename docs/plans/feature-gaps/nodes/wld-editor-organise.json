@@ -80,5 +80,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add prefab editing, layer panel, active parent and scene templates to the editor",
-  "tree": "edt-outliner"
+  "tree": "edt-import"
 }

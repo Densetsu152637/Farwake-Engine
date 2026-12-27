@@ -22,7 +22,7 @@
     "opt-gpu-textures",
     "opt-world-render"
   ],
-  "forest": "F-opt-asset-triggers",
+  "forest": "F-opt-gpu-textures",
   "group": "opt",
   "id": "opt-gpu-meshes",
   "issues": [],
@@ -47,5 +47,5 @@
   "size": "large",
   "status": "pending",
   "title": "Stream static geometry and demote GPU buffers into the RAM cache",
-  "tree": "opt-asset-triggers"
+  "tree": "opt-gpu-meshes"
 }

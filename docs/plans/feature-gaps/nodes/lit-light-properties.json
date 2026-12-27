@@ -34,7 +34,7 @@
     "fnd-scene3d-split",
     "prf-probe-batches"
   ],
-  "forest": "F-lit-light-properties",
+  "forest": "F-fnd-sequencer-tracks-split",
   "group": "lit",
   "id": "lit-light-properties",
   "issues": [],
@@ -71,5 +71,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add cookies, animated light textures, channels, source-size highlights, Kelvin and shadow caster modes",
-  "tree": "lit-light-properties"
+  "tree": "fnd-sequencer-tracks-split"
 }

@@ -27,7 +27,7 @@
     "edt-shell-registries",
     "lit-lightmap-shading"
   ],
-  "forest": "F-lit-rt-geometry",
+  "forest": "F-lit-lightmap-shading",
   "group": "lit",
   "id": "lit-gpu-bake",
   "issues": [],

@@ -16,7 +16,7 @@
   "depends": [
     "fnd-scene3d-split"
   ],
-  "forest": "F-mat-texture-import",
+  "forest": "F-fnd-scene3d-split",
   "group": "prf",
   "id": "prf-block-textures",
   "issues": [],
@@ -43,5 +43,5 @@
   "size": "large",
   "status": "pending",
   "title": "Cook compressed textures with mips",
-  "tree": "geo-instance-data"
+  "tree": "fnd-scene3d-split"
 }

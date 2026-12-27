@@ -38,7 +38,7 @@
     "fnd-editor-controller-modules",
     "wld-editor-organise"
   ],
-  "forest": "F-edt-outliner",
+  "forest": "F-edt-scene-safety",
   "group": "wld",
   "id": "wld-editor-multiscene",
   "issues": [],
@@ -61,5 +61,5 @@
   "size": "large",
   "status": "pending",
   "title": "Edit several scenes and regions of large worlds",
-  "tree": "edt-outliner"
+  "tree": "edt-scene-safety"
 }

@@ -19,7 +19,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-prf-resolution",
+  "forest": "F-lit-rt-geometry",
   "group": "prf",
   "id": "prf-denoiser-memory",
   "issues": [],
@@ -42,5 +42,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Size denoiser targets to their signals",
-  "tree": "prf-denoiser-memory"
+  "tree": "lit-rt-geometry"
 }

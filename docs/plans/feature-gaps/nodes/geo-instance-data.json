@@ -37,7 +37,7 @@
     "fnd-scene-extract",
     "fnd-scene3d-split"
   ],
-  "forest": "F-mat-texture-import",
+  "forest": "F-geo-instance-data",
   "group": "geo",
   "id": "geo-instance-data",
   "issues": [],

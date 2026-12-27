@@ -33,7 +33,7 @@
     "plt-game-cpu",
     "wld-prefab-spawn"
   ],
-  "forest": "F-ais-navmesh-bake",
+  "forest": "F-ais-scripted-decisions",
   "group": "ais",
   "id": "ais-population",
   "issues": [],
@@ -57,5 +57,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add a population spawner with representation and update-rate level of detail",
-  "tree": "ais-anim-coupling"
+  "tree": "ais-population"
 }

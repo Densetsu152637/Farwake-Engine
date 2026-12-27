@@ -16,19 +16,21 @@
   "depends": [
     "prf-extraction-copies"
   ],
-  "forest": "F-opt-asset-runtime",
+  "forest": "F-wld-entity-state",
   "group": "opt",
   "id": "opt-asset-runtime",
   "issues": [],
   "kind": "pr",
-  "notes": "Content::load (engine-project/src/runtime/render.rs) decodes every texture, mesh and font of the project at start; retained.rs looks meshes and textures up in those maps and fails on a missing ID. Already merged: bounded I/O workers (engine-cpu/src/io.rs), cooked graphics packs (engine-project-core/src/content/graphics.rs, not read by the runtime yet) and opt-in texture residency in the desktop renderer. Add the handle and request layer in new runtime/assets.rs with an explicit eager mode. This node owns RAM residency and requests; opt-gpu-textures and opt-gpu-meshes own GPU payloads, opt-asset-triggers the authored triggers, ast-content-packs pack mounting. Editor validation stays strict. Verify with hosted runtime tests. Moved from plan optimisation-0.12, node asset-runtime.",
+  "notes": "Content::load (engine-project/src/runtime/render.rs) decodes every texture, mesh and font of the project at start; retained.rs looks meshes and textures up in those maps and fails on a missing ID. Already merged: bounded I/O workers (engine-cpu/src/io.rs), cooked graphics packs (engine-project-core/src/content/graphics.rs, not read by the runtime yet) and opt-in texture residency in the desktop renderer. Add the handle and request layer in new runtime/assets.rs with an explicit eager mode. This node owns RAM residency and requests; opt-gpu-textures and opt-gpu-meshes own GPU payloads, opt-asset-triggers the authored triggers, ast-content-packs pack mounting. Editor validation stays strict. Verify with hosted runtime tests. Moved from plan optimisation-0.12, node asset-runtime. The handles and requests of this node are the one runtime asset-loading path; the soft references of wld-scene-loading reuse them.",
   "paths": [
     "crates/engine-project-core/src/world/foliage/assets.rs",
+    "crates/engine-project/src/runtime/acoustics.rs",
     "crates/engine-project/src/runtime/assets.rs",
     "crates/engine-project/src/runtime/construct.rs",
     "crates/engine-project/src/runtime/lifecycle.rs",
     "crates/engine-project/src/runtime/render.rs",
     "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/lit2d.rs",
     "crates/engine-project/src/runtime/retained.rs",
     "crates/engine-project/src/runtime/scene.rs",
     "crates/engine-project/tests/runtime",
@@ -41,5 +43,5 @@
   "size": "large",
   "status": "pending",
   "title": "Load runtime assets on demand with explicit residency destinations",
-  "tree": "geo-spline-meshes"
+  "tree": "mat-texture-import"
 }

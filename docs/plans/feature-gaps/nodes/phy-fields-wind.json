@@ -40,6 +40,7 @@
   "blockedReason": "",
   "depends": [
     "lit-shared-wind",
+    "phy-2d-collision",
     "phy-character-modes",
     "phy-destruction-structure",
     "phy-forces-motion",
@@ -50,7 +51,7 @@
   "id": "phy-fields-wind",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes phy-012, phy-116. Expects: Rendering area: particle simulation accepts a wind input; The scene wind component from lit-shared-wind; this node adds no wind source. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/particles.rs, crates/engine-project-sim/src/simulation/physics/mod.rs, crates/engine-project/src/runtime/render3d/particles.rs, crates/engine-render-pipeline/src/particles.rs; these are not path conflicts. Registration lines allowed in: crates/engine-project/src/simulation/physics.rs. Foliage, cloth and particle response to the scene wind is owned by lit-shared-wind. vfx-particle-motion owns particle force volumes: fields reach particles only as its force-volume data, with no second particle uniform, shader or CPU reference.",
+  "notes": "Priority medium. Closes phy-012, phy-116. Expects: Rendering area: particle simulation accepts a wind input; The scene wind component from lit-shared-wind; this node adds no wind source. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/particles.rs, crates/engine-project-sim/src/simulation/physics/mod.rs, crates/engine-project/src/runtime/render3d/particles.rs, crates/engine-render-pipeline/src/particles.rs; these are not path conflicts. Registration lines allowed in: crates/engine-project/src/simulation/physics.rs. Foliage, cloth and particle response to the scene wind is owned by lit-shared-wind. vfx-particle-motion owns particle force volumes: fields reach particles only as its force-volume data, with no second particle uniform, shader or CPU reference. 2D box and sphere fields apply through the area-effector path of phy-2d-collision; add no second 2D region force.",
   "paths": [
     "crates/engine-physics/src/features",
     "crates/engine-physics/src/world",
@@ -72,5 +73,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add region physics fields and physics volumes that react to the shared wind",
-  "tree": "phy-fields-wind"
+  "tree": "net-physics-prediction"
 }

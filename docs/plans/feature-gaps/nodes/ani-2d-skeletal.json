@@ -27,7 +27,7 @@
     "fnd-components-split",
     "geo-sprite-assets"
   ],
-  "forest": "F-plt-game-cpu",
+  "forest": "F-geo-sprite-assets",
   "group": "ani",
   "id": "ani-2d-skeletal",
   "issues": [],

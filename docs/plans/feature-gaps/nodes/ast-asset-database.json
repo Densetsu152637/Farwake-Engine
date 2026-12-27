@@ -47,7 +47,7 @@
     "edt-shell-registries",
     "fnd-editor-controller-modules"
   ],
-  "forest": "F-ast-import-settings",
+  "forest": "F-ast-asset-database",
   "group": "ast",
   "id": "ast-asset-database",
   "issues": [],
@@ -73,5 +73,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add asset move, tags, dependency queries, rules and a searchable editor browser",
-  "tree": "ani-import-fidelity"
+  "tree": "ast-asset-database"
 }

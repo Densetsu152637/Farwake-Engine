@@ -43,7 +43,7 @@
     "edt-shell-registries",
     "fnd-editor-controller-modules"
   ],
-  "forest": "F-edt-inspector",
+  "forest": "F-edt-scene-safety",
   "group": "edt",
   "id": "edt-scene-safety",
   "issues": [],
@@ -65,5 +65,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add autosave and recovery, per-object scene files, structural merge and editor version control actions",
-  "tree": "edt-extensions"
+  "tree": "edt-scene-safety"
 }

@@ -39,7 +39,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-vfx-particle-appearance",
+  "forest": "F-vfx-water-interaction",
   "group": "vfx",
   "id": "vfx-water-surface",
   "issues": [],
@@ -60,5 +60,5 @@
   "size": "large",
   "status": "pending",
   "title": "Improve water reflections, mesh level of detail, horizon coverage and exclusion volumes",
-  "tree": "vfx-particle-appearance"
+  "tree": "vfx-water-interaction"
 }

@@ -28,7 +28,7 @@
     "mat-params-instances",
     "mat-samplers-uv"
   ],
-  "forest": "F-mat-samplers-uv",
+  "forest": "F-ren-camera-views",
   "group": "mat",
   "id": "mat-surface-detail",
   "issues": [],
@@ -62,5 +62,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add parallax, detail maps and height or vertex-colour blending",
-  "tree": "geo-lod-visibility"
+  "tree": "lit-probe-shapes"
 }

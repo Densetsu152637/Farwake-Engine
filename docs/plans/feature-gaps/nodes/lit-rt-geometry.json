@@ -53,5 +53,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add alpha test, terrain, foliage and displaced geometry to the ray tracing scene",
-  "tree": "lit-gpu-bake"
+  "tree": "lit-rt-geometry"
 }

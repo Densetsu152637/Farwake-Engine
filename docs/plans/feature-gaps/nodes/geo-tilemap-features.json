@@ -41,7 +41,7 @@
   "depends": [
     "phy-2d-collision"
   ],
-  "forest": "F-geo-viewport-brushes",
+  "forest": "F-geo-2d-drawing",
   "group": "geo",
   "id": "geo-tilemap-features",
   "issues": [],
@@ -60,5 +60,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add isometric grids, animated and scripted tiles and more tile brushes",
-  "tree": "geo-foliage-authoring"
+  "tree": "geo-2d-drawing"
 }

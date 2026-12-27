@@ -138,7 +138,7 @@ Open gates: none.
 | lit-light-properties | Add cookies, animated light textures, channels, source-size highlights, Kelvin and shadow caster modes | pr | large | pending | fnd-components-split, fnd-scene3d-split, fnd-scene-extract, prf-probe-batches |  |  |
 | lit-lightmap-shading | Light bakes from emissive materials and add directional, bicubic and shadowmask lightmaps | pr | large | pending | fnd-scene3d-split, lit-light-properties | yes |  |
 | lit-planar-translucent-reflections | Add planar reflections and scene reflections on water and translucent surfaces | pr | large | pending | fnd-components-split, fnd-scene3d-split, fnd-scene-extract, vfx-water-surface |  |  |
-| lit-probe-capture | Capture and prefilter light and reflection probes inside the engine, including runtime updates | pr | large | pending | fnd-scene3d-split | yes |  |
+| lit-probe-capture | Capture and prefilter light and reflection probes inside the engine, including runtime updates | pr | large | pending | fnd-scene3d-split, prf-probe-batches | yes |  |
 | lit-probe-shapes | Add sphere probes, parallax projection and per-pixel probe blending | pr | few-medium | pending | lit-probe-capture, prf-probe-batches |  |  |
 | lit-probe-volume | Add a baked volumetric probe grid sampled per pixel with leak prevention and sky occlusion | pr | large | pending | lit-lightmap-shading | yes |  |
 | lit-rt-geometry | Add alpha test, terrain, foliage and displaced geometry to the ray tracing scene | pr | large | pending | mat-displacement |  |  |
@@ -161,7 +161,7 @@ Open gates: none.
 | ast-content-packs | Ship downloadable packs and plugins with scenes and scripts, activated at runtime | pr | large | pending | ast-content-archive, edt-extensions, mat-texture-import, opt-asset-runtime | yes |  |
 | ast-content-updates | Add content-only updates with rollback and a content layout report | pr | few-medium | pending | ast-content-archive | yes |  |
 | ast-crash-native | Capture native faults in shipped games | pr | few-medium | blocked | ast-crash-symbols | yes |  |
-| ast-crash-symbols | Capture crash reports and keep per-build symbols for symbolication | pr | few-medium | pending | none | yes |  |
+| ast-crash-symbols | Capture crash reports and keep per-build symbols for symbolication | pr | few-medium | pending | plt-build-configs | yes |  |
 | ast-game-tests | Add level functional tests, screenshot comparison, session orchestration and performance gates for games | pr | large | pending | ast-perf-markers | yes |  |
 | ast-import-settings | Store per-asset import settings and reimport in place when sources change | pr | large | pending | none | yes |  |
 | ast-importers | Add an importer registry with import hooks and Blender-based FBX and .blend conversion | pr | large | blocked | ast-import-settings, geo-mesh-geometry | yes |  |
@@ -178,7 +178,7 @@ Open gates: none.
 | gam-ability-extensions | Add ability immunity, cues, event waits and built-in prediction | pr | few-medium | pending | aud-gameplay-sounds, gam-interaction-damage, net-ability-replication, vfx-effect-instances | yes |  |
 | gam-data-assets | Add typed data assets, data tables with CSV import, curves and derived reflection | pr | large | pending | edt-shell-registries | yes |  |
 | gam-debug-tools | Add console variables, gameplay debugger overlay, visual log and ECS inspector | pr | large | pending | edt-shell-registries, fnd-play-channel, uiu-debug-tools | yes |  |
-| gam-game-framework | Add game rules, match and player state, possession and scoped services | pr | large | pending | net-replication-objects, wld-entity-state, wld-scene-loading | yes |  |
+| gam-game-framework | Add game rules, match and player state, possession and scoped services | pr | large | pending | net-replication-objects, net-session-lifecycle, wld-entity-state, wld-scene-loading | yes |  |
 | gam-input-actions | Add input contexts, value processors, triggers and composite bindings | pr | few-medium | pending | none |  |  |
 | gam-input-devices | Add local player devices, control schemes, prompts, rumble and on-screen keyboard | pr | large | pending | aud-gamepad-rumble, fnd-script-builtins, gam-input-actions |  |  |
 | gam-interaction-damage | Add damage events, interaction, equipment visuals and voiced dialogue lines | pr | large | pending | none |  |  |
@@ -198,7 +198,7 @@ Open gates: none.
 | phy-contact-data | Carry contact and surface data in collision, fracture and query results | pr | few-medium | pending | phy-body-properties |  |  |
 | phy-destruction-structure | Add destruction clustering, per-level damage thresholds and anchored connection graphs | pr | large | pending | phy-contact-data |  |  |
 | phy-editor-tools | Add editor tools for ragdoll setup, cloth weight painting and pre-fracturing | pr | large | pending | edt-shell-registries, phy-cloth-rope, phy-collision-authoring, phy-destruction-structure | yes |  |
-| phy-fields-wind | Add region physics fields and physics volumes that react to the shared wind | pr | large | pending | lit-shared-wind, phy-character-modes, phy-destruction-structure, phy-forces-motion, vfx-particle-motion |  |  |
+| phy-fields-wind | Add region physics fields and physics volumes that react to the shared wind | pr | large | pending | lit-shared-wind, phy-2d-collision, phy-character-modes, phy-destruction-structure, phy-forces-motion, vfx-particle-motion |  |  |
 | phy-forces-motion | Add force and torque APIs, constant and radial force components, grab handle, projectiles and substep hooks | pr | large | pending | fnd-script-builtins, phy-body-properties | yes |  |
 | phy-threading-batch | Run physics on worker threads with batched queries and profiler counters | pr | few-medium | pending | ast-perf-markers, phy-body-properties |  |  |
 
@@ -214,7 +214,7 @@ Open gates: none.
 | wld-entity-state | Add entity tags, object layers, active state and entity data layers | pr | large | pending | fnd-components-split, fnd-scene-extract, fnd-script-builtins | yes |  |
 | wld-prefab-links | Keep placed prefabs linked, with nesting and per-instance overrides | pr | large | pending | wld-entity-state | yes |  |
 | wld-prefab-spawn | Spawn prefabs at runtime by asset ID, with despawn and pooling | pr | few-medium | pending | wld-prefab-links | yes |  |
-| wld-scene-loading | Load scenes additively and asynchronously with load volumes and seamless travel | pr | large | pending | fnd-script-builtins, wld-entity-state, wld-script-world-api, wld-sequence-tracks | yes |  |
+| wld-scene-loading | Load scenes additively and asynchronously with load volumes and seamless travel | pr | large | pending | fnd-script-builtins, opt-asset-runtime, opt-runtime-io, wld-entity-state, wld-script-world-api, wld-sequence-tracks | yes |  |
 | wld-script-world-api | Expose spawning, level scripting and per-scene rules to game code and scripts | pr | few-medium | pending | fnd-script-builtins, wld-entity-state, wld-prefab-spawn | yes |  |
 | wld-sequence-assets | Make sequences reusable assets with dynamic cast, clocks, recording and replication | pr | large | pending | aud-music-timeline, fnd-sequencer-tracks-split, gam-time-timers, net-replication-objects, ren-take-replay, wld-prefab-spawn, wld-sequence-tracks | yes |  |
 | wld-sequence-clips | Add animation clip tracks, blending, subsequences and time warp | pr | large | pending | ani-layers-additive, aud-music-timeline, fnd-sequencer-tracks-split, gam-time-timers, wld-sequence-assets, wld-sequence-tracks | yes |  |
@@ -279,7 +279,7 @@ Open gates: none.
 | net-match-replay | Record and play back replicated matches with seek checkpoints | pr | large | pending | net-replication-objects | yes |  |
 | net-multiplayer-authoring | Add multi-client editor play and a multiplayer game template | pr | large | pending | ast-game-tests, edt-shell-registries, fnd-editor-controller-modules, fnd-play-channel, net-session-lifecycle, plt-server-build | yes |  |
 | net-online-identity | Add anonymous and provider sign-in with persistent identity and persistent sanctions | pr | large | pending | none | yes |  |
-| net-physics-prediction | Replicate rigid bodies with client resimulation and selectable smoothing modes | pr | large | pending | net-predicted-movement, phy-body-properties, phy-character-modes | yes |  |
+| net-physics-prediction | Replicate rigid bodies with client resimulation and selectable smoothing modes | pr | large | pending | net-predicted-movement, net-remote-presentation, phy-body-properties, phy-character-modes | yes |  |
 | net-predicted-movement | Add modular predicted movement and predicted spawning | pr | large | pending | net-replication-objects, phy-character-modes | yes |  |
 | net-remote-presentation | Sync animation, configure transform replication, and smooth or extrapolate remote replicas | pr | large | pending | ani-graph-composition, ani-montage-slots, net-replication-objects | yes |  |
 | net-replication-objects | Replicate runtime objects, components, parents, entity references, collections and player objects | pr | large | pending | wld-prefab-spawn | yes |  |
@@ -378,7 +378,7 @@ Open gates: none.
 | prf-extraction-copies | Share draw records instead of copying them | pr | large | pending | fnd-scene-extract, prf-motion-120 |  |  |
 | prf-foliage-shadows | Cull foliage cells before shadow instances | pr | few-medium | pending | none |  |  |
 | prf-frame-gate | Fail CI when CPU frame work regresses | pr | few-medium | pending | none |  |  |
-| prf-mesh-levels | Generate mesh detail levels at import | pr | large | pending | prf-shadow-batches | yes |  |
+| prf-mesh-levels | Generate mesh detail levels at import | pr | large | pending | ast-import-settings, prf-shadow-batches | yes |  |
 | prf-motion-120 | Blend 3D cameras and meshes between ticks | pr | large | pending | none |  |  |
 | prf-probe-batches | Move probe weights to instance data | pr | few-medium | pending | prf-shadow-batches |  |  |
 | prf-resolution | Offer a 4K quality preset and dynamic resolution | pr | large | pending | plt-scalability, ren-resolution-scale |  |  |
@@ -742,6 +742,7 @@ graph TD
   n170 --> n35
   n33 --> n36
   n38 --> n37
+  n191 --> n38
   n42 --> n39
   n40 --> n41
   n104 --> n41
@@ -839,6 +840,7 @@ graph TD
   n83 --> n90
   n228 --> n90
   n164 --> n91
+  n166 --> n91
   n266 --> n91
   n269 --> n91
   n47 --> n93
@@ -918,6 +920,7 @@ graph TD
   n85 --> n121
   n261 --> n121
   n84 --> n122
+  n211 --> n122
   n122 --> n123
   n211 --> n123
   n120 --> n124
@@ -1025,6 +1028,7 @@ graph TD
   n166 --> n159
   n194 --> n159
   n162 --> n161
+  n163 --> n161
   n180 --> n161
   n181 --> n161
   n164 --> n162
@@ -1068,6 +1072,7 @@ graph TD
   n183 --> n186
   n185 --> n186
   n129 --> n187
+  n179 --> n187
   n181 --> n187
   n185 --> n187
   n188 --> n187
@@ -1092,6 +1097,7 @@ graph TD
   n84 --> n202
   n85 --> n206
   n210 --> n206
+  n40 --> n209
   n213 --> n209
   n213 --> n211
   n193 --> n212
@@ -1236,6 +1242,8 @@ graph TD
   n266 --> n267
   n267 --> n268
   n86 --> n269
+  n170 --> n269
+  n176 --> n269
   n266 --> n269
   n270 --> n269
   n274 --> n269
@@ -2206,14 +2214,14 @@ Acceptance:
 - Size: few-medium
 - Status: pending
 - Security: yes, Writes diagnostic data that may contain personal information and runs code in a panic hook.
-- Depends on: none
+- Depends on: `plt-build-configs`
 - Aliases: none
 - Repos: none
 - Paths: `Cargo.toml`, `crates/engine-log/Cargo.toml`, `crates/engine-log/src`, `crates/engine-project-core/src/schema/project.rs`, `crates/engine-tooling/src/packaging.rs`, `crates/engine-tooling/src/packaging/crash_symbols.rs`, `crates/engine-tooling/src/runtime_entry.rs`, `docs/desktop-services.md`, `crates/engine-tooling/src/compiler`, `crates/engine-tooling/src/compiler.rs`, `crates/engine-project-core/src/schema/model.rs`, `crates/engine-tooling/src/cli/crash_symbols.rs`
 - PRs: none
 - Issues: none
 
-> Priority high. Closes ast-071, ast-106, ast-118, plt-126. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line); these are not path conflicts. The build step (compiler/native.rs) copies only the executable out of the shared Cargo target directory: copy the PDB or debug file with it. The shipping and capture settings are defaulted manifest fields; named build configurations belong to plt-build-configs. Registration lines allowed in: crates/engine-tooling/src/cli/project.rs (match arm, only if the command is a `project` subcommand).
+> Priority high. Closes ast-071, ast-106, ast-118, plt-126. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line); these are not path conflicts. The build step (compiler/native.rs) copies only the executable out of the shared Cargo target directory: copy the PDB or debug file with it. The shipping and capture settings are defaulted manifest fields; named build configurations belong to plt-build-configs. Registration lines allowed in: crates/engine-tooling/src/cli/project.rs (match arm, only if the command is a `project` subcommand). The shipping configuration is one of the named build configurations of plt-build-configs; add no second configuration mechanism.
 
 Acceptance:
 - [ ] Does a test with a panicking packaged game, with capture enabled, write a report holding message, backtrace, engine version, build ID and recent log lines, while the run result still reports runtime.panic?
@@ -3032,7 +3040,7 @@ Acceptance:
 - PRs: none
 - Issues: none
 
-> Priority high. Closes edt-084, edt-085, edt-086. Expects: assets: import-time LOD generation from performance node mesh-levels, reused and not rebuilt. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts. Reuse the generator and viewport handles of phy-collision-authoring. If performance mesh-levels has not landed, regenerate LODs with engine_mesh_lod::build_lod_chain. Regenerated LOD meshes are saved and registered as mesh assets by a SceneDocument method in document/mesh_tools.rs. Registration lines allowed in: crates/engine-editor/src/controller.rs, crates/engine-project/src/document.rs, crates/engine-project/src/lib.rs, crates/engine-editor/Cargo.toml (the engine-mesh-lod dependency line). The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. Call the import-time level generation of prf-mesh-levels for regeneration.
+> Priority high. Closes edt-084, edt-085, edt-086. Expects: assets: import-time LOD generation from performance node mesh-levels, reused and not rebuilt. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts. Reuse the generator and viewport handles of phy-collision-authoring. Regenerated LOD meshes are saved and registered as mesh assets by a SceneDocument method in document/mesh_tools.rs. Registration lines allowed in: crates/engine-editor/src/controller.rs, crates/engine-project/src/document.rs, crates/engine-project/src/lib.rs, crates/engine-editor/Cargo.toml (the engine-mesh-lod dependency line). The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. Call the import-time level generation of prf-mesh-levels for regeneration.
 
 Acceptance:
 - [ ] Does a harness test show the mesh inspector preview with normal, UV, collision and bounds overlays and correct triangle counts?
@@ -3500,18 +3508,18 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: yes, Adds per-connection replicated state on the network surface; client authority must be checked.
-- Depends on: `net-replication-objects`, `wld-entity-state`, `wld-scene-loading`
+- Depends on: `net-replication-objects`, `net-session-lifecycle`, `wld-entity-state`, `wld-scene-loading`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-project-core/src/networking/components.rs`, `crates/engine-project-core/src/runtime`, `crates/engine-project-net/src/game_framework.rs`, `crates/engine-project/src/runtime/construct.rs`, `crates/engine-project/src/runtime/scene.rs`, `docs/using-the-engine.md`
 - PRs: none
 - Issues: none
 
-> Priority medium. Closes gam-014, gam-015, gam-016, gam-019. Expects: Per-player input frames from node gam-input-devices for local multiplayer possession; a single ActionFrame is used until then. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/schema/model.rs, crates/engine-project-net/src/lib.rs; these are not path conflicts. Registration lines allowed in: crates/engine-project/src/runtime/mod.rs, crates/engine-project/src/runtime/lifecycle.rs, crates/engine-project/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/catalog.rs. Per-player state and the player object use the net-replication-objects records; add no second per-connection replication. Build match and player state on them. Tear world services down at the wld-scene-loading load, unload and travel points and reuse the wld-script-world-api per-scene rules override.
+> Priority medium. Closes gam-014, gam-015, gam-016, gam-019. Expects: Per-player input frames from node gam-input-devices for local multiplayer possession; a single ActionFrame is used until then. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/schema/model.rs, crates/engine-project-net/src/lib.rs; these are not path conflicts. Registration lines allowed in: crates/engine-project/src/runtime/mod.rs, crates/engine-project/src/runtime/lifecycle.rs, crates/engine-project/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/catalog.rs. Per-player state and the player object use the net-replication-objects records; add no second per-connection replication. Build match and player state on them. Tear world services down at the wld-scene-loading load, unload and travel points and reuse the wld-script-world-api per-scene rules override. A player state is kept while net-session-lifecycle retains the slot for a reconnect and removed when the slot is released (retention off, expired or over the cap). Reuse the per-player record of net-replication-objects.
 
 Acceptance:
 - [ ] Does a test show a scene's rules object selecting the controller, body and state classes, with no rules meaning current behavior?
-- [ ] Does a loopback network test show one match state and one player state per connection, replicated, with the player state removed on disconnect and client writes to both rejected?
+- [ ] Does a loopback network test show one match state and one player state per connection, replicated, with the player state removed when the connection's slot is released and client writes to both rejected?
 - [ ] Does a test show a human controller and an AI controller each possessing, releasing and switching bodies, driving only the possessed one?
 - [ ] Does a test show engine, session, world and local-player services each created automatically and torn down at their scope boundaries?
 
@@ -4238,14 +4246,14 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: yes, Adds a capture command that writes probe asset files.
-- Depends on: `fnd-scene3d-split`
+- Depends on: `fnd-scene3d-split`, `prf-probe-batches`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-desktop/src/renderer/probe_capture.rs`, `crates/engine-desktop/src/renderer/render.rs`, `crates/engine-desktop/src/renderer/scene3d/camera.rs`, `crates/engine-desktop/src/renderer/scene3d/indirect.rs`, `crates/engine-project-core/src/indirect.rs`, `crates/engine-project/src/runtime/render.rs`, `crates/engine-render-pipeline/src/indirect`, `crates/engine-render-pipeline/src/lighting`, `crates/engine-render-pipeline/src/wgsl/lighting.wgsl`, `crates/engine-tooling/src/cli/probes.rs`, `crates/engine-tooling/src/lightmap`, `crates/engine-tooling/src/runtime_entry/probe_capture.rs`, `crates/engine-world-render/src`
 - PRs: none
 - Issues: none
 
-> Priority high. Closes lit-060, lit-067, lit-068. Expects: Coordinate with the planned performance node probe-batches, which moves probe weights to instance data. Terrain and foliage get probes through the shared engine_indirect_lighting entry point; do not duplicate probe shading in the world shaders. Registration lines allowed in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/lightmap.rs, crates/engine-tooling/src/runtime_entry.rs, crates/engine-desktop/src/renderer/mod.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.
+> Priority high. Closes lit-060, lit-067, lit-068. Expects: Coordinate with the planned performance node probe-batches, which moves probe weights to instance data. Terrain and foliage get probes through the shared engine_indirect_lighting entry point; do not duplicate probe shading in the world shaders. Registration lines allowed in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/lightmap.rs, crates/engine-tooling/src/runtime_entry.rs, crates/engine-desktop/src/renderer/mod.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. Take probe weights from the caller in the shared indirect entry point, so terrain and foliage draws, which have no mesh instance record, can supply them; prf-probe-batches owns the per-instance weights of meshes.
 
 Acceptance:
 - [ ] Does a test show one command capturing and GGX-prefiltering the probes of a sample scene with no hand-prepared cube faces, and the output loading through the existing indirect asset loader?
@@ -5163,14 +5171,14 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: yes, Applies network-supplied physics state to the local simulation and extends the replication surface.
-- Depends on: `net-predicted-movement`, `phy-body-properties`, `phy-character-modes`
+- Depends on: `net-predicted-movement`, `net-remote-presentation`, `phy-body-properties`, `phy-character-modes`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-net-predict/src`, `crates/engine-physics/Cargo.toml`, `crates/engine-physics/src/world.rs`, `crates/engine-project-net/src/networking`, `crates/engine-project-net/src/networking/attach.rs`, `crates/engine-project-net/src/networking/delta`, `crates/engine-project-net/src/networking/replica.rs`, `crates/engine-project-sim/src/simulation/physics/character.rs`, `crates/engine-project-sim/src/simulation/physics/mod.rs`, `crates/engine-project-sim/src/simulation/physics/stepping.rs`, `docs/networking-prediction.md`, `docs/physics.md`, `crates/engine-project/src/runtime/physics_prediction.rs`, `crates/engine-project/src/simulation/physics.rs`, `crates/engine-project/tests/network/physics_prediction.rs`, `crates/engine-project-sim/src/simulation/physics/bodies.rs`, `crates/engine-project-sim/src/simulation/physics/api.rs`, `crates/engine-physics/src/dim3.rs`, `crates/engine-project-core/src/simulation/physics/settings.rs`, `crates/engine-project-core/src/networking/components.rs`
 - PRs: none
 - Issues: none
 
-> Priority medium. Closes net-057, net-058, phy-016, phy-110, phy-074, phy-109. Expects: Physics area: save, restore and resimulate rigid body state. Join networking and physics in engine-project; layer crates must not import each other. The manual step mode is authored in the physics settings; replication and smoothing modes are authored in the networking components. Registration lines allowed in: crates/engine-project/src/runtime/mod.rs, lifecycle.rs and construct.rs, crates/engine-project/src/simulation/mod.rs, crates/engine-project/tests/network/main.rs. phy-074 stays in this node's Closes list and builds on net-predicted-movement.
+> Priority medium. Closes net-057, net-058, phy-016, phy-110, phy-074, phy-109. Expects: Physics area: save, restore and resimulate rigid body state. Join networking and physics in engine-project; layer crates must not import each other. The manual step mode is authored in the physics settings; replication and smoothing modes are authored in the networking components. Registration lines allowed in: crates/engine-project/src/runtime/mod.rs, lifecycle.rs and construct.rs, crates/engine-project/src/simulation/mod.rs, crates/engine-project/tests/network/main.rs. phy-074 stays in this node's Closes list and builds on net-predicted-movement. The blend and interpolation modes extend the per-replica settings of net-remote-presentation; add no second smoothing path.
 
 Acceptance:
 - [ ] Does a lossy-link test show a predicted rigid body rewinding, resimulating after a correction and ending within a stated error of the server?
@@ -5385,11 +5393,11 @@ Acceptance:
 - Depends on: `prf-extraction-copies`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/world/foliage/assets.rs`, `crates/engine-project/src/runtime/assets.rs`, `crates/engine-project/src/runtime/construct.rs`, `crates/engine-project/src/runtime/lifecycle.rs`, `crates/engine-project/src/runtime/render.rs`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/retained.rs`, `crates/engine-project/src/runtime/scene.rs`, `crates/engine-project/tests/runtime`, `docs/asset-pipeline.md`
+- Paths: `crates/engine-project-core/src/world/foliage/assets.rs`, `crates/engine-project/src/runtime/acoustics.rs`, `crates/engine-project/src/runtime/assets.rs`, `crates/engine-project/src/runtime/construct.rs`, `crates/engine-project/src/runtime/lifecycle.rs`, `crates/engine-project/src/runtime/render.rs`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/lit2d.rs`, `crates/engine-project/src/runtime/retained.rs`, `crates/engine-project/src/runtime/scene.rs`, `crates/engine-project/tests/runtime`, `docs/asset-pipeline.md`
 - PRs: none
 - Issues: none
 
-> Content::load (engine-project/src/runtime/render.rs) decodes every texture, mesh and font of the project at start; retained.rs looks meshes and textures up in those maps and fails on a missing ID. Already merged: bounded I/O workers (engine-cpu/src/io.rs), cooked graphics packs (engine-project-core/src/content/graphics.rs, not read by the runtime yet) and opt-in texture residency in the desktop renderer. Add the handle and request layer in new runtime/assets.rs with an explicit eager mode. This node owns RAM residency and requests; opt-gpu-textures and opt-gpu-meshes own GPU payloads, opt-asset-triggers the authored triggers, ast-content-packs pack mounting. Editor validation stays strict. Verify with hosted runtime tests. Moved from plan optimisation-0.12, node asset-runtime.
+> Content::load (engine-project/src/runtime/render.rs) decodes every texture, mesh and font of the project at start; retained.rs looks meshes and textures up in those maps and fails on a missing ID. Already merged: bounded I/O workers (engine-cpu/src/io.rs), cooked graphics packs (engine-project-core/src/content/graphics.rs, not read by the runtime yet) and opt-in texture residency in the desktop renderer. Add the handle and request layer in new runtime/assets.rs with an explicit eager mode. This node owns RAM residency and requests; opt-gpu-textures and opt-gpu-meshes own GPU payloads, opt-asset-triggers the authored triggers, ast-content-packs pack mounting. Editor validation stays strict. Verify with hosted runtime tests. Moved from plan optimisation-0.12, node asset-runtime. The handles and requests of this node are the one runtime asset-loading path; the soft references of wld-scene-loading reuse them.
 
 Acceptance:
 - [ ] Default game entry points to demand loading. Resolve mounted assets and dependencies for active scenes, cell changes and dynamic entities. Preserve strict editor validation and rollback.
@@ -5405,11 +5413,11 @@ Acceptance:
 - Depends on: `opt-asset-audio`, `opt-gpu-meshes`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/cache.rs`, `crates/engine-desktop/src/renderer/scene3d/residency.rs`, `crates/engine-project-core/src/events.rs`, `crates/engine-project/src/runtime/asset_triggers.rs`, `crates/engine-project/src/runtime/assets.rs`, `crates/engine-project/src/runtime/events.rs`, `crates/engine-project/tests/runtime`, `docs/asset-pipeline.md`
+- Paths: `crates/engine-desktop/src/renderer/cache.rs`, `crates/engine-desktop/src/renderer/scene3d/residency.rs`, `crates/engine-project-core/src/events.rs`, `crates/engine-project/src/audio`, `crates/engine-project/src/runtime/asset_triggers.rs`, `crates/engine-project/src/runtime/assets.rs`, `crates/engine-project/src/runtime/events.rs`, `crates/engine-project/src/runtime/mod.rs`, `crates/engine-project/tests/runtime`, `docs/asset-pipeline.md`
 - PRs: none
 - Issues: none
 
-> Authored EventBinding (engine-project-core/src/events.rs) maps an event name to a handler registered in EventHandlers; engine-project/src/runtime/events.rs validates and dispatches them per tick under EventLimits. No asset request API exists. Add request, readiness, failure, cancel and release on top of the handles of opt-asset-runtime, as native calls and as registered handlers usable from bindings, in new runtime/asset_triggers.rs. GPU readiness comes from the upload completion that opt-gpu-textures and opt-gpu-meshes provide; audio groups use opt-asset-audio. Headless runs must report GPU readiness as unavailable rather than ready. Verify with deterministic runtime tests using injected slow and failing loads. Moved from plan optimisation-0.12, node asset-triggers.
+> Authored EventBinding (engine-project-core/src/events.rs) maps an event name to a handler registered in EventHandlers; engine-project/src/runtime/events.rs validates and dispatches them per tick under EventLimits. No asset request API exists. Add request, readiness, failure, cancel and release on top of the handles of opt-asset-runtime, as native calls and as registered handlers usable from bindings, in new runtime/asset_triggers.rs. GPU readiness comes from the upload completion that opt-gpu-textures and opt-gpu-meshes provide; audio groups use opt-asset-audio. Headless runs must report GPU readiness as unavailable rather than ready. Verify with deterministic runtime tests using injected slow and failing loads. Moved from plan optimisation-0.12, node asset-triggers. Use the handles of opt-asset-runtime. Define asset groups and how a bound handler gets their IDs.
 
 Acceptance:
 - [ ] Expose request, readiness, failure, cancel and release for native calls and authored event bindings with validated IDs. Promote existing work, pin until the last requester releases and enforce limits.
@@ -5508,11 +5516,11 @@ Acceptance:
 - Depends on: `opt-asset-audio`, `opt-asset-runtime`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/persistence`, `crates/engine-project-core/src/threading.rs`, `crates/engine-project-world/src/world/streaming/partition/proxy.rs`, `crates/engine-project-world/src/world/streaming/partition/proxy/cache.rs`, `crates/engine-project/src/runtime/lifecycle.rs`, `crates/engine-project/src/runtime/mod.rs`, `crates/engine-project/src/runtime/scene.rs`, `crates/engine-project/tests/runtime`, `crates/engine-steam/src/cloud.rs`, `crates/engine-steam/src/plugin.rs`, `docs/optimisation/io-workers.md`
+- Paths: `crates/engine-project-core/src/persistence`, `crates/engine-project-core/src/services.rs`, `crates/engine-project-core/src/threading.rs`, `crates/engine-project-world/src/world/streaming/partition/proxy.rs`, `crates/engine-project-world/src/world/streaming/partition/proxy/cache.rs`, `crates/engine-project/src/runtime/lifecycle.rs`, `crates/engine-project/src/runtime/mod.rs`, `crates/engine-project/src/runtime/scene.rs`, `crates/engine-project/tests/runtime`, `crates/engine-steam/src/cloud.rs`, `crates/engine-steam/src/plugin.rs`, `docs/optimisation/io-workers.md`
 - PRs: none
 - Issues: none
 
-> Merged already: the I/O workers, cell reads through them (partition/workers.rs), crash-safe slot deletion and the proxy disk cache. PersistenceStore (engine-project-core/src/persistence) is still synchronous, and docs/optimisation/world-cache.md states that proxy cache reads, checksums and publication are synchronous. Callers include runtime lifecycle and engine-steam. Keep the synchronous API as a documented blocking boundary and add nonblocking submission with ordering per slot. Asset reads belong to opt-asset-runtime, audio to opt-asset-audio, editor work to opt-interactive-io. Verify thread attribution and contention in hosted tests; no timing claim without measurement. Moved from plan optimisation-0.12, node runtime-io.
+> Merged already: the I/O workers, cell reads through them (partition/workers.rs), crash-safe slot deletion and the proxy disk cache. PersistenceStore (engine-project-core/src/persistence) is still synchronous, and docs/optimisation/world-cache.md states that proxy cache reads, checksums and publication are synchronous. Callers include runtime lifecycle and engine-steam. Keep the synchronous API as a documented blocking boundary and add nonblocking submission with ordering per slot. Asset reads belong to opt-asset-runtime, audio to opt-asset-audio, editor work to opt-interactive-io. Verify thread attribution and contention in hosted tests; no timing claim without measurement. Moved from plan optimisation-0.12, node runtime-io. request_scene stays blocking by default; wld-scene-loading builds background loading on the nonblocking scene read added here.
 
 Acceptance:
 - [ ] Inventory runtime disk paths. Move saves, loads, scene reads and other gameplay file I/O onto warm workers with bounded queues and nonblocking completion.
@@ -5763,14 +5771,14 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: no
-- Depends on: `lit-shared-wind`, `phy-character-modes`, `phy-destruction-structure`, `phy-forces-motion`, `vfx-particle-motion`
+- Depends on: `lit-shared-wind`, `phy-2d-collision`, `phy-character-modes`, `phy-destruction-structure`, `phy-forces-motion`, `vfx-particle-motion`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-physics/src/features`, `crates/engine-physics/src/world`, `crates/engine-project-core/src/simulation/physics`, `crates/engine-project-sim/src/simulation/physics/character.rs`, `crates/engine-project-sim/src/simulation/physics/destruction`, `crates/engine-project-sim/src/simulation/physics/destruction.rs`, `crates/engine-project-sim/src/simulation/physics/fields_wind.rs`, `crates/engine-project-sim/src/simulation/physics/stepping.rs`, `crates/engine-project-world/src/world/foliage`, `crates/engine-xpbd/src/world.rs`, `docs/particles-fields-wind.md`, `docs/physics.md`
 - PRs: none
 - Issues: none
 
-> Priority medium. Closes phy-012, phy-116. Expects: Rendering area: particle simulation accepts a wind input; The scene wind component from lit-shared-wind; this node adds no wind source. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/particles.rs, crates/engine-project-sim/src/simulation/physics/mod.rs, crates/engine-project/src/runtime/render3d/particles.rs, crates/engine-render-pipeline/src/particles.rs; these are not path conflicts. Registration lines allowed in: crates/engine-project/src/simulation/physics.rs. Foliage, cloth and particle response to the scene wind is owned by lit-shared-wind. vfx-particle-motion owns particle force volumes: fields reach particles only as its force-volume data, with no second particle uniform, shader or CPU reference.
+> Priority medium. Closes phy-012, phy-116. Expects: Rendering area: particle simulation accepts a wind input; The scene wind component from lit-shared-wind; this node adds no wind source. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/particles.rs, crates/engine-project-sim/src/simulation/physics/mod.rs, crates/engine-project/src/runtime/render3d/particles.rs, crates/engine-render-pipeline/src/particles.rs; these are not path conflicts. Registration lines allowed in: crates/engine-project/src/simulation/physics.rs. Foliage, cloth and particle response to the scene wind is owned by lit-shared-wind. vfx-particle-motion owns particle force volumes: fields reach particles only as its force-volume data, with no second particle uniform, shader or CPU reference. 2D box and sphere fields apply through the area-effector path of phy-2d-collision; add no second 2D region force.
 
 Acceptance:
 - [ ] Do `cargo test -p engine-project-sim fields_wind_regions` and `cargo test -p engine-project fields_particle_volumes` show box and sphere fields applying force only inside their region to 2D and 3D rigid bodies, characters and cloth, and reaching particles as vfx-particle-motion force-volume data?
@@ -6263,14 +6271,14 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: yes, Imports untrusted model files and writes additional project files.
-- Depends on: `prf-shadow-batches`
+- Depends on: `ast-import-settings`, `prf-shadow-batches`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/examples/prf_mesh_levels.rs`, `crates/engine-mcp/src/tools/model_import.rs`, `crates/engine-mesh-lod/src/lod.rs`, `crates/engine-mesh-lod/src/simplify.rs`, `crates/engine-project-core/src/model_import`, `crates/engine-project-core/src/model_import.rs`, `crates/engine-tooling/src/cli/project.rs`, `docs/asset-pipeline.md`
+- Paths: `crates/engine-desktop/examples/prf_mesh_levels.rs`, `crates/engine-mcp/src/tools/model_import.rs`, `crates/engine-mesh-lod/src/lod.rs`, `crates/engine-mesh-lod/src/mesh.rs`, `crates/engine-mesh-lod/src/simplify.rs`, `crates/engine-project-core/src/model_import`, `crates/engine-project-core/src/model_import.rs`, `crates/engine-tooling/src/cli/project.rs`, `docs/asset-pipeline.md`
 - PRs: none
 - Issues: none
 
-> engine_mesh_lod::build_lod_chain exists and the import does not call it. model_import/generate.rs writes one mesh file per primitive and a prefab MeshRenderer; transaction.rs publishes. MeshLods (rendering3d/mesh.rs) takes at most seven coarser mesh IDs with screen-height thresholds. engine-mesh-lod MeshData carries only positions, normals, UV0 and indices: keep colours, second UVs and skin weights or generate no levels for such primitives and report it. Record error bounds, stay inside import limits and atomic publication, add the opt-out to CLI and MCP. edt-mesh-tools owns editing, geo-mesh-geometry tangents and collision. The builder supplies the triangle-count example. Moved from plan performance, node mesh-levels.
+> engine_mesh_lod::build_lod_chain exists and the import does not call it. model_import/generate.rs writes one mesh file per primitive and a prefab MeshRenderer; transaction.rs publishes. MeshLods (rendering3d/mesh.rs) takes at most seven coarser mesh IDs with screen-height thresholds. engine-mesh-lod MeshData carries only positions, normals, UV0 and indices: keep colours, second UVs and skin weights or generate no levels for such primitives and report it. Record error bounds, stay inside import limits and atomic publication, add the opt-out to CLI and MCP. edt-mesh-tools owns editing, geo-mesh-geometry tangents and collision. The builder supplies the triangle-count example. Moved from plan performance, node mesh-levels. The level opt-out is a stored per-asset import setting of ast-import-settings, and a reimport keeps the generated level asset IDs.
 
 Acceptance:
 - [ ] Import creates levels with recorded error bounds and an opt-out.
@@ -6336,6 +6344,7 @@ Acceptance:
 - [ ] Frame time and image difference are measured for each upscaler quality at 3840 by 2160.
 - [ ] A frame-time target lowers and restores the render scale without visible oscillation. The default choice is recorded with the owner.
 - [ ] Does a test in which a constant load above and then below the target settles the scale within a stated number of frames show no further direction reversals?
+- [ ] Does a test list the registered 4K quality preset and show the upscaler quality, render scale and frame-time target it sets at 3840 by 2160?
 
 ### prf-shadow-batches: Keep shadow casters batched across detail levels
 
@@ -7700,14 +7709,14 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: yes, Lets scripts load and unload scenes; needs a capability grant and safe failure.
-- Depends on: `fnd-script-builtins`, `wld-entity-state`, `wld-script-world-api`, `wld-sequence-tracks`
+- Depends on: `fnd-script-builtins`, `opt-asset-runtime`, `opt-runtime-io`, `wld-entity-state`, `wld-script-world-api`, `wld-sequence-tracks`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-assets/src`, `crates/engine-project-core/src/runtime/resources.rs`, `crates/engine-project-core/src/scripting`, `crates/engine-project-core/src/services.rs`, `crates/engine-project-core/src/world/streaming/component.rs`, `crates/engine-project-logic/src/scripting/builtins.rs`, `crates/engine-project-world/src/sequencer`, `crates/engine-project-world/src/world/streaming`, `crates/engine-project/src/runtime/lifecycle.rs`, `crates/engine-project/src/runtime/scene.rs`, `crates/engine-script/src/host.rs`, `docs/streaming.md`
 - PRs: none
 - Issues: none
 
-> Priority high. Closes wld-003, wld-004, wld-005, wld-006, gam-123, gam-078. Expects: Runtime I/O: background scene reads on the worker pool (optimisation-0.12 runtime-io, asset-runtime).; Networking: a travel hook for attached sessions; networked travel may stay refused if not supported.. Add a new scene-load effect and capability, denied by default and set through ScriptCapabilities. Registration lines allowed in: crates/engine-project/src/runtime/construct.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-logic/src/scripting/mod.rs. Whole-level show, hide, enable and disable on a timeline reuses the wld-sequence-tracks activation track; add no second track kind. Networked travel belongs to net-level-travel.
+> Priority high. Closes wld-003, wld-004, wld-005, wld-006, gam-123, gam-078. Expects: Runtime I/O: background scene reads on the worker pool (optimisation-0.12 runtime-io, asset-runtime).; Networking: a travel hook for attached sessions; networked travel may stay refused if not supported.. Add a new scene-load effect and capability, denied by default and set through ScriptCapabilities. Registration lines allowed in: crates/engine-project/src/runtime/construct.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-logic/src/scripting/mod.rs. Whole-level show, hide, enable and disable on a timeline reuses the wld-sequence-tracks activation track; add no second track kind. Networked travel belongs to net-level-travel. Build background loading on the nonblocking scene read of opt-runtime-io; request_scene stays blocking by default. Build the soft asset reference on the handles and request queue of opt-asset-runtime; add no second asset loader.
 
 Acceptance:
 - [ ] Does a test load and unload a second scene additively from native code, a graph script and a text script, adding and removing exactly that scene's entities and leaving the originals unchanged?

@@ -17,7 +17,7 @@
     "fnd-scene-extract",
     "prf-motion-120"
   ],
-  "forest": "F-lit-light-properties",
+  "forest": "F-fnd-scene-extract",
   "group": "prf",
   "id": "prf-extraction-copies",
   "issues": [],
@@ -38,5 +38,5 @@
   "size": "large",
   "status": "pending",
   "title": "Share draw records instead of copying them",
-  "tree": "lit-light-properties"
+  "tree": "fnd-scene-extract"
 }

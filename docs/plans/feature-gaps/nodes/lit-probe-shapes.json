@@ -27,7 +27,7 @@
     "lit-probe-capture",
     "prf-probe-batches"
   ],
-  "forest": "F-lit-lightmap-shading",
+  "forest": "F-ren-camera-views",
   "group": "lit",
   "id": "lit-probe-shapes",
   "issues": [],
@@ -46,5 +46,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add sphere probes, parallax projection and per-pixel probe blending",
-  "tree": "lit-lightmap-shading"
+  "tree": "lit-probe-shapes"
 }

@@ -69,5 +69,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add a bounded message channel between the editor and the separately running game process",
-  "tree": "edt-play-session"
+  "tree": "fnd-editor-controller-modules"
 }

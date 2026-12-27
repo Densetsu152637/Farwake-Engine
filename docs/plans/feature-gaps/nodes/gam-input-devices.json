@@ -43,7 +43,7 @@
     "fnd-script-builtins",
     "gam-input-actions"
   ],
-  "forest": "F-gam-time-timers",
+  "forest": "F-aud-gamepad-rumble",
   "group": "gam",
   "id": "gam-input-devices",
   "issues": [],
@@ -70,5 +70,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add local player devices, control schemes, prompts, rumble and on-screen keyboard",
-  "tree": "gam-input-actions"
+  "tree": "aud-gamepad-rumble"
 }

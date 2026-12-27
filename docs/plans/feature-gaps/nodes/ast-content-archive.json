@@ -53,7 +53,7 @@
     "wld-prefab-links",
     "wld-scene-loading"
   ],
-  "forest": "F-wld-scene-loading",
+  "forest": "F-ast-content-archive",
   "group": "ast",
   "id": "ast-content-archive",
   "issues": [],

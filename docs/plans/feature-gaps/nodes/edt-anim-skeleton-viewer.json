@@ -39,7 +39,7 @@
     "edt-anim-clip-editor",
     "edt-shell-registries"
   ],
-  "forest": "F-ani-root-motion",
+  "forest": "F-geo-sprite-assets",
   "group": "edt",
   "id": "edt-anim-skeleton-viewer",
   "issues": [],
@@ -56,5 +56,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add a skeleton and socket viewer and a retarget mapper to the editor",
-  "tree": "ani-baked-instancing"
+  "tree": "ani-2d-skeletal"
 }

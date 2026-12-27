@@ -31,7 +31,7 @@
   "depends": [
     "net-replication-objects"
   ],
-  "forest": "F-net-session-lifecycle",
+  "forest": "F-net-replication-objects",
   "group": "net",
   "id": "net-ability-replication",
   "issues": [],

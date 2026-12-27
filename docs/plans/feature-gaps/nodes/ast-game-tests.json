@@ -36,7 +36,7 @@
   "depends": [
     "ast-perf-markers"
   ],
-  "forest": "F-ast-game-tests",
+  "forest": "F-plt-server-build",
   "group": "ast",
   "id": "ast-game-tests",
   "issues": [],
@@ -60,5 +60,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add level functional tests, screenshot comparison, session orchestration and performance gates for games",
-  "tree": "ast-content-updates"
+  "tree": "ast-game-tests"
 }

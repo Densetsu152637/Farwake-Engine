@@ -75,5 +75,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add particle forces, scene wind, drag limits and collider or kill-volume interaction",
-  "tree": "vfx-emission-shapes"
+  "tree": "vfx-cpu-particles-events"
 }

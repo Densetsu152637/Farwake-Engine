@@ -37,7 +37,7 @@
     "ani-clip-curves-sync",
     "ast-import-settings"
   ],
-  "forest": "F-ast-import-settings",
+  "forest": "F-plt-game-cpu",
   "group": "ani",
   "id": "ani-import-fidelity",
   "issues": [],
@@ -71,5 +71,5 @@
   "size": "large",
   "status": "pending",
   "title": "Sample cubic-spline channels, support eight skin influences and split clips on glTF import",
-  "tree": "ani-import-fidelity"
+  "tree": "ani-crowd-performance"
 }

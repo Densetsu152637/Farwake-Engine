@@ -29,7 +29,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-gam-script-authoring",
+  "forest": "F-plt-xr-host",
   "group": "plt",
   "id": "plt-xr-host",
   "issues": [],
@@ -52,5 +52,5 @@
   "size": "large",
   "status": "pending",
   "title": "Run OpenXR from the engine host and render the game scene to both eyes",
-  "tree": "ast-play-debug"
+  "tree": "plt-xr-composition"
 }

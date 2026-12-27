@@ -42,7 +42,7 @@
     "net-replication-objects",
     "wld-scene-loading"
   ],
-  "forest": "F-aud-voice-channels",
+  "forest": "F-net-diagnostics",
   "group": "net",
   "id": "net-level-travel",
   "issues": [],
@@ -61,5 +61,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add server-driven scene transitions and visibility-gated replication for streamed levels",
-  "tree": "aud-voice-channels"
+  "tree": "ast-timeline-captures"
 }

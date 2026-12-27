@@ -28,7 +28,7 @@
     "fnd-scene3d-split",
     "ren-view-layers"
   ],
-  "forest": "F-ren-view-layers",
+  "forest": "F-geo-decals",
   "group": "geo",
   "id": "geo-decals",
   "issues": [],

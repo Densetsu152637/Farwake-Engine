@@ -41,7 +41,7 @@
   "depends": [
     "fnd-script-builtins"
   ],
-  "forest": "F-ais-debug-draw",
+  "forest": "F-ais-scripted-decisions",
   "group": "ais",
   "id": "ais-scripted-decisions",
   "issues": [],
@@ -64,5 +64,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add script nodes, richer conditions, behavior events and shared blackboards",
-  "tree": "ais-debug-draw"
+  "tree": "ais-population"
 }

@@ -42,7 +42,7 @@
     "fnd-script-builtins",
     "uiu-paint-api"
   ],
-  "forest": "F-ren-camera-views",
+  "forest": "F-aud-gamepad-rumble",
   "group": "uiu",
   "id": "uiu-components",
   "issues": [],
@@ -69,5 +69,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add reusable UI component assets with named slots and runtime tree helpers",
-  "tree": "ren-camera-views"
+  "tree": "aud-gamepad-rumble"
 }

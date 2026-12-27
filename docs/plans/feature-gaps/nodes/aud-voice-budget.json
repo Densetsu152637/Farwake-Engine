@@ -41,7 +41,7 @@
   "depends": [
     "aud-mix-tree"
   ],
-  "forest": "F-aud-mix-tree",
+  "forest": "F-aud-voice-budget",
   "group": "aud",
   "id": "aud-voice-budget",
   "issues": [],

@@ -62,5 +62,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add a light table, environment panel, lighting debug views and light piloting to the editor",
-  "tree": "lit-2d-shadows"
+  "tree": "edt-view-modes"
 }

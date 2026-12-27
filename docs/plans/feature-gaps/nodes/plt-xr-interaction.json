@@ -43,7 +43,7 @@
     "fnd-components-split",
     "plt-xr-host"
   ],
-  "forest": "F-plt-store-services",
+  "forest": "F-plt-xr-host",
   "group": "plt",
   "id": "plt-xr-interaction",
   "issues": [],
@@ -68,5 +68,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add XR grab and select, locomotion, UI ray pointer and a keyboard and mouse simulator",
-  "tree": "plt-store-services"
+  "tree": "plt-xr-composition"
 }

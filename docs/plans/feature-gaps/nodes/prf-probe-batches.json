@@ -16,7 +16,7 @@
   "depends": [
     "prf-shadow-batches"
   ],
-  "forest": "F-lit-light-properties",
+  "forest": "F-prf-shadow-batches",
   "group": "prf",
   "id": "prf-probe-batches",
   "issues": [],
@@ -39,5 +39,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Move probe weights to instance data",
-  "tree": "lit-light-properties"
+  "tree": "prf-probe-batches"
 }

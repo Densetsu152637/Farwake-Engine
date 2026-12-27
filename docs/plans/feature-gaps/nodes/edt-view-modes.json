@@ -42,7 +42,7 @@
     "prf-resolution",
     "ren-debug-views"
   ],
-  "forest": "F-edt-navigation",
+  "forest": "F-lit-probe-volume",
   "group": "edt",
   "id": "edt-view-modes",
   "issues": [],
@@ -71,5 +71,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add viewport debug view modes, visibility toggles and quality, resolution and aspect preview",
-  "tree": "edt-navigation"
+  "tree": "edt-view-modes"
 }

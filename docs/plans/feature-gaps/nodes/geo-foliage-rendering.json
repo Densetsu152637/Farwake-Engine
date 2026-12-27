@@ -38,7 +38,7 @@
     "lit-shared-wind",
     "prf-foliage-shadows"
   ],
-  "forest": "F-lit-shared-wind",
+  "forest": "F-prf-foliage-shadows",
   "group": "geo",
   "id": "geo-foliage-rendering",
   "issues": [],

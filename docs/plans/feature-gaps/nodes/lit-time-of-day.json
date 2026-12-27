@@ -34,7 +34,7 @@
     "fnd-sequencer-tracks-split",
     "lit-light-properties"
   ],
-  "forest": "F-lit-rt-geometry",
+  "forest": "F-fnd-sequencer-tracks-split",
   "group": "lit",
   "id": "lit-time-of-day",
   "issues": [],
@@ -55,5 +55,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add a clock-driven day-night cycle for sun, sky, clouds and fog",
-  "tree": "lit-gpu-bake"
+  "tree": "fnd-sequencer-tracks-split"
 }

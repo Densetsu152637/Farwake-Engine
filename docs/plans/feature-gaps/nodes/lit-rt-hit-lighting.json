@@ -66,5 +66,5 @@
   "size": "large",
   "status": "pending",
   "title": "Light ray-traced hits with local lights and textures and extend RT shadows and reflections",
-  "tree": "lit-gpu-bake"
+  "tree": "lit-rt-geometry"
 }

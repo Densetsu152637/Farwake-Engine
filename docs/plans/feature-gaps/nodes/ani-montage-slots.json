@@ -42,7 +42,7 @@
     "ani-layers-additive",
     "fnd-script-builtins"
   ],
-  "forest": "F-ani-skeleton-modular",
+  "forest": "F-ani-montage-slots",
   "group": "ani",
   "id": "ani-montage-slots",
   "issues": [],
@@ -65,5 +65,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add gameplay-triggered montages with sections, slot nodes and pose snapshots",
-  "tree": "ani-layers-additive"
+  "tree": "ani-montage-slots"
 }

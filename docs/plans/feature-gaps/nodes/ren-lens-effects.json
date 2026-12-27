@@ -43,7 +43,7 @@
     "fnd-scene-extract",
     "fnd-scene3d-split"
   ],
-  "forest": "F-ren-view-layers",
+  "forest": "F-lit-shadow-budget",
   "group": "ren",
   "id": "ren-lens-effects",
   "issues": [],
@@ -73,5 +73,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add chromatic aberration, lens distortion and data-driven and screen-space lens flares",
-  "tree": "geo-decals"
+  "tree": "lit-shadow-budget"
 }

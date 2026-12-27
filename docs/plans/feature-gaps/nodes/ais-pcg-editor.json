@@ -41,7 +41,7 @@
     "fnd-editor-controller-modules",
     "geo-viewport-brushes"
   ],
-  "forest": "F-ais-action-library",
+  "forest": "F-ais-pcg-sampling",
   "group": "ais",
   "id": "ais-pcg-editor",
   "issues": [],
@@ -64,5 +64,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add a visual PCG graph editor with preview and in-viewport authoring tools",
-  "tree": "ais-action-library"
+  "tree": "ais-pcg-editor"
 }

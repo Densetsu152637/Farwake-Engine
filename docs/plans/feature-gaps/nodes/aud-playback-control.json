@@ -74,5 +74,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add fades, loop points, seek, finished events and stereo pan",
-  "tree": "aud-graph-cues"
+  "tree": "aud-mix-tree"
 }

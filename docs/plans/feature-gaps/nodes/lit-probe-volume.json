@@ -55,5 +55,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add a baked volumetric probe grid sampled per pixel with leak prevention and sky occlusion",
-  "tree": "lit-2d-shadows"
+  "tree": "edt-view-modes"
 }

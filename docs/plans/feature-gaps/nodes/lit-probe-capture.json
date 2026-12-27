@@ -34,14 +34,15 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "fnd-scene3d-split"
+    "fnd-scene3d-split",
+    "prf-probe-batches"
   ],
-  "forest": "F-mat-texture-import",
+  "forest": "F-lit-probe-capture",
   "group": "lit",
   "id": "lit-probe-capture",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes lit-060, lit-067, lit-068. Expects: Coordinate with the planned performance node probe-batches, which moves probe weights to instance data. Terrain and foliage get probes through the shared engine_indirect_lighting entry point; do not duplicate probe shading in the world shaders. Registration lines allowed in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/lightmap.rs, crates/engine-tooling/src/runtime_entry.rs, crates/engine-desktop/src/renderer/mod.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
+  "notes": "Priority high. Closes lit-060, lit-067, lit-068. Expects: Coordinate with the planned performance node probe-batches, which moves probe weights to instance data. Terrain and foliage get probes through the shared engine_indirect_lighting entry point; do not duplicate probe shading in the world shaders. Registration lines allowed in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/lightmap.rs, crates/engine-tooling/src/runtime_entry.rs, crates/engine-desktop/src/renderer/mod.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. Take probe weights from the caller in the shared indirect entry point, so terrain and foliage draws, which have no mesh instance record, can supply them; prf-probe-batches owns the per-instance weights of meshes.",
   "paths": [
     "crates/engine-desktop/src/renderer/probe_capture.rs",
     "crates/engine-desktop/src/renderer/render.rs",
@@ -64,5 +65,5 @@
   "size": "large",
   "status": "pending",
   "title": "Capture and prefilter light and reflection probes inside the engine, including runtime updates",
-  "tree": "geo-instance-data"
+  "tree": "lit-planar-translucent-reflections"
 }

@@ -26,7 +26,7 @@
   "depends": [
     "fnd-components-split"
   ],
-  "forest": "F-geo-sprite-assets",
+  "forest": "F-geo-2d-drawing",
   "group": "geo",
   "id": "geo-2d-drawing",
   "issues": [],

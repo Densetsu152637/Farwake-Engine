@@ -34,7 +34,7 @@
     "mat-params-instances",
     "ren-view-layers"
   ],
-  "forest": "F-lit-lightmap-shading",
+  "forest": "F-geo-decals",
   "group": "mat",
   "id": "mat-scene-inputs",
   "issues": [],
@@ -73,5 +73,5 @@
   "size": "large",
   "status": "pending",
   "title": "Expose scene depth, colour, object IDs and fullscreen materials",
-  "tree": "lit-lightmap-shading"
+  "tree": "geo-decals"
 }

@@ -57,5 +57,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add a dedicated-server package with server-only and client-only content separation",
-  "tree": "ast-content-cook"
+  "tree": "ast-game-tests"
 }

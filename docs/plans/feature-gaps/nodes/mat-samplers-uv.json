@@ -43,7 +43,7 @@
     "mat-params-instances",
     "prf-block-textures"
   ],
-  "forest": "F-mat-samplers-uv",
+  "forest": "F-ren-debug-views",
   "group": "mat",
   "id": "mat-samplers-uv",
   "issues": [],
@@ -86,5 +86,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add texture filtering, addressing and UV transforms",
-  "tree": "geo-lod-visibility"
+  "tree": "mat-samplers-uv"
 }

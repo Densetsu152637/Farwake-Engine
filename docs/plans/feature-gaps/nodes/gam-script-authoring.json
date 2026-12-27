@@ -88,5 +88,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add graph debugging, shared subgraphs, inspector event wiring and script file reload",
-  "tree": "ast-play-debug"
+  "tree": "gam-script-authoring"
 }

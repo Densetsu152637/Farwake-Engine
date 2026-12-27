@@ -55,7 +55,7 @@
     "net-diagnostics",
     "ren-take-replay"
   ],
-  "forest": "F-plt-build-configs",
+  "forest": "F-net-diagnostics",
   "group": "ast",
   "id": "ast-timeline-captures",
   "issues": [],
@@ -77,5 +77,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add a timeline view, memory tags and snapshots, network traffic history and gameplay recording",
-  "tree": "ast-app-packaging"
+  "tree": "ast-timeline-captures"
 }

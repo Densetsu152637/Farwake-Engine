@@ -355,6 +355,7 @@ digraph plan {
   "opt-asset-runtime" -> "ast-content-packs";
   "ast-content-archive" -> "ast-content-updates";
   "ast-crash-symbols" -> "ast-crash-native";
+  "plt-build-configs" -> "ast-crash-symbols";
   "ast-perf-markers" -> "ast-game-tests";
   "ast-import-settings" -> "ast-importers";
   "geo-mesh-geometry" -> "ast-importers";
@@ -452,6 +453,7 @@ digraph plan {
   "fnd-play-channel" -> "gam-debug-tools";
   "uiu-debug-tools" -> "gam-debug-tools";
   "net-replication-objects" -> "gam-game-framework";
+  "net-session-lifecycle" -> "gam-game-framework";
   "wld-entity-state" -> "gam-game-framework";
   "wld-scene-loading" -> "gam-game-framework";
   "aud-gamepad-rumble" -> "gam-input-devices";
@@ -531,6 +533,7 @@ digraph plan {
   "fnd-scene-extract" -> "lit-planar-translucent-reflections";
   "vfx-water-surface" -> "lit-planar-translucent-reflections";
   "fnd-scene3d-split" -> "lit-probe-capture";
+  "prf-probe-batches" -> "lit-probe-capture";
   "lit-probe-capture" -> "lit-probe-shapes";
   "prf-probe-batches" -> "lit-probe-shapes";
   "lit-lightmap-shading" -> "lit-probe-volume";
@@ -638,6 +641,7 @@ digraph plan {
   "net-session-lifecycle" -> "net-multiplayer-authoring";
   "plt-server-build" -> "net-multiplayer-authoring";
   "net-predicted-movement" -> "net-physics-prediction";
+  "net-remote-presentation" -> "net-physics-prediction";
   "phy-body-properties" -> "net-physics-prediction";
   "phy-character-modes" -> "net-physics-prediction";
   "net-replication-objects" -> "net-predicted-movement";
@@ -681,6 +685,7 @@ digraph plan {
   "phy-collision-authoring" -> "phy-editor-tools";
   "phy-destruction-structure" -> "phy-editor-tools";
   "lit-shared-wind" -> "phy-fields-wind";
+  "phy-2d-collision" -> "phy-fields-wind";
   "phy-character-modes" -> "phy-fields-wind";
   "phy-destruction-structure" -> "phy-fields-wind";
   "phy-forces-motion" -> "phy-fields-wind";
@@ -705,6 +710,7 @@ digraph plan {
   "fnd-scene3d-split" -> "prf-block-textures";
   "fnd-scene-extract" -> "prf-extraction-copies";
   "prf-motion-120" -> "prf-extraction-copies";
+  "ast-import-settings" -> "prf-mesh-levels";
   "prf-shadow-batches" -> "prf-mesh-levels";
   "prf-shadow-batches" -> "prf-probe-batches";
   "plt-scalability" -> "prf-resolution";
@@ -849,6 +855,8 @@ digraph plan {
   "wld-entity-state" -> "wld-prefab-links";
   "wld-prefab-links" -> "wld-prefab-spawn";
   "fnd-script-builtins" -> "wld-scene-loading";
+  "opt-asset-runtime" -> "wld-scene-loading";
+  "opt-runtime-io" -> "wld-scene-loading";
   "wld-entity-state" -> "wld-scene-loading";
   "wld-script-world-api" -> "wld-scene-loading";
   "wld-sequence-tracks" -> "wld-scene-loading";

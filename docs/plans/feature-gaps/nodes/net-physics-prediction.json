@@ -45,15 +45,16 @@
   "blockedReason": "",
   "depends": [
     "net-predicted-movement",
+    "net-remote-presentation",
     "phy-body-properties",
     "phy-character-modes"
   ],
-  "forest": "F-net-diagnostics",
+  "forest": "F-phy-forces-motion",
   "group": "net",
   "id": "net-physics-prediction",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes net-057, net-058, phy-016, phy-110, phy-074, phy-109. Expects: Physics area: save, restore and resimulate rigid body state. Join networking and physics in engine-project; layer crates must not import each other. The manual step mode is authored in the physics settings; replication and smoothing modes are authored in the networking components. Registration lines allowed in: crates/engine-project/src/runtime/mod.rs, lifecycle.rs and construct.rs, crates/engine-project/src/simulation/mod.rs, crates/engine-project/tests/network/main.rs. phy-074 stays in this node's Closes list and builds on net-predicted-movement.",
+  "notes": "Priority medium. Closes net-057, net-058, phy-016, phy-110, phy-074, phy-109. Expects: Physics area: save, restore and resimulate rigid body state. Join networking and physics in engine-project; layer crates must not import each other. The manual step mode is authored in the physics settings; replication and smoothing modes are authored in the networking components. Registration lines allowed in: crates/engine-project/src/runtime/mod.rs, lifecycle.rs and construct.rs, crates/engine-project/src/simulation/mod.rs, crates/engine-project/tests/network/main.rs. phy-074 stays in this node's Closes list and builds on net-predicted-movement. The blend and interpolation modes extend the per-replica settings of net-remote-presentation; add no second smoothing path.",
   "paths": [
     "crates/engine-net-predict/src",
     "crates/engine-physics/Cargo.toml",
@@ -83,5 +84,5 @@
   "size": "large",
   "status": "pending",
   "title": "Replicate rigid bodies with client resimulation and selectable smoothing modes",
-  "tree": "net-diagnostics"
+  "tree": "net-physics-prediction"
 }

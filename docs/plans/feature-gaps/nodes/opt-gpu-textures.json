@@ -24,7 +24,7 @@
     "opt-transfer-window",
     "prf-block-textures"
   ],
-  "forest": "F-opt-asset-triggers",
+  "forest": "F-opt-gpu-textures",
   "group": "opt",
   "id": "opt-gpu-textures",
   "issues": [],
@@ -49,5 +49,5 @@
   "size": "large",
   "status": "pending",
   "title": "Stream graphics textures into GPU storage and demote to RAM on eviction",
-  "tree": "opt-asset-triggers"
+  "tree": "opt-gpu-meshes"
 }
