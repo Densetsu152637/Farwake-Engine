@@ -43,10 +43,8 @@
     "crates/engine-project-core/src/sequencer",
     "crates/engine-project-world/src/sequencer",
     "crates/engine-project-world/src/sequencer.rs",
-    "crates/engine-project/src/runtime/render3d.rs",
-    "crates/engine-project/src/runtime/render3d/mesh.rs",
     "crates/engine-project/src/runtime/render3d/post.rs",
-    "crates/engine-sequencer/src",
+    "crates/engine-sequencer/src/sequence_tracks.rs",
     "docs/cinematics.md"
   ],
   "prs": [],

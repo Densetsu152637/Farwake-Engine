@@ -1,0 +1,35 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "fnd-components-split",
+      "text": "Do the component types live in per-feature modules under schema/components/, with components.rs left as module declarations, re-exports and the Components struct, so a later feature adds its own file?"
+    },
+    {
+      "done": false,
+      "origin": "fnd-components-split",
+      "text": "Is the split mechanical: public paths, serialized scene and prefab documents and all existing engine-project-core tests unchanged in `cargo test -p engine-project-core --locked`?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-components",
+  "group": "ren",
+  "id": "fnd-components-split",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Mechanical split with no behaviour change, so component features stop writing one file.",
+  "paths": [
+    "crates/engine-project-core/src/schema/components",
+    "crates/engine-project-core/src/schema/components.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Split the component schema into one module per feature",
+  "tree": "fnd-components-split"
+}

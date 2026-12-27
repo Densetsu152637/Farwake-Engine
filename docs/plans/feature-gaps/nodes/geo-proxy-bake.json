@@ -38,9 +38,9 @@
     "crates/engine-mesh-lod/src/hlod.rs",
     "crates/engine-project-world/src/world/streaming/partition",
     "crates/engine-project-world/src/world/streaming/partition/proxy.rs",
-    "crates/engine-render-pipeline/src/builtin/mesh",
+    "crates/engine-render-pipeline/src/builtin/mesh/proxy_bake.rs",
     "crates/engine-render-pipeline/src/wgsl/lit.wgsl",
-    "crates/engine-tooling/src",
+    "crates/engine-tooling/src/proxy_bake.rs",
     "docs/streaming.md"
   ],
   "prs": [],

@@ -36,12 +36,12 @@
   "notes": "Priority high. Closes vfx-003, vfx-004, vfx-007. Expects: editor inspector support for ordered lists.",
   "paths": [
     "crates/engine-project-core/src/catalog.rs",
-    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/particles/module_stack.rs",
     "crates/engine-project-core/src/schema/particle_docs.rs",
     "crates/engine-render-pipeline/src/particles.rs",
-    "crates/engine-render-pipeline/src/particles/",
+    "crates/engine-render-pipeline/src/particles/module_stack.rs",
     "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",
-    "docs/rendering-particles.md"
+    "docs/particles-module-stack.md"
   ],
   "prs": [],
   "repos": [],

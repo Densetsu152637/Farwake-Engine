@@ -34,12 +34,12 @@
   "notes": "Priority medium. Closes vfx-005, vfx-046, vfx-063. Expects: material graph compilation; depth, camera, texture, mesh and audio-level data bindings.",
   "paths": [
     "crates/engine-material-graph/src/lib.rs",
-    "crates/engine-project-core/src/particles.rs",
-    "crates/engine-render-pipeline/src/particles/",
+    "crates/engine-project-core/src/particles/effect_shaders.rs",
+    "crates/engine-render-pipeline/src/particles/effect_shaders.rs",
     "crates/engine-render-pipeline/src/shader.rs",
     "crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl",
     "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",
-    "docs/rendering-particles.md"
+    "docs/particles-effect-shaders.md"
   ],
   "prs": [],
   "repos": [],

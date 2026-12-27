@@ -26,7 +26,7 @@
   "notes": "Priority high. Closes edt-109, edt-110.",
   "paths": [
     "crates/engine-animation/src",
-    "crates/engine-editor/src/portable"
+    "crates/engine-editor/src/portable/anim_skeleton_viewer.rs"
   ],
   "prs": [],
   "repos": [],

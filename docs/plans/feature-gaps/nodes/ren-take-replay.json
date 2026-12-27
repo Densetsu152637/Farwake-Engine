@@ -32,7 +32,7 @@
   "notes": "Priority medium. Closes ren-103. Expects: Network state replay belongs to the networking area and is not covered here.",
   "paths": [
     "crates/engine-project-world/src/sequencer",
-    "crates/engine-project/src/runtime",
+    "crates/engine-project/src/runtime/take_replay.rs",
     "crates/engine-tooling/src/arguments.rs",
     "docs/cinematics.md"
   ],

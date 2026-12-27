@@ -35,8 +35,8 @@
   "paths": [
     "crates/engine-assets/src",
     "crates/engine-audio/src/decode.rs",
-    "crates/engine-project-core/src/schema",
-    "crates/engine-tooling/src/packaging",
+    "crates/engine-project-core/src/schema/import_codec.rs",
+    "crates/engine-tooling/src/packaging/import_codec.rs",
     "docs/asset-pipeline.md"
   ],
   "prs": [],

@@ -31,9 +31,9 @@
   "notes": "Priority medium. Closes wld-002, wld-020, wld-021, edt-024.",
   "paths": [
     "crates/engine-editor-settings/src",
-    "crates/engine-editor/src/controller.rs",
-    "crates/engine-editor/src/portable",
-    "crates/engine-project-core/src/schema",
+    "crates/engine-editor/src/controller/editor_multiscene.rs",
+    "crates/engine-editor/src/portable/editor_multiscene.rs",
+    "crates/engine-project-core/src/schema/editor_multiscene.rs",
     "crates/engine-project/src/document.rs"
   ],
   "prs": [],

@@ -30,6 +30,7 @@
   "blockedReason": "",
   "depends": [
     "edt-shell-registries",
+    "fnd-components-split",
     "fnd-editor-controller-modules"
   ],
   "forest": "F-edt-inspector",
@@ -39,10 +40,9 @@
   "kind": "pr",
   "notes": "Priority high. Closes edt-029, edt-119, edt-031, edt-030. Expects: core: default values and field types readable for built-in and registered components.",
   "paths": [
-    "crates/engine-editor/src/controller.rs",
-    "crates/engine-editor/src/portable/panels.rs",
-    "crates/engine-project-core/src/catalog.rs",
-    "crates/engine-project-core/src/schema/components.rs"
+    "crates/engine-editor/src/controller/inspector.rs",
+    "crates/engine-editor/src/portable/panels/inspector.rs",
+    "crates/engine-project-core/src/schema/components/descriptors.rs"
   ],
   "prs": [],
   "repos": [],

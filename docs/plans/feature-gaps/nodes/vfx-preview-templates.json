@@ -36,9 +36,9 @@
   "notes": "Priority high. Closes vfx-112, vfx-008. Expects: editor viewport able to drive the particle tick.",
   "paths": [
     "crates/engine-editor/src/native",
-    "crates/engine-editor/src/portable",
-    "crates/engine-mcp/src/tools",
-    "docs/rendering-particles.md",
+    "crates/engine-editor/src/portable/preview_templates.rs",
+    "crates/engine-mcp/src/tools/preview_templates.rs",
+    "docs/particles-preview-templates.md",
     "examples",
     "templates/game"
   ],

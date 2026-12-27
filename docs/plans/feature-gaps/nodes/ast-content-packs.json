@@ -33,11 +33,11 @@
   "kind": "pr",
   "notes": "Priority medium. Closes ast-018, ast-041, ast-045, ast-110, ast-112, ast-115. Expects: optimisation-0.12/asset-runtime for on-demand residency; Gameplay scripting area: rules for loading pack scripts; An entitlement check supplied by the store or game; the engine only exposes a hook.",
   "paths": [
-    "crates/engine-project-core/src/content",
+    "crates/engine-project-core/src/content/content_packs.rs",
     "crates/engine-project-core/src/content_roots.rs",
-    "crates/engine-project/src/runtime",
+    "crates/engine-project/src/runtime/content_packs.rs",
     "crates/engine-steam/src/workshop",
-    "crates/engine-tooling/src/packaging"
+    "crates/engine-tooling/src/packaging/content_packs.rs"
   ],
   "prs": [],
   "repos": [],

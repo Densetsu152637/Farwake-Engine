@@ -30,12 +30,12 @@
   "kind": "pr",
   "notes": "Priority high. Closes geo-103, edt-102. Split from geo-viewport-brushes.",
   "paths": [
-    "crates/engine-editor/src/controller.rs",
-    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/controller/tile_painting.rs",
+    "crates/engine-editor/src/portable/panels/tile_painting.rs",
     "crates/engine-editor/src/portable/picking.rs",
-    "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-editor/src/portable/viewport/tile_painting.rs",
     "crates/engine-mcp/src/tools/tilemap.rs",
-    "crates/engine-project/src/document.rs",
+    "crates/engine-project/src/document/tile_paint.rs",
     "crates/engine-tilemap/src"
   ],
   "prs": [],

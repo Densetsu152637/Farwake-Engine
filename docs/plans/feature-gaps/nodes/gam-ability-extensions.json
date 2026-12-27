@@ -36,7 +36,7 @@
   "paths": [
     "crates/engine-gameplay/src/ability",
     "crates/engine-project-logic/src/gameplay",
-    "crates/engine-project-net/src",
+    "crates/engine-project-net/src/ability_extensions.rs",
     "docs/gameplay-abilities.md"
   ],
   "prs": [],

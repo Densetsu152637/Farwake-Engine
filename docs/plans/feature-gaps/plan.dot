@@ -81,6 +81,7 @@ digraph plan {
   "edt-snapping-pivots" [label="edt-snapping-pivots\npending"];
   "edt-undo-history" [label="edt-undo-history\npending"];
   "edt-view-modes" [label="edt-view-modes\npending"];
+  "fnd-components-split" [label="fnd-components-split\npending"];
   "fnd-editor-controller-modules" [label="fnd-editor-controller-modules\npending"];
   "fnd-scene-extract" [label="fnd-scene-extract\npending"];
   "fnd-script-builtins" [label="fnd-script-builtins\npending"];
@@ -270,7 +271,9 @@ digraph plan {
   "wld-prefab-spawn" -> "ais-population";
   "fnd-script-builtins" -> "ais-scripted-decisions";
   "ais-scripted-decisions" -> "ais-subtrees-state";
+  "fnd-components-split" -> "ani-2d-skeletal";
   "geo-sprite-assets" -> "ani-2d-skeletal";
+  "fnd-components-split" -> "ani-baked-instancing";
   "ani-graph-core" -> "ani-clip-curves-sync";
   "ani-graph-core" -> "ani-constraints";
   "ani-graph-core" -> "ani-foot-ik";
@@ -321,6 +324,7 @@ digraph plan {
   "ast-importers" -> "edt-import";
   "edt-shell-registries" -> "edt-import";
   "edt-shell-registries" -> "edt-inspector";
+  "fnd-components-split" -> "edt-inspector";
   "fnd-editor-controller-modules" -> "edt-inspector";
   "edt-shell-registries" -> "edt-mesh-tools";
   "phy-collision-authoring" -> "edt-mesh-tools";
@@ -334,6 +338,7 @@ digraph plan {
   "fnd-editor-controller-modules" -> "edt-shell-registries";
   "edt-shell-registries" -> "edt-shell-ux";
   "edt-shell-registries" -> "edt-snapping-pivots";
+  "fnd-components-split" -> "edt-snapping-pivots";
   "edt-shell-registries" -> "edt-undo-history";
   "fnd-editor-controller-modules" -> "edt-undo-history";
   "edt-shell-registries" -> "edt-view-modes";
@@ -351,6 +356,7 @@ digraph plan {
   "fnd-editor-controller-modules" -> "gam-script-authoring";
   "gam-time-timers" -> "gam-script-authoring";
   "fnd-script-builtins" -> "gam-time-timers";
+  "fnd-components-split" -> "geo-2d-drawing";
   "geo-viewport-brushes" -> "geo-foliage-authoring";
   "lit-shared-wind" -> "geo-foliage-rendering";
   "geo-instance-data" -> "geo-lod-visibility";
@@ -363,6 +369,8 @@ digraph plan {
   "geo-terrain-tools" -> "geo-spline-terrain";
   "edt-shell-registries" -> "geo-splines";
   "edt-shell-registries" -> "geo-sprite-assets";
+  "fnd-components-split" -> "geo-sprite-assets";
+  "fnd-components-split" -> "geo-sprite-import";
   "geo-sprite-assets" -> "geo-sprite-import";
   "geo-terrain-tools" -> "geo-terrain-surface";
   "edt-shell-registries" -> "geo-terrain-tools";
@@ -371,21 +379,26 @@ digraph plan {
   "geo-viewport-brushes" -> "geo-tile-painting";
   "edt-shell-registries" -> "geo-viewport-brushes";
   "fnd-editor-controller-modules" -> "geo-viewport-brushes";
+  "fnd-components-split" -> "lit-2d-shadows";
   "fnd-scene-extract" -> "lit-2d-shadows";
   "edt-navigation" -> "lit-editor-tools";
   "edt-shell-registries" -> "lit-editor-tools";
   "ren-debug-views" -> "lit-editor-tools";
   "edt-shell-registries" -> "lit-gpu-bake";
   "lit-lightmap-shading" -> "lit-gpu-bake";
+  "fnd-components-split" -> "lit-light-properties";
   "lit-light-properties" -> "lit-lightmap-shading";
   "vfx-water-surface" -> "lit-planar-translucent-reflections";
   "lit-probe-capture" -> "lit-probe-shapes";
   "lit-lightmap-shading" -> "lit-probe-volume";
   "lit-lightmap-shading" -> "lit-rt-hit-lighting";
+  "fnd-components-split" -> "lit-shared-wind";
   "vfx-emission-timing" -> "lit-shared-wind";
   "lit-probe-capture" -> "lit-sky-sources";
+  "fnd-components-split" -> "lit-time-of-day";
   "lit-light-properties" -> "lit-time-of-day";
   "lit-light-properties" -> "lit-translucent-particles";
+  "vfx-emission-timing" -> "lit-translucent-particles";
   "edt-shell-registries" -> "mat-authoring-diagnostics";
   "fnd-scene-extract" -> "mat-authoring-diagnostics";
   "mat-graph-nodes" -> "mat-authoring-diagnostics";
@@ -463,6 +476,7 @@ digraph plan {
   "phy-body-properties" -> "phy-forces-motion";
   "phy-body-properties" -> "phy-threading-batch";
   "plt-server-build" -> "plt-build-configs";
+  "fnd-components-split" -> "plt-game-cpu";
   "plt-app-lifecycle" -> "plt-scalability";
   "ren-resolution-scale" -> "plt-scalability";
   "plt-server-gpu-free" -> "plt-server-build";
@@ -471,6 +485,7 @@ digraph plan {
   "net-backend-services" -> "plt-store-services";
   "net-social" -> "plt-store-services";
   "plt-xr-host" -> "plt-xr-composition";
+  "fnd-components-split" -> "plt-xr-interaction";
   "plt-xr-host" -> "plt-xr-interaction";
   "mat-render-state" -> "ren-antialiasing";
   "fnd-scene-extract" -> "ren-camera-views";
@@ -481,6 +496,7 @@ digraph plan {
   "mat-render-state" -> "ren-debug-views";
   "ren-resolution-scale" -> "ren-fsr";
   "ren-debug-views" -> "ren-gpu-capture";
+  "fnd-components-split" -> "ren-view-layers";
   "fnd-scene-extract" -> "ren-view-layers";
   "wld-entity-state" -> "ren-view-layers";
   "uiu-paint-api" -> "uiu-box-styles-assets";
@@ -540,6 +556,7 @@ digraph plan {
   "vfx-water-surface" -> "vfx-water-interaction";
   "wld-camera-rigs" -> "wld-camera-framing";
   "wld-sequence-tracks" -> "wld-camera-framing";
+  "fnd-components-split" -> "wld-camera-rigs";
   "fnd-scene-extract" -> "wld-camera-rigs";
   "fnd-script-builtins" -> "wld-camera-rigs";
   "edt-scene-safety" -> "wld-editor-multiscene";

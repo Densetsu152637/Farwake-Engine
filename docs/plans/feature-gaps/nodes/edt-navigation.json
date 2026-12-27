@@ -39,10 +39,9 @@
   "notes": "Priority high. Closes edt-001, edt-002, edt-004, edt-006, edt-121.",
   "paths": [
     "crates/engine-editor-settings/src/lib.rs",
-    "crates/engine-editor/src/portable/mod.rs",
-    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/portable/panels/navigation.rs",
     "crates/engine-editor/src/portable/picking.rs",
-    "crates/engine-editor/src/portable/viewport.rs"
+    "crates/engine-editor/src/portable/viewport/navigation.rs"
   ],
   "prs": [],
   "repos": [],

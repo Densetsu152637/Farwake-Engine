@@ -38,7 +38,7 @@
     "crates/engine-audio/src/sources.rs",
     "crates/engine-project-core/src/sequencer/component.rs",
     "crates/engine-project-world/src/sequencer",
-    "crates/engine-sequencer/src",
+    "crates/engine-sequencer/src/music_timeline.rs",
     "docs/cinematics.md"
   ],
   "prs": [],

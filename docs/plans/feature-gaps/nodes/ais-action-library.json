@@ -37,8 +37,8 @@
   "paths": [
     "crates/engine-project-core/src/ai",
     "crates/engine-project-logic/src/ai",
-    "crates/engine-project-sim/src/simulation",
-    "crates/engine-project/src",
+    "crates/engine-project-sim/src/simulation/action_library.rs",
+    "crates/engine-project/src/action_library.rs",
     "docs/ai-behavior-trees.md",
     "docs/ai-state-trees.md"
   ],

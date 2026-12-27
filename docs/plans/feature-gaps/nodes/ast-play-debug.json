@@ -34,7 +34,7 @@
   "notes": "Priority medium. Closes ast-079, ast-122. Expects: Gameplay scripting area: debug hooks in the script and graph runtime.",
   "paths": [
     "crates/engine-editor-graph/src",
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/play_debug.rs",
     "crates/engine-script/src",
     "crates/engine-tooling/src/compiler",
     "crates/engine-tooling/src/play_host",

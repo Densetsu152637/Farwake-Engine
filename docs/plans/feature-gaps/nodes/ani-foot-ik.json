@@ -36,7 +36,7 @@
     "crates/engine-animation/src/graph",
     "crates/engine-animation/src/ik.rs",
     "crates/engine-project-sim/src/simulation/animation_graph.rs",
-    "crates/engine-project-sim/src/simulation/physics",
+    "crates/engine-project-sim/src/simulation/physics/foot_ik.rs",
     "docs/animation-graph.md"
   ],
   "prs": [],

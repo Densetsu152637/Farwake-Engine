@@ -41,11 +41,11 @@
   "notes": "Priority high. Closes gam-099, gam-100, gam-101, gam-122, gam-105. Expects: The controller selection and hot-unplug work of optimisation-0.12 node player-controls merged first; Physical controllers for a manual rumble check; automated tests use fake devices.",
   "paths": [
     "crates/engine-desktop/src/input",
-    "crates/engine-desktop/src/runner",
+    "crates/engine-desktop/src/runner/input_devices.rs",
     "crates/engine-project-core/src/input",
     "crates/engine-project-logic/src/scripting/builtins.rs",
     "crates/engine-project-ui/src/remap_ui.rs",
-    "crates/engine-project-ui/src/ui_tree",
+    "crates/engine-project-ui/src/ui_tree/input_devices.rs",
     "docs/custom-input.md",
     "docs/desktop-input-ui.md"
   ],

@@ -43,7 +43,7 @@
     "crates/engine-editor/src/portable/graph.rs",
     "crates/engine-material-graph/src",
     "crates/engine-project-core/src/graphs.rs",
-    "crates/engine-project/src/runtime/render3d",
+    "crates/engine-project/src/runtime/render3d/graph_outputs.rs",
     "docs/material-graph.md"
   ],
   "prs": [],

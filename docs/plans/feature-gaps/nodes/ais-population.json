@@ -39,7 +39,7 @@
     "crates/engine-project-logic/src/ai/perception/runtime.rs",
     "crates/engine-project-logic/src/ai/runtime.rs",
     "crates/engine-project-logic/src/ai/state_tree/runtime.rs",
-    "crates/engine-project-sim/src/simulation"
+    "crates/engine-project-sim/src/simulation/population.rs"
   ],
   "prs": [],
   "repos": [],

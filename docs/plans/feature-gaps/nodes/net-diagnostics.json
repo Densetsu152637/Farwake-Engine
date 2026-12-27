@@ -32,7 +32,7 @@
     "crates/engine-net-replication/src/telemetry.rs",
     "crates/engine-project-net/src/networking/inspect.rs",
     "crates/engine-project-net/src/networking/status.rs",
-    "crates/engine-project-ui/src"
+    "crates/engine-project-ui/src/diagnostics.rs"
   ],
   "prs": [],
   "repos": [],

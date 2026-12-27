@@ -31,7 +31,7 @@
   "paths": [
     "crates/engine-project-net/src/networking/delta",
     "crates/engine-project-net/src/networking/mod.rs",
-    "crates/engine-project-world/src",
+    "crates/engine-project-world/src/level_travel.rs",
     "crates/engine-project/src/runtime/scene.rs"
   ],
   "prs": [],

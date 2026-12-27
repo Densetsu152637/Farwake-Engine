@@ -39,14 +39,14 @@
   "kind": "pr",
   "notes": "Priority high. Closes ren-100, ren-101, ren-102, ren-085, wld-094, wld-102, wld-101. Expects: A script capability or permission model that gates file writes.",
   "paths": [
-    "crates/engine-desktop/src/renderer",
-    "crates/engine-desktop/src/runner",
-    "crates/engine-project-logic/src/scripting",
+    "crates/engine-desktop/src/renderer/capture.rs",
+    "crates/engine-desktop/src/runner/capture.rs",
+    "crates/engine-project-logic/src/scripting/capture.rs",
     "crates/engine-render-pipeline/src/pipeline/readback.rs",
     "crates/engine-tooling/src/arguments.rs",
     "crates/engine-tooling/src/cli.rs",
     "crates/engine-tooling/src/runtime_entry",
-    "crates/engine-tooling/src/runtime_entry.rs",
+    "crates/engine-tooling/src/runtime_entry/capture.rs",
     "docs/cinematics.md"
   ],
   "prs": [],

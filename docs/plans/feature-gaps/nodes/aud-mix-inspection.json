@@ -41,8 +41,8 @@
   "paths": [
     "crates/engine-audio/src/dsp/fft.rs",
     "crates/engine-audio/src/mixer",
-    "crates/engine-editor/src/portable",
-    "crates/engine-mcp/src/tools"
+    "crates/engine-editor/src/portable/mix_inspection.rs",
+    "crates/engine-mcp/src/tools/mix_inspection.rs"
   ],
   "prs": [],
   "repos": [],

@@ -32,8 +32,8 @@
   "notes": "[foundation] Priority medium. Closes plt-043, plt-048, plt-056. Expects: Live headset checks stay with roadmap node hw-verification; no headset is available..",
   "paths": [
     "crates/engine-desktop/Cargo.toml",
-    "crates/engine-desktop/src/renderer",
-    "crates/engine-desktop/src/runner",
+    "crates/engine-desktop/src/renderer/xr_host.rs",
+    "crates/engine-desktop/src/runner/xr_host.rs",
     "crates/engine-tooling/src/runtime_entry.rs",
     "crates/engine-xr/src",
     "crates/engine/Cargo.toml",

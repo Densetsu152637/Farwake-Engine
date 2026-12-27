@@ -34,7 +34,7 @@
     "crates/engine-animation/src/clip.rs",
     "crates/engine-assets/src",
     "crates/engine-project-core/src/content/loaders.rs",
-    "crates/engine-tooling/src"
+    "crates/engine-tooling/src/content_cook.rs"
   ],
   "prs": [],
   "repos": [],

@@ -25,7 +25,7 @@
   "notes": "Priority high. Closes ani-114.",
   "paths": [
     "crates/engine-animation/src",
-    "crates/engine-editor/src/portable"
+    "crates/engine-editor/src/portable/anim_clip_editor.rs"
   ],
   "prs": [],
   "repos": [],

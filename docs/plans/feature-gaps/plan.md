@@ -5,11 +5,11 @@
 
 ## Overview
 
-Nodes: 247. Revision: 78.
+Nodes: 248. Revision: 80.
 
 | Status | Nodes |
 | ------ | ----- |
-| pending | 236 |
+| pending | 237 |
 | in progress | 0 |
 | in review | 0 |
 | blocked | 11 |
@@ -29,7 +29,7 @@ Open gates: none.
 | edt-extensions | Add an editor extension API for windows, tools, inspectors and actions with startup scripts and package toggles | pr | large | pending | edt-inspector, edt-shell-registries | yes |  |
 | edt-geometry | Add a mesh editing library with parametric shapes, draw-and-extrude and grid blockout tools | pr | large | pending | edt-shell-registries |  |  |
 | edt-import | Add an import panel with reimport on source change, import hooks and a texture settings viewer | pr | large | pending | ast-import-settings, ast-importers, edt-shell-registries | yes |  |
-| edt-inspector | Build a component inspector with typed widgets, an add and remove picker, reset markers and multi-selection editing | pr | few-medium | pending | edt-shell-registries, fnd-editor-controller-modules |  |  |
+| edt-inspector | Build a component inspector with typed widgets, an add and remove picker, reset markers and multi-selection editing | pr | few-medium | pending | edt-shell-registries, fnd-components-split, fnd-editor-controller-modules |  |  |
 | edt-mesh-tools | Add a mesh inspector with LOD authoring and collision shape generation | pr | large | pending | edt-shell-registries, phy-collision-authoring |  |  |
 | edt-navigation | Add fly mode, fitted framing, orthographic views, camera settings and camera piloting | pr | few-medium | pending | edt-shell-registries |  |  |
 | edt-outliner | Turn the hierarchy into a tree outliner with duplicate and paste, search, groups and editor-only hide and lock | pr | large | pending | edt-shell-registries, fnd-editor-controller-modules |  |  |
@@ -37,7 +37,7 @@ Open gates: none.
 | edt-scene-safety | Add autosave and recovery, per-object scene files, structural merge and editor version control actions | pr | large | pending | edt-shell-registries, fnd-editor-controller-modules | yes |  |
 | edt-shell-registries | Add panel and command registries to the editor shell | pr | large | pending | fnd-editor-controller-modules |  |  |
 | edt-shell-ux | Add docking, rebindable keys, global search and a project settings window to the editor | pr | large | pending | edt-shell-registries |  |  |
-| edt-snapping-pivots | Add surface and vertex snapping, persistent editable pivots and custom debug gizmos | pr | few-medium | pending | edt-shell-registries |  |  |
+| edt-snapping-pivots | Add surface and vertex snapping, persistent editable pivots and custom debug gizmos | pr | few-medium | pending | edt-shell-registries, fnd-components-split |  |  |
 | edt-view-modes | Add viewport debug view modes, visibility toggles and quality, resolution and aspect preview | pr | large | pending | edt-shell-registries, ren-debug-views |  |  |
 | fnd-editor-controller-modules | Split the editor controller into feature modules with an extension point | pr | large | pending | none |  |  |
 
@@ -46,7 +46,7 @@ Open gates: none.
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
 | edt-undo-history | Add a history list that jumps to a chosen editor state | pr | few-medium | pending | edt-shell-registries, fnd-editor-controller-modules |  |  |
-| geo-2d-drawing | Add 2D axis sorting, sprite masks, nine-slice and small-draw batching | pr | few-medium | pending | none |  |  |
+| geo-2d-drawing | Add 2D axis sorting, sprite masks, nine-slice and small-draw batching | pr | few-medium | pending | fnd-components-split |  |  |
 | geo-decals | Make decals entities with textures, receiver masks and distance fading | pr | few-medium | pending | none |  |  |
 | geo-foliage-authoring | Add foliage collision and single-instance editing | pr | few-medium | pending | geo-viewport-brushes |  |  |
 | geo-foliage-rendering | Add shared-wind foliage sway, foliage interaction and impostor baking | pr | large | pending | lit-shared-wind |  |  |
@@ -57,8 +57,8 @@ Open gates: none.
 | geo-spline-meshes | Deform meshes along splines and build spline-shaped 2D terrain | pr | few-medium | pending | geo-splines |  |  |
 | geo-spline-terrain | Conform terrain to road and river splines | pr | few-medium | pending | geo-spline-meshes, geo-splines, geo-terrain-tools |  |  |
 | geo-splines | Add a general spline component with editing, sampling and PCG inputs | pr | few-medium | pending | edt-shell-registries |  |  |
-| geo-sprite-assets | Add sprite slicing, atlas packing, sprite libraries and alpha collision shapes | pr | large | pending | edt-shell-registries | yes |  |
-| geo-sprite-import | Import Aseprite and layered PSD art with per-frame durations | pr | large | blocked | geo-sprite-assets | yes |  |
+| geo-sprite-assets | Add sprite slicing, atlas packing, sprite libraries and alpha collision shapes | pr | large | pending | edt-shell-registries, fnd-components-split | yes |  |
+| geo-sprite-import | Import Aseprite and layered PSD art with per-frame durations | pr | large | blocked | fnd-components-split, geo-sprite-assets | yes |  |
 | geo-terrain-surface | Extend terrain material layers and stitch adjacent tiles | pr | few-medium | pending | geo-terrain-tools |  |  |
 | geo-terrain-tools | Add heightmap import and export, stamps, erosion and edit layers | pr | large | pending | edt-shell-registries | yes |  |
 | geo-tile-painting | Add tile palette painting in the editor viewport | pr | few-medium | pending | edt-shell-registries, fnd-editor-controller-modules, geo-viewport-brushes |  |  |
@@ -91,6 +91,7 @@ Open gates: none.
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
+| fnd-components-split | Split the component schema into one module per feature | pr | few-medium | pending | none |  |  |
 | fnd-scene-extract | Split 3D scene extraction into modules | pr | few-medium | pending | none |  |  |
 | ren-antialiasing | Add MSAA and alpha-to-coverage | pr | large | pending | mat-render-state |  |  |
 | ren-camera-views | Support multiple camera views: split screen, camera to texture, overlay camera and aspect rules | pr | large | pending | fnd-scene-extract, mat-render-targets, ren-view-layers |  |  |
@@ -102,7 +103,7 @@ Open gates: none.
 | ren-parallel-record | Record independent render passes on multiple CPU threads | pr | few-medium | pending | none |  |  |
 | ren-resolution-scale | Add a free render scale with selectable spatial filters, sharpening and texture mip bias | pr | few-medium | pending | none |  |  |
 | ren-take-replay | Record gameplay takes of actors and cameras and play them back | pr | large | pending | none | yes |  |
-| ren-view-layers | Add 3D object layers, camera culling masks, masked redraws and an object outline mask | pr | large | pending | fnd-scene-extract, wld-entity-state |  |  |
+| ren-view-layers | Add 3D object layers, camera culling masks, masked redraws and an object outline mask | pr | large | pending | fnd-components-split, fnd-scene-extract, wld-entity-state |  |  |
 
 ## vfx
 
@@ -129,10 +130,10 @@ Open gates: none.
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| lit-2d-shadows | Add 2D occluders, shadow casting and more 2D light shapes | pr | few-medium | pending | fnd-scene-extract |  |  |
+| lit-2d-shadows | Add 2D occluders, shadow casting and more 2D light shapes | pr | few-medium | pending | fnd-components-split, fnd-scene-extract |  |  |
 | lit-editor-tools | Add a light table, environment panel, lighting debug views and light piloting to the editor | pr | large | pending | edt-navigation, edt-shell-registries, ren-debug-views |  |  |
 | lit-gpu-bake | Bake lightmaps on the GPU with progressive preview | pr | large | pending | edt-shell-registries, lit-lightmap-shading |  |  |
-| lit-light-properties | Add cookies, animated light textures, channels, source-size highlights, Kelvin and shadow caster modes | pr | large | pending | none |  |  |
+| lit-light-properties | Add cookies, animated light textures, channels, source-size highlights, Kelvin and shadow caster modes | pr | large | pending | fnd-components-split |  |  |
 | lit-lightmap-shading | Light bakes from emissive materials and add directional, bicubic and shadowmask lightmaps | pr | large | pending | lit-light-properties | yes |  |
 | lit-planar-translucent-reflections | Add planar reflections and scene reflections on water and translucent surfaces | pr | large | pending | vfx-water-surface |  |  |
 | lit-probe-capture | Capture and prefilter light and reflection probes inside the engine, including runtime updates | pr | large | pending | none |  |  |
@@ -142,10 +143,10 @@ Open gates: none.
 | lit-rt-hit-lighting | Light ray-traced hits with local lights and textures and extend RT shadows and reflections | pr | large | pending | lit-lightmap-shading |  |  |
 | lit-screen-space | Add screen-space ambient occlusion, contact shadows and global illumination | pr | large | pending | none |  |  |
 | lit-shadow-budget | Wire cached shadows and shadow atlas budgets to project settings | pr | few-medium | pending | none |  |  |
-| lit-shared-wind | Add one scene wind with directional and radial sources for foliage, cloth and particles | pr | few-medium | pending | vfx-emission-timing |  |  |
+| lit-shared-wind | Add one scene wind with directional and radial sources for foliage, cloth and particles | pr | few-medium | pending | fnd-components-split, vfx-emission-timing |  |  |
 | lit-sky-sources | Add HDRI, gradient, custom-material and celestial skies, a 2D cloud layer and sky capture for fog | pr | large | pending | lit-probe-capture | yes |  |
-| lit-time-of-day | Add a clock-driven day-night cycle for sun, sky, clouds and fog | pr | few-medium | pending | lit-light-properties |  |  |
-| lit-translucent-particles | Light translucents and particles with probes and shadows and let particles emit lights | pr | large | pending | lit-light-properties |  |  |
+| lit-time-of-day | Add a clock-driven day-night cycle for sun, sky, clouds and fog | pr | few-medium | pending | fnd-components-split, lit-light-properties |  |  |
+| lit-translucent-particles | Light translucents and particles with probes and shadows and let particles emit lights | pr | large | pending | lit-light-properties, vfx-emission-timing |  |  |
 
 ## ast
 
@@ -202,7 +203,7 @@ Open gates: none.
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
 | wld-camera-framing | Add focus tracking, shot composition, group framing and camera paths | pr | large | pending | wld-camera-rigs, wld-sequence-tracks |  |  |
-| wld-camera-rigs | Add gameplay camera rigs with priority blending, collision, confinement and shake | pr | large | pending | fnd-scene-extract, fnd-script-builtins |  |  |
+| wld-camera-rigs | Add gameplay camera rigs with priority blending, collision, confinement and shake | pr | large | pending | fnd-components-split, fnd-scene-extract, fnd-script-builtins |  |  |
 | wld-editor-multiscene | Edit several scenes and regions of large worlds | pr | large | pending | edt-scene-safety, fnd-editor-controller-modules, wld-editor-organise |  |  |
 | wld-editor-organise | Add prefab editing, grouping, hide and pick lock, and scene templates to the editor | pr | large | pending | edt-outliner, edt-shell-registries, fnd-editor-controller-modules, wld-prefab-links |  |  |
 | wld-entity-state | Add entity tags, object layers, active state and entity data layers | pr | large | pending | fnd-scene-extract, fnd-script-builtins |  |  |
@@ -220,8 +221,8 @@ Open gates: none.
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| ani-2d-skeletal | Add 2D skeletal rigging and skinned sprites | pr | large | pending | geo-sprite-assets |  |  |
-| ani-baked-instancing | Bake animation banks and vertex textures and draw animated crowds instanced | pr | large | pending | none | yes |  |
+| ani-2d-skeletal | Add 2D skeletal rigging and skinned sprites | pr | large | pending | fnd-components-split, geo-sprite-assets |  |  |
+| ani-baked-instancing | Bake animation banks and vertex textures and draw animated crowds instanced | pr | large | pending | fnd-components-split | yes |  |
 | ani-clip-curves-sync | Add clip float curves, sync markers, phase matching and keyframe reduction | pr | few-medium | pending | ani-graph-core |  |  |
 | ani-constraints | Add aim, twist, chain IK, transform constraint and bone override pose nodes | pr | large | pending | ani-graph-core |  |  |
 | ani-crowd-performance | Cull, throttle, parallelise and share animation evaluation and add bone LOD | pr | large | pending | none |  |  |
@@ -335,7 +336,7 @@ Open gates: none.
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
 | plt-app-lifecycle | Deliver application lifecycle events, a close veto and a frame rate cap | pr | few-medium | pending | none |  |  |
 | plt-build-configs | Add saved build configurations and Linux cross-packaging from Windows | pr | few-medium | pending | plt-server-build |  |  |
-| plt-game-cpu | Add significance-based update throttling and main-thread async helpers for game code | pr | few-medium | pending | none |  |  |
+| plt-game-cpu | Add significance-based update throttling and main-thread async helpers for game code | pr | few-medium | pending | fnd-components-split |  |  |
 | plt-scalability | Add quality presets, per-feature scalability groups and device profiles | pr | large | pending | plt-app-lifecycle, ren-resolution-scale |  |  |
 | plt-server-build | Add a paced, unbounded headless server run and a dedicated-server package | pr | large | pending | plt-server-gpu-free | yes |  |
 | plt-server-gpu-free | Remove the wgpu dependency from the simulation crates | pr | few-medium | pending | fnd-scene-extract |  |  |
@@ -343,7 +344,7 @@ Open gates: none.
 | plt-store-services | Add one game-side online services interface with Steam leaderboards, friends, presence and overlay | pr | large | pending | net-backend-services, net-social | yes |  |
 | plt-xr-composition | Add compositor quad layers, hidden-area masking, depth submission, refresh rate and blend mode | pr | large | pending | plt-xr-host | yes |  |
 | plt-xr-host | Run OpenXR from the engine host and render the game scene to both eyes | pr | large | pending | none | yes |  |
-| plt-xr-interaction | Add XR grab and select, locomotion, UI ray pointer and a keyboard and mouse simulator | pr | large | pending | plt-xr-host |  |  |
+| plt-xr-interaction | Add XR grab and select, locomotion, UI ray pointer and a keyboard and mouse simulator | pr | large | pending | fnd-components-split, plt-xr-host |  |  |
 
 ## Dependency graph
 
@@ -429,196 +430,199 @@ graph TD
   n77["edt-snapping-pivots"]
   n78["edt-undo-history"]
   n79["edt-view-modes"]
-  n80["fnd-editor-controller-modules"]
-  n81["fnd-scene-extract"]
-  n82["fnd-script-builtins"]
-  n83["gam-ability-extensions"]
-  n84["gam-data-assets"]
-  n85["gam-debug-tools"]
-  n86["gam-game-framework"]
-  n87["gam-input-actions"]
-  n88["gam-input-devices"]
-  n89["gam-interaction-damage"]
-  n90["gam-script-authoring"]
-  n91["gam-time-timers"]
-  n92["geo-2d-drawing"]
-  n93["geo-decals"]
-  n94["geo-foliage-authoring"]
-  n95["geo-foliage-rendering"]
-  n96["geo-instance-data"]
-  n97["geo-lod-visibility"]
-  n98["geo-mesh-geometry"]
-  n99["geo-proxy-bake"]
-  n100["geo-spline-meshes"]
-  n101["geo-spline-terrain"]
-  n102["geo-splines"]
-  n103["geo-sprite-assets"]
-  n104["geo-sprite-import"]
-  n105["geo-terrain-surface"]
-  n106["geo-terrain-tools"]
-  n107["geo-tile-painting"]
-  n108["geo-tilemap-features"]
-  n109["geo-viewport-brushes"]
-  n110["lit-2d-shadows"]
-  n111["lit-editor-tools"]
-  n112["lit-gpu-bake"]
-  n113["lit-light-properties"]
-  n114["lit-lightmap-shading"]
-  n115["lit-planar-translucent-reflections"]
-  n116["lit-probe-capture"]
-  n117["lit-probe-shapes"]
-  n118["lit-probe-volume"]
-  n119["lit-rt-geometry"]
-  n120["lit-rt-hit-lighting"]
-  n121["lit-screen-space"]
-  n122["lit-shadow-budget"]
-  n123["lit-shared-wind"]
-  n124["lit-sky-sources"]
-  n125["lit-time-of-day"]
-  n126["lit-translucent-particles"]
-  n127["mat-authoring-diagnostics"]
-  n128["mat-displacement"]
-  n129["mat-graph-nodes"]
-  n130["mat-graph-outputs"]
-  n131["mat-lit-response"]
-  n132["mat-params-instances"]
-  n133["mat-pipeline-disk-cache"]
-  n134["mat-pipeline-warmup"]
-  n135["mat-render-state"]
-  n136["mat-render-targets"]
-  n137["mat-samplers-uv"]
-  n138["mat-scene-inputs"]
-  n139["mat-surface-detail"]
-  n140["mat-terrain-decals"]
-  n141["mat-texture-cook-settings"]
-  n142["mat-texture-import"]
-  n143["mat-ui-light-textures"]
-  n144["net-ability-replication"]
-  n145["net-backend-services"]
-  n146["net-content-delivery"]
-  n147["net-diagnostics"]
-  n148["net-host-migration"]
-  n149["net-http-client"]
-  n150["net-level-travel"]
-  n151["net-lobby-connect"]
-  n152["net-match-replay"]
-  n153["net-multiplayer-authoring"]
-  n154["net-online-identity"]
-  n155["net-physics-prediction"]
-  n156["net-predicted-movement"]
-  n157["net-remote-presentation"]
-  n158["net-replication-objects"]
-  n159["net-script-api"]
-  n160["net-session-lifecycle"]
-  n161["net-social"]
-  n162["net-telemetry-reports"]
-  n163["phy-2d-collision"]
-  n164["phy-body-properties"]
-  n165["phy-character-modes"]
-  n166["phy-cloth-rope"]
-  n167["phy-collision-authoring"]
-  n168["phy-contact-data"]
-  n169["phy-destruction-structure"]
-  n170["phy-editor-tools"]
-  n171["phy-fields-wind"]
-  n172["phy-forces-motion"]
-  n173["phy-threading-batch"]
-  n174["plt-app-lifecycle"]
-  n175["plt-build-configs"]
-  n176["plt-game-cpu"]
-  n177["plt-scalability"]
-  n178["plt-server-build"]
-  n179["plt-server-gpu-free"]
-  n180["plt-server-signals"]
-  n181["plt-store-services"]
-  n182["plt-xr-composition"]
-  n183["plt-xr-host"]
-  n184["plt-xr-interaction"]
-  n185["ren-antialiasing"]
-  n186["ren-camera-views"]
-  n187["ren-capture"]
-  n188["ren-debug-views"]
-  n189["ren-fsr"]
-  n190["ren-gpu-capture"]
-  n191["ren-lens-effects"]
-  n192["ren-parallel-record"]
-  n193["ren-resolution-scale"]
-  n194["ren-take-replay"]
-  n195["ren-view-layers"]
-  n196["uiu-box-styles-assets"]
-  n197["uiu-components"]
-  n198["uiu-controls"]
-  n199["uiu-debug-tools"]
-  n200["uiu-designer"]
-  n201["uiu-designer-timeline"]
-  n202["uiu-drag-menus"]
-  n203["uiu-effects"]
-  n204["uiu-events-playback"]
-  n205["uiu-input-prompts"]
-  n206["uiu-layout-scaling"]
-  n207["uiu-lists"]
-  n208["uiu-localization-io"]
-  n209["uiu-paint-api"]
-  n210["uiu-pointer-platform"]
-  n211["uiu-render-cache"]
-  n212["uiu-screens-focus"]
-  n213["uiu-surfaces-markers"]
-  n214["uiu-text-effects"]
-  n215["uiu-text-layout"]
-  n216["uiu-vector-atlas"]
-  n217["vfx-cpu-particles-events"]
-  n218["vfx-effect-instances"]
-  n219["vfx-effect-scalability"]
-  n220["vfx-effect-shaders"]
-  n221["vfx-emission-shapes"]
-  n222["vfx-emission-timing"]
-  n223["vfx-module-stack"]
-  n224["vfx-particle-appearance"]
-  n225["vfx-particle-motion"]
-  n226["vfx-particle-shading"]
-  n227["vfx-preview-templates"]
-  n228["vfx-screen-effects"]
-  n229["vfx-trails-lines"]
-  n230["vfx-water-flow"]
-  n231["vfx-water-interaction"]
-  n232["vfx-water-surface"]
-  n233["wld-camera-framing"]
-  n234["wld-camera-rigs"]
-  n235["wld-editor-multiscene"]
-  n236["wld-editor-organise"]
-  n237["wld-entity-state"]
-  n238["wld-prefab-links"]
-  n239["wld-prefab-spawn"]
-  n240["wld-scene-loading"]
-  n241["wld-script-world-api"]
-  n242["wld-sequence-assets"]
-  n243["wld-sequence-clips"]
-  n244["wld-sequence-editor"]
-  n245["wld-sequence-tracks"]
-  n246["wld-world-build"]
+  n80["fnd-components-split"]
+  n81["fnd-editor-controller-modules"]
+  n82["fnd-scene-extract"]
+  n83["fnd-script-builtins"]
+  n84["gam-ability-extensions"]
+  n85["gam-data-assets"]
+  n86["gam-debug-tools"]
+  n87["gam-game-framework"]
+  n88["gam-input-actions"]
+  n89["gam-input-devices"]
+  n90["gam-interaction-damage"]
+  n91["gam-script-authoring"]
+  n92["gam-time-timers"]
+  n93["geo-2d-drawing"]
+  n94["geo-decals"]
+  n95["geo-foliage-authoring"]
+  n96["geo-foliage-rendering"]
+  n97["geo-instance-data"]
+  n98["geo-lod-visibility"]
+  n99["geo-mesh-geometry"]
+  n100["geo-proxy-bake"]
+  n101["geo-spline-meshes"]
+  n102["geo-spline-terrain"]
+  n103["geo-splines"]
+  n104["geo-sprite-assets"]
+  n105["geo-sprite-import"]
+  n106["geo-terrain-surface"]
+  n107["geo-terrain-tools"]
+  n108["geo-tile-painting"]
+  n109["geo-tilemap-features"]
+  n110["geo-viewport-brushes"]
+  n111["lit-2d-shadows"]
+  n112["lit-editor-tools"]
+  n113["lit-gpu-bake"]
+  n114["lit-light-properties"]
+  n115["lit-lightmap-shading"]
+  n116["lit-planar-translucent-reflections"]
+  n117["lit-probe-capture"]
+  n118["lit-probe-shapes"]
+  n119["lit-probe-volume"]
+  n120["lit-rt-geometry"]
+  n121["lit-rt-hit-lighting"]
+  n122["lit-screen-space"]
+  n123["lit-shadow-budget"]
+  n124["lit-shared-wind"]
+  n125["lit-sky-sources"]
+  n126["lit-time-of-day"]
+  n127["lit-translucent-particles"]
+  n128["mat-authoring-diagnostics"]
+  n129["mat-displacement"]
+  n130["mat-graph-nodes"]
+  n131["mat-graph-outputs"]
+  n132["mat-lit-response"]
+  n133["mat-params-instances"]
+  n134["mat-pipeline-disk-cache"]
+  n135["mat-pipeline-warmup"]
+  n136["mat-render-state"]
+  n137["mat-render-targets"]
+  n138["mat-samplers-uv"]
+  n139["mat-scene-inputs"]
+  n140["mat-surface-detail"]
+  n141["mat-terrain-decals"]
+  n142["mat-texture-cook-settings"]
+  n143["mat-texture-import"]
+  n144["mat-ui-light-textures"]
+  n145["net-ability-replication"]
+  n146["net-backend-services"]
+  n147["net-content-delivery"]
+  n148["net-diagnostics"]
+  n149["net-host-migration"]
+  n150["net-http-client"]
+  n151["net-level-travel"]
+  n152["net-lobby-connect"]
+  n153["net-match-replay"]
+  n154["net-multiplayer-authoring"]
+  n155["net-online-identity"]
+  n156["net-physics-prediction"]
+  n157["net-predicted-movement"]
+  n158["net-remote-presentation"]
+  n159["net-replication-objects"]
+  n160["net-script-api"]
+  n161["net-session-lifecycle"]
+  n162["net-social"]
+  n163["net-telemetry-reports"]
+  n164["phy-2d-collision"]
+  n165["phy-body-properties"]
+  n166["phy-character-modes"]
+  n167["phy-cloth-rope"]
+  n168["phy-collision-authoring"]
+  n169["phy-contact-data"]
+  n170["phy-destruction-structure"]
+  n171["phy-editor-tools"]
+  n172["phy-fields-wind"]
+  n173["phy-forces-motion"]
+  n174["phy-threading-batch"]
+  n175["plt-app-lifecycle"]
+  n176["plt-build-configs"]
+  n177["plt-game-cpu"]
+  n178["plt-scalability"]
+  n179["plt-server-build"]
+  n180["plt-server-gpu-free"]
+  n181["plt-server-signals"]
+  n182["plt-store-services"]
+  n183["plt-xr-composition"]
+  n184["plt-xr-host"]
+  n185["plt-xr-interaction"]
+  n186["ren-antialiasing"]
+  n187["ren-camera-views"]
+  n188["ren-capture"]
+  n189["ren-debug-views"]
+  n190["ren-fsr"]
+  n191["ren-gpu-capture"]
+  n192["ren-lens-effects"]
+  n193["ren-parallel-record"]
+  n194["ren-resolution-scale"]
+  n195["ren-take-replay"]
+  n196["ren-view-layers"]
+  n197["uiu-box-styles-assets"]
+  n198["uiu-components"]
+  n199["uiu-controls"]
+  n200["uiu-debug-tools"]
+  n201["uiu-designer"]
+  n202["uiu-designer-timeline"]
+  n203["uiu-drag-menus"]
+  n204["uiu-effects"]
+  n205["uiu-events-playback"]
+  n206["uiu-input-prompts"]
+  n207["uiu-layout-scaling"]
+  n208["uiu-lists"]
+  n209["uiu-localization-io"]
+  n210["uiu-paint-api"]
+  n211["uiu-pointer-platform"]
+  n212["uiu-render-cache"]
+  n213["uiu-screens-focus"]
+  n214["uiu-surfaces-markers"]
+  n215["uiu-text-effects"]
+  n216["uiu-text-layout"]
+  n217["uiu-vector-atlas"]
+  n218["vfx-cpu-particles-events"]
+  n219["vfx-effect-instances"]
+  n220["vfx-effect-scalability"]
+  n221["vfx-effect-shaders"]
+  n222["vfx-emission-shapes"]
+  n223["vfx-emission-timing"]
+  n224["vfx-module-stack"]
+  n225["vfx-particle-appearance"]
+  n226["vfx-particle-motion"]
+  n227["vfx-particle-shading"]
+  n228["vfx-preview-templates"]
+  n229["vfx-screen-effects"]
+  n230["vfx-trails-lines"]
+  n231["vfx-water-flow"]
+  n232["vfx-water-interaction"]
+  n233["vfx-water-surface"]
+  n234["wld-camera-framing"]
+  n235["wld-camera-rigs"]
+  n236["wld-editor-multiscene"]
+  n237["wld-editor-organise"]
+  n238["wld-entity-state"]
+  n239["wld-prefab-links"]
+  n240["wld-prefab-spawn"]
+  n241["wld-scene-loading"]
+  n242["wld-script-world-api"]
+  n243["wld-sequence-assets"]
+  n244["wld-sequence-clips"]
+  n245["wld-sequence-editor"]
+  n246["wld-sequence-tracks"]
+  n247["wld-world-build"]
   n5 --> n0
   n47 --> n0
-  n239 --> n0
+  n240 --> n0
   n5 --> n1
   n28 --> n1
   n5 --> n2
   n75 --> n3
   n3 --> n4
-  n80 --> n4
-  n165 --> n5
+  n81 --> n4
+  n166 --> n5
   n7 --> n6
   n5 --> n8
   n6 --> n8
   n11 --> n9
   n75 --> n9
-  n80 --> n9
+  n81 --> n9
   n11 --> n10
-  n102 --> n11
+  n103 --> n11
   n5 --> n12
-  n239 --> n12
-  n82 --> n14
+  n240 --> n12
+  n83 --> n14
   n14 --> n15
-  n103 --> n16
+  n80 --> n16
+  n104 --> n16
+  n80 --> n17
   n23 --> n18
   n23 --> n19
   n23 --> n21
@@ -627,26 +631,26 @@ graph TD
   n25 --> n26
   n21 --> n27
   n18 --> n28
-  n165 --> n28
+  n166 --> n28
   n75 --> n29
   n23 --> n30
-  n178 --> n31
+  n179 --> n31
   n75 --> n32
-  n80 --> n32
-  n238 --> n33
-  n240 --> n33
+  n81 --> n32
+  n239 --> n33
+  n241 --> n33
   n33 --> n35
   n37 --> n36
   n39 --> n40
-  n98 --> n40
-  n90 --> n42
+  n99 --> n40
+  n91 --> n42
   n41 --> n44
   n75 --> n44
-  n194 --> n44
+  n195 --> n44
   n51 --> n45
   n55 --> n47
-  n82 --> n47
-  n168 --> n47
+  n83 --> n47
+  n169 --> n47
   n39 --> n49
   n51 --> n50
   n75 --> n50
@@ -670,254 +674,268 @@ graph TD
   n75 --> n68
   n75 --> n69
   n80 --> n69
+  n81 --> n69
   n75 --> n70
-  n167 --> n70
+  n168 --> n70
   n75 --> n71
   n75 --> n72
-  n80 --> n72
+  n81 --> n72
   n75 --> n73
-  n80 --> n73
+  n81 --> n73
   n75 --> n74
-  n80 --> n74
-  n80 --> n75
+  n81 --> n74
+  n81 --> n75
   n75 --> n76
   n75 --> n77
+  n80 --> n77
   n75 --> n78
-  n80 --> n78
+  n81 --> n78
   n75 --> n79
-  n188 --> n79
-  n89 --> n83
-  n144 --> n83
-  n75 --> n84
+  n189 --> n79
+  n90 --> n84
+  n145 --> n84
   n75 --> n85
-  n199 --> n85
-  n237 --> n86
-  n46 --> n88
-  n82 --> n88
-  n87 --> n88
-  n75 --> n90
-  n80 --> n90
-  n91 --> n90
-  n82 --> n91
-  n109 --> n94
-  n123 --> n95
-  n96 --> n97
-  n188 --> n97
-  n75 --> n98
-  n80 --> n98
-  n102 --> n100
-  n100 --> n101
-  n102 --> n101
-  n106 --> n101
-  n75 --> n102
+  n75 --> n86
+  n200 --> n86
+  n238 --> n87
+  n46 --> n89
+  n83 --> n89
+  n88 --> n89
+  n75 --> n91
+  n81 --> n91
+  n92 --> n91
+  n83 --> n92
+  n80 --> n93
+  n110 --> n95
+  n124 --> n96
+  n97 --> n98
+  n189 --> n98
+  n75 --> n99
+  n81 --> n99
+  n103 --> n101
+  n101 --> n102
+  n103 --> n102
+  n107 --> n102
   n75 --> n103
-  n103 --> n104
-  n106 --> n105
-  n75 --> n106
+  n75 --> n104
+  n80 --> n104
+  n80 --> n105
+  n104 --> n105
+  n107 --> n106
   n75 --> n107
-  n80 --> n107
-  n109 --> n107
-  n75 --> n109
-  n80 --> n109
+  n75 --> n108
+  n81 --> n108
+  n110 --> n108
+  n75 --> n110
   n81 --> n110
-  n71 --> n111
-  n75 --> n111
-  n188 --> n111
+  n80 --> n111
+  n82 --> n111
+  n71 --> n112
   n75 --> n112
-  n114 --> n112
-  n113 --> n114
-  n232 --> n115
-  n116 --> n117
-  n114 --> n118
-  n114 --> n120
-  n222 --> n123
-  n116 --> n124
-  n113 --> n125
-  n113 --> n126
-  n75 --> n127
-  n81 --> n127
-  n129 --> n127
-  n188 --> n127
+  n189 --> n112
+  n75 --> n113
+  n115 --> n113
+  n80 --> n114
+  n114 --> n115
+  n233 --> n116
+  n117 --> n118
+  n115 --> n119
+  n115 --> n121
+  n80 --> n124
+  n223 --> n124
+  n117 --> n125
+  n80 --> n126
+  n114 --> n126
+  n114 --> n127
+  n223 --> n127
+  n75 --> n128
+  n82 --> n128
   n130 --> n128
-  n179 --> n129
-  n75 --> n130
-  n129 --> n130
-  n132 --> n130
-  n113 --> n131
-  n132 --> n131
-  n81 --> n132
-  n179 --> n132
-  n134 --> n133
+  n189 --> n128
+  n131 --> n129
+  n180 --> n130
+  n75 --> n131
+  n130 --> n131
+  n133 --> n131
+  n114 --> n132
+  n133 --> n132
+  n82 --> n133
+  n180 --> n133
   n135 --> n134
-  n179 --> n135
-  n82 --> n136
-  n132 --> n137
-  n81 --> n138
-  n132 --> n138
-  n132 --> n139
-  n137 --> n139
-  n93 --> n140
-  n105 --> n140
-  n168 --> n140
-  n39 --> n141
-  n142 --> n141
-  n113 --> n143
-  n132 --> n143
-  n142 --> n143
-  n158 --> n144
-  n154 --> n145
-  n33 --> n146
-  n149 --> n146
-  n199 --> n147
-  n160 --> n148
-  n82 --> n149
-  n158 --> n150
-  n240 --> n150
-  n154 --> n151
-  n158 --> n152
-  n75 --> n153
-  n80 --> n153
-  n160 --> n153
-  n178 --> n153
-  n156 --> n155
-  n164 --> n155
-  n165 --> n155
-  n158 --> n156
+  n136 --> n135
+  n180 --> n136
+  n83 --> n137
+  n133 --> n138
+  n82 --> n139
+  n133 --> n139
+  n133 --> n140
+  n138 --> n140
+  n94 --> n141
+  n106 --> n141
+  n169 --> n141
+  n39 --> n142
+  n143 --> n142
+  n114 --> n144
+  n133 --> n144
+  n143 --> n144
+  n159 --> n145
+  n155 --> n146
+  n33 --> n147
+  n150 --> n147
+  n200 --> n148
+  n161 --> n149
+  n83 --> n150
+  n159 --> n151
+  n241 --> n151
+  n155 --> n152
+  n159 --> n153
+  n75 --> n154
+  n81 --> n154
+  n161 --> n154
+  n179 --> n154
+  n157 --> n156
   n165 --> n156
-  n158 --> n157
-  n239 --> n158
-  n82 --> n159
-  n158 --> n159
-  n158 --> n160
-  n151 --> n161
-  n37 --> n162
-  n149 --> n162
-  n187 --> n162
-  n164 --> n163
-  n75 --> n167
-  n98 --> n167
-  n164 --> n167
-  n164 --> n168
-  n168 --> n169
-  n75 --> n170
-  n166 --> n170
-  n167 --> n170
+  n166 --> n156
+  n159 --> n157
+  n166 --> n157
+  n159 --> n158
+  n240 --> n159
+  n83 --> n160
+  n159 --> n160
+  n159 --> n161
+  n152 --> n162
+  n37 --> n163
+  n150 --> n163
+  n188 --> n163
+  n165 --> n164
+  n75 --> n168
+  n99 --> n168
+  n165 --> n168
+  n165 --> n169
   n169 --> n170
-  n123 --> n171
-  n165 --> n171
-  n169 --> n171
-  n172 --> n171
-  n82 --> n172
-  n164 --> n172
-  n164 --> n173
-  n178 --> n175
-  n174 --> n177
-  n193 --> n177
-  n179 --> n178
-  n81 --> n179
-  n178 --> n180
-  n145 --> n181
-  n161 --> n181
-  n183 --> n182
-  n183 --> n184
-  n135 --> n185
-  n81 --> n186
+  n75 --> n171
+  n167 --> n171
+  n168 --> n171
+  n170 --> n171
+  n124 --> n172
+  n166 --> n172
+  n170 --> n172
+  n173 --> n172
+  n83 --> n173
+  n165 --> n173
+  n165 --> n174
+  n179 --> n176
+  n80 --> n177
+  n175 --> n178
+  n194 --> n178
+  n180 --> n179
+  n82 --> n180
+  n179 --> n181
+  n146 --> n182
+  n162 --> n182
+  n184 --> n183
+  n80 --> n185
+  n184 --> n185
   n136 --> n186
-  n195 --> n186
   n82 --> n187
-  n136 --> n187
-  n135 --> n188
-  n193 --> n189
-  n188 --> n190
-  n81 --> n195
-  n237 --> n195
-  n209 --> n196
-  n209 --> n198
-  n209 --> n199
-  n75 --> n200
-  n80 --> n200
-  n200 --> n201
-  n204 --> n201
-  n209 --> n202
-  n143 --> n203
-  n196 --> n203
-  n88 --> n205
-  n209 --> n205
-  n212 --> n205
-  n209 --> n206
-  n209 --> n207
-  n88 --> n210
-  n209 --> n211
-  n136 --> n213
-  n209 --> n213
-  n209 --> n216
-  n81 --> n217
-  n82 --> n217
-  n225 --> n217
-  n81 --> n218
+  n137 --> n187
+  n196 --> n187
+  n83 --> n188
+  n137 --> n188
+  n136 --> n189
+  n194 --> n190
+  n189 --> n191
+  n80 --> n196
+  n82 --> n196
+  n238 --> n196
+  n210 --> n197
+  n210 --> n199
+  n210 --> n200
+  n75 --> n201
+  n81 --> n201
+  n201 --> n202
+  n205 --> n202
+  n210 --> n203
+  n144 --> n204
+  n197 --> n204
+  n89 --> n206
+  n210 --> n206
+  n213 --> n206
+  n210 --> n207
+  n210 --> n208
+  n89 --> n211
+  n210 --> n212
+  n137 --> n214
+  n210 --> n214
+  n210 --> n217
   n82 --> n218
-  n222 --> n218
-  n239 --> n218
-  n245 --> n218
-  n75 --> n219
-  n81 --> n219
-  n222 --> n219
+  n83 --> n218
+  n226 --> n218
+  n82 --> n219
+  n83 --> n219
+  n223 --> n219
+  n240 --> n219
+  n246 --> n219
+  n75 --> n220
+  n82 --> n220
   n223 --> n220
-  n81 --> n221
-  n222 --> n221
-  n81 --> n222
-  n218 --> n223
-  n224 --> n223
-  n225 --> n223
-  n81 --> n224
-  n222 --> n224
-  n81 --> n225
-  n123 --> n225
-  n222 --> n225
-  n224 --> n226
-  n75 --> n227
-  n222 --> n227
-  n224 --> n227
-  n82 --> n228
-  n138 --> n228
-  n195 --> n228
-  n245 --> n228
-  n81 --> n229
-  n82 --> n229
-  n222 --> n229
-  n232 --> n231
-  n234 --> n233
-  n245 --> n233
-  n81 --> n234
-  n82 --> n234
-  n74 --> n235
+  n224 --> n221
+  n82 --> n222
+  n223 --> n222
+  n82 --> n223
+  n219 --> n224
+  n225 --> n224
+  n226 --> n224
+  n82 --> n225
+  n223 --> n225
+  n82 --> n226
+  n124 --> n226
+  n223 --> n226
+  n225 --> n227
+  n75 --> n228
+  n223 --> n228
+  n225 --> n228
+  n83 --> n229
+  n139 --> n229
+  n196 --> n229
+  n246 --> n229
+  n82 --> n230
+  n83 --> n230
+  n223 --> n230
+  n233 --> n232
+  n235 --> n234
+  n246 --> n234
   n80 --> n235
-  n236 --> n235
-  n72 --> n236
-  n75 --> n236
-  n80 --> n236
-  n238 --> n236
+  n82 --> n235
+  n83 --> n235
+  n74 --> n236
+  n81 --> n236
+  n237 --> n236
+  n72 --> n237
+  n75 --> n237
   n81 --> n237
-  n82 --> n237
-  n237 --> n238
+  n239 --> n237
+  n82 --> n238
+  n83 --> n238
   n238 --> n239
-  n82 --> n240
-  n237 --> n240
-  n241 --> n240
-  n82 --> n241
-  n237 --> n241
-  n239 --> n241
-  n245 --> n242
-  n245 --> n243
-  n71 --> n244
-  n75 --> n244
-  n80 --> n244
-  n243 --> n244
+  n239 --> n240
+  n83 --> n241
+  n238 --> n241
+  n242 --> n241
+  n83 --> n242
+  n238 --> n242
+  n240 --> n242
+  n246 --> n243
+  n246 --> n244
+  n71 --> n245
+  n75 --> n245
   n81 --> n245
-  n132 --> n245
-  n237 --> n245
+  n244 --> n245
+  n82 --> n246
+  n133 --> n246
+  n238 --> n246
   classDef blocked fill:#f8d4d4
-  class n36,n40,n56,n57,n61,n104,n133,n149,n180,n189,n190 blocked
+  class n36,n40,n56,n57,n61,n105,n134,n150,n181,n190,n191 blocked
 ```
 
 ## Nodes
@@ -932,7 +950,7 @@ graph TD
 - Depends on: `ais-movement`, `aud-gameplay-sounds`, `wld-prefab-spawn`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/ai`, `crates/engine-project-logic/src/ai`, `crates/engine-project-sim/src/simulation`, `crates/engine-project/src`, `docs/ai-behavior-trees.md`, `docs/ai-state-trees.md`
+- Paths: `crates/engine-project-core/src/ai`, `crates/engine-project-logic/src/ai`, `crates/engine-project-sim/src/simulation/action_library.rs`, `crates/engine-project/src/action_library.rs`, `docs/ai-behavior-trees.md`, `docs/ai-state-trees.md`
 - PRs: none
 - Issues: none
 
@@ -998,7 +1016,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/defaults.rs`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-editor/src/portable/viewport.rs`, `crates/engine-physics-render/src/extract.rs`, `crates/engine-physics-render/src/lines.rs`, `crates/engine-project-logic/src/ai`, `crates/engine-project-sim/src/simulation/navigation.rs`
+- Paths: `crates/engine-desktop/src/defaults.rs`, `crates/engine-editor/src/portable/panels/debug_draw.rs`, `crates/engine-editor/src/portable/viewport/debug_draw.rs`, `crates/engine-physics-render/src/extract.rs`, `crates/engine-physics-render/src/lines.rs`, `crates/engine-project-logic/src/ai`, `crates/engine-project-sim/src/simulation/navigation.rs`
 - PRs: none
 - Issues: none
 
@@ -1020,7 +1038,7 @@ Acceptance:
 - Depends on: `ais-debug-draw`, `fnd-editor-controller-modules`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor-graph/src/canvas.rs`, `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/portable`, `crates/engine-project-logic/src/ai`, `crates/engine-tooling/src/play_host`, `crates/engine-tooling/src/play_host.rs`, `crates/engine-tooling/src/runtime_entry`
+- Paths: `crates/engine-editor-graph/src/canvas.rs`, `crates/engine-editor/src/controller/live_debug.rs`, `crates/engine-editor/src/portable/live_debug.rs`, `crates/engine-project-logic/src/ai`, `crates/engine-tooling/src/play_host`, `crates/engine-tooling/src/play_host.rs`, `crates/engine-tooling/src/runtime_entry`
 - PRs: none
 - Issues: none
 
@@ -1130,7 +1148,7 @@ Acceptance:
 - Depends on: `ais-pcg-sampling`, `edt-shell-registries`, `fnd-editor-controller-modules`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor-graph/src`, `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/portable`, `crates/engine-pcg/src`, `crates/engine-project-core/src/graphs.rs`, `docs/editor-graph.md`
+- Paths: `crates/engine-editor-graph/src`, `crates/engine-editor/src/controller/pcg_editor.rs`, `crates/engine-editor/src/portable/pcg_editor.rs`, `crates/engine-pcg/src`, `crates/engine-project-core/src/graphs.rs`, `docs/editor-graph.md`
 - PRs: none
 - Issues: none
 
@@ -1198,7 +1216,7 @@ Acceptance:
 - Depends on: `ais-movement`, `wld-prefab-spawn`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/simulation/descriptors.rs`, `crates/engine-project-core/src/simulation/types.rs`, `crates/engine-project-logic/src/ai/perception/runtime.rs`, `crates/engine-project-logic/src/ai/runtime.rs`, `crates/engine-project-logic/src/ai/state_tree/runtime.rs`, `crates/engine-project-sim/src/simulation`
+- Paths: `crates/engine-project-core/src/simulation/descriptors.rs`, `crates/engine-project-core/src/simulation/types.rs`, `crates/engine-project-logic/src/ai/perception/runtime.rs`, `crates/engine-project-logic/src/ai/runtime.rs`, `crates/engine-project-logic/src/ai/state_tree/runtime.rs`, `crates/engine-project-sim/src/simulation/population.rs`
 - PRs: none
 - Issues: none
 
@@ -1242,7 +1260,7 @@ Acceptance:
 - Depends on: `fnd-script-builtins`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-ai/src/behavior_tree`, `crates/engine-ai/src/blackboard.rs`, `crates/engine-ai/src/state_tree`, `crates/engine-project-core/src/scripting/functions.rs`, `crates/engine-project-logic/src/ai`, `crates/engine-project-logic/src/scripting`, `docs/ai-behavior-trees.md`, `docs/ai-state-trees.md`
+- Paths: `crates/engine-ai/src/behavior_tree`, `crates/engine-ai/src/blackboard.rs`, `crates/engine-ai/src/state_tree`, `crates/engine-project-core/src/scripting/functions.rs`, `crates/engine-project-logic/src/ai`, `crates/engine-project-logic/src/scripting/scripted_decisions.rs`, `docs/ai-behavior-trees.md`, `docs/ai-state-trees.md`
 - PRs: none
 - Issues: none
 
@@ -1284,10 +1302,10 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: no
-- Depends on: `geo-sprite-assets`
+- Depends on: `fnd-components-split`, `geo-sprite-assets`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-animation/src`, `crates/engine-project-core/src/schema/components.rs`, `crates/engine-project-sim/src/simulation`, `crates/engine-project/src/runtime/render.rs`, `docs/gameplay2d.md`
+- Paths: `crates/engine-animation/src`, `crates/engine-project-core/src/schema/components/sprite_skin.rs`, `crates/engine-project-sim/src/simulation/2d_skeletal.rs`, `crates/engine-project/src/runtime/render.rs`, `docs/gameplay2d.md`
 - PRs: none
 - Issues: none
 
@@ -1305,10 +1323,10 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: yes, Loads a new binary animation bank from packages and indexes it in shaders.
-- Depends on: none
+- Depends on: `fnd-components-split`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer`, `crates/engine-project-core/src/schema/components.rs`, `crates/engine-project/src/runtime`, `crates/engine-render-pipeline/src`, `crates/engine-tooling/src`
+- Paths: `crates/engine-desktop/src/renderer/baked_instancing.rs`, `crates/engine-project-core/src/schema/components/baked_animation.rs`, `crates/engine-project/src/runtime/baked_instancing.rs`, `crates/engine-render-pipeline/src/baked_instancing.rs`, `crates/engine-tooling/src/baked_instancing.rs`
 - PRs: none
 - Issues: none
 
@@ -1398,7 +1416,7 @@ Acceptance:
 - Depends on: `ani-graph-core`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-animation/src/graph`, `crates/engine-animation/src/ik.rs`, `crates/engine-project-sim/src/simulation/animation_graph.rs`, `crates/engine-project-sim/src/simulation/physics`, `docs/animation-graph.md`
+- Paths: `crates/engine-animation/src/graph`, `crates/engine-animation/src/ik.rs`, `crates/engine-project-sim/src/simulation/animation_graph.rs`, `crates/engine-project-sim/src/simulation/physics/foot_ik.rs`, `docs/animation-graph.md`
 - PRs: none
 - Issues: none
 
@@ -1552,7 +1570,7 @@ Acceptance:
 - Depends on: `ani-clip-curves-sync`, `phy-character-modes`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-animation/src`, `crates/engine-animation/src/clip.rs`, `crates/engine-animation/src/graph`, `crates/engine-project-core/src/simulation/types.rs`, `crates/engine-project-sim/src/simulation/animation.rs`, `crates/engine-project-sim/src/simulation/animation_graph.rs`, `crates/engine-project-sim/src/simulation/mod.rs`, `crates/engine-project-sim/src/simulation/physics`, `crates/engine-project-sim/src/simulation/physics/character.rs`, `docs/animation-graph.md`
+- Paths: `crates/engine-animation/src`, `crates/engine-animation/src/clip.rs`, `crates/engine-animation/src/graph`, `crates/engine-project-core/src/simulation/types.rs`, `crates/engine-project-sim/src/simulation/animation.rs`, `crates/engine-project-sim/src/simulation/animation_graph.rs`, `crates/engine-project-sim/src/simulation/mod.rs`, `crates/engine-project-sim/src/simulation/physics/character.rs`, `docs/animation-graph.md`
 - PRs: none
 - Issues: none
 
@@ -1575,7 +1593,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-animation/src/skeleton.rs`, `crates/engine-editor/src/portable`, `crates/engine-project-core/src/graphs.rs`, `crates/engine-project-core/src/simulation/descriptors.rs`, `crates/engine-project-core/src/simulation/types.rs`, `crates/engine-project-sim/src/simulation/morph.rs`, `crates/engine-project-sim/src/simulation/skinning.rs`
+- Paths: `crates/engine-animation/src/skeleton.rs`, `crates/engine-editor/src/portable/skeleton_modular.rs`, `crates/engine-project-core/src/graphs.rs`, `crates/engine-project-core/src/simulation/descriptors.rs`, `crates/engine-project-core/src/simulation/types.rs`, `crates/engine-project-sim/src/simulation/morph.rs`, `crates/engine-project-sim/src/simulation/skinning.rs`
 - PRs: none
 - Issues: none
 
@@ -1618,7 +1636,7 @@ Acceptance:
 - Depends on: `plt-server-build`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/schema/model.rs`, `crates/engine-project-core/src/schema/project.rs`, `crates/engine-tooling/src/cli`, `crates/engine-tooling/src/compiler`, `crates/engine-tooling/src/packaging`, `crates/engine-tooling/src/packaging.rs`, `crates/engine-tooling/src/runtime_entry.rs`, `docs/desktop-packaging.md`
+- Paths: `crates/engine-project-core/src/schema/model.rs`, `crates/engine-project-core/src/schema/project.rs`, `crates/engine-tooling/src/cli/app_packaging.rs`, `crates/engine-tooling/src/compiler`, `crates/engine-tooling/src/packaging.rs`, `crates/engine-tooling/src/packaging/app_packaging.rs`, `crates/engine-tooling/src/runtime_entry.rs`, `docs/desktop-packaging.md`
 - PRs: none
 - Issues: none
 
@@ -1641,7 +1659,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `fnd-editor-controller-modules`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-assets/src/store.rs`, `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/portable`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-mcp/src/tools/assets.rs`, `crates/engine-project-core/src`, `crates/engine-project/src/document.rs`, `crates/engine-tooling/src/artifacts.rs`, `crates/engine-tooling/src/mcp_tools`
+- Paths: `crates/engine-assets/src/store.rs`, `crates/engine-editor/src/controller/asset_database.rs`, `crates/engine-editor/src/portable/panels/asset_database.rs`, `crates/engine-mcp/src/tools/assets.rs`, `crates/engine-project-core/src/asset_database.rs`, `crates/engine-project/src/document.rs`, `crates/engine-tooling/src/artifacts.rs`, `crates/engine-tooling/src/mcp_tools`
 - PRs: none
 - Issues: none
 
@@ -1665,7 +1683,7 @@ Acceptance:
 - Depends on: `wld-prefab-links`, `wld-scene-loading`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-assets/src/store.rs`, `crates/engine-project-core/src/content`, `crates/engine-project-core/src/content_roots.rs`, `crates/engine-project-core/src/schema`, `crates/engine-tooling/src/cli`, `crates/engine-tooling/src/packaging`, `crates/engine-tooling/src/packaging.rs`, `docs/project-format.md`
+- Paths: `crates/engine-assets/src/store.rs`, `crates/engine-project-core/src/content/content_archive.rs`, `crates/engine-project-core/src/content_roots.rs`, `crates/engine-project-core/src/schema/content_archive.rs`, `crates/engine-tooling/src/cli/content_archive.rs`, `crates/engine-tooling/src/packaging.rs`, `crates/engine-tooling/src/packaging/content_archive.rs`, `docs/project-format.md`
 - PRs: none
 - Issues: none
 
@@ -1689,7 +1707,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-animation/src/clip.rs`, `crates/engine-assets/src`, `crates/engine-project-core/src/content/loaders.rs`, `crates/engine-tooling/src`
+- Paths: `crates/engine-animation/src/clip.rs`, `crates/engine-assets/src`, `crates/engine-project-core/src/content/loaders.rs`, `crates/engine-tooling/src/content_cook.rs`
 - PRs: none
 - Issues: none
 
@@ -1711,7 +1729,7 @@ Acceptance:
 - Depends on: `ast-content-archive`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/content`, `crates/engine-project-core/src/content_roots.rs`, `crates/engine-project/src/runtime`, `crates/engine-steam/src/workshop`, `crates/engine-tooling/src/packaging`
+- Paths: `crates/engine-project-core/src/content/content_packs.rs`, `crates/engine-project-core/src/content_roots.rs`, `crates/engine-project/src/runtime/content_packs.rs`, `crates/engine-steam/src/workshop`, `crates/engine-tooling/src/packaging/content_packs.rs`
 - PRs: none
 - Issues: none
 
@@ -1754,7 +1772,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `Cargo.toml`, `crates/engine-log/Cargo.toml`, `crates/engine-log/src`, `crates/engine-project-core/src/schema/project.rs`, `crates/engine-tooling/src/compiler/cargo.rs`, `crates/engine-tooling/src/packaging`, `crates/engine-tooling/src/packaging.rs`, `crates/engine-tooling/src/runtime_entry.rs`, `docs/desktop-services.md`
+- Paths: `Cargo.toml`, `crates/engine-log/Cargo.toml`, `crates/engine-log/src`, `crates/engine-project-core/src/schema/project.rs`, `crates/engine-tooling/src/compiler/cargo.rs`, `crates/engine-tooling/src/packaging.rs`, `crates/engine-tooling/src/packaging/crash_symbols.rs`, `crates/engine-tooling/src/runtime_entry.rs`, `docs/desktop-services.md`
 - PRs: none
 - Issues: none
 
@@ -1776,7 +1794,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/scheduled_events.rs`, `crates/engine-replay/src/lib.rs`, `crates/engine-tooling/src/cli`, `crates/engine-tooling/src/cli.rs`, `crates/engine-tooling/src/mcp_tools`, `crates/engine-tooling/src/runtime_entry`, `crates/engine-tooling/src/runtime_entry.rs`
+- Paths: `crates/engine-project-core/src/scheduled_events.rs`, `crates/engine-replay/src/lib.rs`, `crates/engine-tooling/src/cli.rs`, `crates/engine-tooling/src/cli/game_tests.rs`, `crates/engine-tooling/src/mcp_tools`, `crates/engine-tooling/src/runtime_entry`, `crates/engine-tooling/src/runtime_entry.rs`
 - PRs: none
 - Issues: none
 
@@ -1798,7 +1816,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-animation/src/clip.rs`, `crates/engine-animation/src/player.rs`, `crates/engine-assets/src/import`, `crates/engine-assets/src/import.rs`, `crates/engine-mcp/src/tools/model_import.rs`, `crates/engine-project-core/src/model_import`, `crates/engine-project-core/src/model_import.rs`, `crates/engine-tooling/src/cli`
+- Paths: `crates/engine-animation/src/clip.rs`, `crates/engine-animation/src/player.rs`, `crates/engine-assets/src/import`, `crates/engine-assets/src/import.rs`, `crates/engine-mcp/src/tools/model_import.rs`, `crates/engine-project-core/src/model_import`, `crates/engine-project-core/src/model_import.rs`, `crates/engine-tooling/src/cli/import_settings.rs`
 - PRs: none
 - Issues: none
 
@@ -1821,7 +1839,7 @@ Acceptance:
 - Depends on: `ast-import-settings`, `geo-mesh-geometry`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-assets/src`, `crates/engine-assets/src/import.rs`, `crates/engine-assets/src/lib.rs`, `crates/engine-mcp/src/tools/model_import.rs`, `crates/engine-project-core/src/model_import`, `crates/engine-project-core/src/model_import.rs`, `crates/engine-tooling/src/cli`
+- Paths: `crates/engine-assets/src`, `crates/engine-assets/src/import.rs`, `crates/engine-assets/src/lib.rs`, `crates/engine-mcp/src/tools/model_import.rs`, `crates/engine-project-core/src/model_import`, `crates/engine-project-core/src/model_import.rs`, `crates/engine-tooling/src/cli/importers.rs`
 - PRs: none
 - Issues: none
 
@@ -1845,7 +1863,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-assets/src/store.rs`, `crates/engine-core/src/app`, `crates/engine-core/src/app.rs`, `crates/engine-core/src/profile.rs`, `crates/engine-desktop/src/present_timing.rs`, `crates/engine-desktop/src/renderer`, `crates/engine-desktop/src/runner`
+- Paths: `crates/engine-assets/src/store.rs`, `crates/engine-core/src/app`, `crates/engine-core/src/app.rs`, `crates/engine-core/src/profile.rs`, `crates/engine-desktop/src/present_timing.rs`, `crates/engine-desktop/src/renderer/perf_markers.rs`, `crates/engine-desktop/src/runner/perf_markers.rs`
 - PRs: none
 - Issues: none
 
@@ -1867,7 +1885,7 @@ Acceptance:
 - Depends on: `gam-script-authoring`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor-graph/src`, `crates/engine-editor/src/portable`, `crates/engine-script/src`, `crates/engine-tooling/src/compiler`, `crates/engine-tooling/src/play_host`, `crates/engine-tooling/src/play_host.rs`
+- Paths: `crates/engine-editor-graph/src`, `crates/engine-editor/src/portable/play_debug.rs`, `crates/engine-script/src`, `crates/engine-tooling/src/compiler`, `crates/engine-tooling/src/play_host`, `crates/engine-tooling/src/play_host.rs`
 - PRs: none
 - Issues: none
 
@@ -1889,7 +1907,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/schema`, `crates/engine-tooling/src/cli`, `crates/engine-tooling/src/cli.rs`
+- Paths: `crates/engine-project-core/src/schema/project_versioning.rs`, `crates/engine-tooling/src/cli.rs`, `crates/engine-tooling/src/cli/project_versioning.rs`
 - PRs: none
 - Issues: none
 
@@ -1911,7 +1929,7 @@ Acceptance:
 - Depends on: `ast-perf-markers`, `edt-shell-registries`, `ren-take-replay`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-core/src/profile.rs`, `crates/engine-desktop/src/present_timing.rs`, `crates/engine-editor/src/portable`, `crates/engine-project-core/src/scheduled_events.rs`, `crates/engine-project-net/src/networking/inspect.rs`, `crates/engine-render-pipeline/src/pipeline.rs`
+- Paths: `crates/engine-core/src/profile.rs`, `crates/engine-desktop/src/present_timing.rs`, `crates/engine-editor/src/portable/timeline_captures.rs`, `crates/engine-project-core/src/scheduled_events.rs`, `crates/engine-project-net/src/networking/inspect.rs`, `crates/engine-render-pipeline/src/pipeline.rs`
 - PRs: none
 - Issues: none
 
@@ -1955,7 +1973,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/input/gamepad.rs`, `crates/engine-desktop/src/runner`, `crates/engine-project-core/src/input`, `crates/engine-project/src`
+- Paths: `crates/engine-desktop/src/input/gamepad.rs`, `crates/engine-desktop/src/runner/gamepad_rumble.rs`, `crates/engine-project-core/src/input`, `crates/engine-project/src/gamepad_rumble.rs`
 - PRs: none
 - Issues: none
 
@@ -1977,7 +1995,7 @@ Acceptance:
 - Depends on: `aud-sound-containers`, `fnd-script-builtins`, `phy-contact-data`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/acoustics`, `crates/engine-project-core/src/scripting`, `crates/engine-project-core/src/simulation/physics/types.rs`, `crates/engine-project-logic/src/scripting/builtins.rs`, `crates/engine-project-sim/src/simulation`, `crates/engine-project/src/audio.rs`, `docs/visual-scripting.md`
+- Paths: `crates/engine-project-core/src/acoustics`, `crates/engine-project-core/src/scripting`, `crates/engine-project-core/src/simulation/physics/types.rs`, `crates/engine-project-logic/src/scripting/builtins.rs`, `crates/engine-project-sim/src/simulation/gameplay_sounds.rs`, `crates/engine-project/src/audio.rs`, `docs/visual-scripting.md`
 - PRs: none
 - Issues: none
 
@@ -2021,7 +2039,7 @@ Acceptance:
 - Depends on: `ast-import-settings`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-assets/src`, `crates/engine-audio/src/decode.rs`, `crates/engine-project-core/src/schema`, `crates/engine-tooling/src/packaging`, `docs/asset-pipeline.md`
+- Paths: `crates/engine-assets/src`, `crates/engine-audio/src/decode.rs`, `crates/engine-project-core/src/schema/import_codec.rs`, `crates/engine-tooling/src/packaging/import_codec.rs`, `docs/asset-pipeline.md`
 - PRs: none
 - Issues: none
 
@@ -2043,7 +2061,7 @@ Acceptance:
 - Depends on: `aud-mix-tree`, `edt-shell-registries`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-audio/src/dsp/fft.rs`, `crates/engine-audio/src/mixer`, `crates/engine-editor/src/portable`, `crates/engine-mcp/src/tools`
+- Paths: `crates/engine-audio/src/dsp/fft.rs`, `crates/engine-audio/src/mixer`, `crates/engine-editor/src/portable/mix_inspection.rs`, `crates/engine-mcp/src/tools/mix_inspection.rs`
 - PRs: none
 - Issues: none
 
@@ -2066,7 +2084,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-audio/src/lib.rs`, `crates/engine-audio/src/mixer`, `crates/engine-audio/src/mixer.rs`, `crates/engine-project-core/src/acoustics`, `crates/engine-project-core/src/schema`, `crates/engine-project/src/audio`, `crates/engine-project/src/audio.rs`
+- Paths: `crates/engine-audio/src/lib.rs`, `crates/engine-audio/src/mixer`, `crates/engine-audio/src/mixer.rs`, `crates/engine-project-core/src/acoustics`, `crates/engine-project-core/src/schema/mix_tree.rs`, `crates/engine-project/src/audio`, `crates/engine-project/src/audio.rs`
 - PRs: none
 - Issues: none
 
@@ -2088,7 +2106,7 @@ Acceptance:
 - Depends on: `aud-playback-control`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-audio/src/mixer`, `crates/engine-audio/src/mixer.rs`, `crates/engine-audio/src/sources.rs`, `crates/engine-project-core/src/sequencer/component.rs`, `crates/engine-project-world/src/sequencer`, `crates/engine-sequencer/src`, `docs/cinematics.md`
+- Paths: `crates/engine-audio/src/mixer`, `crates/engine-audio/src/mixer.rs`, `crates/engine-audio/src/sources.rs`, `crates/engine-project-core/src/sequencer/component.rs`, `crates/engine-project-world/src/sequencer`, `crates/engine-sequencer/src/music_timeline.rs`, `docs/cinematics.md`
 - PRs: none
 - Issues: none
 
@@ -2154,7 +2172,7 @@ Acceptance:
 - Depends on: `aud-playback-control`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/acoustics`, `crates/engine-project-core/src/schema`, `crates/engine-project-ui/src/localization/runtime.rs`, `crates/engine-project/src/audio`, `crates/engine-project/src/audio.rs`, `crates/engine-project/src/runtime/locale.rs`
+- Paths: `crates/engine-project-core/src/acoustics`, `crates/engine-project-core/src/schema/sound_containers.rs`, `crates/engine-project-ui/src/localization/runtime.rs`, `crates/engine-project/src/audio`, `crates/engine-project/src/audio.rs`, `crates/engine-project/src/runtime/locale.rs`
 - PRs: none
 - Issues: none
 
@@ -2201,7 +2219,7 @@ Acceptance:
 - Depends on: `aud-video-playback`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-tooling/src/packaging`, `crates/engine-video/src`, `crates/engine-video/tests`, `docs/video.md`
+- Paths: `crates/engine-tooling/src/packaging/video_codec.rs`, `crates/engine-video/src`, `crates/engine-video/tests`, `docs/video.md`
 - PRs: none
 - Issues: none
 
@@ -2223,7 +2241,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/ui_tree`, `crates/engine-project-core/src/video`, `crates/engine-project-ui/src/ui_tree`, `crates/engine-project/src/video.rs`, `crates/engine-video/src`, `docs/video.md`
+- Paths: `crates/engine-project-core/src/ui_tree/video_playback.rs`, `crates/engine-project-core/src/video`, `crates/engine-project-ui/src/ui_tree/video_playback.rs`, `crates/engine-project/src/video.rs`, `crates/engine-video/src`, `docs/video.md`
 - PRs: none
 - Issues: none
 
@@ -2313,7 +2331,7 @@ Acceptance:
 - Depends on: `ani-clip-curves-sync`, `edt-shell-registries`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-animation/src`, `crates/engine-editor/src/portable`
+- Paths: `crates/engine-animation/src`, `crates/engine-editor/src/portable/anim_clip_editor.rs`
 - PRs: none
 - Issues: none
 
@@ -2333,7 +2351,7 @@ Acceptance:
 - Depends on: `ani-clip-curves-sync`, `edt-shell-registries`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-animation/src`, `crates/engine-animation/src/graph/runtime.rs`, `crates/engine-editor-graph/src/canvas`, `crates/engine-editor-graph/src/canvas.rs`, `crates/engine-editor/src/portable`, `crates/engine-editor/src/portable/graph.rs`, `crates/engine-mcp/src/tools`, `crates/engine-project-core/src/graphs.rs`, `crates/engine-project-sim/src/simulation/animation_graph.rs`
+- Paths: `crates/engine-animation/src`, `crates/engine-animation/src/graph/runtime.rs`, `crates/engine-editor-graph/src/canvas`, `crates/engine-editor-graph/src/canvas.rs`, `crates/engine-editor/src/portable/graph.rs`, `crates/engine-mcp/src/tools/anim_editors.rs`, `crates/engine-project-core/src/graphs.rs`, `crates/engine-project-sim/src/simulation/animation_graph.rs`
 - PRs: none
 - Issues: none
 
@@ -2354,7 +2372,7 @@ Acceptance:
 - Depends on: `ani-retarget-setup`, `ani-skeleton-modular`, `edt-shell-registries`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-animation/src`, `crates/engine-editor/src/portable`
+- Paths: `crates/engine-animation/src`, `crates/engine-editor/src/portable/anim_skeleton_viewer.rs`
 - PRs: none
 - Issues: none
 
@@ -2374,7 +2392,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/portable`, `crates/engine-mcp/src/tools/assets.rs`, `crates/engine-mcp/src/tools/project.rs`, `crates/engine-project-core/src/schema/validate.rs`, `crates/engine-tooling/src/cli/project.rs`
+- Paths: `crates/engine-editor/src/portable/audit.rs`, `crates/engine-mcp/src/tools/assets.rs`, `crates/engine-mcp/src/tools/project.rs`, `crates/engine-project-core/src/schema/validate.rs`, `crates/engine-tooling/src/cli/project.rs`
 - PRs: none
 - Issues: none
 
@@ -2396,7 +2414,7 @@ Acceptance:
 - Depends on: `edt-inspector`, `edt-shell-registries`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor-settings/src/lib.rs`, `crates/engine-editor/src/lib.rs`, `crates/engine-editor/src/portable/mod.rs`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-editor/src/portable/viewport.rs`, `crates/engine-script/src`, `crates/engine-tooling/src/cli/editor.rs`, `crates/engine/src/lib.rs`, `examples/native-extension`
+- Paths: `crates/engine-editor-settings/src/lib.rs`, `crates/engine-editor/src/lib.rs`, `crates/engine-editor/src/portable/mod.rs`, `crates/engine-editor/src/portable/panels/extensions.rs`, `crates/engine-editor/src/portable/viewport/extensions.rs`, `crates/engine-script/src`, `crates/engine-tooling/src/cli/editor.rs`, `crates/engine/src/lib.rs`, `examples/native-extension`
 - PRs: none
 - Issues: none
 
@@ -2419,7 +2437,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`
 - Aliases: none
 - Repos: none
-- Paths: `Cargo.toml`, `crates/engine-editor/src/portable`, `crates/engine-editor/src/portable/viewport.rs`, `crates/engine-mesh-edit`, `crates/engine-project-core/src/rendering3d/geometry.rs`
+- Paths: `Cargo.toml`, `crates/engine-editor/src/portable/viewport/geometry.rs`, `crates/engine-mesh-edit`, `crates/engine-project-core/src/rendering3d/geometry.rs`
 - PRs: none
 - Issues: none
 
@@ -2441,7 +2459,7 @@ Acceptance:
 - Depends on: `ast-import-settings`, `ast-importers`, `edt-shell-registries`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-assets/src/import`, `crates/engine-assets/src/import.rs`, `crates/engine-editor/src/portable`, `crates/engine-mcp/src/tools/model_import.rs`, `crates/engine-project-core/src/model_import`
+- Paths: `crates/engine-assets/src/import`, `crates/engine-assets/src/import.rs`, `crates/engine-editor/src/portable/import.rs`, `crates/engine-mcp/src/tools/model_import.rs`, `crates/engine-project-core/src/model_import`
 - PRs: none
 - Issues: none
 
@@ -2460,10 +2478,10 @@ Acceptance:
 - Size: few-medium
 - Status: pending
 - Security: no
-- Depends on: `edt-shell-registries`, `fnd-editor-controller-modules`
+- Depends on: `edt-shell-registries`, `fnd-components-split`, `fnd-editor-controller-modules`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-project-core/src/catalog.rs`, `crates/engine-project-core/src/schema/components.rs`
+- Paths: `crates/engine-editor/src/controller/inspector.rs`, `crates/engine-editor/src/portable/panels/inspector.rs`, `crates/engine-project-core/src/schema/components/descriptors.rs`
 - PRs: none
 - Issues: none
 
@@ -2486,7 +2504,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `phy-collision-authoring`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/portable`, `crates/engine-mesh-lod/src`, `crates/engine-project-core/src/rendering3d/mesh.rs`, `crates/engine-project-core/src/simulation/physics/types.rs`, `crates/engine-tooling/src/cli`
+- Paths: `crates/engine-editor/src/portable/mesh_tools.rs`, `crates/engine-mesh-lod/src`, `crates/engine-project-core/src/rendering3d/mesh.rs`, `crates/engine-project-core/src/simulation/physics/types.rs`, `crates/engine-tooling/src/cli/mesh_tools.rs`
 - PRs: none
 - Issues: none
 
@@ -2508,7 +2526,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor-settings/src/lib.rs`, `crates/engine-editor/src/portable/mod.rs`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-editor/src/portable/picking.rs`, `crates/engine-editor/src/portable/viewport.rs`
+- Paths: `crates/engine-editor-settings/src/lib.rs`, `crates/engine-editor/src/portable/panels/navigation.rs`, `crates/engine-editor/src/portable/picking.rs`, `crates/engine-editor/src/portable/viewport/navigation.rs`
 - PRs: none
 - Issues: none
 
@@ -2531,7 +2549,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `fnd-editor-controller-modules`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor-settings/src/lib.rs`, `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-editor/src/portable/selection.rs`, `crates/engine-project/src/document.rs`
+- Paths: `crates/engine-editor-settings/src/lib.rs`, `crates/engine-editor/src/controller/outliner.rs`, `crates/engine-editor/src/portable/panels/outliner.rs`, `crates/engine-editor/src/portable/selection.rs`, `crates/engine-project/src/document.rs`
 - PRs: none
 - Issues: none
 
@@ -2554,7 +2572,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `fnd-editor-controller-modules`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/portable/mod.rs`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-log/src`, `crates/engine-tooling/src/compiler`, `crates/engine-tooling/src/play_host.rs`, `crates/engine-tooling/src/runtime_entry.rs`
+- Paths: `crates/engine-editor/src/controller/play_session.rs`, `crates/engine-editor/src/portable/panels/play_session.rs`, `crates/engine-log/src`, `crates/engine-tooling/src/compiler`, `crates/engine-tooling/src/play_host.rs`, `crates/engine-tooling/src/runtime_entry.rs`
 - PRs: none
 - Issues: none
 
@@ -2577,7 +2595,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `fnd-editor-controller-modules`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/portable/disk.rs`, `crates/engine-project-core/src/schema/files.rs`, `crates/engine-project-core/src/schema/model.rs`, `crates/engine-project/src`, `crates/engine-project/src/document.rs`, `crates/engine-tooling/src/cli/scene.rs`
+- Paths: `crates/engine-editor/src/controller/scene_safety.rs`, `crates/engine-editor/src/portable/disk.rs`, `crates/engine-project-core/src/schema/files.rs`, `crates/engine-project-core/src/schema/model.rs`, `crates/engine-project/src/document.rs`, `crates/engine-tooling/src/cli/scene.rs`
 - PRs: none
 - Issues: none
 
@@ -2600,7 +2618,7 @@ Acceptance:
 - Depends on: `fnd-editor-controller-modules`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/Cargo.toml`, `crates/engine-editor/src/portable/graph.rs`, `crates/engine-editor/src/portable/mod.rs`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-editor/src/portable/tests.rs`, `crates/engine-editor/src/portable/viewport.rs`
+- Paths: `crates/engine-editor/Cargo.toml`, `crates/engine-editor/src/portable/graph.rs`, `crates/engine-editor/src/portable/mod.rs`, `crates/engine-editor/src/portable/panels`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-editor/src/portable/tests.rs`, `crates/engine-editor/src/portable/viewport`, `crates/engine-editor/src/portable/viewport.rs`
 - PRs: none
 - Issues: none
 
@@ -2610,6 +2628,7 @@ Acceptance:
 - [ ] Does an egui harness test register a panel from its own module and see it drawn, without editing a central panel list?
 - [ ] Does a test register a command from its own module, run it by its key binding and find it in the command registry?
 - [ ] With no new registrations, do the existing engine-editor tests pass and W/E/R keep their actions?
+- [ ] Is each editor panel in its own file under portable/panels/, with panels.rs left as a small registry, and each viewport tool in its own file under portable/viewport/, so a new panel or tool is added as a new file?
 
 ### edt-shell-ux: Add docking, rebindable keys, global search and a project settings window to the editor
 
@@ -2641,10 +2660,10 @@ Acceptance:
 - Size: few-medium
 - Status: pending
 - Security: no
-- Depends on: `edt-shell-registries`
+- Depends on: `edt-shell-registries`, `fnd-components-split`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor-settings/src/lib.rs`, `crates/engine-editor/src/portable/gizmo.rs`, `crates/engine-editor/src/portable/picking.rs`, `crates/engine-editor/src/portable/selection.rs`, `crates/engine-editor/src/portable/viewport.rs`, `crates/engine-project-core/src/schema/components.rs`
+- Paths: `crates/engine-editor-settings/src/lib.rs`, `crates/engine-editor/src/portable/gizmo.rs`, `crates/engine-editor/src/portable/picking.rs`, `crates/engine-editor/src/portable/selection.rs`, `crates/engine-editor/src/portable/viewport/snapping_pivots.rs`, `crates/engine-project-core/src/schema/components/transform.rs`
 - PRs: none
 - Issues: none
 
@@ -2666,7 +2685,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `fnd-editor-controller-modules`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/portable/panels.rs`
+- Paths: `crates/engine-editor/src/controller/undo_history.rs`, `crates/engine-editor/src/portable/panels/undo_history.rs`
 - PRs: none
 - Issues: none
 
@@ -2685,7 +2704,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `ren-debug-views`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer`, `crates/engine-editor/src/portable/mod.rs`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-project-core/src/rendering3d`, `crates/engine-render-pipeline/src`
+- Paths: `crates/engine-desktop/src/renderer/view_modes.rs`, `crates/engine-editor/src/portable/panels/view_modes.rs`, `crates/engine-project-core/src/rendering3d/view_modes.rs`, `crates/engine-render-pipeline/src/view_modes.rs`
 - PRs: none
 - Issues: none
 
@@ -2696,6 +2715,26 @@ Acceptance:
 - [ ] Does a toggle test show each feature or debug overlay, physics shapes included, removed from the preview frame?
 - [ ] Does choosing a resolution, aspect or quality preset change the preview target size and settings, with 640x360 lit as the default?
 - [ ] Are game and screenshot outputs unchanged when no view mode is set (existing render tests pass)?
+
+### fnd-components-split: Split the component schema into one module per feature
+
+- Group: ren
+- Kind: pr
+- Size: few-medium
+- Status: pending
+- Security: no
+- Depends on: none
+- Aliases: none
+- Repos: none
+- Paths: `crates/engine-project-core/src/schema/components`, `crates/engine-project-core/src/schema/components.rs`
+- PRs: none
+- Issues: none
+
+> [foundation] Priority high. Mechanical split with no behaviour change, so component features stop writing one file.
+
+Acceptance:
+- [ ] Do the component types live in per-feature modules under schema/components/, with components.rs left as module declarations, re-exports and the Components struct, so a later feature adds its own file?
+- [ ] Is the split mechanical: public paths, serialized scene and prefab documents and all existing engine-project-core tests unchanged in `cargo test -p engine-project-core --locked`?
 
 ### fnd-editor-controller-modules: Split the editor controller into feature modules with an extension point
 
@@ -2717,6 +2756,7 @@ Acceptance:
 - [ ] Does each feature keep its state and operations in its own module under controller/, shown by a test that registers a new module without editing other features?
 - [ ] Do the existing engine-editor tests pass with undo, save, selection and play behaviour unchanged?
 - [ ] Does a test add an optional PlayHost capability with existing hosts compiling unchanged?
+- [ ] Is controller.rs split into one file per command group under controller/, so a new command group is added as a new file without editing another group's file?
 
 ### fnd-scene-extract: Split 3D scene extraction into modules
 
@@ -2748,7 +2788,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/scripting`, `crates/engine-project-core/src/scripting/functions.rs`, `crates/engine-project-logic/src/scripting`, `crates/engine-project-logic/src/scripting/builtins.rs`, `crates/engine-project-logic/src/scripting/register.rs`, `crates/engine-project/src`
+- Paths: `crates/engine-project-core/src/scripting`, `crates/engine-project-core/src/scripting/functions.rs`, `crates/engine-project-logic/src/scripting/builtins.rs`, `crates/engine-project-logic/src/scripting/register.rs`, `crates/engine-project/src/script_builtins.rs`
 - PRs: none
 - Issues: none
 
@@ -2771,7 +2811,7 @@ Acceptance:
 - Depends on: `gam-interaction-damage`, `net-ability-replication`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-gameplay/src/ability`, `crates/engine-project-logic/src/gameplay`, `crates/engine-project-net/src`, `docs/gameplay-abilities.md`
+- Paths: `crates/engine-gameplay/src/ability`, `crates/engine-project-logic/src/gameplay`, `crates/engine-project-net/src/ability_extensions.rs`, `docs/gameplay-abilities.md`
 - PRs: none
 - Issues: none
 
@@ -2793,7 +2833,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`
 - Aliases: none
 - Repos: none
-- Paths: `Cargo.toml`, `crates/engine-editor/src/portable`, `crates/engine-mcp/src/tools`, `crates/engine-project-core/src`, `crates/engine-project-core/src/catalog.rs`, `crates/engine-project-core/src/schema/project.rs`, `crates/engine-reflect-derive`, `docs/project-format.md`
+- Paths: `Cargo.toml`, `crates/engine-editor/src/portable/data_assets.rs`, `crates/engine-mcp/src/tools/data_assets.rs`, `crates/engine-project-core/src/catalog.rs`, `crates/engine-project-core/src/schema/project.rs`, `crates/engine-reflect-derive`, `docs/project-format.md`
 - PRs: none
 - Issues: none
 
@@ -2816,7 +2856,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `uiu-debug-tools`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/portable`, `crates/engine-mcp/src/tools`, `crates/engine-project-core/src`, `crates/engine-project-sim/src/simulation/physics/debug_view.rs`, `crates/engine-project/src/runtime`, `docs`
+- Paths: `crates/engine-editor/src/portable/debug_tools.rs`, `crates/engine-mcp/src/tools/debug_tools.rs`, `crates/engine-project-core/src/debug_tools.rs`, `crates/engine-project-sim/src/simulation/physics/debug_view.rs`, `crates/engine-project/src/runtime/debug_tools.rs`, `docs/debug_tools.rs`
 - PRs: none
 - Issues: none
 
@@ -2838,7 +2878,7 @@ Acceptance:
 - Depends on: `wld-entity-state`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/networking/components.rs`, `crates/engine-project-core/src/runtime`, `crates/engine-project-net/src`, `crates/engine-project/src/runtime/construct.rs`, `crates/engine-project/src/runtime/scene.rs`, `docs/using-the-engine.md`
+- Paths: `crates/engine-project-core/src/networking/components.rs`, `crates/engine-project-core/src/runtime`, `crates/engine-project-net/src/game_framework.rs`, `crates/engine-project/src/runtime/construct.rs`, `crates/engine-project/src/runtime/scene.rs`, `docs/using-the-engine.md`
 - PRs: none
 - Issues: none
 
@@ -2883,7 +2923,7 @@ Acceptance:
 - Depends on: `aud-gamepad-rumble`, `fnd-script-builtins`, `gam-input-actions`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/input`, `crates/engine-desktop/src/runner`, `crates/engine-project-core/src/input`, `crates/engine-project-logic/src/scripting/builtins.rs`, `crates/engine-project-ui/src/remap_ui.rs`, `crates/engine-project-ui/src/ui_tree`, `docs/custom-input.md`, `docs/desktop-input-ui.md`
+- Paths: `crates/engine-desktop/src/input`, `crates/engine-desktop/src/runner/input_devices.rs`, `crates/engine-project-core/src/input`, `crates/engine-project-logic/src/scripting/builtins.rs`, `crates/engine-project-ui/src/remap_ui.rs`, `crates/engine-project-ui/src/ui_tree/input_devices.rs`, `docs/custom-input.md`, `docs/desktop-input-ui.md`
 - PRs: none
 - Issues: none
 
@@ -2928,7 +2968,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `fnd-editor-controller-modules`, `gam-time-timers`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor-graph/src`, `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/portable/graph.rs`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-project-logic/src/scripting/runtime`, `crates/engine-script/src/graph`, `docs/editor-hot-reload.md`, `docs/visual-scripting.md`
+- Paths: `crates/engine-editor-graph/src`, `crates/engine-editor/src/controller/script_authoring.rs`, `crates/engine-editor/src/portable/graph.rs`, `crates/engine-editor/src/portable/panels/script_authoring.rs`, `crates/engine-project-logic/src/scripting/runtime`, `crates/engine-script/src/graph`, `docs/editor-hot-reload.md`, `docs/visual-scripting.md`
 - PRs: none
 - Issues: none
 
@@ -2951,7 +2991,7 @@ Acceptance:
 - Depends on: `fnd-script-builtins`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-core/src/app.rs`, `crates/engine-desktop/src/runner`, `crates/engine-desktop/src/runner.rs`, `crates/engine-project-core/src/runtime`, `crates/engine-project-logic/src/scripting`, `crates/engine-project/src/runtime/lifecycle.rs`, `crates/engine-script/src/graph`, `crates/engine-script/src/text/instance`, `docs/scripting.md`
+- Paths: `crates/engine-core/src/app.rs`, `crates/engine-desktop/src/runner.rs`, `crates/engine-desktop/src/runner/time_timers.rs`, `crates/engine-project-core/src/runtime`, `crates/engine-project-logic/src/scripting/time_timers.rs`, `crates/engine-project/src/runtime/lifecycle.rs`, `crates/engine-script/src/graph`, `crates/engine-script/src/text/instance`, `docs/scripting.md`
 - PRs: none
 - Issues: none
 
@@ -2971,10 +3011,10 @@ Acceptance:
 - Size: few-medium
 - Status: pending
 - Security: no
-- Depends on: none
+- Depends on: `fnd-components-split`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/sprite`, `crates/engine-desktop/src/renderer/sprite.rs`, `crates/engine-project-core/src/content/geometry.rs`, `crates/engine-project-core/src/schema/components.rs`, `crates/engine-project/src/runtime/render.rs`
+- Paths: `crates/engine-desktop/src/renderer/sprite`, `crates/engine-desktop/src/renderer/sprite.rs`, `crates/engine-project-core/src/content/geometry.rs`, `crates/engine-project-core/src/schema/components/sprite.rs`, `crates/engine-project/src/runtime/render.rs`
 - PRs: none
 - Issues: none
 
@@ -3018,7 +3058,7 @@ Acceptance:
 - Depends on: `geo-viewport-brushes`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/portable/viewport.rs`, `crates/engine-foliage/src`, `crates/engine-mcp/src/tools/foliage.rs`, `crates/engine-project-core/src/world/foliage`, `crates/engine-project-sim/src/simulation/physics`, `crates/engine-project-world/src/world/foliage`
+- Paths: `crates/engine-editor/src/portable/viewport/foliage_authoring.rs`, `crates/engine-foliage/src`, `crates/engine-mcp/src/tools/foliage.rs`, `crates/engine-project-core/src/world/foliage`, `crates/engine-project-sim/src/simulation/physics/foliage_authoring.rs`, `crates/engine-project-world/src/world/foliage`
 - PRs: none
 - Issues: none
 
@@ -3039,7 +3079,7 @@ Acceptance:
 - Depends on: `lit-shared-wind`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-foliage/src/types.rs`, `crates/engine-tooling/src`, `crates/engine-world-render/src/foliage`, `crates/engine-world-render/src/foliage.rs`
+- Paths: `crates/engine-foliage/src/types.rs`, `crates/engine-tooling/src/foliage_rendering.rs`, `crates/engine-world-render/src/foliage`, `crates/engine-world-render/src/foliage.rs`
 - PRs: none
 - Issues: none
 
@@ -3061,7 +3101,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/defaults.rs`, `crates/engine-project-core/src/rendering3d/mesh.rs`, `crates/engine-render-pipeline/src/builtin/mesh`, `crates/engine-render-pipeline/src/builtin/mesh.rs`, `crates/engine-render-pipeline/src/context.rs`, `crates/engine-render-pipeline/src/instancing.rs`, `crates/engine-render-pipeline/src/wgsl/mesh.wgsl`
+- Paths: `crates/engine-desktop/src/defaults.rs`, `crates/engine-project-core/src/rendering3d/mesh.rs`, `crates/engine-render-pipeline/src/builtin/mesh.rs`, `crates/engine-render-pipeline/src/builtin/mesh/instance_data.rs`, `crates/engine-render-pipeline/src/context.rs`, `crates/engine-render-pipeline/src/instancing.rs`, `crates/engine-render-pipeline/src/wgsl/mesh.wgsl`
 - PRs: none
 - Issues: none
 
@@ -3082,7 +3122,7 @@ Acceptance:
 - Depends on: `geo-instance-data`, `ren-debug-views`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/scene3d/lod.rs`, `crates/engine-project-core/src/rendering3d/mesh.rs`, `crates/engine-render-pipeline/src/pipeline.rs`, `crates/engine-render-pipeline/src/visibility`, `crates/engine-render-pipeline/src/wgsl/mesh.wgsl`, `crates/engine-world-render/src/foliage`
+- Paths: `crates/engine-desktop/src/renderer/scene3d/lod.rs`, `crates/engine-project-core/src/rendering3d/lod_visibility.rs`, `crates/engine-render-pipeline/src/pipeline.rs`, `crates/engine-render-pipeline/src/visibility`, `crates/engine-render-pipeline/src/wgsl/mesh.wgsl`, `crates/engine-world-render/src/foliage`
 - PRs: none
 - Issues: none
 
@@ -3105,7 +3145,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `fnd-editor-controller-modules`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-assets/src/import`, `crates/engine-assets/src/import.rs`, `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-mcp/src/tools/model_import.rs`, `crates/engine-project-core/src/model_import`, `crates/engine-project-sim/src/simulation/skinning.rs`
+- Paths: `crates/engine-assets/src/import`, `crates/engine-assets/src/import.rs`, `crates/engine-editor/src/controller/mesh_geometry.rs`, `crates/engine-editor/src/portable/panels/mesh_geometry.rs`, `crates/engine-mcp/src/tools/model_import.rs`, `crates/engine-project-core/src/model_import`, `crates/engine-project-sim/src/simulation/skinning.rs`
 - PRs: none
 - Issues: none
 
@@ -3127,7 +3167,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/scene3d/lod.rs`, `crates/engine-lightmap/src`, `crates/engine-mcp/src/tools/streaming/hlod.rs`, `crates/engine-mesh-lod/src`, `crates/engine-mesh-lod/src/hlod.rs`, `crates/engine-project-world/src/world/streaming/partition`, `crates/engine-project-world/src/world/streaming/partition/proxy.rs`, `crates/engine-render-pipeline/src/builtin/mesh`, `crates/engine-render-pipeline/src/wgsl/lit.wgsl`, `crates/engine-tooling/src`, `docs/streaming.md`
+- Paths: `crates/engine-desktop/src/renderer/scene3d/lod.rs`, `crates/engine-lightmap/src`, `crates/engine-mcp/src/tools/streaming/hlod.rs`, `crates/engine-mesh-lod/src`, `crates/engine-mesh-lod/src/hlod.rs`, `crates/engine-project-world/src/world/streaming/partition`, `crates/engine-project-world/src/world/streaming/partition/proxy.rs`, `crates/engine-render-pipeline/src/builtin/mesh/proxy_bake.rs`, `crates/engine-render-pipeline/src/wgsl/lit.wgsl`, `crates/engine-tooling/src/proxy_bake.rs`, `docs/streaming.md`
 - PRs: none
 - Issues: none
 
@@ -3149,7 +3189,7 @@ Acceptance:
 - Depends on: `geo-splines`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/content`, `crates/engine-project-core/src/world`, `crates/engine-project-world/src/world`, `crates/engine-project/src/runtime/render.rs`
+- Paths: `crates/engine-project-core/src/content/spline_meshes.rs`, `crates/engine-project-core/src/world`, `crates/engine-project-world/src/world`, `crates/engine-project/src/runtime/render.rs`
 - PRs: none
 - Issues: none
 
@@ -3210,10 +3250,10 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: yes, Processes untrusted project image data into atlases and collision outlines.
-- Depends on: `edt-shell-registries`
+- Depends on: `edt-shell-registries`, `fnd-components-split`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-assets/src`, `crates/engine-desktop/src/renderer/sprite`, `crates/engine-desktop/src/renderer/sprite.rs`, `crates/engine-editor/src/portable`, `crates/engine-mcp/src/tools/assets.rs`, `crates/engine-project-core/src/content`, `crates/engine-project-core/src/schema/components.rs`, `crates/engine-project-core/src/schema/validate.rs`, `crates/engine-project/src/runtime/render.rs`, `crates/engine-tooling/src`, `docs/gameplay2d.md`
+- Paths: `crates/engine-assets/src`, `crates/engine-desktop/src/renderer/sprite`, `crates/engine-desktop/src/renderer/sprite.rs`, `crates/engine-editor/src/portable/sprite_assets.rs`, `crates/engine-mcp/src/tools/assets.rs`, `crates/engine-project-core/src/content/sprite_assets.rs`, `crates/engine-project-core/src/schema/components/sprite.rs`, `crates/engine-project-core/src/schema/validate.rs`, `crates/engine-project/src/runtime/render.rs`, `crates/engine-tooling/src/sprite_assets.rs`, `docs/gameplay2d.md`
 - PRs: none
 - Issues: none
 
@@ -3232,10 +3272,10 @@ Acceptance:
 - Size: large
 - Status: blocked (Owner decision: Whether to add a third-party Aseprite or PSD parser dependency (licence and deny.toml review) or write the parsers in the engine.)
 - Security: yes, New parsers for untrusted binary art files.
-- Depends on: `geo-sprite-assets`
+- Depends on: `fnd-components-split`, `geo-sprite-assets`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-assets/src`, `crates/engine-desktop/src/renderer/sprite.rs`, `crates/engine-project-core/src/content`, `crates/engine-project-core/src/schema/components.rs`, `crates/engine-tooling/src`, `docs/gameplay2d.md`
+- Paths: `crates/engine-assets/src`, `crates/engine-desktop/src/renderer/sprite.rs`, `crates/engine-project-core/src/content/sprite_import.rs`, `crates/engine-project-core/src/schema/components/sprite.rs`, `crates/engine-tooling/src/sprite_import.rs`, `docs/gameplay2d.md`
 - PRs: none
 - Issues: none
 
@@ -3280,7 +3320,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/portable`, `crates/engine-mcp/src/tools/terrain.rs`, `crates/engine-project-world/src/world/terrain`, `crates/engine-terrain/src`, `crates/engine-terrain/src/asset.rs`, `crates/engine-terrain/src/brush.rs`, `crates/engine-terrain/src/heightfield.rs`, `crates/engine-tooling/src/cli`, `crates/engine-water/src/river.rs`
+- Paths: `crates/engine-editor/src/portable/terrain_tools.rs`, `crates/engine-mcp/src/tools/terrain.rs`, `crates/engine-project-world/src/world/terrain`, `crates/engine-terrain/src`, `crates/engine-terrain/src/asset.rs`, `crates/engine-terrain/src/brush.rs`, `crates/engine-terrain/src/heightfield.rs`, `crates/engine-tooling/src/cli/terrain_tools.rs`, `crates/engine-water/src/river.rs`
 - PRs: none
 - Issues: none
 
@@ -3303,7 +3343,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `fnd-editor-controller-modules`, `geo-viewport-brushes`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-editor/src/portable/picking.rs`, `crates/engine-editor/src/portable/viewport.rs`, `crates/engine-mcp/src/tools/tilemap.rs`, `crates/engine-project/src/document.rs`, `crates/engine-tilemap/src`
+- Paths: `crates/engine-editor/src/controller/tile_painting.rs`, `crates/engine-editor/src/portable/panels/tile_painting.rs`, `crates/engine-editor/src/portable/picking.rs`, `crates/engine-editor/src/portable/viewport/tile_painting.rs`, `crates/engine-mcp/src/tools/tilemap.rs`, `crates/engine-project/src/document/tile_paint.rs`, `crates/engine-tilemap/src`
 - PRs: none
 - Issues: none
 
@@ -3346,7 +3386,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `fnd-editor-controller-modules`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-editor/src/portable/picking.rs`, `crates/engine-editor/src/portable/viewport.rs`, `crates/engine-foliage/src`, `crates/engine-foliage/src/paint.rs`, `crates/engine-mcp/src/tools/foliage.rs`, `crates/engine-mcp/src/tools/terrain.rs`, `crates/engine-project-world/src/world/foliage`, `crates/engine-project/src/document.rs`, `crates/engine-terrain/src/brush.rs`
+- Paths: `crates/engine-editor/src/controller/viewport_brushes.rs`, `crates/engine-editor/src/portable/panels/viewport_brushes.rs`, `crates/engine-editor/src/portable/picking.rs`, `crates/engine-editor/src/portable/viewport/viewport_brushes.rs`, `crates/engine-foliage/src`, `crates/engine-foliage/src/paint.rs`, `crates/engine-mcp/src/tools/foliage.rs`, `crates/engine-mcp/src/tools/terrain.rs`, `crates/engine-project-world/src/world/foliage`, `crates/engine-project/src/document.rs`, `crates/engine-terrain/src/brush.rs`
 - PRs: none
 - Issues: none
 
@@ -3365,10 +3405,10 @@ Acceptance:
 - Size: few-medium
 - Status: pending
 - Security: no
-- Depends on: `fnd-scene-extract`
+- Depends on: `fnd-components-split`, `fnd-scene-extract`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/sprite.rs`, `crates/engine-project-core/src/lighting2d.rs`, `crates/engine-project-core/src/schema/components.rs`, `crates/engine-project/src/runtime/render3d/lit2d.rs`, `crates/engine-render-pipeline/src/sprite_lighting`
+- Paths: `crates/engine-desktop/src/renderer/sprite.rs`, `crates/engine-project-core/src/lighting2d.rs`, `crates/engine-project-core/src/schema/components/occluder2d.rs`, `crates/engine-project/src/runtime/render3d/lit2d.rs`, `crates/engine-render-pipeline/src/sprite_lighting`
 - PRs: none
 - Issues: none
 
@@ -3390,7 +3430,7 @@ Acceptance:
 - Depends on: `edt-navigation`, `edt-shell-registries`, `ren-debug-views`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/portable/gizmo.rs`, `crates/engine-editor/src/portable/mod.rs`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-editor/src/portable/viewport.rs`, `crates/engine-render-pipeline/src/overlay.rs`, `crates/engine-render-pipeline/src/wgsl`
+- Paths: `crates/engine-editor/src/portable/gizmo.rs`, `crates/engine-editor/src/portable/panels/editor_tools.rs`, `crates/engine-editor/src/portable/viewport/editor_tools.rs`, `crates/engine-render-pipeline/src/overlay.rs`, `crates/engine-render-pipeline/src/wgsl/editor_tools.wgsl`
 - PRs: none
 - Issues: none
 
@@ -3432,10 +3472,10 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: no
-- Depends on: none
+- Depends on: `fnd-components-split`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/scene3d.rs`, `crates/engine-project-core/src/lights.rs`, `crates/engine-project-core/src/rendering3d/mesh.rs`, `crates/engine-project-core/src/schema/components.rs`, `crates/engine-project-core/src/schema/light_docs.rs`, `crates/engine-render-pipeline/src/lights.rs`, `crates/engine-render-pipeline/src/shadows.rs`, `crates/engine-render-pipeline/src/wgsl/clusters.wgsl`, `crates/engine-render-pipeline/src/wgsl/lighting.wgsl`, `crates/engine-sequencer/src/timeline.rs`
+- Paths: `crates/engine-desktop/src/renderer/scene3d.rs`, `crates/engine-project-core/src/lights.rs`, `crates/engine-project-core/src/rendering3d/mesh.rs`, `crates/engine-project-core/src/schema/components/light.rs`, `crates/engine-project-core/src/schema/light_docs.rs`, `crates/engine-render-pipeline/src/lights.rs`, `crates/engine-render-pipeline/src/shadows.rs`, `crates/engine-render-pipeline/src/wgsl/clusters.wgsl`, `crates/engine-render-pipeline/src/wgsl/lighting.wgsl`, `crates/engine-sequencer/src/timeline.rs`
 - PRs: none
 - Issues: none
 
@@ -3611,7 +3651,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/rt.rs`, `crates/engine-desktop/src/renderer/rt.wgsl`, `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-project-core/src/rendering3d/screen_space.rs`, `crates/engine-project-core/src/schema/post_docs.rs`, `crates/engine-render-pipeline/src/builtin`, `crates/engine-render-pipeline/src/targets.rs`, `crates/engine-render-pipeline/src/wgsl`
+- Paths: `crates/engine-desktop/src/renderer/rt.rs`, `crates/engine-desktop/src/renderer/rt.wgsl`, `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-project-core/src/rendering3d/screen_space.rs`, `crates/engine-project-core/src/schema/post_docs.rs`, `crates/engine-render-pipeline/src/builtin/screen_space.rs`, `crates/engine-render-pipeline/src/targets.rs`, `crates/engine-render-pipeline/src/wgsl/screen_space.wgsl`
 - PRs: none
 - Issues: none
 
@@ -3653,10 +3693,10 @@ Acceptance:
 - Size: few-medium
 - Status: pending
 - Security: no
-- Depends on: `vfx-emission-timing`
+- Depends on: `fnd-components-split`, `vfx-emission-timing`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-foliage/src/wind.rs`, `crates/engine-project-core/src/particles.rs`, `crates/engine-project-core/src/rendering3d/weather.rs`, `crates/engine-project-core/src/schema/components.rs`, `crates/engine-project-core/src/simulation/physics/deformables/cloth.rs`, `crates/engine-project/src/runtime/weather/particles.rs`, `crates/engine-render-pipeline/src/particles/sim.rs`
+- Paths: `crates/engine-foliage/src/wind.rs`, `crates/engine-project-core/src/particles/shared_wind.rs`, `crates/engine-project-core/src/rendering3d/weather.rs`, `crates/engine-project-core/src/schema/components/wind.rs`, `crates/engine-project-core/src/simulation/physics/deformables/cloth.rs`, `crates/engine-project/src/runtime/weather/particles.rs`, `crates/engine-render-pipeline/src/particles/sim.rs`
 - PRs: none
 - Issues: none
 
@@ -3678,7 +3718,7 @@ Acceptance:
 - Depends on: `lit-probe-capture`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/atmosphere.rs`, `crates/engine-desktop/src/renderer/clouds.rs`, `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-project-core/src/rendering3d/volumetrics.rs`, `crates/engine-project-core/src/schema/post_docs.rs`, `crates/engine-render-pipeline/src/atmosphere`, `crates/engine-render-pipeline/src/indirect/data.rs`, `crates/engine-render-pipeline/src/lighting/sky.rs`, `crates/engine-render-pipeline/src/wgsl`, `crates/engine-tooling/src/lightmap`
+- Paths: `crates/engine-desktop/src/renderer/atmosphere.rs`, `crates/engine-desktop/src/renderer/clouds.rs`, `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-project-core/src/rendering3d/volumetrics.rs`, `crates/engine-project-core/src/schema/post_docs.rs`, `crates/engine-render-pipeline/src/atmosphere`, `crates/engine-render-pipeline/src/indirect/data.rs`, `crates/engine-render-pipeline/src/lighting/sky.rs`, `crates/engine-render-pipeline/src/wgsl/sky_sources.wgsl`, `crates/engine-tooling/src/lightmap`
 - PRs: none
 - Issues: none
 
@@ -3698,10 +3738,10 @@ Acceptance:
 - Size: few-medium
 - Status: pending
 - Security: no
-- Depends on: `lit-light-properties`
+- Depends on: `fnd-components-split`, `lit-light-properties`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/rendering3d`, `crates/engine-project-core/src/schema/components.rs`, `crates/engine-project/src/runtime/weather`, `crates/engine-project/src/runtime/weather.rs`, `crates/engine-sequencer/src/timeline.rs`
+- Paths: `crates/engine-project-core/src/rendering3d/time_of_day.rs`, `crates/engine-project-core/src/schema/components/time_of_day.rs`, `crates/engine-project/src/runtime/weather`, `crates/engine-project/src/runtime/weather.rs`, `crates/engine-sequencer/src/timeline.rs`
 - PRs: none
 - Issues: none
 
@@ -3720,10 +3760,10 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: no
-- Depends on: `lit-light-properties`
+- Depends on: `lit-light-properties`, `vfx-emission-timing`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-project-core/src/particles.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-render-pipeline/src/particles`, `crates/engine-render-pipeline/src/wgsl/lighting.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl`, `crates/engine-render-pipeline/src/wgsl/shadow.wgsl`
+- Paths: `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-project-core/src/particles/translucent_particles.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-render-pipeline/src/particles/translucent_particles.rs`, `crates/engine-render-pipeline/src/wgsl/lighting.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl`, `crates/engine-render-pipeline/src/wgsl/shadow.wgsl`
 - PRs: none
 - Issues: none
 
@@ -3745,7 +3785,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `fnd-scene-extract`, `mat-graph-nodes`, `ren-debug-views`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor-graph/src/canvas.rs`, `crates/engine-editor/src/portable/graph.rs`, `crates/engine-editor/src/portable/mod.rs`, `crates/engine-editor/src/portable/viewport.rs`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/mesh.rs`, `crates/engine-render-pipeline/src/builtin/mesh`, `crates/engine-render-pipeline/src/shader.rs`
+- Paths: `crates/engine-editor-graph/src/canvas.rs`, `crates/engine-editor/src/portable/graph.rs`, `crates/engine-editor/src/portable/viewport/authoring_diagnostics.rs`, `crates/engine-project/src/runtime/render3d/mesh.rs`, `crates/engine-render-pipeline/src/builtin/mesh/authoring_diagnostics.rs`, `crates/engine-render-pipeline/src/shader.rs`
 - PRs: none
 - Issues: none
 
@@ -3811,7 +3851,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `mat-graph-nodes`, `mat-params-instances`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/portable/graph.rs`, `crates/engine-material-graph/src`, `crates/engine-project-core/src/graphs.rs`, `crates/engine-project/src/runtime/render3d`, `docs/material-graph.md`
+- Paths: `crates/engine-editor/src/portable/graph.rs`, `crates/engine-material-graph/src`, `crates/engine-project-core/src/graphs.rs`, `crates/engine-project/src/runtime/render3d/graph_outputs.rs`, `docs/material-graph.md`
 - PRs: none
 - Issues: none
 
@@ -3856,7 +3896,7 @@ Acceptance:
 - Depends on: `fnd-scene-extract`, `plt-server-gpu-free`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/rendering3d/frame.rs`, `crates/engine-project-core/src/rendering3d/mesh.rs`, `crates/engine-project-core/src/schema`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/mesh.rs`, `crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs`, `crates/engine-render-pipeline/src/builtin/mesh/upload.rs`, `crates/engine-render-pipeline/src/shader.rs`, `crates/engine-render-pipeline/src/wgsl/material_bindings.wgsl`
+- Paths: `crates/engine-project-core/src/rendering3d/frame.rs`, `crates/engine-project-core/src/rendering3d/mesh.rs`, `crates/engine-project-core/src/schema/params_instances.rs`, `crates/engine-project/src/runtime/render3d/mesh.rs`, `crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs`, `crates/engine-render-pipeline/src/builtin/mesh/upload.rs`, `crates/engine-render-pipeline/src/shader.rs`, `crates/engine-render-pipeline/src/wgsl/material_bindings.wgsl`
 - PRs: none
 - Issues: none
 
@@ -3902,7 +3942,7 @@ Acceptance:
 - Depends on: `mat-render-state`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/defaults.rs`, `crates/engine-desktop/src/renderer`, `crates/engine-desktop/src/renderer/mod.rs`, `crates/engine-desktop/src/runner.rs`, `crates/engine-project-core/src/schema/project.rs`, `crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs`
+- Paths: `crates/engine-desktop/src/defaults.rs`, `crates/engine-desktop/src/renderer/mod.rs`, `crates/engine-desktop/src/runner.rs`, `crates/engine-project-core/src/schema/project.rs`, `crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs`
 - PRs: none
 - Issues: none
 
@@ -3990,7 +4030,7 @@ Acceptance:
 - Depends on: `fnd-scene-extract`, `mat-params-instances`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/render.rs`, `crates/engine-project-core/src/rendering3d`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/mesh.rs`, `crates/engine-project/src/runtime/render3d/post.rs`, `crates/engine-render-pipeline/src/builtin/mesh`, `crates/engine-render-pipeline/src/context.rs`, `crates/engine-render-pipeline/src/shader.rs`, `crates/engine-render-pipeline/src/targets.rs`, `crates/engine-render-pipeline/src/wgsl/material_bindings.wgsl`, `crates/engine-render-pipeline/src/wgsl/opaque_snapshot.wgsl`
+- Paths: `crates/engine-desktop/src/renderer/render.rs`, `crates/engine-project-core/src/rendering3d/scene_inputs.rs`, `crates/engine-project/src/runtime/render3d/mesh.rs`, `crates/engine-project/src/runtime/render3d/post.rs`, `crates/engine-render-pipeline/src/builtin/mesh/scene_inputs.rs`, `crates/engine-render-pipeline/src/context.rs`, `crates/engine-render-pipeline/src/shader.rs`, `crates/engine-render-pipeline/src/targets.rs`, `crates/engine-render-pipeline/src/wgsl/material_bindings.wgsl`, `crates/engine-render-pipeline/src/wgsl/opaque_snapshot.wgsl`
 - PRs: none
 - Issues: none
 
@@ -4056,7 +4096,7 @@ Acceptance:
 - Depends on: `ast-import-settings`, `mat-texture-import`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/content/loaders.rs`, `crates/engine-project-core/src/schema`, `crates/engine-tooling/src`
+- Paths: `crates/engine-project-core/src/content/loaders.rs`, `crates/engine-project-core/src/schema/texture_cook_settings.rs`, `crates/engine-tooling/src/texture_cook_settings.rs`
 - PRs: none
 - Issues: none
 
@@ -4100,7 +4140,7 @@ Acceptance:
 - Depends on: `lit-light-properties`, `mat-params-instances`, `mat-texture-import`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/content/loaders.rs`, `crates/engine-project-core/src/lights.rs`, `crates/engine-project-core/src/ui_tree`, `crates/engine-project-ui/src/ui_tree`, `crates/engine-render-pipeline/src/indirect`, `crates/engine-render-pipeline/src/lights.rs`, `crates/engine-render-pipeline/src/wgsl/lighting.wgsl`, `crates/engine-ui-render/src`
+- Paths: `crates/engine-project-core/src/content/loaders.rs`, `crates/engine-project-core/src/lights.rs`, `crates/engine-project-core/src/ui_tree/ui_light_textures.rs`, `crates/engine-project-ui/src/ui_tree/ui_light_textures.rs`, `crates/engine-render-pipeline/src/indirect`, `crates/engine-render-pipeline/src/lights.rs`, `crates/engine-render-pipeline/src/wgsl/lighting.wgsl`, `crates/engine-ui-render/src`
 - PRs: none
 - Issues: none
 
@@ -4165,7 +4205,7 @@ Acceptance:
 - Depends on: `ast-content-archive`, `net-http-client`
 - Aliases: none
 - Repos: none
-- Paths: `Cargo.toml`, `crates/engine-content-delivery`, `crates/engine-project/src`, `crates/engine-tooling/src/packaging`
+- Paths: `Cargo.toml`, `crates/engine-content-delivery`, `crates/engine-project/src/content_delivery.rs`, `crates/engine-tooling/src/packaging/content_delivery.rs`
 - PRs: none
 - Issues: none
 
@@ -4188,7 +4228,7 @@ Acceptance:
 - Depends on: `uiu-debug-tools`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-net-replication/src/server`, `crates/engine-net-replication/src/telemetry.rs`, `crates/engine-project-net/src/networking/inspect.rs`, `crates/engine-project-net/src/networking/status.rs`, `crates/engine-project-ui/src`
+- Paths: `crates/engine-net-replication/src/server`, `crates/engine-net-replication/src/telemetry.rs`, `crates/engine-project-net/src/networking/inspect.rs`, `crates/engine-project-net/src/networking/status.rs`, `crates/engine-project-ui/src/diagnostics.rs`
 - PRs: none
 - Issues: none
 
@@ -4230,7 +4270,7 @@ Acceptance:
 - Depends on: `fnd-script-builtins`
 - Aliases: none
 - Repos: none
-- Paths: `Cargo.toml`, `crates/engine-http`, `crates/engine-project-logic/src/scripting`, `crates/engine-project/src`, `crates/engine/src/lib.rs`
+- Paths: `Cargo.toml`, `crates/engine-http`, `crates/engine-project-logic/src/scripting/http_client.rs`, `crates/engine-project/src/http_client.rs`, `crates/engine/src/lib.rs`
 - PRs: none
 - Issues: none
 
@@ -4253,7 +4293,7 @@ Acceptance:
 - Depends on: `net-replication-objects`, `wld-scene-loading`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-net/src/networking/delta`, `crates/engine-project-net/src/networking/mod.rs`, `crates/engine-project-world/src`, `crates/engine-project/src/runtime/scene.rs`
+- Paths: `crates/engine-project-net/src/networking/delta`, `crates/engine-project-net/src/networking/mod.rs`, `crates/engine-project-world/src/level_travel.rs`, `crates/engine-project/src/runtime/scene.rs`
 - PRs: none
 - Issues: none
 
@@ -4320,7 +4360,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `fnd-editor-controller-modules`, `net-session-lifecycle`, `plt-server-build`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/portable`, `crates/engine-tooling/src/play_host.rs`, `templates`
+- Paths: `crates/engine-editor/src/controller/multiplayer_authoring.rs`, `crates/engine-editor/src/portable/multiplayer_authoring.rs`, `crates/engine-tooling/src/play_host.rs`, `templates`
 - PRs: none
 - Issues: none
 
@@ -4366,7 +4406,7 @@ Acceptance:
 - Depends on: `net-predicted-movement`, `phy-body-properties`, `phy-character-modes`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-net-predict/src`, `crates/engine-physics/Cargo.toml`, `crates/engine-physics/src/world.rs`, `crates/engine-project-net/src/networking`, `crates/engine-project-net/src/networking/attach.rs`, `crates/engine-project-net/src/networking/delta`, `crates/engine-project-net/src/networking/replica.rs`, `crates/engine-project-sim/src`, `crates/engine-project-sim/src/simulation/physics/character.rs`, `crates/engine-project-sim/src/simulation/physics/mod.rs`, `crates/engine-project-sim/src/simulation/physics/stepping.rs`, `docs/networking-prediction.md`, `docs/physics.md`
+- Paths: `crates/engine-net-predict/src`, `crates/engine-physics/Cargo.toml`, `crates/engine-physics/src/world.rs`, `crates/engine-project-net/src/networking`, `crates/engine-project-net/src/networking/attach.rs`, `crates/engine-project-net/src/networking/delta`, `crates/engine-project-net/src/networking/replica.rs`, `crates/engine-project-sim/src/simulation/physics/character.rs`, `crates/engine-project-sim/src/simulation/physics/mod.rs`, `crates/engine-project-sim/src/simulation/physics/stepping.rs`, `docs/networking-prediction.md`, `docs/physics.md`
 - PRs: none
 - Issues: none
 
@@ -4456,7 +4496,7 @@ Acceptance:
 - Depends on: `fnd-script-builtins`, `net-replication-objects`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-logic/src/scripting`, `crates/engine-script/src`
+- Paths: `crates/engine-project-logic/src/scripting/script_api.rs`, `crates/engine-script/src`
 - PRs: none
 - Issues: none
 
@@ -4635,7 +4675,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `geo-mesh-geometry`, `phy-body-properties`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-destruction/src`, `crates/engine-editor/src/native`, `crates/engine-editor/src/portable`, `crates/engine-physics/src/dim3.rs`, `crates/engine-physics/src/features/debug`, `crates/engine-project-core/src/simulation/physics/types.rs`, `crates/engine-project-sim/src/simulation/physics/bodies.rs`, `crates/engine-project-sim/src/simulation/physics/debug_view.rs`, `docs/editor-scene.md`, `docs/physics.md`
+- Paths: `crates/engine-destruction/src`, `crates/engine-editor/src/native`, `crates/engine-editor/src/portable/collision_authoring.rs`, `crates/engine-physics/src/dim3.rs`, `crates/engine-physics/src/features/debug`, `crates/engine-project-core/src/simulation/physics/types.rs`, `crates/engine-project-sim/src/simulation/physics/bodies.rs`, `crates/engine-project-sim/src/simulation/physics/debug_view.rs`, `docs/editor-scene.md`, `docs/physics.md`
 - PRs: none
 - Issues: none
 
@@ -4701,7 +4741,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `phy-cloth-rope`, `phy-collision-authoring`, `phy-destruction-structure`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/native`, `crates/engine-editor/src/portable`, `crates/engine-project-core/src/simulation/physics/deformables/cloth.rs`, `crates/engine-project-core/src/simulation/physics/destruction/component.rs`, `crates/engine-project-core/src/simulation/physics/ragdoll/component.rs`, `crates/engine-project-sim/src/simulation/physics/destruction/api.rs`, `docs/editor-scene.md`
+- Paths: `crates/engine-editor/src/native`, `crates/engine-editor/src/portable/editor_tools.rs`, `crates/engine-project-core/src/simulation/physics/deformables/cloth.rs`, `crates/engine-project-core/src/simulation/physics/destruction/component.rs`, `crates/engine-project-core/src/simulation/physics/ragdoll/component.rs`, `crates/engine-project-sim/src/simulation/physics/destruction/api.rs`, `docs/editor-scene.md`
 - PRs: none
 - Issues: none
 
@@ -4722,7 +4762,7 @@ Acceptance:
 - Depends on: `lit-shared-wind`, `phy-character-modes`, `phy-destruction-structure`, `phy-forces-motion`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/particles.rs`, `crates/engine-project-core/src/simulation/physics`, `crates/engine-project-sim/src/simulation/physics`, `crates/engine-project-world/src/world/foliage`, `crates/engine-render-pipeline/src/particles`, `crates/engine-xpbd/src/world.rs`, `docs/physics.md`, `docs/rendering-particles.md`
+- Paths: `crates/engine-project-core/src/particles/fields_wind.rs`, `crates/engine-project-core/src/simulation/physics`, `crates/engine-project-sim/src/simulation/physics/fields_wind.rs`, `crates/engine-project-world/src/world/foliage`, `crates/engine-render-pipeline/src/particles/fields_wind.rs`, `crates/engine-xpbd/src/world.rs`, `docs/particles-fields-wind.md`, `docs/physics.md`
 - PRs: none
 - Issues: none
 
@@ -4811,7 +4851,7 @@ Acceptance:
 - Depends on: `plt-server-build`
 - Aliases: none
 - Repos: none
-- Paths: `.github/workflows/ci.yml`, `crates/engine-platform/src/lib.rs`, `crates/engine-project-core/src/schema/project.rs`, `crates/engine-tooling/src/cli`, `crates/engine-tooling/src/cli.rs`, `crates/engine-tooling/src/compiler`, `crates/engine-tooling/src/packaging`, `crates/engine-tooling/src/packaging.rs`, `docs/desktop-packaging.md`
+- Paths: `.github/workflows/ci.yml`, `crates/engine-platform/src/lib.rs`, `crates/engine-project-core/src/schema/project.rs`, `crates/engine-tooling/src/cli.rs`, `crates/engine-tooling/src/cli/build_configs.rs`, `crates/engine-tooling/src/compiler`, `crates/engine-tooling/src/packaging.rs`, `crates/engine-tooling/src/packaging/build_configs.rs`, `docs/desktop-packaging.md`
 - PRs: none
 - Issues: none
 
@@ -4830,10 +4870,10 @@ Acceptance:
 - Size: few-medium
 - Status: pending
 - Security: no
-- Depends on: none
+- Depends on: `fnd-components-split`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-animation/src`, `crates/engine-core/src`, `crates/engine-cpu/src`, `crates/engine-project-core/src/schema/components.rs`, `crates/engine-project-sim/src/simulation`, `crates/engine/src/lib.rs`, `docs/threading.md`
+- Paths: `crates/engine-animation/src`, `crates/engine-core/src`, `crates/engine-cpu/src`, `crates/engine-project-core/src/schema/components/significance.rs`, `crates/engine-project-sim/src/simulation/game_cpu.rs`, `crates/engine/src/lib.rs`, `docs/threading.md`
 - PRs: none
 - Issues: none
 
@@ -4855,7 +4895,7 @@ Acceptance:
 - Depends on: `plt-app-lifecycle`, `ren-resolution-scale`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/hdr.rs`, `crates/engine-desktop/src/pacing.rs`, `crates/engine-desktop/src/renderer`, `crates/engine-desktop/src/runner`, `crates/engine-desktop/src/window.rs`, `crates/engine-project-core/src/persistence/mod.rs`, `crates/engine-project-core/src/rendering3d`, `crates/engine-project-core/src/schema/project.rs`, `crates/engine-project-world/src`, `crates/engine-render-pipeline/src`, `crates/engine-render-pipeline/src/wgsl/hdr.wgsl`, `docs/rendering3d.md`
+- Paths: `crates/engine-desktop/src/hdr.rs`, `crates/engine-desktop/src/pacing.rs`, `crates/engine-desktop/src/renderer/scalability.rs`, `crates/engine-desktop/src/runner/scalability.rs`, `crates/engine-desktop/src/window.rs`, `crates/engine-project-core/src/persistence/mod.rs`, `crates/engine-project-core/src/rendering3d/scalability.rs`, `crates/engine-project-core/src/schema/project.rs`, `crates/engine-project-world/src/scalability.rs`, `crates/engine-render-pipeline/src/wgsl/hdr.wgsl`, `docs/rendering3d.md`
 - PRs: none
 - Issues: none
 
@@ -4878,7 +4918,7 @@ Acceptance:
 - Depends on: `plt-server-gpu-free`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-audio`, `crates/engine-desktop/Cargo.toml`, `crates/engine-desktop/src/runner.rs`, `crates/engine-desktop/src/runner/headless.rs`, `crates/engine-project-core/Cargo.toml`, `crates/engine-project-core/src/schema`, `crates/engine-project/Cargo.toml`, `crates/engine-project/src/runtime/lifecycle.rs`, `crates/engine-project/src/video.rs`, `crates/engine-tooling/Cargo.toml`, `crates/engine-tooling/src/arguments.rs`, `crates/engine-tooling/src/cli.rs`, `crates/engine-tooling/src/cli/project.rs`, `crates/engine-tooling/src/compiler`, `crates/engine-tooling/src/packaging`, `crates/engine-tooling/src/packaging.rs`, `crates/engine-tooling/src/runtime_entry.rs`, `crates/engine/src/lib.rs`, `docs/platforms.md`
+- Paths: `crates/engine-audio/Cargo.toml`, `crates/engine-audio/src/lib.rs`, `crates/engine-audio/src/output.rs`, `crates/engine-desktop/Cargo.toml`, `crates/engine-desktop/src/runner.rs`, `crates/engine-desktop/src/runner/headless.rs`, `crates/engine-project-core/Cargo.toml`, `crates/engine-project-core/src/schema/server_build.rs`, `crates/engine-project/Cargo.toml`, `crates/engine-project/src/runtime/lifecycle.rs`, `crates/engine-project/src/video.rs`, `crates/engine-tooling/Cargo.toml`, `crates/engine-tooling/src/arguments.rs`, `crates/engine-tooling/src/cli.rs`, `crates/engine-tooling/src/cli/project.rs`, `crates/engine-tooling/src/compiler`, `crates/engine-tooling/src/packaging.rs`, `crates/engine-tooling/src/packaging/server_build.rs`, `crates/engine-tooling/src/runtime_entry.rs`, `crates/engine/src/lib.rs`, `docs/platforms.md`
 - PRs: none
 - Issues: none
 
@@ -4901,7 +4941,7 @@ Acceptance:
 - Depends on: `fnd-scene-extract`
 - Aliases: none
 - Repos: none
-- Paths: `Cargo.toml`, `crates/engine-material-graph`, `crates/engine-project-core/Cargo.toml`, `crates/engine-project/Cargo.toml`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/lit2d.rs`, `crates/engine-project/src/runtime/render3d/mesh.rs`, `crates/engine-render-pipeline`
+- Paths: `Cargo.toml`, `crates/engine-material-graph/Cargo.toml`, `crates/engine-material-graph/src/lib.rs`, `crates/engine-project-core/Cargo.toml`, `crates/engine-project/Cargo.toml`, `crates/engine-project/src/runtime/render3d/lit2d.rs`, `crates/engine-project/src/runtime/render3d/mesh.rs`, `crates/engine-render-pipeline/Cargo.toml`, `crates/engine-render-pipeline/src/lib.rs`, `crates/engine-render-pipeline/src/shader.rs`, `crates/engine-render-pipeline/src/sprite_lighting/lit.wgsl`, `crates/engine-render-pipeline/src/sprite_lighting/mod.rs`, `crates/engine-render-pipeline/src/wgsl/lit.wgsl`
 - PRs: none
 - Issues: none
 
@@ -4965,7 +5005,7 @@ Acceptance:
 - Depends on: `plt-xr-host`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer`, `crates/engine-xr/src/render.rs`, `crates/engine-xr/src/runtime.rs`, `crates/engine-xr/src/session.rs`, `crates/engine-xr/src/session/live`, `docs/xr.md`
+- Paths: `crates/engine-desktop/src/renderer/xr_composition.rs`, `crates/engine-xr/src/render.rs`, `crates/engine-xr/src/runtime.rs`, `crates/engine-xr/src/session.rs`, `crates/engine-xr/src/session/live`, `docs/xr.md`
 - PRs: none
 - Issues: none
 
@@ -4988,7 +5028,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/Cargo.toml`, `crates/engine-desktop/src/renderer`, `crates/engine-desktop/src/runner`, `crates/engine-tooling/src/runtime_entry.rs`, `crates/engine-xr/src`, `crates/engine/Cargo.toml`, `crates/engine/src/lib.rs`, `docs/xr.md`
+- Paths: `crates/engine-desktop/Cargo.toml`, `crates/engine-desktop/src/renderer/xr_host.rs`, `crates/engine-desktop/src/runner/xr_host.rs`, `crates/engine-tooling/src/runtime_entry.rs`, `crates/engine-xr/src`, `crates/engine/Cargo.toml`, `crates/engine/src/lib.rs`, `docs/xr.md`
 - PRs: none
 - Issues: none
 
@@ -5007,10 +5047,10 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: no
-- Depends on: `plt-xr-host`
+- Depends on: `fnd-components-split`, `plt-xr-host`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/input`, `crates/engine-project-core/src/schema/components.rs`, `crates/engine-project-core/src/xr`, `crates/engine-project-core/src/xr.rs`, `crates/engine-project-ui/src`, `crates/engine-project/src/xr.rs`, `crates/engine-xr/src/bridge.rs`, `docs/xr.md`
+- Paths: `crates/engine-project-core/src/input`, `crates/engine-project-core/src/schema/components/xr_interaction.rs`, `crates/engine-project-core/src/xr`, `crates/engine-project-core/src/xr.rs`, `crates/engine-project-ui/src/xr_interaction.rs`, `crates/engine-project/src/xr.rs`, `crates/engine-xr/src/bridge.rs`, `docs/xr.md`
 - PRs: none
 - Issues: none
 
@@ -5033,7 +5073,7 @@ Acceptance:
 - Depends on: `mat-render-state`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-render-pipeline/src/builtin`, `crates/engine-render-pipeline/src/pipeline/view_targets.rs`, `crates/engine-render-pipeline/src/targets.rs`, `crates/engine-render-pipeline/src/wgsl/cutout.wgsl`, `crates/engine-render-pipeline/src/wgsl/lit.wgsl`
+- Paths: `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-render-pipeline/src/builtin/antialiasing.rs`, `crates/engine-render-pipeline/src/pipeline/view_targets.rs`, `crates/engine-render-pipeline/src/targets.rs`, `crates/engine-render-pipeline/src/wgsl/cutout.wgsl`, `crates/engine-render-pipeline/src/wgsl/lit.wgsl`
 - PRs: none
 - Issues: none
 
@@ -5054,7 +5094,7 @@ Acceptance:
 - Depends on: `fnd-scene-extract`, `mat-render-targets`, `ren-view-layers`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/camera.rs`, `crates/engine-desktop/src/renderer/host.rs`, `crates/engine-desktop/src/renderer/mod.rs`, `crates/engine-desktop/src/renderer/render.rs`, `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/camera.rs`, `crates/engine-render-pipeline/src/streams.rs`
+- Paths: `crates/engine-desktop/src/camera.rs`, `crates/engine-desktop/src/renderer/host.rs`, `crates/engine-desktop/src/renderer/mod.rs`, `crates/engine-desktop/src/renderer/render.rs`, `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-project/src/runtime/render3d/camera.rs`, `crates/engine-render-pipeline/src/streams.rs`
 - PRs: none
 - Issues: none
 
@@ -5077,7 +5117,7 @@ Acceptance:
 - Depends on: `fnd-script-builtins`, `mat-render-targets`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer`, `crates/engine-desktop/src/runner`, `crates/engine-project-logic/src/scripting`, `crates/engine-render-pipeline/src/pipeline/readback.rs`, `crates/engine-tooling/src/arguments.rs`, `crates/engine-tooling/src/cli.rs`, `crates/engine-tooling/src/runtime_entry`, `crates/engine-tooling/src/runtime_entry.rs`, `docs/cinematics.md`
+- Paths: `crates/engine-desktop/src/renderer/capture.rs`, `crates/engine-desktop/src/runner/capture.rs`, `crates/engine-project-logic/src/scripting/capture.rs`, `crates/engine-render-pipeline/src/pipeline/readback.rs`, `crates/engine-tooling/src/arguments.rs`, `crates/engine-tooling/src/cli.rs`, `crates/engine-tooling/src/runtime_entry`, `crates/engine-tooling/src/runtime_entry/capture.rs`, `docs/cinematics.md`
 - PRs: none
 - Issues: none
 
@@ -5100,7 +5140,7 @@ Acceptance:
 - Depends on: `mat-render-state`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/mod.rs`, `crates/engine-desktop/src/renderer/status.rs`, `crates/engine-render-pipeline/src/feature.rs`, `crates/engine-render-pipeline/src/pipeline/presentation.rs`, `crates/engine-render-pipeline/src/wgsl`, `crates/engine-render-wgpu/src`
+- Paths: `crates/engine-desktop/src/renderer/mod.rs`, `crates/engine-desktop/src/renderer/status.rs`, `crates/engine-render-pipeline/src/feature.rs`, `crates/engine-render-pipeline/src/pipeline/presentation.rs`, `crates/engine-render-pipeline/src/wgsl/debug_views.wgsl`, `crates/engine-render-wgpu/src`
 - PRs: none
 - Issues: none
 
@@ -5142,7 +5182,7 @@ Acceptance:
 - Depends on: `ren-debug-views`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer`, `crates/engine-render-wgpu/Cargo.toml`, `crates/engine-render-wgpu/src`, `docs/coding-standards.md`
+- Paths: `crates/engine-desktop/src/renderer/gpu_capture.rs`, `crates/engine-render-wgpu/Cargo.toml`, `crates/engine-render-wgpu/src`, `docs/coding-standards.md`
 - PRs: none
 - Issues: none
 
@@ -5163,7 +5203,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/post_effects.rs`, `crates/engine-project-core/src/lights.rs`, `crates/engine-project-core/src/post`, `crates/engine-project-core/src/post.rs`, `crates/engine-project-core/src/post/settings.rs`, `crates/engine-project-core/src/schema/post_docs.rs`, `crates/engine-render-pipeline/src/pipeline/presentation.rs`, `crates/engine-render-pipeline/src/post/settings.rs`, `crates/engine-render-pipeline/src/wgsl`, `crates/engine-render-post-effects/src`
+- Paths: `crates/engine-desktop/src/renderer/post_effects.rs`, `crates/engine-project-core/src/lights.rs`, `crates/engine-project-core/src/post`, `crates/engine-project-core/src/post.rs`, `crates/engine-project-core/src/post/settings.rs`, `crates/engine-project-core/src/schema/post_docs.rs`, `crates/engine-render-pipeline/src/pipeline/presentation.rs`, `crates/engine-render-pipeline/src/post/settings.rs`, `crates/engine-render-pipeline/src/wgsl/lens_effects.wgsl`, `crates/engine-render-post-effects/src`
 - PRs: none
 - Issues: none
 
@@ -5208,7 +5248,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/super_resolution.rs`, `crates/engine-desktop/src/renderer/upscale.rs`, `crates/engine-project-core/src/rendering3d/upscaling.rs`, `crates/engine-render-pipeline/src/context.rs`, `crates/engine-render-pipeline/src/resources.rs`, `crates/engine-render-pipeline/src/wgsl`
+- Paths: `crates/engine-desktop/src/renderer/super_resolution.rs`, `crates/engine-desktop/src/renderer/upscale.rs`, `crates/engine-project-core/src/rendering3d/upscaling.rs`, `crates/engine-render-pipeline/src/context.rs`, `crates/engine-render-pipeline/src/resources.rs`, `crates/engine-render-pipeline/src/wgsl/resolution_scale.wgsl`
 - PRs: none
 - Issues: none
 
@@ -5231,7 +5271,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-world/src/sequencer`, `crates/engine-project/src/runtime`, `crates/engine-tooling/src/arguments.rs`, `docs/cinematics.md`
+- Paths: `crates/engine-project-world/src/sequencer`, `crates/engine-project/src/runtime/take_replay.rs`, `crates/engine-tooling/src/arguments.rs`, `docs/cinematics.md`
 - PRs: none
 - Issues: none
 
@@ -5250,10 +5290,10 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: no
-- Depends on: `fnd-scene-extract`, `wld-entity-state`
+- Depends on: `fnd-components-split`, `fnd-scene-extract`, `wld-entity-state`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-project-core/src/schema/components.rs`, `crates/engine-project/src/runtime/cull.rs`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/camera.rs`, `crates/engine-project/src/runtime/render3d/mesh.rs`, `crates/engine-render-pipeline/src/builtin`, `crates/engine-render-pipeline/src/context.rs`, `crates/engine-render-pipeline/src/targets.rs`, `crates/engine-render-pipeline/src/wgsl`
+- Paths: `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-project-core/src/schema/components/mesh.rs`, `crates/engine-project/src/runtime/cull.rs`, `crates/engine-project/src/runtime/render3d/camera.rs`, `crates/engine-project/src/runtime/render3d/mesh.rs`, `crates/engine-render-pipeline/src/builtin/view_layers.rs`, `crates/engine-render-pipeline/src/context.rs`, `crates/engine-render-pipeline/src/targets.rs`, `crates/engine-render-pipeline/src/wgsl/view_layers.wgsl`
 - PRs: none
 - Issues: none
 
@@ -5297,7 +5337,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/content`, `crates/engine-project-core/src/ui_tree/builder.rs`, `crates/engine-project-core/src/ui_tree/root.rs`, `crates/engine-project-core/src/ui_tree/schema.rs`, `crates/engine-project-core/src/ui_tree/tree.rs`, `crates/engine-project-ui/src/ui_tree/document`, `crates/engine-project-ui/src/ui_tree/world.rs`, `docs/ui-authoring.md`
+- Paths: `crates/engine-project-core/src/content/components.rs`, `crates/engine-project-core/src/ui_tree/builder.rs`, `crates/engine-project-core/src/ui_tree/root.rs`, `crates/engine-project-core/src/ui_tree/schema.rs`, `crates/engine-project-core/src/ui_tree/tree.rs`, `crates/engine-project-ui/src/ui_tree/document`, `crates/engine-project-ui/src/ui_tree/world.rs`, `docs/ui-authoring.md`
 - PRs: none
 - Issues: none
 
@@ -5340,7 +5380,7 @@ Acceptance:
 - Depends on: `uiu-paint-api`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/runner.rs`, `crates/engine-mcp/src/tools/ui.rs`, `crates/engine-project-ui/src/ui_tree`, `crates/engine-project-ui/src/ui_tree/inspect.rs`, `crates/engine-project-ui/src/ui_tree/interaction/api.rs`
+- Paths: `crates/engine-desktop/src/runner.rs`, `crates/engine-mcp/src/tools/ui.rs`, `crates/engine-project-ui/src/ui_tree/inspect.rs`, `crates/engine-project-ui/src/ui_tree/interaction/api.rs`
 - PRs: none
 - Issues: none
 
@@ -5362,7 +5402,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `fnd-editor-controller-modules`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/controller`, `crates/engine-editor/src/native`, `crates/engine-editor/src/portable`, `crates/engine-project-ui/src/ui_tree/document`, `crates/engine-project-ui/src/ui_tree/preview.rs`
+- Paths: `crates/engine-editor/src/controller`, `crates/engine-editor/src/native`, `crates/engine-editor/src/portable/designer.rs`, `crates/engine-project-ui/src/ui_tree/document`, `crates/engine-project-ui/src/ui_tree/preview.rs`
 - PRs: none
 - Issues: none
 
@@ -5383,7 +5423,7 @@ Acceptance:
 - Depends on: `uiu-designer`, `uiu-events-playback`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/native`, `crates/engine-editor/src/portable`, `crates/engine-project-core/src/events.rs`, `crates/engine-project-core/src/ui_tree/animation.rs`, `crates/engine-project-ui/src/ui_tree/document`
+- Paths: `crates/engine-editor/src/native`, `crates/engine-editor/src/portable/designer_timeline.rs`, `crates/engine-project-core/src/events.rs`, `crates/engine-project-core/src/ui_tree/animation.rs`, `crates/engine-project-ui/src/ui_tree/document`
 - PRs: none
 - Issues: none
 
@@ -5534,7 +5574,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-locale/src`, `crates/engine-mcp/src/tools/locale`, `crates/engine-mcp/src/tools/locale.rs`, `crates/engine-project-ui/src/localization`, `crates/engine-project-ui/src/localization.rs`, `crates/engine-project/src/runtime/locale.rs`, `crates/engine-tooling/src/cli`, `docs/localization.md`
+- Paths: `crates/engine-locale/src`, `crates/engine-mcp/src/tools/locale`, `crates/engine-mcp/src/tools/locale.rs`, `crates/engine-project-ui/src/localization`, `crates/engine-project-ui/src/localization.rs`, `crates/engine-project/src/runtime/locale.rs`, `crates/engine-tooling/src/cli/localization_io.rs`, `docs/localization.md`
 - PRs: none
 - Issues: none
 
@@ -5709,7 +5749,7 @@ Acceptance:
 - Depends on: `uiu-paint-api`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-assets/src`, `crates/engine-project-core/src/content`, `crates/engine-project-core/src/ui_tree/render/node.rs`, `crates/engine-project-core/src/ui_tree/widget.rs`, `docs/asset-pipeline.md`
+- Paths: `crates/engine-assets/src`, `crates/engine-project-core/src/content/vector_atlas.rs`, `crates/engine-project-core/src/ui_tree/render/node.rs`, `crates/engine-project-core/src/ui_tree/widget.rs`, `docs/asset-pipeline.md`
 - PRs: none
 - Issues: none
 
@@ -5730,7 +5770,7 @@ Acceptance:
 - Depends on: `fnd-scene-extract`, `fnd-script-builtins`, `vfx-particle-motion`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/events.rs`, `crates/engine-project-core/src/particles.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project-logic/src/scripting`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/light.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/`, `docs/rendering-particles.md`
+- Paths: `crates/engine-project-core/src/events.rs`, `crates/engine-project-core/src/particles/cpu_particles_events.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project-logic/src/scripting/cpu_particles_events.rs`, `crates/engine-project/src/runtime/render3d/light.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/cpu_particles_events.rs`, `docs/particles-cpu-particles-events.md`
 - PRs: none
 - Issues: none
 
@@ -5752,7 +5792,7 @@ Acceptance:
 - Depends on: `fnd-scene-extract`, `fnd-script-builtins`, `vfx-emission-timing`, `wld-prefab-spawn`, `wld-sequence-tracks`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/catalog.rs`, `crates/engine-project-core/src/events.rs`, `crates/engine-project-core/src/particles.rs`, `crates/engine-project-core/src/runtime/spawn.rs`, `crates/engine-project-core/src/sequencer`, `crates/engine-project-logic/src/scripting`, `crates/engine-project-sim/src/simulation/physics/destruction`, `crates/engine-project-world/src/sequencer`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-sequencer/src/timeline.rs`, `docs/rendering-particles.md`
+- Paths: `crates/engine-project-core/src/catalog.rs`, `crates/engine-project-core/src/events.rs`, `crates/engine-project-core/src/particles/effect_instances.rs`, `crates/engine-project-core/src/runtime/spawn.rs`, `crates/engine-project-core/src/sequencer`, `crates/engine-project-logic/src/scripting/effect_instances.rs`, `crates/engine-project-sim/src/simulation/physics/destruction`, `crates/engine-project-world/src/sequencer`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-sequencer/src/timeline.rs`, `docs/rendering-particles.md`
 - PRs: none
 - Issues: none
 
@@ -5775,7 +5815,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `fnd-scene-extract`, `vfx-emission-timing`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-project-core/src/particles.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/budget.rs`, `docs/rendering-particles.md`
+- Paths: `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-editor/src/portable/panels/effect_scalability.rs`, `crates/engine-project-core/src/particles/effect_scalability.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/budget.rs`, `docs/particles-effect-scalability.md`
 - PRs: none
 - Issues: none
 
@@ -5797,7 +5837,7 @@ Acceptance:
 - Depends on: `vfx-module-stack`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-material-graph/src/lib.rs`, `crates/engine-project-core/src/particles.rs`, `crates/engine-render-pipeline/src/particles/`, `crates/engine-render-pipeline/src/shader.rs`, `crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl`, `docs/rendering-particles.md`
+- Paths: `crates/engine-material-graph/src/lib.rs`, `crates/engine-project-core/src/particles/effect_shaders.rs`, `crates/engine-render-pipeline/src/particles/effect_shaders.rs`, `crates/engine-render-pipeline/src/shader.rs`, `crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl`, `docs/particles-effect-shaders.md`
 - PRs: none
 - Issues: none
 
@@ -5819,7 +5859,7 @@ Acceptance:
 - Depends on: `fnd-scene-extract`, `vfx-emission-timing`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-project-core/src/particles.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/`, `crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl`, `docs/rendering-particles.md`
+- Paths: `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-project-core/src/particles/emission_shapes.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/emission_shapes.rs`, `crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl`, `docs/particles-emission-shapes.md`
 - PRs: none
 - Issues: none
 
@@ -5841,7 +5881,7 @@ Acceptance:
 - Depends on: `fnd-scene-extract`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/particles.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/`, `crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl`, `docs/rendering-particles.md`
+- Paths: `crates/engine-project-core/src/particles`, `crates/engine-project-core/src/particles.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/emission_timing.rs`, `crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl`, `docs/rendering-particles.md`
 - PRs: none
 - Issues: none
 
@@ -5853,6 +5893,7 @@ Acceptance:
 - [ ] Do the CPU reference and GPU pool agree for the new modes in `cargo test -p engine-render-pipeline --test gpu_particles --locked -- --include-ignored --test-threads=1`?
 - [ ] Does an emitter document without the new fields round-trip unchanged and produce the same spawn plan as before?
 - [ ] Are particle sources split into separate spawn, motion and draw modules, with existing particle tests passing unchanged?
+- [ ] Is engine-project-core/src/particles.rs split by feature into modules under particles/, so a later particle feature adds its own file, with existing particle tests passing unchanged?
 
 ### vfx-module-stack: Add a reusable effect module stack with custom particle attributes
 
@@ -5864,7 +5905,7 @@ Acceptance:
 - Depends on: `vfx-effect-instances`, `vfx-particle-appearance`, `vfx-particle-motion`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/catalog.rs`, `crates/engine-project-core/src/particles.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/`, `crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl`, `docs/rendering-particles.md`
+- Paths: `crates/engine-project-core/src/catalog.rs`, `crates/engine-project-core/src/particles/module_stack.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/module_stack.rs`, `crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl`, `docs/particles-module-stack.md`
 - PRs: none
 - Issues: none
 
@@ -5886,7 +5927,7 @@ Acceptance:
 - Depends on: `fnd-scene-extract`, `vfx-emission-timing`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-project-core/src/particles.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/`, `crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl`, `docs/rendering-particles.md`
+- Paths: `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-project-core/src/particles/particle_appearance.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/particle_appearance.rs`, `crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl`, `docs/particles-particle-appearance.md`
 - PRs: none
 - Issues: none
 
@@ -5908,7 +5949,7 @@ Acceptance:
 - Depends on: `fnd-scene-extract`, `lit-shared-wind`, `vfx-emission-timing`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/particles.rs`, `crates/engine-project-core/src/rendering3d/weather.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/`, `crates/engine-render-pipeline/src/wgsl/particles_collide.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl`, `docs/rendering-particles.md`
+- Paths: `crates/engine-project-core/src/particles/particle_motion.rs`, `crates/engine-project-core/src/rendering3d/weather.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/particle_motion.rs`, `crates/engine-render-pipeline/src/wgsl/particles_collide.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl`, `docs/particles-particle-motion.md`
 - PRs: none
 - Issues: none
 
@@ -5930,7 +5971,7 @@ Acceptance:
 - Depends on: `vfx-particle-appearance`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/particles.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/`, `crates/engine-render-pipeline/src/wgsl/motion.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_composite.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_order.wgsl`, `docs/rendering-particles.md`, `docs/rendering-temporal.md`
+- Paths: `crates/engine-project-core/src/particles/particle_shading.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/particle_shading.rs`, `crates/engine-render-pipeline/src/wgsl/motion.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_composite.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_order.wgsl`, `docs/particles-particle-shading.md`, `docs/rendering-temporal.md`
 - PRs: none
 - Issues: none
 
@@ -5953,7 +5994,7 @@ Acceptance:
 - Depends on: `edt-shell-registries`, `vfx-emission-timing`, `vfx-particle-appearance`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor/src/native`, `crates/engine-editor/src/portable`, `crates/engine-mcp/src/tools`, `docs/rendering-particles.md`, `examples`, `templates/game`
+- Paths: `crates/engine-editor/src/native`, `crates/engine-editor/src/portable/preview_templates.rs`, `crates/engine-mcp/src/tools/preview_templates.rs`, `docs/particles-preview-templates.md`, `examples`, `templates/game`
 - PRs: none
 - Issues: none
 
@@ -5975,7 +6016,7 @@ Acceptance:
 - Depends on: `fnd-script-builtins`, `mat-scene-inputs`, `ren-view-layers`, `wld-sequence-tracks`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer/post.rs`, `crates/engine-project-core/src/post`, `crates/engine-project-core/src/post.rs`, `crates/engine-project-core/src/schema/post_docs.rs`, `crates/engine-project-logic/src/scripting`, `crates/engine-render-pipeline/src/builtin`, `crates/engine-render-pipeline/src/context.rs`, `crates/engine-render-pipeline/src/feature.rs`, `crates/engine-render-pipeline/src/pipeline`, `crates/engine-render-pipeline/src/pipeline/view_targets.rs`, `crates/engine-render-pipeline/src/post`, `crates/engine-render-pipeline/src/wgsl/`, `docs/rendering-post.md`
+- Paths: `crates/engine-desktop/src/renderer/post.rs`, `crates/engine-project-core/src/post`, `crates/engine-project-core/src/post.rs`, `crates/engine-project-core/src/schema/post_docs.rs`, `crates/engine-project-logic/src/scripting/screen_effects.rs`, `crates/engine-render-pipeline/src/builtin/screen_effects.rs`, `crates/engine-render-pipeline/src/context.rs`, `crates/engine-render-pipeline/src/feature.rs`, `crates/engine-render-pipeline/src/pipeline`, `crates/engine-render-pipeline/src/pipeline/view_targets.rs`, `crates/engine-render-pipeline/src/post`, `crates/engine-render-pipeline/src/wgsl/screen_effects.wgsl`, `docs/rendering-post.md`
 - PRs: none
 - Issues: none
 
@@ -5999,7 +6040,7 @@ Acceptance:
 - Depends on: `fnd-scene-extract`, `fnd-script-builtins`, `vfx-emission-timing`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-desktop/src/renderer`, `crates/engine-project-core/src/particles.rs`, `crates/engine-project-core/src/rendering3d`, `crates/engine-project-core/src/schema`, `crates/engine-project-logic/src/scripting`, `crates/engine-project/src/runtime`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/mesh.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/builtin`, `crates/engine-render-pipeline/src/particles/`, `crates/engine-render-pipeline/src/wgsl/`, `docs/rendering-particles.md`
+- Paths: `crates/engine-desktop/src/renderer/trails_lines.rs`, `crates/engine-project-core/src/particles/trails_lines.rs`, `crates/engine-project-core/src/rendering3d/trails_lines.rs`, `crates/engine-project-core/src/schema/trails_lines.rs`, `crates/engine-project-logic/src/scripting/trails_lines.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/builtin/trails_lines.rs`, `crates/engine-render-pipeline/src/particles/trails_lines.rs`, `crates/engine-render-pipeline/src/wgsl/trails_lines.wgsl`, `docs/particles-trails-lines.md`
 - PRs: none
 - Issues: none
 
@@ -6087,7 +6128,7 @@ Acceptance:
 - Depends on: `wld-camera-rigs`, `wld-sequence-tracks`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/rendering3d`, `crates/engine-project-world/src/sequencer`, `crates/engine-project/src/runtime`, `crates/engine-sequencer/src`, `docs/cinematics.md`
+- Paths: `crates/engine-project-core/src/rendering3d/camera_framing.rs`, `crates/engine-project-world/src/sequencer`, `crates/engine-project/src/runtime/camera_framing.rs`, `crates/engine-sequencer/src/camera_framing.rs`, `docs/cinematics.md`
 - PRs: none
 - Issues: none
 
@@ -6106,10 +6147,10 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: no
-- Depends on: `fnd-scene-extract`, `fnd-script-builtins`
+- Depends on: `fnd-components-split`, `fnd-scene-extract`, `fnd-script-builtins`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-project-core/src/runtime`, `crates/engine-project-core/src/schema`, `crates/engine-project-core/src/schema/components.rs`, `crates/engine-project-logic/src/scripting`, `crates/engine-project/src/runtime`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/camera.rs`, `crates/engine-project/src/runtime/render.rs`, `docs/gameplay2d.md`
+- Paths: `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-project-core/src/runtime`, `crates/engine-project-core/src/schema/components/camera_rig.rs`, `crates/engine-project-logic/src/scripting/camera_rigs.rs`, `crates/engine-project/src/runtime/render3d/camera.rs`, `crates/engine-project/src/runtime/render.rs`, `docs/gameplay2d.md`
 - PRs: none
 - Issues: none
 
@@ -6132,7 +6173,7 @@ Acceptance:
 - Depends on: `edt-scene-safety`, `fnd-editor-controller-modules`, `wld-editor-organise`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor-settings/src`, `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/portable`, `crates/engine-project-core/src/schema`, `crates/engine-project/src/document.rs`
+- Paths: `crates/engine-editor-settings/src`, `crates/engine-editor/src/controller/editor_multiscene.rs`, `crates/engine-editor/src/portable/editor_multiscene.rs`, `crates/engine-project-core/src/schema/editor_multiscene.rs`, `crates/engine-project/src/document.rs`
 - PRs: none
 - Issues: none
 
@@ -6153,7 +6194,7 @@ Acceptance:
 - Depends on: `edt-outliner`, `edt-shell-registries`, `fnd-editor-controller-modules`, `wld-prefab-links`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-editor-settings/src`, `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/native`, `crates/engine-editor/src/portable`, `crates/engine-editor/src/portable/mod.rs`, `crates/engine-editor/src/portable/panels.rs`, `crates/engine-project-core/src/schema/model.rs`, `crates/engine-project-core/src/schema/prefab.rs`, `crates/engine-project/src/document.rs`, `docs/editor-scene.md`
+- Paths: `crates/engine-editor-settings/src`, `crates/engine-editor/src/controller/editor_organise.rs`, `crates/engine-editor/src/native`, `crates/engine-editor/src/portable/panels/editor_organise.rs`, `crates/engine-project-core/src/schema/model.rs`, `crates/engine-project-core/src/schema/prefab.rs`, `crates/engine-project/src/document.rs`, `docs/editor-scene.md`
 - PRs: none
 - Issues: none
 
@@ -6177,7 +6218,7 @@ Acceptance:
 - Depends on: `fnd-scene-extract`, `fnd-script-builtins`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/catalog.rs`, `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-project-core/src/runtime`, `crates/engine-project-core/src/schema`, `crates/engine-project-core/src/schema/model.rs`, `crates/engine-project-core/src/world/streaming/component.rs`, `crates/engine-project-logic/src/scripting/builtins.rs`, `crates/engine-project-world/src/world/streaming`, `crates/engine-project/src/runtime/cull.rs`, `crates/engine-project/src/runtime/lifecycle.rs`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/camera.rs`, `crates/engine-project/src/runtime/render3d/light.rs`, `crates/engine-project/src/runtime/render3d/mesh.rs`, `crates/engine-project/src/runtime/render.rs`, `crates/engine-project/src/runtime/scene.rs`, `docs/project-format.md`
+- Paths: `crates/engine-project-core/src/catalog.rs`, `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-project-core/src/runtime`, `crates/engine-project-core/src/schema/model.rs`, `crates/engine-project-core/src/world/streaming/component.rs`, `crates/engine-project-logic/src/scripting/builtins.rs`, `crates/engine-project-world/src/world/streaming`, `crates/engine-project/src/runtime/cull.rs`, `crates/engine-project/src/runtime/lifecycle.rs`, `crates/engine-project/src/runtime/render3d/camera.rs`, `crates/engine-project/src/runtime/render3d/light.rs`, `crates/engine-project/src/runtime/render3d/mesh.rs`, `crates/engine-project/src/runtime/render.rs`, `crates/engine-project/src/runtime/scene.rs`, `docs/project-format.md`
 - PRs: none
 - Issues: none
 
@@ -6200,7 +6241,7 @@ Acceptance:
 - Depends on: `wld-entity-state`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-mcp/src/tools/edit.rs`, `crates/engine-mcp/src/tools/scene.rs`, `crates/engine-project-core/src/schema`, `crates/engine-project-core/src/schema/prefab.rs`, `crates/engine-project/src/document`, `crates/engine-project/src/document.rs`, `docs/project-format.md`
+- Paths: `crates/engine-mcp/src/tools/edit.rs`, `crates/engine-mcp/src/tools/scene.rs`, `crates/engine-project-core/src/schema/prefab.rs`, `crates/engine-project/src/document`, `crates/engine-project/src/document.rs`, `docs/project-format.md`
 - PRs: none
 - Issues: none
 
@@ -6223,7 +6264,7 @@ Acceptance:
 - Depends on: `wld-prefab-links`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/runtime`, `crates/engine-project-core/src/runtime/spawn.rs`, `crates/engine-project-core/src/schema/prefab.rs`, `crates/engine-project/src/runtime`, `docs/using-the-engine.md`
+- Paths: `crates/engine-project-core/src/runtime`, `crates/engine-project-core/src/runtime/spawn.rs`, `crates/engine-project-core/src/schema/prefab.rs`, `crates/engine-project/src/runtime/prefab_spawn.rs`, `docs/using-the-engine.md`
 - PRs: none
 - Issues: none
 
@@ -6268,7 +6309,7 @@ Acceptance:
 - Depends on: `fnd-script-builtins`, `wld-entity-state`, `wld-prefab-spawn`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/runtime`, `crates/engine-project-core/src/schema`, `crates/engine-project-core/src/scripting`, `crates/engine-project/src/runtime/lifecycle.rs`, `crates/engine-project/src/runtime/scripts.rs`, `docs/scripting.md`
+- Paths: `crates/engine-project-core/src/runtime`, `crates/engine-project-core/src/schema/script_world_api.rs`, `crates/engine-project-core/src/scripting`, `crates/engine-project/src/runtime/lifecycle.rs`, `crates/engine-project/src/runtime/scripts.rs`, `docs/scripting.md`
 - PRs: none
 - Issues: none
 
@@ -6291,7 +6332,7 @@ Acceptance:
 - Depends on: `wld-sequence-tracks`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/schema`, `crates/engine-project-core/src/sequencer`, `crates/engine-project-net/src/networking`, `crates/engine-project-world/src/sequencer`, `crates/engine-project-world/src/sequencer.rs`, `crates/engine-sequencer/src`, `docs/cinematics.md`
+- Paths: `crates/engine-project-core/src/schema/sequence_assets.rs`, `crates/engine-project-core/src/sequencer`, `crates/engine-project-net/src/networking`, `crates/engine-project-world/src/sequencer`, `crates/engine-project-world/src/sequencer.rs`, `crates/engine-sequencer/src/sequence_assets.rs`, `docs/cinematics.md`
 - PRs: none
 - Issues: none
 
@@ -6314,7 +6355,7 @@ Acceptance:
 - Depends on: `wld-sequence-tracks`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-animation/src`, `crates/engine-project-core/src/sequencer`, `crates/engine-project-world/src/sequencer`, `crates/engine-project/src/audio`, `crates/engine-sequencer/src`, `docs/cinematics.md`
+- Paths: `crates/engine-animation/src`, `crates/engine-project-core/src/sequencer`, `crates/engine-project-world/src/sequencer`, `crates/engine-project/src/audio`, `crates/engine-sequencer/src/sequence_clips.rs`, `docs/cinematics.md`
 - PRs: none
 - Issues: none
 
@@ -6336,7 +6377,7 @@ Acceptance:
 - Depends on: `edt-navigation`, `edt-shell-registries`, `fnd-editor-controller-modules`, `wld-sequence-clips`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-animation/src/clip.rs`, `crates/engine-editor/src/controller.rs`, `crates/engine-editor/src/native`, `crates/engine-editor/src/portable`, `crates/engine-project-core/src/sequencer`, `crates/engine-project-core/src/sequencer.rs`, `crates/engine-sequencer/src`, `docs/editor-scene.md`
+- Paths: `crates/engine-animation/src/clip.rs`, `crates/engine-editor/src/controller/sequence_editor.rs`, `crates/engine-editor/src/native`, `crates/engine-editor/src/portable/sequence_editor.rs`, `crates/engine-project-core/src/sequencer`, `crates/engine-project-core/src/sequencer.rs`, `crates/engine-sequencer/src/sequence_editor.rs`, `docs/editor-scene.md`
 - PRs: none
 - Issues: none
 
@@ -6359,7 +6400,7 @@ Acceptance:
 - Depends on: `fnd-scene-extract`, `mat-params-instances`, `wld-entity-state`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/sequencer`, `crates/engine-project-world/src/sequencer`, `crates/engine-project-world/src/sequencer.rs`, `crates/engine-project/src/runtime/render3d.rs`, `crates/engine-project/src/runtime/render3d/mesh.rs`, `crates/engine-project/src/runtime/render3d/post.rs`, `crates/engine-sequencer/src`, `docs/cinematics.md`
+- Paths: `crates/engine-project-core/src/sequencer`, `crates/engine-project-world/src/sequencer`, `crates/engine-project-world/src/sequencer.rs`, `crates/engine-project/src/runtime/render3d/post.rs`, `crates/engine-sequencer/src/sequence_tracks.rs`, `docs/cinematics.md`
 - PRs: none
 - Issues: none
 
@@ -6382,7 +6423,7 @@ Acceptance:
 - Depends on: none
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-mcp/src/tools/streaming`, `crates/engine-mcp/src/tools/streaming.rs`, `crates/engine-mesh-lod/src/hlod.rs`, `crates/engine-tooling/src/cli`, `crates/engine-tooling/src/cli.rs`, `docs/streaming.md`
+- Paths: `crates/engine-mcp/src/tools/streaming`, `crates/engine-mcp/src/tools/streaming.rs`, `crates/engine-mesh-lod/src/hlod.rs`, `crates/engine-tooling/src/cli.rs`, `crates/engine-tooling/src/cli/world_build.rs`, `docs/streaming.md`
 - PRs: none
 - Issues: none
 

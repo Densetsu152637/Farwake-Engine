@@ -45,11 +45,10 @@
   "notes": "Priority high. Closes ast-023, ast-024, ast-025, ast-026, ast-027, ast-028, ast-029, ast-031, edt-036, edt-038, edt-040, edt-041. Expects: Editor area: coordinate other changes to the portable editor panels.",
   "paths": [
     "crates/engine-assets/src/store.rs",
-    "crates/engine-editor/src/controller.rs",
-    "crates/engine-editor/src/portable",
-    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/controller/asset_database.rs",
+    "crates/engine-editor/src/portable/panels/asset_database.rs",
     "crates/engine-mcp/src/tools/assets.rs",
-    "crates/engine-project-core/src",
+    "crates/engine-project-core/src/asset_database.rs",
     "crates/engine-project/src/document.rs",
     "crates/engine-tooling/src/artifacts.rs",
     "crates/engine-tooling/src/mcp_tools"

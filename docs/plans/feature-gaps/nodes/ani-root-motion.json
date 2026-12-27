@@ -46,7 +46,6 @@
     "crates/engine-project-sim/src/simulation/animation.rs",
     "crates/engine-project-sim/src/simulation/animation_graph.rs",
     "crates/engine-project-sim/src/simulation/mod.rs",
-    "crates/engine-project-sim/src/simulation/physics",
     "crates/engine-project-sim/src/simulation/physics/character.rs",
     "docs/animation-graph.md"
   ],

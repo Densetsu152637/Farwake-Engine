@@ -24,7 +24,8 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "edt-shell-registries"
+    "edt-shell-registries",
+    "fnd-components-split"
   ],
   "forest": "F-edt-navigation",
   "group": "edt",
@@ -37,8 +38,8 @@
     "crates/engine-editor/src/portable/gizmo.rs",
     "crates/engine-editor/src/portable/picking.rs",
     "crates/engine-editor/src/portable/selection.rs",
-    "crates/engine-editor/src/portable/viewport.rs",
-    "crates/engine-project-core/src/schema/components.rs"
+    "crates/engine-editor/src/portable/viewport/snapping_pivots.rs",
+    "crates/engine-project-core/src/schema/components/transform.rs"
   ],
   "prs": [],
   "repos": [],

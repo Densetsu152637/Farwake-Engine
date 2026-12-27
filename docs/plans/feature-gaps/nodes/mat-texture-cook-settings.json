@@ -35,8 +35,8 @@
   "notes": "Priority medium. Closes mat-069, mat-072. Expects: performance/block-textures: BC cooking with mips must land first; optimisation-0.12/asset-pack range-readable payload format.",
   "paths": [
     "crates/engine-project-core/src/content/loaders.rs",
-    "crates/engine-project-core/src/schema",
-    "crates/engine-tooling/src"
+    "crates/engine-project-core/src/schema/texture_cook_settings.rs",
+    "crates/engine-tooling/src/texture_cook_settings.rs"
   ],
   "prs": [],
   "repos": [],

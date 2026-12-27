@@ -24,7 +24,8 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "lit-light-properties"
+    "lit-light-properties",
+    "vfx-emission-timing"
   ],
   "forest": "F-lit-translucent-particles",
   "group": "lit",
@@ -34,9 +35,9 @@
   "notes": "Priority medium. Closes lit-117, lit-017. Expects: Particle positions for light emission (readback or CPU-side selection) from the VFX area.",
   "paths": [
     "crates/engine-desktop/src/renderer/particles.rs",
-    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/particles/translucent_particles.rs",
     "crates/engine-project-core/src/schema/particle_docs.rs",
-    "crates/engine-render-pipeline/src/particles",
+    "crates/engine-render-pipeline/src/particles/translucent_particles.rs",
     "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
     "crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl",
     "crates/engine-render-pipeline/src/wgsl/shadow.wgsl"

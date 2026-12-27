@@ -36,8 +36,8 @@
     "crates/engine-log/src",
     "crates/engine-project-core/src/schema/project.rs",
     "crates/engine-tooling/src/compiler/cargo.rs",
-    "crates/engine-tooling/src/packaging",
     "crates/engine-tooling/src/packaging.rs",
+    "crates/engine-tooling/src/packaging/crash_symbols.rs",
     "crates/engine-tooling/src/runtime_entry.rs",
     "docs/desktop-services.md"
   ],

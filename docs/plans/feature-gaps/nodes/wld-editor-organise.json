@@ -47,11 +47,9 @@
   "notes": "Priority high. Closes wld-037, wld-013, wld-123, wld-008, wld-014, edt-026, edt-028, edt-025.",
   "paths": [
     "crates/engine-editor-settings/src",
-    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/controller/editor_organise.rs",
     "crates/engine-editor/src/native",
-    "crates/engine-editor/src/portable",
-    "crates/engine-editor/src/portable/mod.rs",
-    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/portable/panels/editor_organise.rs",
     "crates/engine-project-core/src/schema/model.rs",
     "crates/engine-project-core/src/schema/prefab.rs",
     "crates/engine-project/src/document.rs",

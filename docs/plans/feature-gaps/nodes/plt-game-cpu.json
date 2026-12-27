@@ -23,7 +23,9 @@
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "fnd-components-split"
+  ],
   "forest": "F-ani-2d-skeletal",
   "group": "plt",
   "id": "plt-game-cpu",
@@ -34,8 +36,8 @@
     "crates/engine-animation/src",
     "crates/engine-core/src",
     "crates/engine-cpu/src",
-    "crates/engine-project-core/src/schema/components.rs",
-    "crates/engine-project-sim/src/simulation",
+    "crates/engine-project-core/src/schema/components/significance.rs",
+    "crates/engine-project-sim/src/simulation/game_cpu.rs",
     "crates/engine/src/lib.rs",
     "docs/threading.md"
   ],

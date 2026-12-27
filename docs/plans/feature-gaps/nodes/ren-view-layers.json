@@ -24,6 +24,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-components-split",
     "fnd-scene-extract",
     "wld-entity-state"
   ],
@@ -35,15 +36,14 @@
   "notes": "[foundation] Priority high. Closes ren-112, ren-020, ren-023. Expects: World systems that emit meshes (terrain, foliage, water) accept a default layer.",
   "paths": [
     "crates/engine-project-core/src/rendering3d/camera.rs",
-    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project-core/src/schema/components/mesh.rs",
     "crates/engine-project/src/runtime/cull.rs",
-    "crates/engine-project/src/runtime/render3d.rs",
     "crates/engine-project/src/runtime/render3d/camera.rs",
     "crates/engine-project/src/runtime/render3d/mesh.rs",
-    "crates/engine-render-pipeline/src/builtin",
+    "crates/engine-render-pipeline/src/builtin/view_layers.rs",
     "crates/engine-render-pipeline/src/context.rs",
     "crates/engine-render-pipeline/src/targets.rs",
-    "crates/engine-render-pipeline/src/wgsl"
+    "crates/engine-render-pipeline/src/wgsl/view_layers.wgsl"
   ],
   "prs": [],
   "repos": [],

@@ -29,6 +29,7 @@
   "aliases": [],
   "blockedReason": "Owner decision: Whether to add a third-party Aseprite or PSD parser dependency (licence and deny.toml review) or write the parsers in the engine.",
   "depends": [
+    "fnd-components-split",
     "geo-sprite-assets"
   ],
   "group": "geo",
@@ -39,9 +40,9 @@
   "paths": [
     "crates/engine-assets/src",
     "crates/engine-desktop/src/renderer/sprite.rs",
-    "crates/engine-project-core/src/content",
-    "crates/engine-project-core/src/schema/components.rs",
-    "crates/engine-tooling/src",
+    "crates/engine-project-core/src/content/sprite_import.rs",
+    "crates/engine-project-core/src/schema/components/sprite.rs",
+    "crates/engine-tooling/src/sprite_import.rs",
     "docs/gameplay2d.md"
   ],
   "prs": [],

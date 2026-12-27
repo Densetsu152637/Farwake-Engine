@@ -24,6 +24,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-components-split",
     "fnd-scene-extract"
   ],
   "forest": "F-gam-game-framework",
@@ -35,7 +36,7 @@
   "paths": [
     "crates/engine-desktop/src/renderer/sprite.rs",
     "crates/engine-project-core/src/lighting2d.rs",
-    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project-core/src/schema/components/occluder2d.rs",
     "crates/engine-project/src/runtime/render3d/lit2d.rs",
     "crates/engine-render-pipeline/src/sprite_lighting"
   ],

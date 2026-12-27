@@ -43,7 +43,7 @@
     "crates/engine-mcp/src/tools/model_import.rs",
     "crates/engine-project-core/src/model_import",
     "crates/engine-project-core/src/model_import.rs",
-    "crates/engine-tooling/src/cli"
+    "crates/engine-tooling/src/cli/import_settings.rs"
   ],
   "prs": [],
   "repos": [],

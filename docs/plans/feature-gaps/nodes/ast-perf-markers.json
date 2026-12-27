@@ -36,8 +36,8 @@
     "crates/engine-core/src/app.rs",
     "crates/engine-core/src/profile.rs",
     "crates/engine-desktop/src/present_timing.rs",
-    "crates/engine-desktop/src/renderer",
-    "crates/engine-desktop/src/runner"
+    "crates/engine-desktop/src/renderer/perf_markers.rs",
+    "crates/engine-desktop/src/runner/perf_markers.rs"
   ],
   "prs": [],
   "repos": [],

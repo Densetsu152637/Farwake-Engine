@@ -45,12 +45,12 @@
   "notes": "[foundation] Priority medium. Closes ast-038, ast-039, ast-040, ast-043, ast-048, ast-117, wld-031, wld-026. Expects: optimisation-0.12/asset-pack range-readable payloads should be stored in the same archives rather than in a second format.",
   "paths": [
     "crates/engine-assets/src/store.rs",
-    "crates/engine-project-core/src/content",
+    "crates/engine-project-core/src/content/content_archive.rs",
     "crates/engine-project-core/src/content_roots.rs",
-    "crates/engine-project-core/src/schema",
-    "crates/engine-tooling/src/cli",
-    "crates/engine-tooling/src/packaging",
+    "crates/engine-project-core/src/schema/content_archive.rs",
+    "crates/engine-tooling/src/cli/content_archive.rs",
     "crates/engine-tooling/src/packaging.rs",
+    "crates/engine-tooling/src/packaging/content_archive.rs",
     "docs/project-format.md"
   ],
   "prs": [],

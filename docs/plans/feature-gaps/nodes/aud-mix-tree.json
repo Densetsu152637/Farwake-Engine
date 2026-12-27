@@ -35,7 +35,7 @@
     "crates/engine-audio/src/mixer",
     "crates/engine-audio/src/mixer.rs",
     "crates/engine-project-core/src/acoustics",
-    "crates/engine-project-core/src/schema",
+    "crates/engine-project-core/src/schema/mix_tree.rs",
     "crates/engine-project/src/audio",
     "crates/engine-project/src/audio.rs"
   ],

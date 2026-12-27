@@ -33,8 +33,8 @@
   "paths": [
     "crates/engine-project-core/src/scheduled_events.rs",
     "crates/engine-replay/src/lib.rs",
-    "crates/engine-tooling/src/cli",
     "crates/engine-tooling/src/cli.rs",
+    "crates/engine-tooling/src/cli/game_tests.rs",
     "crates/engine-tooling/src/mcp_tools",
     "crates/engine-tooling/src/runtime_entry",
     "crates/engine-tooling/src/runtime_entry.rs"

@@ -14,6 +14,11 @@
       "done": false,
       "origin": "edt-shell-registries",
       "text": "With no new registrations, do the existing engine-editor tests pass and W/E/R keep their actions?"
+    },
+    {
+      "done": false,
+      "origin": "edt-shell-registries",
+      "text": "Is each editor panel in its own file under portable/panels/, with panels.rs left as a small registry, and each viewport tool in its own file under portable/viewport/, so a new panel or tool is added as a new file?"
     }
   ],
   "aliases": [],
@@ -31,8 +36,10 @@
     "crates/engine-editor/Cargo.toml",
     "crates/engine-editor/src/portable/graph.rs",
     "crates/engine-editor/src/portable/mod.rs",
+    "crates/engine-editor/src/portable/panels",
     "crates/engine-editor/src/portable/panels.rs",
     "crates/engine-editor/src/portable/tests.rs",
+    "crates/engine-editor/src/portable/viewport",
     "crates/engine-editor/src/portable/viewport.rs"
   ],
   "prs": [],

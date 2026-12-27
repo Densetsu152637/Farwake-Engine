@@ -23,7 +23,9 @@
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "fnd-components-split"
+  ],
   "forest": "F-gam-game-framework",
   "group": "geo",
   "id": "geo-2d-drawing",
@@ -34,7 +36,7 @@
     "crates/engine-desktop/src/renderer/sprite",
     "crates/engine-desktop/src/renderer/sprite.rs",
     "crates/engine-project-core/src/content/geometry.rs",
-    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project-core/src/schema/components/sprite.rs",
     "crates/engine-project/src/runtime/render.rs"
   ],
   "prs": [],

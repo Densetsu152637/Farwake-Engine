@@ -36,8 +36,8 @@
   "kind": "pr",
   "notes": "Priority high. Closes net-069, net-071.",
   "paths": [
-    "crates/engine-editor/src/controller.rs",
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/controller/multiplayer_authoring.rs",
+    "crates/engine-editor/src/portable/multiplayer_authoring.rs",
     "crates/engine-tooling/src/play_host.rs",
     "templates"
   ],

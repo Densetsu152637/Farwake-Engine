@@ -19,8 +19,8 @@
   "kind": "pr",
   "notes": "Priority medium. Closes edt-048. Split from geo-viewport-brushes.",
   "paths": [
-    "crates/engine-editor/src/controller.rs",
-    "crates/engine-editor/src/portable/panels.rs"
+    "crates/engine-editor/src/controller/undo_history.rs",
+    "crates/engine-editor/src/portable/panels/undo_history.rs"
   ],
   "prs": [],
   "repos": [],

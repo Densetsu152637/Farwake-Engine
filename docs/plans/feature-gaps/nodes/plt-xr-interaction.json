@@ -29,6 +29,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-components-split",
     "plt-xr-host"
   ],
   "forest": "F-base-plt",
@@ -39,10 +40,10 @@
   "notes": "[foundation] Priority medium. Closes plt-054, plt-055, plt-057, plt-058.",
   "paths": [
     "crates/engine-project-core/src/input",
-    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project-core/src/schema/components/xr_interaction.rs",
     "crates/engine-project-core/src/xr",
     "crates/engine-project-core/src/xr.rs",
-    "crates/engine-project-ui/src",
+    "crates/engine-project-ui/src/xr_interaction.rs",
     "crates/engine-project/src/xr.rs",
     "crates/engine-xr/src/bridge.rs",
     "docs/xr.md"

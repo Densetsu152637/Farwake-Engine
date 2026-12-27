@@ -40,10 +40,10 @@
   "paths": [
     "crates/engine-project-core/src/schema/model.rs",
     "crates/engine-project-core/src/schema/project.rs",
-    "crates/engine-tooling/src/cli",
+    "crates/engine-tooling/src/cli/app_packaging.rs",
     "crates/engine-tooling/src/compiler",
-    "crates/engine-tooling/src/packaging",
     "crates/engine-tooling/src/packaging.rs",
+    "crates/engine-tooling/src/packaging/app_packaging.rs",
     "crates/engine-tooling/src/runtime_entry.rs",
     "docs/desktop-packaging.md"
   ],

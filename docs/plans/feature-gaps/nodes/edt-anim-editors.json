@@ -33,9 +33,8 @@
     "crates/engine-animation/src/graph/runtime.rs",
     "crates/engine-editor-graph/src/canvas",
     "crates/engine-editor-graph/src/canvas.rs",
-    "crates/engine-editor/src/portable",
     "crates/engine-editor/src/portable/graph.rs",
-    "crates/engine-mcp/src/tools",
+    "crates/engine-mcp/src/tools/anim_editors.rs",
     "crates/engine-project-core/src/graphs.rs",
     "crates/engine-project-sim/src/simulation/animation_graph.rs"
   ],

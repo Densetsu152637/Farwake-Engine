@@ -36,15 +36,14 @@
   "notes": "Priority medium. Closes vfx-002, vfx-035, vfx-036, vfx-042, vfx-043. Expects: dynamic light list and decal submission from the renderer.",
   "paths": [
     "crates/engine-project-core/src/events.rs",
-    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/particles/cpu_particles_events.rs",
     "crates/engine-project-core/src/schema/particle_docs.rs",
-    "crates/engine-project-logic/src/scripting",
-    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project-logic/src/scripting/cpu_particles_events.rs",
     "crates/engine-project/src/runtime/render3d/light.rs",
     "crates/engine-project/src/runtime/render3d/particles.rs",
     "crates/engine-render-pipeline/src/particles.rs",
-    "crates/engine-render-pipeline/src/particles/",
-    "docs/rendering-particles.md"
+    "crates/engine-render-pipeline/src/particles/cpu_particles_events.rs",
+    "docs/particles-cpu-particles-events.md"
   ],
   "prs": [],
   "repos": [],

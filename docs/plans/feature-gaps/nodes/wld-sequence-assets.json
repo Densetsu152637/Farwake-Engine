@@ -38,12 +38,12 @@
   "kind": "pr",
   "notes": "Priority medium. Closes wld-045, wld-056, wld-057, wld-118, wld-116, wld-089. Expects: Networking: a server-authoritative replicated channel for playback state.; Audio: a DSP clock reading for the optional audio time source..",
   "paths": [
-    "crates/engine-project-core/src/schema",
+    "crates/engine-project-core/src/schema/sequence_assets.rs",
     "crates/engine-project-core/src/sequencer",
     "crates/engine-project-net/src/networking",
     "crates/engine-project-world/src/sequencer",
     "crates/engine-project-world/src/sequencer.rs",
-    "crates/engine-sequencer/src",
+    "crates/engine-sequencer/src/sequence_assets.rs",
     "docs/cinematics.md"
   ],
   "prs": [],

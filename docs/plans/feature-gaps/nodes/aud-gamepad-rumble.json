@@ -32,9 +32,9 @@
   "notes": "Priority high. Closes aud-090, aud-091, aud-092. Expects: optimisation plan node player-controls (PR in review) lands first; it edits gamepad.rs; a physical gamepad for the live check.",
   "paths": [
     "crates/engine-desktop/src/input/gamepad.rs",
-    "crates/engine-desktop/src/runner",
+    "crates/engine-desktop/src/runner/gamepad_rumble.rs",
     "crates/engine-project-core/src/input",
-    "crates/engine-project/src"
+    "crates/engine-project/src/gamepad_rumble.rs"
   ],
   "prs": [],
   "repos": [],

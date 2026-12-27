@@ -29,6 +29,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-components-split",
     "fnd-scene-extract",
     "fnd-script-builtins"
   ],
@@ -41,11 +42,8 @@
   "paths": [
     "crates/engine-project-core/src/rendering3d/camera.rs",
     "crates/engine-project-core/src/runtime",
-    "crates/engine-project-core/src/schema",
-    "crates/engine-project-core/src/schema/components.rs",
-    "crates/engine-project-logic/src/scripting",
-    "crates/engine-project/src/runtime",
-    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project-core/src/schema/components/camera_rig.rs",
+    "crates/engine-project-logic/src/scripting/camera_rigs.rs",
     "crates/engine-project/src/runtime/render3d/camera.rs",
     "crates/engine-project/src/runtime/render.rs",
     "docs/gameplay2d.md"

@@ -34,7 +34,7 @@
   "notes": "Priority medium. Closes ani-005, ani-007, ani-082.",
   "paths": [
     "crates/engine-animation/src/skeleton.rs",
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/skeleton_modular.rs",
     "crates/engine-project-core/src/graphs.rs",
     "crates/engine-project-core/src/simulation/descriptors.rs",
     "crates/engine-project-core/src/simulation/types.rs",

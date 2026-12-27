@@ -38,7 +38,7 @@
   "kind": "pr",
   "notes": "Priority medium. Closes plt-064, plt-066, plt-067, plt-068, plt-130. Expects: Live headset checks stay with roadmap node hw-verification..",
   "paths": [
-    "crates/engine-desktop/src/renderer",
+    "crates/engine-desktop/src/renderer/xr_composition.rs",
     "crates/engine-xr/src/render.rs",
     "crates/engine-xr/src/runtime.rs",
     "crates/engine-xr/src/session.rs",

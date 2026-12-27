@@ -34,10 +34,10 @@
   "kind": "pr",
   "notes": "Priority medium. Closes wld-076, wld-080, wld-081, wld-086, wld-114. Expects: Rendering: existing depth of field accepts a per-frame focus distance..",
   "paths": [
-    "crates/engine-project-core/src/rendering3d",
+    "crates/engine-project-core/src/rendering3d/camera_framing.rs",
     "crates/engine-project-world/src/sequencer",
-    "crates/engine-project/src/runtime",
-    "crates/engine-sequencer/src",
+    "crates/engine-project/src/runtime/camera_framing.rs",
+    "crates/engine-sequencer/src/camera_framing.rs",
     "docs/cinematics.md"
   ],
   "prs": [],

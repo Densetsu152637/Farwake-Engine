@@ -29,7 +29,7 @@
   "notes": "Priority medium. Closes uiu-050, uiu-051. Expects: asset import and packaging hooks from the asset pipeline area.",
   "paths": [
     "crates/engine-assets/src",
-    "crates/engine-project-core/src/content",
+    "crates/engine-project-core/src/content/vector_atlas.rs",
     "crates/engine-project-core/src/ui_tree/render/node.rs",
     "crates/engine-project-core/src/ui_tree/widget.rs",
     "docs/asset-pipeline.md"

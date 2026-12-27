@@ -34,10 +34,10 @@
   "kind": "pr",
   "notes": "[foundation] Priority high. Closes geo-053, geo-067, edt-047, edt-095.",
   "paths": [
-    "crates/engine-editor/src/controller.rs",
-    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/controller/viewport_brushes.rs",
+    "crates/engine-editor/src/portable/panels/viewport_brushes.rs",
     "crates/engine-editor/src/portable/picking.rs",
-    "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-editor/src/portable/viewport/viewport_brushes.rs",
     "crates/engine-foliage/src",
     "crates/engine-foliage/src/paint.rs",
     "crates/engine-mcp/src/tools/foliage.rs",

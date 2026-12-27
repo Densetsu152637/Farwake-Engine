@@ -41,14 +41,13 @@
   "paths": [
     "crates/engine-desktop/src/hdr.rs",
     "crates/engine-desktop/src/pacing.rs",
-    "crates/engine-desktop/src/renderer",
-    "crates/engine-desktop/src/runner",
+    "crates/engine-desktop/src/renderer/scalability.rs",
+    "crates/engine-desktop/src/runner/scalability.rs",
     "crates/engine-desktop/src/window.rs",
     "crates/engine-project-core/src/persistence/mod.rs",
-    "crates/engine-project-core/src/rendering3d",
+    "crates/engine-project-core/src/rendering3d/scalability.rs",
     "crates/engine-project-core/src/schema/project.rs",
-    "crates/engine-project-world/src",
-    "crates/engine-render-pipeline/src",
+    "crates/engine-project-world/src/scalability.rs",
     "crates/engine-render-pipeline/src/wgsl/hdr.wgsl",
     "docs/rendering3d.md"
   ],

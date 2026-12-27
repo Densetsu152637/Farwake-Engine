@@ -38,10 +38,9 @@
   "paths": [
     "crates/engine-project-core/src/scripting",
     "crates/engine-project-core/src/scripting/functions.rs",
-    "crates/engine-project-logic/src/scripting",
     "crates/engine-project-logic/src/scripting/builtins.rs",
     "crates/engine-project-logic/src/scripting/register.rs",
-    "crates/engine-project/src"
+    "crates/engine-project/src/script_builtins.rs"
   ],
   "prs": [],
   "repos": [],

@@ -38,15 +38,15 @@
   "kind": "pr",
   "notes": "Priority medium. Closes vfx-047, vfx-048, vfx-050, vfx-052, vfx-053, vfx-117. Expects: opaque colour snapshot for distortion; motion vector target from the temporal path.",
   "paths": [
-    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/particles/particle_shading.rs",
     "crates/engine-project-core/src/schema/particle_docs.rs",
     "crates/engine-render-pipeline/src/particles.rs",
-    "crates/engine-render-pipeline/src/particles/",
+    "crates/engine-render-pipeline/src/particles/particle_shading.rs",
     "crates/engine-render-pipeline/src/wgsl/motion.wgsl",
     "crates/engine-render-pipeline/src/wgsl/particles_composite.wgsl",
     "crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl",
     "crates/engine-render-pipeline/src/wgsl/particles_order.wgsl",
-    "docs/rendering-particles.md",
+    "docs/particles-particle-shading.md",
     "docs/rendering-temporal.md"
   ],
   "prs": [],

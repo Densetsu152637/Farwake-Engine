@@ -40,7 +40,7 @@
   "notes": "Priority high. Closes geo-040, geo-115, geo-021, geo-047, geo-048, mat-117. Expects: Import-time LOD generation from the mesh-levels node, for authored test content only.",
   "paths": [
     "crates/engine-desktop/src/renderer/scene3d/lod.rs",
-    "crates/engine-project-core/src/rendering3d/mesh.rs",
+    "crates/engine-project-core/src/rendering3d/lod_visibility.rs",
     "crates/engine-render-pipeline/src/pipeline.rs",
     "crates/engine-render-pipeline/src/visibility",
     "crates/engine-render-pipeline/src/wgsl/mesh.wgsl",

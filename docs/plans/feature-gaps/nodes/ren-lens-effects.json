@@ -49,7 +49,7 @@
     "crates/engine-project-core/src/schema/post_docs.rs",
     "crates/engine-render-pipeline/src/pipeline/presentation.rs",
     "crates/engine-render-pipeline/src/post/settings.rs",
-    "crates/engine-render-pipeline/src/wgsl",
+    "crates/engine-render-pipeline/src/wgsl/lens_effects.wgsl",
     "crates/engine-render-post-effects/src"
   ],
   "prs": [],

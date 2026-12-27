@@ -14,6 +14,11 @@
       "done": false,
       "origin": "fnd-editor-controller-modules",
       "text": "Does a test add an optional PlayHost capability with existing hosts compiling unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "fnd-editor-controller-modules",
+      "text": "Is controller.rs split into one file per command group under controller/, so a new command group is added as a new file without editing another group's file?"
     }
   ],
   "aliases": [],

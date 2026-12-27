@@ -35,8 +35,8 @@
   "notes": "Priority high. Closes ais-016, ais-022, ais-070. Expects: Editor: a graph canvas highlight layer.",
   "paths": [
     "crates/engine-editor-graph/src/canvas.rs",
-    "crates/engine-editor/src/controller.rs",
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/controller/live_debug.rs",
+    "crates/engine-editor/src/portable/live_debug.rs",
     "crates/engine-project-logic/src/ai",
     "crates/engine-tooling/src/play_host",
     "crates/engine-tooling/src/play_host.rs",

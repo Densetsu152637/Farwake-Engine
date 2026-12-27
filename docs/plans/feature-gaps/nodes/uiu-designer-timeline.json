@@ -30,7 +30,7 @@
   "notes": "Priority medium. Closes uiu-079, uiu-105.",
   "paths": [
     "crates/engine-editor/src/native",
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/designer_timeline.rs",
     "crates/engine-project-core/src/events.rs",
     "crates/engine-project-core/src/ui_tree/animation.rs",
     "crates/engine-project-ui/src/ui_tree/document"

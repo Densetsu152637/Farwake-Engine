@@ -45,7 +45,6 @@
     "crates/engine-desktop/src/renderer/mod.rs",
     "crates/engine-desktop/src/renderer/render.rs",
     "crates/engine-project-core/src/rendering3d/camera.rs",
-    "crates/engine-project/src/runtime/render3d.rs",
     "crates/engine-project/src/runtime/render3d/camera.rs",
     "crates/engine-render-pipeline/src/streams.rs"
   ],

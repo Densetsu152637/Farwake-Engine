@@ -19,6 +19,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-components-split",
     "geo-sprite-assets"
   ],
   "forest": "F-ani-2d-skeletal",
@@ -29,8 +30,8 @@
   "notes": "Priority medium. Closes ani-102.",
   "paths": [
     "crates/engine-animation/src",
-    "crates/engine-project-core/src/schema/components.rs",
-    "crates/engine-project-sim/src/simulation",
+    "crates/engine-project-core/src/schema/components/sprite_skin.rs",
+    "crates/engine-project-sim/src/simulation/2d_skeletal.rs",
     "crates/engine-project/src/runtime/render.rs",
     "docs/gameplay2d.md"
   ],

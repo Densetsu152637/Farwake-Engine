@@ -36,8 +36,8 @@
   "paths": [
     "crates/engine-assets/src/import",
     "crates/engine-assets/src/import.rs",
-    "crates/engine-editor/src/controller.rs",
-    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/controller/mesh_geometry.rs",
+    "crates/engine-editor/src/portable/panels/mesh_geometry.rs",
     "crates/engine-mcp/src/tools/model_import.rs",
     "crates/engine-project-core/src/model_import",
     "crates/engine-project-sim/src/simulation/skinning.rs"

@@ -42,7 +42,7 @@
     "crates/engine-project-ui/src/localization",
     "crates/engine-project-ui/src/localization.rs",
     "crates/engine-project/src/runtime/locale.rs",
-    "crates/engine-tooling/src/cli",
+    "crates/engine-tooling/src/cli/localization_io.rs",
     "docs/localization.md"
   ],
   "prs": [],

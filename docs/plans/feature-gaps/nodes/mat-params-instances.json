@@ -41,8 +41,7 @@
   "paths": [
     "crates/engine-project-core/src/rendering3d/frame.rs",
     "crates/engine-project-core/src/rendering3d/mesh.rs",
-    "crates/engine-project-core/src/schema",
-    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project-core/src/schema/params_instances.rs",
     "crates/engine-project/src/runtime/render3d/mesh.rs",
     "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
     "crates/engine-render-pipeline/src/builtin/mesh/upload.rs",

@@ -32,7 +32,7 @@
     "crates/engine-desktop/src/renderer/status.rs",
     "crates/engine-render-pipeline/src/feature.rs",
     "crates/engine-render-pipeline/src/pipeline/presentation.rs",
-    "crates/engine-render-pipeline/src/wgsl",
+    "crates/engine-render-pipeline/src/wgsl/debug_views.wgsl",
     "crates/engine-render-wgpu/src"
   ],
   "prs": [],

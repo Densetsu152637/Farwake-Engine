@@ -29,7 +29,7 @@
   "kind": "pr",
   "notes": "Priority medium. Closes net-117. Expects: Visual scripting area: node catalogue entries for new host functions.",
   "paths": [
-    "crates/engine-project-logic/src/scripting",
+    "crates/engine-project-logic/src/scripting/script_api.rs",
     "crates/engine-script/src"
   ],
   "prs": [],

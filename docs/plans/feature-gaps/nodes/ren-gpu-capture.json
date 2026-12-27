@@ -27,7 +27,7 @@
   "kind": "pr",
   "notes": "Priority high. Closes ren-107.",
   "paths": [
-    "crates/engine-desktop/src/renderer",
+    "crates/engine-desktop/src/renderer/gpu_capture.rs",
     "crates/engine-render-wgpu/Cargo.toml",
     "crates/engine-render-wgpu/src",
     "docs/coding-standards.md"

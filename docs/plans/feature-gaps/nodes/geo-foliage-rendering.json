@@ -34,7 +34,7 @@
   "notes": "Priority medium. Closes geo-073, geo-118, geo-024. Expects: The scene wind component from lit-shared-wind; Run after foliage-shadows to avoid conflicts in the foliage GPU code.",
   "paths": [
     "crates/engine-foliage/src/types.rs",
-    "crates/engine-tooling/src",
+    "crates/engine-tooling/src/foliage_rendering.rs",
     "crates/engine-world-render/src/foliage",
     "crates/engine-world-render/src/foliage.rs"
   ],

@@ -37,7 +37,7 @@
   "paths": [
     "crates/engine-assets/src/import",
     "crates/engine-assets/src/import.rs",
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/import.rs",
     "crates/engine-mcp/src/tools/model_import.rs",
     "crates/engine-project-core/src/model_import"
   ],

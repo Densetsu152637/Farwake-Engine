@@ -24,6 +24,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-components-split",
     "vfx-emission-timing"
   ],
   "forest": "F-base-lit",
@@ -34,9 +35,9 @@
   "notes": "[foundation] Priority medium. Closes lit-112, phy-115. Expects: Foliage, cloth and VFX owners to consume the shared wind.",
   "paths": [
     "crates/engine-foliage/src/wind.rs",
-    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/particles/shared_wind.rs",
     "crates/engine-project-core/src/rendering3d/weather.rs",
-    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project-core/src/schema/components/wind.rs",
     "crates/engine-project-core/src/simulation/physics/deformables/cloth.rs",
     "crates/engine-project/src/runtime/weather/particles.rs",
     "crates/engine-render-pipeline/src/particles/sim.rs"

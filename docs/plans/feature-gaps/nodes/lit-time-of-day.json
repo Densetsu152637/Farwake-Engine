@@ -24,6 +24,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-components-split",
     "lit-light-properties"
   ],
   "forest": "F-lit-gpu-bake",
@@ -33,8 +34,8 @@
   "kind": "pr",
   "notes": "Priority high. Closes lit-098, lit-097.",
   "paths": [
-    "crates/engine-project-core/src/rendering3d",
-    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project-core/src/rendering3d/time_of_day.rs",
+    "crates/engine-project-core/src/schema/components/time_of_day.rs",
     "crates/engine-project/src/runtime/weather",
     "crates/engine-project/src/runtime/weather.rs",
     "crates/engine-sequencer/src/timeline.rs"

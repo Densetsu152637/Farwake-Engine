@@ -28,7 +28,7 @@
   "kind": "pr",
   "notes": "Priority medium. Closes geo-079, geo-100.",
   "paths": [
-    "crates/engine-project-core/src/content",
+    "crates/engine-project-core/src/content/spline_meshes.rs",
     "crates/engine-project-core/src/world",
     "crates/engine-project-world/src/world",
     "crates/engine-project/src/runtime/render.rs"

@@ -28,11 +28,11 @@
   "kind": "pr",
   "notes": "Priority high. Closes geo-117, geo-034.",
   "paths": [
-    "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-editor/src/portable/viewport/foliage_authoring.rs",
     "crates/engine-foliage/src",
     "crates/engine-mcp/src/tools/foliage.rs",
     "crates/engine-project-core/src/world/foliage",
-    "crates/engine-project-sim/src/simulation/physics",
+    "crates/engine-project-sim/src/simulation/physics/foliage_authoring.rs",
     "crates/engine-project-world/src/world/foliage"
   ],
   "prs": [],

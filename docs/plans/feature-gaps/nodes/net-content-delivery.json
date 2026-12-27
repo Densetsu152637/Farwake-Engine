@@ -41,8 +41,8 @@
   "paths": [
     "Cargo.toml",
     "crates/engine-content-delivery",
-    "crates/engine-project/src",
-    "crates/engine-tooling/src/packaging"
+    "crates/engine-project/src/content_delivery.rs",
+    "crates/engine-tooling/src/packaging/content_delivery.rs"
   ],
   "prs": [],
   "repos": [],

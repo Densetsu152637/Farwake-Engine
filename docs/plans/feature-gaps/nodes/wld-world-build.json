@@ -34,8 +34,8 @@
     "crates/engine-mcp/src/tools/streaming",
     "crates/engine-mcp/src/tools/streaming.rs",
     "crates/engine-mesh-lod/src/hlod.rs",
-    "crates/engine-tooling/src/cli",
     "crates/engine-tooling/src/cli.rs",
+    "crates/engine-tooling/src/cli/world_build.rs",
     "docs/streaming.md"
   ],
   "prs": [],

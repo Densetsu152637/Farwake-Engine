@@ -41,7 +41,7 @@
     "crates/engine-project-core/src/rendering3d/upscaling.rs",
     "crates/engine-render-pipeline/src/context.rs",
     "crates/engine-render-pipeline/src/resources.rs",
-    "crates/engine-render-pipeline/src/wgsl"
+    "crates/engine-render-pipeline/src/wgsl/resolution_scale.wgsl"
   ],
   "prs": [],
   "repos": [],

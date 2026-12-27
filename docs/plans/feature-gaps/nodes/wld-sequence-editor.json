@@ -42,12 +42,12 @@
   "notes": "Priority high. Closes wld-044, wld-048, wld-049, wld-088, wld-068, edt-103, edt-104, edt-105, edt-112. Expects: Editor UI: a dockable panel able to draw tracks and curves..",
   "paths": [
     "crates/engine-animation/src/clip.rs",
-    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/controller/sequence_editor.rs",
     "crates/engine-editor/src/native",
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/sequence_editor.rs",
     "crates/engine-project-core/src/sequencer",
     "crates/engine-project-core/src/sequencer.rs",
-    "crates/engine-sequencer/src",
+    "crates/engine-sequencer/src/sequence_editor.rs",
     "docs/editor-scene.md"
   ],
   "prs": [],

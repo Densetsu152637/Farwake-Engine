@@ -31,7 +31,7 @@
   "paths": [
     "crates/engine-editor/src/controller",
     "crates/engine-editor/src/native",
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/designer.rs",
     "crates/engine-project-ui/src/ui_tree/document",
     "crates/engine-project-ui/src/ui_tree/preview.rs"
   ],

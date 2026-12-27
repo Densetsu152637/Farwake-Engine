@@ -35,11 +35,10 @@
   "notes": "Priority high. Closes mat-058, mat-115, mat-037.",
   "paths": [
     "crates/engine-desktop/src/renderer/render.rs",
-    "crates/engine-project-core/src/rendering3d",
-    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project-core/src/rendering3d/scene_inputs.rs",
     "crates/engine-project/src/runtime/render3d/mesh.rs",
     "crates/engine-project/src/runtime/render3d/post.rs",
-    "crates/engine-render-pipeline/src/builtin/mesh",
+    "crates/engine-render-pipeline/src/builtin/mesh/scene_inputs.rs",
     "crates/engine-render-pipeline/src/context.rs",
     "crates/engine-render-pipeline/src/shader.rs",
     "crates/engine-render-pipeline/src/targets.rs",

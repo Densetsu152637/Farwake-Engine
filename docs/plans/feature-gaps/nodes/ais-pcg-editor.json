@@ -36,8 +36,8 @@
   "notes": "Priority high. Closes ais-090, ais-099, ais-103. Expects: World: existing terrain and foliage paint operations; do not duplicate brush tools planned by the world area.",
   "paths": [
     "crates/engine-editor-graph/src",
-    "crates/engine-editor/src/controller.rs",
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/controller/pcg_editor.rs",
+    "crates/engine-editor/src/portable/pcg_editor.rs",
     "crates/engine-pcg/src",
     "crates/engine-project-core/src/graphs.rs",
     "docs/editor-graph.md"

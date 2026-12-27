@@ -24,6 +24,11 @@
       "done": false,
       "origin": "vfx-emission-timing",
       "text": "Are particle sources split into separate spawn, motion and draw modules, with existing particle tests passing unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-timing",
+      "text": "Is engine-project-core/src/particles.rs split by feature into modules under particles/, so a later particle feature adds its own file, with existing particle tests passing unchanged?"
     }
   ],
   "aliases": [],
@@ -38,12 +43,12 @@
   "kind": "pr",
   "notes": "[foundation] Priority high. Closes vfx-009, vfx-010, vfx-115, vfx-114, vfx-024.",
   "paths": [
+    "crates/engine-project-core/src/particles",
     "crates/engine-project-core/src/particles.rs",
     "crates/engine-project-core/src/schema/particle_docs.rs",
-    "crates/engine-project/src/runtime/render3d.rs",
     "crates/engine-project/src/runtime/render3d/particles.rs",
     "crates/engine-render-pipeline/src/particles.rs",
-    "crates/engine-render-pipeline/src/particles/",
+    "crates/engine-render-pipeline/src/particles/emission_timing.rs",
     "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",
     "docs/rendering-particles.md"
   ],

@@ -28,7 +28,9 @@
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "fnd-components-split"
+  ],
   "forest": "F-base-lit",
   "group": "lit",
   "id": "lit-light-properties",
@@ -39,7 +41,7 @@
     "crates/engine-desktop/src/renderer/scene3d.rs",
     "crates/engine-project-core/src/lights.rs",
     "crates/engine-project-core/src/rendering3d/mesh.rs",
-    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project-core/src/schema/components/light.rs",
     "crates/engine-project-core/src/schema/light_docs.rs",
     "crates/engine-render-pipeline/src/lights.rs",
     "crates/engine-render-pipeline/src/shadows.rs",

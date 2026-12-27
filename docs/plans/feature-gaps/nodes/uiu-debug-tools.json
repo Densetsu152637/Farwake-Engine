@@ -35,7 +35,6 @@
   "paths": [
     "crates/engine-desktop/src/runner.rs",
     "crates/engine-mcp/src/tools/ui.rs",
-    "crates/engine-project-ui/src/ui_tree",
     "crates/engine-project-ui/src/ui_tree/inspect.rs",
     "crates/engine-project-ui/src/ui_tree/interaction/api.rs"
   ],

@@ -34,13 +34,18 @@
   "notes": "[foundation] Priority high. Closes no feature by itself.",
   "paths": [
     "Cargo.toml",
-    "crates/engine-material-graph",
+    "crates/engine-material-graph/Cargo.toml",
+    "crates/engine-material-graph/src/lib.rs",
     "crates/engine-project-core/Cargo.toml",
     "crates/engine-project/Cargo.toml",
-    "crates/engine-project/src/runtime/render3d.rs",
     "crates/engine-project/src/runtime/render3d/lit2d.rs",
     "crates/engine-project/src/runtime/render3d/mesh.rs",
-    "crates/engine-render-pipeline"
+    "crates/engine-render-pipeline/Cargo.toml",
+    "crates/engine-render-pipeline/src/lib.rs",
+    "crates/engine-render-pipeline/src/shader.rs",
+    "crates/engine-render-pipeline/src/sprite_lighting/lit.wgsl",
+    "crates/engine-render-pipeline/src/sprite_lighting/mod.rs",
+    "crates/engine-render-pipeline/src/wgsl/lit.wgsl"
   ],
   "prs": [],
   "repos": [],

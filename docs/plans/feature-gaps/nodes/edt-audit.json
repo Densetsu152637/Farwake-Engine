@@ -33,7 +33,7 @@
   "kind": "pr",
   "notes": "Priority medium. Closes edt-042, edt-043, edt-068, edt-070.",
   "paths": [
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/audit.rs",
     "crates/engine-mcp/src/tools/assets.rs",
     "crates/engine-mcp/src/tools/project.rs",
     "crates/engine-project-core/src/schema/validate.rs",

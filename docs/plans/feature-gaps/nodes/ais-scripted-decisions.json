@@ -43,7 +43,7 @@
     "crates/engine-ai/src/state_tree",
     "crates/engine-project-core/src/scripting/functions.rs",
     "crates/engine-project-logic/src/ai",
-    "crates/engine-project-logic/src/scripting",
+    "crates/engine-project-logic/src/scripting/scripted_decisions.rs",
     "docs/ai-behavior-trees.md",
     "docs/ai-state-trees.md"
   ],

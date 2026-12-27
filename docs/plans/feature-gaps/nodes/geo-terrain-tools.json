@@ -38,14 +38,14 @@
   "kind": "pr",
   "notes": "Priority high. Closes geo-058, geo-054, geo-055, geo-060, edt-091, edt-092. Expects: Coordinate brush.rs changes with geo-viewport-brushes.",
   "paths": [
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/terrain_tools.rs",
     "crates/engine-mcp/src/tools/terrain.rs",
     "crates/engine-project-world/src/world/terrain",
     "crates/engine-terrain/src",
     "crates/engine-terrain/src/asset.rs",
     "crates/engine-terrain/src/brush.rs",
     "crates/engine-terrain/src/heightfield.rs",
-    "crates/engine-tooling/src/cli",
+    "crates/engine-tooling/src/cli/terrain_tools.rs",
     "crates/engine-water/src/river.rs"
   ],
   "prs": [],

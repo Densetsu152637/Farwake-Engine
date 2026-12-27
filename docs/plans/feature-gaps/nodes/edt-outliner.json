@@ -40,8 +40,8 @@
   "notes": "Priority high. Closes edt-020, edt-021, edt-022, edt-023, edt-114, edt-120, edt-019.",
   "paths": [
     "crates/engine-editor-settings/src/lib.rs",
-    "crates/engine-editor/src/controller.rs",
-    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/controller/outliner.rs",
+    "crates/engine-editor/src/portable/panels/outliner.rs",
     "crates/engine-editor/src/portable/selection.rs",
     "crates/engine-project/src/document.rs"
   ],

@@ -37,7 +37,7 @@
     "crates/engine-project-core/src/sequencer",
     "crates/engine-project-world/src/sequencer",
     "crates/engine-project/src/audio",
-    "crates/engine-sequencer/src",
+    "crates/engine-sequencer/src/sequence_clips.rs",
     "docs/cinematics.md"
   ],
   "prs": [],

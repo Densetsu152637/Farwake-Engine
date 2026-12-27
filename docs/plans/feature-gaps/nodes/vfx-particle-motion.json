@@ -35,16 +35,15 @@
   "kind": "pr",
   "notes": "Priority high. Closes vfx-018, vfx-019, vfx-020, vfx-023, vfx-029, vfx-032, vfx-034. Expects: physics collider shapes and poses extracted from the physics world; weather wind value.",
   "paths": [
-    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/particles/particle_motion.rs",
     "crates/engine-project-core/src/rendering3d/weather.rs",
     "crates/engine-project-core/src/schema/particle_docs.rs",
-    "crates/engine-project/src/runtime/render3d.rs",
     "crates/engine-project/src/runtime/render3d/particles.rs",
     "crates/engine-render-pipeline/src/particles.rs",
-    "crates/engine-render-pipeline/src/particles/",
+    "crates/engine-render-pipeline/src/particles/particle_motion.rs",
     "crates/engine-render-pipeline/src/wgsl/particles_collide.wgsl",
     "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",
-    "docs/rendering-particles.md"
+    "docs/particles-particle-motion.md"
   ],
   "prs": [],
   "repos": [],

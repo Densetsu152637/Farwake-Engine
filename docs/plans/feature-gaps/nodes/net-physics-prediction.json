@@ -52,7 +52,6 @@
     "crates/engine-project-net/src/networking/attach.rs",
     "crates/engine-project-net/src/networking/delta",
     "crates/engine-project-net/src/networking/replica.rs",
-    "crates/engine-project-sim/src",
     "crates/engine-project-sim/src/simulation/physics/character.rs",
     "crates/engine-project-sim/src/simulation/physics/mod.rs",
     "crates/engine-project-sim/src/simulation/physics/stepping.rs",

@@ -39,7 +39,7 @@
   "notes": "Priority high. Closes aud-009, aud-010, aud-011, aud-060, aud-088.",
   "paths": [
     "crates/engine-project-core/src/acoustics",
-    "crates/engine-project-core/src/schema",
+    "crates/engine-project-core/src/schema/sound_containers.rs",
     "crates/engine-project-ui/src/localization/runtime.rs",
     "crates/engine-project/src/audio",
     "crates/engine-project/src/audio.rs",

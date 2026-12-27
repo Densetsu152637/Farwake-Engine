@@ -37,8 +37,8 @@
   "paths": [
     "crates/engine-project-core/src/content/loaders.rs",
     "crates/engine-project-core/src/lights.rs",
-    "crates/engine-project-core/src/ui_tree",
-    "crates/engine-project-ui/src/ui_tree",
+    "crates/engine-project-core/src/ui_tree/ui_light_textures.rs",
+    "crates/engine-project-ui/src/ui_tree/ui_light_textures.rs",
     "crates/engine-render-pipeline/src/indirect",
     "crates/engine-render-pipeline/src/lights.rs",
     "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",

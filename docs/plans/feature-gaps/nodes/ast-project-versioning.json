@@ -31,9 +31,9 @@
   "kind": "pr",
   "notes": "[foundation] Priority medium. Closes ast-120, ast-121. Expects: Other areas that change a document format register an upgrade step here instead of rejecting older schemas.",
   "paths": [
-    "crates/engine-project-core/src/schema",
-    "crates/engine-tooling/src/cli",
-    "crates/engine-tooling/src/cli.rs"
+    "crates/engine-project-core/src/schema/project_versioning.rs",
+    "crates/engine-tooling/src/cli.rs",
+    "crates/engine-tooling/src/cli/project_versioning.rs"
   ],
   "prs": [],
   "repos": [],

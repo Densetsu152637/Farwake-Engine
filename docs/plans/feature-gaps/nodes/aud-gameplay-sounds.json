@@ -39,7 +39,7 @@
     "crates/engine-project-core/src/scripting",
     "crates/engine-project-core/src/simulation/physics/types.rs",
     "crates/engine-project-logic/src/scripting/builtins.rs",
-    "crates/engine-project-sim/src/simulation",
+    "crates/engine-project-sim/src/simulation/gameplay_sounds.rs",
     "crates/engine-project/src/audio.rs",
     "docs/visual-scripting.md"
   ],

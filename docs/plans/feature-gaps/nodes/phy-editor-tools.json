@@ -32,7 +32,7 @@
   "notes": "Priority medium. Closes phy-063, phy-083, phy-093. Expects: Editor area: in-viewport play or isolated simulation.",
   "paths": [
     "crates/engine-editor/src/native",
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/editor_tools.rs",
     "crates/engine-project-core/src/simulation/physics/deformables/cloth.rs",
     "crates/engine-project-core/src/simulation/physics/destruction/component.rs",
     "crates/engine-project-core/src/simulation/physics/ragdoll/component.rs",

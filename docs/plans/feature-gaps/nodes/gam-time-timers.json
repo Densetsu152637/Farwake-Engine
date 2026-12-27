@@ -39,10 +39,10 @@
   "notes": "[foundation] Priority high. Closes gam-012, gam-051, gam-052, gam-009, gam-041, gam-119. Expects: Audio, video, particles and UI animation owners to honor the split between scaled and unscaled time where they read their own delta.",
   "paths": [
     "crates/engine-core/src/app.rs",
-    "crates/engine-desktop/src/runner",
     "crates/engine-desktop/src/runner.rs",
+    "crates/engine-desktop/src/runner/time_timers.rs",
     "crates/engine-project-core/src/runtime",
-    "crates/engine-project-logic/src/scripting",
+    "crates/engine-project-logic/src/scripting/time_timers.rs",
     "crates/engine-project/src/runtime/lifecycle.rs",
     "crates/engine-script/src/graph",
     "crates/engine-script/src/text/instance",

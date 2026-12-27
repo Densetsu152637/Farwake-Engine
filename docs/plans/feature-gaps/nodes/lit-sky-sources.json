@@ -46,7 +46,7 @@
     "crates/engine-render-pipeline/src/atmosphere",
     "crates/engine-render-pipeline/src/indirect/data.rs",
     "crates/engine-render-pipeline/src/lighting/sky.rs",
-    "crates/engine-render-pipeline/src/wgsl",
+    "crates/engine-render-pipeline/src/wgsl/sky_sources.wgsl",
     "crates/engine-tooling/src/lightmap"
   ],
   "prs": [],

@@ -41,14 +41,14 @@
   "kind": "pr",
   "notes": "Priority medium. Closes phy-012, phy-116. Expects: Rendering area: particle simulation accepts a wind input; The scene wind component from lit-shared-wind; this node adds no wind source.",
   "paths": [
-    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/particles/fields_wind.rs",
     "crates/engine-project-core/src/simulation/physics",
-    "crates/engine-project-sim/src/simulation/physics",
+    "crates/engine-project-sim/src/simulation/physics/fields_wind.rs",
     "crates/engine-project-world/src/world/foliage",
-    "crates/engine-render-pipeline/src/particles",
+    "crates/engine-render-pipeline/src/particles/fields_wind.rs",
     "crates/engine-xpbd/src/world.rs",
-    "docs/physics.md",
-    "docs/rendering-particles.md"
+    "docs/particles-fields-wind.md",
+    "docs/physics.md"
   ],
   "prs": [],
   "repos": [],

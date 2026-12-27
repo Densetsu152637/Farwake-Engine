@@ -39,9 +39,8 @@
   "kind": "pr",
   "notes": "Priority high. Closes edt-011, edt-052, edt-053, edt-118. Expects: desktop runtime: offscreen frame readback, input forwarding, pause and single-step in the running game.",
   "paths": [
-    "crates/engine-editor/src/controller.rs",
-    "crates/engine-editor/src/portable/mod.rs",
-    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/controller/play_session.rs",
+    "crates/engine-editor/src/portable/panels/play_session.rs",
     "crates/engine-log/src",
     "crates/engine-tooling/src/compiler",
     "crates/engine-tooling/src/play_host.rs",

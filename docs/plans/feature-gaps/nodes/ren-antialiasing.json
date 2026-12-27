@@ -29,7 +29,7 @@
   "notes": "Priority medium. Closes ren-026, ren-030.",
   "paths": [
     "crates/engine-project-core/src/rendering3d/camera.rs",
-    "crates/engine-render-pipeline/src/builtin",
+    "crates/engine-render-pipeline/src/builtin/antialiasing.rs",
     "crates/engine-render-pipeline/src/pipeline/view_targets.rs",
     "crates/engine-render-pipeline/src/targets.rs",
     "crates/engine-render-pipeline/src/wgsl/cutout.wgsl",

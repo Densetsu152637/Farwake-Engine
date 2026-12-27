@@ -44,13 +44,12 @@
   "paths": [
     "crates/engine-project-core/src/catalog.rs",
     "crates/engine-project-core/src/events.rs",
-    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/particles/effect_instances.rs",
     "crates/engine-project-core/src/runtime/spawn.rs",
     "crates/engine-project-core/src/sequencer",
-    "crates/engine-project-logic/src/scripting",
+    "crates/engine-project-logic/src/scripting/effect_instances.rs",
     "crates/engine-project-sim/src/simulation/physics/destruction",
     "crates/engine-project-world/src/sequencer",
-    "crates/engine-project/src/runtime/render3d.rs",
     "crates/engine-project/src/runtime/render3d/particles.rs",
     "crates/engine-sequencer/src/timeline.rs",
     "docs/rendering-particles.md"

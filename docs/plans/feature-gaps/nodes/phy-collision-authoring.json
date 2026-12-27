@@ -37,7 +37,7 @@
   "paths": [
     "crates/engine-destruction/src",
     "crates/engine-editor/src/native",
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/collision_authoring.rs",
     "crates/engine-physics/src/dim3.rs",
     "crates/engine-physics/src/features/debug",
     "crates/engine-project-core/src/simulation/physics/types.rs",

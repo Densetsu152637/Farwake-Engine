@@ -41,7 +41,7 @@
   "notes": "Priority high. Closes wld-007, wld-042, wld-115. Expects: Scripting: built-in host functions with spawn capability and limits..",
   "paths": [
     "crates/engine-project-core/src/runtime",
-    "crates/engine-project-core/src/schema",
+    "crates/engine-project-core/src/schema/script_world_api.rs",
     "crates/engine-project-core/src/scripting",
     "crates/engine-project/src/runtime/lifecycle.rs",
     "crates/engine-project/src/runtime/scripts.rs",

@@ -39,11 +39,10 @@
   "kind": "pr",
   "notes": "Priority high. Closes edt-115, edt-064, edt-117, edt-061, wld-015.",
   "paths": [
-    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/controller/scene_safety.rs",
     "crates/engine-editor/src/portable/disk.rs",
     "crates/engine-project-core/src/schema/files.rs",
     "crates/engine-project-core/src/schema/model.rs",
-    "crates/engine-project/src",
     "crates/engine-project/src/document.rs",
     "crates/engine-tooling/src/cli/scene.rs"
   ],

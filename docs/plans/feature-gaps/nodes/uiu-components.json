@@ -26,7 +26,7 @@
   "kind": "pr",
   "notes": "Priority high. Closes uiu-006, uiu-007, uiu-126. Expects: script API bindings from the scripting area for live widget add, remove and set.",
   "paths": [
-    "crates/engine-project-core/src/content",
+    "crates/engine-project-core/src/content/components.rs",
     "crates/engine-project-core/src/ui_tree/builder.rs",
     "crates/engine-project-core/src/ui_tree/root.rs",
     "crates/engine-project-core/src/ui_tree/schema.rs",

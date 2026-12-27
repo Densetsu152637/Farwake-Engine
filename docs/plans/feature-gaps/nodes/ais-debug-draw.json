@@ -34,8 +34,8 @@
   "notes": "Priority high. Closes ais-027, ais-052, ais-069. Expects: Rendering/UI: on-screen text for the overlay.",
   "paths": [
     "crates/engine-desktop/src/defaults.rs",
-    "crates/engine-editor/src/portable/panels.rs",
-    "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-editor/src/portable/panels/debug_draw.rs",
+    "crates/engine-editor/src/portable/viewport/debug_draw.rs",
     "crates/engine-physics-render/src/extract.rs",
     "crates/engine-physics-render/src/lines.rs",
     "crates/engine-project-logic/src/ai",

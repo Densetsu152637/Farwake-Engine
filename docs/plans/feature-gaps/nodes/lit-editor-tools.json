@@ -41,11 +41,10 @@
   "notes": "Priority medium. Closes lit-018, lit-021, lit-099, lit-019. Expects: Editor shell and undo support from the editor area.",
   "paths": [
     "crates/engine-editor/src/portable/gizmo.rs",
-    "crates/engine-editor/src/portable/mod.rs",
-    "crates/engine-editor/src/portable/panels.rs",
-    "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-editor/src/portable/panels/editor_tools.rs",
+    "crates/engine-editor/src/portable/viewport/editor_tools.rs",
     "crates/engine-render-pipeline/src/overlay.rs",
-    "crates/engine-render-pipeline/src/wgsl"
+    "crates/engine-render-pipeline/src/wgsl/editor_tools.wgsl"
   ],
   "prs": [],
   "repos": [],

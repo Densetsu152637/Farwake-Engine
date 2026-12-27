@@ -34,11 +34,10 @@
   "kind": "pr",
   "notes": "Priority medium. Closes edt-007, edt-008, edt-009, edt-012. Expects: rendering: debug output selection in the scene passes and quality tiers selectable per frame (shares the 4K preset planned in performance node resolution).",
   "paths": [
-    "crates/engine-desktop/src/renderer",
-    "crates/engine-editor/src/portable/mod.rs",
-    "crates/engine-editor/src/portable/panels.rs",
-    "crates/engine-project-core/src/rendering3d",
-    "crates/engine-render-pipeline/src"
+    "crates/engine-desktop/src/renderer/view_modes.rs",
+    "crates/engine-editor/src/portable/panels/view_modes.rs",
+    "crates/engine-project-core/src/rendering3d/view_modes.rs",
+    "crates/engine-render-pipeline/src/view_modes.rs"
   ],
   "prs": [],
   "repos": [],

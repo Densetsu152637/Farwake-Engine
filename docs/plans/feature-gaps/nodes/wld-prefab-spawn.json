@@ -31,7 +31,7 @@
     "crates/engine-project-core/src/runtime",
     "crates/engine-project-core/src/runtime/spawn.rs",
     "crates/engine-project-core/src/schema/prefab.rs",
-    "crates/engine-project/src/runtime",
+    "crates/engine-project/src/runtime/prefab_spawn.rs",
     "docs/using-the-engine.md"
   ],
   "prs": [],

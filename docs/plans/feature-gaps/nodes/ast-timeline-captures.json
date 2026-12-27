@@ -37,7 +37,7 @@
   "paths": [
     "crates/engine-core/src/profile.rs",
     "crates/engine-desktop/src/present_timing.rs",
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/timeline_captures.rs",
     "crates/engine-project-core/src/scheduled_events.rs",
     "crates/engine-project-net/src/networking/inspect.rs",
     "crates/engine-render-pipeline/src/pipeline.rs"

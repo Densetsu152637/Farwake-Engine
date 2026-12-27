@@ -32,7 +32,7 @@
   "kind": "pr",
   "notes": "Priority high. Closes aud-102, aud-101. Expects: owner approval of the codec and library licence (for example an open AV1 decoder with WebM and Opus or Vorbis); a GPU machine to check hardware decoding.",
   "paths": [
-    "crates/engine-tooling/src/packaging",
+    "crates/engine-tooling/src/packaging/video_codec.rs",
     "crates/engine-video/src",
     "crates/engine-video/tests",
     "docs/video.md"

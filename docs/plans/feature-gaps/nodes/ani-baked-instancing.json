@@ -28,7 +28,9 @@
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "fnd-components-split"
+  ],
   "forest": "F-ais-debug-draw",
   "group": "ani",
   "id": "ani-baked-instancing",
@@ -36,11 +38,11 @@
   "kind": "pr",
   "notes": "Priority medium. Closes ani-084, ani-116. Expects: Instanced draw path from the rendering area; A GPU runner for readback tests.",
   "paths": [
-    "crates/engine-desktop/src/renderer",
-    "crates/engine-project-core/src/schema/components.rs",
-    "crates/engine-project/src/runtime",
-    "crates/engine-render-pipeline/src",
-    "crates/engine-tooling/src"
+    "crates/engine-desktop/src/renderer/baked_instancing.rs",
+    "crates/engine-project-core/src/schema/components/baked_animation.rs",
+    "crates/engine-project/src/runtime/baked_instancing.rs",
+    "crates/engine-render-pipeline/src/baked_instancing.rs",
+    "crates/engine-tooling/src/baked_instancing.rs"
   ],
   "prs": [],
   "repos": [],

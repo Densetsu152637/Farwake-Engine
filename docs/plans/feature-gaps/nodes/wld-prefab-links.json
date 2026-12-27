@@ -40,7 +40,6 @@
   "paths": [
     "crates/engine-mcp/src/tools/edit.rs",
     "crates/engine-mcp/src/tools/scene.rs",
-    "crates/engine-project-core/src/schema",
     "crates/engine-project-core/src/schema/prefab.rs",
     "crates/engine-project/src/document",
     "crates/engine-project/src/document.rs",

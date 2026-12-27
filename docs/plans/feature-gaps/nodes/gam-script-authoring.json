@@ -41,9 +41,9 @@
   "notes": "Priority high. Closes gam-038, gam-036, gam-047, gam-039. Expects: State-preserving hot patching of native Rust is out of scope; native changes still rebuild and restart.",
   "paths": [
     "crates/engine-editor-graph/src",
-    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/controller/script_authoring.rs",
     "crates/engine-editor/src/portable/graph.rs",
-    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/portable/panels/script_authoring.rs",
     "crates/engine-project-logic/src/scripting/runtime",
     "crates/engine-script/src/graph",
     "docs/editor-hot-reload.md",

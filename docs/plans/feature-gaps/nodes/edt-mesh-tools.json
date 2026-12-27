@@ -34,11 +34,11 @@
   "kind": "pr",
   "notes": "Priority high. Closes edt-084, edt-085, edt-086. Expects: assets: import-time LOD generation from performance node mesh-levels, reused and not rebuilt.",
   "paths": [
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/mesh_tools.rs",
     "crates/engine-mesh-lod/src",
     "crates/engine-project-core/src/rendering3d/mesh.rs",
     "crates/engine-project-core/src/simulation/physics/types.rs",
-    "crates/engine-tooling/src/cli"
+    "crates/engine-tooling/src/cli/mesh_tools.rs"
   ],
   "prs": [],
   "repos": [],

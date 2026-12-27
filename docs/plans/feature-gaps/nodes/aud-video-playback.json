@@ -31,9 +31,9 @@
   "kind": "pr",
   "notes": "Priority high. Closes aud-096, aud-097, aud-098, aud-103, aud-105. Expects: engine roadmap node video-sprite-streams lands for sprite stream textures; rendering and UI areas: stream textures in UI widgets and a camera-plane pass; general render-target output is a rendering gap.",
   "paths": [
-    "crates/engine-project-core/src/ui_tree",
+    "crates/engine-project-core/src/ui_tree/video_playback.rs",
     "crates/engine-project-core/src/video",
-    "crates/engine-project-ui/src/ui_tree",
+    "crates/engine-project-ui/src/ui_tree/video_playback.rs",
     "crates/engine-project/src/video.rs",
     "crates/engine-video/src",
     "docs/video.md"

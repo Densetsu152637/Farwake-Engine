@@ -35,7 +35,7 @@
   "paths": [
     "crates/engine-project-core/src/networking/components.rs",
     "crates/engine-project-core/src/runtime",
-    "crates/engine-project-net/src",
+    "crates/engine-project-net/src/game_framework.rs",
     "crates/engine-project/src/runtime/construct.rs",
     "crates/engine-project/src/runtime/scene.rs",
     "docs/using-the-engine.md"
