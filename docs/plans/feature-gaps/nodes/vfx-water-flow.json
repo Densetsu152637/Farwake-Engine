@@ -23,20 +23,23 @@
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "vfx-water-surface"
+  ],
   "forest": "F-gam-ability-extensions",
   "group": "vfx",
   "id": "vfx-water-flow",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes vfx-075, vfx-076, vfx-079, vfx-087. Expects: terrain height editing; server-to-client replicated state.",
+  "notes": "Priority medium. Closes vfx-075, vfx-076, vfx-079, vfx-087. Expects: terrain height editing; server-to-client replicated state. Game replication is wired in engine-project-net, which does not depend on engine-project-world (home of WaterClock): put the replicated clock data in engine-project-core/src/world/water and add no such dependency. Touch engine-net-replication only if a generic feature is needed, and then report it. The drawn river blend must match the sampled height. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (current map reference validation), crates/engine-project/src/world/water.rs (re-export).",
   "paths": [
     "crates/engine-mcp/src/tools/water.rs",
-    "crates/engine-net-replication/src",
     "crates/engine-project-core/src/world/water",
+    "crates/engine-project-net/src/networking",
     "crates/engine-project-world/src/world/terrain",
     "crates/engine-project-world/src/world/water",
     "crates/engine-water/src",
+    "crates/engine-world-render/src/water",
     "docs/world-water.md"
   ],
   "prs": [],

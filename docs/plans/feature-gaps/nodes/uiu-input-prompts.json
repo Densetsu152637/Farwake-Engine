@@ -33,14 +33,19 @@
   "id": "uiu-input-prompts",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes uiu-096, uiu-121, uiu-120. Expects: active input device and action bindings from the input area.",
+  "notes": "Priority high. Closes uiu-096, uiu-121, uiu-120. Expects: active input device and action bindings from the input area. Registration lines allowed in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-core/src/ui_tree/builder.rs, crates/engine-project-ui/src/ui_tree/mod.rs.",
   "paths": [
     "crates/engine-desktop/src/input",
     "crates/engine-project-core/src/ui_tree/render/node.rs",
     "crates/engine-project-core/src/ui_tree/widget.rs",
     "crates/engine-project-ui/src/remap_ui.rs",
     "crates/engine-project-ui/src/ui_tree/interaction",
-    "crates/engine-steam/src/input.rs"
+    "crates/engine-steam/src/input.rs",
+    "crates/engine-project-core/src/ui_tree/schema.rs",
+    "crates/engine-project-core/src/ui_tree/selector.rs",
+    "crates/engine-project-core/src/ui_tree/layout/measure.rs",
+    "crates/engine-project-ui/src/ui_tree/accessibility/describe.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs"
   ],
   "prs": [],
   "repos": [],

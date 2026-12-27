@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Does an offscreen GPU test drive the host's XrViewRenderer adapter, which calls the existing GpuRenderer::render_eyes, with two distinct XrView poses and read back two differing eye images of the game scene?",
       "done": false,
-      "origin": "plt-xr-host",
-      "text": "Does an offscreen GPU test render the scene through the engine renderer into two eye targets with distinct view poses?"
+      "origin": "plt-xr-host"
     },
     {
+      "text": "Does a test with a fake session show the host driving frames, feeding controller poses and actions into the world and draining haptic requests?",
       "done": false,
-      "origin": "plt-xr-host",
-      "text": "Does a test with a fake session show the host driving frames, feeding controller poses and actions into the world and draining haptic requests?"
+      "origin": "plt-xr-host"
     },
     {
+      "text": "Does a project without XR enabled, or a machine without a runtime, run on the desktop as before and report the reason?",
       "done": false,
-      "origin": "plt-xr-host",
-      "text": "Does a project without XR enabled, or a machine without a runtime, run on the desktop as before and report the reason?"
+      "origin": "plt-xr-host"
     },
     {
+      "text": "Does a test show suggested bindings for more than the current four controller profiles, each using paths valid for that profile?",
       "done": false,
-      "origin": "plt-xr-host",
-      "text": "Does a test show suggested bindings for more than the current four controller profiles, each using paths valid for that profile?"
+      "origin": "plt-xr-host"
     }
   ],
   "aliases": [],

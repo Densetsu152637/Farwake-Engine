@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Does a test mount a versioned pack holding scenes, prefabs and scripts against a base release, activate it at runtime and unload it?",
       "done": false,
-      "origin": "ast-content-packs",
-      "text": "Does a test mount a versioned pack holding scenes, prefabs and scripts against a base release, activate it at runtime and unload it?"
+      "origin": "ast-content-packs"
     },
     {
+      "text": "Does a runtime-imported glTF or JPEG become a renderable entity in a headless test?",
       "done": false,
-      "origin": "ast-content-packs",
-      "text": "Does a runtime-imported glTF or JPEG become a renderable entity in a headless test?"
+      "origin": "ast-content-packs"
     },
     {
+      "text": "Are incompatible versions, path escapes and failed ownership checks rejected in named tests?",
       "done": false,
-      "origin": "ast-content-packs",
-      "text": "Does a download from a local test server verify digests, resume or fail cleanly and reuse its cache, with no network access unless configured?"
+      "origin": "ast-content-packs"
     },
     {
+      "text": "Does a named test show a pack script running under default restricted capabilities, with scene loading and other host access refused unless the game grants it?",
       "done": false,
-      "origin": "ast-content-packs",
-      "text": "Are incompatible versions, path escapes and failed ownership checks rejected in named tests?"
+      "origin": "ast-content-packs"
     }
   ],
   "aliases": [],
@@ -31,20 +31,22 @@
   "id": "ast-content-packs",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ast-018, ast-041, ast-045, ast-110, ast-112, ast-115. Expects: optimisation-0.12/asset-runtime for on-demand residency; Gameplay scripting area: rules for loading pack scripts; An entitlement check supplied by the store or game; the engine only exposes a hook. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/content/loaders.rs, crates/engine-project-core/src/content/mod.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-tooling/src/packaging.rs; these are not path conflicts.",
+  "notes": "Priority medium. Closes ast-018, ast-041, ast-045, ast-110, ast-112, ast-115. Expects: optimisation-0.12/asset-runtime for on-demand residency; Gameplay scripting area: rules for loading pack scripts; An entitlement check supplied by the store or game; the engine only exposes a hook. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/content/loaders.rs, crates/engine-project-core/src/content/mod.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-tooling/src/packaging.rs; these are not path conflicts. Download, resume and cache are net-content-delivery; this node mounts packs already on disk (Workshop or a local directory). The game supplies the base release version and any script grants through the runtime API, not through pack contents.",
   "paths": [
     "crates/engine-project-core/src/content/content_packs.rs",
     "crates/engine-project-core/src/content_roots.rs",
     "crates/engine-project/src/runtime/content_packs.rs",
     "crates/engine-steam/src/workshop",
-    "crates/engine-tooling/src/packaging/content_packs.rs"
+    "crates/engine-tooling/src/packaging/content_packs.rs",
+    "crates/engine-project-logic/src/scripting",
+    "crates/engine-project-core/src/scripting/component.rs"
   ],
   "prs": [],
   "repos": [],
   "security": true,
-  "securityReason": "Downloads and mounts third-party content, including scripts.",
+  "securityReason": "Mounts third-party content, including scripts.",
   "size": "large",
   "status": "pending",
-  "title": "Ship downloadable packs and plugins with scenes, scripts and server delivery, activated at runtime",
+  "title": "Ship downloadable packs and plugins with scenes and scripts, activated at runtime",
   "tree": "ast-content-packs"
 }

@@ -28,17 +28,20 @@
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "ani-skeleton-modular"
+  ],
   "forest": "F-phy-character-modes",
   "group": "phy",
   "id": "phy-cloth-rope",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes phy-082, phy-084, phy-085, phy-061, geo-081. Expects: Asset and animation areas: imported mesh vertices and skinning weights.",
+  "notes": "Priority medium. Closes phy-082, phy-084, phy-085, phy-061, geo-081. Expects: Asset and animation areas: imported mesh vertices and skinning weights. Named sockets belong to ani-skeleton-modular; the rope attaches to them and adds no socket type. Registration lines allowed in: crates/engine-project-core/src/simulation/physics/descriptors.rs, crates/engine-project-sim/src/simulation/physics/mod.rs, crates/engine-project-sim/src/simulation/mod.rs (call that feeds the animated pose to the garment), crates/engine-project/src/simulation/physics.rs, crates/engine-project/src/runtime/render3d.rs and crates/engine-project/src/runtime/retained.rs (skip the intact skinned mesh of a simulated garment, as for Fractured).",
   "paths": [
     "crates/engine-physics-render/src",
     "crates/engine-project-core/src/simulation/physics/deformables",
     "crates/engine-project-sim/src/simulation/physics/deformables",
+    "crates/engine-project-sim/src/simulation/skinning.rs",
     "crates/engine-xpbd/src",
     "docs/physics-cloth.md"
   ],

@@ -33,7 +33,7 @@
   "id": "mat-terrain-decals",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes mat-041, mat-036, mat-066. Expects: Physics and audio areas: consume the surface type for footsteps and impact effects.",
+  "notes": "Priority high. Closes mat-041, mat-036, mat-066. Expects: Physics and audio areas: consume the surface type for footsteps and impact effects. Height blend, layer normal maps (geo-terrain-surface) and decal colour and normal textures (geo-decals) already exist; extend them with roughness, metallic and triplanar only.",
   "paths": [
     "crates/engine-desktop/src/renderer/decals.rs",
     "crates/engine-project-core/src/rendering3d/decals.rs",
@@ -42,7 +42,10 @@
     "crates/engine-render-pipeline/src/decals",
     "crates/engine-render-pipeline/src/wgsl/decals.wgsl",
     "crates/engine-terrain/src",
-    "crates/engine-world-render/src/terrain"
+    "crates/engine-world-render/src/terrain",
+    "crates/engine-project-world/src/world/terrain",
+    "crates/engine-project-sim/src/simulation/physics/queries.rs",
+    "crates/engine-project-sim/src/simulation/physics/contacts.rs"
   ],
   "prs": [],
   "repos": [],

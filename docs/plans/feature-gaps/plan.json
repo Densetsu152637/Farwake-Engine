@@ -104,6 +104,12 @@
       "title": "Ship downloadable packs and plugins with scenes, scripts and server delivery, activated at runtime"
     },
     {
+      "id": "F-ast-content-updates",
+      "pinned": false,
+      "repo": "",
+      "title": "Content-only updates and layout report"
+    },
+    {
       "id": "F-ast-play-debug",
       "pinned": false,
       "repo": "",
@@ -1204,6 +1210,54 @@
       "note": "replaced fnd-components-split check 1",
       "op": "replace-check",
       "rev": 90
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved fnd-scene3d-split to forest F-base-scene",
+      "op": "forest-move",
+      "rev": 91
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved fnd-play-channel to forest F-base-edt",
+      "op": "forest-move",
+      "rev": 92
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved plt-server-package to forest F-plt-server-build",
+      "op": "forest-move",
+      "rev": 93
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-ast-content-updates with ast-content-updates",
+      "op": "forest-add",
+      "rev": 94
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees ani-foot-ik and ani-constraints of forest F-ani-constraints",
+      "op": "forest-join",
+      "rev": 95
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees ast-app-packaging and plt-build-configs of forest F-ast-app-packaging",
+      "op": "forest-join",
+      "rev": 96
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees ast-import-settings and ast-content-cook of forest F-ast-content-cook",
+      "op": "forest-join",
+      "rev": 97
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved lit-translucent-particles to forest F-lit-planar-translucent-reflections",
+      "op": "forest-move",
+      "rev": 98
     }
   ],
   "schema": 3,

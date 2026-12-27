@@ -32,7 +32,7 @@
   "id": "vfx-emission-shapes",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes vfx-011, vfx-012, vfx-013. Expects: mesh vertex and triangle data from assets; skinned bone poses from animation. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/particles.rs, crates/engine-project/src/runtime/render3d.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes vfx-011, vfx-012, vfx-013. Expects: mesh vertex and triangle data from assets; skinned bone poses from animation. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/particles.rs, crates/engine-project/src/runtime/render3d.rs; these are not path conflicts. Mesh vertex, triangle and bone data need new storage buffers and bindings in the sim pass, mirrored in the CPU reference. Registration lines allowed in: crates/engine-render-pipeline/tests/gpu_particles.rs (mod line), crates/engine-project-core/src/schema/project.rs (mesh reference validation), crates/engine-mcp/src/tools/assets.rs (asset references).",
   "paths": [
     "crates/engine-desktop/src/renderer/particles.rs",
     "crates/engine-project-core/src/particles/emission_shapes.rs",
@@ -41,7 +41,9 @@
     "crates/engine-render-pipeline/src/particles.rs",
     "crates/engine-render-pipeline/src/particles/emission_shapes.rs",
     "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",
-    "docs/particles-emission-shapes.md"
+    "docs/particles-emission-shapes.md",
+    "crates/engine-render-pipeline/src/particles",
+    "crates/engine-render-pipeline/tests/gpu_particles"
   ],
   "prs": [],
   "repos": [],

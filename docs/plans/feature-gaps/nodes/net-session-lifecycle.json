@@ -31,13 +31,14 @@
   "id": "net-session-lifecycle",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes net-002, net-020, net-048.",
+  "notes": "Priority high. Closes net-002, net-020, net-048. Identity is supplied by the host through a native server-side API, derived from the TLS leaf certificate fingerprint seen by the authorizer (as engine-online CertificateBinding does) or a token the server verifies; never from an unverified client field. A peer with no identity gets no retention.",
   "paths": [
     "crates/engine-project-core/src/networking",
     "crates/engine-project-net/src/networking/attach.rs",
     "crates/engine-project-net/src/networking/control.rs",
     "crates/engine-project-net/src/networking/delta",
-    "crates/engine-project-net/src/networking/mod.rs"
+    "crates/engine-project-net/src/networking/mod.rs",
+    "crates/engine-project-net/src/networking/delta.rs"
   ],
   "prs": [],
   "repos": [],

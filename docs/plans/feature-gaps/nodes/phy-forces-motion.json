@@ -32,7 +32,7 @@
   "id": "phy-forces-motion",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes phy-009, phy-010, phy-011, phy-077, phy-118, phy-120.",
+  "notes": "Priority high. Closes phy-009, phy-010, phy-011, phy-077, phy-118, phy-120. New force, grab and projectile runtime code goes in crates/engine-project-sim/src/simulation/physics/forces.rs. Registration lines allowed in: crates/engine-project-core/src/scripting/mod.rs, crates/engine-project-core/src/scripting/functions.rs, crates/engine-project-logic/src/scripting/mod.rs, crates/engine-project/src/script_builtins.rs.",
   "paths": [
     "crates/engine-physics/src/features",
     "crates/engine-physics/src/world.rs",
@@ -43,7 +43,11 @@
     "crates/engine-project-sim/src/simulation/physics/stepping.rs",
     "crates/engine-project/src/simulation/physics.rs",
     "docs/physics.md",
-    "docs/scripting.md"
+    "docs/scripting.md",
+    "crates/engine-physics/src/world",
+    "crates/engine-physics/src/dim2.rs",
+    "crates/engine-physics/src/dim3.rs",
+    "crates/engine-project-sim/src/simulation/physics/forces.rs"
   ],
   "prs": [],
   "repos": [],

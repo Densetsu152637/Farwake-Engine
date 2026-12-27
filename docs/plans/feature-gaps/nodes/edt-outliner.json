@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does a harness test create, rename, delete and drag-reparent entities from the tree, each undone by one Undo?",
       "done": false,
-      "origin": "edt-outliner",
-      "text": "Does a harness test create, rename, delete and drag-reparent entities from the tree, each undone by one Undo?"
+      "origin": "edt-outliner"
     },
     {
+      "text": "Does a test show duplicate and paste of a parent copying its children with fresh IDs and remapped internal references, within one level and from a copy buffer into another scene opened with SceneDocument::for_scene?",
       "done": false,
-      "origin": "edt-outliner",
-      "text": "Does duplicate and paste of a parent copy its children with fresh IDs and remapped internal references, within one level and into another project level?"
+      "origin": "edt-outliner"
     },
     {
+      "text": "Does a filter test narrow the tree by name and component, including tag values of the existing gameplay tag component, and save the filter?",
       "done": false,
-      "origin": "edt-outliner",
-      "text": "Does a filter test narrow the tree by name, component, tag and layer and save the filter?"
+      "origin": "edt-outliner"
     },
     {
+      "text": "Do hide, isolate and lock affect only the editor view and selection, leaving the scene file byte-identical?",
       "done": false,
-      "origin": "edt-outliner",
-      "text": "Do hide, isolate and lock affect only the editor view and selection, leaving the scene file byte-identical?"
+      "origin": "edt-outliner"
     },
     {
+      "text": "Does selecting one member of a saved group select all of it and move it as one undo step?",
       "done": false,
-      "origin": "edt-outliner",
-      "text": "Does selecting one member of a saved group select all of it and move it as one undo step?"
+      "origin": "edt-outliner"
     }
   ],
   "aliases": [],
@@ -37,7 +37,7 @@
   "id": "edt-outliner",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes edt-020, edt-021, edt-022, edt-023, edt-114, edt-120, edt-019. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes edt-020, edt-021, edt-022, edt-023, edt-114, edt-120, edt-019. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs; these are not path conflicts. This node owns hide, lock and saved groups. Layers, and layer filtering in the tree, belong to wld-editor-organise. Registration lines allowed in: crates/engine-editor/src/portable/mod.rs and crates/engine-editor/src/portable/picking.rs (one call each that skips hidden or locked entities).",
   "paths": [
     "crates/engine-editor-settings/src/lib.rs",
     "crates/engine-editor/src/controller/outliner.rs",

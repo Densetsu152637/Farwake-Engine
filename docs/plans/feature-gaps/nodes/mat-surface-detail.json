@@ -24,6 +24,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-scene3d-split",
     "mat-params-instances",
     "mat-samplers-uv"
   ],
@@ -32,10 +33,22 @@
   "id": "mat-surface-detail",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes mat-031, mat-032, mat-064.",
+  "notes": "Priority medium. Closes mat-031, mat-032, mat-064. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (asset reference validation), crates/engine-tooling/src/lightmap/collect/digest.rs, crates/engine-desktop/src/renderer/material2d.rs, crates/engine-desktop/src/renderer/paths/inputs.rs, crates/engine-project/src/runtime/weather/particles.rs. Struct-literal field lines in tests, benches and examples that a new field stops compiling are allowed too. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
   "paths": [
+    "crates/engine-desktop/src/renderer/scene3d/material.rs",
+    "crates/engine-project-core/src/rendering3d/frame.rs",
     "crates/engine-project-core/src/rendering3d/mesh.rs",
+    "crates/engine-project-core/src/schema/components",
+    "crates/engine-project-core/src/schema/docs.rs",
+    "crates/engine-project/src/runtime/retained.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/prepare.rs",
     "crates/engine-render-pipeline/src/builtin/mesh/upload.rs",
+    "crates/engine-render-pipeline/src/indirect/scene.rs",
+    "crates/engine-render-pipeline/src/pipeline/setup.rs",
+    "crates/engine-render-pipeline/src/resources.rs",
+    "crates/engine-render-pipeline/src/shader.rs",
     "crates/engine-render-pipeline/src/wgsl/lit.wgsl",
     "crates/engine-render-pipeline/src/wgsl/material_bindings.wgsl",
     "crates/engine-render-pipeline/src/wgsl/mesh_maps.wgsl"

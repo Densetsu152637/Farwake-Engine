@@ -27,11 +27,16 @@
   "id": "net-predicted-movement",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes net-056, net-061. Expects: Character controller from the physics area that can step deterministically from saved state.",
+  "notes": "Priority medium. Closes net-056, net-061. Expects: Character controller from the physics area that can step deterministically from saved state. Predicted movement steps the phy-character-modes controller, bridged in engine-project; write no second movement model in engine-net-predict. Registration lines allowed in: crates/engine-project-net/src/networking/delta.rs and mod.rs (re-exports), crates/engine-project/src/runtime/mod.rs, lifecycle.rs and construct.rs, crates/engine-project/Cargo.toml (engine-net-predict dependency line, if needed), crates/engine-project/tests/network/main.rs.",
   "paths": [
     "crates/engine-net-predict/src",
     "crates/engine-project-core/src/networking",
-    "crates/engine-project-net/src/networking/delta"
+    "crates/engine-project-net/src/networking/delta",
+    "crates/engine-project/src/runtime/predicted_movement.rs",
+    "crates/engine-project-sim/src/simulation/physics/character.rs",
+    "crates/engine-physics/src/features/character",
+    "crates/engine-physics/src/features/character.rs",
+    "crates/engine-project/tests/network/predicted_movement.rs"
   ],
   "prs": [],
   "repos": [],

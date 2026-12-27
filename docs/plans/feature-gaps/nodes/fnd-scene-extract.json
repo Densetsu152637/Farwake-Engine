@@ -35,5 +35,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Split 3D scene extraction into modules",
-  "tree": "fnd-scene-extract"
+  "tree": "fnd-scene3d-split"
 }

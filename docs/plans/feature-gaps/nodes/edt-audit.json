@@ -3,17 +3,17 @@
     {
       "done": false,
       "origin": "edt-audit",
-      "text": "Does a test report forward and reverse dependencies of an asset, shown in a graph view in the editor?"
+      "text": "Does an editor test show forward and reverse dependencies from the ast-asset-database query in a graph view?"
     },
     {
       "done": false,
       "origin": "edt-audit",
-      "text": "Does a size report total disk and estimated memory including dependencies for a fixture project?"
+      "text": "Does a size report scoped to a folder or selection show the ast-asset-database disk and memory roll-up for a fixture project?"
     },
     {
       "done": false,
       "origin": "edt-audit",
-      "text": "Does a project-defined rule file flag a violating asset when validation is scoped to a folder or selection?"
+      "text": "Does a test show validation with the ast-asset-database rule file, scoped to a folder or selection, flagging a violating asset?"
     },
     {
       "done": false,
@@ -24,6 +24,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "ast-asset-database",
     "edt-shell-registries"
   ],
   "forest": "F-edt-audit",
@@ -31,7 +32,7 @@
   "id": "edt-audit",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes edt-042, edt-043, edt-068, edt-070. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs; these are not path conflicts.",
+  "notes": "Priority medium. Closes edt-042, edt-043, edt-068, edt-070. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs; these are not path conflicts. Reuse the ast-asset-database dependency query, size roll-up and rule file; add no second walker or rule format. This node adds only the graph view, folder or selection scoping and grouped performance findings. Additive hook lines also allowed in crates/engine-project-core/src/schema/mod.rs and crates/engine-project/src/lib.rs.",
   "paths": [
     "crates/engine-editor/src/portable/audit.rs",
     "crates/engine-mcp/src/tools/assets.rs",
@@ -42,7 +43,7 @@
   "prs": [],
   "repos": [],
   "security": true,
-  "securityReason": "Parses project-supplied rule files.",
+  "securityReason": "Reads project-supplied rule files and walks project-supplied asset references.",
   "size": "few-medium",
   "status": "pending",
   "title": "Add a dependency graph, size reports, project validation rules and performance findings",

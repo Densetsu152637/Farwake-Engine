@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Does a `cargo test -p engine-tilemap` test map cell to world and back on isometric and hexagonal grids with correct draw order and collision?",
       "done": false,
-      "origin": "geo-tilemap-features",
-      "text": "Does a `cargo test -p engine-tilemap` test map cell to world and back on isometric and hexagonal grids with correct draw order and collision?"
+      "origin": "geo-tilemap-features"
     },
     {
+      "text": "Does a test show an animated tile advancing frames and a tile rule supplied as a Rust callback choosing its tile?",
       "done": false,
-      "origin": "geo-tilemap-features",
-      "text": "Does a test show an animated tile advancing frames and a scripted tile rule choosing its tile?"
+      "origin": "geo-tilemap-features"
     },
     {
+      "text": "Does a test apply line, random, group and object brushes with seeded determinism?",
       "done": false,
-      "origin": "geo-tilemap-features",
-      "text": "Does a test apply line, random, group and object brushes with seeded determinism?"
+      "origin": "geo-tilemap-features"
     },
     {
+      "text": "Do existing orthogonal maps load and render unchanged?",
       "done": false,
-      "origin": "geo-tilemap-features",
-      "text": "Do existing orthogonal maps load and render unchanged?"
+      "origin": "geo-tilemap-features"
     }
   ],
   "aliases": [],
@@ -29,7 +29,7 @@
   "id": "geo-tilemap-features",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes geo-104, geo-106, geo-107, geo-105. Expects: Scripting area: a callback hook for custom tile logic.",
+  "notes": "Priority high. Closes geo-104, geo-106, geo-107, geo-105. Isometric chunks must give extraction a back-to-front order across chunks; add a project-world test for two adjacent chunks. The custom tile logic is a Rust callback. Registration lines allowed in: crates/engine-mcp/src/tools/tilemap.rs.",
   "paths": [
     "crates/engine-mcp/src/tools/tilemap",
     "crates/engine-project-core/src/world/tilemap",

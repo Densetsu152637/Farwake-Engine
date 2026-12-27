@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Does a test with a panicking packaged game, with capture enabled, write a report holding message, backtrace, engine version, build ID and recent log lines, while the run result still reports runtime.panic?",
       "done": false,
-      "origin": "ast-crash-symbols",
-      "text": "Does a test with a panicking packaged game, with capture enabled, write a report holding message, backtrace, engine version, build ID and recent log lines, while the run result still reports runtime.panic?"
+      "origin": "ast-crash-symbols"
     },
     {
+      "text": "Does a packaging test show a shipping configuration producing a package with no debug symbol file and a stripped executable, with the matching symbols archived under the build ID?",
       "done": false,
-      "origin": "ast-crash-symbols",
-      "text": "Does a shipping configuration strip debug features and symbols from the package and archive the matching symbols under the build ID?"
+      "origin": "ast-crash-symbols"
     },
     {
+      "text": "Does a documented command symbolicate a captured report using those archived symbols?",
       "done": false,
-      "origin": "ast-crash-symbols",
-      "text": "Does a documented command symbolicate a captured report using those archived symbols?"
+      "origin": "ast-crash-symbols"
     },
     {
+      "text": "With capture enabled or not, does this feature only write to disk and open no network connection (test)?",
       "done": false,
-      "origin": "ast-crash-symbols",
-      "text": "With capture enabled or not, does this feature only write to disk and open no network connection (test)?"
+      "origin": "ast-crash-symbols"
     }
   ],
   "aliases": [],
@@ -29,17 +29,20 @@
   "id": "ast-crash-symbols",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ast-071, ast-106, ast-118, plt-126. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line); these are not path conflicts.",
+  "notes": "Priority high. Closes ast-071, ast-106, ast-118, plt-126. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line); these are not path conflicts. The build step (compiler/native.rs) copies only the executable out of the shared Cargo target directory: copy the PDB or debug file with it. The shipping and capture settings are defaulted manifest fields; named build configurations belong to plt-build-configs. Registration lines allowed in: crates/engine-tooling/src/cli/project.rs (match arm, only if the command is a `project` subcommand).",
   "paths": [
     "Cargo.toml",
     "crates/engine-log/Cargo.toml",
     "crates/engine-log/src",
     "crates/engine-project-core/src/schema/project.rs",
-    "crates/engine-tooling/src/compiler/cargo.rs",
     "crates/engine-tooling/src/packaging.rs",
     "crates/engine-tooling/src/packaging/crash_symbols.rs",
     "crates/engine-tooling/src/runtime_entry.rs",
-    "docs/desktop-services.md"
+    "docs/desktop-services.md",
+    "crates/engine-tooling/src/compiler",
+    "crates/engine-tooling/src/compiler.rs",
+    "crates/engine-project-core/src/schema/model.rs",
+    "crates/engine-tooling/src/cli/crash_symbols.rs"
   ],
   "prs": [],
   "repos": [],

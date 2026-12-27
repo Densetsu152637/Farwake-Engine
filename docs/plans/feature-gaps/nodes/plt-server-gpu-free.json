@@ -55,5 +55,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Remove the wgpu dependency from the simulation crates",
-  "tree": "fnd-scene-extract"
+  "tree": "fnd-scene3d-split"
 }

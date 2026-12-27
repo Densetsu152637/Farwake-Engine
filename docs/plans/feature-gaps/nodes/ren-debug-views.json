@@ -18,9 +18,7 @@
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [
-    "mat-render-state"
-  ],
+  "depends": [],
   "forest": "F-mat-render-targets",
   "group": "ren",
   "id": "ren-debug-views",
@@ -30,9 +28,16 @@
   "paths": [
     "crates/engine-desktop/src/renderer/mod.rs",
     "crates/engine-desktop/src/renderer/status.rs",
+    "crates/engine-project-core/src/rendering3d/pipeline.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh.rs",
+    "crates/engine-render-pipeline/src/feature",
     "crates/engine-render-pipeline/src/feature.rs",
+    "crates/engine-render-pipeline/src/pipeline.rs",
     "crates/engine-render-pipeline/src/pipeline/presentation.rs",
+    "crates/engine-render-pipeline/src/pipeline/view.rs",
+    "crates/engine-render-pipeline/src/pipeline/view_stages.rs",
     "crates/engine-render-pipeline/src/wgsl/debug_views.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/lit.wgsl",
     "crates/engine-render-wgpu/src"
   ],
   "prs": [],

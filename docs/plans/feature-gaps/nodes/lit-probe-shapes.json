@@ -26,12 +26,12 @@
   "id": "lit-probe-shapes",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes lit-069, lit-070.",
+  "notes": "Priority medium. Closes lit-069, lit-070. Probe choice is per draw today (indirect/scene.rs); per-pixel blending needs several probe environments bound at once.",
   "paths": [
     "crates/engine-project-core/src/indirect.rs",
-    "crates/engine-render-pipeline/src/indirect/gpu.rs",
-    "crates/engine-render-pipeline/src/indirect/material.wgsl",
-    "crates/engine-render-pipeline/src/indirect/probes.rs"
+    "crates/engine-render-pipeline/src/indirect",
+    "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
+    "crates/engine-desktop/src/renderer/scene3d/indirect.rs"
   ],
   "prs": [],
   "repos": [],

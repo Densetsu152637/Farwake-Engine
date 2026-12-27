@@ -36,7 +36,7 @@
   "id": "gam-time-timers",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes gam-012, gam-051, gam-052, gam-009, gam-041, gam-119. Expects: Audio, video, particles and UI animation owners to honor the split between scaled and unscaled time where they read their own delta. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-logic/src/scripting/mod.rs; these are not path conflicts.",
+  "notes": "[foundation] Priority high. Closes gam-012, gam-051, gam-052, gam-009, gam-041, gam-119. Expects: Audio, video, particles and UI animation owners to honor the split between scaled and unscaled time where they read their own delta. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-logic/src/scripting/mod.rs; these are not path conflicts. The per-script tick interval is an authored field of the script components; script waiters are resumed by the script runtime tick. Registration lines allowed in: crates/engine-project/src/runtime/mod.rs, crates/engine-project/src/lib.rs.",
   "paths": [
     "crates/engine-core/src/app.rs",
     "crates/engine-desktop/src/runner.rs",
@@ -46,7 +46,14 @@
     "crates/engine-project/src/runtime/lifecycle.rs",
     "crates/engine-script/src/graph",
     "crates/engine-script/src/text/instance",
-    "docs/scripting.md"
+    "docs/scripting.md",
+    "crates/engine-project-core/src/scripting",
+    "crates/engine-project-logic/src/scripting/runtime",
+    "crates/engine-project-logic/src/scripting/runtime.rs",
+    "crates/engine-project-logic/src/scripting/text.rs",
+    "crates/engine-project-logic/src/scripting/text_off.rs",
+    "crates/engine-script/src/text",
+    "crates/engine-script/src/instance.rs"
   ],
   "prs": [],
   "repos": [],

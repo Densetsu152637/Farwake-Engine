@@ -26,13 +26,14 @@
   "id": "net-diagnostics",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes net-066, net-067. Expects: Editor area if a graphical profiler panel is wanted beyond the report output. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/runner.rs, crates/engine-project-ui/src/lib.rs; these are not path conflicts.",
+  "notes": "Priority medium. Closes net-066, net-067. Expects: Editor area if a graphical profiler panel is wanted beyond the report output. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/runner.rs, crates/engine-project-ui/src/lib.rs; these are not path conflicts. The overlay takes plain RTT, loss and bandwidth values; the engine-desktop runner hook reads them from NetworkStatus. Add no project-ui to project-net dependency.",
   "paths": [
     "crates/engine-net-replication/src/server",
     "crates/engine-net-replication/src/telemetry.rs",
     "crates/engine-project-net/src/networking/inspect.rs",
     "crates/engine-project-net/src/networking/status.rs",
-    "crates/engine-project-ui/src/diagnostics.rs"
+    "crates/engine-project-ui/src/diagnostics.rs",
+    "crates/engine-project-net/src/networking/delta"
   ],
   "prs": [],
   "repos": [],

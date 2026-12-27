@@ -8,7 +8,7 @@
     {
       "done": false,
       "origin": "ren-view-layers",
-      "text": "Does a readback test show a layer-filtered redraw with an override material and depth or stencil state at a chosen stage?"
+      "text": "Does a readback test show a layer-filtered redraw with an override material and depth state at a chosen stage, with any stencil in the redraw's own attachment and DEPTH_FORMAT unchanged?"
     },
     {
       "done": false,
@@ -25,6 +25,7 @@
   "blockedReason": "",
   "depends": [
     "fnd-components-split",
+    "fnd-scene3d-split",
     "fnd-scene-extract",
     "wld-entity-state"
   ],
@@ -33,13 +34,18 @@
   "id": "ren-view-layers",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes ren-112, ren-020, ren-023. Expects: World systems that emit meshes (terrain, foliage, water) accept a default layer. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project/src/runtime/render3d.rs, crates/engine-project/src/runtime/render3d/mesh.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-render-pipeline/src/builtin/passes.rs, crates/engine-render-pipeline/src/shader.rs; these are not path conflicts.",
+  "notes": "[foundation] Priority high. Closes ren-112, ren-020, ren-023. Expects: World systems that emit meshes (terrain, foliage, water) accept a default layer. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project/src/runtime/render3d.rs, crates/engine-project/src/runtime/render3d/mesh.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-render-pipeline/src/builtin/passes.rs, crates/engine-render-pipeline/src/shader.rs; these are not path conflicts. Reuse the layer component and camera culling mask from wld-entity-state; add no second one. This node adds the redraw, outline mask and renderer propagation. Layer and outline bits travel MeshDraw3D to SceneMesh; batching and draw selection are in builtin/mesh. Registration lines allowed in: struct field defaults in MeshDraw3D literals (crates/engine-project/src/runtime/weather/particles.rs, crates/engine-desktop/src/renderer/paths/inputs.rs, renderer/tests.rs, renderer/sprite/tests.rs, crates/engine-desktop/tests, crates/engine-desktop/examples). Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
   "paths": [
+    "crates/engine-desktop/src/renderer/scene3d/camera.rs",
     "crates/engine-project-core/src/rendering3d/camera.rs",
+    "crates/engine-project-core/src/rendering3d/frame.rs",
     "crates/engine-project-core/src/schema/components/mesh.rs",
+    "crates/engine-project-core/src/schema/docs.rs",
     "crates/engine-project/src/runtime/cull.rs",
     "crates/engine-project/src/runtime/render3d/camera.rs",
     "crates/engine-project/src/runtime/render3d/mesh.rs",
+    "crates/engine-project/src/runtime/retained.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh",
     "crates/engine-render-pipeline/src/builtin/view_layers.rs",
     "crates/engine-render-pipeline/src/context.rs",
     "crates/engine-render-pipeline/src/targets.rs",

@@ -1,19 +1,19 @@
 {
   "acceptance": [
     {
+      "text": "Does `cargo test -p engine-audio --test spatial` verify logarithmic and custom-point attenuation curves at sampled distances on both the plain and the acoustic voice path?",
       "done": false,
-      "origin": "aud-reverb-zones",
-      "text": "Does `cargo test -p engine-audio --test spatial` verify logarithmic and custom-point attenuation curves at sampled distances?"
+      "origin": "aud-reverb-zones"
     },
     {
+      "text": "Does an engine-project test show a zone's chosen preset applied inside it, blended over its blend distance, with priority deciding overlaps?",
       "done": false,
-      "origin": "aud-reverb-zones",
-      "text": "Does an engine-project test show a zone's chosen preset applied inside it, blended over its blend distance, with priority deciding overlaps?"
+      "origin": "aud-reverb-zones"
     },
     {
+      "text": "With no zone and the default curve, do the acoustic and spatial test suites pass unchanged?",
       "done": false,
-      "origin": "aud-reverb-zones",
-      "text": "With no zone and the default curve, do the acoustic and spatial test suites pass unchanged?"
+      "origin": "aud-reverb-zones"
     }
   ],
   "aliases": [],
@@ -24,13 +24,15 @@
   "id": "aud-reverb-zones",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes aud-013, aud-025.",
+  "notes": "Priority medium. Closes aud-013, aud-025. Registration lines allowed in: crates/engine-project/src/acoustics.rs (the zone component registration and the call into this node's module).",
   "paths": [
     "crates/engine-audio/src/acoustic.rs",
     "crates/engine-audio/src/lib.rs",
     "crates/engine-audio/src/mixer/legacy.rs",
     "crates/engine-project-core/src/acoustics",
-    "crates/engine-project/src/acoustics"
+    "crates/engine-project/src/acoustics",
+    "crates/engine-audio/src/dsp/voice.rs",
+    "crates/engine-audio/tests/spatial.rs"
   ],
   "prs": [],
   "repos": [],

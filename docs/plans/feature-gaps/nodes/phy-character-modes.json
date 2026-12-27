@@ -34,7 +34,7 @@
   "id": "phy-character-modes",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes phy-070, phy-071, phy-075.",
+  "notes": "Priority high. Closes phy-070, phy-071, phy-075. Registration lines allowed in: crates/engine-project-sim/src/simulation/physics/mod.rs, crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project/src/simulation/physics.rs, crates/engine-project-world/src/world/water/service.rs (additive hook lines only; these are not path conflicts).",
   "paths": [
     "crates/engine-physics/src/features/character",
     "crates/engine-physics/src/features/character.rs",

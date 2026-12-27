@@ -37,7 +37,9 @@
     "crates/engine-tooling/src/cli/game_tests.rs",
     "crates/engine-tooling/src/mcp_tools",
     "crates/engine-tooling/src/runtime_entry",
-    "crates/engine-tooling/src/runtime_entry.rs"
+    "crates/engine-tooling/src/runtime_entry.rs",
+    "crates/engine-tooling/src/arguments.rs",
+    "crates/engine-tooling/src/mcp_tools.rs"
   ],
   "prs": [],
   "repos": [],

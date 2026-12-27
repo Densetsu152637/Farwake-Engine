@@ -1,14 +1,14 @@
 {
   "acceptance": [
     {
+      "text": "Does a named test show the load-time warm-up creating the pipeline set derived from the loaded scene's materials, so the first gameplay frame of a multi-material scene creates no new pipelines, on any backend?",
       "done": false,
-      "origin": "mat-pipeline-warmup",
-      "text": "Does a named test show the load-time warm-up creating the recorded pipeline set, so the first gameplay frame of a multi-material scene creates no new pipelines, on any backend?"
+      "origin": "mat-pipeline-warmup"
     },
     {
+      "text": "With warm-up not enabled, is compilation lazy as today, with existing renderer tests unchanged?",
       "done": false,
-      "origin": "mat-pipeline-warmup",
-      "text": "With warm-up not enabled, is compilation lazy as today, with existing renderer tests unchanged?"
+      "origin": "mat-pipeline-warmup"
     }
   ],
   "aliases": [],
@@ -21,13 +21,17 @@
   "id": "mat-pipeline-warmup",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes mat-109, ast-058. Expects: performance/shader-cache and performance/dx12-startup cover source hashing and DX12 compile time; do not repeat them.",
+  "notes": "Priority high. Closes mat-109, ast-058. Expects: performance/shader-cache and performance/dx12-startup cover source hashing and DX12 compile time; do not repeat them. The pipeline set is derived in memory at load from the materials of the loaded scene, including render-state, cutout and surface variants; no recording file is read or written. Take the materials from the whole loaded scene (a query added in runtime/render3d.rs), not from the culled frame.",
   "paths": [
     "crates/engine-desktop/src/defaults.rs",
     "crates/engine-desktop/src/renderer/mod.rs",
     "crates/engine-desktop/src/runner.rs",
     "crates/engine-project-core/src/schema/project.rs",
-    "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs"
+    "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
+    "crates/engine-render-pipeline/src/pipeline.rs",
+    "crates/engine-render-pipeline/src/pipeline/host.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh.rs",
+    "crates/engine-project/src/runtime/render3d.rs"
   ],
   "prs": [],
   "repos": [],

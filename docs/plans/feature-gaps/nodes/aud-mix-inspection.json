@@ -13,12 +13,12 @@
     {
       "done": false,
       "origin": "aud-mix-inspection",
-      "text": "Does an MCP tool report live voices with group, gain, state and mix CPU time, checked by an engine-mcp test?"
+      "text": "Does an engine-mcp test load a scene headless with an offline mixer, advance ticks and report voices with group, gain, state and mix CPU time?"
     },
     {
       "done": false,
       "origin": "aud-mix-inspection",
-      "text": "Does the editor show group meters with solo and mute controls, checked by an editor controller test?"
+      "text": "Does an editor controller test with a fake play host show group meters and send solo and mute commands to the running game?"
     },
     {
       "done": false,
@@ -30,25 +30,30 @@
   "blockedReason": "",
   "depends": [
     "aud-mix-tree",
-    "edt-shell-registries"
+    "edt-shell-registries",
+    "fnd-play-channel"
   ],
   "forest": "F-ast-asset-database",
   "group": "aud",
   "id": "aud-mix-inspection",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes aud-037, aud-068, aud-069. Expects: editor area: a panel slot for the mixer view. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs, crates/engine-mcp/src/tools/mod.rs; these are not path conflicts.",
+  "notes": "Priority medium. Closes aud-037, aud-068, aud-069. Expects: editor area: a panel slot for the mixer view. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs, crates/engine-mcp/src/tools/mod.rs; these are not path conflicts. Use the fnd-play-channel transport and handler registry; build no second channel. MCP tools use their own headless Runtime and never talk to the editor's play process. Registration lines allowed in: crates/engine-editor/src/controller.rs, crates/engine-tooling/src/runtime_entry.rs, crates/engine-tooling/src/play_host.rs, crates/engine-project/src/audio.rs, crates/engine-audio/src/lib.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it.",
   "paths": [
     "crates/engine-audio/src/dsp/fft.rs",
     "crates/engine-audio/src/mixer",
+    "crates/engine-audio/src/mixer.rs",
+    "crates/engine-editor/src/controller/mix_inspection.rs",
     "crates/engine-editor/src/portable/mix_inspection.rs",
-    "crates/engine-mcp/src/tools/mix_inspection.rs"
+    "crates/engine-mcp/Cargo.toml",
+    "crates/engine-mcp/src/tools/mix_inspection.rs",
+    "crates/engine-tooling/src/runtime_entry/mix_inspection.rs"
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
-  "size": "few-medium",
+  "security": true,
+  "securityReason": "Adds mixer data and solo and mute commands to the play-session channel.",
+  "size": "large",
   "status": "pending",
   "title": "Add live meters, solo, bypass, spectrum and voice inspection",
   "tree": "aud-mix-inspection"

@@ -36,13 +36,15 @@
   "id": "net-http-client",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes net-016. Expects: Dependency approval for a TLS-capable HTTP and WebSocket library. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/schema/project.rs, crates/engine-project-logic/src/scripting/mod.rs, crates/engine-project/src/lib.rs; these are not path conflicts.",
+  "notes": "[foundation] Priority high. Closes net-016. Expects: Dependency approval for a TLS-capable HTTP and WebSocket library. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/schema/project.rs, crates/engine-project-logic/src/scripting/mod.rs, crates/engine-project/src/lib.rs; these are not path conflicts. Declare the built-in signature, its network capability and the host allowlist type in engine-project-core/src/scripting/http_client.rs and implement it in engine-project-logic, as fnd-script-builtins sets out. The capability is off under Capabilities::default() (engine-script/src/host.rs). Registration lines allowed in: crates/engine-project-core/src/scripting/mod.rs and functions.rs, crates/engine-project-core/Cargo.toml (only if the declaration is feature-gated), crates/engine-project-logic/Cargo.toml, crates/engine-project/Cargo.toml and crates/engine/Cargo.toml (optional dependency and feature lines), crates/engine-project/src/runtime/lifecycle.rs (call that delivers completed requests), scripts/ci/check-project-layers.sh (add http_client to the top: line).",
   "paths": [
     "Cargo.toml",
     "crates/engine-http",
     "crates/engine-project-logic/src/scripting/http_client.rs",
     "crates/engine-project/src/http_client.rs",
-    "crates/engine/src/lib.rs"
+    "crates/engine/src/lib.rs",
+    "crates/engine-project-core/src/scripting/http_client.rs",
+    "crates/engine-script/src/host.rs"
   ],
   "prs": [],
   "repos": [],

@@ -24,6 +24,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-scene3d-split",
     "lit-light-properties"
   ],
   "forest": "F-lit-lightmap-shading",
@@ -31,16 +32,23 @@
   "id": "lit-lightmap-shading",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes lit-013, lit-052, lit-056, lit-035.",
+  "notes": "Priority high. Closes lit-013, lit-052, lit-056, lit-035. RT GI currently gives lit materials no emission (renderer/rt/sync.rs); feed the same authored emission there. Registration lines allowed in: crates/engine-tooling/src/lightmap.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
   "paths": [
     "crates/engine-desktop/src/renderer/rt/sync.rs",
     "crates/engine-desktop/src/renderer/scene3d/indirect.rs",
+    "crates/engine-desktop/src/renderer/scene3d/material.rs",
     "crates/engine-lightmap/src",
     "crates/engine-project-core/src/indirect.rs",
     "crates/engine-project-core/src/rendering3d/lightmap_static.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
     "crates/engine-render-pipeline/src/indirect",
+    "crates/engine-render-pipeline/src/lights.rs",
+    "crates/engine-render-pipeline/src/shader.rs",
     "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
-    "crates/engine-tooling/src/lightmap"
+    "crates/engine-render-pipeline/src/wgsl/lit.wgsl",
+    "crates/engine-tooling/src/cli/lightmaps.rs",
+    "crates/engine-tooling/src/lightmap",
+    "docs/rendering-lightmaps.md"
   ],
   "prs": [],
   "repos": [],

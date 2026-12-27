@@ -34,13 +34,15 @@
   "id": "fnd-script-builtins",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes no feature by itself. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-logic/src/scripting/mod.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project/src/lib.rs; these are not path conflicts.",
+  "notes": "[foundation] Priority high. Closes no feature by itself. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-logic/src/scripting/mod.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project/src/lib.rs; these are not path conflicts. Define the capability a built-in declares (derived from Effects, or a new named grant added to engine-script Capabilities and to ScriptCapabilities in core scripting/component.rs, default empty) and enforce it in the dispatcher before the implementation runs. The dispatcher is WorldHost::call in engine-project-logic/src/scripting/runtime/host.rs, which calls HostRegistry::invoke in engine-script/src/host.rs and today checks only the spawn effect. The eleven existing built-ins keep their current in-body checks and behaviour. Built-ins are registered in ScriptState::new, so check for signatures with no implementation at Runtime::start (scripting/runtime.rs, runtime/components.rs verify_functions) and export the registration function from scripting/mod.rs. Later nodes may also add additive hook lines only to: crates/engine-project-core/src/scripting/mod.rs, crates/engine-project-core/src/scripting/functions.rs; these are not path conflicts. Registration lines allowed in: crates/engine-project/src/runtime/construct.rs.",
   "paths": [
     "crates/engine-project-core/src/scripting",
     "crates/engine-project-core/src/scripting/functions.rs",
     "crates/engine-project-logic/src/scripting/builtins.rs",
     "crates/engine-project-logic/src/scripting/register.rs",
-    "crates/engine-project/src/script_builtins.rs"
+    "crates/engine-project/src/script_builtins.rs",
+    "crates/engine-script/src/host.rs",
+    "crates/engine-project-logic/src/scripting"
   ],
   "prs": [],
   "repos": [],

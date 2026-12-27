@@ -32,11 +32,19 @@
   "id": "lit-gpu-bake",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes lit-049. Expects: A compute-capable GPU under the hardware lock.",
+  "notes": "Priority medium. Closes lit-049. Expects: A compute-capable GPU under the hardware lock. Progressive preview and cancel go through the existing Lightmaps window, controller task and play-host task; add no second bake task. Registration lines allowed in: crates/engine-tooling/src/lightmap.rs, crates/engine-editor/src/controller.rs.",
   "paths": [
     "crates/engine-editor/src/portable/lightmap",
     "crates/engine-lightmap/src",
-    "crates/engine-tooling/src/lightmap"
+    "crates/engine-tooling/src/lightmap",
+    "crates/engine-editor/src/portable/lightmap.rs",
+    "crates/engine-editor/src/controller/lightmap.rs",
+    "crates/engine-editor/src/controller/lightmap",
+    "crates/engine-tooling/src/play_host/lightmap.rs",
+    "crates/engine-tooling/src/cli/lightmaps.rs",
+    "crates/engine-lightmap/Cargo.toml",
+    "crates/engine-tooling/Cargo.toml",
+    "docs/rendering-lightmaps.md"
   ],
   "prs": [],
   "repos": [],

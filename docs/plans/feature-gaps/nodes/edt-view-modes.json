@@ -25,6 +25,8 @@
   "blockedReason": "",
   "depends": [
     "edt-shell-registries",
+    "mat-render-state",
+    "phy-collision-authoring",
     "ren-debug-views"
   ],
   "forest": "F-edt-view-modes",
@@ -32,16 +34,22 @@
   "id": "edt-view-modes",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes edt-007, edt-008, edt-009, edt-012. Expects: rendering: debug output selection in the scene passes and quality tiers selectable per frame (shares the 4K preset planned in performance node resolution). This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/renderer/render.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-project-core/src/rendering3d.rs, crates/engine-render-pipeline/src/lib.rs; these are not path conflicts.",
+  "notes": "Priority medium. Closes edt-007, edt-008, edt-009, edt-012. Expects: rendering: debug output selection in the scene passes and quality tiers selectable per frame (shares the 4K preset planned in performance node resolution). This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/renderer/render.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-project-core/src/rendering3d.rs, crates/engine-render-pipeline/src/lib.rs; these are not path conflicts. The preview size is fixed at 640x360 in render_preview (portable/mod.rs) and in PREVIEW_WIDTH and PREVIEW_HEIGHT (viewport.rs, also used by picking); make it a setting with 640x360 as the default. Toggle the physics shapes drawn by phy-collision-authoring; add no second physics overlay. Registration lines allowed in: crates/engine-render-pipeline/src/shader.rs and crates/engine-render-pipeline/src/pipeline.rs.",
   "paths": [
     "crates/engine-desktop/src/renderer/view_modes.rs",
+    "crates/engine-editor/src/portable/collision_authoring.rs",
+    "crates/engine-editor/src/portable/mod.rs",
     "crates/engine-editor/src/portable/panels/view_modes.rs",
+    "crates/engine-editor/src/portable/picking.rs",
+    "crates/engine-editor/src/portable/viewport.rs",
     "crates/engine-project-core/src/rendering3d/view_modes.rs",
     "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
     "crates/engine-render-pipeline/src/builtin/passes.rs",
     "crates/engine-render-pipeline/src/feature.rs",
     "crates/engine-render-pipeline/src/overlay.rs",
-    "crates/engine-render-pipeline/src/view_modes.rs"
+    "crates/engine-render-pipeline/src/view_modes.rs",
+    "crates/engine-render-pipeline/src/wgsl/lit.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/view_modes.wgsl"
   ],
   "prs": [],
   "repos": [],

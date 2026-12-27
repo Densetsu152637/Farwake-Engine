@@ -13,12 +13,13 @@
     {
       "done": false,
       "origin": "uiu-vector-atlas",
-      "text": "Does the packer produce a deterministic atlas whose named entries render the same pixels as the loose images?"
+      "text": "Does a UI image reference a named entry of an atlas built by the geo-sprite-assets packer and render the same pixels as the loose image?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "geo-sprite-assets",
     "uiu-paint-api"
   ],
   "forest": "F-ast-content-cook",
@@ -26,8 +27,9 @@
   "id": "uiu-vector-atlas",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes uiu-050, uiu-051. Expects: asset import and packaging hooks from the asset pipeline area. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/content/mod.rs, crates/engine-project-ui/src/ui_tree/raster.rs; these are not path conflicts.",
+  "notes": "Priority medium. Closes uiu-050, uiu-051. Expects: asset import and packaging hooks from the asset pipeline area. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/content/mod.rs, crates/engine-project-ui/src/ui_tree/raster.rs; these are not path conflicts. The atlas packer and atlas format belong to geo-sprite-assets; add no second one. A vetted SVG parser may be added to crates/engine-assets/Cargo.toml, with external resource loading disabled. Registration lines allowed in: crates/engine-project-core/src/content/loaders.rs, crates/engine-project-core/src/catalog.rs, crates/engine-project/src/runtime/render.rs, deny.toml (only an entry for the new parser).",
   "paths": [
+    "crates/engine-assets/Cargo.toml",
     "crates/engine-assets/src",
     "crates/engine-project-core/src/content/vector_atlas.rs",
     "crates/engine-project-core/src/ui_tree/render/node.rs",
@@ -40,6 +42,6 @@
   "securityReason": "Parses SVG and image files.",
   "size": "few-medium",
   "status": "pending",
-  "title": "Add SVG image assets and a UI atlas packer",
+  "title": "Add SVG image assets and atlas entry references for UI",
   "tree": "uiu-vector-atlas"
 }

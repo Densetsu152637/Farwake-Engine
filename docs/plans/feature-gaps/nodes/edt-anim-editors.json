@@ -1,19 +1,19 @@
 {
   "acceptance": [
     {
+      "text": "Does an editor test zoom and multi-select nodes on the graph canvas and edit a parameter through a typed widget in place of raw JSON?",
       "done": false,
-      "origin": "edt-anim-editors",
-      "text": "Does an editor test zoom and multi-select nodes on the graph canvas and edit a parameter through a typed widget in place of raw JSON?"
+      "origin": "edt-anim-editors"
     },
     {
+      "text": "Does a test read active state, transition progress, node weights and parameters from a running player through a public API and an MCP tool?",
       "done": false,
-      "origin": "edt-anim-editors",
-      "text": "Does a test read active state, transition progress, node weights and parameters from a running player through a public API and an MCP tool?"
+      "origin": "edt-anim-editors"
     },
     {
+      "text": "Does an editor test step an in-editor preview of an animation graph and show the canvas highlighting the active state and transition?",
       "done": false,
-      "origin": "edt-anim-editors",
-      "text": "Does an editor test show the graph canvas highlighting the active state and transition of a running animation graph?"
+      "origin": "edt-anim-editors"
     }
   ],
   "aliases": [],
@@ -27,7 +27,7 @@
   "id": "edt-anim-editors",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes edt-108, ani-098. Expects: editor graph authoring from optimisation-0.12 node graph-authoring merged first. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-mcp/src/tools/mod.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes edt-108, ani-098. Expects: editor graph authoring from optimisation-0.12 node graph-authoring merged first. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-mcp/src/tools/mod.rs; these are not path conflicts. Live debugging is in-process only. The editor steps its own preview Runtime and the MCP tool steps a headless Runtime for a given tick count; no channel to the native play process. Additive hook lines also allowed in crates/engine-project-sim/src/simulation/mod.rs and crates/engine-project/src/simulation/mod.rs.",
   "paths": [
     "crates/engine-animation/src",
     "crates/engine-animation/src/graph/runtime.rs",

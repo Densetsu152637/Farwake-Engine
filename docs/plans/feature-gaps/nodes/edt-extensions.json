@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does an example crate register a window, a viewport tool, a custom inspector and a context menu action, verified by a harness test?",
       "done": false,
-      "origin": "edt-extensions",
-      "text": "Does an example crate register a window, a viewport tool, a custom inspector and a context menu action, verified by a harness test?"
+      "origin": "edt-extensions"
     },
     {
+      "text": "Does a test show a startup script running an editor action through revision-checked operations only after the user explicitly trusted the project, and an untrusted project running no script?",
       "done": false,
-      "origin": "edt-extensions",
-      "text": "Does a test show a startup script running an editor action through revision-checked operations only after the user explicitly trusted the project, and an untrusted project running no script?"
+      "origin": "edt-extensions"
     },
     {
+      "text": "Does a test list, enable and disable a package from the editor, with the change visible after the example editor binary is rebuilt?",
       "done": false,
-      "origin": "edt-extensions",
-      "text": "Can a package be listed, enabled and disabled from the editor, with the change visible after rebuild?"
+      "origin": "edt-extensions"
     },
     {
+      "text": "With no extensions, does the editor behave as before?",
       "done": false,
-      "origin": "edt-extensions",
-      "text": "With no extensions, does the editor behave as before?"
+      "origin": "edt-extensions"
     },
     {
+      "text": "Is trust stored in per-user editor settings keyed by canonical project path and never read from the project, shown by a test?",
       "done": false,
-      "origin": "edt-extensions",
-      "text": "Is trust stored in per-user editor settings keyed by canonical project path and never read from the project, shown by a test?"
+      "origin": "edt-extensions"
     }
   ],
   "aliases": [],
@@ -37,7 +37,7 @@
   "id": "edt-extensions",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes edt-055, edt-056, edt-057, edt-034, edt-058, edt-060. Expects: tooling: an editor build that links the project extension crate. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs; these are not path conflicts.",
+  "notes": "Priority medium. Closes edt-055, edt-056, edt-057, edt-034, edt-058, edt-060. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs; these are not path conflicts. Extensions are linked by a user-written editor binary that calls a new public run function in engine-editor; examples/native-extension shows it. engine editor does not build project crates, so crates/engine-tooling/src/compiler is not touched. A package is an optional Cargo dependency of the project crate; enable and disable edit that manifest. The custom inspector registry extends edt-inspector's panels/inspector.rs. Registration lines allowed in: crates/engine-editor/Cargo.toml (the engine-script dependency line). The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it.",
   "paths": [
     "crates/engine-editor-settings/src/lib.rs",
     "crates/engine-editor/src/lib.rs",
@@ -47,12 +47,13 @@
     "crates/engine-script/src",
     "crates/engine-tooling/src/cli/editor.rs",
     "crates/engine/src/lib.rs",
-    "examples/native-extension"
+    "examples/native-extension",
+    "crates/engine-editor/src/portable/panels/inspector.rs"
   ],
   "prs": [],
   "repos": [],
   "security": true,
-  "securityReason": "Loads and runs project-supplied code and scripts inside the editor.",
+  "securityReason": "Loads and runs project-supplied code and scripts inside the editor and edits the project's Cargo manifest.",
   "size": "large",
   "status": "pending",
   "title": "Add an editor extension API for windows, tools, inspectors and actions with startup scripts and package toggles",

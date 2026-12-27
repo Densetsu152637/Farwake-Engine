@@ -31,7 +31,7 @@
   "id": "geo-splines",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes geo-078, geo-072, edt-087. Expects: Scripting area: expose spline sampling to scripts. No later node in this plan registers a new module in this node's files.",
+  "notes": "[foundation] Priority high. Closes geo-078, geo-072, edt-087. Expects: Scripting area: expose spline sampling to scripts. No later node in this plan registers a new module in this node's files. Spline math in engine-core uses plain [f32;3]. Spline PCG kinds are registered with Registry::register from engine-project-world/src/world/pcg, capturing the spline snapshot; engine-pcg gets no engine-core dependency. Registration lines allowed in: crates/engine-editor/src/portable/viewport.rs, crates/engine-editor/src/portable/mod.rs.",
   "paths": [
     "crates/engine-core/src",
     "crates/engine-editor/src/portable/gizmo.rs",
@@ -39,7 +39,8 @@
     "crates/engine-pcg/src/nodes",
     "crates/engine-project-core/src/catalog.rs",
     "crates/engine-project-core/src/world",
-    "crates/engine-project-world/src/world/pcg"
+    "crates/engine-project-world/src/world/pcg",
+    "crates/engine-editor/src/portable/viewport/splines.rs"
   ],
   "prs": [],
   "repos": [],

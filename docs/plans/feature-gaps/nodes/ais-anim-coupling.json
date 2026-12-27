@@ -32,14 +32,18 @@
   "id": "ais-anim-coupling",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ais-105, ais-106. Expects: Animation: root-motion extraction from clips and graphs; if the animation plan already adds general root motion, consume it.",
+  "notes": "Priority high. Closes ais-105, ais-106. Expects: Animation: root-motion extraction from clips and graphs; if the animation plan already adds general root motion, consume it. Both options are authored fields on the agent components, off by default. simulation/mod.rs owns step order and the single-pose-writer validation, which must allow root-motion drive only when opted in. Registration lines allowed in: crates/engine-project/src/simulation/mod.rs.",
   "paths": [
     "crates/engine-navigation/src/crowd/step.rs",
     "crates/engine-project-sim/src/simulation/animation.rs",
     "crates/engine-project-sim/src/simulation/animation_graph.rs",
     "crates/engine-project-sim/src/simulation/crowds.rs",
     "crates/engine-project-sim/src/simulation/navigation.rs",
-    "docs/animation-graph.md"
+    "docs/animation-graph.md",
+    "crates/engine-project-core/src/simulation/types.rs",
+    "crates/engine-project-core/src/simulation/descriptors.rs",
+    "crates/engine-project-sim/src/simulation/mod.rs",
+    "crates/engine-navigation/src/crowd.rs"
   ],
   "prs": [],
   "repos": [],

@@ -29,7 +29,7 @@
   "id": "uiu-paint-api",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes uiu-008, uiu-009, uiu-010. No later node in this plan registers a new module in this node's files.",
+  "notes": "[foundation] Priority high. Closes uiu-008, uiu-009, uiu-010. No later node in this plan registers a new module in this node's files. Registration lines allowed in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-ui/src/ui_tree/mod.rs.",
   "paths": [
     "crates/engine-project-core/src/ui_tree/layout",
     "crates/engine-project-core/src/ui_tree/render",
@@ -38,7 +38,12 @@
     "crates/engine-project-core/src/ui_tree/tree.rs",
     "crates/engine-project-core/src/ui_tree/widget.rs",
     "crates/engine-project-ui/src/ui_tree/resolve.rs",
-    "docs/game-ui.md"
+    "docs/game-ui.md",
+    "crates/engine-project-core/src/ui_tree/selector.rs",
+    "crates/engine-project-core/src/ui_tree/root.rs",
+    "crates/engine-project-ui/src/ui_tree/accessibility/describe.rs",
+    "crates/engine-project-ui/src/ui_tree/world.rs",
+    "crates/engine-project-ui/src/ui_tree/preview.rs"
   ],
   "prs": [],
   "repos": [],

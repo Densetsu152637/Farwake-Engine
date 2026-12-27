@@ -23,17 +23,22 @@
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "fnd-scene3d-split"
+  ],
   "forest": "F-lit-planar-translucent-reflections",
   "group": "lit",
   "id": "lit-shadow-budget",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes lit-025, lit-026. Expects: Coordinate with the planned performance nodes shadow-batches and foliage-shadows, which edit shadow submission.",
+  "notes": "Priority medium. Closes lit-025, lit-026. Expects: Coordinate with the planned performance nodes shadow-batches and foliage-shadows, which edit shadow submission. Admission and overflow dropping are in lighting/plan.rs; a new LightingStatus count is filled in renderer/status.rs. Registration lines allowed in: crates/engine-render-pipeline/src/lib.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
   "paths": [
-    "crates/engine-desktop/src/renderer/scene3d.rs",
+    "crates/engine-desktop/src/renderer/scene3d/light.rs",
+    "crates/engine-desktop/src/renderer/status.rs",
+    "crates/engine-project-core/src/lights.rs",
     "crates/engine-project-core/src/rendering3d/camera.rs",
     "crates/engine-project-core/src/schema/post_docs.rs",
+    "crates/engine-render-pipeline/src/lighting",
     "crates/engine-render-pipeline/src/pipeline.rs",
     "crates/engine-render-pipeline/src/pipeline/shadow.rs",
     "crates/engine-render-pipeline/src/shadows.rs"

@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Does a test show parallel rigid stepping (Rapier parallel feature, off by default, on a rayon pool sized from the engine-cpu plan) and cloth and fluid stepping on the engine-cpu pools matching single-thread results, or the deterministic mode refusing parallel stepping?",
       "done": false,
-      "origin": "phy-threading-batch",
-      "text": "Does a test show parallel rigid, cloth and fluid stepping on the engine pools matching single-thread results, or the deterministic mode refusing parallel stepping?"
+      "origin": "phy-threading-batch"
     },
     {
+      "text": "Does a test show a batch of queries returning the same hits as the same queries run one at a time?",
       "done": false,
-      "origin": "phy-threading-batch",
-      "text": "Does a test show a batch of queries returning the same hits as the same queries run one at a time?"
+      "origin": "phy-threading-batch"
     },
     {
+      "text": "Do physics timings, query counts and memory estimates appear in a status value checked by a test?",
       "done": false,
-      "origin": "phy-threading-batch",
-      "text": "Do physics timings, query counts and memory estimates appear in a status value checked by a test?"
+      "origin": "phy-threading-batch"
     },
     {
+      "text": "Is single-threaded stepping still the default, and does an ignored benchmark report the speed-up?",
       "done": false,
-      "origin": "phy-threading-batch",
-      "text": "Is single-threaded stepping still the default, and does an ignored benchmark report the speed-up?"
+      "origin": "phy-threading-batch"
     }
   ],
   "aliases": [],
@@ -31,7 +31,7 @@
   "id": "phy-threading-batch",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes phy-020, phy-049, phy-114. Expects: CPU thread pools from engine-cpu; Profiler display from the tooling area; optimisation node timings covers system timing only.",
+  "notes": "Priority medium. Closes phy-020, phy-049, phy-114. Expects: CPU thread pools from engine-cpu; Profiler display from the tooling area; optimisation node timings covers system timing only. Rapier parallel stepping runs on rayon, not on the bevy_tasks pools of engine-cpu; only its thread count comes from the engine-cpu plan. Registration lines allowed in: crates/engine-project-core/src/simulation/physics/descriptors.rs, crates/engine-project/src/simulation/physics.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it.",
   "paths": [
     "crates/engine-fluids/src",
     "crates/engine-physics/Cargo.toml",
@@ -42,7 +42,14 @@
     "crates/engine-project-sim/src/simulation/physics/queries.rs",
     "crates/engine-project-sim/src/simulation/physics/stepping.rs",
     "crates/engine-xpbd/src",
-    "docs/threading.md"
+    "docs/threading.md",
+    "crates/engine-xpbd/Cargo.toml",
+    "crates/engine-fluids/Cargo.toml",
+    "crates/engine-project-sim/Cargo.toml",
+    "crates/engine-physics/src/world",
+    "crates/engine-project-sim/src/simulation/physics/deformables",
+    "crates/engine-project-sim/src/simulation/physics/mod.rs",
+    "crates/engine-project-core/src/simulation/physics/settings.rs"
   ],
   "prs": [],
   "repos": [],

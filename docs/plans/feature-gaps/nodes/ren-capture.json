@@ -37,7 +37,7 @@
   "id": "ren-capture",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ren-100, ren-101, ren-102, ren-085, wld-094, wld-102, wld-101. Expects: A script capability or permission model that gates file writes. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/runner.rs, crates/engine-project-logic/src/scripting/mod.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes ren-100, ren-101, ren-102, ren-085, wld-094, wld-102, wld-101. Expects: A script capability or permission model that gates file writes. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/runner.rs, crates/engine-project-logic/src/scripting/mod.rs; these are not path conflicts. Registration lines allowed in: crates/engine-project-core/src/scripting/mod.rs, crates/engine-project-core/src/scripting/functions.rs, crates/engine-project-core/src/lib.rs, crates/engine-script/src/host.rs (only if the fnd-script-builtins capability is a Capabilities field).",
   "paths": [
     "crates/engine-desktop/src/renderer/capture.rs",
     "crates/engine-desktop/src/runner/capture.rs",
@@ -48,7 +48,8 @@
     "crates/engine-tooling/src/runtime_entry",
     "crates/engine-tooling/src/runtime_entry.rs",
     "crates/engine-tooling/src/runtime_entry/capture.rs",
-    "docs/cinematics.md"
+    "docs/cinematics.md",
+    "crates/engine-project-core/src/scripting/capture.rs"
   ],
   "prs": [],
   "repos": [],

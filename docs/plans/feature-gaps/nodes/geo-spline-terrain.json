@@ -28,13 +28,14 @@
   "id": "geo-spline-terrain",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes geo-080, geo-066.",
+  "notes": "Priority medium. Closes geo-080, geo-066. The road-to-spline link is authored under engine-project-core/src/world/terrain so that removing the spline restores the terrain after reload. Registration lines allowed in: crates/engine-project-core/src/world/descriptors.rs, crates/engine-project-core/src/world/mod.rs, crates/engine-project-core/src/catalog.rs.",
   "paths": [
     "crates/engine-mcp/src/tools/terrain.rs",
     "crates/engine-project-core/src/world/water",
     "crates/engine-project-world/src/world/terrain",
     "crates/engine-terrain/src",
-    "crates/engine-water/src/river.rs"
+    "crates/engine-water/src/river.rs",
+    "crates/engine-project-core/src/world/terrain"
   ],
   "prs": [],
   "repos": [],

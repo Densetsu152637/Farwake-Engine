@@ -31,14 +31,19 @@
   "id": "uiu-drag-menus",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes uiu-037, uiu-038, uiu-119.",
+  "notes": "Priority high. Closes uiu-037, uiu-038, uiu-119. Registration lines allowed in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-core/src/ui_tree/builder.rs, crates/engine-project-core/src/ui_tree/layout/measure.rs, crates/engine-project-core/src/ui_tree/render/node.rs, crates/engine-project-ui/src/ui_tree/mod.rs.",
   "paths": [
     "crates/engine-project-core/src/ui_tree/render/overlay.rs",
     "crates/engine-project-core/src/ui_tree/widget.rs",
     "crates/engine-project-ui/src/ui_tree/interaction/keyboard.rs",
     "crates/engine-project-ui/src/ui_tree/interaction/pointer.rs",
     "crates/engine-project-ui/src/ui_tree/interaction/popup.rs",
-    "crates/engine-project-ui/src/ui_tree/interaction/widget_ops.rs"
+    "crates/engine-project-ui/src/ui_tree/interaction/widget_ops.rs",
+    "crates/engine-project-core/src/ui_tree/root.rs",
+    "crates/engine-project-core/src/ui_tree/schema.rs",
+    "crates/engine-project-core/src/ui_tree/selector.rs",
+    "crates/engine-project-ui/src/ui_tree/accessibility/describe.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs"
   ],
   "prs": [],
   "repos": [],

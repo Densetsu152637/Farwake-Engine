@@ -27,14 +27,21 @@
   "id": "uiu-effects",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes uiu-046, uiu-047, uiu-048. Expects: authorable 2D material assets from the materials area.",
+  "notes": "Priority medium. Closes uiu-046, uiu-047, uiu-048. Expects: authorable 2D material assets from the materials area. UI custom materials come from mat-ui-light-textures; reuse them. This node adds alpha-mask clip, element filters and backdrop blur. Registration lines allowed in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-desktop/src/renderer/mod.rs.",
   "paths": [
     "crates/engine-desktop/src/renderer/material2d.rs",
     "crates/engine-desktop/src/renderer/sprite",
     "crates/engine-project-core/src/runtime",
     "crates/engine-project-core/src/ui_tree/render/painter.rs",
     "crates/engine-project-core/src/ui_tree/style.rs",
-    "crates/engine-ui-render/src"
+    "crates/engine-ui-render/src",
+    "crates/engine-project-core/src/ui_tree/schema.rs",
+    "crates/engine-project-core/src/ui_tree/style_schema.rs",
+    "crates/engine-project-core/src/ui_tree/stylesheet.rs",
+    "crates/engine-project-core/src/ui_tree/render.rs",
+    "crates/engine-project-core/src/ui_tree/render/node.rs",
+    "crates/engine-project/src/runtime/render.rs",
+    "crates/engine-desktop/src/renderer/sprite.rs"
   ],
   "prs": [],
   "repos": [],

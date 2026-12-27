@@ -32,7 +32,8 @@
     "crates/engine-physics/src/features/destruction.rs",
     "crates/engine-project-core/src/simulation/physics/destruction/component.rs",
     "crates/engine-project-sim/src/simulation/physics/destruction",
-    "docs/physics-destruction.md"
+    "docs/physics-destruction.md",
+    "crates/engine-project-sim/src/simulation/physics/destruction.rs"
   ],
   "prs": [],
   "repos": [],

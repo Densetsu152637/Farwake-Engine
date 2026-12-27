@@ -31,7 +31,7 @@
   "id": "phy-2d-collision",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes phy-099, phy-100, phy-101, phy-102.",
+  "notes": "Priority high. Closes phy-099, phy-100, phy-101, phy-102. phy-body-properties splits engine-physics world.rs into modules under world/. One-way platforms and conveyors must act on character controllers as well as rigid bodies. Area effectors live in effectors.rs. Registration lines allowed in: crates/engine-project-sim/src/simulation/physics/mod.rs, crates/engine-physics/src/lib.rs, and match arms for new Shape variants in crates/engine-project-sim/src/simulation/physics/deformables/colliders.rs and crates/engine-project/src/acoustics/collect/footprints.rs.",
   "paths": [
     "crates/engine-physics/src/dim2.rs",
     "crates/engine-physics/src/features/joints/dim2.rs",
@@ -42,7 +42,14 @@
     "crates/engine-project-world/src/world/tilemap/service.rs",
     "crates/engine-tilemap/src/collision.rs",
     "docs/physics-joints.md",
-    "docs/world-tilemap.md"
+    "docs/world-tilemap.md",
+    "crates/engine-project-sim/src/simulation/physics/bodies.rs",
+    "crates/engine-project-core/src/simulation/physics/descriptors.rs",
+    "crates/engine-physics/src/features/character.rs",
+    "crates/engine-physics/src/features/character",
+    "crates/engine-project-sim/src/simulation/physics/character.rs",
+    "crates/engine-physics/src/world",
+    "crates/engine-project-sim/src/simulation/physics/effectors.rs"
   ],
   "prs": [],
   "repos": [],

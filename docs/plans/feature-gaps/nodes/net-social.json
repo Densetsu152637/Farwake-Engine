@@ -37,7 +37,15 @@
     "crates/engine-online/src/matchmaking.rs",
     "crates/engine-online/src/protocol.rs",
     "crates/engine-online/src/service",
-    "crates/engine-steam/src"
+    "crates/engine-steam/src",
+    "crates/engine-online/src/service.rs",
+    "crates/engine-online/src/lib.rs",
+    "crates/engine-online/src/lobby.rs",
+    "crates/engine-online/src/lobby",
+    "crates/engine-online/src/protocol",
+    "crates/engine-online/src/limits.rs",
+    "crates/engine-online/src/limiter.rs",
+    "docs/online-services.md"
   ],
   "prs": [],
   "repos": [],

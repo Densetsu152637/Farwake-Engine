@@ -31,14 +31,17 @@
   "id": "lit-probe-volume",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes lit-061, lit-063, lit-065.",
+  "notes": "Priority high. Closes lit-061, lit-063, lit-065. Registration lines allowed in: crates/engine-tooling/src/lightmap.rs.",
   "paths": [
     "crates/engine-desktop/src/renderer/scene3d/indirect.rs",
     "crates/engine-lightmap/src",
     "crates/engine-project-core/src/indirect",
     "crates/engine-project-core/src/indirect.rs",
     "crates/engine-render-pipeline/src/indirect",
-    "crates/engine-tooling/src/lightmap"
+    "crates/engine-tooling/src/lightmap",
+    "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
+    "crates/engine-render-pipeline/src/lighting",
+    "crates/engine-tooling/src/cli/lightmaps.rs"
   ],
   "prs": [],
   "repos": [],

@@ -31,7 +31,7 @@
   "id": "uiu-box-styles-assets",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes uiu-041, uiu-043, uiu-052, uiu-036, uiu-113. Expects: file change watching from the editor hot-reload or asset pipeline area, if a shared watcher exists. No later node in this plan registers a new module in this node's files.",
+  "notes": "[foundation] Priority high. Closes uiu-041, uiu-043, uiu-052, uiu-036, uiu-113. Expects: file change watching from the editor hot-reload or asset pipeline area, if a shared watcher exists. No later node in this plan registers a new module in this node's files. Loaded fonts and textures are held by the content load in engine-project/src/runtime/render.rs; reload replaces them there (GPU caches are keyed by Arc pointer). Registration lines allowed in: crates/engine-project/src/runtime/mod.rs, crates/engine-project/src/runtime/lifecycle.rs, crates/engine-project-core/src/schema/project.rs (asset kind entry and validation arm), crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-core/src/ui_tree/builder.rs, crates/engine-project-ui/src/ui_tree/mod.rs.",
   "paths": [
     "crates/engine-project-core/src/ui_tree/render",
     "crates/engine-project-core/src/ui_tree/style.rs",
@@ -39,7 +39,17 @@
     "crates/engine-project-core/src/ui_tree/stylesheet.rs",
     "crates/engine-project-ui/src/ui_tree/raster.rs",
     "crates/engine-project-ui/src/ui_tree/resolve.rs",
-    "docs/ui-styling.md"
+    "docs/ui-styling.md",
+    "crates/engine-project-core/src/ui_tree/schema.rs",
+    "crates/engine-project-core/src/ui_tree/widget.rs",
+    "crates/engine-project-core/src/ui_tree/tree.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/pointer.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs",
+    "crates/engine-project-ui/src/ui_tree/world.rs",
+    "crates/engine-project-ui/src/ui_tree/preview.rs",
+    "crates/engine-project/src/runtime/ui_reload.rs",
+    "crates/engine-project/src/runtime/render.rs",
+    "crates/engine-project-core/src/content/loaders.rs"
   ],
   "prs": [],
   "repos": [],

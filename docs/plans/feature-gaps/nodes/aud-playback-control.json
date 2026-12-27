@@ -43,7 +43,11 @@
     "crates/engine-audio/src/mixer.rs",
     "crates/engine-audio/src/sources.rs",
     "crates/engine-project-core/src/acoustics/audio_components.rs",
-    "crates/engine-project/src/audio.rs"
+    "crates/engine-project/src/audio.rs",
+    "crates/engine-audio/src/decode_worker.rs",
+    "crates/engine-audio/src/stream.rs",
+    "crates/engine-audio/tests/playback_control.rs",
+    "crates/engine-project-core/src/acoustics/descriptors.rs"
   ],
   "prs": [],
   "repos": [],

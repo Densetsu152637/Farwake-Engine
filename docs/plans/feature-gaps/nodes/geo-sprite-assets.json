@@ -1,24 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does a test slice a sheet by grid and by alpha into named sprites referenced by a SpriteRenderer?",
       "done": false,
-      "origin": "geo-sprite-assets",
-      "text": "Does a test slice a sheet by grid and by alpha into named sprites referenced by a SpriteRenderer?"
+      "origin": "geo-sprite-assets"
     },
     {
+      "text": "Does a test pack textures into an atlas with padding and variants, load it on demand and render identical pixels?",
       "done": false,
-      "origin": "geo-sprite-assets",
-      "text": "Does a test pack textures into an atlas with padding and variants, load it on demand and render identical pixels?"
+      "origin": "geo-sprite-assets"
     },
     {
+      "text": "Does a test generate a convex-hull or compound 2D physics collider from sprite alpha that can be edited in the editor?",
       "done": false,
-      "origin": "geo-sprite-assets",
-      "text": "Does a test generate a Collider2D outline from sprite alpha that can be edited in the editor?"
+      "origin": "geo-sprite-assets"
     },
     {
+      "text": "Does a test swap sprites by library category and label across a multi-part character?",
       "done": false,
-      "origin": "geo-sprite-assets",
-      "text": "Does a test swap sprites by library category and label across a multi-part character?"
+      "origin": "geo-sprite-assets"
+    },
+    {
+      "text": "Do tests show stated caps on image size, slice count, atlas size and outline points rejected before allocation?",
+      "done": false,
+      "origin": "geo-sprite-assets"
     }
   ],
   "aliases": [],
@@ -32,7 +37,7 @@
   "id": "geo-sprite-assets",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes geo-090, geo-091, geo-094, ani-104. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs, crates/engine-project-core/src/content/loaders.rs, crates/engine-project-core/src/content/mod.rs, crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-tooling/src/lib.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes geo-090, geo-091, geo-094, ani-104. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs, crates/engine-project-core/src/content/loaders.rs, crates/engine-project-core/src/content/mod.rs, crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-tooling/src/lib.rs; these are not path conflicts. Legacy Collider2D stays a box. This node owns the atlas packer; uiu-vector-atlas references its entries. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (asset kind entry and validation arm), crates/engine-project-core/src/catalog.rs.",
   "paths": [
     "crates/engine-assets/src",
     "crates/engine-desktop/src/renderer/sprite",

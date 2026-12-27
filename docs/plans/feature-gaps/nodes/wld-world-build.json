@@ -29,14 +29,20 @@
   "id": "wld-world-build",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes wld-022, wld-023. Expects: Rendering: textured proxy materials drawn like ordinary meshes.; World streaming: multi-level proxy selection from optimisation-0.12 world-lods.. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-world/src/world/streaming/partition/proxy.rs, crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts.",
+  "notes": "Priority medium. Closes wld-022, wld-023. Expects: Rendering: textured proxy materials drawn like ordinary meshes.; World streaming: multi-level proxy selection from optimisation-0.12 world-lods.. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-world/src/world/streaming/partition/proxy.rs, crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts. HlodProxy gains an optional texture field (serde default, omitted when absent) holding a texture asset id. The build registers the baked image as a project texture asset so resolve_texture finds it, and the runtime sets MeshRenderer.texture from it. The proxy cache tests and the two examples build HlodProxy by name and need the new field. Export the shared build functions from engine-mcp; the CLI and MCP tools call the same code. Registration lines allowed in: crates/engine-mcp/src/tools/mod.rs.",
   "paths": [
     "crates/engine-mcp/src/tools/streaming",
     "crates/engine-mcp/src/tools/streaming.rs",
     "crates/engine-mesh-lod/src/hlod.rs",
     "crates/engine-tooling/src/cli.rs",
     "crates/engine-tooling/src/cli/world_build.rs",
-    "docs/streaming.md"
+    "docs/streaming.md",
+    "crates/engine-streaming/src/manifest.rs",
+    "crates/engine-project-world/src/world/streaming/partition/proxy.rs",
+    "crates/engine-project-world/src/world/streaming/partition/proxy",
+    "crates/engine-project-world/examples/opt_world_cache.rs",
+    "crates/engine-streaming/examples/opt_world_lods.rs",
+    "crates/engine-mcp/src/lib.rs"
   ],
   "prs": [],
   "repos": [],

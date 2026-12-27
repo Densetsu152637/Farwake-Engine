@@ -26,12 +26,16 @@
   "id": "net-host-migration",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes net-021.",
+  "notes": "Priority medium. Closes net-021. engine_online already has elect_host, epochs and MigrationState; reuse them. The networking layer takes the elected peer and epoch as input and gains no engine-online dependency. Migration is an authored opt-in in the network settings, off by default. Registration lines allowed in: crates/engine-project/Cargo.toml (engine-online dev-dependency), crates/engine-project/tests/network/main.rs.",
   "paths": [
     "crates/engine-online/src/migration.rs",
     "crates/engine-project-net/src/networking/attach.rs",
     "crates/engine-project-net/src/networking/control.rs",
-    "crates/engine-project-net/src/networking/delta"
+    "crates/engine-project-net/src/networking/delta",
+    "crates/engine-project/tests/network/host_migration.rs",
+    "crates/engine-project-net/src/networking/mod.rs",
+    "crates/engine-project-net/src/networking/replica.rs",
+    "crates/engine-project-core/src/networking/settings.rs"
   ],
   "prs": [],
   "repos": [],

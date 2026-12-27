@@ -1,24 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does `cargo test -p engine-video` (with FFmpeg) show looping and playback speed keeping frames and audio in step, and selection of a second audio track?",
       "done": false,
-      "origin": "aud-video-playback",
-      "text": "Does `cargo test -p engine-video` (with FFmpeg) show looping and playback speed keeping frames and audio in step, and selection of a second audio track?"
+      "origin": "aud-video-playback"
     },
     {
+      "text": "Does a UI video widget and a camera-plane mode with behind or in-front order and aspect fitting show decoded frames in named tests? Behind and in front are relative to the 2D sprite draws; a background behind 3D geometry is out of scope.",
       "done": false,
-      "origin": "aud-video-playback",
-      "text": "Does a UI video widget and a camera-plane mode with behind or in-front order and aspect fitting show decoded frames in named tests?"
+      "origin": "aud-video-playback"
     },
     {
+      "text": "Does a VP9 WebM alpha fixture decode with its alpha preserved?",
       "done": false,
-      "origin": "aud-video-playback",
-      "text": "Does a VP9 WebM alpha fixture decode with its alpha preserved?"
+      "origin": "aud-video-playback"
     },
     {
+      "text": "Can a game enable video from project or run options without inserting RuntimeVideos by hand, with existing components unchanged?",
       "done": false,
-      "origin": "aud-video-playback",
-      "text": "Can a game enable video from project or run options without inserting RuntimeVideos by hand, with existing components unchanged?"
+      "origin": "aud-video-playback"
+    },
+    {
+      "text": "Does a test show that project data can only switch video on, with the executables still resolved by discover_tool (environment, bundled tools folder, PATH)?",
+      "done": false,
+      "origin": "aud-video-playback"
     }
   ],
   "aliases": [],
@@ -29,7 +34,7 @@
   "id": "aud-video-playback",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes aud-096, aud-097, aud-098, aud-103, aud-105. Expects: engine roadmap node video-sprite-streams lands for sprite stream textures; rendering and UI areas: stream textures in UI widgets and a camera-plane pass; general render-target output is a rendering gap. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/schema/project.rs, crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-ui/src/ui_tree/mod.rs, crates/engine-project/src/runtime/render.rs, crates/engine-tooling/src/arguments.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes aud-096, aud-097, aud-098, aud-103, aud-105. Expects: engine roadmap node video-sprite-streams lands for sprite stream textures; rendering and UI areas: stream textures in UI widgets and a camera-plane pass; general render-target output is a rendering gap. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/schema/project.rs, crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-ui/src/ui_tree/mod.rs, crates/engine-project/src/runtime/render.rs, crates/engine-tooling/src/arguments.rs; these are not path conflicts. Registration lines allowed in: crates/engine-project/src/runtime/construct.rs, crates/engine-desktop/src/runner.rs, crates/engine-tooling/src/runtime_entry.rs, crates/engine-project-ui/src/ui_tree/accessibility/describe.rs.",
   "paths": [
     "crates/engine-project-core/src/ui_tree/render/node.rs",
     "crates/engine-project-core/src/ui_tree/video_playback.rs",
@@ -39,12 +44,13 @@
     "crates/engine-project-ui/src/ui_tree/video_playback.rs",
     "crates/engine-project/src/video.rs",
     "crates/engine-video/src",
-    "docs/video.md"
+    "docs/video.md",
+    "crates/engine-video/tests"
   ],
   "prs": [],
   "repos": [],
   "security": true,
-  "securityReason": "Runs an external decoder on untrusted video files; new options must not allow argument injection.",
+  "securityReason": "Runs an external decoder on untrusted video files; new options must not allow argument injection, and project data must not choose the executable.",
   "size": "large",
   "status": "pending",
   "title": "Complete video playback with loop, speed, UI, fullscreen and alpha",

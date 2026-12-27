@@ -36,7 +36,7 @@
   "id": "phy-contact-data",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes phy-034, phy-039, phy-097, phy-051, phy-050. Expects: Audio and effects areas consume the surface type to pick footstep, impact and decal effects.",
+  "notes": "Priority high. Closes phy-034, phy-039, phy-097, phy-051, phy-050. Expects: Audio and effects areas consume the surface type to pick footstep, impact and decal effects. Registration lines allowed in: crates/engine-project/src/simulation/physics.rs.",
   "paths": [
     "crates/engine-physics/src/features/queries.rs",
     "crates/engine-physics/src/world.rs",
@@ -46,7 +46,15 @@
     "crates/engine-project-sim/src/simulation/physics/destruction",
     "crates/engine-project-sim/src/simulation/physics/queries.rs",
     "docs/physics-destruction.md",
-    "docs/physics-queries.md"
+    "docs/physics-queries.md",
+    "crates/engine-physics/src/lib.rs",
+    "crates/engine-physics/src/dim2.rs",
+    "crates/engine-physics/src/dim3.rs",
+    "crates/engine-physics/src/world",
+    "crates/engine-project-core/src/simulation/physics/descriptors.rs",
+    "crates/engine-project-sim/src/simulation/physics/bodies.rs",
+    "crates/engine-project-sim/src/simulation/physics/mod.rs",
+    "crates/engine-project-sim/src/simulation/physics/destruction.rs"
   ],
   "prs": [],
   "repos": [],

@@ -41,7 +41,7 @@
   "id": "net-lobby-connect",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes net-009, net-074, net-075, net-078, net-084, net-121, plt-091. Expects: A real multi-network setup for field checks of relay and LAN behaviour; tests use loopback.",
+  "notes": "Priority high. Closes net-009, net-074, net-075, net-078, net-084, net-121, plt-091. Expects: A real multi-network setup for field checks of relay and LAN behaviour; tests use loopback. Put chat and discovery size and rate limits in OnlineLimits (limits.rs). Registration lines allowed in: crates/engine-online/src/lib.rs.",
   "paths": [
     "crates/engine-net-nat/src",
     "crates/engine-online/src/client.rs",
@@ -54,7 +54,10 @@
     "crates/engine-online/src/protocol.rs",
     "crates/engine-online/src/service",
     "crates/engine-online/src/token.rs",
-    "docs/online-services.md"
+    "docs/online-services.md",
+    "crates/engine-online/src/service.rs",
+    "crates/engine-online/src/limits.rs",
+    "crates/engine-online/src/bin/engine-online-server.rs"
   ],
   "prs": [],
   "repos": [],

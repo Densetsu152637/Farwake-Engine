@@ -31,14 +31,16 @@
   "id": "ais-navmesh-bake",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ais-036, ais-042, ais-044. Expects: Physics: collider shape geometry readable from scene data.",
+  "notes": "Priority high. Closes ais-036, ais-042, ais-044. Expects: Physics: collider shape geometry readable from scene data. New bake inputs (link generation and the like) are serde-default fields of BakeSettings, which existing literals fill with ..Default; BakeInput and NavMeshDocument keep their shape. A scene-placed modifier volume, if used, is a component in simulation types and descriptors. Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project/src/simulation/mod.rs.",
   "paths": [
     "crates/engine-mcp/src/tools/navigation.rs",
     "crates/engine-navigation/src/navmesh/bake.rs",
     "crates/engine-project-core/src/simulation/descriptors.rs",
     "crates/engine-project-core/src/simulation/navmesh.rs",
     "crates/engine-project-world/src/world/terrain/navigation.rs",
-    "docs/navigation.md"
+    "docs/navigation.md",
+    "crates/engine-navigation/src/navmesh.rs",
+    "crates/engine-project-core/src/simulation/types.rs"
   ],
   "prs": [],
   "repos": [],
