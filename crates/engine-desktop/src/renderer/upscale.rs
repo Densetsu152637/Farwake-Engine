@@ -204,7 +204,6 @@ pub(super) mod dlss_stage {
         context: Option<(engine_dlss::Context, engine_dlss::SessionOptions)>,
         pub session: Option<((UpscalerQuality, [u32; 2]), engine_dlss::Session)>,
         composite_layout: wgpu::BindGroupLayout,
-        composite_module: wgpu::ShaderModule,
         composite: HashMap<wgpu::TextureFormat, wgpu::RenderPipeline>,
         origin: wgpu::Buffer,
         pub last_evaluation: Option<std::time::Instant>,
@@ -299,10 +298,6 @@ pub(super) mod dlss_stage {
                         },
                     ],
                 });
-            let composite_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-                label: Some("DLSS composite"),
-                source: wgpu::ShaderSource::Wgsl(COMPOSITE_WGSL.into()),
-            });
             let origin = device.create_buffer(&wgpu::BufferDescriptor {
                 label: Some("DLSS composite origin"),
                 size: 16,
@@ -314,7 +309,6 @@ pub(super) mod dlss_stage {
                 context: None,
                 session: None,
                 composite_layout,
-                composite_module,
                 composite: HashMap::new(),
                 origin,
                 last_evaluation: None,
@@ -385,14 +379,47 @@ pub(super) mod dlss_stage {
             Ok((context, options))
         }
 
+        /// The composite pipeline for `format`, built on first use.
+        fn composite_pipeline(
+            &mut self,
+            device: &wgpu::Device,
+            format: wgpu::TextureFormat,
+        ) -> Result<wgpu::RenderPipeline, String> {
+            if let Some(pipeline) = self.composite.get(&format) {
+                return Ok(pipeline.clone());
+            }
+            let (built, captured) = engine_render_wgpu::capture_errors(device, || {
+                let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                    label: Some("DLSS composite"),
+                    source: wgpu::ShaderSource::Wgsl(COMPOSITE_WGSL.into()),
+                });
+                pipeline(
+                    device,
+                    "DLSS composite",
+                    &self.composite_layout,
+                    &module,
+                    &[color_target(format)],
+                )
+            });
+            if let Some(error) = captured {
+                return Err(format!("DLSS composite pipeline: {error}"));
+            }
+            self.composite.insert(format, built.clone());
+            Ok(built)
+        }
+
         /// Clear the whole target, then draw the upscaled scene into the viewport.
+        ///
+        /// # Errors
+        ///
+        /// Returns a message if the composite pipeline cannot be built.
         pub fn encode_composite(
             &mut self,
             device: &wgpu::Device,
             queue: &wgpu::Queue,
             encoder: &mut wgpu::CommandEncoder,
             draw: &CompositeDraw<'_>,
-        ) {
+        ) -> Result<(), String> {
             let &CompositeDraw {
                 scene,
                 target,
@@ -400,19 +427,7 @@ pub(super) mod dlss_stage {
                 viewport,
                 gain,
             } = draw;
-            let pipeline = self
-                .composite
-                .entry(format)
-                .or_insert_with(|| {
-                    pipeline(
-                        device,
-                        "DLSS composite",
-                        &self.composite_layout,
-                        &self.composite_module,
-                        &[color_target(format)],
-                    )
-                })
-                .clone();
+            let pipeline = self.composite_pipeline(device, format)?;
             queue.write_buffer(
                 &self.origin,
                 0,
@@ -456,6 +471,8 @@ pub(super) mod dlss_stage {
             pass.set_pipeline(&pipeline);
             pass.set_bind_group(0, &bind, &[]);
             pass.draw(0..3, 0..1);
+            drop(pass);
+            Ok(())
         }
     }
 }

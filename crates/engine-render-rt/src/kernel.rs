@@ -139,7 +139,10 @@ pub(crate) fn compute_pipeline(
     layouts: &[&wgpu::BindGroupLayout],
     source: String,
     entry_point: &str,
-) -> wgpu::ComputePipeline {
+) -> Result<wgpu::ComputePipeline, RtError> {
+    // Internal errors are the driver's shader compiler rejecting a shader.
+    let internal = device.push_error_scope(wgpu::ErrorFilter::Internal);
+    let validation = device.push_error_scope(wgpu::ErrorFilter::Validation);
     let layouts: Vec<Option<&wgpu::BindGroupLayout>> = layouts.iter().map(|l| Some(*l)).collect();
     let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some(label),
@@ -147,14 +150,24 @@ pub(crate) fn compute_pipeline(
         immediate_size: 0,
     });
     let module = crate::wgsl::module(device, label, source);
-    device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+    let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
         label: Some(label),
         layout: Some(&pipeline_layout),
         module: &module,
         entry_point: Some(entry_point),
         compilation_options: Default::default(),
         cache: None,
-    })
+    });
+    // Innermost scope first.
+    let invalid = pollster::block_on(validation.pop());
+    let fault = pollster::block_on(internal.pop());
+    let captured = invalid
+        .map(|e| ("GPU validation", e))
+        .or_else(|| fault.map(|e| ("GPU fault", e)));
+    match captured {
+        Some((kind, e)) => Err(RtError::Gpu(format!("creating {label}: {kind}: {e}"))),
+        None => Ok(pipeline),
+    }
 }
 
 pub(crate) fn uniform_buffer(device: &wgpu::Device, label: &str, contents: &[u8]) -> wgpu::Buffer {
@@ -356,5 +369,62 @@ mod tests {
         .unwrap();
         assert_eq!(unit.sun_direction, [0.6, 0.8, 0.0, 0.0]);
         assert_eq!(size_of::<GpuLighting>(), 64);
+    }
+}
+
+#[cfg(all(test, windows))]
+mod dx12_tests {
+    use super::*;
+
+    /// wgpu accepts this shader and both DX12 compilers reject it: its constant
+    /// buffer is twice the 64 KiB a shader may declare.
+    #[test]
+    #[ignore = "requires a DirectX 12 adapter"]
+    fn a_shader_the_dx12_compiler_rejects_fails_the_call_that_builds_it() {
+        let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle();
+        descriptor.backends = wgpu::Backends::DX12;
+        let instance = wgpu::Instance::new(descriptor);
+        let adapter = pollster::block_on(instance.request_adapter(&Default::default())).unwrap();
+        let (device, _queue) =
+            pollster::block_on(adapter.request_device(&Default::default())).unwrap();
+        let uncaptured = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let seen = uncaptured.clone();
+        device.on_uncaptured_error(Arc::new(move |_| {
+            seen.store(true, std::sync::atomic::Ordering::SeqCst);
+        }));
+        let layout = bind_group_layout(&device, "oversized", &[storage_buffer_entry(0, false)]);
+        let block = bind_group_layout(
+            &device,
+            "oversized constants",
+            &[wgpu::BindGroupLayoutEntry {
+                binding: 0,
+                visibility: wgpu::ShaderStages::COMPUTE,
+                ty: wgpu::BindingType::Buffer {
+                    ty: wgpu::BufferBindingType::Uniform,
+                    has_dynamic_offset: false,
+                    min_binding_size: None,
+                },
+                count: None,
+            }],
+        );
+        let source = "
+struct Block { values: array<vec4<f32>, 8192> }
+@group(0) @binding(0) var<storage, read_write> result: vec4<f32>;
+@group(1) @binding(0) var<uniform> block: Block;
+@compute @workgroup_size(1) fn main() { result = block.values[0]; }
+";
+        let error = compute_pipeline(
+            &device,
+            "oversized",
+            &[&layout, &block],
+            source.into(),
+            "main",
+        )
+        .expect_err("the compiler rejects the shader");
+        let message = error.to_string();
+        eprintln!("{message}");
+        assert!(message.contains("GPU fault"), "{message}");
+        let _ = device.poll(wgpu::PollType::wait_indefinitely());
+        assert!(!uncaptured.load(std::sync::atomic::Ordering::SeqCst));
     }
 }

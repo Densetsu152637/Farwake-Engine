@@ -2,6 +2,7 @@
 
 use crate::device::Core;
 use crate::error::{RtError, invalid};
+use crate::kernel;
 use crate::layout::{ProbeHit, ProbeRay};
 use crate::scene::RtScene;
 use crate::wgsl;
@@ -17,7 +18,7 @@ pub(crate) struct ProbeKernel {
 }
 
 impl ProbeKernel {
-    pub fn new(core: &Core) -> Self {
+    pub fn new(core: &Core) -> Result<Self, RtError> {
         let device = &core.device;
         let buffer = |binding, ty| wgpu::BindGroupLayoutEntry {
             binding,
@@ -37,21 +38,14 @@ impl ProbeKernel {
                 buffer(2, wgpu::BufferBindingType::Uniform),
             ],
         });
-        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("engine-render-rt probe"),
-            bind_group_layouts: &[Some(&core.scene_layout), Some(&layout)],
-            immediate_size: 0,
-        });
-        let module = wgsl::module(device, "engine-render-rt probe", wgsl::probe_source());
-        let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-            label: Some("engine-render-rt probe"),
-            layout: Some(&pipeline_layout),
-            module: &module,
-            entry_point: Some("probe"),
-            compilation_options: Default::default(),
-            cache: None,
-        });
-        Self { pipeline, layout }
+        let pipeline = kernel::compute_pipeline(
+            device,
+            "engine-render-rt probe",
+            &[&core.scene_layout, &layout],
+            wgsl::probe_source(),
+            "probe",
+        )?;
+        Ok(Self { pipeline, layout })
     }
 
     pub fn cast(

@@ -210,7 +210,7 @@ impl PathTracer {
             &[&core.scene_layout, &layout],
             source(),
             "path_trace",
-        );
+        )?;
         let textures = [
             accumulation_texture(device, width, height),
             accumulation_texture(device, width, height),

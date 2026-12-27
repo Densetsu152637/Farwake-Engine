@@ -86,7 +86,7 @@ impl AmbientOcclusionKernel {
             &[&core.scene_layout, &layout],
             wgsl::ambient_occlusion_source(format.wgsl()),
             "ambient_occlusion",
-        );
+        )?;
         Ok(Self {
             core,
             format,

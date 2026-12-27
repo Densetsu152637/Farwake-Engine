@@ -99,7 +99,7 @@ impl History {
             camera: camera.clone(),
             origin: frame.applied_origin,
             tracer,
-            resolve: Resolve::new(rt.device(), output),
+            resolve: Resolve::new(rt.device(), output)?,
         })
     }
 
