@@ -21,7 +21,10 @@ fn engine_root() -> PathBuf {
         .unwrap()
 }
 fn shared_target() -> PathBuf {
-    engine_root().join("target/native-generation-shared")
+    std::env::var_os("ENGINE_NATIVE_TARGET_DIR").map_or_else(
+        || engine_root().join("target/native-generation-shared"),
+        PathBuf::from,
+    )
 }
 
 struct Output {
