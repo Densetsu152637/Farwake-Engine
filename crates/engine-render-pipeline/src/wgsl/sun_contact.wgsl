@@ -5,9 +5,10 @@
 // map a different question: does a plane that meets the receiver between this point and
 // the sun cover it?
 // It is one function without a loop, to be called once per fragment and outside the loops
-// over the lights. Two earlier forms in the path of every light hung the device (NVIDIA RTX
-// 5080, Vulkan), another such form ran clean. The cause is unknown; this form only stays
-// away from what set it off.
+// over the lights. Every call inlines its whole body, and NVIDIA driver 621.47 (RTX 5080,
+// Vulkan) loses the device when the fragment shader inlines too much: seen with two earlier
+// forms in the path of every light, and later with engine_light_at called once per light
+// list. The driver's limit is not known; keep this module out of the loops.
 
 // Distance behind the receiver, seen from the sun, at which the map is read. All distances
 // here are in shadow texels. The four texels read lie within about 4 of the point, so walls

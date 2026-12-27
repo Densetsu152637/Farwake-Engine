@@ -594,6 +594,89 @@ fn engine_occlusion(uv: vec2<f32>) -> f32 { return 1.0; }"
 mod tests {
     use super::*;
 
+    /// Call sites of the function `name` in `function` and everything it calls.
+    fn call_sites(module: &naga::Module, function: &naga::Function, name: &str) -> usize {
+        fn walk(
+            module: &naga::Module,
+            block: &naga::Block,
+            seen: &mut Vec<naga::Handle<naga::Function>>,
+            calls: &mut Vec<naga::Handle<naga::Function>>,
+        ) {
+            use naga::Statement as S;
+            for statement in block {
+                match statement {
+                    S::Block(b) => walk(module, b, seen, calls),
+                    S::If { accept, reject, .. } => {
+                        walk(module, accept, seen, calls);
+                        walk(module, reject, seen, calls);
+                    }
+                    S::Switch { cases, .. } => {
+                        for case in cases {
+                            walk(module, &case.body, seen, calls);
+                        }
+                    }
+                    S::Loop {
+                        body, continuing, ..
+                    } => {
+                        walk(module, body, seen, calls);
+                        walk(module, continuing, seen, calls);
+                    }
+                    S::Call { function, .. } => {
+                        calls.push(*function);
+                        if !seen.contains(function) {
+                            seen.push(*function);
+                            walk(module, &module.functions[*function].body, seen, calls);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        let (mut seen, mut calls) = (Vec::new(), Vec::new());
+        walk(module, &function.body, &mut seen, &mut calls);
+        calls
+            .iter()
+            .filter(|&&f| module.functions[f].name.as_deref() == Some(name))
+            .count()
+    }
+
+    /// Each call of the per-light path inlines every shadow filter; a second one
+    /// lost the device on NVIDIA's Vulkan driver (see `engine_direct_at`).
+    #[test]
+    fn lit_shaders_reach_the_per_light_path_from_one_call_site() {
+        let plain = LIT_WGSL.to_owned();
+        let lightmapped = lit_lightmap_source().unwrap();
+        let geometry = lit_geometry_source().unwrap();
+        for (source, indirect) in [
+            (&plain, false),
+            (&plain, true),
+            (&lightmapped, true),
+            (&geometry, false),
+            (&geometry, true),
+        ] {
+            let composed = compose_mesh_material(source, indirect).unwrap();
+            let module = validate_wgsl(&composed).unwrap();
+            let fragment = module
+                .entry_points
+                .iter()
+                .find(|e| e.name == "fs_main")
+                .unwrap();
+            for (name, sites) in [
+                ("engine_direct_at", 1),
+                ("engine_light_at", 1),
+                ("engine_diffuse_irradiance", 1),
+                // The diffusion samples and the slab behind the surface.
+                ("engine_entry_light", 2),
+            ] {
+                assert_eq!(
+                    call_sites(&module, &fragment.function, name),
+                    sites,
+                    "{name}, indirect {indirect}"
+                );
+            }
+        }
+    }
+
     #[test]
     fn geometry_diffusion_composes_without_new_bindings() {
         let source = lit_geometry_source().unwrap();

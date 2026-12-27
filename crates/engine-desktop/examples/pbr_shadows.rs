@@ -50,4 +50,25 @@ mod tests {
             assert_eq!(window_options(&project).pipelined, render_thread);
         }
     }
+
+    /// The lit shader of this scene lost the device when it inlined the per-light
+    /// path once per light list (RTX 5080, driver 621.47).
+    #[test]
+    #[ignore = "requires a Vulkan GPU"]
+    fn the_scene_with_its_sun_keeps_the_vulkan_device() {
+        let project = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../examples/pbr-shadows/project.json");
+        let runtime = Runtime::new(Project::load(project).unwrap()).unwrap();
+        let mut renderer =
+            OffscreenSprites::wgpu(WgpuBackends::Vulkan, 960, 640, RenderLimits::default())
+                .unwrap();
+        eprintln!("{}", renderer.backend_description());
+        let frame = runtime.extract_scene_frame().unwrap();
+        // A lost device fails the next frame or its readback.
+        for _ in 0..3 {
+            renderer.render_scene(&frame).unwrap();
+            let pixels = renderer.read_rgba().unwrap();
+            assert!(pixels.chunks_exact(4).any(|p| p[..3] != pixels[..3]));
+        }
+    }
 }

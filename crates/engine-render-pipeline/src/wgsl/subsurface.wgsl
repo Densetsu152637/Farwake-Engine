@@ -64,14 +64,15 @@ fn engine_diffuse_irradiance(light: EngineLight, point: EngineLightPoint, center
     var sum = center;
     var mass = vec3<f32>(1.0);
     var weight = profile.weight;
-    // Opposite pairs cancel the first moment even on the four-tap tier.
+    // Opposite pairs cancel the first moment even on the four-tap tier. Sample i
+    // takes axis i / 2, negated when odd. One call of engine_entry_light: each
+    // call inlines every shadow filter (see engine_direct_at).
     let axes = array<vec3<f32>, 6>(t, b, t+b, t-b, 2.0*t, 2.0*b);
-    for (var i = 0u; i < profile.samples / 2u; i++) {
-        if i == 2u || i == 4u { weight *= weight; }
-        let a = engine_entry_light(light, point, axes[i], screen);
-        let c = engine_entry_light(light, point, -axes[i], screen);
-        sum += weight * (a + c);
-        mass += 2.0 * weight;
+    for (var i = 0u; i < (profile.samples / 2u) * 2u; i++) {
+        if i == 4u || i == 8u { weight *= weight; }
+        let axis = axes[i / 2u] * select(1.0, -1.0, (i & 1u) == 1u);
+        sum += weight * engine_entry_light(light, point, axis, screen);
+        mass += weight;
     }
     let reflected = (vec3<f32>(1.0) - profile.transmission) * sum / mass;
     return mix(center, profile.tint * reflected, profile.strength);
