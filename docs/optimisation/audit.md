@@ -12,16 +12,18 @@ All GPU timings ran alone on a Windows 11 PC with an RTX 5080 (driver 621.47), o
 | --- | --- | --- | --- |
 | `ocean-path` film recomputed cloud noise and light for every pixel | 249 ms per 4K frame | 11.4 to 12.0 ms | Merged |
 | The same film drew one fixed random sample per pixel, visible as grain | 3.94 (Laplacian deviation, left cloud) | 0.80, default ocean 0.84 | Merged |
-| Every 3D frame composed, parsed and validated the lit WGSL source again | 6.9 to 7.9 ms CPU with 4 meshes, 82% of the main thread | Not measured yet | In progress |
-| The whole shader source is hashed for every mesh of every frame | About 2.5 ms CPU per 1,000 meshes | Not measured yet | In progress |
-| The lit shader inlined the per-light code four times, and native Vulkan lost the device | Fails at 64 × 64 | A test shader with one light loop ran up to 2048 × 2048 | In progress |
+| Every 3D frame composed, parsed and validated the lit WGSL source again | 8.1 to 9.5 ms CPU with 4 meshes, 82% of the main thread | 0.6 to 0.8 ms | Merged |
+| The whole shader source was hashed for every mesh of every frame | 13.1 to 13.7 ms CPU with 1,000 meshes, both causes together | 1.6 to 1.8 ms | Merged |
+| The lit shader called the per-light code from four places, and native Vulkan lost the device | Fails at 64 × 64 | One light loop renders the scene at 960 × 640. The cause inside the driver is suspected, not proven | Merged |
 | DirectX 12 compiles built-in shaders one after another on first use | First lit frame 9 to 22 s with DXC, over 150 s with FXC | | Planned |
 
 The 233 ms frame was the offline film bake, not the live renderer. It was limited by shader arithmetic: GPU load was about 99% while memory traffic stayed near 3%. The API made no difference (250.3 ms with Vulkan, 250.0 ms with DirectX 12), so wgpu overhead was not the cause.
 
-The second cause affects every game with a 3D mesh. At 120 Hz a frame has 8.33 ms, and repeated shader validation alone used most of it.
+The second cause affects every game with a 3D mesh. At 120 Hz a frame has 8.33 ms, and repeated shader validation alone used most of it. The before and after runs alternated twice in one session at 3840 × 2160 on DirectX 12. The complete four-mesh frame fell from 8.8 to 10.2 ms to 1.2 to 1.4 ms, and the 1,000-mesh frame from about 42 ms to 31 ms.
 
 ## Reference timings
+
+Taken before the two shader repairs.
 
 | Scene, 3840 × 2160 | CPU | Complete |
 | --- | --- | --- |
@@ -59,4 +61,8 @@ Ordered by expected effect on a game at 4K and 120 Hz.
 
 ## Not covered
 
-Window presentation, HDR output, video decoding, and the audio paths were not measured. No game with production content was profiled. Lit scenes on native Vulkan could not be timed because of the device loss.
+Window presentation, HDR output, video decoding, and the audio paths were not measured. No game with production content was profiled. Lit scenes on native Vulkan have not been timed since the device loss was repaired.
+
+## Checks after the repairs
+
+The ignored graphics tests of nine crates ran on DirectX 12 with one test thread. Two failed: `an_oversized_uniform_fails_only_its_own_call`, because DXC rejects the oversized buffer earlier than the test expects, and `a_decoded_video_frame_shows_on_a_sprite`, because ffmpeg was not installed. Running `gpu_fog` with four test threads deadlocked, so run these tests one at a time. Test files that require Vulkan or DLSS were not part of this run, except the one that renders the lit scene on Vulkan.
