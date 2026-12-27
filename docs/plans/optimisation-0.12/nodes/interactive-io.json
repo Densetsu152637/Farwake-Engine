@@ -18,6 +18,7 @@
     "graph-authoring",
     "io-workers"
   ],
+  "forest": "F-interactive-io",
   "group": "assets",
   "id": "interactive-io",
   "issues": [],
@@ -32,5 +33,6 @@
   "securityReason": "",
   "size": "large",
   "status": "pending",
-  "title": "Isolate blocking editor and automation operations from compute"
+  "title": "Isolate blocking editor and automation operations from compute",
+  "tree": "interactive-io"
 }

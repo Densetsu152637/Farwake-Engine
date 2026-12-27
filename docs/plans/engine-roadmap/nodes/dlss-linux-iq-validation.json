@@ -22,6 +22,7 @@
     "dlss-fg-context-params",
     "std-tooling"
   ],
+  "forest": "F-dlss-linux-iq-validation",
   "group": "dlss-completion",
   "id": "dlss-linux-iq-validation",
   "issues": [],
@@ -42,5 +43,6 @@
   "securityReason": "",
   "size": "few-medium",
   "status": "blocked",
-  "title": "Linux FG packaging and image-quality validation"
+  "title": "Linux FG packaging and image-quality validation",
+  "tree": "dlss-linux-iq-validation"
 }

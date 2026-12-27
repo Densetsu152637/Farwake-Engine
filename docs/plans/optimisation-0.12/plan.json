@@ -1,4 +1,73 @@
 {
+  "forestBase": 1,
+  "forests": [
+    {
+      "id": "F-acceptance",
+      "pinned": false,
+      "repo": "",
+      "title": "Publish scenario comparisons and a verified capability guide"
+    },
+    {
+      "id": "F-asset-audio",
+      "pinned": false,
+      "repo": "",
+      "title": "Stream audio into RAM by default through persistent workers"
+    },
+    {
+      "id": "F-asset-runtime",
+      "pinned": false,
+      "repo": "",
+      "title": "Load runtime assets on demand with explicit residency destinations"
+    },
+    {
+      "id": "F-asset-triggers",
+      "pinned": false,
+      "repo": "",
+      "title": "Force asset groups from gameplay and native events"
+    },
+    {
+      "id": "F-gpu-meshes",
+      "pinned": false,
+      "repo": "",
+      "title": "Stream static geometry and demote GPU buffers into the RAM cache"
+    },
+    {
+      "id": "F-gpu-textures",
+      "pinned": false,
+      "repo": "",
+      "title": "Stream graphics textures into GPU storage and demote to RAM on eviction"
+    },
+    {
+      "id": "F-interactive-io",
+      "pinned": false,
+      "repo": "",
+      "title": "Isolate blocking editor and automation operations from compute"
+    },
+    {
+      "id": "F-io-audit",
+      "pinned": false,
+      "repo": "",
+      "title": "Prove CPU progress during concurrent OS file reads and writes"
+    },
+    {
+      "id": "F-runtime-io",
+      "pinned": false,
+      "repo": "",
+      "title": "Move remaining gameplay disk access to persistent workers"
+    },
+    {
+      "id": "F-transfer-window",
+      "pinned": false,
+      "repo": "",
+      "title": "Bound asynchronous graphics transfers by measured bandwidth"
+    },
+    {
+      "id": "F-world-render",
+      "pinned": false,
+      "repo": "",
+      "title": "Prepare distant mesh batches in parallel and budget uploads"
+    }
+  ],
   "gates": [],
   "groups": [
     {
@@ -53,8 +122,14 @@
       "note": "plan created",
       "op": "init",
       "rev": 1
+    },
+    {
+      "date": "2026-12-27",
+      "note": "grouped 11 node(s) into forests",
+      "op": "forest-group",
+      "rev": 2
     }
   ],
-  "schema": 1,
+  "schema": 3,
   "title": "Engine v0.12.0 optimisation release"
 }

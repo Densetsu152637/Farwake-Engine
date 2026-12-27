@@ -12,6 +12,7 @@
     "platform-closeout",
     "std-tooling"
   ],
+  "forest": "F-macos-signing",
   "group": "owner-deferred",
   "id": "macos-signing",
   "issues": [],
@@ -29,5 +30,6 @@
   "securityReason": "",
   "size": "minor-set",
   "status": "owner-deferred",
-  "title": "Developer ID signing and notarisation"
+  "title": "Developer ID signing and notarisation",
+  "tree": "macos-signing"
 }

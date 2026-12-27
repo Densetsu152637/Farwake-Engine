@@ -46,7 +46,7 @@ Fly over generated hills, buildings and bridges, return to the start, restart th
 
 ## Integration
 
-The graph uses one PR per node. The node ID identifies the branch suffix, test scope and changelog fragment. Each node has a dedicated implementer and independent critic. Root accepts and merges verified heads into the one release train. Paths identify primary ownership and allow necessary adjacent tests and documentation. Coordinate overlapping files before editing. The measurement node provides shared replay records and counters. Each workload owns its own fixture. The final node integrates them and updates the capability guide.
+Each forest is one PR with a dedicated implementer and independent critic. Open work is grouped into forests, listed by `plan.mjs forest list`. Nodes merged before the forest layout used one PR each. The node ID identifies the test scope and changelog fragment. Root accepts and merges verified heads into the one release train. Paths identify primary ownership and allow necessary adjacent tests and documentation. Coordinate overlapping files before editing. The measurement node provides shared replay records and counters. Each workload owns its own fixture. The final node integrates them and updates the capability guide.
 
 Keep the existing Linux Vulkan, DLSS 5, Reflex, signing and owner-only hardware limitations visible in the [engine roadmap](../engine-roadmap/plan.md). No part of this release requires a renderer fork or private SDK distribution.
 

@@ -24,6 +24,7 @@
     "texture-residency",
     "transfer-window"
   ],
+  "forest": "F-gpu-textures",
   "group": "assets",
   "id": "gpu-textures",
   "issues": [],
@@ -38,5 +39,6 @@
   "securityReason": "",
   "size": "large",
   "status": "pending",
-  "title": "Stream graphics textures into GPU storage and demote to RAM on eviction"
+  "title": "Stream graphics textures into GPU storage and demote to RAM on eviction",
+  "tree": "gpu-textures"
 }

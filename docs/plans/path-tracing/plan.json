@@ -1,4 +1,14 @@
 {
+  "forestBase": 1,
+  "forests": [
+    {
+      "branch": "feat/01a2b069-transport",
+      "id": "F-camera",
+      "pinned": false,
+      "repo": "",
+      "title": "Present accumulated radiance for a game camera"
+    }
+  ],
   "gates": [],
   "groups": [
     {
@@ -17,8 +27,26 @@
       "note": "plan created",
       "op": "init",
       "rev": 1
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-camera with camera",
+      "op": "forest-add",
+      "rev": 2
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set branch of forest F-camera",
+      "op": "forest-set",
+      "rev": 3
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set branch of forest F-camera",
+      "op": "forest-set",
+      "rev": 4
     }
   ],
-  "schema": 1,
+  "schema": 3,
   "title": "Full-scene path tracing and ocean comparison"
 }
