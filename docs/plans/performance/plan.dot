@@ -9,13 +9,13 @@ digraph plan {
   "extraction-copies" [label="extraction-copies\npending"];
   "foliage-shadows" [label="foliage-shadows\npending"];
   "frame-gate" [label="frame-gate\npending"];
-  "light-loop" [label="light-loop\nin progress"];
+  "light-loop" [label="light-loop\ndone"];
   "mesh-levels" [label="mesh-levels\npending"];
   "motion-120" [label="motion-120\npending"];
   "ocean-volume" [label="ocean-volume\ndone"];
   "probe-batches" [label="probe-batches\npending"];
   "resolution" [label="resolution\npending"];
-  "shader-cache" [label="shader-cache\nin progress"];
+  "shader-cache" [label="shader-cache\ndone"];
   "shadow-batches" [label="shadow-batches\npending"];
   "ocean-volume" -> "default-ocean";
   "light-loop" -> "dx12-startup";

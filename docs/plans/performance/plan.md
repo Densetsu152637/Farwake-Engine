@@ -10,10 +10,10 @@ Nodes: 16. Revision: 2.
 | Status | Nodes |
 | ------ | ----- |
 | pending | 13 |
-| in progress | 2 |
+| in progress | 0 |
 | in review | 0 |
 | blocked | 0 |
-| done | 1 |
+| done | 3 |
 | owner-deferred | 0 |
 
 Open gates: none.
@@ -30,10 +30,10 @@ Open gates: none.
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
 | extraction-copies | Share draw records instead of copying them | pr | large | pending | motion-120 |  |  |
-| light-loop | Use one light loop and stop the Vulkan device loss | pr | few-medium | in progress | none |  |  |
+| light-loop | Use one light loop and stop the Vulkan device loss | pr | few-medium | done | none |  |  |
 | motion-120 | Blend 3D cameras and meshes between ticks | pr | large | pending | none |  |  |
 | probe-batches | Move probe weights to instance data | pr | few-medium | pending | shadow-batches |  |  |
-| shader-cache | Validate and hash each shader source once | pr | few-medium | in progress | none |  |  |
+| shader-cache | Validate and hash each shader source once | pr | few-medium | done | none |  |  |
 | shadow-batches | Keep shadow casters batched across detail levels | pr | large | pending | shader-cache |  |  |
 
 ## measurement
@@ -98,7 +98,7 @@ graph TD
   n14 --> n13
   n14 --> n15
   classDef done fill:#d4f4d4
-  class n11 done
+  class n8,n11,n14 done
 ```
 
 ## Nodes
@@ -248,7 +248,7 @@ Acceptance:
 - Group: frame
 - Kind: pr
 - Size: few-medium
-- Status: in progress
+- Status: done
 - Security: no
 - Depends on: none
 - Aliases: none
@@ -257,9 +257,11 @@ Acceptance:
 - PRs: none
 - Issues: none
 
+> Merged locally 3e89b403. Vulkan device test passed on the RTX 5080; 58 lighting image tests passed on DX12.
+
 Acceptance:
-- [ ] The authored PBR scene renders on native Vulkan on the RTX 5080 without losing the device.
-- [ ] Existing image tests pass without raised tolerances, in clustered and all-lights modes.
+- [x] The authored PBR scene renders on native Vulkan on the RTX 5080 without losing the device.
+- [x] Existing image tests pass without raised tolerances, in clustered and all-lights modes.
 
 ### mesh-levels: Generate mesh detail levels at import
 
@@ -357,7 +359,7 @@ Acceptance:
 - Group: frame
 - Kind: pr
 - Size: few-medium
-- Status: in progress
+- Status: done
 - Security: no
 - Depends on: none
 - Aliases: none
@@ -366,9 +368,11 @@ Acceptance:
 - PRs: none
 - Issues: none
 
+> Merged locally 0ab3fdb4. Times and tests: docs/optimisation/audit.md.
+
 Acceptance:
-- [ ] A second identical frame composes, validates and hashes no shader source. Invalid sources still fail on each frame.
-- [ ] CPU time of the four-mesh and 1,000-mesh frames is measured before and after.
+- [x] A second identical frame composes, validates and hashes no shader source. Invalid sources still fail on each frame.
+- [x] CPU time of the four-mesh and 1,000-mesh frames is measured before and after.
 
 ### shadow-batches: Keep shadow casters batched across detail levels
 
