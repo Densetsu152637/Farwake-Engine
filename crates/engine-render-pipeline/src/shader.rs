@@ -415,6 +415,38 @@ pub(crate) fn lit_lightmap_source() -> Result<String> {
         ))
 }
 
+/// Read baked object-space distances instead of lightmap UVs. Keep the base
+/// material and the guide pipelines unchanged for every other program.
+pub(crate) fn lit_geometry_source() -> Result<String> {
+    const DIRECT: &str = "engine_lit_direct(surface, input.world, v, input.position.xy, sun, mr.r)";
+    let lit = LIT_WGSL.replace("\r\n", "\n");
+    for anchor in [
+        LIGHTMAP_ANCHORS[0],
+        LIGHTMAP_ANCHORS[1],
+        LIGHTMAP_ANCHORS[2],
+        DIRECT,
+    ] {
+        ensure!(
+            lit.matches(anchor).count() == 1,
+            "geometry diffusion anchor missing: {anchor}"
+        );
+    }
+    let source = lit
+        .replace(LIGHTMAP_ANCHORS[0], "    @location(3) normal: vec3<f32>,
+    @location(4) distances: vec2<f32>,
+    @location(5) @interpolate(flat) object: u32,
+}")
+        .replace(LIGHTMAP_ANCHORS[1], "@vertex fn vs_main(vertex: EngineVertex, @location(4) distances: vec2<f32>, @builtin(instance_index) instance: u32) -> Output {")
+        .replace(LIGHTMAP_ANCHORS[2], "    out.normal = (engine_normal_from_local(instance) * vec4<f32>(vertex.normal, 0.0)).xyz;
+    out.distances = distances;
+    out.object = instance;")
+        .replace(DIRECT, "engine_geometry_direct(surface, input, v, sun, derivative_normal)");
+    Ok(format!(
+        "{source}\n{}",
+        include_str!("wgsl/subsurface_geometry.wgsl")
+    ))
+}
+
 /// Opening of the fragment entry point and the lighting tail of [`LIT_WGSL`]
 /// that the surface-material variant replaces.
 const SURFACE_SIGNATURE: &str = "@fragment fn fs_main(input: Output, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {";
@@ -561,6 +593,24 @@ fn engine_occlusion(uv: vec2<f32>) -> f32 { return 1.0; }"
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn geometry_diffusion_composes_without_new_bindings() {
+        let source = lit_geometry_source().unwrap();
+        for indirect in [false, true] {
+            let baked = compose_mesh_material(&source, indirect).unwrap();
+            let plain = compose_mesh_material(LIT_WGSL, indirect).unwrap();
+            assert!(!plain.contains("engine_geometry_direct"));
+            assert_eq!(
+                baked.matches("@binding(").count(),
+                plain.matches("@binding(").count()
+            );
+            assert_eq!(
+                baked.matches("textureSample").count(),
+                plain.matches("textureSample").count()
+            );
+        }
+    }
 
     #[test]
     fn surface_layers_use_arithmetic_only() {

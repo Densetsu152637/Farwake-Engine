@@ -229,8 +229,14 @@ impl MeshRenderer {
         let mut programs = Vec::with_capacity(meshes.len());
         for mesh in meshes {
             programs.push(
-                self.program(gpu, mesh.shader, variant, mesh.lightmap.is_some())
-                    .with_context(|| format!("material of mesh {}", mesh.id))?,
+                self.program(
+                    gpu,
+                    mesh.shader,
+                    variant,
+                    mesh.lightmap.is_some(),
+                    mesh.geometry_diffusion(),
+                )
+                .with_context(|| format!("material of mesh {}", mesh.id))?,
             );
         }
         Ok(programs)
@@ -397,6 +403,18 @@ fn validate_meshes<'m>(
             "mesh {} needs a metallic-roughness map for red-channel thickness",
             mesh.id
         );
+        if mesh.geometry_diffusion() {
+            ensure!(
+                mesh.mesh.has_uv2()
+                    && mesh.lightmap.is_none()
+                    && mesh.shader.is_none()
+                    && mesh.mesh.motion.is_none()
+                    && !mesh.params.unlit
+                    && mesh.params.alpha_cutoff.is_none(),
+                "mesh {} requires a dedicated geometry scattering stream and static lit material",
+                mesh.id
+            );
+        }
         if let Some(binding) = &mesh.lightmap {
             validate_lightmap(mesh, binding, indirect)
                 .with_context(|| format!("lightmap of mesh {}", mesh.id))?;
@@ -546,7 +564,7 @@ fn build_batches(
             let batch = Batch {
                 mesh: mesh.mesh.clone(),
                 program: programs[order[first]],
-                lightmapped: mesh.lightmap.is_some(),
+                second_stream: mesh.lightmap.is_some() || mesh.geometry_diffusion(),
                 lit: mesh.shader.is_none(),
                 material: keys[first].1 as u32,
                 textures: keys[first].3,

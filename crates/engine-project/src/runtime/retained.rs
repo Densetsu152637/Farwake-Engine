@@ -9,7 +9,7 @@
 //!    which components exist) and rebuilds the record of an entity only when something it
 //!    renders from changed since the previous extraction: the tick of `MeshRenderer`,
 //!    `GeometryOverride`, `MeshMaterial`, `MeshLightmap`, `MeshLods`, `HiZOccluder`,
-//!    `AuthoredId`, `Transform` or `Parent`, the set of those components it has, or an
+//!    `AuthoredId`, `Transform` or `Parent`, the presence of those components or `MeshMotion`, or an
 //!    ancestor's `Transform` or `Parent`;
 //! 2. drops the records of entities it did not meet (despawned, or without a `MeshRenderer`
 //!    any more);
@@ -18,11 +18,10 @@
 //!
 //! The change ticks are this module's own (`last_run`, the tick of the previous extraction), as
 //! a system keeps its own, so a frame that was not extracted (an occluded window) loses
-//! nothing: the next extraction sees every change since the last one that ran. An extraction
-//! that fails leaves `last_run` where it was, so everything is looked at again. The records of
-//! everything are rebuilt after a scene transition, a change of the 2D lighting or fragment
-//! renderer (they decide which meshes the 3D pass draws), a shader reload, or a long gap in
-//! ticks.
+//! nothing: the next extraction sees every change since the last one that ran. The records of
+//! everything are rebuilt after a failed collection, a scene transition, a change of the 2D
+//! lighting or fragment renderer (they decide which meshes the 3D pass draws), a shader reload,
+//! or a long gap in ticks.
 //!
 //! What a record does not depend on is the camera, the lights and the other entities; what
 //! depends on state outside the entity is "volatile" and rebuilt on every extraction: a mesh
@@ -51,10 +50,8 @@
 //! A scene frame without an active `Camera3D` leaves the records and the delta as they were.
 //!
 //! An extraction that fails while collecting the meshes leaves the records partly updated and
-//! the delta as the previous success left it. The next one looks at every change again, but a
-//! removed component (which leaves no change tick) that the failed pass already took into a
-//! record is not listed again, and after a failed from-scratch extraction dropped entities are
-//! not either. A holder of copies of the records must therefore start over after a failure.
+//! the delta as the previous success left it. The next one rebuilds every record and reports a
+//! reset, so a holder of copies of the records starts over.
 //! The delta is also replaced by the next collection, including one whose extraction fails after
 //! collecting the meshes (post-processing or ray-tracing validation): read it after every
 //! extraction, not only after the successful ones.
@@ -72,9 +69,9 @@ use glam::Mat4;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Mask(u16);
 impl Mask {
-    /// The bit of a generated tile chunk (the last of [`Mask::of`]'s flags).
+    /// The bit of a generated tile chunk in [`Mask::of`].
     const TILE: u16 = 1 << 9;
-    fn of(present: [bool; 10]) -> Self {
+    fn of(present: [bool; 11]) -> Self {
         Self(
             present
                 .iter()
@@ -106,12 +103,14 @@ type RowData = (
     Option<Ref<'static, crate::Parent>>,
     Has<crate::simulation::physics::Fractured>,
     Has<crate::world::tilemap::TileChunkRender>,
+    Has<MeshMotion>,
 );
 
 /// Register the components of [`RowData`]: a typed query over a component that was never
 /// registered matches nothing, so the walk needs all of them known, used or not.
 pub(super) fn register_components(world: &mut World) {
     world.register_component::<MeshRenderer>();
+    world.register_component::<MeshMotion>();
     world.register_component::<crate::GeometryOverride>();
     world.register_component::<MeshMaterial>();
     world.register_component::<MeshLightmap>();
@@ -138,6 +137,8 @@ struct Record {
     bounds: Option<Aabb>,
     local: Option<Aabb>,
     casts_shadows: bool,
+    /// The thickness bake the draw uses, as [`MeshBounds::reuse_bake`] takes it.
+    bake: Option<usize>,
 }
 
 /// What the last extraction changed in the retained records: the unit a render thread holding a
@@ -218,6 +219,7 @@ fn mask_of(row: &Row) -> Mask {
         parent,
         fractured,
         tile,
+        motion,
     ) = row;
     Mask::of([
         transform.is_some(),
@@ -230,6 +232,7 @@ fn mask_of(row: &Row) -> Mask {
         id.is_some(),
         *fractured,
         *tile,
+        *motion,
     ])
 }
 
@@ -249,7 +252,7 @@ impl Record {
         newer: &impl Fn(Tick) -> bool,
         rigid_updates: bool,
     ) -> Result<Update> {
-        let (entity, renderer, geometry, material, lightmap, lods, occluder, id, tr, parent, _, _) =
+        let (entity, renderer, geometry, material, lightmap, lods, occluder, id, tr, parent, ..) =
             row;
         if self.volatile
             || self.mask != mask
@@ -364,6 +367,18 @@ impl Runtime {
         frame: &mut SceneRenderFrame,
         pass: &Pass,
     ) -> Result<ExtractionStats> {
+        self.mesh_bounds.borrow_mut().begin_pass();
+        let stats = self.update_records(frame, pass);
+        if stats.is_err() {
+            // The records are partly updated: rebuild all of them next time, so that none
+            // relies on a bake swept here.
+            self.retained.borrow_mut().last_run = None;
+        }
+        self.mesh_bounds.borrow_mut().sweep();
+        stats
+    }
+
+    fn update_records(&self, frame: &mut SceneRenderFrame, pass: &Pass) -> Result<ExtractionStats> {
         let world = self.app.world();
         let mut retained = self.retained.borrow_mut();
         let retained = &mut *retained;
@@ -429,6 +444,8 @@ impl Runtime {
                     record.seen = epoch;
                     retained.records.insert(entity, record);
                     stats.copied += 1;
+                } else if let Some(key) = retained.records.get(&entity).and_then(|r| r.bake) {
+                    bounds.reuse_bake(key)?;
                 }
                 #[allow(clippy::expect_used)] // Invariant: built above, or already there.
                 let record = retained
@@ -462,7 +479,6 @@ impl Runtime {
         retained.fragments_drawn = pass.fragments_drawn;
         retained.shader_epoch = shader_epoch;
         retained.delta = delta;
-        bounds.sweep();
         Ok(stats)
     }
 
@@ -486,6 +502,7 @@ impl Runtime {
             bounds: None,
             local: None,
             casts_shadows: true,
+            bake: None,
         };
         if !is_drawn_mesh(world, &entity, pass.lit_2d, pass.fragments_drawn) {
             return Ok(record);
@@ -537,6 +554,29 @@ impl Runtime {
                         .ok_or_else(|| Error::new("render.texture.unknown", id))
                 })
                 .transpose()
+        };
+        let mesh = if material
+            .subsurface
+            .is_some_and(|s| s.quality == SubsurfaceQuality::Geometry && s.strength > 0.0)
+        {
+            if shader.is_some()
+                || lightmap.is_some()
+                || entity.contains::<MeshLods>()
+                || entity.contains::<crate::GeometryOverride>()
+                || entity.contains::<MeshMotion>()
+                || material.alpha_cutoff.is_some()
+                || material.unlit
+            {
+                return Err(Error::new(
+                    "material.subsurface.geometry",
+                    "Geometry scattering needs a static built-in lit mesh without cutouts, vertex motion, LODs or lightmaps",
+                ));
+            }
+            let (key, baked) = bounds.scattering_mesh(&mesh)?;
+            record.bake = Some(key);
+            baked
+        } else {
+            mesh
         };
         record.draw = Some(MeshDraw3D {
             id: id.clone(),
