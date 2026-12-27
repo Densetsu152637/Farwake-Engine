@@ -3,6 +3,7 @@
 
 use super::RenderStats;
 use super::cache::address;
+use super::shader_checks::TargetChecks;
 use crate::error::{Context, Result, ensure};
 use engine_project::content::{Mesh, Texture};
 use engine_project::lights::{
@@ -306,7 +307,7 @@ pub(crate) fn material_params(draw: &MeshDraw3D) -> MaterialParams {
 /// CPU checks of a frame's 3D meshes (transforms, material values, material
 /// shaders against the contract) without a GPU. Mesh and texture data are
 /// checked by the sprite renderer's frame validation.
-pub(crate) fn validate_meshes(frame: &SceneRenderFrame) -> Result<()> {
+pub(super) fn validate_meshes(frame: &SceneRenderFrame, checks: &mut TargetChecks) -> Result<()> {
     if frame.meshes.is_empty() {
         return Ok(());
     }
@@ -315,7 +316,8 @@ pub(crate) fn validate_meshes(frame: &SceneRenderFrame) -> Result<()> {
         .as_ref()
         .context("3D meshes require an active Camera3D")?;
     camera.camera.validate()?;
-    let mut shaders = HashSet::new();
+    // Sources already checked for this frame, by allocation.
+    let mut checked = HashSet::new();
     for draw in &frame.meshes {
         let model = Mat4::from_cols_array_2d(&draw.model);
         ensure!(
@@ -337,9 +339,14 @@ pub(crate) fn validate_meshes(frame: &SceneRenderFrame) -> Result<()> {
                 draw.id
             );
         }
-        let source = draw.shader.as_deref().unwrap_or(LIT_WGSL);
-        if shaders.insert(source) {
-            compose_material(source, MaterialTarget::Mesh)
+        let allocation = draw.shader.as_ref().map(|s| Arc::as_ptr(s).cast::<u8>());
+        if checked.insert(allocation) {
+            checks
+                .check("", draw.shader.as_ref(), |source| {
+                    compose_material(source, MaterialTarget::Mesh)?;
+                    Ok(())
+                })
+                .map_err(crate::error::Error::into_source)
                 .with_context(|| format!("material shader of mesh {}", draw.id))?;
         }
     }

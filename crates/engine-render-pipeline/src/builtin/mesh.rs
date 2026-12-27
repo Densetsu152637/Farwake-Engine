@@ -12,6 +12,7 @@ mod upload;
 use crate::error::{Context, Result, ensure};
 use crate::indirect::{IndirectScene, LightmapBinding};
 use crate::resources::{GpuMaterialMap, GpuMesh, GpuTexture};
+use crate::source_cache::SourceCache;
 use crate::visibility::{IndirectOutput, MeshVisibility, VisibilityBatch};
 use engine_render_hiz::VisibilityQuery;
 use glam::Mat4;
@@ -406,6 +407,9 @@ struct PassPipelines {
     diagnostic: wgpu::RenderPipeline,
 }
 
+/// Why a source failed to compile: legacy layout, then native-indirect layout.
+type CompileFailures = [Option<crate::Error>; 2];
+
 /// Shared programs and pipelines of the mesh path.
 pub(crate) struct MeshRenderer {
     pipeline_layout: wgpu::PipelineLayout,
@@ -416,8 +420,10 @@ pub(crate) struct MeshRenderer {
     black_cube: Option<wgpu::TextureView>,
     black_lightmap: Option<wgpu::TextureView>,
     /// Legacy, native-indirect and lightmapped (native-indirect) programs.
-    programs: [HashMap<String, Program>; ProgramVariant::SLOTS],
+    programs: [HashMap<u64, Program>; ProgramVariant::SLOTS],
     next_program: u64,
+    /// Material sources by id, with the failure of each layout's program.
+    sources: SourceCache<CompileFailures>,
     /// Zero coverage for custom draws, using the legacy or indirect layout.
     clear_guides: [Option<wgpu::RenderPipeline>; 2],
     solid: PassPipelines,

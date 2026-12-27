@@ -633,3 +633,114 @@ fn plain_frame_retires_previous_sprite_lit_shader_after_in_flight_frames() {
         "base shader, mesh and texture remain"
     );
 }
+
+/// A scene with one mesh per source in front of a default camera, each source in
+/// its own allocation.
+fn shaded_scene(sources: &[Option<&str>]) -> engine_project::rendering3d::SceneRenderFrame {
+    use engine_project::rendering3d::{
+        CameraInstance3D, MeshDraw3D, MeshMaterial, SceneRenderFrame,
+    };
+    let atlas = white();
+    let mesh = quad([1.0; 4], 0.0, &atlas);
+    let mut scene: SceneRenderFrame = frame(vec![]).into();
+    scene.camera3d = Some(CameraInstance3D {
+        camera: Default::default(),
+        world: glam::Mat4::IDENTITY.to_cols_array_2d(),
+    });
+    scene.meshes = sources
+        .iter()
+        .enumerate()
+        .map(|(index, source)| MeshDraw3D {
+            id: format!("mesh{index}"),
+            mesh: mesh.clone(),
+            texture: None,
+            metallic_roughness_texture: None,
+            normal_texture: None,
+            emissive_texture: None,
+            occlusion_texture: None,
+            model: glam::Mat4::IDENTITY.to_cols_array_2d(),
+            material: MeshMaterial::default(),
+            shader: source.map(Arc::from),
+            lightmap: None,
+        })
+        .collect();
+    scene
+}
+
+#[test]
+fn unchanged_material_sources_are_checked_once() {
+    let (mut renderer, _) = renderer(RenderLimits::default());
+    let lit = crate::renderer::scene3d::LIT_WGSL;
+    let custom = format!("{lit}\n// custom");
+    let edited = format!("{lit}\n// edited");
+    let sources = [None, Some(custom.as_str()), Some(custom.as_str()), None];
+    let scene = shaded_scene(&sources);
+    renderer.validate_scene(&scene, (64, 64)).unwrap();
+    assert_eq!(renderer.checks.runs(), 2, "built-in and one custom text");
+    for _ in 0..12 {
+        renderer.validate_scene(&scene, (64, 64)).unwrap();
+    }
+    // New allocations of the same texts.
+    renderer
+        .validate_scene(&shaded_scene(&sources), (64, 64))
+        .unwrap();
+    assert_eq!(renderer.checks.runs(), 2);
+    let changed = shaded_scene(&[None, Some(&edited)]);
+    for _ in 0..2 {
+        renderer.validate_scene(&changed, (64, 64)).unwrap();
+    }
+    assert_eq!(renderer.checks.runs(), 3);
+}
+
+#[test]
+fn a_rejected_source_keeps_failing_with_its_first_message() {
+    let (mut renderer, log) = renderer(RenderLimits::default());
+    let scene = shaded_scene(&[None, Some("not wgsl")]);
+    let live = log.live_resources().len();
+    let message = |renderer: &mut SpriteRenderer<RecordingBackend>| {
+        let error = renderer
+            .render_scene(&scene, RenderTarget::Surface)
+            .unwrap_err();
+        format!("{error:#}")
+    };
+    let first = message(&mut renderer);
+    assert!(
+        first.starts_with("material shader of mesh mesh1: "),
+        "{first}"
+    );
+    for _ in 0..3 {
+        assert_eq!(message(&mut renderer), first);
+    }
+    assert_eq!(renderer.checks.runs(), 2);
+    assert_eq!(log.live_resources().len(), live);
+}
+
+#[test]
+fn equal_sprite_material_sources_share_one_shader() {
+    use engine_project::rendering3d::{MaterialSnapshot, MeshMaterial, SceneRenderFrame};
+    let (mut renderer, _) = renderer(RenderLimits::default());
+    let atlas = white();
+    let mesh = quad([1.0; 4], 0.0, &atlas);
+    let custom = format!("{}\n// custom", crate::renderer::scene3d::LIT_WGSL);
+    let mut scene: SceneRenderFrame = frame(vec![
+        draw("a", 0, &mesh, Some(&atlas)),
+        draw("b", 0, &mesh, Some(&atlas)),
+    ])
+    .into();
+    for id in ["a", "b"] {
+        scene.materials2d.insert(
+            id.into(),
+            MaterialSnapshot {
+                material: MeshMaterial::default(),
+                shader: Some(Arc::from(custom.as_str())),
+            },
+        );
+    }
+    for _ in 0..3 {
+        renderer
+            .render_scene(&scene, RenderTarget::Surface)
+            .unwrap();
+        assert_eq!(renderer.device().counts().shaders, 2);
+        assert_eq!(renderer.checks.runs(), 1);
+    }
+}
