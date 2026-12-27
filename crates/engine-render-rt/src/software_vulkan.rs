@@ -55,7 +55,8 @@ fn check_visibility(core: &Arc<Core>) {
         &[&core.scene_layout, &layout],
         wgsl::compose(0, VISIBILITY),
         "trace",
-    );
+    )
+    .unwrap();
     let output = device.create_buffer(&wgpu::BufferDescriptor {
         label: Some(label),
         size: 8,
@@ -124,7 +125,7 @@ fn ray_query_readback() {
         eprintln!("Full RT self-test unsupported: needs 7 storage buffers, available {available}");
         return;
     }
-    let probe = ProbeKernel::new(&core);
+    let probe = ProbeKernel::new(&core).unwrap();
     let report = crate::selftest::run(&core, &probe).unwrap();
     eprintln!("Software ray readback {report:?}");
     assert!(report.expected_hits > 0 && report.expected_misses > 0);

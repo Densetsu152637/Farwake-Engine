@@ -1,4 +1,6 @@
 //! Linear conversion before the ordinary post and presentation stages.
+use crate::error::{Error, Result};
+
 const SOURCE: &str = include_str!("resolve.wgsl");
 
 pub(super) struct Resolve {
@@ -8,20 +10,26 @@ pub(super) struct Resolve {
 }
 
 impl Resolve {
-    pub(super) fn new(device: &wgpu::Device, size: [u32; 2]) -> Self {
+    /// Fails when wgpu or the shader compiler rejects the pipeline.
+    pub(super) fn new(device: &wgpu::Device, size: [u32; 2]) -> Result<Self> {
         let label = Some("camera paths linear resolve");
-        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label,
-            source: wgpu::ShaderSource::Wgsl(SOURCE.into()),
+        let (pipeline, captured) = engine_render_wgpu::capture_errors(device, || {
+            let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                label,
+                source: wgpu::ShaderSource::Wgsl(SOURCE.into()),
+            });
+            device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                label,
+                layout: None,
+                module: &module,
+                entry_point: Some("resolve"),
+                compilation_options: Default::default(),
+                cache: None,
+            })
         });
-        let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-            label,
-            layout: None,
-            module: &module,
-            entry_point: Some("resolve"),
-            compilation_options: Default::default(),
-            cache: None,
-        });
+        if let Some(error) = captured {
+            return Err(Error::Invalid(format!("camera paths resolve: {error}")));
+        }
         let output = device
             .create_texture(&wgpu::TextureDescriptor {
                 label,
@@ -38,11 +46,11 @@ impl Resolve {
                 view_formats: &[],
             })
             .create_view(&Default::default());
-        Self {
+        Ok(Self {
             pipeline,
             output,
             size,
-        }
+        })
     }
 
     pub(super) fn encode(

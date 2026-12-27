@@ -86,7 +86,7 @@ impl DiffuseGiKernel {
             &[&core.scene_layout, &layout],
             wgsl::diffuse_gi_source(),
             "diffuse_gi",
-        );
+        )?;
         Ok(Self {
             core,
             pipeline,
