@@ -45,6 +45,7 @@ fn camera(hiz: bool) -> CameraInstance3D {
 
 fn frame(hiz: bool) -> SceneRenderFrame {
     SceneRenderFrame {
+        particle_emitters: false,
         indirect: None,
         applied_origin: [0.0; 3],
         scene_time: 0.0,

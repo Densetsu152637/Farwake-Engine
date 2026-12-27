@@ -1,7 +1,7 @@
 //! One history for the main camera. Retaining mesh and texture Arcs makes
 //! identity comparisons safe even when a scene replaces assets between frames.
 use super::{inputs, resolve::Resolve};
-use crate::error::{Result, ensure};
+use crate::error::Result;
 use engine_project::{
     lights::LightInstance3D,
     rendering3d::{CameraInstance3D, MeshDraw3D, SceneRenderFrame},
@@ -36,11 +36,6 @@ fn geometry(rt: &RtDevice, frame: &SceneRenderFrame) -> Result<(RtScene, Vec<Ins
         let mesh = if let Some(id) = meshes.get(&key) {
             *id
         } else {
-            ensure!(
-                d.mesh.vertices.iter().all(|v| v.color == [1.; 4]),
-                "Path tracing does not support per-vertex colours on {}",
-                d.id
-            );
             let positions = d
                 .mesh
                 .vertices
@@ -106,6 +101,18 @@ impl History {
             tracer,
             resolve: Resolve::new(rt.device(), output),
         })
+    }
+
+    /// Whether the uploaded geometry and shading tables still describe `frame`.
+    pub(super) fn is_current(&self, frame: &SceneRenderFrame, camera: &CameraInstance3D) -> bool {
+        same_geometry(&self.draws, &frame.meshes)
+            && self
+                .draws
+                .iter()
+                .zip(&frame.meshes)
+                .all(|(a, b)| same_surface(a, b))
+            && self.lights == frame.lights
+            && self.camera.camera.lighting == camera.camera.lighting
     }
 
     pub(super) fn sync(

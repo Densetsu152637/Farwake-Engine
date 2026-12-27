@@ -54,6 +54,11 @@ impl Runtime {
             .transpose()?;
         frame.applied_origin = crate::world::coordinates::render_origin(world);
         frame.scene_time = self.elapsed;
+        frame.particle_emitters = crate::walk::with::<crate::particles::ParticleEmitter>(world)
+            .any(|e| {
+                e.get::<crate::particles::ParticleEmitter>()
+                    .is_some_and(|emitter| emitter.enabled)
+            });
         let camera_world = crate::world_transform(world, entity)?.matrix;
         let baked = self.active_scene().baked_lights.as_ref().filter(|baked| {
             camera.lighting.indirect.as_ref() == Some(&baked.asset)

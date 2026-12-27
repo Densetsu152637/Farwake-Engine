@@ -39,6 +39,7 @@ fn scene(eye: Vec3) -> Result<SceneRenderFrame> {
     let world = glam::camera::rh::view::look_at_mat4(eye, Vec3::ZERO, Vec3::Y).inverse();
     let light = LightInstance3D::directional_toward("sun", [1., 2., 1.], sun)?;
     Ok(SceneRenderFrame {
+        particle_emitters: false,
         indirect: None,
         applied_origin: [0.; 3],
         scene_time: 0.,

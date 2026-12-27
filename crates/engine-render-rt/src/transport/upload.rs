@@ -94,6 +94,12 @@ fn pack_material(m: &PathMaterial<'_>) -> Result<[u32; MATERIAL_WORDS], RtError>
     Ok(words)
 }
 
+/// The table being laid out. A check measures it and copies nothing.
+struct Table {
+    len: usize,
+    words: Option<Vec<u32>>,
+}
+
 #[derive(Default)]
 struct Maps {
     texels: HashMap<(*const u8, usize), u32>,
@@ -103,7 +109,7 @@ struct Maps {
 impl Maps {
     fn append(
         &mut self,
-        words: &mut Vec<u32>,
+        table: &mut Table,
         texture: PathTexture<'_>,
         limit: usize,
     ) -> Result<[u32; 5], RtError> {
@@ -137,17 +143,19 @@ impl Maps {
             0
         };
         let extra = extra_pixels.saturating_add(extra_coords);
-        if extra > limit - words.len() {
+        if extra > limit - table.len {
             return Err(invalid("path textures exceed storage budget"));
         }
-        // Geometric growth avoids copying the whole table for each new map.
-        let target = (words.len() + extra)
-            .max(words.capacity().saturating_mul(2))
-            .min(limit);
-        if words.len() + extra > words.capacity()
-            && words.try_reserve_exact(target - words.len()).is_err()
-        {
-            return Err(invalid("path textures exceed storage budget"));
+        if let Some(words) = &mut table.words {
+            // Geometric growth avoids copying the whole table for each new map.
+            let target = (words.len() + extra)
+                .max(words.capacity().saturating_mul(2))
+                .min(limit);
+            if words.len() + extra > words.capacity()
+                && words.try_reserve_exact(target - words.len()).is_err()
+            {
+                return Err(invalid("path textures exceed storage budget"));
+            }
         }
         if extra_coords > 0
             && !uvs
@@ -158,20 +166,26 @@ impl Maps {
             return Err(invalid("UV must be finite within +/- 1e6"));
         }
         let pixel_offset = *pixels.or_insert_with(|| {
-            let offset = words.len() as u32;
-            words.extend(
-                rgba8
-                    .as_chunks::<4>()
-                    .0
-                    .iter()
-                    .copied()
-                    .map(u32::from_le_bytes),
-            );
+            let offset = table.len as u32;
+            table.len += rgba8.len() / 4;
+            if let Some(words) = &mut table.words {
+                words.extend(
+                    rgba8
+                        .as_chunks::<4>()
+                        .0
+                        .iter()
+                        .copied()
+                        .map(u32::from_le_bytes),
+                );
+            }
             offset
         });
         let uv_offset = *coords.or_insert_with(|| {
-            let offset = words.len() as u32;
-            words.extend(uvs.iter().flatten().map(|v| v.to_bits()));
+            let offset = table.len as u32;
+            table.len += uvs.len() * 2;
+            if let Some(words) = &mut table.words {
+                words.extend(uvs.iter().flatten().map(|v| v.to_bits()));
+            }
             offset
         });
         Ok([pixel_offset, width, height, uv_offset, uvs.len() as u32])
@@ -182,7 +196,8 @@ fn pack(
     materials: &[PathMaterial<'_>],
     lights: &[PathLight],
     limit: usize,
-) -> Result<Vec<u32>, RtError> {
+    copy: bool,
+) -> Result<Table, RtError> {
     if materials.is_empty() || materials.len() > MAX_RT_MATERIALS || lights.len() > MAX_LIGHTS {
         return Err(invalid(
             "scene paths require 1..=65536 materials and at most 32 lights",
@@ -193,24 +208,51 @@ fn pack(
     if header > limit {
         return Err(invalid("path shading table exceeds storage budget"));
     }
-    let mut words = Vec::with_capacity(header);
+    let mut table = Table {
+        len: header,
+        words: copy.then(|| Vec::with_capacity(header)),
+    };
     // Skip candidate processing entirely in scenes with no masked surfaces.
     let masked = materials.iter().any(|m| m.alpha_cutoff > 0.);
-    words.push(lights.len() as u32 | (u32::from(masked) << 31));
-    for &light in lights {
-        words.extend(pack_light(light)?.map(f32::to_bits));
+    if let Some(words) = &mut table.words {
+        words.push(lights.len() as u32 | (u32::from(masked) << 31));
     }
-    words.resize(header, 0);
+    for &light in lights {
+        let packed = pack_light(light)?.map(f32::to_bits);
+        if let Some(words) = &mut table.words {
+            words.extend(packed);
+        }
+    }
+    if let Some(words) = &mut table.words {
+        words.resize(header, 0);
+    }
     let mut maps = Maps::default();
     for (index, m) in materials.iter().enumerate() {
         let mut record = pack_material(m)?;
         if let Some(texture) = m.texture {
-            record[12..17].copy_from_slice(&maps.append(&mut words, texture, limit)?);
+            record[12..17].copy_from_slice(&maps.append(&mut table, texture, limit)?);
         }
-        let offset = base + index * MATERIAL_WORDS;
-        words[offset..offset + MATERIAL_WORDS].copy_from_slice(&record);
+        if let Some(words) = &mut table.words {
+            let offset = base + index * MATERIAL_WORDS;
+            words[offset..offset + MATERIAL_WORDS].copy_from_slice(&record);
+        }
     }
-    Ok(words)
+    Ok(table)
+}
+
+fn word_limit(limits: &wgpu::Limits) -> usize {
+    let bytes = MAX_BYTES
+        .min(limits.max_storage_buffer_binding_size)
+        .min(limits.max_buffer_size);
+    bytes as usize / 4
+}
+
+pub(super) fn check(
+    limits: &wgpu::Limits,
+    materials: &[PathMaterial<'_>],
+    lights: &[PathLight],
+) -> Result<(), RtError> {
+    pack(materials, lights, word_limit(limits), false).map(drop)
 }
 
 pub(super) fn tables(
@@ -218,11 +260,9 @@ pub(super) fn tables(
     materials: &[PathMaterial<'_>],
     lights: &[PathLight],
 ) -> Result<(wgpu::Buffer, u32), RtError> {
-    let limits = device.limits();
-    let bytes = MAX_BYTES
-        .min(limits.max_storage_buffer_binding_size)
-        .min(limits.max_buffer_size);
-    let words = pack(materials, lights, bytes as usize / 4)?;
+    let words = pack(materials, lights, word_limit(&device.limits()), true)?
+        .words
+        .unwrap_or_default();
     let buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
         label: Some("engine-render-rt scene shading"),
         contents: bytemuck::cast_slice(&words),
@@ -255,8 +295,12 @@ mod tests {
         let records = [a, a, b];
         // One count, three 80-byte surfaces, one RGBA8, two distinct UVs.
         let words = 1 + 3 * 20 + 1 + 4;
-        assert!(pack(&records, &[], words - 1).is_err());
-        let data = pack(&records, &[], words).unwrap();
+        assert!(pack(&records, &[], words - 1, true).is_err());
+        // A check measures the same layout without building the words.
+        assert!(pack(&records, &[], words - 1, false).is_err());
+        let measured = pack(&records, &[], words, false).unwrap();
+        assert_eq!((measured.len, measured.words), (words, None));
+        let data = pack(&records, &[], words, true).unwrap().words.unwrap();
         assert_eq!(data.len(), words);
         assert_eq!(data[61], 0x04030201);
     }
@@ -281,9 +325,9 @@ mod tests {
             textured(&[0; 3], &[[0., 0.]]),
             textured(&[0; 4], &[[f32::INFINITY, 0.]]),
         ] {
-            assert!(pack(&[bad], &[], 100).is_err());
+            assert!(pack(&[bad], &[], 100, false).is_err());
         }
-        assert!(pack(&[], &[], 100).is_err());
+        assert!(pack(&[], &[], 100, false).is_err());
         for light in [
             PathLight::Directional {
                 direction: [0.; 3],
@@ -303,12 +347,12 @@ mod tests {
                 intensity: [1.; 3],
             },
         ] {
-            assert!(pack(&[m], &[light], 100).is_err());
+            assert!(pack(&[m], &[light], 100, false).is_err());
         }
         let light = PathLight::Directional {
             direction: [0., 1., 0.],
             irradiance: [1.; 3],
         };
-        assert!(pack(&[m], &[light; MAX_LIGHTS + 1], 1000).is_err());
+        assert!(pack(&[m], &[light; MAX_LIGHTS + 1], 1000, false).is_err());
     }
 }

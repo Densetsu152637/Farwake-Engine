@@ -270,7 +270,7 @@ fn check_schema(schema: &Value, depth: usize) -> Result<()> {
     }
     Ok(())
 }
-fn validate_value(schema: &Value, value: &Value, depth: usize) -> Result<()> {
+pub(crate) fn validate_value(schema: &Value, value: &Value, depth: usize) -> Result<()> {
     if depth > 32 {
         return Err(invalid("Value nesting exceeds 32"));
     }

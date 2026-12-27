@@ -81,6 +81,7 @@ fn scene(x: f32, camera_x: f32, generation: FrameGenerationSettings) -> SceneRen
         vec![0, 1, 2, 0, 2, 3],
     );
     SceneRenderFrame {
+        particle_emitters: false,
         indirect: None,
         applied_origin: [0.0; 3],
         scene_time: 0.0,

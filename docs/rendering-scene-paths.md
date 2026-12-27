@@ -15,13 +15,24 @@ The [Light Gates scene](../examples/scene-paths/scene.json) uses this setting.
 ```
 
 The desktop advances one sample per frame until the target. A screenshot
-finishes the stationary frame before PNG encoding. The following CLI examples
-use the [engine command](commands.md) and have not been exercised end to end.
+finishes the stationary frame before PNG encoding. Run the example from the
+repository root on a device with Vulkan ray query. The first command opens a
+window and the second writes a PNG, 960x540 unless a size is given. The second
+fails with the reason when the renderer falls back to raster.
 
 ```text
-engine run examples/scene-paths/project.json --render-backend vulkan
-engine run examples/scene-paths/project.json --render-backend vulkan --screenshot gates.png --screenshot-size 96x64
+cargo run -p engine-desktop --example scene_paths -- --window
+cargo run -p engine-desktop --example scene_paths -- gates.png 960x540
 ```
+
+The example project has no gameplay crate, so `engine run` rejects it with
+`project.rust.missing`. For a project that has one, the [engine command](commands.md)
+takes `--render-backend vulkan`, `--screenshot` and `--screenshot-size`.
+
+A scene falls back to raster, with a reason, when a mesh samples an external
+texture stream, the scene has an enabled `ParticleEmitter`, a mesh has vertex
+colours, or the shading tables exceed their limits. These checks run before any
+ray tracing resources are built.
 
 | Setting | Default | Range or meaning |
 | --- | --- | --- |

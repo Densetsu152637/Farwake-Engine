@@ -111,7 +111,7 @@ impl GpuRenderer {
         settings: PathTracing3D,
         output: [u32; 2],
     ) -> Result<(wgpu::TextureView, PathTracingStatus)> {
-        inputs::supported(frame, &camera.camera)?;
+        // A host may tick particles that no scene entity describes.
         if self
             .particle_report()
             .is_some_and(|report| !report.emitters.is_empty())
@@ -122,16 +122,24 @@ impl GpuRenderer {
         }
         let size = settings.resolution(output)?;
         let matrix = scene3d::camera_matrix(camera, output[0] as f32 / output[1] as f32)?;
-        let rt = self.rt.path_device(&self.gpu)?;
-        if let Some(history) = &mut self.paths
-            && history.tracer.size() == (size[0], size[1])
-            && history.resolve.size == output
-        {
-            history.sync(&rt, frame, camera)?;
-        } else {
-            self.paths = None;
-            self.paths = Some(Box::new(History::new(&rt, frame, camera, size, output)?));
-        }
+        let current = self
+            .paths
+            .as_ref()
+            .is_some_and(|history| history.is_current(frame, camera));
+        let limits = self.gpu.device.limits();
+        let rt = inputs::admit(frame, &camera.camera, &limits, current, || {
+            let rt = self.rt.path_device(&self.gpu)?;
+            if let Some(history) = &mut self.paths
+                && history.tracer.size() == (size[0], size[1])
+                && history.resolve.size == output
+            {
+                history.sync(&rt, frame, camera)?;
+            } else {
+                self.paths = None;
+                self.paths = Some(Box::new(History::new(&rt, frame, camera, size, output)?));
+            }
+            Ok(rt)
+        })?;
         let history = self.paths.as_mut().context("missing camera history")?;
         if self.native_reset {
             history.tracer.reset();

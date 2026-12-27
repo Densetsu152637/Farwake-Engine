@@ -76,5 +76,9 @@ test = true
 name = "opt_texture_residency"
 test = true
 
+[[example]]
+name = "scene_paths"
+test = true
+
 [lints]
 workspace = true

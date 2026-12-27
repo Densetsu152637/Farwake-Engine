@@ -163,3 +163,96 @@ fn camera_paths_empty_scene_falls_back_to_unchanged_disabled_output() -> anyhow:
     assert_eq!(t.read_rgba(&r.gpu)?, fallback);
     Ok(())
 }
+
+/// Each edit must restart accumulation and change the still image.
+#[test]
+#[ignore = "requires Vulkan ray query"]
+fn camera_paths_surface_light_and_exposure_edits_restart() -> anyhow::Result<()> {
+    let mut f = scene()?;
+    let (mut r, t) = renderer(&f)?;
+    r.render_screenshot(&f, &t.view, None)?;
+    let mut previous = t.read_rgba(&r.gpu)?;
+    let textured = f.meshes.iter().position(|d| d.texture.is_some()).unwrap();
+    let metal = f
+        .meshes
+        .iter()
+        .position(|d| d.material.metallic == 1.)
+        .unwrap();
+    type Edit = Box<dyn Fn(&mut SceneRenderFrame)>;
+    let edits: [(&str, Edit); 5] = [
+        (
+            "material",
+            Box::new(move |f| f.meshes[metal].material.tint = [0.1, 1., 0.1, 1.]),
+        ),
+        (
+            "texture",
+            Box::new(move |f| {
+                let texture = f.meshes[textured].texture.as_mut().unwrap();
+                let texture = std::sync::Arc::make_mut(texture);
+                for pixel in texture.pixels.chunks_mut(4) {
+                    pixel[0] = 255 - pixel[0];
+                    pixel[1] /= 4;
+                }
+            }),
+        ),
+        (
+            "same-count light",
+            Box::new(|f| {
+                for light in &mut f.lights {
+                    match &mut light.light {
+                        engine_project::lights::SceneLight::Directional(l) => {
+                            l.color = [1., 0., 0.]
+                        }
+                        engine_project::lights::SceneLight::Point(l) => l.color = [1., 0., 0.],
+                        _ => {}
+                    }
+                }
+            }),
+        ),
+        (
+            "ambient",
+            Box::new(|f| f.camera3d.as_mut().unwrap().camera.lighting.ambient += 0.5),
+        ),
+        (
+            "exposure",
+            Box::new(|f| f.camera3d.as_mut().unwrap().camera.lighting.exposure *= 0.25),
+        ),
+    ];
+    for (name, edit) in edits {
+        edit(&mut f);
+        r.render_scene(&f, &t.view, None)?;
+        samples(&r, 1);
+        r.render_screenshot(&f, &t.view, None)?;
+        samples(&r, 4);
+        let next = t.read_rgba(&r.gpu)?;
+        assert_ne!(next, previous, "{name}");
+        previous = next;
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires Vulkan ray query"]
+fn camera_paths_first_frame_with_emitters_falls_back() -> anyhow::Result<()> {
+    let mut f = scene()?;
+    f.particle_emitters = true;
+    // The raster fallback must stay unlit: lit raster is unsafe on native Vulkan.
+    f.lights.clear();
+    for draw in &mut f.meshes {
+        draw.material.unlit = true;
+        // Glass must be lit.
+        draw.material.glass = None;
+        draw.material.transparent = false;
+    }
+    let (mut r, t) = renderer(&f)?;
+    r.render_screenshot(&f, &t.view, None)?;
+    let status = r.pipeline_status().path_tracing.as_ref().unwrap();
+    assert!(
+        status
+            .fallback_reason
+            .as_ref()
+            .unwrap()
+            .contains("particles")
+    );
+    Ok(())
+}

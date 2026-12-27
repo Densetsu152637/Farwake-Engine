@@ -3,13 +3,45 @@ use super::super::scene3d;
 use crate::error::{Error, Result, ensure};
 use engine_project::rendering3d::{
     Camera3D, FrameGenerationMode, GlassQuality, MeshDraw3D, Projection3D, SceneRenderFrame,
-    UpscalerMode,
+    TextureStreamMode, UpscalerMode,
 };
 use engine_render_pipeline::LightShape;
 use engine_render_rt::{
     MAX_RT_MATERIALS,
-    transport::{MAX_LIGHTS, PathLight, PathMaterial, PathTexture},
+    transport::{MAX_LIGHTS, PathLight, PathMaterial, PathTexture, ScenePathTracer},
 };
+use std::sync::Arc;
+
+/// Run every check on the frame before `build` creates GPU work, so a rejected
+/// frame builds nothing however often it repeats. `current` says the history
+/// already holds these tables, which skips the per-vertex scans.
+pub(super) fn admit<T>(
+    frame: &SceneRenderFrame,
+    camera: &Camera3D,
+    limits: &wgpu::Limits,
+    current: bool,
+    build: impl FnOnce() -> Result<T>,
+) -> Result<T> {
+    supported(frame, camera)?;
+    if !current {
+        check_tables(frame, limits)?;
+    }
+    build()
+}
+
+fn check_tables(frame: &SceneRenderFrame, limits: &wgpu::Limits) -> Result<()> {
+    let mut seen = std::collections::HashSet::new();
+    for d in &frame.meshes {
+        if seen.insert(Arc::as_ptr(&d.mesh)) {
+            ensure!(
+                d.mesh.vertices.iter().all(|v| v.color == [1.; 4]),
+                "Path tracing does not support per-vertex colours on {}",
+                d.id
+            );
+        }
+    }
+    with_tables(frame, |m, l| Ok(ScenePathTracer::check(limits, m, l)?))
+}
 
 /// Scene features that supply their own geometry do not appear in frame.meshes.
 pub(super) fn supported_world(world: Option<&engine_core::bevy_ecs::world::World>) -> Result<()> {
@@ -81,7 +113,21 @@ pub(super) fn supported(frame: &SceneRenderFrame, c: &Camera3D) -> Result<()> {
         (1..=MAX_RT_MATERIALS).contains(&frame.meshes.len()) && frame.lights.len() <= MAX_LIGHTS,
         "Path tracing requires 1..65536 meshes and at most 32 lights"
     );
+    ensure!(
+        !frame.particle_emitters,
+        "Path tracing does not support GPU particles"
+    );
     for draw in &frame.meshes {
+        // The placeholder of an external stream is transparent: the caller's
+        // pixels exist only in a GPU texture the path tables cannot read.
+        ensure!(
+            !draw.texture.as_ref().is_some_and(|t| frame
+                .streams
+                .iter()
+                .any(|s| s.mode == TextureStreamMode::External && Arc::ptr_eq(&s.texture, t))),
+            "Path tracing cannot render an external texture stream on {}",
+            draw.id
+        );
         draw.material.validate()?;
         if let Some(reason) = unsupported(draw) {
             return Err(Error::Invalid(format!(
@@ -214,7 +260,91 @@ pub(super) fn with_tables<T>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use engine_project::{content::Mesh, rendering3d::MeshMaterial};
+    use engine_project::{Project, Runtime, content::Mesh, rendering3d::MeshMaterial};
+
+    fn example() -> SceneRenderFrame {
+        let project = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../examples/scene-paths/project.json");
+        Runtime::new(Project::load(project).unwrap())
+            .unwrap()
+            .extract_scene_frame()
+            .unwrap()
+    }
+
+    /// Admit `frame` three times, as a repeating desktop frame would, and
+    /// return the reason. The build step must never run.
+    fn rejected(frame: &SceneRenderFrame, limits: &wgpu::Limits) -> String {
+        let camera = &frame.camera3d.as_ref().unwrap().camera;
+        let mut builds = 0;
+        let mut reason = String::new();
+        for _ in 0..3 {
+            reason = admit(frame, camera, limits, false, || {
+                builds += 1;
+                Ok(())
+            })
+            .unwrap_err()
+            .to_string();
+        }
+        assert_eq!(builds, 0, "{reason}");
+        reason
+    }
+
+    #[test]
+    fn camera_paths_reject_bad_inputs_before_any_build() {
+        let frame = example();
+        let limits = wgpu::Limits::default();
+        let camera = &frame.camera3d.as_ref().unwrap().camera;
+        assert_eq!(admit(&frame, camera, &limits, false, || Ok(1)).unwrap(), 1);
+
+        let textured = frame
+            .meshes
+            .iter()
+            .position(|d| d.texture.is_some())
+            .unwrap();
+
+        let mut tint = frame.clone();
+        tint.meshes[textured].material.tint[0] = 1.5;
+        rejected(&tint, &limits);
+
+        let mut uv = frame.clone();
+        Arc::make_mut(&mut uv.meshes[textured].mesh).vertices[0].uv[0] = 2e6;
+        assert!(rejected(&uv, &limits).contains("UV"));
+
+        let mut colour = frame.clone();
+        Arc::make_mut(&mut colour.meshes[textured].mesh).vertices[0].color[0] = 0.5;
+        assert!(rejected(&colour, &limits).contains("per-vertex colours"));
+
+        let small = wgpu::Limits {
+            max_storage_buffer_binding_size: 256,
+            ..wgpu::Limits::default()
+        };
+        assert!(rejected(&frame, &small).contains("budget"));
+
+        let mut particles = frame.clone();
+        particles.particle_emitters = true;
+        assert!(rejected(&particles, &limits).contains("particles"));
+    }
+
+    #[test]
+    fn camera_paths_fall_back_for_external_texture_streams() {
+        let mut frame = example();
+        let textured = frame
+            .meshes
+            .iter()
+            .position(|d| d.texture.is_some())
+            .unwrap();
+        let mut streams = engine_project::rendering3d::TextureStreams::default();
+        streams.create_external("feed", 2, 2).unwrap();
+        streams.create_cpu("video", 2, 2).unwrap();
+        for (name, external) in [("video", false), ("feed", true)] {
+            let stream = streams.get(name).unwrap().clone();
+            frame.meshes[textured].texture = Some(stream.texture.clone());
+            frame.streams = vec![stream];
+            let camera = &frame.camera3d.as_ref().unwrap().camera;
+            assert_eq!(supported(&frame, camera).is_err(), external, "{name}");
+        }
+        assert!(rejected(&frame, &wgpu::Limits::default()).contains("external texture stream"));
+    }
 
     #[test]
     fn camera_paths_report_unsupported_materials_instead_of_ignoring_them() {
