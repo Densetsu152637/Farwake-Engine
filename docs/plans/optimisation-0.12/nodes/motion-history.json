@@ -1,7 +1,7 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "motion-history",
       "text": "Verify nonzero limb motion and stationary torso under a fixed camera on CPU and GPU paths. Expose prior displacement for custom vertices."
     },
@@ -20,12 +20,14 @@
   "id": "motion-history",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nIntegrated on main from main at 94869e8f. Release evidence tracked separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nIntegrated on main from main at 94869e8f. Release evidence tracked separately.\nEvidence 28 December 2026: 1) its graphics tests passed on DirectX 12 (RTX 5080, commit e8a8db1b)",
   "paths": [
     "crates/engine-render-pipeline/src/wgsl/motion.wgsl"
   ],
   "prs": [],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",

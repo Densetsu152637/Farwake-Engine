@@ -1,4 +1,60 @@
 {
+  "delivery": {
+    "asset-pack": {
+      "date": "2026-12-27",
+      "prs": [
+        "Densetsu152637/Rust-Game-Engine#245"
+      ]
+    },
+    "graph-authoring": {
+      "date": "2026-12-27",
+      "prs": [
+        "Densetsu152637/Rust-Game-Engine#222"
+      ]
+    },
+    "interpolation": {
+      "date": "2026-12-27",
+      "prs": [
+        "Densetsu152637/Rust-Game-Engine#223"
+      ]
+    },
+    "player-controls": {
+      "date": "2026-12-27",
+      "prs": [
+        "Densetsu152637/Rust-Game-Engine#219"
+      ]
+    },
+    "save-slots": {
+      "date": "2026-12-27",
+      "prs": [
+        "Densetsu152637/Rust-Game-Engine#218"
+      ]
+    },
+    "text-quality": {
+      "date": "2026-12-27",
+      "prs": [
+        "Densetsu152637/Rust-Game-Engine#224"
+      ]
+    },
+    "timings": {
+      "date": "2026-12-27",
+      "prs": [
+        "Densetsu152637/Rust-Game-Engine#217"
+      ]
+    },
+    "world-cache": {
+      "date": "2026-12-27",
+      "prs": [
+        "Densetsu152637/Rust-Game-Engine#241"
+      ]
+    },
+    "world-lods": {
+      "date": "2026-12-27",
+      "prs": [
+        "Densetsu152637/Rust-Game-Engine#237"
+      ]
+    }
+  },
   "forestBase": 1,
   "forests": [
     {
@@ -128,6 +184,118 @@
       "note": "grouped 11 node(s) into forests",
       "op": "forest-group",
       "rev": 2
+    },
+    {
+      "date": "2026-12-27",
+      "node": "asset-pack",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#245 as all pull requests of asset-pack",
+      "op": "complete",
+      "rev": 3
+    },
+    {
+      "date": "2026-12-27",
+      "node": "graph-authoring",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#222 as all pull requests of graph-authoring",
+      "op": "complete",
+      "rev": 4
+    },
+    {
+      "date": "2026-12-27",
+      "node": "interpolation",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#223 as all pull requests of interpolation",
+      "op": "complete",
+      "rev": 5
+    },
+    {
+      "date": "2026-12-27",
+      "node": "player-controls",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#219 as all pull requests of player-controls",
+      "op": "complete",
+      "rev": 6
+    },
+    {
+      "date": "2026-12-27",
+      "node": "save-slots",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#218 as all pull requests of save-slots",
+      "op": "complete",
+      "rev": 7
+    },
+    {
+      "date": "2026-12-27",
+      "node": "text-quality",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#224 as all pull requests of text-quality",
+      "op": "complete",
+      "rev": 8
+    },
+    {
+      "date": "2026-12-27",
+      "node": "timings",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#217 as all pull requests of timings",
+      "op": "complete",
+      "rev": 9
+    },
+    {
+      "date": "2026-12-27",
+      "node": "world-cache",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#241 as all pull requests of world-cache",
+      "op": "complete",
+      "rev": 10
+    },
+    {
+      "date": "2026-12-27",
+      "node": "world-lods",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#237 as all pull requests of world-lods",
+      "op": "complete",
+      "rev": 11
+    },
+    {
+      "date": "2026-12-27",
+      "node": "graph-authoring",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#222 as all pull requests of graph-authoring",
+      "op": "complete",
+      "rev": 12
+    },
+    {
+      "date": "2026-12-27",
+      "node": "interpolation",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#223 as all pull requests of interpolation",
+      "op": "complete",
+      "rev": 13
+    },
+    {
+      "date": "2026-12-27",
+      "node": "player-controls",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#219 as all pull requests of player-controls",
+      "op": "complete",
+      "rev": 14
+    },
+    {
+      "date": "2026-12-27",
+      "node": "save-slots",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#218 as all pull requests of save-slots",
+      "op": "complete",
+      "rev": 15
+    },
+    {
+      "date": "2026-12-27",
+      "node": "text-quality",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#224 as all pull requests of text-quality",
+      "op": "complete",
+      "rev": 16
+    },
+    {
+      "date": "2026-12-27",
+      "node": "timings",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#217 as all pull requests of timings",
+      "op": "complete",
+      "rev": 17
+    },
+    {
+      "date": "2026-12-27",
+      "node": "world-lods",
+      "note": "confirmed Densetsu152637/Rust-Game-Engine#237 as all pull requests of world-lods",
+      "op": "complete",
+      "rev": 18
     }
   ],
   "schema": 3,

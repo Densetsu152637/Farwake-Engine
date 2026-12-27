@@ -1,7 +1,7 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "io-workers",
       "text": "Bound queue, concurrency and bytes before work begins. Reuse workers, reserve urgent capacity, prevent starvation and handle cancellation, failure and shutdown without hanging."
     },
@@ -11,7 +11,7 @@
       "text": "Route world reads and cache operations through reusable workers. Compare cold and warm priority delay and prove saturation never blocks a frame or spawns per request."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "io-workers",
       "text": "Submit admitted blocking operations directly to Bevy IoTaskPool. Demonstrate compute progress while file workers stall, including pool bootstrap and single-worker configurations."
     }
@@ -25,14 +25,16 @@
   "id": "io-workers",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nIntegrated on main from #246 at 1f810baf. Release evidence tracked separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nIntegrated on main from #246 at 1f810baf. Release evidence tracked separately.\nEvidence 28 December 2026: 1) engine-cpu/src/io/tests.rs charges_are_checked_before_admission, failures_are_distinct_from_worker_panics; tests/io_workers.rs stalled_read_and_write_leave_compute_free_and_bound_the_queue; streaming/partition/workers.rs shutdown_during_io_discards_the_result_and_exits. 3) engine-cpu/tests/io_serial.rs bootstrap_and_serial_io_leave_compute_free_and_charge_uncollected_results; tests/io_workers.rs stalled_read_and_write_leave_compute_free_and_bound_the_queue.",
   "paths": [
     "crates/engine-cpu/src/pools.rs"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#246"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",

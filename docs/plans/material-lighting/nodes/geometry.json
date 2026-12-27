@@ -1,12 +1,12 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "geometry",
       "text": "Provide opt-in geometry-derived thickness and surface-aware diffusion. Keep the existing four and twelve tap paths available without extra per-frame work by default."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "geometry",
       "text": "Verify thin versus thick, folded and separate surfaces, invalid open shapes and scale. Document limits and fallback."
     }
@@ -21,7 +21,7 @@
   "id": "geometry",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for scope and verification.",
+  "notes": "See release.md for scope and verification.\nEvidence 28 December 2026: 1) engine-project/tests/rendering/geometry.rs authored_geometry_reuses_static_bakes_and_bypasses_disabled_profiles; engine-render-pipeline/src/shader.rs geometry_diffusion_composes_without_new_bindings; tier table in docs/rendering-subsurface.md. 2) its graphics tests passed on DirectX 12 (RTX 5080, commit e8a8db1b)",
   "paths": [
     "crates/engine-render-pipeline/src/wgsl/subsurface.wgsl"
   ],
@@ -30,7 +30,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "in progress",
+  "status": "done",
   "title": "Derive thickness and constrain scattering near folds",
   "tree": "geometry"
 }

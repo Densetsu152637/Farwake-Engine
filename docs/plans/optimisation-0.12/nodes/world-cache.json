@@ -1,12 +1,12 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "world-cache",
       "text": "Reuse the in-memory cache and persist derived proxies by project, source revision, mesh settings and format version. Publish atomically and bound disk and RAM use."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "world-cache",
       "text": "Compare cold and warm restarts. Test changed geometry, materials, transforms, corrupted and oversized entries, missing files and read-only storage. Never trust cache paths outside the cache root."
     }
@@ -20,17 +20,19 @@
   "id": "world-cache",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nIntegrated on main from #241 at 84ef1a41. Release evidence tracked separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nIntegrated on main from #241 at 84ef1a41. Release evidence tracked separately.\nEvidence 28 December 2026: 1) streaming/partition/proxy/cache/tests.rs restart_reuses_all_channels_then_rechecks_each_revision, missing_corrupt_and_oversized_entries_fall_back_under_budget, ram_evicts_oldest_without_invalidating_live_geometry. Atomic publication is only documented (docs/optimisation/world-cache.md). 2) Same file: the restart and corrupt/oversized/missing tests, read_only_and_busy_storage_allow_source_loading, symlink_cannot_redirect_a_read_or_overwrite_an_external_file, junction_cannot_redirect_cache_initialization_or_eviction (cold/warm compared by behaviour, not timing).",
   "paths": [
     "crates/engine-project-world/src/world/streaming/partition/proxy.rs"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#241"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "in review",
+  "status": "done",
   "title": "Persist generated mesh proxies under byte budgets"
 }

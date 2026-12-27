@@ -1,7 +1,7 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "asset-release",
       "text": "Import embedded and external JPEG textures under decoded size limits. Test corrupt inputs and retain existing PNG output."
     },
@@ -18,7 +18,7 @@
   "id": "asset-release",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #220 into train/v0.12.0 at 08683373. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #220 into train/v0.12.0 at 08683373. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) engine-assets/tests/import.rs jpeg_sources_share_the_rgba_budget, rejects_corrupt_jpeg_headers; PNG output check described in docs/optimisation/asset-release.md.",
   "paths": [
     ".github/workflows/release.yml",
     "crates/engine-assets/src/import.rs",
@@ -27,7 +27,9 @@
   "prs": [
     "Densetsu152637/Rust-Game-Engine#220"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "minor-set",

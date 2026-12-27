@@ -1,7 +1,7 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "swarm-simulation",
       "text": "Run identical seeded 10k and 60k swarms with serial and batched processing. Compare authoritative state hashes every tick."
     },
@@ -20,14 +20,16 @@
   "id": "swarm-simulation",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #226 into train/v0.12.0 at 1f434175. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #226 into train/v0.12.0 at 1f434175. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) engine-core/examples/opt_swarm_simulation.rs (test = true) seeded_states_agree_at_both_release_sizes.",
   "paths": [
     "crates/engine-core/src"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#226"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",

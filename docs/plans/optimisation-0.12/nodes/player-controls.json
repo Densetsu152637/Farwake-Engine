@@ -1,12 +1,12 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "player-controls",
       "text": "Select a connected controller, suppress held buttons through neutral and test hot unplug and reconnect."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "player-controls",
       "text": "Enumerate, select and recover audio outputs on removal. Test default behavior and failed opens with fake devices."
     }
@@ -18,7 +18,7 @@
   "id": "player-controls",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #219 into train/v0.12.0 at 0df834c0. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #219 into train/v0.12.0 at 0df834c0. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) engine-desktop/src/input/gamepad.rs manual_selection_unplug_and_same_slot_reconnect_require_release. 2) engine-audio/src/output/tests.rs default_and_failed_switch_leave_the_original_callback_in_charge, removed_output_retries_default_and_ignores_retired_callback_errors (fake devices; physical devices unverified).",
   "paths": [
     "crates/engine-audio/src/device.rs",
     "crates/engine-desktop/src/input/gamepad.rs"
@@ -26,10 +26,12 @@
   "prs": [
     "Densetsu152637/Rust-Game-Engine#219"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "few-medium",
-  "status": "in review",
+  "status": "done",
   "title": "Allow controller choice and audio output switching"
 }

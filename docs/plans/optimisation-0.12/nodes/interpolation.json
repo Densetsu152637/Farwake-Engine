@@ -1,12 +1,12 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "interpolation",
       "text": "A custom conveyor and a built-in mesh stay aligned across a 30 Hz simulation and 144 Hz presentation replay."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "interpolation",
       "text": "Expose previous state access and the same interpolation fraction. Teleport, pause, first frame and entity reuse never interpolate stale data."
     }
@@ -18,7 +18,7 @@
   "id": "interpolation",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nThe Windows GPU test at ea0bb906 reported a matching scene and custom conveyor fraction of 0.25. The adapter name was not logged.\nMerged #223 into train/v0.12.0 at 95870057. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nThe Windows GPU test at ea0bb906 reported a matching scene and custom conveyor fraction of 0.25. The adapter name was not logged.\nMerged #223 into train/v0.12.0 at 95870057. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) engine-desktop/src/interpolation/conveyor.rs conveyor_tracks_the_mesh_at_30_hz_across_144_redraws. 2) Same file conveyor_discards_invalid_tick_pairs (first frame, teleport, revision, pause, entity replacement).",
   "paths": [
     "crates/engine-desktop/src/interpolation.rs",
     "crates/engine-render-pipeline/src/context.rs"
@@ -26,10 +26,12 @@
   "prs": [
     "Densetsu152637/Rust-Game-Engine#223"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "few-medium",
-  "status": "in review",
+  "status": "done",
   "title": "Expose presentation interpolation to custom rendering features"
 }

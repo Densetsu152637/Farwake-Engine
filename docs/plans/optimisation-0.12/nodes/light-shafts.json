@@ -1,7 +1,7 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "light-shafts",
       "text": "Exercise red and blue spotlights, a shadowed sun and moving occluders. Verify RGB separation, depth occlusion and history rejection after a cut."
     },
@@ -20,14 +20,16 @@
   "id": "light-shafts",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nAt 5cf5a5b3, RTX 5080 driver 621.47 at 1080p completed 3600 measured frames across three variants. Keeping the original grid and limiting local lights to two changed end-to-end median ranges from 46.3784–48.4648 ms to 34.8450–35.9227 ms including readbacks. GPU ranges overlapped, camera-cut residual zero.\nMerged #229 into train/v0.12.0 at a2a772fb. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nAt 5cf5a5b3, RTX 5080 driver 621.47 at 1080p completed 3600 measured frames across three variants. Keeping the original grid and limiting local lights to two changed end-to-end median ranges from 46.3784–48.4648 ms to 34.8450–35.9227 ms including readbacks. GPU ranges overlapped, camera-cut residual zero.\nMerged #229 into train/v0.12.0 at a2a772fb. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) Recorded RTX 5080 run at 5cf5a5b3 (node notes, camera-cut residual zero) of examples/opt_light_shafts, whose quality.rs check() enforces RGB separation, shutter shadow, depth exclusion and cut rejection.",
   "paths": [
     "crates/engine-render-pipeline/src/fog/froxel.rs"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#229"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",

@@ -27,7 +27,9 @@
   "prs": [
     "Densetsu152637/Rust-Game-Engine#240"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",

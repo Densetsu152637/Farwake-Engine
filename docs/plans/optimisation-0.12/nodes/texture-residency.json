@@ -1,7 +1,7 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "texture-residency",
       "text": "Budget texture residency and per-frame uploads. Retain a coarse mip while detail loads and evict only resources safe to release."
     },
@@ -11,7 +11,7 @@
       "text": "Measure peak memory, sharpness and p99 frame time through repeated close-ups. Test cancellation, oversized sources and missing mip data."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "texture-residency",
       "text": "Exercise eight distinct 4096 by 4096 RGBA8 textures against a 128 MiB residency budget. Stream a sharp close-up, evict on retreat and return to the same detail without exceeding the budget."
     }
@@ -25,14 +25,16 @@
   "id": "texture-residency",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nOn Windows RTX 5080 Vulkan, f79c21c9 completed five runs of 224 frames per variant. Peak texture payload fell from 512 MiB to 64.5 MiB. Peak per-frame uploads fell from 512 MiB to 8 MiB. Median CPU ranges overlapped. Payload excludes driver overhead and staging.\nMerged #230 into train/v0.12.0 at f523a246. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nOn Windows RTX 5080 Vulkan, f79c21c9 completed five runs of 224 frames per variant. Peak texture payload fell from 512 MiB to 64.5 MiB. Peak per-frame uploads fell from 512 MiB to 8 MiB. Median CPU ranges overlapped. Payload excludes driver overhead and staging.\nMerged #230 into train/v0.12.0 at f523a246. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) engine-desktop/src/renderer/scene3d/residency/cache/tests.rs cancellation_does_not_publish_or_recycle_in_flight_rows, invalid_and_insufficient_budgets_fail_before_upload. 3) Recorded f79c21c9 RTX 5080 run (node notes): peak 512 to 64.5 MiB, 8 MiB per frame; examples/opt_texture_residency replay checks close-up digest parity and retreat to coarse.",
   "paths": [
     "crates/engine-render-pipeline/src/resources.rs"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#230"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",

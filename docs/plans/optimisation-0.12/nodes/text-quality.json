@@ -1,12 +1,12 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "text-quality",
       "text": "Round-trip a partial selection with multibyte text through the accessibility adapter without resetting both endpoints."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "text-quality",
       "text": "Report mismatched translation variables by locale, key and name, with documented handling of intentional omissions."
     }
@@ -18,7 +18,7 @@
   "id": "text-quality",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #224 into train/v0.12.0 at 86603da8. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #224 into train/v0.12.0 at 86603da8. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) engine-desktop/src/accessibility/tests/selection.rs backward_multibyte_selection_round_trips_without_replacing_text. 2) engine-locale/tests/variables.rs compares_all_branches_and_attributes_without_formatting; omissions handling in docs/optimisation/text-quality.md.",
   "paths": [
     "crates/engine-desktop/src/accessibility.rs",
     "crates/engine-locale/src/localizer.rs"
@@ -26,10 +26,12 @@
   "prs": [
     "Densetsu152637/Rust-Game-Engine#224"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "few-medium",
-  "status": "in review",
+  "status": "done",
   "title": "Support accessible text ranges and translation variable checks"
 }

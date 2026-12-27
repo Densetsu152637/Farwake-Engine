@@ -1,7 +1,7 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "swarm-extraction",
       "text": "Compare full and incremental extraction for 1% and 100% moving agents. Include reparenting, visibility, despawn and mesh changes."
     },
@@ -20,14 +20,16 @@
   "id": "swarm-extraction",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #228 into train/v0.12.0 at 424ef278. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #228 into train/v0.12.0 at 424ef278. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) engine-project/tests/runtime/runtime_retained_extraction.rs rigid_updates_track_parent_chains_and_recover_from_invalid_transforms, rigid_updates_refresh_culled_boxes_and_rebuild_changed_geometry; 1% and 100% movers in examples/opt_swarm_extraction smoke_matches_draw_order_and_bounds_at_both_densities.",
   "paths": [
     "crates/engine-project/src/runtime/retained.rs"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#228"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",

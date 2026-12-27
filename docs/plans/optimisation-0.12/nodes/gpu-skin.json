@@ -1,7 +1,7 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "gpu-skin",
       "text": "Compare CPU and GPU positions, normals, tangents, bounds and shadows across animated poses within documented tolerances."
     },
@@ -20,14 +20,16 @@
   "id": "gpu-skin",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nBefore source reuse on 0f9df142, the 1M vertex RTX 5080 replay measured 38.3053–47.2164 ms for CPU and 56.9969–67.0987 ms for synchronous GPU deformation including readback. The cache revision 8160baea passed the GPU parity test. A post-cache performance run is outstanding. CPU remains the default.\nMerged #227 into train/v0.12.0 at 82eaf0d1. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nBefore source reuse on 0f9df142, the 1M vertex RTX 5080 replay measured 38.3053–47.2164 ms for CPU and 56.9969–67.0987 ms for synchronous GPU deformation including readback. The cache revision 8160baea passed the GPU parity test. A post-cache performance run is outstanding. CPU remains the default.\nMerged #227 into train/v0.12.0 at 82eaf0d1. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) engine-desktop/tests/scene3d/skin_parity.rs gpu_skin_matches_animated_geometry_and_shadow_pixels (ignored); pass at 8160baea recorded in nodes/gpu-skin.json notes and plan.md; tolerances in docs/optimisation/gpu-skin.md.",
   "paths": [
     "crates/engine-project-sim/src/simulation/skinning.rs"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#227"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",
