@@ -3,43 +3,55 @@
     {
       "done": false,
       "origin": "ast-game-tests",
-      "text": "Does a level-authored assertion make the test command exit non-zero with a pass/fail report?"
+      "text": "Does a test show a level-authored assertion making the test command exit zero with a pass report when it holds, and non-zero with a fail report when it does not?"
     },
     {
       "done": false,
       "origin": "ast-game-tests",
-      "text": "Does image comparison against an approved reference fail beyond tolerance, write a diff image and update references only on an explicit flag?"
+      "text": "Does a test show image comparison passing within tolerance, failing beyond it with a diff image, and updating references only on an explicit flag?"
     },
     {
       "done": false,
       "origin": "ast-game-tests",
-      "text": "Does one command launch a server and clients, collect results and leave no child process after a timeout?"
+      "text": "Does a test show one command launching a server and clients, driving them with scripted input, collecting results and exiting zero when all pass?"
     },
     {
       "done": false,
       "origin": "ast-game-tests",
-      "text": "Does a performance run fail when a configured frame-time or counter threshold is exceeded?"
+      "text": "Does a test show that command exiting non-zero on a failed assertion, a crashed participant and a timeout, leaving no child process in each case?"
+    },
+    {
+      "done": false,
+      "origin": "ast-game-tests",
+      "text": "Does a test show a performance run passing within configured thresholds and failing when a frame-time threshold is exceeded and when a game counter threshold from the ast-perf-markers capture is exceeded?"
+    },
+    {
+      "done": false,
+      "origin": "ast-game-tests",
+      "text": "Do tests show malformed and oversize test definitions, reference and output paths outside the project, and MCP-triggered runs without writes enabled rejected?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "ast-perf-markers"
+  ],
   "forest": "F-edt-view-modes",
   "group": "ast",
   "id": "ast-game-tests",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ast-085, ast-086, ast-088, ast-089. Expects: A software or real GPU adapter for screenshot runs; performance/frame-gate covers the engine CI gate; this node is for game projects. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts.",
+  "notes": "Priority high. Closes ast-085, ast-086, ast-088, ast-089. Expects: A software or real GPU adapter for screenshot runs; performance/frame-gate covers the engine CI gate; this node is for game projects. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts. The performance gate reads the frame and counter capture of ast-perf-markers; add no second counter or capture path. This node owns the server and client launcher, with one role, address and certificate handoff, for net-multiplayer-authoring to reuse.",
   "paths": [
     "crates/engine-project-core/src/scheduled_events.rs",
     "crates/engine-replay/src/lib.rs",
+    "crates/engine-tooling/src/arguments.rs",
     "crates/engine-tooling/src/cli.rs",
     "crates/engine-tooling/src/cli/game_tests.rs",
     "crates/engine-tooling/src/mcp_tools",
+    "crates/engine-tooling/src/mcp_tools.rs",
     "crates/engine-tooling/src/runtime_entry",
-    "crates/engine-tooling/src/runtime_entry.rs",
-    "crates/engine-tooling/src/arguments.rs",
-    "crates/engine-tooling/src/mcp_tools.rs"
+    "crates/engine-tooling/src/runtime_entry.rs"
   ],
   "prs": [],
   "repos": [],

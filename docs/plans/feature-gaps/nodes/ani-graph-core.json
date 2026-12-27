@@ -6,12 +6,32 @@
       "origin": "ani-graph-core"
     },
     {
-      "text": "Does a test show inertialization selected per transition, while linear crossfade stays the default?",
+      "text": "Does a test show a transition blending over its chosen duration with a chosen non-linear curve, with linear crossfade the default?",
       "done": false,
       "origin": "ani-graph-core"
     },
     {
-      "text": "Do tests in cargo test -p engine-project --test animation show state enter and exit events, per-player clip overrides and an AnimationPlayer crossfade duration that defaults to 0?",
+      "text": "Does a test show inertialization selected per transition switching to the target at once and decaying the pose offset to zero over the duration without evaluating the outgoing state?",
+      "done": false,
+      "origin": "ani-graph-core"
+    },
+    {
+      "text": "Do tests in `cargo test -p engine-project --test animation` show state enter, update and exit events delivered to a script handler?",
+      "done": false,
+      "origin": "ani-graph-core"
+    },
+    {
+      "text": "Does the same test target show per-player clip overrides giving two players of one graph different clips?",
+      "done": false,
+      "origin": "ani-graph-core"
+    },
+    {
+      "text": "Does a test show a non-zero AnimationPlayer crossfade duration blending on a clip change, with the duration defaulting to 0?",
+      "done": false,
+      "origin": "ani-graph-core"
+    },
+    {
+      "text": "Does a test show the authored rest pose staying stable across repeated AnimationPlayer clip switches?",
       "done": false,
       "origin": "ani-graph-core"
     },

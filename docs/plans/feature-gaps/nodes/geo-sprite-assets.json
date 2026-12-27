@@ -1,27 +1,42 @@
 {
   "acceptance": [
     {
-      "text": "Does a test slice a sheet by grid and by alpha into named sprites referenced by a SpriteRenderer?",
+      "text": "Does a test slice a sheet by grid and by alpha into named sprites with set pivots, referenced by a SpriteRenderer, with the stored pivot changing where each is drawn?",
       "done": false,
       "origin": "geo-sprite-assets"
     },
     {
-      "text": "Does a test pack textures into an atlas with padding and variants, load it on demand and render identical pixels?",
+      "text": "Does a test pack textures into an atlas with padding and resolution variants, load it on demand and render identical pixels?",
       "done": false,
       "origin": "geo-sprite-assets"
     },
     {
-      "text": "Does a test generate a convex-hull or compound 2D physics collider from sprite alpha that can be edited in the editor?",
+      "text": "Does a test generate both a convex-hull and a compound 2D physics collider from sprite alpha?",
       "done": false,
       "origin": "geo-sprite-assets"
     },
     {
-      "text": "Does a test swap sprites by library category and label across a multi-part character?",
+      "text": "Does an editor harness test edit a generated outline, save and reload it, and show physics colliding with the edited shape?",
+      "done": false,
+      "origin": "geo-sprite-assets"
+    },
+    {
+      "text": "Does a test swap single parts and a whole skin by library category and label across a multi-part character while its sprite animation keeps playing from the same frame?",
       "done": false,
       "origin": "geo-sprite-assets"
     },
     {
       "text": "Do tests show stated caps on image size, slice count, atlas size and outline points rejected before allocation?",
+      "done": false,
+      "origin": "geo-sprite-assets"
+    },
+    {
+      "text": "Do tests show malformed images and sprite asset files, and out-of-project paths through CLI and MCP, rejected with typed errors and no file written?",
+      "done": false,
+      "origin": "geo-sprite-assets"
+    },
+    {
+      "text": "Does a fixture test show existing SpriteRenderer scenes with hand-typed rectangles loading and rendering unchanged?",
       "done": false,
       "origin": "geo-sprite-assets"
     }

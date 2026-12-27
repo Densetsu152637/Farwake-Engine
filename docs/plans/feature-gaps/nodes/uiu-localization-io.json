@@ -3,58 +3,72 @@
     {
       "done": false,
       "origin": "uiu-localization-io",
-      "text": "Do tests format numbers, dates, times and currency for at least three locales?"
+      "text": "Do tests format numbers, dates, times and currency for at least three locales through localized message arguments, alongside plural and gender selection?"
     },
     {
       "done": false,
       "origin": "uiu-localization-io",
-      "text": "Does a test show audio, sprite and other non-UI asset keys resolving to per-locale variants on language switch, with fallback to the base asset?"
+      "text": "Does a test show sprite textures, mesh material textures and audio keys (audio through the aud-sound-containers locale clip lookup) resolving to per-locale variants on language switch, with fallback to the base asset?"
     },
     {
       "done": false,
       "origin": "uiu-localization-io",
-      "text": "Does an export and reimport round trip through XLIFF, PO and CSV preserve keys and messages?"
+      "text": "Do existing UI image, nine-slice and font overrides and projects without asset overrides behave as before (existing tests pass)?"
     },
     {
       "done": false,
       "origin": "uiu-localization-io",
-      "text": "Are malformed or oversized import files rejected with a typed error and stable code?"
+      "text": "Does an export and reimport round trip test through each of XLIFF, PO and CSV preserve keys and messages including plural and select forms, with the imported table loaded by the runtime and shown in the game language?"
     },
     {
       "done": false,
       "origin": "uiu-localization-io",
-      "text": "Does a command gather keys and hard-coded strings from scenes, UI, dialogue and source into a table and report deterministically?"
+      "text": "Do fixtures show malformed and oversized files of each of XLIFF, PO and CSV, and XLIFF files with a DTD or entity expansion, rejected with a typed error and stable code, and nothing written?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-localization-io",
+      "text": "Does a command test gather keys and hard-coded strings from scenes, UI, dialogue and source into a table and report deterministically?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-localization-io",
+      "text": "Does a test show the import, export and gather commands each refusing paths outside the project, including through symlinks, with no file written?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "aud-sound-containers",
+    "fnd-scene-extract"
+  ],
   "forest": "F-aud-gameplay-sounds",
   "group": "uiu",
   "id": "uiu-localization-io",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes uiu-075, uiu-076, uiu-078, gam-107, gam-109, gam-111, gam-112. Expects: audio asset lookup from the audio area for per-locale audio. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts. Extend the existing LocaleAssetMap.asset_overrides to non-UI asset lookups; do not add a second mapping.",
+  "notes": "Priority medium. Closes uiu-075, uiu-076, uiu-078, gam-107, gam-109, gam-111, gam-112. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts. Extend the existing LocaleAssetMap.asset_overrides to non-UI asset lookups; do not add a second mapping. Per-locale audio resolves through the locale clip lookup of aud-sound-containers, built on LocaleAssetMap.asset_overrides; add no second per-locale audio lookup. Per-locale sprite and material textures resolve where RuntimeRenderer resolve_texture looks up catalog textures (runtime/render3d.rs).",
   "paths": [
+    "crates/engine-locale/Cargo.toml",
     "crates/engine-locale/src",
     "crates/engine-mcp/src/tools/locale",
     "crates/engine-mcp/src/tools/locale.rs",
+    "crates/engine-project-core/src/localization",
     "crates/engine-project-ui/src/localization",
     "crates/engine-project-ui/src/localization.rs",
-    "crates/engine-project/src/runtime/locale.rs",
-    "crates/engine-tooling/src/cli/localization_io.rs",
-    "docs/localization.md",
-    "crates/engine-locale/Cargo.toml",
-    "crates/engine-project-core/src/localization",
     "crates/engine-project/src/audio.rs",
-    "crates/engine-project/src/runtime/render.rs"
+    "crates/engine-project/src/runtime/locale.rs",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render.rs",
+    "crates/engine-tooling/src/cli/localization_io.rs",
+    "docs/localization.md"
   ],
   "prs": [],
   "repos": [],
   "security": true,
-  "securityReason": "Parses translator-supplied XLIFF, PO and CSV files. Imports translation files returned by external translators.",
+  "securityReason": "Parses translator-supplied XLIFF, PO and CSV files and adds commands that write project files.",
   "size": "few-medium",
   "status": "pending",
   "title": "Add locale number and date formats, asset variants and translation exchange files",
-  "tree": "uiu-localization-io"
+  "tree": "aud-gameplay-sounds"
 }

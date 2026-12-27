@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Does a test load an authored sprite skin with bones and per-vertex weights and show the sprite mesh deforming under a bone clip?",
       "done": false,
-      "origin": "ani-2d-skeletal",
-      "text": "Does a test show a weighted sprite mesh deforming under a bone clip?"
+      "origin": "ani-2d-skeletal"
     },
     {
+      "text": "Does a draw-data test show both correct layer order and correct UVs for skinned sprites?",
       "done": false,
-      "origin": "ani-2d-skeletal",
-      "text": "Does a readback or draw-data test show correct layer order and UVs?"
+      "origin": "ani-2d-skeletal"
     },
     {
+      "text": "Does a draw-data comparison test show rigid sprites producing the same draws as before?",
       "done": false,
-      "origin": "ani-2d-skeletal",
-      "text": "Do rigid sprites produce the same draws as before?"
+      "origin": "ani-2d-skeletal"
     },
     {
+      "text": "Does a test show a sprite skin with more vertices or bones than stated caps, out-of-range triangle or bone indices, or non-finite weights rejected with a typed error before a draw is built?",
       "done": false,
-      "origin": "ani-2d-skeletal",
-      "text": "Does a test show a sprite skin with more vertices or bones than stated caps, out-of-range triangle or bone indices, or non-finite weights rejected with a typed error before a draw is built?"
+      "origin": "ani-2d-skeletal"
     }
   ],
   "aliases": [],

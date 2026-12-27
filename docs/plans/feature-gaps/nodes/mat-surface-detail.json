@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Does a GPU readback test show parallax from a height map shifting texels at a grazing view and not head on?",
       "done": false,
-      "origin": "mat-surface-detail",
-      "text": "Does a GPU readback test show parallax from a height map shifting texels at a grazing view and not head on?"
+      "origin": "mat-surface-detail"
     },
     {
+      "text": "Does a readback test show tiled detail albedo and detail normal maps each modulating the base surface?",
       "done": false,
-      "origin": "mat-surface-detail",
-      "text": "Does a readback test show tiled detail albedo and normal maps modulating the base surface?"
+      "origin": "mat-surface-detail"
     },
     {
+      "text": "Does a readback test show two surface layers blended by vertex colour, by height and by a mask texture, each case producing its expected pixels?",
       "done": false,
-      "origin": "mat-surface-detail",
-      "text": "Does a readback test show two surface layers blended by vertex colour and by height?"
+      "origin": "mat-surface-detail"
     },
     {
+      "text": "Does a readback test show materials without these fields pixel-identical to the pre-change baseline, and a named test show the material bind group layouts with all maps staying within device binding limits?",
       "done": false,
-      "origin": "mat-surface-detail",
-      "text": "Do materials without these fields render identically and stay within device binding limits?"
+      "origin": "mat-surface-detail"
     }
   ],
   "aliases": [],

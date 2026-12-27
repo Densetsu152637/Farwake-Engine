@@ -3,32 +3,43 @@
     {
       "done": false,
       "origin": "lit-sky-sources",
-      "text": "Does importing an HDR panorama give both a visible background and matching ambient and specular light?"
+      "text": "Does an image test show an imported HDR panorama giving both a visible background and matching ambient and specular light?"
     },
     {
       "done": false,
       "origin": "lit-sky-sources",
-      "text": "Do gradient and custom-material skies light the scene and stay unaffected by the far plane, fog and aerial perspective?"
+      "text": "Do image tests show a gradient sky, a custom sky material and a skydome mesh each lighting the scene and unaffected by the far plane, fog and aerial perspective?"
     },
     {
       "done": false,
       "origin": "lit-sky-sources",
-      "text": "Does the captured sky light include clouds and tint fog ambient, updated within a stated per-frame budget?"
+      "text": "Does a test show the captured sky light including volumetric and 2D clouds and updating as sky and clouds change, within a stated per-frame budget?"
     },
     {
       "done": false,
       "origin": "lit-sky-sources",
-      "text": "Do stars, a phased moon and a flow-animated 2D cloud layer appear in image tests?"
+      "text": "Do image tests show fog colour tinted by sun direction, by the captured sky light and by an environment cubemap?"
     },
     {
       "done": false,
       "origin": "lit-sky-sources",
-      "text": "Are existing atmosphere images unchanged by default, and do malformed or oversized HDR files (stated caps on dimension, file size and decoded bytes) return errors?"
+      "text": "Do image tests show sun and moon discs with controllable size and brightness, stars, a textured phased moon and a flow-animated textured 2D cloud layer?"
+    },
+    {
+      "done": false,
+      "origin": "lit-sky-sources",
+      "text": "Do existing atmosphere image tests pass unchanged by default?"
+    },
+    {
+      "done": false,
+      "origin": "lit-sky-sources",
+      "text": "Do tests show malformed HDR files, HDR files over each stated cap (dimension, file size and decoded bytes) and invalid custom sky materials each returning errors?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-components-split",
     "fnd-scene-extract",
     "lit-probe-capture",
     "mat-texture-import"

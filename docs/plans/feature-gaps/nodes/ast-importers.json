@@ -8,7 +8,7 @@
     {
       "done": false,
       "origin": "ast-importers",
-      "text": "With a stub converter, does a test import .blend and .fbx through glTF into meshes, hierarchy, skin and authored LOD and collision naming, and report a clear error when no tool is configured?"
+      "text": "With a stub converter, does `cargo test -p engine-tooling --test model_import` import .blend and .fbx through glTF into meshes, hierarchy, skin, every named animation take as its own clip and authored LOD and collision naming, and report a clear error when no tool is configured?"
     },
     {
       "done": false,
@@ -37,7 +37,7 @@
     "ast-import-settings",
     "geo-mesh-geometry"
   ],
-  "forest": "F-edt-import",
+  "forest": "F-ast-importers",
   "group": "ast",
   "id": "ast-importers",
   "issues": [],

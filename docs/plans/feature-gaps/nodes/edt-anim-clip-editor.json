@@ -1,14 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does an editor test scrub a clip on a preview mesh and add, move and delete events, sync markers and curve keys, each with undo?",
       "done": false,
-      "origin": "edt-anim-clip-editor",
-      "text": "Does an editor test scrub a clip on a preview mesh and add, move and delete events, sync markers and curve keys with undo, saving a valid clip document?"
+      "origin": "edt-anim-clip-editor"
     },
     {
+      "text": "Does an editor test show the preview mesh pose at a scrubbed time matching the clip sample at that time?",
       "done": false,
-      "origin": "edt-anim-clip-editor",
-      "text": "Does an editor test show that opening and saving a clip without edits leaves its file unchanged?"
+      "origin": "edt-anim-clip-editor"
+    },
+    {
+      "text": "Does an editor test reload a saved clip and find every added, moved and deleted event, sync marker and curve key as edited?",
+      "done": false,
+      "origin": "edt-anim-clip-editor"
+    },
+    {
+      "text": "Does an editor test show that opening and saving a clip without edits leaves its file unchanged?",
+      "done": false,
+      "origin": "edt-anim-clip-editor"
+    },
+    {
+      "text": "Do tests show a malformed clip and an over-limit clip each refused with an error, and a failed save leaving the previous file intact?",
+      "done": false,
+      "origin": "edt-anim-clip-editor"
     }
   ],
   "aliases": [],
@@ -29,8 +44,8 @@
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Adds an editor tool that reads project clip files and writes them back.",
   "size": "few-medium",
   "status": "pending",
   "title": "Add an animation clip editor with preview, event, marker and curve authoring",

@@ -1,24 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does an engine-project-net test show a peer joining and leaving several channels and choosing which it transmits to, with the server routing voice only to members?",
       "done": false,
-      "origin": "aud-voice-channels",
-      "text": "Can a peer join and leave several channels and choose which it transmits to, with the server routing only to members (engine-project-net test)?"
+      "origin": "aud-voice-channels"
     },
     {
+      "text": "Does an engine-project-net test show channel text reaching only channel members, direct text reaching only its recipient, and a non-member never receiving or sending channel text?",
       "done": false,
-      "origin": "aud-voice-channels",
-      "text": "Do channel and direct text messages arrive in order, with length and rate limits and the speaking ban enforced server-side?"
+      "origin": "aud-voice-channels"
     },
     {
+      "text": "Does an engine-project-net test show channel and direct text arriving in order, with length limits, rate limits and the speaking ban enforced server-side?",
       "done": false,
-      "origin": "aud-voice-channels",
-      "text": "Are malformed or unauthorized join and message packets rejected in tests?"
+      "origin": "aud-voice-channels"
     },
     {
+      "text": "Do engine-project-net tests reject malformed and unauthorized join, leave and message packets, and joins beyond the stated caps on channels per peer, channels per server and channel name length?",
       "done": false,
-      "origin": "aud-voice-channels",
-      "text": "Does a session that uses one channel and no text behave as before?"
+      "origin": "aud-voice-channels"
+    },
+    {
+      "text": "Does an engine-project-net test show a session that uses one channel and no text behaving as before?",
+      "done": false,
+      "origin": "aud-voice-channels"
     }
   ],
   "aliases": [],

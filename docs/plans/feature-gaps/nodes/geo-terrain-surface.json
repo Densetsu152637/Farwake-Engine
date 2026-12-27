@@ -1,24 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Does a GPU readback test show more than eight painted layers with normal maps and height-based blending?",
       "done": false,
-      "origin": "geo-terrain-surface",
-      "text": "Does a GPU readback test show more than eight layers with normal maps and height-based blending?"
+      "origin": "geo-terrain-surface"
     },
     {
+      "text": "Does a test show no height or normal gap between two adjacent tiles at equal and at different LOD levels?",
       "done": false,
-      "origin": "geo-terrain-surface",
-      "text": "Does a test show no height or normal gap between two adjacent tiles at different LOD levels?"
+      "origin": "geo-terrain-surface"
     },
     {
+      "text": "Does a test show one brush stroke across a tile border editing the heights and the layer weights of both tiles seamlessly?",
       "done": false,
-      "origin": "geo-terrain-surface",
-      "text": "Does a test show one brush stroke across a tile border editing both tiles?"
+      "origin": "geo-terrain-surface"
     },
     {
+      "text": "Do tests show over-limit and malformed layer data in .terrain files and components rejected with typed errors before allocation, at a stated layer and file size cap?",
       "done": false,
-      "origin": "geo-terrain-surface",
-      "text": "Do existing eight-layer albedo terrains render unchanged by default?"
+      "origin": "geo-terrain-surface"
+    },
+    {
+      "text": "Do MCP tests show terrain_create and terrain_paint accepting up to the new layer limit and rejecting beyond it?",
+      "done": false,
+      "origin": "geo-terrain-surface"
+    },
+    {
+      "text": "Does a fixture test show existing eight-layer albedo terrains loading and rendering unchanged by default?",
+      "done": false,
+      "origin": "geo-terrain-surface"
     }
   ],
   "aliases": [],
@@ -42,12 +52,13 @@
     "crates/engine-terrain/src/heightfield.rs",
     "crates/engine-terrain/src/heightfield",
     "crates/engine-terrain/src/asset.rs",
-    "crates/engine-project-world/src/world/terrain"
+    "crates/engine-project-world/src/world/terrain",
+    "crates/engine-mcp/src/tools/terrain.rs"
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Widens the layer limit of the .terrain decoder and the terrain tools.",
   "size": "few-medium",
   "status": "pending",
   "title": "Extend terrain material layers and stitch adjacent tiles",

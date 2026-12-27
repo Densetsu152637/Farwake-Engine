@@ -1,19 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does a test show a Rhai script sending an RPC server to client and client to server, each received by a script, and a server script setting replicated state that a client script reads?",
       "done": false,
-      "origin": "net-script-api",
-      "text": "Does a test show a Rhai script sending an RPC and setting state on the server and a client script receiving both?"
+      "origin": "net-script-api"
     },
     {
+      "text": "Does a test show a visual graph doing the same: RPCs in both directions, each received by a graph, and replicated state set on the server and read on the client?",
       "done": false,
-      "origin": "net-script-api",
-      "text": "Does a test show the same through a graph node?"
+      "origin": "net-script-api"
     },
     {
+      "text": "Do tests show calls from both a script and a graph without a session, without authority and without the declared capability each returning a diagnostic and sending nothing?",
       "done": false,
-      "origin": "net-script-api",
-      "text": "Do calls without a session, or without authority, return a diagnostic and send nothing, with the existing RPC allowlist and rate limit enforced?"
+      "origin": "net-script-api"
+    },
+    {
+      "text": "Does a test show the existing RPC allowlist, argument validation and rate limit enforced on both script- and graph-originated RPCs, sent and received?",
+      "done": false,
+      "origin": "net-script-api"
+    },
+    {
+      "text": "Do the existing script and networking tests pass for projects that call no network built-in?",
+      "done": false,
+      "origin": "net-script-api"
     }
   ],
   "aliases": [],

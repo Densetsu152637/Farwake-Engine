@@ -1,24 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Do game-added nested scopes and counters from worker threads appear in a capture, with a disabled profiler recording no entry and growing no buffer (test)?",
       "done": false,
-      "origin": "ast-perf-markers",
-      "text": "Do game-added nested scopes and counters from worker threads appear in a capture, with a disabled profiler recording no entry and growing no buffer (test)?"
+      "origin": "ast-perf-markers"
     },
     {
+      "text": "Does a long-run test stream one CSV row per frame with frame, CPU, GPU and custom counter values without unbounded memory growth?",
       "done": false,
-      "origin": "ast-perf-markers",
-      "text": "Is an on-screen overlay of frame, CPU, GPU and counter values off by default and shown by a screenshot when enabled?"
+      "origin": "ast-perf-markers"
     },
     {
+      "text": "Does a test show file read time and decode time recorded per asset for mesh, texture, audio clip, animation clip, font, string table, navmesh, tileset, tilemap, terrain and foliage loads?",
       "done": false,
-      "origin": "ast-perf-markers",
-      "text": "Does a long run stream CSV rows including custom counters and per-asset read and load times?"
+      "origin": "ast-perf-markers"
     },
     {
+      "text": "Does a schema test show the feature-gated export writing Chrome Trace Event Format with the nested markers, counters and thread names, and nothing exported without the feature?",
       "done": false,
-      "origin": "ast-perf-markers",
-      "text": "Does a feature-gated export produce a trace that an external profiler opens, checked by a schema test?"
+      "origin": "ast-perf-markers"
+    },
+    {
+      "text": "Do tests show CSV and trace output written only to a path from flags or the environment, never from project files, with a stated size cap and an error for an unwritable path?",
+      "done": false,
+      "origin": "ast-perf-markers"
     }
   ],
   "aliases": [],
@@ -29,7 +34,7 @@
   "id": "ast-perf-markers",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes ast-095, ast-096, ast-098, ast-101, ast-102. Expects: optimisation-0.12/timings merged first, since it edits profile.rs. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/renderer/render.rs, crates/engine-desktop/src/runner.rs; these are not path conflicts. AssetStore is not used by the runtime: add timing calls only to the mesh and texture reads and decodes in content/loaders.rs. Registration lines allowed in: crates/engine/Cargo.toml (forward the export feature), crates/engine/src/lib.rs (re-export).",
+  "notes": "[foundation] Priority high. Closes ast-095, ast-098, ast-101, ast-102. Expects: optimisation-0.12/timings merged first, since it edits profile.rs. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/renderer/render.rs, crates/engine-desktop/src/runner.rs; these are not path conflicts. AssetStore is not used by the runtime: time the mesh and texture reads and decodes in content/loaders.rs. Registration lines allowed in: crates/engine/Cargo.toml (forward the export feature), crates/engine/src/lib.rs (re-export). Draws no on-screen overlay; uiu-debug-tools displays the captured values. Expose the current values for it to read. Timing hook lines (one timed call per load) are also allowed in crates/engine-project/src/audio/create.rs, crates/engine-project-core/src/simulation/clip.rs, crates/engine-project-core/src/simulation/navmesh.rs, crates/engine-project-core/src/content/font.rs, crates/engine-project-core/src/content/font_face.rs, crates/engine-project-core/src/localization/document.rs, crates/engine-project-core/src/world/tilemap/assets.rs, crates/engine-project-core/src/world/terrain/assets.rs and crates/engine-project-core/src/world/foliage/assets.rs.",
   "paths": [
     "crates/engine-core/src/app",
     "crates/engine-core/src/app.rs",
@@ -42,10 +47,10 @@
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Writes capture and trace files.",
   "size": "large",
   "status": "pending",
-  "title": "Add nested markers and counters, a stats overlay, load timing and profiler export",
+  "title": "Add nested markers and counters, load timing, CSV capture and profiler export",
   "tree": "ast-perf-markers"
 }

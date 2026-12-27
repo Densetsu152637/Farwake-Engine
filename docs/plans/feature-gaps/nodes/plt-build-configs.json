@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Does a CLI test run `project package` with two named per-platform configurations from one project, each applying its profile, format, target and identifiers, with command-line flags overriding them and unknown names rejected?",
       "done": false,
-      "origin": "plt-build-configs",
-      "text": "Does `project package` with a named configuration from the project apply its profile, format, target and identifiers, with command-line flags overriding it and unknown names rejected?"
+      "origin": "plt-build-configs"
     },
     {
+      "text": "Does a CI job package a Linux build on Windows with a documented downloadable toolchain, and a Linux CI job start that package headless?",
       "done": false,
-      "origin": "plt-build-configs",
-      "text": "Does a CI job package a Linux build on Windows with a documented toolchain, and a Linux job start that package headless?"
+      "origin": "plt-build-configs"
     },
     {
+      "text": "Does a CLI test with the cross toolchain absent show a structured diagnostic naming what to install?",
       "done": false,
-      "origin": "plt-build-configs",
-      "text": "Does a missing cross toolchain produce a structured diagnostic naming what to install?"
+      "origin": "plt-build-configs"
     },
     {
+      "text": "Do the existing packaging tests pass, showing packaging without a configuration or target unchanged and host-native?",
       "done": false,
-      "origin": "plt-build-configs",
-      "text": "Is packaging without a configuration or target unchanged and host-native?"
+      "origin": "plt-build-configs"
     }
   ],
   "aliases": [],

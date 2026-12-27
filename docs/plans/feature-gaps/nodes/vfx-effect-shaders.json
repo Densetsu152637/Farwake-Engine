@@ -1,29 +1,39 @@
 {
   "acceptance": [
     {
+      "text": "Do GPU readback tests show custom WGSL compiling and changing output both in particle simulation and in particle shading?",
       "done": false,
-      "origin": "vfx-effect-shaders",
-      "text": "Do tests show a custom WGSL module and a particle material graph with vertex motion compiling and changing GPU readback output?"
+      "origin": "vfx-effect-shaders"
     },
     {
+      "text": "Does a GPU readback test show one particle material graph changing both surface appearance and vertex motion?",
       "done": false,
-      "origin": "vfx-effect-shaders",
-      "text": "Is invalid or over-limit shader source rejected at load with a diagnostic and without a device error or panic, shown by named tests?"
+      "origin": "vfx-effect-shaders"
     },
     {
+      "text": "Do GPU tests show a custom attribute written by a module read by custom WGSL and by a particle material graph, changing the output?",
       "done": false,
-      "origin": "vfx-effect-shaders",
-      "text": "Can a module sample a texture, mesh data, camera data and an audio level in a GPU test?"
+      "origin": "vfx-effect-shaders"
     },
     {
+      "text": "Are invalid shader source and over-limit shader source each rejected at load with a diagnostic and without a device error or panic, shown by named tests?",
       "done": false,
-      "origin": "vfx-effect-shaders",
-      "text": "Are custom shaders absent by default, leaving built-in particle pipelines unchanged?"
+      "origin": "vfx-effect-shaders"
     },
     {
+      "text": "Do GPU tests show a module sampling a texture, mesh data, camera data, scene depth and an audio level during simulation?",
       "done": false,
-      "origin": "vfx-effect-shaders",
-      "text": "Is custom shader code containing an unbounded loop, or a loop without a constant bound within a stated cap, rejected at load with a diagnostic, shown by a named test?"
+      "origin": "vfx-effect-shaders"
+    },
+    {
+      "text": "Are custom shaders absent by default, leaving built-in particle pipelines unchanged, shown by the existing particle tests?",
+      "done": false,
+      "origin": "vfx-effect-shaders"
+    },
+    {
+      "text": "Do named tests show custom shader code with an unbounded loop, with a loop whose bound is not constant and with a loop whose constant bound exceeds the stated cap each rejected at load with a diagnostic?",
+      "done": false,
+      "origin": "vfx-effect-shaders"
     }
   ],
   "aliases": [],

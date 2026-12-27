@@ -1,19 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does an in-process three-peer test show, after the host drops and after it leaves cleanly, the elected client becoming server with replicated entities and player state restored?",
       "done": false,
-      "origin": "net-host-migration",
-      "text": "Does an in-process three-peer test show the elected client becoming server with replicated entities and player state restored after the host drops?"
+      "origin": "net-host-migration"
     },
     {
+      "text": "Does an in-process three-peer test show the third peer reconnecting to the new host and receiving further state?",
       "done": false,
-      "origin": "net-host-migration",
-      "text": "Does a test show messages or state from a stale migration epoch being rejected?"
+      "origin": "net-host-migration"
     },
     {
+      "text": "Does a test reject messages and state from a stale migration epoch and from a peer that was not elected?",
       "done": false,
-      "origin": "net-host-migration",
-      "text": "With migration not enabled, does host loss still end the session as today?"
+      "origin": "net-host-migration"
+    },
+    {
+      "text": "Does a test reject malformed restored state and state over the replication limits during promotion?",
+      "done": false,
+      "origin": "net-host-migration"
+    },
+    {
+      "text": "With migration not enabled, does a test show host loss still ending the session as today?",
+      "done": false,
+      "origin": "net-host-migration"
     }
   ],
   "aliases": [],

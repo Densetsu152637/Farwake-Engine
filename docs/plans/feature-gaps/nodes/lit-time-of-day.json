@@ -1,24 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does a runtime test show sun direction, light colour, sky, atmosphere, cloud and fog following an authored clock?",
       "done": false,
-      "origin": "lit-time-of-day",
-      "text": "Does a runtime test show sun direction, light colour, sky, cloud and fog following an authored clock?"
+      "origin": "lit-time-of-day"
     },
     {
+      "text": "Does a sequencer test show a timeline track driving the clock, after play and seek, and restoring it on stop?",
       "done": false,
-      "origin": "lit-time-of-day",
-      "text": "Do local override volumes change the values and restore them on leaving?"
+      "origin": "lit-time-of-day"
     },
     {
+      "text": "Does a runtime test show local override volumes overriding sun, light colour, sky, atmosphere, cloud and fog values and restoring them on leaving?",
       "done": false,
-      "origin": "lit-time-of-day",
-      "text": "Do latitude, longitude, date and time give sun angles within a stated tolerance of reference values?"
+      "origin": "lit-time-of-day"
     },
     {
+      "text": "Does a unit test show latitude, longitude, date and time giving sun angles within a stated tolerance of reference values with out-of-range inputs rejected, and a runtime test show the scene sun direction following them?",
       "done": false,
-      "origin": "lit-time-of-day",
-      "text": "Are scenes without the cycle component unchanged, including weather presets?"
+      "origin": "lit-time-of-day"
+    },
+    {
+      "text": "Do runtime tests show scenes without the cycle component unchanged, including weather presets?",
+      "done": false,
+      "origin": "lit-time-of-day"
     }
   ],
   "aliases": [],

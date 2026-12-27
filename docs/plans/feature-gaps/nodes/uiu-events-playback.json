@@ -3,45 +3,53 @@
     {
       "done": false,
       "origin": "uiu-events-playback",
-      "text": "Does a test play, queue and reverse a named animation and receive exactly one finished event?"
+      "text": "Does a headless test play, reverse, loop (finite and endless) and queue a named animation, receiving exactly one finished event per completed animation and none while an endless loop runs?"
     },
     {
       "done": false,
       "origin": "uiu-events-playback",
-      "text": "Do hover, press and focus emit the authored sound requests, and none when unauthored?"
+      "text": "Does a headless test show hover, press and focus each emitting its authored sound request, and none when unauthored?"
     },
     {
       "done": false,
       "origin": "uiu-events-playback",
-      "text": "Does a test cover one-time binding mode and a registered custom converter, with existing modes unchanged?"
+      "text": "Does an offline mix test show that a hover, a press and a focus sound request are each played through aud-gameplay-sounds?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-events-playback",
+      "text": "Does a test show a one-time binding taking the source value once and ignoring later source changes, and a registered custom converter applied in a one-way binding and both to and from the source in a two-way binding, with existing modes unchanged?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "aud-gameplay-sounds",
+    "uiu-paint-api"
+  ],
   "forest": "F-uiu-events-playback",
   "group": "uiu",
   "id": "uiu-events-playback",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes uiu-082, uiu-116, uiu-104. Expects: one-shot UI sound playback from the audio area. Registration lines allowed in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-core/src/ui_tree/builder.rs, crates/engine-project-ui/src/ui_tree/mod.rs.",
+  "notes": "Priority high. Closes uiu-082, uiu-116, uiu-104. Expects: one-shot UI sound playback from the audio area. Registration lines allowed in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-core/src/ui_tree/builder.rs, crates/engine-project-ui/src/ui_tree/mod.rs. UI sounds are played through aud-gameplay-sounds; add no second one-shot playback path.",
   "paths": [
     "crates/engine-project-core/src/ui_tree/animation.rs",
     "crates/engine-project-core/src/ui_tree/binding",
+    "crates/engine-project-core/src/ui_tree/binding.rs",
+    "crates/engine-project-core/src/ui_tree/root.rs",
+    "crates/engine-project-core/src/ui_tree/schema.rs",
+    "crates/engine-project-core/src/ui_tree/style_schema.rs",
     "crates/engine-project-core/src/ui_tree/stylesheet.rs",
     "crates/engine-project-ui/src/ui_tree/binding",
-    "crates/engine-project-ui/src/ui_tree/interaction/widget_ops.rs",
-    "crates/engine-project-ui/src/ui_tree/resolve.rs",
-    "crates/engine-project/src/runtime/events.rs",
-    "crates/engine-project-core/src/ui_tree/style_schema.rs",
-    "crates/engine-project-core/src/ui_tree/schema.rs",
-    "crates/engine-project-core/src/ui_tree/root.rs",
-    "crates/engine-project-core/src/ui_tree/binding.rs",
     "crates/engine-project-ui/src/ui_tree/binding.rs",
     "crates/engine-project-ui/src/ui_tree/interaction.rs",
-    "crates/engine-project-ui/src/ui_tree/interaction/pointer.rs",
     "crates/engine-project-ui/src/ui_tree/interaction/keyboard.rs",
-    "crates/engine-project-ui/src/ui_tree/world.rs"
+    "crates/engine-project-ui/src/ui_tree/interaction/pointer.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/widget_ops.rs",
+    "crates/engine-project-ui/src/ui_tree/resolve.rs",
+    "crates/engine-project-ui/src/ui_tree/world.rs",
+    "crates/engine-project/src/runtime/events.rs"
   ],
   "prs": [],
   "repos": [],

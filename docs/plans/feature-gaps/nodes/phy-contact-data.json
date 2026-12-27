@@ -1,29 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Do 2D and 3D tests show a hit event for a known collision reporting point, normal, impulse and relative speed, readable in a script `on_event` handler?",
       "done": false,
-      "origin": "phy-contact-data",
-      "text": "Does a test show a hit event reporting point, normal, impulse and relative speed for a known collision?"
+      "origin": "phy-contact-data"
     },
     {
+      "text": "Do 2D and 3D tests show a surface type, separate from the material preset, settable both per compound part and per mesh triangle group, and returned in both ray hits and hit events?",
       "done": false,
-      "origin": "phy-contact-data",
-      "text": "Does a test show a surface type, separate from the material preset and settable per compound part or mesh triangle group, returned in ray hits and hit events and resolved through an authored surface-to-effect table?"
+      "origin": "phy-contact-data"
     },
     {
+      "text": "Does a test show the surface type resolved through an authored surface-to-effect table, with a defined result for an unmapped type?",
       "done": false,
-      "origin": "phy-contact-data",
-      "text": "Do fracture events carry impact point, impulse and debris velocities?"
+      "origin": "phy-contact-data"
     },
     {
+      "text": "Does a test show fracture events carrying impact point, impulse and debris velocities?",
       "done": false,
-      "origin": "phy-contact-data",
-      "text": "Do tests show penetration direction and depth, and collider-to-collider closest points, for overlapping and separated pairs?"
+      "origin": "phy-contact-data"
     },
     {
+      "text": "Do 2D and 3D tests show penetration direction and depth for overlapping colliders, and collider-to-collider closest points and distance for separated ones?",
       "done": false,
-      "origin": "phy-contact-data",
-      "text": "Do existing start/stop event consumers pass their tests unchanged?"
+      "origin": "phy-contact-data"
+    },
+    {
+      "text": "Do existing start/stop event consumers pass their tests unchanged?",
+      "done": false,
+      "origin": "phy-contact-data"
     }
   ],
   "aliases": [],

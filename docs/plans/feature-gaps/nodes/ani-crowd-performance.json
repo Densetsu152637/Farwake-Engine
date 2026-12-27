@@ -1,29 +1,39 @@
 {
   "acceptance": [
     {
+      "text": "Does a test show offscreen characters skipped when configured to skip and throttled when configured to throttle, with events and clocks staying correct in both cases?",
       "done": false,
-      "origin": "ani-crowd-performance",
-      "text": "Does a test show offscreen or distant characters evaluating at the configured reduced rate while events and clocks stay correct?"
+      "origin": "ani-crowd-performance"
     },
     {
+      "text": "Does a test show distant characters evaluating at the configured reduced rate, with events and clocks staying correct?",
       "done": false,
-      "origin": "ani-crowd-performance",
-      "text": "Does a test show parallel evaluation giving bitwise identical poses and event order to serial evaluation?"
+      "origin": "ani-crowd-performance"
     },
     {
+      "text": "Does a test show parallel graph, pose and skin evaluation (including a registered native pose node) giving bitwise identical poses, skinned vertices and event order to serial evaluation?",
       "done": false,
-      "origin": "ani-crowd-performance",
-      "text": "Does a test show a follower group evaluating one shared pose?"
+      "origin": "ani-crowd-performance"
     },
     {
+      "text": "Does a test show a follower group evaluating one shared pose?",
       "done": false,
-      "origin": "ani-crowd-performance",
-      "text": "Does a test show bone and influence reduction at a far level changing evaluated counts?"
+      "origin": "ani-crowd-performance"
     },
     {
+      "text": "Does a test show an authored skeletal LOD chain reducing both bone count and influences per vertex at far levels, with full detail restored near?",
       "done": false,
-      "origin": "ani-crowd-performance",
-      "text": "Are all of these off by default, with timings recorded from a headless crowd example?"
+      "origin": "ani-crowd-performance"
+    },
+    {
+      "text": "Does a test show culling, reduced rate, parallel evaluation, pose sharing and bone LOD all off by default?",
+      "done": false,
+      "origin": "ani-crowd-performance"
+    },
+    {
+      "text": "Does the headless example `animation_crowd` run and record timings with each option off and on?",
+      "done": false,
+      "origin": "ani-crowd-performance"
     }
   ],
   "aliases": [],

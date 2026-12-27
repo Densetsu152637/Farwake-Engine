@@ -3,32 +3,42 @@
     {
       "done": false,
       "origin": "wld-scene-loading",
-      "text": "Does a test load and unload a second scene additively, adding and removing exactly that scene's entities and leaving the originals unchanged?"
+      "text": "Does a test load and unload a second scene additively from native code, a graph script and a text script, adding and removing exactly that scene's entities and leaving the originals unchanged?"
     },
     {
       "done": false,
       "origin": "wld-scene-loading",
-      "text": "Does a test show a preloaded scene reporting increasing progress while ticks run and staying inactive until activate is called?"
+      "text": "Does a test show a background load, in both replace and additive modes, reporting increasing progress while ticks advance and staying inactive until activate is called?"
     },
     {
       "done": false,
       "origin": "wld-scene-loading",
-      "text": "Does a test show a placed load volume streaming its target in on entry and out on exit without game code?"
+      "text": "Does a test show a placed load volume streaming its target in when the player viewpoint enters and out when it exits, without game code?"
     },
     {
       "done": false,
       "origin": "wld-scene-loading",
-      "text": "Does a test carry chosen entities across a travel through an optional transition scene from a graph script, with script scene loading refused under default capabilities?"
+      "text": "Does a test show travel started from native code, a graph script and a text script carrying several chosen entities, both with and without a transition scene, with ticks advancing until the new scene activates?"
     },
     {
       "done": false,
       "origin": "wld-scene-loading",
-      "text": "Does a test show a soft asset reference completing with a handle, and failing or cancelled loads reporting an error without changing the live scene?"
+      "text": "Do tests show load, unload and travel each refused under default capabilities for both graph and text scripts, and a missing scene path, an invalid scene file and an outside-project path each reporting an error that leaves the live scene unchanged?"
     },
     {
       "done": false,
       "origin": "wld-scene-loading",
-      "text": "Does blocking request_scene stay the default, with existing scene tests passing unchanged?"
+      "text": "Does a test show a soft asset reference that does not load its asset until requested, then loads it in the background while ticks advance and completes with a handle, and a failed load and a cancelled load each reporting an error without changing the live scene?"
+    },
+    {
+      "done": false,
+      "origin": "wld-scene-loading",
+      "text": "Does a sequencer test show an activation track hiding, showing, disabling and enabling a whole additively loaded scene, and restoring it on stop?"
+    },
+    {
+      "done": false,
+      "origin": "wld-scene-loading",
+      "text": "Does a test show blocking request_scene still the default, with existing scene tests passing unchanged?"
     }
   ],
   "aliases": [],
@@ -36,14 +46,15 @@
   "depends": [
     "fnd-script-builtins",
     "wld-entity-state",
-    "wld-script-world-api"
+    "wld-script-world-api",
+    "wld-sequence-tracks"
   ],
   "forest": "F-wld-scene-loading",
   "group": "wld",
   "id": "wld-scene-loading",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes wld-003, wld-004, wld-005, wld-006, gam-123, gam-078. Expects: Runtime I/O: background scene reads on the worker pool (optimisation-0.12 runtime-io, asset-runtime).; Networking: a travel hook for attached sessions; networked travel may stay refused if not supported.. Add a new scene-load effect and capability, denied by default and set through ScriptCapabilities. Registration lines allowed in: crates/engine-project/src/runtime/construct.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-logic/src/scripting/mod.rs.",
+  "notes": "Priority high. Closes wld-003, wld-004, wld-005, wld-006, gam-123, gam-078. Expects: Runtime I/O: background scene reads on the worker pool (optimisation-0.12 runtime-io, asset-runtime).; Networking: a travel hook for attached sessions; networked travel may stay refused if not supported.. Add a new scene-load effect and capability, denied by default and set through ScriptCapabilities. Registration lines allowed in: crates/engine-project/src/runtime/construct.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-logic/src/scripting/mod.rs. Whole-level show, hide, enable and disable on a timeline reuses the wld-sequence-tracks activation track; add no second track kind. Networked travel belongs to net-level-travel.",
   "paths": [
     "crates/engine-assets/src",
     "crates/engine-project-core/src/runtime/resources.rs",
@@ -51,16 +62,17 @@
     "crates/engine-project-core/src/services.rs",
     "crates/engine-project-core/src/world/streaming/component.rs",
     "crates/engine-project-logic/src/scripting/builtins.rs",
+    "crates/engine-project-world/src/sequencer",
     "crates/engine-project-world/src/world/streaming",
     "crates/engine-project/src/runtime/lifecycle.rs",
     "crates/engine-project/src/runtime/scene.rs",
-    "docs/streaming.md",
-    "crates/engine-script/src/host.rs"
+    "crates/engine-script/src/host.rs",
+    "docs/streaming.md"
   ],
   "prs": [],
   "repos": [],
   "security": true,
-  "securityReason": "Lets scripts load scenes; needs a capability grant and safe failure.",
+  "securityReason": "Lets scripts load and unload scenes; needs a capability grant and safe failure.",
   "size": "large",
   "status": "pending",
   "title": "Load scenes additively and asynchronously with load volumes and seamless travel",

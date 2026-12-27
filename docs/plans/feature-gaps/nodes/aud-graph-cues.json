@@ -1,24 +1,39 @@
 {
   "acceptance": [
     {
+      "text": "Does `cargo test -p engine-audio --test procedural` cover clip player nodes with combine (mix and sequence), random, branch, loop and crossfade nodes and deterministic seeded output?",
       "done": false,
-      "origin": "aud-graph-cues",
-      "text": "Does `cargo test -p engine-audio --test procedural` cover a clip player node with random, branch, loop and crossfade nodes and deterministic seeded output?"
+      "origin": "aud-graph-cues"
     },
     {
+      "text": "Does the same test show a gameplay trigger input starting a sample at an exact frame offset, and a gameplay parameter input changing the output?",
       "done": false,
-      "origin": "aud-graph-cues",
-      "text": "Does a gameplay trigger input start a sample at an exact frame offset in a named test?"
+      "origin": "aud-graph-cues"
     },
     {
+      "text": "Does the same test show gameplay parameters and generator modulators, with parameter curves, each driving volume, pitch, filter cutoff and a custom parameter as authored?",
       "done": false,
-      "origin": "aud-graph-cues",
-      "text": "Does a modulator or parameter curve drive voice volume, pitch and filter cutoff as authored?"
+      "origin": "aud-graph-cues"
     },
     {
+      "text": "Does a test show the new node kinds registered for the graph editor canvas, so a cue is authored and loaded without code?",
       "done": false,
-      "origin": "aud-graph-cues",
-      "text": "Do existing graph documents compile to unchanged output, with resident clip memory bounded and checked by a test?"
+      "origin": "aud-graph-cues"
+    },
+    {
+      "text": "Does an engine-project test play a cue graph from a project with its gameplay inputs?",
+      "done": false,
+      "origin": "aud-graph-cues"
+    },
+    {
+      "text": "Does the same engine-audio test show existing graph documents compiling to unchanged output?",
+      "done": false,
+      "origin": "aud-graph-cues"
+    },
+    {
+      "text": "Do tests show resident clip memory over its bound, missing clips, cycles, non-finite values and node counts over stated caps rejected with a typed error?",
+      "done": false,
+      "origin": "aud-graph-cues"
     }
   ],
   "aliases": [],
@@ -29,19 +44,21 @@
   "id": "aud-graph-cues",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes aud-012, aud-053, aud-036. Expects: graph editor area: new node kinds appear in the canvas through the registry.",
+  "notes": "Priority medium. Closes aud-012, aud-053, aud-036. Expects: graph editor area: new node kinds appear in the canvas through the registry. Registration lines also allowed in: crates/engine-project/tests/media/main.rs (mod line).",
   "paths": [
     "crates/engine-audio/src/graph",
     "crates/engine-audio/src/sources.rs",
     "crates/engine-project-core/src/graphs.rs",
     "crates/engine-project/src/audio.rs",
     "crates/engine-project/src/audio/create.rs",
-    "docs/audio-procedural.md"
+    "docs/audio-procedural.md",
+    "crates/engine-audio/tests/procedural.rs",
+    "crates/engine-project/tests/media/audio_cues.rs"
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Graph documents from downloaded packs now name clip files to decode and hold in memory.",
   "size": "large",
   "status": "pending",
   "title": "Add sample-based cue nodes and parameter modulation to audio graphs",

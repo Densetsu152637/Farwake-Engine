@@ -3,7 +3,12 @@
     {
       "done": false,
       "origin": "lit-shadow-budget",
-      "text": "Does a project-runtime test show a project setting atlas size, page budget, resolution tiers and static caching?"
+      "text": "Does a project-runtime test show a project setting atlas size, page budget, per-light resolution tiers and static caching, each taking effect?"
+    },
+    {
+      "done": false,
+      "origin": "lit-shadow-budget",
+      "text": "Does a test reject out-of-range atlas size, page budget and tier values with an error?"
     },
     {
       "done": false,
@@ -18,12 +23,18 @@
     {
       "done": false,
       "origin": "lit-shadow-budget",
-      "text": "Is the output identical when the settings are absent?"
+      "text": "Does a test show moving a static caster, adding one, removing one and changing a light each re-rendering the affected cached shadow?"
+    },
+    {
+      "done": false,
+      "origin": "lit-shadow-budget",
+      "text": "Is the output identical in a readback test when the settings are absent?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-components-split",
     "fnd-scene3d-split"
   ],
   "forest": "F-lit-planar-translucent-reflections",

@@ -1,24 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Does a test show a road spline flattening terrain with falloff and painting a chosen material layer in its own edit layer, and laying a road mesh along the route?",
       "done": false,
-      "origin": "geo-spline-terrain",
-      "text": "Does a test show a road spline flattening terrain with falloff in its own edit layer and generating a road mesh?"
+      "origin": "geo-spline-terrain"
     },
     {
+      "text": "Does a test show a placed river, lake and ocean body with carving enabled each automatically carving its bed or channel in an edit layer?",
       "done": false,
-      "origin": "geo-spline-terrain",
-      "text": "Does a test show a river or lake carving its bed in an edit layer?"
+      "origin": "geo-spline-terrain"
     },
     {
+      "text": "Does a test show a buoyant body floating on a carved river, lake and ocean?",
       "done": false,
-      "origin": "geo-spline-terrain",
-      "text": "Does removing the spline or water body restore the original terrain?"
+      "origin": "geo-spline-terrain"
     },
     {
+      "text": "Does a test show removing each spline or water body, including after save and reload, restoring the original heights and paint?",
       "done": false,
-      "origin": "geo-spline-terrain",
-      "text": "Does a test show carving only for water bodies that opt in, with identical heights on repeated runs?"
+      "origin": "geo-spline-terrain"
+    },
+    {
+      "text": "Does a test show carving only for water bodies that opt in, with identical heights on repeated runs?",
+      "done": false,
+      "origin": "geo-spline-terrain"
+    },
+    {
+      "text": "Do MCP tests show unknown splines or layers, non-finite and out-of-range values rejected by the terrain tool with typed errors and no file change?",
+      "done": false,
+      "origin": "geo-spline-terrain"
     }
   ],
   "aliases": [],
@@ -44,8 +54,8 @@
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Changes the MCP terrain tool, which takes untrusted input and writes terrain assets.",
   "size": "few-medium",
   "status": "pending",
   "title": "Conform terrain to road and river splines",

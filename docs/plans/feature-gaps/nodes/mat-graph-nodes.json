@@ -1,24 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Do named compile tests cover scalar and vector maths, UV manipulation, channel split and combine, colour adjustment, trig, dot, time, fresnel and world-position nodes, each producing WGSL that validates?",
       "done": false,
-      "origin": "mat-graph-nodes",
-      "text": "Do named compile tests cover vec2 and UV maths, channel split and combine, colour adjustment, trig, dot, time, fresnel and world-position nodes, each producing WGSL that validates?"
+      "origin": "mat-graph-nodes"
     },
     {
+      "text": "Does a GPU readback test show the time node changing pixels as scene time advances?",
       "done": false,
-      "origin": "mat-graph-nodes",
-      "text": "Does a GPU readback test show noise, voronoi, checker and triplanar nodes giving deterministic expected pixels?"
+      "origin": "mat-graph-nodes"
     },
     {
+      "text": "Does a GPU readback test show noise, voronoi, checker, shape (circle and rectangle), triplanar and world-aligned projection nodes giving deterministic expected pixels?",
       "done": false,
-      "origin": "mat-graph-nodes",
-      "text": "Does a custom WGSL node with typed pins compile when valid, and fail with a node-path diagnostic when it declares bindings, entry points or exceeds the source limit?"
+      "origin": "mat-graph-nodes"
     },
     {
+      "text": "Does a test show a custom WGSL node with typed inputs and outputs compiling when valid, and binding declarations, entry point declarations and source over the limit each failing with a node-path diagnostic?",
       "done": false,
-      "origin": "mat-graph-nodes",
-      "text": "Do existing graph documents compile to unchanged shaders, with node and source limits still enforced?"
+      "origin": "mat-graph-nodes"
+    },
+    {
+      "text": "Do tests show existing graph documents compiling to unchanged shaders, with node and source limits still enforced?",
+      "done": false,
+      "origin": "mat-graph-nodes"
     }
   ],
   "aliases": [],
@@ -31,11 +36,12 @@
   "id": "mat-graph-nodes",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes mat-045, mat-046, mat-047, mat-048. No later node in this plan registers a new module in this node's files.",
+  "notes": "[foundation] Priority high. Closes mat-045, mat-046, mat-047, mat-048. No later node in this plan registers a new module in this node's files. The view uniform already has engine_view.time (view.wgsl), but no desktop code sets ViewData.time, so it stays zero; set it from frame.scene_time in renderer/render.rs for the main view and the XR eye views.",
   "paths": [
     "crates/engine-material-graph/src",
     "crates/engine-material-graph/tests",
-    "docs/material-graph.md"
+    "docs/material-graph.md",
+    "crates/engine-desktop/src/renderer/render.rs"
   ],
   "prs": [],
   "repos": [],

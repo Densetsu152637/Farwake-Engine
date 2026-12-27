@@ -1,29 +1,49 @@
 {
   "acceptance": [
     {
+      "text": "Do GPU readback tests show normal-mapped lit particles changing with light direction, and roughness and metallic surface parameters changing the result?",
       "done": false,
-      "origin": "vfx-particle-shading",
-      "text": "Do GPU readback tests show normal-mapped and six-way lit particles changing with light direction, and near-camera fade reducing alpha?"
+      "origin": "vfx-particle-shading"
     },
     {
+      "text": "Does a GPU readback test show six-way lit smoke flipbooks, using six baked lightmaps, changing correctly as the light moves through all six directions?",
       "done": false,
-      "origin": "vfx-particle-shading",
-      "text": "Does a readback test show two alpha emitters and a transparent mesh composited in depth or authored sort-key order?"
+      "origin": "vfx-particle-shading"
     },
     {
+      "text": "Does a GPU readback test show particles casting a shadow on a mesh and receiving a mesh's shadow?",
       "done": false,
-      "origin": "vfx-particle-shading",
-      "text": "Does a readback test show distortion particles offsetting the background without sampling nearer geometry?"
+      "origin": "vfx-particle-shading"
     },
     {
+      "text": "Does a readback test show near-camera fade reducing particle alpha?",
       "done": false,
-      "origin": "vfx-particle-shading",
-      "text": "Do opted-in particles write non-zero motion vectors when moving, checked by a named GPU test?"
+      "origin": "vfx-particle-shading"
     },
     {
+      "text": "Do readback tests show two alpha emitters and a transparent mesh composited correctly by view depth and by camera distance?",
       "done": false,
-      "origin": "vfx-particle-shading",
-      "text": "Is output unchanged when none of these settings is enabled?"
+      "origin": "vfx-particle-shading"
+    },
+    {
+      "text": "Does a readback test show an authored custom sort key overriding depth order between emitters and against a transparent mesh?",
+      "done": false,
+      "origin": "vfx-particle-shading"
+    },
+    {
+      "text": "Does a readback test show distortion particles offsetting the background without sampling nearer geometry?",
+      "done": false,
+      "origin": "vfx-particle-shading"
+    },
+    {
+      "text": "Does a named GPU test show opted-in moving particles writing motion vectors that match their screen displacement within a stated tolerance, into the target read by temporal anti-aliasing, upscaling and motion blur?",
+      "done": false,
+      "origin": "vfx-particle-shading"
+    },
+    {
+      "text": "Is output unchanged when none of these settings is enabled, shown by a named readback test?",
+      "done": false,
+      "origin": "vfx-particle-shading"
     }
   ],
   "aliases": [],
@@ -53,7 +73,8 @@
     "crates/engine-project/src/runtime/render3d/particles.rs",
     "crates/engine-render-pipeline/src/builtin/mesh.rs",
     "crates/engine-render-pipeline/src/builtin/mesh/draw.rs",
-    "crates/engine-render-pipeline/tests/gpu_particles"
+    "crates/engine-render-pipeline/tests/gpu_particles",
+    "crates/engine-render-pipeline/src/wgsl/particles_shadow.wgsl"
   ],
   "prs": [],
   "repos": [],

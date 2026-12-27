@@ -1,24 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Do RT tests show cutout holes of alpha-masked materials in ray-traced shadows, reflections and GI hits?",
       "done": false,
-      "origin": "lit-rt-geometry",
-      "text": "Does an RT shadow test show cutout holes for alpha-masked materials?"
+      "origin": "lit-rt-geometry"
     },
     {
+      "text": "Do RT tests show terrain, foliage and vertex-displaced meshes each in ray-traced shadows, reflections and GI hits?",
       "done": false,
-      "origin": "lit-rt-geometry",
-      "text": "Do terrain, foliage and vertex-displaced meshes appear in RT shadows and reflections?"
+      "origin": "lit-rt-geometry"
     },
     {
+      "text": "Does a named measurement show BLAS compaction reducing acceleration-structure memory?",
       "done": false,
-      "origin": "lit-rt-geometry",
-      "text": "Does a named measurement show BLAS compaction reducing acceleration-structure memory?"
+      "origin": "lit-rt-geometry"
     },
     {
+      "text": "Do tests show exceeding the instance limit and exceeding the triangle limit each reporting a status instead of failing?",
       "done": false,
-      "origin": "lit-rt-geometry",
-      "text": "Does exceeding instance or triangle limits report a status instead of failing?"
+      "origin": "lit-rt-geometry"
+    },
+    {
+      "text": "Do existing tests show static, skinned and instanced meshes still traced, and the raster output unchanged without ray query?",
+      "done": false,
+      "origin": "lit-rt-geometry"
     }
   ],
   "aliases": [],

@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Does a test show an animation graph on a navigating entity receiving speed and direction parameters from path velocity?",
       "done": false,
-      "origin": "ais-anim-coupling",
-      "text": "Does a test show an animation graph on a navigating entity receiving speed and direction parameters from path velocity?"
+      "origin": "ais-anim-coupling"
     },
     {
+      "text": "Does a test show a root-motion-driven agent advancing by clip root motion while staying on its path?",
       "done": false,
-      "origin": "ais-anim-coupling",
-      "text": "Does a test show a root-motion-driven agent advancing by clip root motion while staying on its path?"
+      "origin": "ais-anim-coupling"
     },
     {
+      "text": "With manual traversal enabled, does a test show an agent stopping at LinkEntered, keeping movement applied by game code and by animation root motion without overwriting it, and resuming only after the game completes the link?",
       "done": false,
-      "origin": "ais-anim-coupling",
-      "text": "With manual traversal enabled, does an agent stop at LinkEntered and resume only after the game completes the link, verified by a test?"
+      "origin": "ais-anim-coupling"
     },
     {
+      "text": "With both options off, do existing crowd link and animation graph tests pass unchanged?",
       "done": false,
-      "origin": "ais-anim-coupling",
-      "text": "With both options off, do existing crowd link and animation graph tests pass unchanged?"
+      "origin": "ais-anim-coupling"
     }
   ],
   "aliases": [],

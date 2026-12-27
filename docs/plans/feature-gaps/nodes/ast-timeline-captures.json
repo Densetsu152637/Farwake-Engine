@@ -1,29 +1,49 @@
 {
   "acceptance": [
     {
+      "text": "Does a headless editor panel test show per-thread CPU scopes and per-pass GPU spans frame by frame from a saved capture, with GPU marked unavailable where unsupported?",
       "done": false,
-      "origin": "ast-timeline-captures",
-      "text": "Does an editor view show per-thread CPU scopes and per-pass GPU spans frame by frame from a saved capture, with GPU marked unavailable where unsupported?"
+      "origin": "ast-timeline-captures"
     },
     {
+      "text": "Does a test save a capture from a running game that holds CPU scopes of the main thread and worker threads under their own threads, and does an offscreen GPU test show the saved capture holding a GPU span for each render pass of each frame?",
       "done": false,
-      "origin": "ast-timeline-captures",
-      "text": "With memory tracking enabled by feature, does a test diff two snapshots of the bytes subsystems report under their tags?"
+      "origin": "ast-timeline-captures"
     },
     {
+      "text": "With memory tracking enabled by feature, does a test read live bytes, object counts and allocation counts per tag for engine subsystems and a game-registered tag while running?",
       "done": false,
-      "origin": "ast-timeline-captures",
-      "text": "Does a capture report replication bytes by object and field over time, and can two captures be compared through the facade?"
+      "origin": "ast-timeline-captures"
     },
     {
+      "text": "Does a test diff two memory snapshots per tag, reporting byte, object and allocation growth so that a deliberately leaked object is identified under its tag?",
       "done": false,
-      "origin": "ast-timeline-captures",
-      "text": "Does a test replay a recorded gameplay session visually using the ren-take-replay take format rather than a new recorder?"
+      "origin": "ast-timeline-captures"
     },
     {
+      "text": "Does a test show a capture reporting replication bytes by object and by field over time, taken from the net-diagnostics accounting?",
       "done": false,
-      "origin": "ast-timeline-captures",
-      "text": "Do named tests show oversized, truncated, wrong-version and over-count capture files rejected with an error before large allocation, and capture history bounded by a stated cap?"
+      "origin": "ast-timeline-captures"
+    },
+    {
+      "text": "Does a test compare two CPU/GPU timing captures and two replication captures through the engine facade, reporting per-scope, per-pass, per-object and per-field differences, and show the result in the editor view?",
+      "done": false,
+      "origin": "ast-timeline-captures"
+    },
+    {
+      "text": "Does a test record a gameplay session (actor and camera state in the ren-take-replay take format, plus gameplay events and watched component values per tick) and replay it visually, showing those values at a scrubbed tick, with no second take recorder?",
+      "done": false,
+      "origin": "ast-timeline-captures"
+    },
+    {
+      "text": "Do tests show memory tracking and recording off by default?",
+      "done": false,
+      "origin": "ast-timeline-captures"
+    },
+    {
+      "text": "Do named tests show oversized, truncated, wrong-version and over-count capture files rejected with an error before large allocation, and capture history bounded by a stated cap?",
+      "done": false,
+      "origin": "ast-timeline-captures"
     }
   ],
   "aliases": [],

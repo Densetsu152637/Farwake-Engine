@@ -3,12 +3,12 @@
     {
       "done": false,
       "origin": "ren-lens-effects",
-      "text": "Do readback tests show chromatic aberration and distortion changing edge pixels and leaving the centre fixed?"
+      "text": "Do readback tests show chromatic aberration, barrel distortion and pincushion distortion each changing edge pixels, barrel and pincushion in opposite directions, with the centre fixed?"
     },
     {
       "done": false,
       "origin": "ren-lens-effects",
-      "text": "Does an image test show an authored flare attached to a light or the sun following it and fading out when occluded?"
+      "text": "Does an image test show authored flare elements attached to a light, to the sun and to a world position, each following it and fading out when occluded?"
     },
     {
       "done": false,
@@ -18,22 +18,28 @@
     {
       "done": false,
       "origin": "ren-lens-effects",
-      "text": "Do radial sun shafts appear behind an occluder without froxel fog?"
+      "text": "Does a readback test show radial sun shafts behind an occluder with froxel fog off?"
     },
     {
       "done": false,
       "origin": "ren-lens-effects",
-      "text": "Does the optional fog blur soften a distant edge in thick fog?"
+      "text": "Does a readback test show the optional fog blur softening a distant edge in thick fog?"
     },
     {
       "done": false,
       "origin": "ren-lens-effects",
-      "text": "Are all effects off by default, with images and existing post tests unchanged and volume blending covering the new fields?"
+      "text": "Do the existing post tests and a readback comparison with the pre-change baseline show all these effects off by default with images unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "ren-lens-effects",
+      "text": "Does a named test show post-process volume blending covering every new effect field?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-components-split",
     "fnd-scene3d-split"
   ],
   "forest": "F-lit-editor-tools",

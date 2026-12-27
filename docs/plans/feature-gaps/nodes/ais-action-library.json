@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Do tests show rotate-to-face, and a persistent focus on a moving actor and on a fixed point turning an agent independently of its movement direction, with clearing focus restoring movement facing?",
       "done": false,
-      "origin": "ais-action-library",
-      "text": "Do tests show rotate-to-face and a persistent focus target turning an agent independently of its movement direction?"
+      "origin": "ais-action-library"
     },
     {
+      "text": "Do tests show play animation, play sound, spawn, destroy, attach and detach tasks each succeeding, failing and aborting cleanly?",
       "done": false,
-      "origin": "ais-action-library",
-      "text": "Do tests show play animation, play sound, spawn, destroy, attach and detach tasks succeeding, failing and aborting cleanly?"
+      "origin": "ais-action-library"
     },
     {
+      "text": "Does a test run each new action from a behavior tree asset and from a state tree asset with no game Rust code?",
       "done": false,
-      "origin": "ais-action-library",
-      "text": "Can each action be used from both behavior trees and state trees with no game Rust code?"
+      "origin": "ais-action-library"
     },
     {
+      "text": "Does a test show agents without a focus keeping their current rotation behaviour?",
       "done": false,
-      "origin": "ais-action-library",
-      "text": "Do agents without a focus keep their current rotation behaviour?"
+      "origin": "ais-action-library"
     }
   ],
   "aliases": [],

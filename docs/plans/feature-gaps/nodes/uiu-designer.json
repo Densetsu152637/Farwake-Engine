@@ -1,19 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Does an egui harness test show the designer panel in the editor adding, moving and resizing widgets by drag and drop?",
       "done": false,
-      "origin": "uiu-designer",
-      "text": "Does a headless editor test add, move, resize and delete widgets through document operations with undo and save a loadable scene?"
+      "origin": "uiu-designer"
     },
     {
+      "text": "Does a headless editor test add, move, resize and delete widgets through document operations with undo and save a loadable scene?",
       "done": false,
-      "origin": "uiu-designer",
-      "text": "Does the panel preview device presets, orientation and safe-zone guides?"
+      "origin": "uiu-designer"
     },
     {
+      "text": "Does a headless editor test show the panel preview changing with device presets and resolutions, both orientations and safe-zone guides?",
       "done": false,
-      "origin": "uiu-designer",
-      "text": "Is the authored scene byte-identical when opened and closed without edits?"
+      "origin": "uiu-designer"
+    },
+    {
+      "text": "Does a headless editor test show the authored scene byte-identical when opened and closed without edits?",
+      "done": false,
+      "origin": "uiu-designer"
     }
   ],
   "aliases": [],

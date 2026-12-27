@@ -1,24 +1,39 @@
 {
   "acceptance": [
     {
+      "text": "Does a GPU readback test show nearest, linear, repeat, mirror and clamp each producing the expected texels on a built-in mesh and a sprite?",
       "done": false,
-      "origin": "mat-samplers-uv",
-      "text": "Does a GPU readback test show nearest, linear, repeat, mirror and clamp each producing the expected texels on a built-in mesh and sprite?"
+      "origin": "mat-samplers-uv"
     },
     {
+      "text": "Does an adapter-independent test of the sampler descriptors show anisotropic filtering, selected for a mesh material and for a sprite, giving the requested anisotropy clamp?",
       "done": false,
-      "origin": "mat-samplers-uv",
-      "text": "Does a named test show MeshMaterial tiling, offset and rotation transforming sampled UVs in colour, depth and shadow passes?"
+      "origin": "mat-samplers-uv"
     },
     {
+      "text": "Does a named test show MeshMaterial tiling, offset and rotation transforming sampled UVs in colour, depth and shadow passes?",
       "done": false,
-      "origin": "mat-samplers-uv",
-      "text": "Does a named import test show glTF sampler settings and a required KHR_texture_transform extension being accepted and applied?"
+      "origin": "mat-samplers-uv"
     },
     {
+      "text": "Does a named import test show glTF sampler settings (filters and both wrap modes) and a required KHR_texture_transform extension being accepted and applied?",
       "done": false,
-      "origin": "mat-samplers-uv",
-      "text": "Do existing materials still sample nearest and clamp with identity UVs?"
+      "origin": "mat-samplers-uv"
+    },
+    {
+      "text": "Does a named test show that changing tiling, offset and rotation each changes the lightmap digest, so the bake is invalidated?",
+      "done": false,
+      "origin": "mat-samplers-uv"
+    },
+    {
+      "text": "Does a rejection test show out-of-range anisotropy, non-finite UV transform values and unknown glTF sampler codes refused with a diagnostic and no panic?",
+      "done": false,
+      "origin": "mat-samplers-uv"
+    },
+    {
+      "text": "Does a readback test show existing materials and sprites still sampling nearest and clamp with identity UVs, pixel-identical to the pre-change baseline?",
+      "done": false,
+      "origin": "mat-samplers-uv"
     }
   ],
   "aliases": [],

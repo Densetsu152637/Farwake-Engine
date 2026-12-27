@@ -1,34 +1,49 @@
 {
   "acceptance": [
     {
+      "text": "Does a test show a locally generated device secret giving a guest identity that survives a client restart and cannot be claimed without the secret, which the server stores only as a hash?",
       "done": false,
-      "origin": "net-online-identity",
-      "text": "Does a test show a locally generated device secret giving a guest identity that survives a client restart and cannot be claimed without the secret, which the server stores only as a hash?"
+      "origin": "net-online-identity"
     },
     {
+      "text": "Do tests show both a custom provider token and an OpenID token exchanged for an engine token, each with bad signature, audience and expiry refused?",
       "done": false,
-      "origin": "net-online-identity",
-      "text": "Does a test show a custom or OpenID-style provider token exchanged for an engine token, with bad signature, audience and expiry refused?"
+      "origin": "net-online-identity"
     },
     {
+      "text": "Does a test show a ban with reason and expiry surviving a server restart, the banned identity refused at sign-in with that reason, and admitted again after expiry and after an admin lifts it?",
       "done": false,
-      "origin": "net-online-identity",
-      "text": "Does a test show a ban with reason and expiry surviving a server restart and being liftable by an admin operation?"
+      "origin": "net-online-identity"
     },
     {
+      "text": "Does a test show the documented admin command of engine-online-server banning, restricting, listing and lifting, with a restricted identity able to sign in but refused matchmaking and lobby joins, and no sanction operation reachable by an unauthorised client?",
       "done": false,
-      "origin": "net-online-identity",
-      "text": "Do tests show a per-address sign-in rate limit and a cap on stored identities with expiry of idle guests, with the docs stating that bans on anonymous identities are evadable?"
+      "origin": "net-online-identity"
     },
     {
+      "text": "Does a test show an account deletion request, proven by that identity's own credential, removing the stored identity and player data while keeping any active ban, and another identity's request refused?",
       "done": false,
-      "origin": "net-online-identity",
-      "text": "Are anonymous sign-in and providers disabled unless configured?"
+      "origin": "net-online-identity"
     },
     {
+      "text": "Do tests show a per-address sign-in rate limit and a cap on stored identities with expiry of idle guests?",
       "done": false,
-      "origin": "net-online-identity",
-      "text": "Is protocol.rs under the file-size limit with a place for later request groups?"
+      "origin": "net-online-identity"
+    },
+    {
+      "text": "Does a documentation check show docs/online-services.md stating that bans on anonymous identities are evadable?",
+      "done": false,
+      "origin": "net-online-identity"
+    },
+    {
+      "text": "Does a test show anonymous sign-in and every provider disabled unless configured, with existing token and certificate sign-in unchanged?",
+      "done": false,
+      "origin": "net-online-identity"
+    },
+    {
+      "text": "Does a file-size check show protocol.rs at most 800 lines, with its request groups in modules under protocol/?",
+      "done": false,
+      "origin": "net-online-identity"
     }
   ],
   "aliases": [],
@@ -39,7 +54,7 @@
   "id": "net-online-identity",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes net-088, net-091, net-092, plt-085. Expects: Third-party provider accounts for live verification; tests use a local test issuer. No later node in this plan registers a new module in this node's files. The per-address sign-in limit needs the peer address, which neither MessageEndpoint nor the authorize callback gives today: add a defaulted accessor on MessageEndpoint, implemented by the server transports and forwarded by wrappers. Registration lines allowed in: crates/engine-online/src/lib.rs.",
+  "notes": "[foundation] Priority high. Closes net-088, net-091, net-092, plt-085. Expects: Third-party provider accounts for live verification; tests use a local test issuer. No later node in this plan registers a new module in this node's files. The per-address sign-in limit needs the peer address, which neither MessageEndpoint nor the authorize callback gives today: add a defaulted accessor on MessageEndpoint, implemented by the server transports and forwarded by wrappers. Registration lines allowed in: crates/engine-online/src/lib.rs. The account deletion line covers the account half of net-128; net-telemetry-reports deletes collector data and net-social deletes social data. Sanctions cover both suspension (ban) and restriction.",
   "paths": [
     "crates/engine-online/src/client.rs",
     "crates/engine-online/src/config.rs",
@@ -63,7 +78,7 @@
   "prs": [],
   "repos": [],
   "security": true,
-  "securityReason": "Handles accounts, credentials, token issuing and bans.",
+  "securityReason": "Handles accounts, credentials, token issuing, bans, admin commands and account deletion.",
   "size": "large",
   "status": "pending",
   "title": "Add anonymous and provider sign-in with persistent identity and persistent sanctions",

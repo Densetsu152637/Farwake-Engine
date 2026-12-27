@@ -3,27 +3,44 @@
     {
       "done": false,
       "origin": "uiu-text-layout",
-      "text": "Do tests show UI alignment, justification and line, letter, word and paragraph spacing?"
+      "text": "Do tests show UI left, centre, right and justified alignment?"
     },
     {
       "done": false,
       "origin": "uiu-text-layout",
-      "text": "Do tests show ellipsis with a line limit and auto-fit font size staying within its bounds?"
+      "text": "Do tests show line, letter, word and paragraph spacing, and kerning switched off and on?"
     },
     {
       "done": false,
       "origin": "uiu-text-layout",
-      "text": "Does a right-to-left locale mirror layout and base direction when mirroring is enabled?"
+      "text": "Do tests show wrapping, truncation and ellipsis with a line limit?"
     },
     {
       "done": false,
       "origin": "uiu-text-layout",
-      "text": "Is default text placement unchanged?"
+      "text": "Does a test show auto-fit shrinking long text and growing short text to fit its box, never passing the minimum and maximum sizes?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-text-layout",
+      "text": "Does a headless test show a right-to-left locale mirroring layout and base direction when mirroring is enabled, and no mirroring when it is off?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-text-layout",
+      "text": "Does a test show mixed-direction text laid out correctly in a UI label and in a UI text input, with correct caret movement, selection and editing in the input?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-text-layout",
+      "text": "Does a test show default text placement unchanged?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "uiu-paint-api"
+  ],
   "forest": "F-uiu-controls",
   "group": "uiu",
   "id": "uiu-text-layout",
@@ -33,20 +50,20 @@
   "paths": [
     "crates/engine-locale/src/locale.rs",
     "crates/engine-project-core/src/ui_tree/layout",
+    "crates/engine-project-core/src/ui_tree/layout.rs",
+    "crates/engine-project-core/src/ui_tree/render",
+    "crates/engine-project-core/src/ui_tree/root.rs",
     "crates/engine-project-core/src/ui_tree/style.rs",
+    "crates/engine-project-core/src/ui_tree/style_schema.rs",
+    "crates/engine-project-core/src/ui_tree/stylesheet.rs",
     "crates/engine-project-core/src/ui_tree/text.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/frame.rs",
     "crates/engine-project-ui/src/ui_tree/shaped_text",
+    "crates/engine-project-ui/src/ui_tree/world.rs",
     "crates/engine-text/src/layout",
     "crates/engine-text/src/layout.rs",
-    "crates/engine-text/src/shape.rs",
-    "crates/engine-project-core/src/ui_tree/layout.rs",
-    "crates/engine-project-core/src/ui_tree/root.rs",
-    "crates/engine-project-core/src/ui_tree/render",
-    "crates/engine-project-core/src/ui_tree/stylesheet.rs",
-    "crates/engine-project-core/src/ui_tree/style_schema.rs",
-    "crates/engine-project-ui/src/ui_tree/world.rs",
-    "crates/engine-project-ui/src/ui_tree/interaction.rs",
-    "crates/engine-project-ui/src/ui_tree/interaction/frame.rs"
+    "crates/engine-text/src/shape.rs"
   ],
   "prs": [],
   "repos": [],

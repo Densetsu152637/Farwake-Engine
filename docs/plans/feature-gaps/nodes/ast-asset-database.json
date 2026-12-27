@@ -1,34 +1,44 @@
 {
   "acceptance": [
     {
+      "text": "Does a test move and rename an asset, updating the manifest and every referring file with validation passing, the old ID still resolving, a destination outside the project rejected and a failed move rolled back?",
       "done": false,
-      "origin": "ast-asset-database",
-      "text": "Does a test move and rename an asset, updating the manifest and every referring file with validation passing, the old ID still resolving and a failed move rolled back?"
+      "origin": "ast-asset-database"
     },
     {
+      "text": "Do MCP and CLI tests filter by kind, tag, label and metadata without loading assets, and return both what an asset references and what references it, with rolled-up file size and estimated memory size?",
       "done": false,
-      "origin": "ast-asset-database",
-      "text": "Do MCP and CLI queries filter by kind, tag, label and metadata, and return a transitive dependency graph with rolled-up file and estimated memory size?"
+      "origin": "ast-asset-database"
     },
     {
+      "text": "Does a harness test browse folders with thumbnails, create a folder, create an asset, import, move and rename an asset, drag it into the scene, and see its references, referencers, disk size and memory size?",
       "done": false,
-      "origin": "ast-asset-database",
-      "text": "Does a harness test browse folders with thumbnails, create a folder, drag an asset into the scene, see referencers and save search filters?"
+      "origin": "ast-asset-database"
     },
     {
+      "text": "Does a test add and remove tags and labels and build a saved collection from the browser and from the CLI, all persisting after reload?",
       "done": false,
-      "origin": "ast-asset-database",
-      "text": "Does project validate apply optional project-declared asset rules and fail on a violating fixture, with no change for projects without rules?"
+      "origin": "ast-asset-database"
     },
     {
+      "text": "Does a harness test search the browser by text, filter it by type, tag, label and state (missing file, rule violation and unreferenced) and save and reapply the filter?",
       "done": false,
-      "origin": "ast-asset-database",
-      "text": "Do create, move and batch operations apply atomically and only when MCP writes are enabled?"
+      "origin": "ast-asset-database"
     },
     {
+      "text": "Does a test show optional project-declared rules rejecting a violating asset on project validate, on editor save and during packaging, with no change for projects without rules?",
       "done": false,
-      "origin": "ast-asset-database",
-      "text": "Does export and import with another project copy dependencies, confine every path to the destination root, refuse silent overwrites and roll back on failure?"
+      "origin": "ast-asset-database"
+    },
+    {
+      "text": "Do MCP tests show create, move, process and batch-edit operations applying atomically and only when MCP writes are enabled?",
+      "done": false,
+      "origin": "ast-asset-database"
+    },
+    {
+      "text": "Does a test show export to and import from another project copying dependencies, confining every path to the destination root, refusing silent overwrites and rolling back on failure?",
+      "done": false,
+      "origin": "ast-asset-database"
     }
   ],
   "aliases": [],
@@ -42,7 +52,7 @@
   "id": "ast-asset-database",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ast-023, ast-024, ast-025, ast-026, ast-027, ast-028, ast-029, ast-031, edt-036, edt-038, edt-040, edt-041. Expects: Editor area: coordinate other changes to the portable editor panels. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/validate.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group); these are not path conflicts. Keep tags, labels and asset rules in a new defaulted manifest section keyed by asset ID, not new fields on Asset, whose struct literals are in several other modules. Registration lines allowed in: crates/engine-editor/src/portable/viewport.rs (the drop target only calls into this node's module).",
+  "notes": "Priority high. Closes ast-023, ast-024, ast-025, ast-026, ast-027, ast-028, ast-029, ast-031, edt-036, edt-038, edt-040, edt-041. Expects: Editor area: coordinate other changes to the portable editor panels. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/validate.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group); these are not path conflicts. Keep tags, labels and asset rules in a new defaulted manifest section keyed by asset ID, not new fields on Asset, whose struct literals are in several other modules. Registration lines allowed in: crates/engine-editor/src/portable/viewport.rs (the drop target only calls into this node's module). Registration line also allowed in crates/engine-tooling/src/packaging.rs (one call that runs the asset rules).",
   "paths": [
     "crates/engine-assets/src/store.rs",
     "crates/engine-editor/src/controller/asset_database.rs",

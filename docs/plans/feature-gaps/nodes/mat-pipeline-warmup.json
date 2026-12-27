@@ -1,19 +1,20 @@
 {
   "acceptance": [
     {
-      "text": "Does a named test show the load-time warm-up creating the pipeline set derived from the loaded scene's materials, so the first gameplay frame of a multi-material scene creates no new pipelines, on any backend?",
       "done": false,
-      "origin": "mat-pipeline-warmup"
+      "origin": "mat-pipeline-warmup",
+      "text": "Does a named GPU test that counts pipeline creations, run on Vulkan and on DX12, show the load-time warm-up creating the pipelines for the loaded scene's materials, including render-state, cutout, surface, static-switch and custom-shader variants, so that the first gameplay frame creates none, including for a material outside the first camera view?"
     },
     {
-      "text": "With warm-up not enabled, is compilation lazy as today, with existing renderer tests unchanged?",
       "done": false,
-      "origin": "mat-pipeline-warmup"
+      "origin": "mat-pipeline-warmup",
+      "text": "Does a named pipeline-count test show that with warm-up not enabled pipelines are still created lazily on first use, with existing renderer tests unchanged?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "mat-params-instances",
     "mat-render-state"
   ],
   "forest": "F-ais-debug-draw",
@@ -27,11 +28,11 @@
     "crates/engine-desktop/src/renderer/mod.rs",
     "crates/engine-desktop/src/runner.rs",
     "crates/engine-project-core/src/schema/project.rs",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh.rs",
     "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
     "crates/engine-render-pipeline/src/pipeline.rs",
-    "crates/engine-render-pipeline/src/pipeline/host.rs",
-    "crates/engine-render-pipeline/src/builtin/mesh.rs",
-    "crates/engine-project/src/runtime/render3d.rs"
+    "crates/engine-render-pipeline/src/pipeline/host.rs"
   ],
   "prs": [],
   "repos": [],

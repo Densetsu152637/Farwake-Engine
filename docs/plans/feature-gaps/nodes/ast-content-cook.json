@@ -1,29 +1,34 @@
 {
   "acceptance": [
     {
+      "text": "Does a test show a second cook of unchanged inputs doing no conversion and reporting cache hits, a changed input recooking only its dependants, and tampered and corrupt cache entries rejected and recooked?",
       "done": false,
-      "origin": "ast-content-cook",
-      "text": "Does a second cook of unchanged inputs do no conversion work and report cache hits, and does changing one input recook only its dependants?"
+      "origin": "ast-content-cook"
     },
     {
+      "text": "Does a test cook for two target platforms, recording the platform in each output and recooking for the second instead of reusing the first one's cache entries, with packaging shipping authored files unchanged when cooking is off?",
       "done": false,
-      "origin": "ast-content-cook",
-      "text": "Can a target platform be selected and recorded in the cooked output, with packaging shipping authored files unchanged when cooking is off?"
+      "origin": "ast-content-cook"
     },
     {
+      "text": "Do round-trip tests show quantized meshes and animation keys within a configurable error tolerance with a stated default, and each cooked smaller than authored?",
       "done": false,
-      "origin": "ast-content-cook",
-      "text": "Do round-trip tests show quantized meshes and quantized animation keys staying within declared error bounds?"
+      "origin": "ast-content-cook"
     },
     {
+      "text": "Does a test show the general codec round-tripping empty, packet-sized and large in-memory buffers byte-identically, with compressible data getting smaller?",
       "done": false,
-      "origin": "ast-content-cook",
-      "text": "Does a general compression codec reject corrupt and over-limit input before allocating, in named tests?"
+      "origin": "ast-content-cook"
     },
     {
+      "text": "Does a general compression codec reject corrupt and over-limit input before allocating, in named tests?",
       "done": false,
-      "origin": "ast-content-cook",
-      "text": "Does a test load a project cooked with cooking on in the runtime, with its meshes and clips within the stated error bounds of the authored ones?"
+      "origin": "ast-content-cook"
+    },
+    {
+      "text": "Does a test load a project cooked with cooking on in the runtime, with its meshes and clips within the stated error bounds of the authored ones?",
+      "done": false,
+      "origin": "ast-content-cook"
     }
   ],
   "aliases": [],

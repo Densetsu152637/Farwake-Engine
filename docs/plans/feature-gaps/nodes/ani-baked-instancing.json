@@ -1,29 +1,44 @@
 {
   "acceptance": [
     {
+      "text": "Does a bake test produce a bone animation bank whose replayed vertex positions match CPU skinning within tolerance?",
       "done": false,
-      "origin": "ani-baked-instancing",
-      "text": "Does a bake test produce a bank whose sampled vertex positions match CPU skinning within tolerance?"
+      "origin": "ani-baked-instancing"
     },
     {
+      "text": "Does a bake test produce a vertex animation texture, for both a skinned character and a non-skinned animated prop, whose sampled positions match the source within tolerance?",
       "done": false,
-      "origin": "ani-baked-instancing",
-      "text": "Does a GPU readback test show instances with different clip offsets drawn from one bank in one draw call?"
+      "origin": "ani-baked-instancing"
     },
     {
+      "text": "Does a GPU readback test show instances with different clip offsets drawn from one bone bank in one draw call?",
       "done": false,
-      "origin": "ani-baked-instancing",
-      "text": "Do recorded frame statistics show no per-instance CPU skinning for baked characters?"
+      "origin": "ani-baked-instancing"
     },
     {
+      "text": "Does a GPU readback test show instances with different clip offsets replayed in the vertex shader from one vertex texture in one draw call, without bones?",
       "done": false,
-      "origin": "ani-baked-instancing",
-      "text": "Are scenes without the baked component rendered as before?"
+      "origin": "ani-baked-instancing"
     },
     {
+      "text": "Does a test of recorded frame statistics show no per-instance CPU skinning for baked characters in either format?",
       "done": false,
-      "origin": "ani-baked-instancing",
-      "text": "Does the bank loader validate counts against length under size caps and return typed errors, tested with truncated and inconsistent fixtures?"
+      "origin": "ani-baked-instancing"
+    },
+    {
+      "text": "Are scenes without the baked component rendered as before, shown by existing render tests passing unchanged?",
+      "done": false,
+      "origin": "ani-baked-instancing"
+    },
+    {
+      "text": "Does a test with truncated and inconsistent fixtures show the loader validating counts against length under size caps for both formats and returning typed errors?",
+      "done": false,
+      "origin": "ani-baked-instancing"
+    },
+    {
+      "text": "Does a test show the bake command refusing an output path outside the project and writing nothing when the bake fails?",
+      "done": false,
+      "origin": "ani-baked-instancing"
     }
   ],
   "aliases": [],

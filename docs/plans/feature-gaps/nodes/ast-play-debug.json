@@ -3,29 +3,35 @@
     {
       "done": false,
       "origin": "ast-play-debug",
-      "text": "Does a second Play with only scene, script or graph changes start without invoking Cargo, shown by a test on the build log?"
+      "text": "Does a test on the build log show a second Play after scene changes, after script changes and after graph changes each starting without invoking Cargo, and a native source change still rebuilding?"
     },
     {
       "done": false,
       "origin": "ast-play-debug",
-      "text": "Does this node add no graph breakpoint or step debugger of its own, leaving graph debugging to gam-script-authoring?"
+      "text": "Does a diff review show this node adding no graph or text-script breakpoint or step debugger of its own, leaving graph debugging to gam-script-authoring and text debugging to gam-text-script-debug?"
     },
     {
       "done": false,
       "origin": "ast-play-debug",
-      "text": "Is there a documented attach configuration for native code, with fuller variable inspection enabled only in an opt-in profile?"
+      "text": "Does a recorded attach run with the documented configuration hit a native breakpoint in both the editor and a development player?"
     },
     {
       "done": false,
       "origin": "ast-play-debug",
-      "text": "Does a test show a packaged release game opening no listening socket, with this node adding no debug hook to the game runtime?"
+      "text": "Does that recorded run show fuller variable inspection with the opt-in profile, and a diff review show the default profiles unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "ast-play-debug",
+      "text": "Does a test show a packaged release game opening no listening socket, and a diff review show this node adding no debug hook to the game runtime?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
     "fnd-play-channel",
-    "gam-script-authoring"
+    "gam-script-authoring",
+    "gam-text-script-debug"
   ],
   "forest": "F-ast-play-debug",
   "group": "ast",

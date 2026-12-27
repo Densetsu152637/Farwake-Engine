@@ -1,29 +1,39 @@
 {
   "acceptance": [
     {
+      "text": "Does a test show root translation and yaw from a clip moving the entity and the character capsule, stopped by a wall and summed by weight when blending?",
       "done": false,
-      "origin": "ani-root-motion",
-      "text": "Does a test show root translation and yaw from a clip moving the entity and character capsule, with per-axis selection, stopped by a wall and summed by weight when blending?"
+      "origin": "ani-root-motion"
     },
     {
+      "text": "Does a test show each position and rotation axis selected separately, with a selected axis moving the object and an unselected axis staying in the pose?",
       "done": false,
-      "origin": "ani-root-motion",
-      "text": "Does a test show a script or native hook reading and overriding the root delta?"
+      "origin": "ani-root-motion"
     },
     {
+      "text": "Does a test show a native hook and a script built-in each reading and overriding the root delta?",
       "done": false,
-      "origin": "ani-root-motion",
-      "text": "Does a test show motion warping ending within tolerance of a target transform?"
+      "origin": "ani-root-motion"
     },
     {
+      "text": "Does a test show motion warping ending within tolerance of a target transform, with root motion outside the marked window unchanged?",
       "done": false,
-      "origin": "ani-root-motion",
-      "text": "Does a test show stride and orientation warping matching a requested speed and direction?"
+      "origin": "ani-root-motion"
     },
     {
+      "text": "Does a test show stride warping matching a requested speed and orientation warping matching a requested direction?",
       "done": false,
-      "origin": "ani-root-motion",
-      "text": "Is root motion off unless enabled, with existing poses and animation graph tests unchanged?"
+      "origin": "ani-root-motion"
+    },
+    {
+      "text": "Is root motion off unless enabled, with existing poses and the tests in `cargo test -p engine-animation` and `cargo test -p engine-project --test animation` unchanged?",
+      "done": false,
+      "origin": "ani-root-motion"
+    },
+    {
+      "text": "Do tests show the root-delta built-ins refused without their declared capability, and non-finite or over-limit override values rejected without moving the entity?",
+      "done": false,
+      "origin": "ani-root-motion"
     }
   ],
   "aliases": [],
@@ -38,7 +48,7 @@
   "id": "ani-root-motion",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ani-042, ani-043, ani-045, ani-046, ani-047, phy-066, phy-073. Expects: Character controller movement input from the physics area. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-logic/src/scripting/builtins.rs; these are not path conflicts. Declare the root-delta script built-ins in the new root_motion.rs modules through the fnd-script-builtins registration; do not add their bodies to builtins.rs. Registration lines allowed in: crates/engine-project-core/src/scripting/mod.rs, crates/engine-project-core/src/scripting/functions.rs, crates/engine-project-logic/src/scripting/mod.rs.",
+  "notes": "Priority high. Closes ani-042, ani-043, ani-045, ani-046, ani-047, phy-073. Expects: Character controller movement input from the physics area. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-logic/src/scripting/builtins.rs; these are not path conflicts. Declare the root-delta script built-ins in the new root_motion.rs modules through the fnd-script-builtins registration; do not add their bodies to builtins.rs. Registration lines allowed in: crates/engine-project-core/src/scripting/mod.rs, crates/engine-project-core/src/scripting/functions.rs, crates/engine-project-logic/src/scripting/mod.rs. Registration lines also allowed in: crates/engine-project/tests/animation/main.rs (mod line).",
   "paths": [
     "crates/engine-animation/src",
     "crates/engine-animation/src/clip.rs",
@@ -51,12 +61,13 @@
     "crates/engine-project-sim/src/simulation/animation_graph.rs",
     "crates/engine-project-sim/src/simulation/mod.rs",
     "crates/engine-project-sim/src/simulation/physics/character.rs",
-    "docs/animation-graph.md"
+    "docs/animation-graph.md",
+    "crates/engine-project/tests/animation/root_motion.rs"
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Adds script built-ins that override the root delta driving the character capsule.",
   "size": "large",
   "status": "pending",
   "title": "Extract root motion and add motion, stride and orientation warping",

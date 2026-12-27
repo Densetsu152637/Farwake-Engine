@@ -1,29 +1,39 @@
 {
   "acceptance": [
     {
+      "text": "Does a test show a skinned garment imported from a model staying within per-vertex max distance of its animated pose, with authored stiffness, damping and wind each changing its motion?",
       "done": false,
-      "origin": "phy-cloth-rope",
-      "text": "Does a test show a skinned garment imported from a model staying within per-vertex max distance of its animated pose?"
+      "origin": "phy-cloth-rope"
     },
     {
+      "text": "Does a test show ragdoll bone bodies acting as cloth proxies, with both edge and triangle contact stopping a body that passes between vertices, when enabled?",
       "done": false,
-      "origin": "phy-cloth-rope",
-      "text": "Does a test show ragdoll bone bodies acting as cloth proxies, including triangle or edge contact, when enabled?"
+      "origin": "phy-cloth-rope"
     },
     {
+      "text": "Does a test show self-collision and inter-cloth collision each keeping layers separated within a stated thickness and time budget?",
       "done": false,
-      "origin": "phy-cloth-rope",
-      "text": "Does a test show self and inter-cloth collision keeping layers separated within a stated thickness and time budget?"
+      "origin": "phy-cloth-rope"
     },
     {
+      "text": "Does a test show a rope or cable attached between sockets, between entities and between fixed world points, sagging under gravity within its length tolerance and swinging when an end moves?",
       "done": false,
-      "origin": "phy-cloth-rope",
-      "text": "Does a test show a rope or cable attached to two sockets, sagging under gravity within its length tolerance and rendering as a tube or line?"
+      "origin": "phy-cloth-rope"
     },
     {
+      "text": "Does a render draw-data test show the rope drawn both as a tube and as a ribbon following its particles?",
       "done": false,
-      "origin": "phy-cloth-rope",
-      "text": "Do `cargo test -p engine-xpbd --locked` determinism tests pass with the new options off?"
+      "origin": "phy-cloth-rope"
+    },
+    {
+      "text": "Does a test show garment vertex counts and rope segment counts over stated caps, and non-finite or negative max distances, rejected with typed errors before simulation?",
+      "done": false,
+      "origin": "phy-cloth-rope"
+    },
+    {
+      "text": "Do `cargo test -p engine-xpbd --locked` determinism tests pass with the new options off?",
+      "done": false,
+      "origin": "phy-cloth-rope"
     }
   ],
   "aliases": [],
@@ -47,8 +57,8 @@
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Simulates particle and weight data derived from imported models and project content, so counts and values must be bounded.",
   "size": "large",
   "status": "pending",
   "title": "Add skinned garment cloth, ragdoll cloth proxies, self-collision and a rope component",

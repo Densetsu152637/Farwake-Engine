@@ -1,24 +1,29 @@
 {
   "acceptance": [
     {
+      "text": "Does a test with injected costs show distant and low-significance animated entities updating at a reduced rate within a configured CPU budget, with correct accumulated time?",
       "done": false,
-      "origin": "plt-game-cpu",
-      "text": "Does a test show distant or low-significance animated entities updating at a reduced rate within a configured CPU budget, with correct accumulated time?"
+      "origin": "plt-game-cpu"
     },
     {
+      "text": "Does a test show a non-animated game system registered through the engine facade updating distant and low-significance entities at a reduced rate from the same significance scheduler and budget, with correct accumulated time?",
       "done": false,
-      "origin": "plt-game-cpu",
-      "text": "Does a test show a background task started through the engine facade resuming its continuation on the main thread at a tick boundary, and being cancelled when the runtime stops?"
+      "origin": "plt-game-cpu"
     },
     {
+      "text": "Does a test show a task started from the main thread through the engine facade running in the background and resuming its continuation on the main thread at a tick boundary, and being cancelled when the runtime stops?",
       "done": false,
-      "origin": "plt-game-cpu",
-      "text": "Does a test show tasks on one serial pipe never overlapping and running in submission order?"
+      "origin": "plt-game-cpu"
     },
     {
+      "text": "Does a test show tasks on one serial pipe never overlapping and running in submission order?",
       "done": false,
-      "origin": "plt-game-cpu",
-      "text": "With no significance component or budget, is every entity updated every tick as today?"
+      "origin": "plt-game-cpu"
+    },
+    {
+      "text": "Does a test show every entity, animated and not, updated every tick as today with no significance component or budget?",
+      "done": false,
+      "origin": "plt-game-cpu"
     }
   ],
   "aliases": [],
@@ -31,7 +36,7 @@
   "id": "plt-game-cpu",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes plt-119, plt-110, plt-109. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-sim/src/simulation/mod.rs; these are not path conflicts.",
+  "notes": "Priority medium. Closes plt-119, plt-110, plt-109. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-sim/src/simulation/mod.rs; these are not path conflicts. This node owns update throttling: the significance scheduler is a public API that other systems (ais-population) register their update rates with.",
   "paths": [
     "crates/engine-animation/src",
     "crates/engine-core/src",

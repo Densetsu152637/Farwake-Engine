@@ -1,0 +1,53 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "gam-text-script-debug",
+      "text": "Does `cargo test -p engine-script text_debug` show a breakpoint pausing a text script at a line, stepping over, into and out of a function and reading local and global variables, with behaviour and budgets unchanged when no debugger is attached?"
+    },
+    {
+      "done": false,
+      "origin": "gam-text-script-debug",
+      "text": "Does `cargo test -p engine-editor text_debug_session` against a play process set a breakpoint, pause, step, read variables and highlight the current line over the same fnd-play-channel handler as graph debugging?"
+    },
+    {
+      "done": false,
+      "origin": "gam-text-script-debug",
+      "text": "Does `cargo test -p engine-project text_debug_pause` show a paused text script holding the game at the same tick until resumed, and a disconnected editor releasing the pause?"
+    },
+    {
+      "done": false,
+      "origin": "gam-text-script-debug",
+      "text": "Does `cargo test -p engine-tooling text_debug_messages` show malformed, oversize and unknown debug messages and over-cap breakpoint counts and variable replies rejected or bounded, and no debug message accepted outside editor play?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "gam-script-authoring"
+  ],
+  "forest": "F-ast-play-debug",
+  "group": "gam",
+  "id": "gam-text-script-debug",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Split from gam-script-authoring; serves the text-script half of ast-122. Reuse its debug channel, handler and debugger controls, and the pause and step of edt-play-session; add no second channel. Text scripts run on Rhai: enable its debugging feature in engine-script. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. Registration lines allowed in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/mod.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-tooling/src/runtime_entry.rs, crates/engine-tooling/src/play_host.rs.",
+  "paths": [
+    "crates/engine-editor/src/controller/text_debug.rs",
+    "crates/engine-editor/src/portable/panels/text_debug.rs",
+    "crates/engine-project-logic/src/scripting/runtime",
+    "crates/engine-project-logic/src/scripting/text.rs",
+    "crates/engine-script/Cargo.toml",
+    "crates/engine-script/src/text",
+    "crates/engine-tooling/src/runtime_entry/script_debug.rs",
+    "docs/scripting.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds debugger commands that pause and inspect running text scripts over the play-session channel.",
+  "size": "large",
+  "status": "pending",
+  "title": "Debug text scripts with breakpoints, stepping and variable reading",
+  "tree": "ast-play-debug"
+}

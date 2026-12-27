@@ -1,34 +1,49 @@
 {
   "acceptance": [
     {
+      "text": "Does `cargo test -p engine-audio --test effects` confirm low, high and band pass and a parametric EQ band within stated tolerances, and an echo at the configured delay and feedback?",
       "done": false,
-      "origin": "aud-bus-effects",
-      "text": "Does `cargo test -p engine-audio --test effects` confirm the frequency response of low, high and band pass and a parametric EQ band within stated tolerances, and an echo at the configured delay and feedback?"
+      "origin": "aud-bus-effects"
     },
     {
+      "text": "Does the same test show low, high and band pass applied per source, per group and at the listener, each affecting only its scope?",
       "done": false,
-      "origin": "aud-bus-effects",
-      "text": "Does the same test show a compressor or limiter holding a hot signal under its ceiling, and a sidechain ducking the target group while the key group is audible, then releasing?"
+      "origin": "aud-bus-effects"
     },
     {
+      "text": "Does the same test show a compressor and a limiter each holding a hot signal under its ceiling, and a sidechain ducking the target group while the key group is audible, then releasing?",
       "done": false,
-      "origin": "aud-bus-effects",
-      "text": "Can a group or a single source send a chosen level to a return group and carry its own effect chain, as shown by a named test?"
+      "origin": "aud-bus-effects"
     },
     {
+      "text": "Does the same test show a group and a single source each sending a chosen level to a return group?",
       "done": false,
-      "origin": "aud-bus-effects",
-      "text": "Does a test show effect buffers preallocated, with their capacities unchanged by processing, and output bit-identical to before when no effect is authored?"
+      "origin": "aud-bus-effects"
     },
     {
+      "text": "Does the same test show a source and a group chain applying effects in authored order, with a different order giving different output and each bypassed effect having none?",
       "done": false,
-      "origin": "aud-bus-effects",
-      "text": "Does an engine-project test load a project whose mix declaration authors a group effect chain and a send, and hear both in offline output?"
+      "origin": "aud-bus-effects"
     },
     {
+      "text": "Does an engine-project test load from a project per-source filters and chain, a group chain, a listener filter and group and source sends, with order and bypass changing offline output?",
       "done": false,
-      "origin": "aud-bus-effects",
-      "text": "Does a test show non-finite or out-of-stated-range delay, feedback, frequency and Q values, more effects or sends than stated caps, and send cycles rejected with a typed error before any buffer is allocated?"
+      "origin": "aud-bus-effects"
+    },
+    {
+      "text": "Does an engine-project test load from a project an authored parametric EQ band, echo, compressor, limiter and sidechain ducking, and show each changing offline output?",
+      "done": false,
+      "origin": "aud-bus-effects"
+    },
+    {
+      "text": "Does a test show effect buffers preallocated with capacities unchanged by processing, and output bit-identical to before when no effect is authored?",
+      "done": false,
+      "origin": "aud-bus-effects"
+    },
+    {
+      "text": "Does a test show non-finite or out-of-range delay, feedback, frequency and Q values, more effects or sends than stated caps and send cycles rejected with a typed error before any buffer is allocated?",
+      "done": false,
+      "origin": "aud-bus-effects"
     }
   ],
   "aliases": [],
@@ -42,7 +57,7 @@
   "id": "aud-bus-effects",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes aud-044, aud-045, aud-046, aud-047, aud-033, aud-030, aud-051. Effects and sends are authored on the group declarations that aud-mix-tree adds; add no second mix declaration.",
+  "notes": "Priority high. Closes aud-044, aud-045, aud-046, aud-047, aud-033, aud-030, aud-051. Effects and sends are authored on the group declarations that aud-mix-tree adds; add no second mix declaration. Registration lines also allowed in: crates/engine-project/tests/media/main.rs (mod line).",
   "paths": [
     "crates/engine-audio/src/acoustic.rs",
     "crates/engine-audio/src/dsp",
@@ -53,7 +68,8 @@
     "crates/engine-project-core/src/acoustics",
     "crates/engine-project-core/src/schema/mix_tree.rs",
     "crates/engine-project/src/audio",
-    "crates/engine-project/src/audio.rs"
+    "crates/engine-project/src/audio.rs",
+    "crates/engine-project/tests/media/bus_effects.rs"
   ],
   "prs": [],
   "repos": [],

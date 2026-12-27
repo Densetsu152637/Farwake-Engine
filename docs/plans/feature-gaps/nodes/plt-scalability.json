@@ -1,29 +1,39 @@
 {
   "acceptance": [
     {
+      "text": "Does a test show switching a named preset at runtime changing view distance, shadow, texture, effect and foliage density, feature toggles and render scale as one set without restart, reported in pipeline status?",
       "done": false,
-      "origin": "plt-scalability",
-      "text": "Does a test show switching a named preset at runtime changing view distance, shadow, texture, effect and foliage density, feature toggles and render scale as one set without restart, reported in pipeline status?"
+      "origin": "plt-scalability"
     },
     {
+      "text": "Does a test show project-authored preset definitions loading as named sets, with the low tier selecting a reduced set of render passes and the high tier the full set on the same project?",
       "done": false,
-      "origin": "plt-scalability",
-      "text": "Does a test show one group overridden independently of the preset and surviving a save and reload of player settings?"
+      "origin": "plt-scalability"
     },
     {
+      "text": "Does a test show each of the view distance, shadow, texture, effect and foliage density groups overridden independently of the preset and surviving a save and reload of player settings?",
       "done": false,
-      "origin": "plt-scalability",
-      "text": "Does a test with fake adapter descriptions show device profile rules (platform and adapter match) and an opt-in hardware-tier default selecting presets, with a saved player choice taking precedence?"
+      "origin": "plt-scalability"
     },
     {
+      "text": "Does a test with fake adapter descriptions show device profile rules (platform and adapter match) and an opt-in hardware-tier default selecting presets, with a saved player choice taking precedence?",
       "done": false,
-      "origin": "plt-scalability",
-      "text": "Does a test show UI brightness changing UI nits independently of scene paper white, authored as a project setting?"
+      "origin": "plt-scalability"
     },
     {
+      "text": "Does a test show UI brightness changing UI nits independently of scene paper white, authored as a project setting?",
       "done": false,
-      "origin": "plt-scalability",
-      "text": "With no preset, profile or brightness set, is behaviour unchanged?"
+      "origin": "plt-scalability"
+    },
+    {
+      "text": "Does a UI test drive an HDR calibration screen with a reference pattern that adjusts scene paper white and UI brightness, applies them live and keeps them across a save and reload of player settings?",
+      "done": false,
+      "origin": "plt-scalability"
+    },
+    {
+      "text": "Do existing render and settings tests pass, showing behaviour unchanged with no preset, profile, calibration or brightness set?",
+      "done": false,
+      "origin": "plt-scalability"
     }
   ],
   "aliases": [],
@@ -37,7 +47,7 @@
   "id": "plt-scalability",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes plt-115, plt-116, plt-117, ren-009, ren-011, ren-046, ast-065. Expects: Render scale percentage and dynamic resolution come from roadmap node resolution (performance plan); tiers should use it when present.. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/runner.rs, crates/engine-project-core/src/rendering3d.rs, crates/engine-project-world/src/lib.rs, crates/engine-project/src/runtime/cull.rs, crates/engine-project/src/runtime/render3d.rs; these are not path conflicts. This node owns preset selection and one effect-density value; vfx-effect-scalability owns per-effect tier limits and reads that value. UI brightness and project device profile rules are defaulted manifest fields. UI nits are applied where UI is composed into the HDR frame, leaving scene paper white unchanged. Registration lines allowed in: crates/engine-desktop/src/renderer/render.rs.",
+  "notes": "[foundation] Priority high. Closes plt-115, plt-116, plt-117, ren-009, ren-011, ren-046, ast-065. Expects: Render scale percentage and dynamic resolution come from roadmap node resolution (performance plan); tiers should use it when present.. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/runner.rs, crates/engine-project-core/src/rendering3d.rs, crates/engine-project-world/src/lib.rs, crates/engine-project/src/runtime/cull.rs, crates/engine-project/src/runtime/render3d.rs; these are not path conflicts. This node owns preset selection and one effect-density value; vfx-effect-scalability owns per-effect tier limits and reads that value. UI brightness and project device profile rules are defaulted manifest fields. UI nits are applied where UI is composed into the HDR frame, leaving scene paper white unchanged. Registration lines allowed in: crates/engine-desktop/src/renderer/render.rs. The HDR calibration screen is in crates/engine-project-ui/src/hdr_calibration.rs. Registration lines also allowed in: crates/engine-project-ui/src/lib.rs.",
   "paths": [
     "crates/engine-desktop/src/hdr.rs",
     "crates/engine-desktop/src/pacing.rs",
@@ -58,7 +68,8 @@
     "crates/engine-desktop/src/renderer/sprite.rs",
     "crates/engine-desktop/src/renderer/particles.rs",
     "crates/engine-desktop/src/renderer/cache.rs",
-    "crates/engine-project-world/src/world/foliage"
+    "crates/engine-project-world/src/world/foliage",
+    "crates/engine-project-ui/src/hdr_calibration.rs"
   ],
   "prs": [],
   "repos": [],
