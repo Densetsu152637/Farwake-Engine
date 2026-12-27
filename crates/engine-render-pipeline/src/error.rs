@@ -51,6 +51,10 @@ pub enum Error {
     /// A GPU error scope captured a validation error.
     #[error("GPU validation: {0}")]
     Validation(String),
+    /// A GPU error scope captured an internal error, such as the driver's shader
+    /// compiler rejecting a shader that wgpu accepted.
+    #[error("GPU fault: {0}")]
+    Fault(String),
     /// Reading a mapped GPU readback buffer failed.
     #[error("reading {what}: {error:?}")]
     Readback {
@@ -116,6 +120,7 @@ impl Error {
             Self::Poisoned(what) => Self::Poisoned(what),
             Self::Wgsl(m) => Self::Wgsl(m.clone()),
             Self::Validation(m) => Self::Validation(m.clone()),
+            Self::Fault(m) => Self::Fault(m.clone()),
             Self::Context { message, source } => Self::Context {
                 message: message.clone(),
                 source: Self::replay_source(source.as_ref()),

@@ -145,15 +145,15 @@ pub use view::{
     Viewport, project,
 };
 
-/// Run `body` inside a validation error scope; a captured GPU validation
+/// Run `body` inside validation and internal error scopes; a captured GPU
 /// error fails the call.
 pub(crate) fn scoped<T>(device: &wgpu::Device, body: impl FnOnce() -> Result<T>) -> Result<T> {
-    let scope = device.push_error_scope(wgpu::ErrorFilter::Validation);
-    let result = body();
-    let captured = pollster::block_on(scope.pop());
+    use engine_render_wgpu::ScopedError;
+    let (result, captured) = engine_render_wgpu::capture_errors(device, body);
     let value = result?;
-    if let Some(error) = captured {
-        return Err(Error::Validation(error.to_string()));
+    match captured {
+        Some(ScopedError::Validation(error)) => Err(Error::Validation(error.to_string())),
+        Some(ScopedError::Fault(error)) => Err(Error::Fault(error.to_string())),
+        None => Ok(value),
     }
-    Ok(value)
 }
