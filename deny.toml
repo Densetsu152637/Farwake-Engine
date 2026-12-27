@@ -17,6 +17,10 @@ ignore = [
     { id = "RUSTSEC-2026-0370", reason = "zvariant: via accesskit_unix (Linux screen-reader bridge)" },
     { id = "RUSTSEC-2026-0371", reason = "zbus_names: via accesskit_unix (Linux screen-reader bridge)" },
     { id = "RUSTSEC-2026-0372", reason = "zvariant_derive: via accesskit_unix (Linux screen-reader bridge)" },
+    # zbus 5 stops reading its D-Bus connection on an unknown header field, so a
+    # local peer can cut the program off from the bus. Fixed in zbus 6.9.0. Remove
+    # this entry as soon as accesskit_unix (0.24.2 checked) uses that version.
+    { id = "RUSTSEC-2026-0724", reason = "zbus: via accesskit_unix (Linux screen-reader bridge); remove once it uses zbus >= 6.9.0" },
 ]
 
 [licenses]
