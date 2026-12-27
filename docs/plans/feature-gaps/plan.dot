@@ -460,7 +460,6 @@ digraph plan {
   "fnd-components-split" -> "lit-light-properties";
   "fnd-scene3d-split" -> "lit-light-properties";
   "fnd-scene-extract" -> "lit-light-properties";
-  "fnd-sequencer-tracks-split" -> "lit-light-properties";
   "fnd-scene3d-split" -> "lit-lightmap-shading";
   "lit-light-properties" -> "lit-lightmap-shading";
   "fnd-components-split" -> "lit-planar-translucent-reflections";

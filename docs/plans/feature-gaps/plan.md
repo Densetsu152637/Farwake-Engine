@@ -5,7 +5,7 @@
 
 ## Overview
 
-Nodes: 253. Revision: 102.
+Nodes: 253. Revision: 104.
 
 | Status | Nodes |
 | ------ | ----- |
@@ -135,7 +135,7 @@ Open gates: none.
 | lit-2d-shadows | Add 2D occluders, shadow casting and more 2D light shapes | pr | few-medium | pending | fnd-components-split, fnd-scene-extract |  |  |
 | lit-editor-tools | Add a light table, environment panel, lighting debug views and light piloting to the editor | pr | large | pending | edt-navigation, edt-shell-registries, lit-probe-volume, lit-screen-space, ren-debug-views |  |  |
 | lit-gpu-bake | Bake lightmaps on the GPU with progressive preview | pr | large | pending | edt-shell-registries, lit-lightmap-shading |  |  |
-| lit-light-properties | Add cookies, animated light textures, channels, source-size highlights, Kelvin and shadow caster modes | pr | large | pending | fnd-components-split, fnd-scene3d-split, fnd-scene-extract, fnd-sequencer-tracks-split |  |  |
+| lit-light-properties | Add cookies, animated light textures, channels, source-size highlights, Kelvin and shadow caster modes | pr | large | pending | fnd-components-split, fnd-scene3d-split, fnd-scene-extract |  |  |
 | lit-lightmap-shading | Light bakes from emissive materials and add directional, bicubic and shadowmask lightmaps | pr | large | pending | fnd-scene3d-split, lit-light-properties | yes |  |
 | lit-planar-translucent-reflections | Add planar reflections and scene reflections on water and translucent surfaces | pr | large | pending | fnd-components-split, fnd-scene3d-split, fnd-scene-extract, vfx-water-surface |  |  |
 | lit-probe-capture | Capture and prefilter light and reflection probes inside the engine, including runtime updates | pr | large | pending | fnd-scene3d-split |  |  |
@@ -814,7 +814,6 @@ graph TD
   n81 --> n118
   n84 --> n118
   n85 --> n118
-  n87 --> n118
   n84 --> n119
   n118 --> n119
   n81 --> n120
@@ -3733,19 +3732,19 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: no
-- Depends on: `fnd-components-split`, `fnd-scene3d-split`, `fnd-scene-extract`, `fnd-sequencer-tracks-split`
+- Depends on: `fnd-components-split`, `fnd-scene3d-split`, `fnd-scene-extract`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-desktop/src/renderer/scene3d/light.rs`, `crates/engine-desktop/src/renderer/scene3d/residency`, `crates/engine-project-core/src/lights.rs`, `crates/engine-project-core/src/rendering3d/frame.rs`, `crates/engine-project-core/src/rendering3d/mesh.rs`, `crates/engine-project-core/src/schema/components/mesh.rs`, `crates/engine-project-core/src/schema/light_docs.rs`, `crates/engine-project/src/runtime/render3d/light.rs`, `crates/engine-project/src/runtime/render3d/mesh.rs`, `crates/engine-render-pipeline/src/builtin/mesh`, `crates/engine-render-pipeline/src/builtin/mesh.rs`, `crates/engine-render-pipeline/src/instance_upload.rs`, `crates/engine-render-pipeline/src/instancing.rs`, `crates/engine-render-pipeline/src/lighting`, `crates/engine-render-pipeline/src/lights.rs`, `crates/engine-render-pipeline/src/pipeline/shadow.rs`, `crates/engine-render-pipeline/src/shadows.rs`, `crates/engine-render-pipeline/src/wgsl/brdf.wgsl`, `crates/engine-render-pipeline/src/wgsl/clusters.wgsl`, `crates/engine-render-pipeline/src/wgsl/lighting.wgsl`, `crates/engine-render-pipeline/src/wgsl/mesh.wgsl`, `crates/engine-sequencer/src/timeline/light.rs`, `crates/engine-tooling/src/lightmap/collect`
 - PRs: none
 - Issues: none
 
-> [foundation] Priority medium. Closes lit-007, lit-010, lit-011, lit-012, lit-114, lit-116. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-core/src/rendering3d.rs, crates/engine-project/src/runtime/render3d/light.rs, crates/engine-sequencer/src/timeline.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-world/src/sequencer/playback.rs, crates/engine-sequencer/src/timeline.rs; these are not path conflicts. lightmap/collect/digest.rs destructures DirectionalLight without a rest pattern, so new light or material fields must be handled there. Registration lines allowed in: crates/engine-render-pipeline/src/lib.rs, crates/engine-project-core/src/lib.rs, crates/engine-project/src/runtime/render3d.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.
+> [foundation] Priority medium. Closes lit-007, lit-010, lit-011, lit-012, lit-114, lit-116. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-core/src/rendering3d.rs, crates/engine-project/src/runtime/render3d/light.rs; these are not path conflicts. Sequence animation of light colour and intensity belongs to wld-sequence-tracks; add no light track here. lightmap/collect/digest.rs destructures DirectionalLight without a rest pattern, so new light or material fields must be handled there. Registration lines allowed in: crates/engine-render-pipeline/src/lib.rs, crates/engine-project-core/src/lib.rs, crates/engine-project/src/runtime/render3d.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.
 
 Acceptance:
 - [ ] Does a GPU image test show an authored, scrolling cookie modulating spot, point and directional lights?
 - [ ] Does a test show that a light on channel 2 neither lights nor shadows an object outside channel 2?
-- [ ] Does a sequencer test animate light colour and intensity, and a unit test convert Kelvin combined with a filter colour?
+- [ ] Does a unit test convert Kelvin combined with a filter colour?
 - [ ] Do image tests show wider point, spot and sun highlights with a larger source size, and correct shadows-only and two-sided caster modes?
 - [ ] Do existing light image tests pass unchanged when none of the new fields is set?
 
@@ -6694,14 +6693,14 @@ Acceptance:
 - Depends on: `fnd-scene-extract`, `fnd-sequencer-tracks-split`, `mat-params-instances`, `wld-entity-state`
 - Aliases: none
 - Repos: none
-- Paths: `crates/engine-project-core/src/sequencer`, `crates/engine-project-world/src/sequencer`, `crates/engine-project-world/src/sequencer.rs`, `crates/engine-project/src/runtime/render3d/post.rs`, `crates/engine-sequencer/src/sequence_tracks.rs`, `crates/engine-sequencer/src/timeline.rs`, `crates/engine-sequencer/src/timeline/property_tracks.rs`, `docs/cinematics.md`, `crates/engine-project-core/src/rendering3d/frame.rs`, `crates/engine-render-pipeline/src/builtin/sequence_fade.rs`, `crates/engine-desktop/src/renderer/mod.rs`
+- Paths: `crates/engine-desktop/src/renderer/mod.rs`, `crates/engine-project-core/src/rendering3d/frame.rs`, `crates/engine-project-core/src/sequencer`, `crates/engine-project-world/src/sequencer`, `crates/engine-project-world/src/sequencer.rs`, `crates/engine-project/src/runtime/render3d/post.rs`, `crates/engine-render-pipeline/src/builtin/sequence_fade.rs`, `crates/engine-sequencer/src/sequence_tracks.rs`, `crates/engine-sequencer/src/timeline.rs`, `crates/engine-sequencer/src/timeline/property_tracks.rs`, `docs/cinematics.md`
 - PRs: none
 - Issues: none
 
 > [foundation] Priority high. Closes wld-113, wld-058, wld-066, wld-065, wld-054, wld-117, wld-047, ani-036. Expects: Rendering: runtime writes to material and particle parameters. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-world/src/sequencer/playback.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-project/src/runtime/render3d/post.rs, crates/engine-sequencer/src/timeline.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/catalog.rs, crates/engine-project/src/runtime/lifecycle.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-sequencer/src/lib.rs; these are not path conflicts. This node adds the final-output colour fade. Registration lines allowed in: crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-project/src/runtime/render.rs, and existing SceneRenderFrame struct literals in other crates (only a new field with its default).
 
 Acceptance:
-- [ ] Do sequencer tests show float, vector, colour and boolean tracks driving a named component field such as light intensity, and restoring it on stop?
+- [ ] Do sequencer tests show float, vector, colour and boolean tracks driving named component fields, including light intensity and light colour, and restoring them on stop?
 - [ ] Do tests show activation and material-parameter tracks applying on play and after seek?
 - [ ] Does a readback test show a fade track reaching the authored colour in the final image, with no added pass when no fade is active?
 - [ ] Do tests show events for started, paused, stopped and finished, and markers with authored parameters and range events?

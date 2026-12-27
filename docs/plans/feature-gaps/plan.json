@@ -1288,6 +1288,22 @@
       "note": "moved mat-ui-light-textures to forest F-mat-scene-inputs",
       "op": "forest-move",
       "rev": 102
+    },
+    {
+      "check": 3,
+      "date": "2026-12-27",
+      "node": "lit-light-properties",
+      "note": "replaced lit-light-properties check 3",
+      "op": "replace-check",
+      "rev": 103
+    },
+    {
+      "check": 1,
+      "date": "2026-12-27",
+      "node": "wld-sequence-tracks",
+      "note": "replaced wld-sequence-tracks check 1",
+      "op": "replace-check",
+      "rev": 104
     }
   ],
   "schema": 3,
