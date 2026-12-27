@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Does an image test show particles and blended meshes receiving direct light and their own environment and probe indirect light at their position, not the opaque screen inputs?",
       "done": false,
-      "origin": "lit-translucent-particles"
+      "origin": "lit-translucent-particles",
+      "text": "Does an image test show particles and blended meshes receiving direct light and their own environment and probe indirect light at their position, not the opaque screen inputs?"
     },
     {
-      "text": "Does an image test show particles and a blended mesh darkening inside a shadow-map shadow, a volumetric fog shadow and a cloud shadow?",
       "done": false,
-      "origin": "lit-translucent-particles"
+      "origin": "lit-translucent-particles",
+      "text": "Does an image test show particles and a blended mesh darkening inside a shadow-map shadow, a volumetric fog shadow and a cloud shadow?"
     },
     {
-      "text": "Does an image test show both a translucent mesh and particles casting shadows?",
       "done": false,
-      "origin": "lit-translucent-particles"
+      "origin": "lit-translucent-particles",
+      "text": "Does an image test show both a translucent mesh and particles casting shadows?"
     },
     {
-      "text": "Does a test show quality settings selecting the translucent lighting mode and the translucent shadow casting mode, each changing the render as selected?",
       "done": false,
-      "origin": "lit-translucent-particles"
+      "origin": "lit-translucent-particles",
+      "text": "Does a test show quality settings selecting the translucent lighting mode and the translucent shadow casting mode, each changing the render as selected?"
     },
     {
-      "text": "Does a test show the vfx-cpu-particles-events particle lights, within their existing budget, lighting meshes and translucent surfaces, with optional shadows under the existing shadow budget?",
       "done": false,
-      "origin": "lit-translucent-particles"
+      "origin": "lit-translucent-particles",
+      "text": "Does a test show the vfx-cpu-particles-events particle lights, within their existing budget, lighting meshes and translucent surfaces, with optional shadows under the existing shadow budget?"
     },
     {
-      "text": "Are existing particle images unchanged by default in the particle render tests?",
       "done": false,
-      "origin": "lit-translucent-particles"
+      "origin": "lit-translucent-particles",
+      "text": "Are existing particle images unchanged by default in the particle render tests?"
     }
   ],
   "aliases": [],
@@ -38,6 +38,7 @@
     "lit-light-properties",
     "lit-probe-capture",
     "vfx-cpu-particles-events",
+    "vfx-effect-shaders",
     "vfx-emission-timing"
   ],
   "forest": "F-lit-planar-translucent-reflections",

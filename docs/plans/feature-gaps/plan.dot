@@ -522,6 +522,7 @@ digraph plan {
   "lit-light-properties" -> "lit-translucent-particles";
   "lit-probe-capture" -> "lit-translucent-particles";
   "vfx-cpu-particles-events" -> "lit-translucent-particles";
+  "vfx-effect-shaders" -> "lit-translucent-particles";
   "vfx-emission-timing" -> "lit-translucent-particles";
   "edt-anim-editors" -> "mat-authoring-diagnostics";
   "edt-shell-registries" -> "mat-authoring-diagnostics";
@@ -746,6 +747,7 @@ digraph plan {
   "lit-shared-wind" -> "vfx-particle-motion";
   "vfx-emission-timing" -> "vfx-particle-motion";
   "lit-translucent-particles" -> "vfx-particle-shading";
+  "mat-render-state" -> "vfx-particle-shading";
   "vfx-effect-shaders" -> "vfx-particle-shading";
   "vfx-particle-appearance" -> "vfx-particle-shading";
   "edt-shell-registries" -> "vfx-preview-templates";

@@ -120,7 +120,7 @@ Open gates: none.
 | vfx-module-stack | Add a reusable effect module stack with custom particle attributes | pr | large | pending | vfx-cpu-particles-events, vfx-effect-instances, vfx-particle-appearance, vfx-particle-motion | yes |  |
 | vfx-particle-appearance | Add per-particle variation, lifetime curves, alignment, flipbooks and mesh particles | pr | large | pending | fnd-scene-extract, vfx-emission-timing |  |  |
 | vfx-particle-motion | Add particle forces, scene wind, drag limits and collider or kill-volume interaction | pr | large | pending | fnd-scene-extract, lit-shared-wind, vfx-emission-timing |  |  |
-| vfx-particle-shading | Improve particle lighting, fading, sorting, distortion and motion vectors | pr | large | pending | lit-translucent-particles, vfx-effect-shaders, vfx-particle-appearance |  |  |
+| vfx-particle-shading | Improve particle lighting, fading, sorting, distortion and motion vectors | pr | large | pending | lit-translucent-particles, mat-render-state, vfx-effect-shaders, vfx-particle-appearance |  |  |
 | vfx-preview-templates | Add editor effect preview with stepping and a sample effect library | pr | few-medium | pending | edt-shell-registries, vfx-effect-instances, vfx-emission-timing, vfx-particle-appearance | yes |  |
 | vfx-screen-effects | Add staged full-screen passes with frame history, see-through highlight and screen fade or flash | pr | large | pending | fnd-script-builtins, mat-scene-inputs, ren-view-layers, wld-sequence-tracks | yes |  |
 | vfx-trails-lines | Add ribbon, trail, beam and scripted line rendering | pr | large | pending | fnd-components-split, fnd-scene-extract, fnd-script-builtins, vfx-emission-timing | yes |  |
@@ -148,7 +148,7 @@ Open gates: none.
 | lit-shared-wind | Add one scene wind with directional and radial sources for foliage, cloth and particles | pr | large | pending | fnd-components-split, vfx-emission-timing |  |  |
 | lit-sky-sources | Add HDRI, gradient, custom-material and celestial skies, a 2D cloud layer and sky capture for fog | pr | large | pending | fnd-components-split, fnd-scene-extract, lit-probe-capture, mat-texture-import | yes |  |
 | lit-time-of-day | Add a clock-driven day-night cycle for sun, sky, clouds and fog | pr | few-medium | pending | fnd-components-split, fnd-scene-extract, fnd-sequencer-tracks-split, lit-light-properties |  |  |
-| lit-translucent-particles | Light translucents and particles with probes and shadows and let particles emit lights | pr | large | pending | fnd-scene3d-split, lit-light-properties, lit-probe-capture, vfx-cpu-particles-events, vfx-emission-timing |  |  |
+| lit-translucent-particles | Light translucents and particles with probes and shadows and let particles emit lights | pr | large | pending | fnd-scene3d-split, lit-light-properties, lit-probe-capture, vfx-cpu-particles-events, vfx-effect-shaders, vfx-emission-timing |  |  |
 
 ## ast
 
@@ -877,6 +877,7 @@ graph TD
   n119 --> n132
   n122 --> n132
   n224 --> n132
+  n227 --> n132
   n229 --> n132
   n64 --> n133
   n76 --> n133
@@ -1101,6 +1102,7 @@ graph TD
   n129 --> n232
   n229 --> n232
   n132 --> n233
+  n141 --> n233
   n227 --> n233
   n231 --> n233
   n76 --> n234
@@ -4376,7 +4378,7 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: no
-- Depends on: `fnd-scene3d-split`, `lit-light-properties`, `lit-probe-capture`, `vfx-cpu-particles-events`, `vfx-emission-timing`
+- Depends on: `fnd-scene3d-split`, `lit-light-properties`, `lit-probe-capture`, `vfx-cpu-particles-events`, `vfx-effect-shaders`, `vfx-emission-timing`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-desktop/src/renderer/scene3d/light.rs`, `crates/engine-desktop/src/renderer/status.rs`, `crates/engine-project-core/src/lights.rs`, `crates/engine-project-core/src/particles/translucent_particles.rs`, `crates/engine-project-core/src/rendering3d/camera.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project-core/src/schema/post_docs.rs`, `crates/engine-render-pipeline/src/builtin/mesh.rs`, `crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs`, `crates/engine-render-pipeline/src/indirect`, `crates/engine-render-pipeline/src/particles`, `crates/engine-render-pipeline/src/pipeline/shadow.rs`, `crates/engine-render-pipeline/src/wgsl/lighting.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl`, `crates/engine-render-pipeline/src/wgsl/shadow.wgsl`
@@ -6800,7 +6802,7 @@ Acceptance:
 - Size: large
 - Status: pending
 - Security: no
-- Depends on: `lit-translucent-particles`, `vfx-effect-shaders`, `vfx-particle-appearance`
+- Depends on: `lit-translucent-particles`, `mat-render-state`, `vfx-effect-shaders`, `vfx-particle-appearance`
 - Aliases: none
 - Repos: none
 - Paths: `crates/engine-desktop/src/renderer/particles.rs`, `crates/engine-project-core/src/particles/particle_shading.rs`, `crates/engine-project-core/src/schema/particle_docs.rs`, `crates/engine-project/src/runtime/render3d/particles.rs`, `crates/engine-render-pipeline/src/builtin/mesh.rs`, `crates/engine-render-pipeline/src/builtin/mesh/draw.rs`, `crates/engine-render-pipeline/src/particles`, `crates/engine-render-pipeline/src/particles.rs`, `crates/engine-render-pipeline/src/particles/particle_shading.rs`, `crates/engine-render-pipeline/src/wgsl/motion.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_composite.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl`, `crates/engine-render-pipeline/src/wgsl/particles_order.wgsl`, `crates/engine-render-pipeline/tests/gpu_particles`, `docs/particles-particle-shading.md`, `docs/rendering-temporal.md`
