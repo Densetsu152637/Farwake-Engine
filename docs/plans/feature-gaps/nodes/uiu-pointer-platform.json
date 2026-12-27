@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Does a test show a node selecting, hiding or replacing the cursor, with the system cursor unchanged by default?",
       "done": false,
-      "origin": "uiu-pointer-platform",
-      "text": "Does a test show a node selecting, hiding or replacing the cursor, with the system cursor unchanged by default?"
+      "origin": "uiu-pointer-platform"
     },
     {
+      "text": "Does a test drive hover and click with a stick-controlled virtual cursor when enabled?",
       "done": false,
-      "origin": "uiu-pointer-platform",
-      "text": "Does a test drive hover and click with a stick-controlled virtual cursor when enabled?"
+      "origin": "uiu-pointer-platform"
     },
     {
+      "text": "With a fake host, does focusing a text input with a gamepad send one platform-keyboard request, and fall back to the gam-input-devices keyboard when the host refuses?",
       "done": false,
-      "origin": "uiu-pointer-platform",
-      "text": "Does focusing a text input with a gamepad request the platform keyboard (Steam or built-in), verified with a fake host?"
+      "origin": "uiu-pointer-platform"
     },
     {
+      "text": "Do injected OS text scale, contrast, motion and caption preferences reach the accessibility settings only when the project opts in?",
       "done": false,
-      "origin": "uiu-pointer-platform",
-      "text": "Do injected OS text scale, contrast, motion and caption preferences reach the accessibility settings only when the project opts in?"
+      "origin": "uiu-pointer-platform"
     }
   ],
   "aliases": [],
@@ -31,7 +31,7 @@
   "id": "uiu-pointer-platform",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes uiu-091, uiu-092, uiu-067, uiu-099. Expects: gamepad stick state from the input area.",
+  "notes": "Priority high. Closes uiu-091, uiu-092, uiu-067, uiu-099. Expects: gamepad stick state from the input area. The built-in on-screen keyboard is delivered by gam-input-devices. Do not add another; add only a platform-keyboard request that falls back to it. engine-desktop does not depend on engine-steam: publish the request through the runtime world, where the Steam plugin reads it. Registration lines allowed in: crates/engine-project-ui/src/ui_tree/mod.rs, crates/engine-project/src/runtime/mod.rs.",
   "paths": [
     "crates/engine-desktop/src/accessibility.rs",
     "crates/engine-desktop/src/input",
@@ -40,14 +40,27 @@
     "crates/engine-project-core/src/accessibility",
     "crates/engine-project-ui/src/ui_tree/interaction/pointer.rs",
     "crates/engine-project-ui/src/ui_tree/interaction/text_input.rs",
-    "crates/engine-steam/src/input.rs"
+    "crates/engine-steam/src/input.rs",
+    "crates/engine-project-core/src/ui_tree/root.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/frame.rs",
+    "crates/engine-project-core/src/ui_tree/render",
+    "crates/engine-desktop/src/runner/desktop.rs",
+    "crates/engine-desktop/Cargo.toml",
+    "crates/engine-project-core/src/accessibility.rs",
+    "crates/engine-project-ui/src/accessibility.rs",
+    "crates/engine-steam/src/backend.rs",
+    "crates/engine-steam/src/fake",
+    "crates/engine-steam/src/fake.rs",
+    "crates/engine-steam/src/real.rs",
+    "crates/engine-steam/src/plugin.rs"
   ],
   "prs": [],
   "repos": [],
   "security": false,
   "securityReason": "",
-  "size": "few-medium",
+  "size": "large",
   "status": "pending",
-  "title": "Add UI cursors, a gamepad virtual cursor, on-screen keyboard and OS accessibility preferences",
+  "title": "Add UI cursors, a gamepad virtual cursor, platform keyboard requests and OS accessibility preferences",
   "tree": "uiu-pointer-platform"
 }

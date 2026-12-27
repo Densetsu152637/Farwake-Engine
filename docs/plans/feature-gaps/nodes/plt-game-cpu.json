@@ -49,5 +49,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add significance-based update throttling and main-thread async helpers for game code",
-  "tree": "plt-game-cpu"
+  "tree": "ani-root-motion"
 }

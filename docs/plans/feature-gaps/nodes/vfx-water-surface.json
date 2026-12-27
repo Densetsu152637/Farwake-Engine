@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Do GPU tests in `cargo test -p engine-world-render --test gpu_water -- --ignored --test-threads=1` show scene reflections of geometry above the water?",
       "done": false,
-      "origin": "vfx-water-surface",
-      "text": "Do GPU tests in `cargo test -p engine-world-render --test gpu_water` show scene reflections of geometry above the water?"
+      "origin": "vfx-water-surface"
     },
     {
+      "text": "Does a test show fewer vertices at distance without cracks, and an ocean reaching the horizon when the camera moves?",
       "done": false,
-      "origin": "vfx-water-surface",
-      "text": "Does a test show fewer vertices at distance without cracks, and an ocean reaching the horizon when the camera moves?"
+      "origin": "vfx-water-surface"
     },
     {
+      "text": "Does a readback test show no water drawn inside an authored exclusion volume?",
       "done": false,
-      "origin": "vfx-water-surface",
-      "text": "Does a readback test show no water drawn inside an authored exclusion volume?"
+      "origin": "vfx-water-surface"
     },
     {
+      "text": "Do existing water bodies keep their current output with the new options off?",
       "done": false,
-      "origin": "vfx-water-surface",
-      "text": "Do existing water bodies keep their current output with the new options off?"
+      "origin": "vfx-water-surface"
     }
   ],
   "aliases": [],
@@ -29,12 +29,13 @@
   "id": "vfx-water-surface",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes vfx-077, vfx-083, vfx-085. Expects: environment map and screen-space reflection inputs from the renderer.",
+  "notes": "Priority high. Closes vfx-077, vfx-083, vfx-085. Expects: environment map and screen-space reflection inputs from the renderer. This node owns on-screen reflections on water; lit-planar-translucent-reflections reuses them. Registration lines allowed in: crates/engine-world-render/tests/gpu_water.rs (mod line, field defaults), struct field defaults in WaterRenderItem literals (crates/engine-desktop/src/renderer/fog.rs, crates/engine-desktop/tests/gpu_fog.rs, crates/engine-desktop/tests/gpu_clouds.rs).",
   "paths": [
     "crates/engine-project-core/src/world/water",
     "crates/engine-project-world/src/world/water",
     "crates/engine-world-render/src/water",
-    "docs/world-water.md"
+    "docs/world-water.md",
+    "crates/engine-world-render/tests/gpu_water"
   ],
   "prs": [],
   "repos": [],

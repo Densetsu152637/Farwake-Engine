@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Does a test show the collision generator added by geo-mesh-geometry also producing welded trimesh and convex hull colliders, with decomposition deterministic and within stated vertex and part limits, rejecting degenerate or oversize input with an error?",
       "done": false,
-      "origin": "phy-collision-authoring",
-      "text": "Does a test generate welded trimesh, convex hull and convex-decomposition colliders from an imported model, deterministically and within stated vertex and part limits, rejecting degenerate or oversize input with an error?"
+      "origin": "phy-collision-authoring"
     },
     {
+      "text": "Do editor tests show viewport handles resizing and moving box, ball, capsule and compound parts as undoable document commands?",
       "done": false,
-      "origin": "phy-collision-authoring",
-      "text": "Do editor tests show viewport handles resizing and moving box, ball, capsule and compound parts as undoable document commands?"
+      "origin": "phy-collision-authoring"
     },
     {
+      "text": "Does an editor test show true hull and mesh outlines, and queries and contacts from the editor preview Runtime stepped in process, with per-category toggles, off by default?",
       "done": false,
-      "origin": "phy-collision-authoring",
-      "text": "Does the editor viewport draw true hull and mesh outlines, queries and contacts with per-category toggles, off by default?"
+      "origin": "phy-collision-authoring"
     },
     {
+      "text": "Do existing scenes with inline shapes load and simulate unchanged?",
       "done": false,
-      "origin": "phy-collision-authoring",
-      "text": "Do existing scenes with inline shapes load and simulate unchanged?"
+      "origin": "phy-collision-authoring"
     }
   ],
   "aliases": [],
@@ -33,7 +33,7 @@
   "id": "phy-collision-authoring",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes phy-029, phy-119, phy-112. Expects: Asset pipeline area: access to imported model mesh data. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes phy-029, phy-119, phy-112. Expects: Asset pipeline area: access to imported model mesh data. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs; these are not path conflicts. Extend the geo-mesh-geometry generator; do not add a second one. Queries and contacts come from the editor preview Runtime stepped in process; no play process. Registration lines allowed in: crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs.",
   "paths": [
     "crates/engine-destruction/src",
     "crates/engine-editor/src/native",
@@ -44,7 +44,13 @@
     "crates/engine-project-sim/src/simulation/physics/bodies.rs",
     "crates/engine-project-sim/src/simulation/physics/debug_view.rs",
     "docs/editor-scene.md",
-    "docs/physics.md"
+    "docs/physics.md",
+    "crates/engine-project-core/src/model_import",
+    "crates/engine-project-core/src/model_import.rs",
+    "crates/engine-assets/src/import",
+    "crates/engine-mcp/src/tools/model_import.rs",
+    "crates/engine-editor/src/portable/panels/collision_authoring.rs",
+    "crates/engine-editor/src/portable/viewport/collision_authoring.rs"
   ],
   "prs": [],
   "repos": [],

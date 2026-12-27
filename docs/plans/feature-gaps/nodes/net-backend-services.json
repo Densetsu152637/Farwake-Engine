@@ -31,12 +31,18 @@
   "id": "net-backend-services",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes net-100, net-106. Expects: Steamworks app for live Steam leaderboard checks; tests use the fake backend.",
+  "notes": "Priority high. Closes net-100, net-106. Expects: Steamworks app for live Steam leaderboard checks; tests use the fake backend. Put new request groups in the protocol/ place that net-online-identity leaves; keep protocol.rs under the file-size limit. Registration lines allowed in: crates/engine-online/src/lib.rs.",
   "paths": [
     "crates/engine-online/src/client.rs",
     "crates/engine-online/src/protocol.rs",
     "crates/engine-online/src/service",
-    "crates/engine-steam/src"
+    "crates/engine-steam/src",
+    "crates/engine-online/src/service.rs",
+    "crates/engine-online/src/config.rs",
+    "crates/engine-online/src/limits.rs",
+    "crates/engine-online/src/protocol",
+    "crates/engine-online/src/bin/engine-online-server.rs",
+    "docs/online-services.md"
   ],
   "prs": [],
   "repos": [],

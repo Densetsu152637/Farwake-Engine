@@ -25,18 +25,22 @@
   "blockedReason": "",
   "depends": [
     "net-backend-services",
-    "net-social"
+    "net-social",
+    "uiu-pointer-platform"
   ],
   "forest": "F-plt-store-services",
   "group": "plt",
   "id": "plt-store-services",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes plt-084, plt-087, plt-089, plt-095, plt-122.",
+  "notes": "Priority medium. Closes plt-084, plt-087, plt-089, plt-095, plt-122. engine must depend on engine-online and enable engine-steam's `online` feature (or the adapter stops being feature gated). Keep the wasm32 build of engine unchanged (target-gate the dependency if needed), and keep default builds free of steamworks. Gamepad text input reuses the platform-keyboard request and Steam backend call of uiu-pointer-platform; only expose it through the store-neutral interface.",
   "paths": [
+    "crates/engine-online/Cargo.toml",
     "crates/engine-online/src",
     "crates/engine-online/src/lib.rs",
+    "crates/engine-steam/Cargo.toml",
     "crates/engine-steam/src",
+    "crates/engine/Cargo.toml",
     "crates/engine/src/lib.rs",
     "docs/online-services.md",
     "docs/steam.md"

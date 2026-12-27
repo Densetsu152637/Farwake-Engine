@@ -24,7 +24,7 @@
   "id": "uiu-events-playback",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes uiu-082, uiu-116, uiu-104. Expects: one-shot UI sound playback from the audio area.",
+  "notes": "Priority high. Closes uiu-082, uiu-116, uiu-104. Expects: one-shot UI sound playback from the audio area. Registration lines allowed in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-core/src/ui_tree/builder.rs, crates/engine-project-ui/src/ui_tree/mod.rs.",
   "paths": [
     "crates/engine-project-core/src/ui_tree/animation.rs",
     "crates/engine-project-core/src/ui_tree/binding",
@@ -32,7 +32,16 @@
     "crates/engine-project-ui/src/ui_tree/binding",
     "crates/engine-project-ui/src/ui_tree/interaction/widget_ops.rs",
     "crates/engine-project-ui/src/ui_tree/resolve.rs",
-    "crates/engine-project/src/runtime/events.rs"
+    "crates/engine-project/src/runtime/events.rs",
+    "crates/engine-project-core/src/ui_tree/style_schema.rs",
+    "crates/engine-project-core/src/ui_tree/schema.rs",
+    "crates/engine-project-core/src/ui_tree/root.rs",
+    "crates/engine-project-core/src/ui_tree/binding.rs",
+    "crates/engine-project-ui/src/ui_tree/binding.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/pointer.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/keyboard.rs",
+    "crates/engine-project-ui/src/ui_tree/world.rs"
   ],
   "prs": [],
   "repos": [],

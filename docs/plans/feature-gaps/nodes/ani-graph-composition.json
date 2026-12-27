@@ -19,11 +19,17 @@
       "done": false,
       "origin": "ani-graph-composition",
       "text": "Do flat graph documents behave as before?"
+    },
+    {
+      "done": false,
+      "origin": "ani-graph-composition",
+      "text": "Does a fan-out test show stated caps on sub-graph depth and total expanded nodes enforced with a typed error before compile or runtime swap?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "ani-clip-curves-sync",
     "ani-graph-core"
   ],
   "forest": "F-ani-constraints",
@@ -40,10 +46,10 @@
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Expands nested and linked graphs from project content.",
   "size": "large",
   "status": "pending",
   "title": "Add nested sub-state machines and linked swappable sub-graphs",
-  "tree": "ani-graph-composition"
+  "tree": "ani-constraints"
 }

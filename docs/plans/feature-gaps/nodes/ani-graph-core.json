@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Do new tests in crates/engine-animation/tests/graph.rs pass for compound conditions, exit time, clip-finished, any-state, triggers and restart-on-entry, with existing graph documents compiling and evaluating as before?",
       "done": false,
-      "origin": "ani-graph-core",
-      "text": "Do new tests in crates/engine-animation/tests/graph.rs pass for compound conditions, exit time, clip-finished, any-state, triggers and restart-on-entry, with existing graph documents compiling and evaluating as before?"
+      "origin": "ani-graph-core"
     },
     {
+      "text": "Does a test show inertialization selected per transition, while linear crossfade stays the default?",
       "done": false,
-      "origin": "ani-graph-core",
-      "text": "Does a test show inertialization selected per transition, while linear crossfade stays the default?"
+      "origin": "ani-graph-core"
     },
     {
+      "text": "Do tests in cargo test -p engine-project --test animation show state enter and exit events, per-player clip overrides and an AnimationPlayer crossfade duration that defaults to 0?",
       "done": false,
-      "origin": "ani-graph-core",
-      "text": "Do tests in cargo test -p engine-project --test animation show state enter and exit events, per-player clip overrides and an AnimationPlayer crossfade duration that defaults to 0?"
+      "origin": "ani-graph-core"
     },
     {
+      "text": "Does a test register a native pose node from outside engine-animation and load and evaluate a project graph asset that uses it?",
       "done": false,
-      "origin": "ani-graph-core",
-      "text": "Does a test register a native pose node from outside engine-animation and evaluate it in a graph?"
+      "origin": "ani-graph-core"
     }
   ],
   "aliases": [],
@@ -29,7 +29,7 @@
   "id": "ani-graph-core",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes ani-012, ani-014, ani-015, ani-025, ani-089, ani-107. No later node in this plan registers a new module in this node's files.",
+  "notes": "[foundation] Priority high. Closes ani-012, ani-014, ani-015, ani-025, ani-089, ani-107. No later node in this plan registers a new module in this node's files. Registration lines allowed in: crates/engine-animation/src/lib.rs.",
   "paths": [
     "crates/engine-animation/src/graph",
     "crates/engine-animation/src/player.rs",
@@ -37,7 +37,10 @@
     "crates/engine-project-core/src/simulation/types.rs",
     "crates/engine-project-sim/src/simulation/animation.rs",
     "crates/engine-project-sim/src/simulation/animation_graph.rs",
-    "docs/animation-graph.md"
+    "docs/animation-graph.md",
+    "crates/engine-project-core/src/graphs.rs",
+    "crates/engine-animation/tests",
+    "crates/engine-project/tests/animation"
   ],
   "prs": [],
   "repos": [],

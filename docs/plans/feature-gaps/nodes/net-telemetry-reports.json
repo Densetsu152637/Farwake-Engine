@@ -24,6 +24,11 @@
       "done": false,
       "origin": "net-telemetry-reports",
       "text": "Does a test show nothing uploaded without consent or an endpoint, and a deletion request removing that player's stored data?"
+    },
+    {
+      "done": false,
+      "origin": "net-telemetry-reports",
+      "text": "Do tests show the collector rejecting oversized, malformed and over-rate uploads before storing them, with stated per-upload, rate and total storage caps, and a deletion request honoured only with the unguessable per-install secret that uploaded the data?"
     }
   ],
   "aliases": [],
@@ -38,13 +43,13 @@
   "id": "net-telemetry-reports",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes net-124, net-113, net-104, net-128. Expects: Rendering area: screenshot capture callable from game code; A hosted collector for real deployment; tests use a local one.",
+  "notes": "Priority high. Closes net-124, net-113, net-104, net-128. Expects: Rendering area: screenshot capture callable from game code; A hosted collector for real deployment; tests use a local one. The collector and upload client live in crates/engine-telemetry; this node does not edit engine-online.",
   "paths": [
     "Cargo.toml",
     "crates/engine-log/src",
-    "crates/engine-online/src",
     "crates/engine-telemetry",
-    "crates/engine-tooling/src/runtime_entry.rs"
+    "crates/engine-tooling/src/runtime_entry.rs",
+    "crates/engine-tooling/Cargo.toml"
   ],
   "prs": [],
   "repos": [],

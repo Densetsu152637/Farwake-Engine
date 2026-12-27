@@ -23,13 +23,15 @@
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "gam-input-devices"
+  ],
   "forest": "F-uiu-drag-menus",
   "group": "uiu",
   "id": "uiu-screens-focus",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes uiu-011, uiu-013, uiu-087, uiu-090, uiu-095. Expects: per-player gamepad device identifiers from the input area.",
+  "notes": "Priority high. Closes uiu-011, uiu-013, uiu-087, uiu-090, uiu-095. Expects: per-player gamepad device identifiers from the input area. Use the player and device identity of gam-input-devices; add no second player or device model. Registration lines allowed in: crates/engine-project-ui/src/ui_tree/mod.rs.",
   "paths": [
     "crates/engine-desktop/src/input",
     "crates/engine-project-core/src/ui_tree/root.rs",
@@ -37,6 +39,7 @@
     "crates/engine-project-ui/src/ui_tree/interaction",
     "crates/engine-project-ui/src/ui_tree/interaction.rs",
     "crates/engine-project-ui/src/ui_tree/navigation.rs",
+    "crates/engine-project-ui/src/ui_tree/world.rs",
     "crates/engine-project/src/runtime/lifecycle.rs",
     "docs/game-ui.md"
   ],

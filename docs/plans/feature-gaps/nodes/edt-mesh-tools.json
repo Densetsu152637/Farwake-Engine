@@ -1,24 +1,19 @@
 {
   "acceptance": [
     {
+      "text": "Does the inspector preview a mesh with normal, UV, collision and bounds overlays and triangle counts?",
       "done": false,
-      "origin": "edt-mesh-tools",
-      "text": "Does the inspector preview a mesh with normal, UV, collision and bounds overlays and triangle counts?"
+      "origin": "edt-mesh-tools"
     },
     {
+      "text": "Can a user set LOD meshes and thresholds, import LODs and regenerate them from the editor, undoably?",
       "done": false,
-      "origin": "edt-mesh-tools",
-      "text": "Can a user set LOD meshes and thresholds, import LODs and regenerate them from the editor, undoably?"
+      "origin": "edt-mesh-tools"
     },
     {
+      "text": "Does an editor test generate a hull, decomposition or trimesh from the mesh inspector using the phy-collision-authoring generator and assign it to the entity undoably?",
       "done": false,
-      "origin": "edt-mesh-tools",
-      "text": "Does a test generate a convex hull, a decomposition and a trimesh from a mesh that load into physics?"
-    },
-    {
-      "done": false,
-      "origin": "edt-mesh-tools",
-      "text": "Can a generated collision shape be moved and resized with viewport handles?"
+      "origin": "edt-mesh-tools"
     }
   ],
   "aliases": [],
@@ -32,13 +27,14 @@
   "id": "edt-mesh-tools",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes edt-084, edt-085, edt-086. Expects: assets: import-time LOD generation from performance node mesh-levels, reused and not rebuilt. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts.",
+  "notes": "Priority high. Closes edt-084, edt-085, edt-086. Expects: assets: import-time LOD generation from performance node mesh-levels, reused and not rebuilt. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts. Reuse the generator and viewport handles of phy-collision-authoring. If performance mesh-levels has not landed, regenerate LODs with engine_mesh_lod::build_lod_chain. Regenerated LOD meshes are saved and registered as mesh assets by a SceneDocument method in document/mesh_tools.rs. Registration lines allowed in: crates/engine-editor/src/controller.rs, crates/engine-project/src/document.rs, crates/engine-project/src/lib.rs, crates/engine-editor/Cargo.toml (the engine-mesh-lod dependency line). The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it.",
   "paths": [
     "crates/engine-editor/src/portable/mesh_tools.rs",
     "crates/engine-mesh-lod/src",
     "crates/engine-project-core/src/rendering3d/mesh.rs",
-    "crates/engine-project-core/src/simulation/physics/types.rs",
-    "crates/engine-tooling/src/cli/mesh_tools.rs"
+    "crates/engine-tooling/src/cli/mesh_tools.rs",
+    "crates/engine-editor/src/controller/mesh_tools.rs",
+    "crates/engine-project/src/document/mesh_tools.rs"
   ],
   "prs": [],
   "repos": [],

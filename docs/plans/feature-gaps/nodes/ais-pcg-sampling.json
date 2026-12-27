@@ -31,7 +31,7 @@
   "id": "ais-pcg-sampling",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes ais-091, ais-092, ais-100. Expects: Assets: mesh triangle access from project models; Water and other spline users may later adopt the shared spline component. No later node in this plan registers a new module in this node's files.",
+  "notes": "[foundation] Priority high. Closes ais-091, ais-092, ais-100. Expects: Assets: mesh triangle access from project models; Water and other spline users may later adopt the shared spline component. No later node in this plan registers a new module in this node's files. Use the geo-splines component; do not add another. Acceptance 2 only verifies content placement through it.",
   "paths": [
     "crates/engine-mcp/src/tools/pcg.rs",
     "crates/engine-pcg/src",
@@ -45,6 +45,6 @@
   "securityReason": "",
   "size": "large",
   "status": "pending",
-  "title": "Add editable splines, wider PCG sampling and point attributes",
+  "title": "Add wider PCG sampling and point attributes on the existing spline component",
   "tree": "ais-pcg-sampling"
 }

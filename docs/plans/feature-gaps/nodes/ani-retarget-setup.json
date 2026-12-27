@@ -44,5 +44,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add automatic retarget mapping, retarget contact fixes and mirroring",
-  "tree": "ani-foot-ik"
+  "tree": "ani-constraints"
 }

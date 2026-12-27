@@ -104,6 +104,18 @@
       "title": "Ship downloadable packs and plugins with scenes, scripts and server delivery, activated at runtime"
     },
     {
+      "id": "F-ast-content-updates",
+      "pinned": false,
+      "repo": "",
+      "title": "Content-only updates and layout report"
+    },
+    {
+      "id": "F-ast-import-settings",
+      "pinned": false,
+      "repo": "",
+      "title": "Stored import settings and reimport"
+    },
+    {
       "id": "F-ast-play-debug",
       "pinned": false,
       "repo": "",
@@ -1204,6 +1216,94 @@
       "note": "replaced fnd-components-split check 1",
       "op": "replace-check",
       "rev": 90
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved fnd-scene3d-split to forest F-base-scene",
+      "op": "forest-move",
+      "rev": 91
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved fnd-play-channel to forest F-base-edt",
+      "op": "forest-move",
+      "rev": 92
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved plt-server-package to forest F-plt-server-build",
+      "op": "forest-move",
+      "rev": 93
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-ast-content-updates with ast-content-updates",
+      "op": "forest-add",
+      "rev": 94
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees ani-foot-ik and ani-constraints of forest F-ani-constraints",
+      "op": "forest-join",
+      "rev": 95
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees ast-app-packaging and plt-build-configs of forest F-ast-app-packaging",
+      "op": "forest-join",
+      "rev": 96
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees ast-import-settings and ast-content-cook of forest F-ast-content-cook",
+      "op": "forest-join",
+      "rev": 97
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved lit-translucent-particles to forest F-lit-planar-translucent-reflections",
+      "op": "forest-move",
+      "rev": 98
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-ast-import-settings with ast-import-settings",
+      "op": "forest-add",
+      "rev": 99
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees wld-world-build and geo-proxy-bake of forest F-geo-foliage-rendering",
+      "op": "forest-join",
+      "rev": 100
+    },
+    {
+      "date": "2026-12-27",
+      "note": "joined trees ais-live-debug and edt-anim-editors of forest F-ais-live-debug",
+      "op": "forest-join",
+      "rev": 101
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved mat-ui-light-textures to forest F-mat-scene-inputs",
+      "op": "forest-move",
+      "rev": 102
+    },
+    {
+      "check": 3,
+      "date": "2026-12-27",
+      "node": "lit-light-properties",
+      "note": "replaced lit-light-properties check 3",
+      "op": "replace-check",
+      "rev": 103
+    },
+    {
+      "check": 1,
+      "date": "2026-12-27",
+      "node": "wld-sequence-tracks",
+      "note": "replaced wld-sequence-tracks check 1",
+      "op": "replace-check",
+      "rev": 104
     }
   ],
   "schema": 3,

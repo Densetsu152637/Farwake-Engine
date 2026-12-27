@@ -3,7 +3,7 @@
     {
       "done": false,
       "origin": "plt-xr-host",
-      "text": "Does an offscreen GPU test render the scene through the engine renderer into two eye targets with distinct view poses?"
+      "text": "Does an offscreen GPU test drive the host's XrViewRenderer adapter, which calls the existing GpuRenderer::render_eyes, with two distinct XrView poses and read back two differing eye images of the game scene?"
     },
     {
       "done": false,
@@ -47,5 +47,5 @@
   "size": "large",
   "status": "pending",
   "title": "Run OpenXR from the engine host and render the game scene to both eyes",
-  "tree": "plt-xr-host"
+  "tree": "plt-scalability"
 }

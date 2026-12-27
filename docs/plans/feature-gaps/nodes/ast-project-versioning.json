@@ -19,6 +19,11 @@
       "done": false,
       "origin": "ast-project-versioning",
       "text": "Do overlapping edits produce a non-zero exit and a conflict report naming entity and field, without overwriting an input?"
+    },
+    {
+      "done": false,
+      "origin": "ast-project-versioning",
+      "text": "Do named tests show merge and upgrade inputs over the existing document size cap (16 MiB), over the entity and asset count caps or nested beyond a stated depth rejected with an error, with no file written?"
     }
   ],
   "aliases": [],
@@ -29,7 +34,7 @@
   "id": "ast-project-versioning",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority medium. Closes ast-120, ast-121. Expects: Other areas that change a document format register an upgrade step here instead of rejecting older schemas. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/files.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts.",
+  "notes": "[foundation] Priority medium. Closes ast-120, ast-121. Expects: Other areas that change a document format register an upgrade step here instead of rejecting older schemas. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/files.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts. The three-way merge is a public engine-project-core API for the editor to reuse.",
   "paths": [
     "crates/engine-project-core/src/schema/project.rs",
     "crates/engine-project-core/src/schema/project_versioning.rs",

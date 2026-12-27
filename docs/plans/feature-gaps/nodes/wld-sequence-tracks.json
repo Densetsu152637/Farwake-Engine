@@ -3,7 +3,7 @@
     {
       "done": false,
       "origin": "wld-sequence-tracks",
-      "text": "Do sequencer tests show float, vector, colour and boolean tracks driving a named component field such as light intensity, and restoring it on stop?"
+      "text": "Do sequencer tests show float, vector, colour and boolean tracks driving named component fields, including light intensity and light colour, and restoring them on stop?"
     },
     {
       "done": false,
@@ -13,7 +13,7 @@
     {
       "done": false,
       "origin": "wld-sequence-tracks",
-      "text": "Does a pixel or extraction test show a fade track reaching the authored colour, with no added pass when no fade is active?"
+      "text": "Does a readback test show a fade track reaching the authored colour in the final image, with no added pass when no fade is active?"
     },
     {
       "done": false,
@@ -39,12 +39,15 @@
   "id": "wld-sequence-tracks",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes wld-113, wld-058, wld-066, wld-065, wld-054, wld-117, wld-047, ani-036. Expects: Rendering: a screen colour fade applied in the final output, and runtime writes to material and particle parameters.. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-world/src/sequencer/playback.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-project/src/runtime/render3d/post.rs, crates/engine-sequencer/src/timeline.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/catalog.rs, crates/engine-project/src/runtime/lifecycle.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-sequencer/src/lib.rs; these are not path conflicts.",
+  "notes": "[foundation] Priority high. Closes wld-113, wld-058, wld-066, wld-065, wld-054, wld-117, wld-047, ani-036. Expects: Rendering: runtime writes to material and particle parameters. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-world/src/sequencer/playback.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-project/src/runtime/render3d/post.rs, crates/engine-sequencer/src/timeline.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/catalog.rs, crates/engine-project/src/runtime/lifecycle.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-sequencer/src/lib.rs; these are not path conflicts. This node adds the final-output colour fade. Registration lines allowed in: crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-project/src/runtime/render.rs, and existing SceneRenderFrame struct literals in other crates (only a new field with its default).",
   "paths": [
+    "crates/engine-desktop/src/renderer/mod.rs",
+    "crates/engine-project-core/src/rendering3d/frame.rs",
     "crates/engine-project-core/src/sequencer",
     "crates/engine-project-world/src/sequencer",
     "crates/engine-project-world/src/sequencer.rs",
     "crates/engine-project/src/runtime/render3d/post.rs",
+    "crates/engine-render-pipeline/src/builtin/sequence_fade.rs",
     "crates/engine-sequencer/src/sequence_tracks.rs",
     "crates/engine-sequencer/src/timeline.rs",
     "crates/engine-sequencer/src/timeline/property_tracks.rs",

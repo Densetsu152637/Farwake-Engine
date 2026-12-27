@@ -8,7 +8,7 @@
     {
       "done": false,
       "origin": "geo-tilemap-features",
-      "text": "Does a test show an animated tile advancing frames and a scripted tile rule choosing its tile?"
+      "text": "Does a test show an animated tile advancing frames and a tile rule supplied as a Rust callback choosing its tile?"
     },
     {
       "done": false,
@@ -23,13 +23,15 @@
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "phy-2d-collision"
+  ],
   "forest": "F-aud-video-playback",
   "group": "geo",
   "id": "geo-tilemap-features",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes geo-104, geo-106, geo-107, geo-105. Expects: Scripting area: a callback hook for custom tile logic.",
+  "notes": "Priority high. Closes geo-104, geo-106, geo-107, geo-105. Isometric chunks must give extraction a back-to-front order across chunks; add a project-world test for two adjacent chunks. The custom tile logic is a Rust callback. Registration lines allowed in: crates/engine-mcp/src/tools/tilemap.rs. Isometric and hexagonal collision uses the phy-2d-collision polygon tile path; add no second polygon collision.",
   "paths": [
     "crates/engine-mcp/src/tools/tilemap",
     "crates/engine-project-core/src/world/tilemap",

@@ -13,12 +13,17 @@
     {
       "done": false,
       "origin": "ast-content-cook",
-      "text": "Do round-trip tests show quantized meshes and reduced animation keys staying within declared error bounds?"
+      "text": "Do round-trip tests show quantized meshes and quantized animation keys staying within declared error bounds?"
     },
     {
       "done": false,
       "origin": "ast-content-cook",
       "text": "Does a general compression codec reject corrupt and over-limit input before allocating, in named tests?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-cook",
+      "text": "Does a test load a project cooked with cooking on in the runtime, with its meshes and clips within the stated error bounds of the authored ones?"
     }
   ],
   "aliases": [],
@@ -29,13 +34,15 @@
   "id": "ast-content-cook",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ast-033, ast-049, ast-050, ast-054, ast-055, ast-056. Expects: performance/block-textures for compressed texture output; optimisation-0.12/asset-pack for the cooked payload format. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/lib.rs; these are not path conflicts.",
+  "notes": "Priority medium. Closes ast-033, ast-049, ast-050, ast-054, ast-055, ast-056. Expects: performance/block-textures for compressed texture output; optimisation-0.12/asset-pack for the cooked payload format. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/lib.rs; these are not path conflicts. Put the general compression codec and its limits in engine-assets as a public API (flate2 is already used by engine-tooling); ast-content-archive and other nodes reuse it. Opt in to cooking through a new `project cook` subcommand or a manifest-free packaging API; do not change the existing package flag parsing in cli/project.rs. Registration lines allowed in: crates/engine-tooling/Cargo.toml (dependency line). Keyframe reduction belongs to ani-clip-curves-sync; add none here. The quantized key decoder in quantize.rs decodes to the existing Clip. Registration lines allowed in: crates/engine-animation/src/lib.rs and crates/engine-project-core/src/simulation/clip.rs (one call that decodes a cooked clip).",
   "paths": [
-    "crates/engine-animation/src/clip.rs",
+    "crates/engine-animation/src/quantize.rs",
     "crates/engine-assets/src",
     "crates/engine-project-core/src/content/loaders.rs",
     "crates/engine-tooling/src/content_cook.rs",
-    "crates/engine-tooling/src/packaging.rs"
+    "crates/engine-tooling/src/packaging.rs",
+    "crates/engine-assets/Cargo.toml",
+    "crates/engine-tooling/src/cli/content_cook.rs"
   ],
   "prs": [],
   "repos": [],

@@ -25,12 +25,13 @@
   "id": "ast-crash-native",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes no feature by itself.",
+  "notes": "Priority high. Closes no feature by itself. Start-up code in runtime_entry.rs installs the handler and picks up the previous record.",
   "paths": [
     "Cargo.toml",
     "crates/engine-log/Cargo.toml",
     "crates/engine-log/src",
-    "docs/coding-standards.md"
+    "docs/coding-standards.md",
+    "crates/engine-tooling/src/runtime_entry.rs"
   ],
   "prs": [],
   "repos": [],

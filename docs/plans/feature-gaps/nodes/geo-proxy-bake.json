@@ -29,7 +29,7 @@
   "id": "geo-proxy-bake",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes geo-022, geo-023, geo-013, mat-116. Expects: world-lods and world-cache integrated (proxy selection and persistence); Streaming area: proxies for non-partitioned scenes only if it owns scene grouping. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/lib.rs; these are not path conflicts.",
+  "notes": "Priority medium. Closes geo-022, geo-023, geo-013, mat-116. Expects: world-lods and world-cache integrated (proxy selection and persistence); Streaming area: proxies for non-partitioned scenes only if it owns scene grouping. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/lib.rs; these are not path conflicts. Record the proxy albedo and normal textures as optional serde-default fields of HlodProxy, so existing manifests load unchanged. Registration lines allowed in: crates/engine-tooling/Cargo.toml (engine-mesh-lod and engine-streaming dependencies), crates/engine-mcp/Cargo.toml, crates/engine-streaming/src/lib.rs, crates/engine-mcp/src/tools/streaming.rs, and existing HlodProxy struct literals (tests, examples). The build registers the baked textures as project texture assets so resolve_texture finds them, and the runtime applies them to the proxy MeshRenderer. wld-world-build reuses this baker and these fields.",
   "paths": [
     "crates/engine-desktop/src/renderer/scene3d/lod.rs",
     "crates/engine-lightmap/src",
@@ -41,7 +41,8 @@
     "crates/engine-render-pipeline/src/builtin/mesh/proxy_bake.rs",
     "crates/engine-render-pipeline/src/wgsl/lit.wgsl",
     "crates/engine-tooling/src/proxy_bake.rs",
-    "docs/streaming.md"
+    "docs/streaming.md",
+    "crates/engine-streaming/src/manifest.rs"
   ],
   "prs": [],
   "repos": [],

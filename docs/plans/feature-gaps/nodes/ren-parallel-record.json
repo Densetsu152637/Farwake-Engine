@@ -24,12 +24,15 @@
   "id": "ren-parallel-record",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ren-016. Expects: The CPU task pool from engine-cpu.",
+  "notes": "Priority medium. Closes ren-016. Expects: The CPU task pool from engine-cpu. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it.",
   "paths": [
     "crates/engine-render-pipeline/src/pipeline/shadow",
     "crates/engine-render-pipeline/src/pipeline/shadow.rs",
     "crates/engine-render-pipeline/src/pipeline/view.rs",
-    "crates/engine-render-pipeline/src/pipeline/view_stages.rs"
+    "crates/engine-render-pipeline/src/pipeline/view_stages.rs",
+    "crates/engine-render-pipeline/Cargo.toml",
+    "crates/engine-render-pipeline/benches",
+    "crates/engine-render-pipeline/src/pipeline.rs"
   ],
   "prs": [],
   "repos": [],

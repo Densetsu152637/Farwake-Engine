@@ -29,12 +29,15 @@
   "id": "aud-voice-channels",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes aud-076, aud-081. Expects: networking area: a reliable lane for text messages; hosted voice service is out of scope.",
+  "notes": "Priority medium. Closes aud-076, aud-081. Expects: networking area: a reliable lane for text messages; hosted voice service is out of scope. New public channel and text functions are re-exported by name in networking/mod.rs. Text length and rate limits, if configurable, go in the networking settings.",
   "paths": [
     "crates/engine-net-voice/src",
     "crates/engine-project-net/src/networking/delta",
     "crates/engine-project-net/src/networking/voice.rs",
-    "docs/networking-voice.md"
+    "docs/networking-voice.md",
+    "crates/engine-project-net/src/networking/mod.rs",
+    "crates/engine-project-net/src/networking/delta.rs",
+    "crates/engine-project-core/src/networking/settings.rs"
   ],
   "prs": [],
   "repos": [],

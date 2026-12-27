@@ -19,6 +19,11 @@
       "done": false,
       "origin": "net-social",
       "text": "Does a fake-Steam test show friends, presence and a join request surfaced to the game?"
+    },
+    {
+      "done": false,
+      "origin": "net-social",
+      "text": "Do tests show stated caps in OnlineLimits on friends, blocks, pending requests and invites per user (incoming and outgoing), party size and total stored entries, with over-limit requests refused with a typed error and pending invites expiring?"
     }
   ],
   "aliases": [],
@@ -37,7 +42,15 @@
     "crates/engine-online/src/matchmaking.rs",
     "crates/engine-online/src/protocol.rs",
     "crates/engine-online/src/service",
-    "crates/engine-steam/src"
+    "crates/engine-steam/src",
+    "crates/engine-online/src/service.rs",
+    "crates/engine-online/src/lib.rs",
+    "crates/engine-online/src/lobby.rs",
+    "crates/engine-online/src/lobby",
+    "crates/engine-online/src/protocol",
+    "crates/engine-online/src/limits.rs",
+    "crates/engine-online/src/limiter.rs",
+    "docs/online-services.md"
   ],
   "prs": [],
   "repos": [],

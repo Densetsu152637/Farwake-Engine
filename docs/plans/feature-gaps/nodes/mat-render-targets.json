@@ -29,6 +29,9 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-components-split",
+    "fnd-scene3d-split",
+    "fnd-scene-extract",
     "fnd-script-builtins"
   ],
   "forest": "F-mat-render-targets",
@@ -36,16 +39,25 @@
   "id": "mat-render-targets",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes mat-096, mat-097, mat-098, mat-105.",
+  "notes": "Priority high. Closes mat-096, mat-097, mat-098, mat-105. Script draw requests reach the renderer through the scene frame; the drawing itself goes in engine-desktop/src/renderer/render_targets.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
   "paths": [
     "crates/engine-desktop/src/renderer/mod.rs",
     "crates/engine-desktop/src/renderer/render.rs",
+    "crates/engine-desktop/src/renderer/render_targets.rs",
+    "crates/engine-desktop/src/renderer/scene3d/upload.rs",
     "crates/engine-desktop/src/runner.rs",
     "crates/engine-project-core/src/rendering3d/camera.rs",
+    "crates/engine-project-core/src/rendering3d/frame.rs",
     "crates/engine-project-core/src/rendering3d/streams.rs",
+    "crates/engine-project-core/src/schema/components",
+    "crates/engine-project-core/src/schema/docs.rs",
     "crates/engine-project-core/src/scripting",
+    "crates/engine-project-logic/src/scripting",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/camera.rs",
     "crates/engine-render-pipeline/src/context.rs",
-    "crates/engine-render-pipeline/src/readback.rs"
+    "crates/engine-render-pipeline/src/readback.rs",
+    "crates/engine-render-pipeline/src/streams.rs"
   ],
   "prs": [],
   "repos": [],

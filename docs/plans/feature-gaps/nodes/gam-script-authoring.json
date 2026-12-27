@@ -13,12 +13,12 @@
     {
       "done": false,
       "origin": "gam-script-authoring",
-      "text": "Does a headless editor test bind a widget event to a target and function picked in the inspector and see it fire in play?"
+      "text": "Does a headless editor test bind a widget event to a target and function picked in the inspector, and does a Runtime built from the saved document fire it?"
     },
     {
       "done": false,
       "origin": "gam-script-authoring",
-      "text": "Does a test show a changed script or graph file reloading in play with state kept, and a failed compile keeping the old version?"
+      "text": "Does a test show a changed script or graph file reloading in play with state kept, a failed compile keeping the old version, and no watching or reload outside editor play?"
     },
     {
       "done": false,
@@ -29,8 +29,11 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "edt-anim-editors",
+    "edt-inspector",
     "edt-shell-registries",
     "fnd-editor-controller-modules",
+    "fnd-play-channel",
     "gam-time-timers"
   ],
   "forest": "F-ast-play-debug",
@@ -38,14 +41,26 @@
   "id": "gam-script-authoring",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes gam-038, gam-036, gam-047, gam-039. Expects: State-preserving hot patching of native Rust is out of scope; native changes still rebuild and restart. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes gam-038, gam-036, gam-047, gam-039. Expects: State-preserving hot patching of native Rust is out of scope; native changes still rebuild and restart. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs; these are not path conflicts. reload_asset already exists in scripting/runtime/reload.rs; extend it to keep state. Watching is off unless the run is editor play: the editor sends changed script sources to the play process and a handler in runtime_entry/script_reload.rs applies them. The listed test files are there only to update EventBinding struct literals. Use the fnd-play-channel transport and handler registry. Additive hook lines also allowed in crates/engine-tooling/src/runtime_entry.rs and crates/engine-tooling/src/play_host.rs. Put the event binding inspector UI in portable/panels/script_authoring.rs; inspector.rs gets only a one-line call into it. Additive hook lines also allowed in crates/engine-editor/src/portable/panels/inspector.rs.",
   "paths": [
+    "crates/engine-desktop/src/runner/desktop/pipelined_tests.rs",
+    "crates/engine-desktop/tests/headless_runner.rs",
     "crates/engine-editor-graph/src",
     "crates/engine-editor/src/controller/script_authoring.rs",
     "crates/engine-editor/src/portable/graph.rs",
     "crates/engine-editor/src/portable/panels/script_authoring.rs",
+    "crates/engine-project-core/src/events.rs",
+    "crates/engine-project-core/src/graphs.rs",
+    "crates/engine-project-core/src/schema/docs.rs",
+    "crates/engine-project-core/src/scripting",
     "crates/engine-project-logic/src/scripting/runtime",
+    "crates/engine-project-logic/src/scripting/runtime.rs",
+    "crates/engine-project-logic/src/scripting/text.rs",
+    "crates/engine-project/src/runtime/events.rs",
+    "crates/engine-project/tests/physics/physics_ragdoll.rs",
     "crates/engine-script/src/graph",
+    "crates/engine-script/src/text",
+    "crates/engine-tooling/src/runtime_entry/script_reload.rs",
     "docs/editor-hot-reload.md",
     "docs/visual-scripting.md"
   ],

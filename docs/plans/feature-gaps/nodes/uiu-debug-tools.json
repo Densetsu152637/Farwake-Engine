@@ -31,12 +31,14 @@
   "id": "uiu-debug-tools",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes uiu-002, uiu-110, uiu-112. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/ui_tree/stylesheet.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes uiu-002, uiu-110, uiu-112. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/ui_tree/stylesheet.rs; these are not path conflicts. inspect_rules.rs is a child module of stylesheet so it can read the private rule data. Registration lines allowed in: crates/engine-project-core/src/ui_tree/stylesheet.rs, crates/engine-project-ui/src/ui_tree/mod.rs, crates/engine-project-ui/src/ui_tree/interaction.rs, crates/engine-project-ui/src/ui_tree/world.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-project/src/runtime/render.rs, crates/engine-project/src/runtime/lifecycle.rs, crates/engine-desktop/src/runner/desktop.rs.",
   "paths": [
     "crates/engine-desktop/src/runner.rs",
     "crates/engine-mcp/src/tools/ui.rs",
     "crates/engine-project-ui/src/ui_tree/inspect.rs",
-    "crates/engine-project-ui/src/ui_tree/interaction/api.rs"
+    "crates/engine-project-ui/src/ui_tree/interaction/api.rs",
+    "crates/engine-project-core/src/ui_tree/stylesheet/inspect_rules.rs",
+    "crates/engine-project-ui/src/ui_tree/debug_overlay.rs"
   ],
   "prs": [],
   "repos": [],

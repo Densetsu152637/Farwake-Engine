@@ -8,7 +8,7 @@
     {
       "done": false,
       "origin": "lit-planar-translucent-reflections",
-      "text": "Do water and glass show on-screen scene reflections, falling back to probe or sky off screen?"
+      "text": "Does glass show on-screen scene reflections with probe or sky fallback off screen, and does water (reusing the vfx-water-surface reflections) show the planar reflector and the same fallback?"
     },
     {
       "done": false,
@@ -24,6 +24,9 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-components-split",
+    "fnd-scene3d-split",
+    "fnd-scene-extract",
     "vfx-water-surface"
   ],
   "forest": "F-lit-planar-translucent-reflections",
@@ -31,13 +34,25 @@
   "id": "lit-planar-translucent-reflections",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes lit-072, lit-075. Expects: Coordinate with the water area on water.wgsl.",
+  "notes": "Priority high. Closes lit-072, lit-075. Expects: Coordinate with the water area on water.wgsl. vfx-water-surface owns on-screen reflections on water; reuse them and write no second water screen-space trace. Registration lines allowed in: crates/engine-project-core/src/rendering3d.rs, crates/engine-project-core/src/rendering3d/frame.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-desktop/src/renderer/mod.rs, crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-render-pipeline/src/shader.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
   "paths": [
+    "crates/engine-desktop/src/renderer/planar_reflection.rs",
+    "crates/engine-desktop/src/renderer/render.rs",
+    "crates/engine-desktop/src/renderer/scene3d/camera.rs",
+    "crates/engine-desktop/src/renderer/scene3d/material.rs",
     "crates/engine-desktop/src/renderer/ssr.rs",
     "crates/engine-project-core/src/rendering3d/camera.rs",
+    "crates/engine-project-core/src/rendering3d/planar_reflection.rs",
+    "crates/engine-project-core/src/schema/components/planar_reflection.rs",
+    "crates/engine-project/src/runtime/render3d/planar_reflection.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/glass.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
+    "crates/engine-render-pipeline/src/builtin/planar_reflection.rs",
     "crates/engine-render-pipeline/src/builtin/ssr.rs",
     "crates/engine-render-pipeline/src/pipeline/view_stages.rs",
     "crates/engine-render-pipeline/src/wgsl/glass.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/planar_reflection.wgsl",
     "crates/engine-render-pipeline/src/wgsl/ssr.wgsl",
     "crates/engine-world-render/src/water"
   ],

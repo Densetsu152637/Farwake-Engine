@@ -24,6 +24,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "ani-graph-composition",
     "net-replication-objects"
   ],
   "forest": "F-net-physics-prediction",
@@ -31,20 +32,25 @@
   "id": "net-remote-presentation",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes net-050, net-051, net-120. Expects: Animation area: a readable and settable set of animation graph parameters and states on an entity.",
+  "notes": "Priority high. Closes net-050, net-051, net-120. This node adds the readable and settable graph parameters and state on the entity and permits animation players on remote replicas only when animation sync is configured, keeping today's refusal otherwise (POSE_WRITERS in replica.rs and attach.rs, and the replica check in animation_graph.rs). Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project-core/src/simulation/descriptors.rs, crates/engine-project-core/src/simulation/mod.rs, crates/engine-project-net/src/networking/mod.rs.",
   "paths": [
     "crates/engine-network/src/state.rs",
     "crates/engine-project-core/src/networking",
+    "crates/engine-project-core/src/simulation/types.rs",
+    "crates/engine-project-net/src/networking/attach.rs",
     "crates/engine-project-net/src/networking/delta",
+    "crates/engine-project-net/src/networking/delta.rs",
     "crates/engine-project-net/src/networking/registry.rs",
     "crates/engine-project-net/src/networking/replica.rs",
-    "crates/engine-project-net/src/networking/snapshot.rs"
+    "crates/engine-project-net/src/networking/snapshot.rs",
+    "crates/engine-project-sim/src/simulation/animation.rs",
+    "crates/engine-project-sim/src/simulation/animation_graph.rs"
   ],
   "prs": [],
   "repos": [],
   "security": true,
   "securityReason": "Decodes new replicated animation data from the network.",
-  "size": "few-medium",
+  "size": "large",
   "status": "pending",
   "title": "Sync animation, configure transform replication, and smooth or extrapolate remote replicas",
   "tree": "net-remote-presentation"

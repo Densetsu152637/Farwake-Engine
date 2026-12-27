@@ -1,0 +1,35 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "fnd-scene3d-split",
+      "text": "Do camera, light, material, mesh and upload code live in renderer/scene3d/{camera,light,material,mesh,upload}.rs, with scene3d.rs left as module declarations, re-exports and shared types?"
+    },
+    {
+      "done": false,
+      "origin": "fnd-scene3d-split",
+      "text": "Is the split mechanical: no behaviour change and all existing engine-desktop tests passing unchanged in `cargo test -p engine-desktop --locked`?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-scene",
+  "group": "ren",
+  "id": "fnd-scene3d-split",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Mechanical split so scene3d writers stop writing one file. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-desktop/src/renderer/scene3d.rs; these are not path conflicts.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/scene3d",
+    "crates/engine-desktop/src/renderer/scene3d.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Split the desktop 3D scene renderer into modules by concern",
+  "tree": "fnd-scene3d-split"
+}

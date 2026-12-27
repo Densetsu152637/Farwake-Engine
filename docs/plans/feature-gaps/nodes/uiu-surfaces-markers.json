@@ -19,6 +19,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "aud-video-playback",
     "mat-render-targets",
     "uiu-paint-api"
   ],
@@ -27,13 +28,14 @@
   "id": "uiu-surfaces-markers",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes uiu-084, uiu-085, uiu-115. Expects: camera projection from the rendering area.",
+  "notes": "Priority high. Closes uiu-084, uiu-085, uiu-115. Expects: camera projection from the rendering area. Reuse the UI stream texture resolution and stream-texture draw of aud-video-playback for the third acceptance line; add no second one.",
   "paths": [
     "crates/engine-project-core/src/ui_tree/render/node.rs",
     "crates/engine-project-core/src/ui_tree/world_panel",
     "crates/engine-project-core/src/world_text",
     "crates/engine-project-ui/src/ui_tree/world.rs",
     "crates/engine-project-ui/src/ui_tree/world_panel.rs",
+    "crates/engine-project/src/runtime/render.rs",
     "crates/engine-project/src/video.rs",
     "crates/engine-ui-render/src",
     "docs/video.md"

@@ -30,6 +30,7 @@
   "blockedReason": "",
   "depends": [
     "ani-clip-curves-sync",
+    "fnd-script-builtins",
     "phy-character-modes"
   ],
   "forest": "F-ani-2d-skeletal",
@@ -37,12 +38,15 @@
   "id": "ani-root-motion",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ani-042, ani-043, ani-045, ani-046, ani-047, phy-066, phy-073. Expects: Character controller movement input from the physics area. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-logic/src/scripting/builtins.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes ani-042, ani-043, ani-045, ani-046, ani-047, phy-066, phy-073. Expects: Character controller movement input from the physics area. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-logic/src/scripting/builtins.rs; these are not path conflicts. Declare the root-delta script built-ins in the new root_motion.rs modules through the fnd-script-builtins registration; do not add their bodies to builtins.rs. Registration lines allowed in: crates/engine-project-core/src/scripting/mod.rs, crates/engine-project-core/src/scripting/functions.rs, crates/engine-project-logic/src/scripting/mod.rs.",
   "paths": [
     "crates/engine-animation/src",
     "crates/engine-animation/src/clip.rs",
     "crates/engine-animation/src/graph",
+    "crates/engine-project-core/src/scripting/root_motion.rs",
+    "crates/engine-project-core/src/simulation/descriptors.rs",
     "crates/engine-project-core/src/simulation/types.rs",
+    "crates/engine-project-logic/src/scripting/root_motion.rs",
     "crates/engine-project-sim/src/simulation/animation.rs",
     "crates/engine-project-sim/src/simulation/animation_graph.rs",
     "crates/engine-project-sim/src/simulation/mod.rs",

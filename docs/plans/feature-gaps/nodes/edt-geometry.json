@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Do unit tests generate box, sphere, cylinder, plane, stairs and arch meshes with valid normals and UVs from parameters?",
       "done": false,
-      "origin": "edt-geometry",
-      "text": "Do unit tests generate box, sphere, cylinder, stairs and arch meshes with valid normals and UVs from parameters?"
+      "origin": "edt-geometry"
     },
     {
+      "text": "Can a harness test draw a polygon, extrude it and place a blockout on a grid, each as one undo step?",
       "done": false,
-      "origin": "edt-geometry",
-      "text": "Can a harness test draw a polygon, extrude it and place a blockout on a grid, each as one undo step?"
+      "origin": "edt-geometry"
     },
     {
+      "text": "Do merge, mirror, array and align operations on selected objects give the expected transforms or merged mesh?",
       "done": false,
-      "origin": "edt-geometry",
-      "text": "Do merge, mirror, array and align operations on selected objects give the expected transforms or merged mesh?"
+      "origin": "edt-geometry"
     },
     {
+      "text": "Does a test in crates/engine build and modify a mesh through engine::mesh_edit and reject input over the vertex limit?",
       "done": false,
-      "origin": "edt-geometry",
-      "text": "Can a game script build and modify a mesh through the public library within bounded vertex limits?"
+      "origin": "edt-geometry"
     }
   ],
   "aliases": [],
@@ -31,12 +31,15 @@
   "id": "edt-geometry",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes edt-083, edt-074, edt-075, edt-076, edt-082. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/viewport.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes edt-083, edt-074, edt-075, edt-076, edt-082. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/viewport.rs; these are not path conflicts. This node owns the primitive generators. Expose them through crates/engine-project-core/src/rendering3d/geometry.rs, which geo-mesh-geometry calls. Generated and extruded meshes are saved and registered as mesh assets by a new SceneDocument method in document/geometry.rs, following document/graph.rs, because no EditOperation adds an asset. Registration lines allowed in: crates/engine-editor/Cargo.toml, crates/engine-project-core/Cargo.toml and crates/engine/Cargo.toml (engine-mesh-edit dependency lines), crates/engine/src/lib.rs, crates/engine-project-core/src/rendering3d.rs, crates/engine-project/src/document.rs, crates/engine-editor/src/controller.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it.",
   "paths": [
     "Cargo.toml",
     "crates/engine-editor/src/portable/viewport/geometry.rs",
     "crates/engine-mesh-edit",
-    "crates/engine-project-core/src/rendering3d/geometry.rs"
+    "crates/engine-project-core/src/rendering3d/geometry.rs",
+    "crates/engine/tests/mesh_edit.rs",
+    "crates/engine-editor/src/controller/geometry.rs",
+    "crates/engine-project/src/document/geometry.rs"
   ],
   "prs": [],
   "repos": [],

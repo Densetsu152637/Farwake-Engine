@@ -29,7 +29,7 @@
   "id": "uiu-text-layout",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes uiu-060, uiu-061, uiu-062, uiu-064.",
+  "notes": "Priority high. Closes uiu-060, uiu-061, uiu-062, uiu-064. Mirroring is opt-in through a UiRoot field that defaults to off. Registration lines allowed in: crates/engine-project/src/runtime/lifecycle.rs (only a new UiTickContext field), crates/engine-text/src/lib.rs.",
   "paths": [
     "crates/engine-locale/src/locale.rs",
     "crates/engine-project-core/src/ui_tree/layout",
@@ -38,7 +38,15 @@
     "crates/engine-project-ui/src/ui_tree/shaped_text",
     "crates/engine-text/src/layout",
     "crates/engine-text/src/layout.rs",
-    "crates/engine-text/src/shape.rs"
+    "crates/engine-text/src/shape.rs",
+    "crates/engine-project-core/src/ui_tree/layout.rs",
+    "crates/engine-project-core/src/ui_tree/root.rs",
+    "crates/engine-project-core/src/ui_tree/render",
+    "crates/engine-project-core/src/ui_tree/stylesheet.rs",
+    "crates/engine-project-core/src/ui_tree/style_schema.rs",
+    "crates/engine-project-ui/src/ui_tree/world.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/frame.rs"
   ],
   "prs": [],
   "repos": [],

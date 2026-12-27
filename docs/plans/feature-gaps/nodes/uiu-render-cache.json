@@ -19,6 +19,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "geo-2d-drawing",
     "uiu-paint-api"
   ],
   "forest": "F-uiu-render-cache",
@@ -26,7 +27,7 @@
   "id": "uiu-render-cache",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes uiu-106, uiu-107, uiu-111.",
+  "notes": "Priority medium. Closes uiu-106, uiu-107, uiu-111. Reuse the draw merging of geo-2d-drawing and extend it to UI draws; add no second batcher.",
   "paths": [
     "crates/engine-desktop/src/renderer/sprite/build.rs",
     "crates/engine-project-core/src/ui_tree/render",

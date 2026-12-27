@@ -32,14 +32,15 @@
   "id": "ais-navmesh-tiles",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ais-045, ais-047, ais-050. Expects: World: streaming cell load and unload notifications.",
+  "notes": "Priority medium. Closes ais-045, ais-047, ais-050. Expects: World: streaming cell load and unload notifications. project-world reaches tile rebuild, load and unload through public engine-project-sim functions defined in navigation.rs or crowds.rs. Tile size is a serde-default field of BakeSettings. Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project/src/simulation/mod.rs.",
   "paths": [
     "crates/engine-navigation/src/navmesh",
     "crates/engine-navigation/src/navmesh.rs",
     "crates/engine-project-sim/src/simulation/crowds.rs",
     "crates/engine-project-sim/src/simulation/navigation.rs",
     "crates/engine-project-world/src/world/streaming",
-    "docs/navigation.md"
+    "docs/navigation.md",
+    "crates/engine-project-core/src/simulation/navmesh.rs"
   ],
   "prs": [],
   "repos": [],

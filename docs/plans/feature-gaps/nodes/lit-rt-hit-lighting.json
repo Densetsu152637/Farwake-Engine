@@ -24,17 +24,29 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "lit-lightmap-shading"
+    "fnd-scene3d-split",
+    "lit-lightmap-shading",
+    "lit-rt-geometry"
   ],
   "forest": "F-lit-probe-shapes",
   "group": "lit",
   "id": "lit-rt-hit-lighting",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes lit-040, lit-045, lit-074, lit-078, lit-083. Expects: A Vulkan ray-query GPU under the hardware lock; Coordinate with the path-tracing node camera (in progress), which edits the same RT scene.",
+  "notes": "Priority high. Closes lit-040, lit-045, lit-074, lit-078, lit-083. Expects: A Vulkan ray-query GPU under the hardware lock; Coordinate with the path-tracing node camera (in progress), which edits the same RT scene. Reuse the textured RT material bindings added by lit-rt-geometry; add no second set. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
   "paths": [
     "crates/engine-desktop/src/renderer/rt",
+    "crates/engine-desktop/src/renderer/rt.rs",
+    "crates/engine-desktop/src/renderer/rt.wgsl",
+    "crates/engine-desktop/src/renderer/scene3d/light.rs",
+    "crates/engine-project-core/src/lights.rs",
     "crates/engine-project-core/src/raytracing.rs",
+    "crates/engine-project-core/src/schema/light_docs.rs",
+    "crates/engine-render-pipeline/src/lighting",
+    "crates/engine-render-pipeline/src/lights.rs",
+    "crates/engine-render-pipeline/src/targets.rs",
+    "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/view.wgsl",
     "crates/engine-render-rt/src"
   ],
   "prs": [],

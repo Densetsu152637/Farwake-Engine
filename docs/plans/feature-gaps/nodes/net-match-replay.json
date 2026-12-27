@@ -31,11 +31,12 @@
   "id": "net-match-replay",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes net-114, net-115. Expects: Camera controls for free viewing from the project runtime.",
+  "notes": "Priority medium. Closes net-114, net-115. Expects: Camera controls for free viewing from the project runtime. Public record and playback calls are exported through the networking module. Registration lines allowed in: crates/engine-project-net/src/networking/delta.rs and mod.rs (module and re-export lines), crates/engine-project/tests/network/main.rs.",
   "paths": [
     "crates/engine-net-replication/src",
     "crates/engine-project-net/src/networking/delta",
-    "crates/engine-project-net/src/networking/lane.rs"
+    "crates/engine-project-net/src/networking/lane.rs",
+    "crates/engine-project/tests/network/match_replay.rs"
   ],
   "prs": [],
   "repos": [],

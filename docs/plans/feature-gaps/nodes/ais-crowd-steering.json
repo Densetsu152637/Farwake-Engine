@@ -31,12 +31,13 @@
   "id": "ais-crowd-steering",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ais-054, ais-055.",
+  "notes": "Priority medium. Closes ais-054, ais-055. Keep the AgentDesc and CrowdSettings shapes, which existing tests build with struct literals; add per-agent settings through new methods.",
   "paths": [
     "crates/engine-navigation/src/crowd",
     "crates/engine-navigation/src/crowd.rs",
     "crates/engine-project-core/src/simulation/types.rs",
-    "crates/engine-project-sim/src/simulation/crowds.rs"
+    "crates/engine-project-sim/src/simulation/crowds.rs",
+    "crates/engine-project-core/src/simulation/descriptors.rs"
   ],
   "prs": [],
   "repos": [],

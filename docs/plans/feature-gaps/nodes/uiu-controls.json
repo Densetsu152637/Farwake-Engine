@@ -31,7 +31,7 @@
   "id": "uiu-controls",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes uiu-026, uiu-027, uiu-028, uiu-122, uiu-124.",
+  "notes": "Priority medium. Closes uiu-026, uiu-027, uiu-028, uiu-122, uiu-124. Registration lines allowed in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-core/src/ui_tree/builder.rs, crates/engine-project-ui/src/ui_tree/mod.rs.",
   "paths": [
     "crates/engine-project-core/src/ui_tree/binding/value.rs",
     "crates/engine-project-core/src/ui_tree/layout",
@@ -39,7 +39,17 @@
     "crates/engine-project-core/src/ui_tree/text_edit.rs",
     "crates/engine-project-core/src/ui_tree/widget.rs",
     "crates/engine-project-ui/src/ui_tree/accessibility",
-    "crates/engine-project-ui/src/ui_tree/interaction"
+    "crates/engine-project-ui/src/ui_tree/interaction",
+    "crates/engine-project-core/src/ui_tree/schema.rs",
+    "crates/engine-project-core/src/ui_tree/selector.rs",
+    "crates/engine-project-core/src/ui_tree/style.rs",
+    "crates/engine-project-core/src/ui_tree/stylesheet.rs",
+    "crates/engine-project-core/src/ui_tree/layout.rs",
+    "crates/engine-project-core/src/ui_tree/binding/component.rs",
+    "crates/engine-project-ui/src/ui_tree/binding/widget.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs",
+    "crates/engine-project-ui/src/ui_tree/accessibility.rs",
+    "crates/engine-project-ui/src/ui_tree/localize.rs"
   ],
   "prs": [],
   "repos": [],

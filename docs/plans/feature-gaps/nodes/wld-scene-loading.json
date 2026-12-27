@@ -43,7 +43,7 @@
   "id": "wld-scene-loading",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes wld-003, wld-004, wld-005, wld-006, gam-123, gam-078. Expects: Runtime I/O: background scene reads on the worker pool (optimisation-0.12 runtime-io, asset-runtime).; Networking: a travel hook for attached sessions; networked travel may stay refused if not supported..",
+  "notes": "Priority high. Closes wld-003, wld-004, wld-005, wld-006, gam-123, gam-078. Expects: Runtime I/O: background scene reads on the worker pool (optimisation-0.12 runtime-io, asset-runtime).; Networking: a travel hook for attached sessions; networked travel may stay refused if not supported.. Add a new scene-load effect and capability, denied by default and set through ScriptCapabilities. Registration lines allowed in: crates/engine-project/src/runtime/construct.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-logic/src/scripting/mod.rs.",
   "paths": [
     "crates/engine-assets/src",
     "crates/engine-project-core/src/runtime/resources.rs",
@@ -54,7 +54,8 @@
     "crates/engine-project-world/src/world/streaming",
     "crates/engine-project/src/runtime/lifecycle.rs",
     "crates/engine-project/src/runtime/scene.rs",
-    "docs/streaming.md"
+    "docs/streaming.md",
+    "crates/engine-script/src/host.rs"
   ],
   "prs": [],
   "repos": [],

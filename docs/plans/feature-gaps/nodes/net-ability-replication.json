@@ -26,11 +26,14 @@
   "id": "net-ability-replication",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes net-126.",
+  "notes": "Priority medium. Closes net-126. The bridge between gameplay and networking lives in engine-project (runtime/ability_replication.rs); layer crates must not import each other (scripts/ci/check-project-layers.sh). Owner-only data uses the existing replication conditions. Registration lines allowed in: crates/engine-project-net/src/networking/delta.rs and mod.rs (re-exports), crates/engine-project/src/runtime/mod.rs, lifecycle.rs and construct.rs, crates/engine-project/tests/network/main.rs.",
   "paths": [
     "crates/engine-gameplay/src/ability",
     "crates/engine-project-logic/src/gameplay",
-    "crates/engine-project-net/src/networking/delta"
+    "crates/engine-project-net/src/networking/delta",
+    "crates/engine-project/src/runtime/ability_replication.rs",
+    "crates/engine-project/tests/network/ability_replication.rs",
+    "crates/engine-project-core/src/networking/components.rs"
   ],
   "prs": [],
   "repos": [],

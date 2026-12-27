@@ -20,11 +20,12 @@
   "id": "plt-server-signals",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes no feature by itself.",
+  "notes": "Priority medium. Closes no feature by itself. Registration lines allowed in: Cargo.toml (workspace dependency line, only if a new dependency is approved).",
   "paths": [
     "crates/engine-desktop/Cargo.toml",
     "crates/engine-desktop/src/runner/headless.rs",
-    "docs/platforms.md"
+    "docs/platforms.md",
+    "docs/coding-standards.md"
   ],
   "prs": [],
   "repos": [],

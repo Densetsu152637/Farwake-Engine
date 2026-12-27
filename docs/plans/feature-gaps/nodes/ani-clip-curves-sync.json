@@ -31,13 +31,17 @@
   "id": "ani-clip-curves-sync",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes ani-024, ani-035, ani-090. No later node in this plan registers a new module in this node's files.",
+  "notes": "[foundation] Priority high. Closes ani-024, ani-035, ani-090. No later node in this plan registers a new module in this node's files. Keyframe reduction is requested through the model import settings (import_model and the MCP import tool). Registration lines allowed in: crates/engine-animation/src/lib.rs.",
   "paths": [
     "crates/engine-animation/src/clip.rs",
     "crates/engine-animation/src/graph",
     "crates/engine-project-core/src/model_import/generate.rs",
     "crates/engine-project-core/src/simulation/clip.rs",
-    "docs/animation-graph.md"
+    "docs/animation-graph.md",
+    "crates/engine-project-core/src/simulation/imported.rs",
+    "crates/engine-project-core/src/model_import.rs",
+    "crates/engine-mcp/src/tools/model_import.rs",
+    "crates/engine-project-sim/src/simulation/animation_graph.rs"
   ],
   "prs": [],
   "repos": [],

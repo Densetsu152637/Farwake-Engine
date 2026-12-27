@@ -31,14 +31,18 @@
   "id": "geo-terrain-surface",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes geo-056, geo-059.",
+  "notes": "Priority high. Closes geo-056, geo-059. The eight-layer limit is MAX_LAYERS in engine-terrain/src/heightfield.rs, also used by the component validation and the GPU upload arrays; layer textures reach the renderer through ResolvedLayer in the project-world terrain service. Registration lines allowed in: crates/engine-terrain/src/lib.rs.",
   "paths": [
     "crates/engine-project-core/src/world/terrain",
     "crates/engine-terrain/src/brush.rs",
     "crates/engine-terrain/src/lod.rs",
     "crates/engine-terrain/src/mesh.rs",
     "crates/engine-world-render/src/terrain",
-    "crates/engine-world-render/src/terrain.rs"
+    "crates/engine-world-render/src/terrain.rs",
+    "crates/engine-terrain/src/heightfield.rs",
+    "crates/engine-terrain/src/heightfield",
+    "crates/engine-terrain/src/asset.rs",
+    "crates/engine-project-world/src/world/terrain"
   ],
   "prs": [],
   "repos": [],

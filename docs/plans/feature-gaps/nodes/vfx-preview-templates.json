@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
+      "text": "Do editor tests show play, pause, restart and single-step of a selected effect without modifying the saved scene?",
       "done": false,
-      "origin": "vfx-preview-templates",
-      "text": "Do editor tests show play, pause, restart and single-step of a selected effect without modifying the saved scene?"
+      "origin": "vfx-preview-templates"
     },
     {
+      "text": "Does a named engine-mcp test play, pause, restart and step an effect in a headless preview session using the same controller as the editor, without modifying the saved scene?",
       "done": false,
-      "origin": "vfx-preview-templates",
-      "text": "Can the same preview controls be driven through a named MCP tool test?"
+      "origin": "vfx-preview-templates"
     },
     {
+      "text": "Do the shipped smoke, fire, sparks, dust, explosion and rain-splash templates pass project validation in a named test?",
       "done": false,
-      "origin": "vfx-preview-templates",
-      "text": "Do the shipped smoke, fire, sparks, dust, explosion and rain-splash templates pass project validation in a named test?"
+      "origin": "vfx-preview-templates"
     },
     {
+      "text": "Are existing templates and scenes unchanged unless an effect is added?",
       "done": false,
-      "origin": "vfx-preview-templates",
-      "text": "Are existing templates and scenes unchanged unless an effect is added?"
+      "origin": "vfx-preview-templates"
     }
   ],
   "aliases": [],
@@ -33,14 +33,17 @@
   "id": "vfx-preview-templates",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes vfx-112, vfx-008. Expects: editor viewport able to drive the particle tick. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/particles.rs, crates/engine-editor/src/portable/mod.rs, crates/engine-mcp/src/tools/mod.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes vfx-112, vfx-008. Expects: editor viewport able to drive the particle tick. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/particles.rs, crates/engine-editor/src/portable/mod.rs, crates/engine-mcp/src/tools/mod.rs; these are not path conflicts. The preview controller lives in engine-project and both editor and MCP use it; the MCP tool drives its own headless session, not a running editor. The editor preview is a one-shot offscreen render today: advance particles through engine-desktop backend.rs. Registration lines allowed in: crates/engine-project/src/runtime/mod.rs.",
   "paths": [
     "crates/engine-editor/src/native",
     "crates/engine-editor/src/portable/preview_templates.rs",
     "crates/engine-mcp/src/tools/preview_templates.rs",
     "docs/particles-preview-templates.md",
     "examples",
-    "templates/game"
+    "templates/game",
+    "crates/engine-desktop/src/backend.rs",
+    "crates/engine-editor/src/portable/mod.rs",
+    "crates/engine-project/src/runtime/effect_preview.rs"
   ],
   "prs": [],
   "repos": [],

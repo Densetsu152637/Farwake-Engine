@@ -8,11 +8,6 @@
     {
       "done": false,
       "origin": "vfx-water-flow",
-      "text": "Does a test show opted-in water bodies carving the terrain heights deterministically?"
-    },
-    {
-      "done": false,
-      "origin": "vfx-water-flow",
       "text": "Does a loopback test show a client water clock converging to the server clock and rejecting non-finite or out-of-range values?"
     },
     {
@@ -23,20 +18,25 @@
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "geo-spline-terrain",
+    "net-session-lifecycle",
+    "vfx-water-interaction",
+    "vfx-water-surface"
+  ],
   "forest": "F-gam-ability-extensions",
   "group": "vfx",
   "id": "vfx-water-flow",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes vfx-075, vfx-076, vfx-079, vfx-087. Expects: terrain height editing; server-to-client replicated state.",
+  "notes": "Priority medium. Closes vfx-075, vfx-079, vfx-087. Expects: server-to-client replicated state. Game replication is wired in engine-project-net, which does not depend on engine-project-world (home of WaterClock): put the replicated clock data in engine-project-core/src/world/water and add no such dependency. Touch engine-net-replication only if a generic feature is needed, and then report it. The drawn river blend must match the sampled height. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (current map reference validation), crates/engine-project/src/world/water.rs (re-export). Terrain carving is owned by geo-spline-terrain; add no second carve. It also edits engine-water/src/river.rs, so this node follows it. Derive the client water time from the synchronized server-tick clock of net-session-lifecycle; add no second clock sync; keep the non-finite and out-of-range rejection.",
   "paths": [
     "crates/engine-mcp/src/tools/water.rs",
-    "crates/engine-net-replication/src",
     "crates/engine-project-core/src/world/water",
-    "crates/engine-project-world/src/world/terrain",
+    "crates/engine-project-net/src/networking",
     "crates/engine-project-world/src/world/water",
     "crates/engine-water/src",
+    "crates/engine-world-render/src/water",
     "docs/world-water.md"
   ],
   "prs": [],
@@ -45,6 +45,6 @@
   "securityReason": "Adds a replicated server-to-client water clock, a network input that must be validated.",
   "size": "large",
   "status": "pending",
-  "title": "Add current maps, river blending, terrain carving and replicated water time",
+  "title": "Add current maps, river blending and replicated water time",
   "tree": "vfx-water-flow"
 }

@@ -24,6 +24,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-scene3d-split",
     "mat-graph-outputs"
   ],
   "forest": "F-mat-displacement",
@@ -31,21 +32,31 @@
   "id": "mat-displacement",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes mat-029, mat-120.",
+  "notes": "Priority medium. Closes mat-029, mat-120. The displacement bound must widen main-view and shadow-caster culling. lightmap/collect/digest.rs destructures MeshMaterial without a rest pattern, so a new field must be handled there. Registration lines allowed in: crates/engine-project/src/runtime/render3d.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
   "paths": [
+    "crates/engine-desktop/src/renderer/scene3d/mesh.rs",
     "crates/engine-material-graph/src",
+    "crates/engine-project-core/src/rendering3d/mesh.rs",
+    "crates/engine-project-core/src/schema/components/mesh.rs",
+    "crates/engine-project/src/runtime/cull.rs",
+    "crates/engine-project/src/runtime/render3d/mesh.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh.rs",
     "crates/engine-render-pipeline/src/builtin/mesh/cutout.rs",
     "crates/engine-render-pipeline/src/builtin/mesh/history.rs",
     "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
+    "crates/engine-render-pipeline/src/pipeline/shadow.rs",
     "crates/engine-render-pipeline/src/shader.rs",
+    "crates/engine-render-pipeline/src/visibility",
     "crates/engine-render-pipeline/src/wgsl/motion.wgsl",
-    "crates/engine-render-pipeline/src/wgsl/shadow.wgsl"
+    "crates/engine-render-pipeline/src/wgsl/normals.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/shadow.wgsl",
+    "crates/engine-tooling/src/lightmap/collect/digest.rs"
   ],
   "prs": [],
   "repos": [],
   "security": false,
   "securityReason": "",
-  "size": "few-medium",
+  "size": "large",
   "status": "pending",
   "title": "Support vertex displacement in every geometry pass",
   "tree": "mat-displacement"
