@@ -32,7 +32,7 @@
   "id": "ais-population",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ais-058, ais-059, ais-060. Expects: Rendering: instanced mesh representation; Core: prefab spawn and despawn.",
+  "notes": "Priority medium. Closes ais-058, ais-059, ais-060. Expects: Rendering: instanced mesh representation; Core: prefab spawn and despawn. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-sim/src/simulation/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/simulation/descriptors.rs",
     "crates/engine-project-core/src/simulation/types.rs",

@@ -41,7 +41,7 @@
   "id": "vfx-emission-timing",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes vfx-009, vfx-010, vfx-115, vfx-114, vfx-024.",
+  "notes": "[foundation] Priority high. Closes vfx-009, vfx-010, vfx-115, vfx-114, vfx-024. Later nodes may add one-line registrations (module declaration, re-export, registry entry or match arm) to: crates/engine-project-core/src/particles.rs; these are not path conflicts. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project/src/runtime/render3d.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/particles",
     "crates/engine-project-core/src/particles.rs",

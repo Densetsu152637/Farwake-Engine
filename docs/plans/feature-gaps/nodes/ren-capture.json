@@ -37,7 +37,7 @@
   "id": "ren-capture",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ren-100, ren-101, ren-102, ren-085, wld-094, wld-102, wld-101. Expects: A script capability or permission model that gates file writes.",
+  "notes": "Priority high. Closes ren-100, ren-101, ren-102, ren-085, wld-094, wld-102, wld-101. Expects: A script capability or permission model that gates file writes. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/runner.rs, crates/engine-project-logic/src/scripting/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-desktop/src/renderer/capture.rs",
     "crates/engine-desktop/src/runner/capture.rs",
@@ -46,6 +46,7 @@
     "crates/engine-tooling/src/arguments.rs",
     "crates/engine-tooling/src/cli.rs",
     "crates/engine-tooling/src/runtime_entry",
+    "crates/engine-tooling/src/runtime_entry.rs",
     "crates/engine-tooling/src/runtime_entry/capture.rs",
     "docs/cinematics.md"
   ],

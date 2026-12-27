@@ -37,7 +37,7 @@
   "id": "edt-outliner",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes edt-020, edt-021, edt-022, edt-023, edt-114, edt-120, edt-019.",
+  "notes": "Priority high. Closes edt-020, edt-021, edt-022, edt-023, edt-114, edt-120, edt-019. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-editor-settings/src/lib.rs",
     "crates/engine-editor/src/controller/outliner.rs",

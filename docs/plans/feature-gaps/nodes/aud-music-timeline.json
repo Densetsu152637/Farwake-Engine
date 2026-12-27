@@ -24,14 +24,15 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "aud-playback-control"
+    "aud-playback-control",
+    "fnd-sequencer-tracks-split"
   ],
   "forest": "F-aud-graph-cues",
   "group": "aud",
   "id": "aud-music-timeline",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes aud-061, aud-062, aud-066. Expects: editor or cinematics area if timeline audio tracks should be edited visually.",
+  "notes": "Priority high. Closes aud-061, aud-062, aud-066. Expects: editor or cinematics area if timeline audio tracks should be edited visually. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-sequencer/src/lib.rs, crates/engine-sequencer/src/timeline.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-audio/src/mixer",
     "crates/engine-audio/src/mixer.rs",
@@ -39,6 +40,7 @@
     "crates/engine-project-core/src/sequencer/component.rs",
     "crates/engine-project-world/src/sequencer",
     "crates/engine-sequencer/src/music_timeline.rs",
+    "crates/engine-sequencer/src/timeline/audio.rs",
     "docs/cinematics.md"
   ],
   "prs": [],

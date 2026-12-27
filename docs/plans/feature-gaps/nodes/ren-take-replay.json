@@ -29,7 +29,7 @@
   "id": "ren-take-replay",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ren-103. Expects: Network state replay belongs to the networking area and is not covered here.",
+  "notes": "Priority medium. Closes ren-103. Expects: Network state replay belongs to the networking area and is not covered here. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project/src/runtime/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-world/src/sequencer",
     "crates/engine-project/src/runtime/take_replay.rs",

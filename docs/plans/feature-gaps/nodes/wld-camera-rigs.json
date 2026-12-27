@@ -38,7 +38,7 @@
   "id": "wld-camera-rigs",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes wld-078, wld-079, wld-083, wld-084, wld-085, ren-076, ren-077, ren-078. Expects: Physics: ray or shape casts for camera occlusion..",
+  "notes": "[foundation] Priority high. Closes wld-078, wld-079, wld-083, wld-084, wld-085, ren-076, ren-077, ren-078. Expects: Physics: ray or shape casts for camera occlusion.. Later nodes may add one-line registrations (module declaration, re-export, registry entry or match arm) to: crates/engine-project-core/src/rendering3d.rs; these are not path conflicts. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-logic/src/scripting/mod.rs, crates/engine-project/src/runtime/render3d.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/rendering3d/camera.rs",
     "crates/engine-project-core/src/runtime",

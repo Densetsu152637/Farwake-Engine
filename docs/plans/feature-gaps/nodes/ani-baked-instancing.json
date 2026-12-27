@@ -36,7 +36,7 @@
   "id": "ani-baked-instancing",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ani-084, ani-116. Expects: Instanced draw path from the rendering area; A GPU runner for readback tests.",
+  "notes": "Priority medium. Closes ani-084, ani-116. Expects: Instanced draw path from the rendering area; A GPU runner for readback tests. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-render-pipeline/src/lib.rs, crates/engine-tooling/src/lib.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-desktop/src/renderer/baked_instancing.rs",
     "crates/engine-project-core/src/schema/components/baked_animation.rs",

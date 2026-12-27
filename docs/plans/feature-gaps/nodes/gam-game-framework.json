@@ -31,7 +31,7 @@
   "id": "gam-game-framework",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes gam-014, gam-015, gam-016, gam-019. Expects: Per-player input frames from node gam-input-devices for local multiplayer possession; a single ActionFrame is used until then.",
+  "notes": "Priority medium. Closes gam-014, gam-015, gam-016, gam-019. Expects: Per-player input frames from node gam-input-devices for local multiplayer possession; a single ActionFrame is used until then. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-net/src/lib.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/networking/components.rs",
     "crates/engine-project-core/src/runtime",

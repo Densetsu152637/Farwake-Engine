@@ -32,7 +32,7 @@
   "id": "vfx-particle-appearance",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes vfx-113, vfx-026, vfx-028, vfx-039, vfx-040. Expects: mesh assets and their GPU buffers from the renderer.",
+  "notes": "Priority high. Closes vfx-113, vfx-026, vfx-028, vfx-039, vfx-040. Expects: mesh assets and their GPU buffers from the renderer. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/particles.rs, crates/engine-project/src/runtime/render3d.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-desktop/src/renderer/particles.rs",
     "crates/engine-project-core/src/particles/particle_appearance.rs",

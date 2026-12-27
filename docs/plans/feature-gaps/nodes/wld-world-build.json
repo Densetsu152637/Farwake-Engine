@@ -29,7 +29,7 @@
   "id": "wld-world-build",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes wld-022, wld-023. Expects: Rendering: textured proxy materials drawn like ordinary meshes.; World streaming: multi-level proxy selection from optimisation-0.12 world-lods..",
+  "notes": "Priority medium. Closes wld-022, wld-023. Expects: Rendering: textured proxy materials drawn like ordinary meshes.; World streaming: multi-level proxy selection from optimisation-0.12 world-lods.. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts.",
   "paths": [
     "crates/engine-mcp/src/tools/streaming",
     "crates/engine-mcp/src/tools/streaming.rs",

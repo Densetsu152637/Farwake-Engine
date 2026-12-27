@@ -30,7 +30,7 @@
   "id": "aud-video-codec",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes aud-102, aud-101. Expects: owner approval of the codec and library licence (for example an open AV1 decoder with WebM and Opus or Vorbis); a GPU machine to check hardware decoding.",
+  "notes": "Priority high. Closes aud-102, aud-101. Expects: owner approval of the codec and library licence (for example an open AV1 decoder with WebM and Opus or Vorbis); a GPU machine to check hardware decoding. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-tooling/src/packaging.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-tooling/src/packaging/video_codec.rs",
     "crates/engine-video/src",

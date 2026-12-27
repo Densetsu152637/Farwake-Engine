@@ -36,7 +36,7 @@
   "id": "net-http-client",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes net-016. Expects: Dependency approval for a TLS-capable HTTP and WebSocket library.",
+  "notes": "[foundation] Priority high. Closes net-016. Expects: Dependency approval for a TLS-capable HTTP and WebSocket library. No later node in this plan registers a new module in this node's files. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-logic/src/scripting/mod.rs, crates/engine-project/src/lib.rs; these are not path conflicts.",
   "paths": [
     "Cargo.toml",
     "crates/engine-http",

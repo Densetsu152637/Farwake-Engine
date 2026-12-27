@@ -24,6 +24,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-sequencer-tracks-split",
     "wld-sequence-tracks"
   ],
   "forest": "F-ais-live-debug",
@@ -31,13 +32,14 @@
   "id": "wld-sequence-clips",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes wld-050, wld-051, wld-052, wld-053, wld-059, wld-064, ani-063. Expects: Animation: sequence-owned pose layer with bone masks.; Audio: play a source from an offset and stay in step with the sequence clock..",
+  "notes": "Priority high. Closes wld-050, wld-051, wld-052, wld-053, wld-059, wld-064, ani-063. Expects: Animation: sequence-owned pose layer with bone masks.; Audio: play a source from an offset and stay in step with the sequence clock.. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-sequencer/src/lib.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-animation/src",
     "crates/engine-project-core/src/sequencer",
     "crates/engine-project-world/src/sequencer",
     "crates/engine-project/src/audio",
     "crates/engine-sequencer/src/sequence_clips.rs",
+    "crates/engine-sequencer/src/timeline.rs",
     "docs/cinematics.md"
   ],
   "prs": [],

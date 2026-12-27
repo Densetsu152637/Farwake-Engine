@@ -26,7 +26,7 @@
   "id": "geo-spline-meshes",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes geo-079, geo-100.",
+  "notes": "Priority medium. Closes geo-079, geo-100. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/content/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/content/spline_meshes.rs",
     "crates/engine-project-core/src/world",

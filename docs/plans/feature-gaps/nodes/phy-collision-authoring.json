@@ -33,7 +33,7 @@
   "id": "phy-collision-authoring",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes phy-029, phy-119, phy-112. Expects: Asset pipeline area: access to imported model mesh data.",
+  "notes": "Priority high. Closes phy-029, phy-119, phy-112. Expects: Asset pipeline area: access to imported model mesh data. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-editor/src/portable/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-destruction/src",
     "crates/engine-editor/src/native",

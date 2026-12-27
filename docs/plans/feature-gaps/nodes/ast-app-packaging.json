@@ -36,11 +36,12 @@
   "id": "ast-app-packaging",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ast-012, ast-062, ast-064, ast-069, ast-070, ast-075, ast-116. Expects: A code-signing certificate and an Apple developer account for real signing and notarisation runs; only the stubbed command paths can be verified here.",
+  "notes": "Priority high. Closes ast-012, ast-062, ast-064, ast-069, ast-070, ast-075, ast-116. Expects: A code-signing certificate and an Apple developer account for real signing and notarisation runs; only the stubbed command paths can be verified here. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/schema/model.rs",
     "crates/engine-project-core/src/schema/project.rs",
     "crates/engine-tooling/src/cli/app_packaging.rs",
+    "crates/engine-tooling/src/cli/project.rs",
     "crates/engine-tooling/src/compiler",
     "crates/engine-tooling/src/packaging.rs",
     "crates/engine-tooling/src/packaging/app_packaging.rs",

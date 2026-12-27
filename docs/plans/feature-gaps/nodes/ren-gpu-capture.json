@@ -25,7 +25,7 @@
   "id": "ren-gpu-capture",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ren-107.",
+  "notes": "Priority high. Closes ren-107. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-desktop/src/renderer/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-desktop/src/renderer/gpu_capture.rs",
     "crates/engine-render-wgpu/Cargo.toml",

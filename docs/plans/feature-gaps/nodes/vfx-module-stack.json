@@ -33,7 +33,7 @@
   "id": "vfx-module-stack",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes vfx-003, vfx-004, vfx-007. Expects: editor inspector support for ordered lists.",
+  "notes": "Priority high. Closes vfx-003, vfx-004, vfx-007. Expects: editor inspector support for ordered lists. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/particles.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/catalog.rs",
     "crates/engine-project-core/src/particles/module_stack.rs",

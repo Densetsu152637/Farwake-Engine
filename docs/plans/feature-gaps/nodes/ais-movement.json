@@ -31,7 +31,7 @@
   "id": "ais-movement",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes ais-038, ais-043, ais-046, ais-053. Expects: Physics: character controller velocity drive (exists) accepted as a navigation output.",
+  "notes": "[foundation] Priority high. Closes ais-038, ais-043, ais-046, ais-053. Expects: Physics: character controller velocity drive (exists) accepted as a navigation output. No later node in this plan registers a new module in this node's files.",
   "paths": [
     "crates/engine-navigation/src/lib.rs",
     "crates/engine-project-core/src/simulation/descriptors.rs",

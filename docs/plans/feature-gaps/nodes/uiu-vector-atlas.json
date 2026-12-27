@@ -26,7 +26,7 @@
   "id": "uiu-vector-atlas",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes uiu-050, uiu-051. Expects: asset import and packaging hooks from the asset pipeline area.",
+  "notes": "Priority medium. Closes uiu-050, uiu-051. Expects: asset import and packaging hooks from the asset pipeline area. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/content/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-assets/src",
     "crates/engine-project-core/src/content/vector_atlas.rs",

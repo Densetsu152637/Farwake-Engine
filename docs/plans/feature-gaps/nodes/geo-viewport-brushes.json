@@ -32,7 +32,7 @@
   "id": "geo-viewport-brushes",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes geo-053, geo-067, edt-047, edt-095.",
+  "notes": "[foundation] Priority high. Closes geo-053, geo-067, edt-047, edt-095. Later nodes may add one-line registrations (module declaration, re-export, registry entry or match arm) to: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs, crates/engine-project/src/document.rs; these are not path conflicts. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-editor/src/controller/viewport_brushes.rs",
     "crates/engine-editor/src/portable/panels/viewport_brushes.rs",

@@ -31,7 +31,7 @@
   "id": "ani-foot-ik",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ani-051, ani-112. Expects: Physics raycasts against world colliders from the animation stage.",
+  "notes": "Priority medium. Closes ani-051, ani-112. Expects: Physics raycasts against world colliders from the animation stage. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-sim/src/simulation/physics/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-animation/src/graph",
     "crates/engine-animation/src/ik.rs",

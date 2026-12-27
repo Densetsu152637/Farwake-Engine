@@ -33,7 +33,7 @@
   "id": "mat-ui-light-textures",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes mat-038, mat-039, mat-078. Expects: Sky rendering support for a textured skybox beside the atmosphere sky.",
+  "notes": "Priority medium. Closes mat-038, mat-039, mat-078. Expects: Sky rendering support for a textured skybox beside the atmosphere sky. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-ui/src/ui_tree/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/content/loaders.rs",
     "crates/engine-project-core/src/lights.rs",

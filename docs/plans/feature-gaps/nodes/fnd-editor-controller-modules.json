@@ -19,6 +19,11 @@
       "done": false,
       "origin": "fnd-editor-controller-modules",
       "text": "Is controller.rs split into one file per command group under controller/, so a new command group is added as a new file without editing another group's file?"
+    },
+    {
+      "done": false,
+      "origin": "fnd-editor-controller-modules",
+      "text": "Where the split puts an existing feature in its own module, does it use the file name a dependant lists (controller/: asset_database.rs, editor_multiscene.rs, editor_organise.rs, inspector.rs, live_debug.rs, mesh_geometry.rs, multiplayer_authoring.rs, outliner.rs, pcg_editor.rs, play_session.rs, scene_safety.rs, script_authoring.rs, sequence_editor.rs, tile_painting.rs, undo_history.rs, viewport_brushes.rs)? A dependant may otherwise edit the file the split gave its feature."
     }
   ],
   "aliases": [],
@@ -29,7 +34,7 @@
   "id": "fnd-editor-controller-modules",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes no feature by itself.",
+  "notes": "[foundation] Priority high. Closes no feature by itself. Later nodes may add one-line registrations (module declaration, re-export, registry entry or match arm) to: crates/engine-editor/src/controller.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-editor/src/controller",
     "crates/engine-editor/src/controller.rs"

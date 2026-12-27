@@ -36,7 +36,7 @@
   "id": "geo-sprite-import",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes geo-099, ani-105, ani-106, ani-115. Expects: A licence-compatible layered image parser (Aseprite or PSD).",
+  "notes": "Priority high. Closes geo-099, ani-105, ani-106, ani-115. Expects: A licence-compatible layered image parser (Aseprite or PSD). This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/content/mod.rs, crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-tooling/src/lib.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-assets/src",
     "crates/engine-desktop/src/renderer/sprite.rs",

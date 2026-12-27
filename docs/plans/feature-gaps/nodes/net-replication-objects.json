@@ -36,7 +36,7 @@
   "id": "net-replication-objects",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes net-026, net-027, net-028, net-031, net-118, net-119. Expects: Prefab instantiation from the project/world area that can be called at runtime by prefab ID.",
+  "notes": "[foundation] Priority high. Closes net-026, net-027, net-028, net-031, net-118, net-119. Expects: Prefab instantiation from the project/world area that can be called at runtime by prefab ID. No later node in this plan registers a new module in this node's files.",
   "paths": [
     "crates/engine-net-replication/src/client.rs",
     "crates/engine-net-replication/src/server",

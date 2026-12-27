@@ -34,7 +34,7 @@
   "id": "ren-resolution-scale",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ren-041, ren-034, ren-039, ren-040. Expects: Mip chains on imported 3D textures from performance:block-textures before the mip bias has a visible effect; Coordinate with performance:resolution (dynamic resolution), which edits the same upscaling settings.",
+  "notes": "Priority high. Closes ren-041, ren-034, ren-039, ren-040. Expects: Mip chains on imported 3D textures from performance:block-textures before the mip bias has a visible effect; Coordinate with performance:resolution (dynamic resolution), which edits the same upscaling settings. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-render-pipeline/src/shader.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-desktop/src/renderer/super_resolution.rs",
     "crates/engine-desktop/src/renderer/upscale.rs",

@@ -34,7 +34,7 @@
   "id": "ast-import-settings",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ast-014, ast-015, ast-002, ast-019, ast-022. Expects: Coordinate with optimisation-0.12/asset-release, which also edits engine-assets import.rs.",
+  "notes": "Priority high. Closes ast-014, ast-015, ast-002, ast-019, ast-022. Expects: Coordinate with optimisation-0.12/asset-release, which also edits engine-assets import.rs. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts.",
   "paths": [
     "crates/engine-animation/src/clip.rs",
     "crates/engine-animation/src/player.rs",

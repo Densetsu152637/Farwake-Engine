@@ -24,6 +24,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-sequencer-tracks-split",
     "wld-camera-rigs",
     "wld-sequence-tracks"
   ],
@@ -32,12 +33,14 @@
   "id": "wld-camera-framing",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes wld-076, wld-080, wld-081, wld-086, wld-114. Expects: Rendering: existing depth of field accepts a per-frame focus distance..",
+  "notes": "Priority medium. Closes wld-076, wld-080, wld-081, wld-086, wld-114. Expects: Rendering: existing depth of field accepts a per-frame focus distance.. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/rendering3d.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-sequencer/src/lib.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/rendering3d/camera_framing.rs",
     "crates/engine-project-world/src/sequencer",
     "crates/engine-project/src/runtime/camera_framing.rs",
     "crates/engine-sequencer/src/camera_framing.rs",
+    "crates/engine-sequencer/src/timeline.rs",
+    "crates/engine-sequencer/src/timeline/camera_constraint.rs",
     "docs/cinematics.md"
   ],
   "prs": [],

@@ -38,7 +38,7 @@
   "id": "gam-script-authoring",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes gam-038, gam-036, gam-047, gam-039. Expects: State-preserving hot patching of native Rust is out of scope; native changes still rebuild and restart.",
+  "notes": "Priority high. Closes gam-038, gam-036, gam-047, gam-039. Expects: State-preserving hot patching of native Rust is out of scope; native changes still rebuild and restart. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-editor-graph/src",
     "crates/engine-editor/src/controller/script_authoring.rs",

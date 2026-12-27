@@ -251,6 +251,13 @@
       "title": "Foundation: scene extraction modules"
     },
     {
+      "id": "F-base-sequencer",
+      "pinned": true,
+      "reason": "Shared foundation, built before the forests that depend on it",
+      "repo": "",
+      "title": "Foundation: timeline track modules"
+    },
+    {
       "id": "F-base-uiu",
       "pinned": true,
       "reason": "Shared foundation, built before the forests that depend on it",
@@ -414,12 +421,6 @@
       "pinned": false,
       "repo": "",
       "title": "Expose scene depth, colour, object IDs and fullscreen materials"
-    },
-    {
-      "id": "F-mat-surface-detail",
-      "pinned": false,
-      "repo": "",
-      "title": "Add parallax, detail maps and height or vertex-colour blending"
     },
     {
       "id": "F-mat-ui-light-textures",
@@ -1145,6 +1146,50 @@
       "note": "pinned forest F-base-components: Shared foundation, built before the forests that depend on it",
       "op": "forest-pin",
       "rev": 80
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-sequencer with fnd-sequencer-tracks-split",
+      "op": "forest-add",
+      "rev": 81
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-sequencer: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 82
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved ast-crash-symbols to forest F-ast-app-packaging",
+      "op": "forest-move",
+      "rev": 83
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved ast-game-tests to forest F-edt-view-modes",
+      "op": "forest-move",
+      "rev": 84
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved geo-lod-visibility to forest F-ais-debug-draw",
+      "op": "forest-move",
+      "rev": 85
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved mat-surface-detail to forest F-geo-decals",
+      "op": "forest-move",
+      "rev": 86
+    },
+    {
+      "check": 1,
+      "date": "2026-12-27",
+      "node": "fnd-components-split",
+      "note": "replaced fnd-components-split check 1",
+      "op": "replace-check",
+      "rev": 87
     }
   ],
   "schema": 3,

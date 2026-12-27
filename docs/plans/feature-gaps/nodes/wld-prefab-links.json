@@ -36,7 +36,7 @@
   "id": "wld-prefab-links",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes wld-036, wld-038, wld-040, gam-005, gam-006, geo-038.",
+  "notes": "[foundation] Priority high. Closes wld-036, wld-038, wld-040, gam-005, gam-006, geo-038. No later node in this plan registers a new module in this node's files.",
   "paths": [
     "crates/engine-mcp/src/tools/edit.rs",
     "crates/engine-mcp/src/tools/scene.rs",

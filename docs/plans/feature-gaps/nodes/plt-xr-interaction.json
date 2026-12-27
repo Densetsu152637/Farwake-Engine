@@ -37,7 +37,7 @@
   "id": "plt-xr-interaction",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority medium. Closes plt-054, plt-055, plt-057, plt-058.",
+  "notes": "[foundation] Priority medium. Closes plt-054, plt-055, plt-057, plt-058. No later node in this plan registers a new module in this node's files. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-ui/src/lib.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/input",
     "crates/engine-project-core/src/schema/components/xr_interaction.rs",

@@ -38,7 +38,7 @@
   "id": "gam-input-devices",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes gam-099, gam-100, gam-101, gam-122, gam-105. Expects: The controller selection and hot-unplug work of optimisation-0.12 node player-controls merged first; Physical controllers for a manual rumble check; automated tests use fake devices.",
+  "notes": "Priority high. Closes gam-099, gam-100, gam-101, gam-122, gam-105. Expects: The controller selection and hot-unplug work of optimisation-0.12 node player-controls merged first; Physical controllers for a manual rumble check; automated tests use fake devices. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-desktop/src/runner.rs, crates/engine-project-ui/src/ui_tree/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-desktop/src/input",
     "crates/engine-desktop/src/runner/input_devices.rs",

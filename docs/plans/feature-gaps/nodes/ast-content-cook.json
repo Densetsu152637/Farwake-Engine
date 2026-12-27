@@ -29,7 +29,7 @@
   "id": "ast-content-cook",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ast-033, ast-049, ast-050, ast-054, ast-055, ast-056. Expects: performance/block-textures for compressed texture output; optimisation-0.12/asset-pack for the cooked payload format.",
+  "notes": "Priority medium. Closes ast-033, ast-049, ast-050, ast-054, ast-055, ast-056. Expects: performance/block-textures for compressed texture output; optimisation-0.12/asset-pack for the cooked payload format. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-tooling/src/lib.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-animation/src/clip.rs",
     "crates/engine-assets/src",

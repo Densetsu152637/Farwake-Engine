@@ -26,7 +26,7 @@
   "id": "net-diagnostics",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes net-066, net-067. Expects: Editor area if a graphical profiler panel is wanted beyond the report output.",
+  "notes": "Priority medium. Closes net-066, net-067. Expects: Editor area if a graphical profiler panel is wanted beyond the report output. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-ui/src/lib.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-net-replication/src/server",
     "crates/engine-net-replication/src/telemetry.rs",

@@ -31,12 +31,13 @@
   "id": "plt-game-cpu",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes plt-119, plt-110, plt-109.",
+  "notes": "Priority medium. Closes plt-119, plt-110, plt-109. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-sim/src/simulation/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-animation/src",
     "crates/engine-core/src",
     "crates/engine-cpu/src",
     "crates/engine-project-core/src/schema/components/significance.rs",
+    "crates/engine-project-sim/src/simulation/animation.rs",
     "crates/engine-project-sim/src/simulation/game_cpu.rs",
     "crates/engine/src/lib.rs",
     "docs/threading.md"

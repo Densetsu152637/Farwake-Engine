@@ -29,7 +29,7 @@
   "id": "geo-proxy-bake",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes geo-022, geo-023, geo-013, mat-116. Expects: world-lods and world-cache integrated (proxy selection and persistence); Streaming area: proxies for non-partitioned scenes only if it owns scene grouping.",
+  "notes": "Priority medium. Closes geo-022, geo-023, geo-013, mat-116. Expects: world-lods and world-cache integrated (proxy selection and persistence); Streaming area: proxies for non-partitioned scenes only if it owns scene grouping. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-tooling/src/lib.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-desktop/src/renderer/scene3d/lod.rs",
     "crates/engine-lightmap/src",

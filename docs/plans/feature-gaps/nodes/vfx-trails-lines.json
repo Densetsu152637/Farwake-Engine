@@ -24,6 +24,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-components-split",
     "fnd-scene-extract",
     "fnd-script-builtins",
     "vfx-emission-timing"
@@ -33,12 +34,12 @@
   "id": "vfx-trails-lines",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes vfx-054, vfx-056, vfx-057, vfx-058, vfx-059, geo-082, geo-083. Expects: script-visible component writes.",
+  "notes": "Priority high. Closes vfx-054, vfx-056, vfx-057, vfx-058, vfx-059, geo-082, geo-083. Expects: script-visible component writes. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/particles.rs, crates/engine-project-core/src/rendering3d.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-logic/src/scripting/mod.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-render-pipeline/src/particles.rs, crates/engine-render-pipeline/src/shader.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-desktop/src/renderer/trails_lines.rs",
     "crates/engine-project-core/src/particles/trails_lines.rs",
     "crates/engine-project-core/src/rendering3d/trails_lines.rs",
-    "crates/engine-project-core/src/schema/trails_lines.rs",
+    "crates/engine-project-core/src/schema/components/trails_lines.rs",
     "crates/engine-project-logic/src/scripting/trails_lines.rs",
     "crates/engine-project/src/runtime/render3d/particles.rs",
     "crates/engine-render-pipeline/src/builtin/trails_lines.rs",

@@ -29,7 +29,7 @@
   "id": "aud-video-playback",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes aud-096, aud-097, aud-098, aud-103, aud-105. Expects: engine roadmap node video-sprite-streams lands for sprite stream textures; rendering and UI areas: stream textures in UI widgets and a camera-plane pass; general render-target output is a rendering gap.",
+  "notes": "Priority high. Closes aud-096, aud-097, aud-098, aud-103, aud-105. Expects: engine roadmap node video-sprite-streams lands for sprite stream textures; rendering and UI areas: stream textures in UI widgets and a camera-plane pass; general render-target output is a rendering gap. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-ui/src/ui_tree/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/ui_tree/video_playback.rs",
     "crates/engine-project-core/src/video",

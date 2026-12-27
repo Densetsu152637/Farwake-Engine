@@ -36,12 +36,13 @@
   "id": "gam-data-assets",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes gam-074, gam-075, gam-076, gam-033.",
+  "notes": "[foundation] Priority high. Closes gam-074, gam-075, gam-076, gam-033. No later node in this plan registers a new module in this node's files. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-editor/src/portable/mod.rs, crates/engine-mcp/src/tools/mod.rs, crates/engine-project-core/src/lib.rs; these are not path conflicts.",
   "paths": [
     "Cargo.toml",
     "crates/engine-editor/src/portable/data_assets.rs",
     "crates/engine-mcp/src/tools/data_assets.rs",
     "crates/engine-project-core/src/catalog.rs",
+    "crates/engine-project-core/src/data_assets.rs",
     "crates/engine-project-core/src/schema/project.rs",
     "crates/engine-reflect-derive",
     "docs/project-format.md"

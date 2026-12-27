@@ -36,7 +36,7 @@
   "id": "aud-sound-containers",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes aud-009, aud-010, aud-011, aud-060, aud-088.",
+  "notes": "Priority high. Closes aud-009, aud-010, aud-011, aud-060, aud-088. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/acoustics",
     "crates/engine-project-core/src/schema/sound_containers.rs",

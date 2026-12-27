@@ -32,14 +32,14 @@
   "id": "gam-debug-tools",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes gam-116, gam-117, gam-118, gam-032. Expects: Debug line and text drawing from the rendering area.",
+  "notes": "Priority medium. Closes gam-116, gam-117, gam-118, gam-032. Expects: Debug line and text drawing from the rendering area. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-editor/src/portable/mod.rs, crates/engine-mcp/src/tools/mod.rs, crates/engine-project-core/src/lib.rs, crates/engine-project/src/runtime/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-editor/src/portable/debug_tools.rs",
     "crates/engine-mcp/src/tools/debug_tools.rs",
     "crates/engine-project-core/src/debug_tools.rs",
     "crates/engine-project-sim/src/simulation/physics/debug_view.rs",
     "crates/engine-project/src/runtime/debug_tools.rs",
-    "docs/debug_tools.rs"
+    "docs/debug-tools.md"
   ],
   "prs": [],
   "repos": [],

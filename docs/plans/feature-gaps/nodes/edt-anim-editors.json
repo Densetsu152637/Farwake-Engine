@@ -27,7 +27,7 @@
   "id": "edt-anim-editors",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes edt-108, ani-098. Expects: editor graph authoring from optimisation-0.12 node graph-authoring merged first.",
+  "notes": "Priority high. Closes edt-108, ani-098. Expects: editor graph authoring from optimisation-0.12 node graph-authoring merged first. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-mcp/src/tools/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-animation/src",
     "crates/engine-animation/src/graph/runtime.rs",

@@ -24,7 +24,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-ais-queries-senses",
+  "forest": "F-ast-app-packaging",
   "group": "ast",
   "id": "ast-crash-symbols",
   "issues": [],

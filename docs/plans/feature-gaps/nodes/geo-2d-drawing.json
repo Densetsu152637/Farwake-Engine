@@ -31,7 +31,7 @@
   "id": "geo-2d-drawing",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes geo-095, geo-096, geo-092, geo-036.",
+  "notes": "Priority high. Closes geo-095, geo-096, geo-092, geo-036. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-desktop/src/renderer/sprite",
     "crates/engine-desktop/src/renderer/sprite.rs",

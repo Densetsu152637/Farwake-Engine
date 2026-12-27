@@ -34,7 +34,7 @@
   "id": "aud-playback-control",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes aud-112, aud-115, aud-116, aud-003.",
+  "notes": "[foundation] Priority high. Closes aud-112, aud-115, aud-116, aud-003. No later node in this plan registers a new module in this node's files.",
   "paths": [
     "crates/engine-audio/src/clip.rs",
     "crates/engine-audio/src/decode.rs",

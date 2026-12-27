@@ -36,7 +36,7 @@
   "id": "plt-xr-composition",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes plt-064, plt-066, plt-067, plt-068, plt-130. Expects: Live headset checks stay with roadmap node hw-verification..",
+  "notes": "Priority medium. Closes plt-064, plt-066, plt-067, plt-068, plt-130. Expects: Live headset checks stay with roadmap node hw-verification.. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-desktop/src/renderer/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-desktop/src/renderer/xr_composition.rs",
     "crates/engine-xr/src/render.rs",

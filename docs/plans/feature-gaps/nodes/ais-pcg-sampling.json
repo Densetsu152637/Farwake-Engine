@@ -31,7 +31,7 @@
   "id": "ais-pcg-sampling",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes ais-091, ais-092, ais-100. Expects: Assets: mesh triangle access from project models; Water and other spline users may later adopt the shared spline component.",
+  "notes": "[foundation] Priority high. Closes ais-091, ais-092, ais-100. Expects: Assets: mesh triangle access from project models; Water and other spline users may later adopt the shared spline component. No later node in this plan registers a new module in this node's files.",
   "paths": [
     "crates/engine-mcp/src/tools/pcg.rs",
     "crates/engine-pcg/src",

@@ -34,7 +34,7 @@
   "id": "lit-screen-space",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes lit-036, lit-039, lit-029, lit-044, lit-041. Expects: A GPU under the hardware lock for timing and image checks.",
+  "notes": "Priority high. Closes lit-036, lit-039, lit-029, lit-044, lit-041. Expects: A GPU under the hardware lock for timing and image checks. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-render-pipeline/src/shader.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-desktop/src/renderer/rt.rs",
     "crates/engine-desktop/src/renderer/rt.wgsl",
@@ -43,6 +43,7 @@
     "crates/engine-project-core/src/schema/post_docs.rs",
     "crates/engine-render-pipeline/src/builtin/screen_space.rs",
     "crates/engine-render-pipeline/src/targets.rs",
+    "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
     "crates/engine-render-pipeline/src/wgsl/screen_space.wgsl"
   ],
   "prs": [],

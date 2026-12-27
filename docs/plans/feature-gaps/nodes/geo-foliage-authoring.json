@@ -26,7 +26,7 @@
   "id": "geo-foliage-authoring",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes geo-117, geo-034.",
+  "notes": "Priority high. Closes geo-117, geo-034. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-editor/src/portable/viewport.rs, crates/engine-project-sim/src/simulation/physics/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-editor/src/portable/viewport/foliage_authoring.rs",
     "crates/engine-foliage/src",

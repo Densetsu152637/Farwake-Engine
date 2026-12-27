@@ -37,7 +37,7 @@
   "id": "aud-mix-inspection",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes aud-037, aud-068, aud-069. Expects: editor area: a panel slot for the mixer view.",
+  "notes": "Priority medium. Closes aud-037, aud-068, aud-069. Expects: editor area: a panel slot for the mixer view. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-editor/src/portable/mod.rs, crates/engine-mcp/src/tools/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-audio/src/dsp/fft.rs",
     "crates/engine-audio/src/mixer",

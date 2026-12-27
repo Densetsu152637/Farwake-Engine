@@ -31,7 +31,7 @@
   "id": "mat-graph-nodes",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes mat-045, mat-046, mat-047, mat-048.",
+  "notes": "[foundation] Priority high. Closes mat-045, mat-046, mat-047, mat-048. No later node in this plan registers a new module in this node's files.",
   "paths": [
     "crates/engine-material-graph/src",
     "crates/engine-material-graph/tests",

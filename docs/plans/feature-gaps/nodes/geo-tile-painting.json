@@ -28,7 +28,7 @@
   "id": "geo-tile-painting",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes geo-103, edt-102. Split from geo-viewport-brushes.",
+  "notes": "Priority high. Closes geo-103, edt-102. Split from geo-viewport-brushes. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs, crates/engine-project/src/document.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-editor/src/controller/tile_painting.rs",
     "crates/engine-editor/src/portable/panels/tile_painting.rs",

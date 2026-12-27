@@ -33,7 +33,7 @@
   "id": "vfx-particle-motion",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes vfx-018, vfx-019, vfx-020, vfx-023, vfx-029, vfx-032, vfx-034. Expects: physics collider shapes and poses extracted from the physics world; weather wind value.",
+  "notes": "Priority high. Closes vfx-018, vfx-019, vfx-020, vfx-023, vfx-029, vfx-032, vfx-034. Expects: physics collider shapes and poses extracted from the physics world; weather wind value. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project-core/src/particles.rs, crates/engine-project/src/runtime/render3d.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/particles/particle_motion.rs",
     "crates/engine-project-core/src/rendering3d/weather.rs",

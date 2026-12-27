@@ -34,7 +34,7 @@
   "id": "phy-body-properties",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes phy-004, phy-005, phy-006, phy-013, phy-117, phy-043.",
+  "notes": "[foundation] Priority high. Closes phy-004, phy-005, phy-006, phy-013, phy-117, phy-043. No later node in this plan registers a new module in this node's files.",
   "paths": [
     "crates/engine-physics/src",
     "crates/engine-physics/src/dim2.rs",

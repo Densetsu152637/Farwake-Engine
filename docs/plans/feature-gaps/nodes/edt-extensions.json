@@ -37,7 +37,7 @@
   "id": "edt-extensions",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes edt-055, edt-056, edt-057, edt-034, edt-058, edt-060. Expects: tooling: an editor build that links the project extension crate.",
+  "notes": "Priority medium. Closes edt-055, edt-056, edt-057, edt-034, edt-058, edt-060. Expects: tooling: an editor build that links the project extension crate. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-editor-settings/src/lib.rs",
     "crates/engine-editor/src/lib.rs",

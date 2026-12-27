@@ -29,7 +29,7 @@
   "id": "ast-perf-markers",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes ast-095, ast-096, ast-098, ast-101, ast-102. Expects: optimisation-0.12/timings merged first, since it edits profile.rs.",
+  "notes": "[foundation] Priority high. Closes ast-095, ast-096, ast-098, ast-101, ast-102. Expects: optimisation-0.12/timings merged first, since it edits profile.rs. No later node in this plan registers a new module in this node's files. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/runner.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-assets/src/store.rs",
     "crates/engine-core/src/app",

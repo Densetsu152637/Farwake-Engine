@@ -29,7 +29,7 @@
   "id": "ais-navmesh-queries",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes ais-037, ais-040, ais-041, ais-104.",
+  "notes": "[foundation] Priority high. Closes ais-037, ais-040, ais-041, ais-104. No later node in this plan registers a new module in this node's files.",
   "paths": [
     "crates/engine-mcp/src/tools/navigation.rs",
     "crates/engine-navigation/src/navmesh",

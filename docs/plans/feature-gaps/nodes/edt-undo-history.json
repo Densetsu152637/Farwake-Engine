@@ -17,7 +17,7 @@
   "id": "edt-undo-history",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes edt-048. Split from geo-viewport-brushes.",
+  "notes": "Priority medium. Closes edt-048. Split from geo-viewport-brushes. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-editor/src/controller/undo_history.rs",
     "crates/engine-editor/src/portable/panels/undo_history.rs"

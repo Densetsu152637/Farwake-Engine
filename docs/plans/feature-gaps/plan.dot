@@ -85,6 +85,7 @@ digraph plan {
   "fnd-editor-controller-modules" [label="fnd-editor-controller-modules\npending"];
   "fnd-scene-extract" [label="fnd-scene-extract\npending"];
   "fnd-script-builtins" [label="fnd-script-builtins\npending"];
+  "fnd-sequencer-tracks-split" [label="fnd-sequencer-tracks-split\npending"];
   "gam-ability-extensions" [label="gam-ability-extensions\npending"];
   "gam-data-assets" [label="gam-data-assets\npending"];
   "gam-debug-tools" [label="gam-debug-tools\npending"];
@@ -306,6 +307,7 @@ digraph plan {
   "aud-mix-tree" -> "aud-mix-inspection";
   "edt-shell-registries" -> "aud-mix-inspection";
   "aud-playback-control" -> "aud-music-timeline";
+  "fnd-sequencer-tracks-split" -> "aud-music-timeline";
   "aud-playback-control" -> "aud-sound-containers";
   "aud-video-playback" -> "aud-video-codec";
   "aud-mix-tree" -> "aud-voice-budget";
@@ -387,6 +389,7 @@ digraph plan {
   "edt-shell-registries" -> "lit-gpu-bake";
   "lit-lightmap-shading" -> "lit-gpu-bake";
   "fnd-components-split" -> "lit-light-properties";
+  "fnd-sequencer-tracks-split" -> "lit-light-properties";
   "lit-light-properties" -> "lit-lightmap-shading";
   "vfx-water-surface" -> "lit-planar-translucent-reflections";
   "lit-probe-capture" -> "lit-probe-shapes";
@@ -396,6 +399,7 @@ digraph plan {
   "vfx-emission-timing" -> "lit-shared-wind";
   "lit-probe-capture" -> "lit-sky-sources";
   "fnd-components-split" -> "lit-time-of-day";
+  "fnd-sequencer-tracks-split" -> "lit-time-of-day";
   "lit-light-properties" -> "lit-time-of-day";
   "lit-light-properties" -> "lit-translucent-particles";
   "vfx-emission-timing" -> "lit-translucent-particles";
@@ -524,6 +528,7 @@ digraph plan {
   "vfx-particle-motion" -> "vfx-cpu-particles-events";
   "fnd-scene-extract" -> "vfx-effect-instances";
   "fnd-script-builtins" -> "vfx-effect-instances";
+  "fnd-sequencer-tracks-split" -> "vfx-effect-instances";
   "vfx-emission-timing" -> "vfx-effect-instances";
   "wld-prefab-spawn" -> "vfx-effect-instances";
   "wld-sequence-tracks" -> "vfx-effect-instances";
@@ -550,10 +555,12 @@ digraph plan {
   "mat-scene-inputs" -> "vfx-screen-effects";
   "ren-view-layers" -> "vfx-screen-effects";
   "wld-sequence-tracks" -> "vfx-screen-effects";
+  "fnd-components-split" -> "vfx-trails-lines";
   "fnd-scene-extract" -> "vfx-trails-lines";
   "fnd-script-builtins" -> "vfx-trails-lines";
   "vfx-emission-timing" -> "vfx-trails-lines";
   "vfx-water-surface" -> "vfx-water-interaction";
+  "fnd-sequencer-tracks-split" -> "wld-camera-framing";
   "wld-camera-rigs" -> "wld-camera-framing";
   "wld-sequence-tracks" -> "wld-camera-framing";
   "fnd-components-split" -> "wld-camera-rigs";
@@ -566,6 +573,7 @@ digraph plan {
   "edt-shell-registries" -> "wld-editor-organise";
   "fnd-editor-controller-modules" -> "wld-editor-organise";
   "wld-prefab-links" -> "wld-editor-organise";
+  "fnd-components-split" -> "wld-entity-state";
   "fnd-scene-extract" -> "wld-entity-state";
   "fnd-script-builtins" -> "wld-entity-state";
   "wld-entity-state" -> "wld-prefab-links";
@@ -576,13 +584,17 @@ digraph plan {
   "fnd-script-builtins" -> "wld-script-world-api";
   "wld-entity-state" -> "wld-script-world-api";
   "wld-prefab-spawn" -> "wld-script-world-api";
+  "fnd-sequencer-tracks-split" -> "wld-sequence-assets";
   "wld-sequence-tracks" -> "wld-sequence-assets";
+  "fnd-sequencer-tracks-split" -> "wld-sequence-clips";
   "wld-sequence-tracks" -> "wld-sequence-clips";
   "edt-navigation" -> "wld-sequence-editor";
   "edt-shell-registries" -> "wld-sequence-editor";
   "fnd-editor-controller-modules" -> "wld-sequence-editor";
+  "fnd-sequencer-tracks-split" -> "wld-sequence-editor";
   "wld-sequence-clips" -> "wld-sequence-editor";
   "fnd-scene-extract" -> "wld-sequence-tracks";
+  "fnd-sequencer-tracks-split" -> "wld-sequence-tracks";
   "mat-params-instances" -> "wld-sequence-tracks";
   "wld-entity-state" -> "wld-sequence-tracks";
 }

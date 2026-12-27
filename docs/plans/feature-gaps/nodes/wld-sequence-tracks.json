@@ -30,6 +30,7 @@
   "blockedReason": "",
   "depends": [
     "fnd-scene-extract",
+    "fnd-sequencer-tracks-split",
     "mat-params-instances",
     "wld-entity-state"
   ],
@@ -38,13 +39,15 @@
   "id": "wld-sequence-tracks",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes wld-113, wld-058, wld-066, wld-065, wld-054, wld-117, wld-047, ani-036. Expects: Rendering: a screen colour fade applied in the final output, and runtime writes to material and particle parameters..",
+  "notes": "[foundation] Priority high. Closes wld-113, wld-058, wld-066, wld-065, wld-054, wld-117, wld-047, ani-036. Expects: Rendering: a screen colour fade applied in the final output, and runtime writes to material and particle parameters.. Later nodes may add one-line registrations (module declaration, re-export, registry entry or match arm) to: crates/engine-project/src/runtime/render3d.rs, crates/engine-sequencer/src/timeline.rs; these are not path conflicts. This node may add one-line registrations (module declaration, re-export, registry entry or match arm), and nothing else, in: crates/engine-project/src/runtime/render3d.rs, crates/engine-sequencer/src/lib.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/sequencer",
     "crates/engine-project-world/src/sequencer",
     "crates/engine-project-world/src/sequencer.rs",
     "crates/engine-project/src/runtime/render3d/post.rs",
     "crates/engine-sequencer/src/sequence_tracks.rs",
+    "crates/engine-sequencer/src/timeline.rs",
+    "crates/engine-sequencer/src/timeline/property_tracks.rs",
     "docs/cinematics.md"
   ],
   "prs": [],
