@@ -64,13 +64,19 @@ mod tests {
                 .unwrap();
         // Written past the test harness capture, so every run names its adapter.
         use std::io::Write as _;
-        writeln!(std::io::stderr(), "{}", renderer.backend_description()).unwrap();
+        let _ = writeln!(std::io::stderr(), "{}", renderer.backend_description());
         let frame = runtime.extract_scene_frame().unwrap();
         // A lost device fails the next frame or its readback.
         for _ in 0..3 {
             renderer.render_scene(&frame).unwrap();
             let pixels = renderer.read_rgba().unwrap();
-            assert!(pixels.chunks_exact(4).any(|p| p[..3] != pixels[..3]));
+            assert!(
+                pixels
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .any(|p| p[..3] != pixels[..3])
+            );
         }
     }
 }

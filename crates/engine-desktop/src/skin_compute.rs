@@ -40,20 +40,21 @@ impl GpuSkin {
         {
             return Err("skin compute requires three storage buffers and 64 lanes".into());
         }
-        let scope = device.push_error_scope(wgpu::ErrorFilter::Validation);
-        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("skin deformation"),
-            source: wgpu::ShaderSource::Wgsl(SOURCE.into()),
+        let (pipeline, captured) = engine_render_wgpu::capture_errors(device, || {
+            let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+                label: Some("skin deformation"),
+                source: wgpu::ShaderSource::Wgsl(SOURCE.into()),
+            });
+            device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                label: Some("skin deformation"),
+                layout: None,
+                module: &module,
+                entry_point: Some("deform"),
+                compilation_options: Default::default(),
+                cache: None,
+            })
         });
-        let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-            label: Some("skin deformation"),
-            layout: None,
-            module: &module,
-            entry_point: Some("deform"),
-            compilation_options: Default::default(),
-            cache: None,
-        });
-        if let Some(error) = pollster::block_on(scope.pop()) {
+        if let Some(error) = captured {
             return Err(error.to_string());
         }
         Ok(Self {

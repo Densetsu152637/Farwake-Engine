@@ -63,7 +63,7 @@ pub mod uniforms;
 
 pub use backend::{WgpuBackend, WgpuStats};
 pub use backends::{BACKEND_ENV_VAR, WgpuBackends};
-pub use context::{GpuContext, WgpuOptions};
+pub use context::{GpuContext, ScopedError, WgpuOptions, capture_errors};
 pub use dx12_compiler::{DXC_FILE, Dx12ShaderCompiler, FxcReason};
 pub use error::GpuError;
 pub use requirements::{
