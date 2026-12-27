@@ -150,3 +150,94 @@ fn inserting_motion_invalidates_a_retained_geometry_draw() {
         .remove::<MeshMotion>();
     assert_eq!(game.extract_scene_frame().unwrap().meshes.len(), 1);
 }
+
+fn baked(id: &str) -> engine_project::MeshRenderer {
+    serde_json::from_value(json!({"mesh":id})).unwrap()
+}
+
+fn spawn_baked(game: &mut Runtime, mesh: &str) -> bevy_ecs::entity::Entity {
+    let material: MeshMaterial =
+        serde_json::from_value(json!({"subsurface":{"quality":"geometry"}})).unwrap();
+    game.app_mut()
+        .world_mut()
+        .spawn((engine_project::Transform::default(), baked(mesh), material))
+        .id()
+}
+
+fn assert_matches_scratch(game: &Runtime, count: usize) {
+    let retained = game.extract_scene_frame().unwrap();
+    assert_eq!(retained.meshes.len(), count);
+    let scratch = game.extract_scene_frame_from_scratch().unwrap();
+    let drawn = |frame: &engine_project::rendering3d::SceneRenderFrame| {
+        let mut draws: Vec<_> = frame
+            .meshes
+            .iter()
+            .map(|draw| (draw.id.clone(), draw.model, draw.mesh.uv2.clone()))
+            .collect();
+        draws.sort_by(|a, b| a.0.cmp(&b.0));
+        draws
+    };
+    assert_eq!(drawn(&retained), drawn(&scratch));
+    assert!(Arc::ptr_eq(
+        &retained.meshes[0].mesh,
+        &scratch.meshes[0].mesh
+    ));
+}
+
+#[test]
+fn scene_switch_reclaims_bakes_a_held_frame_still_uses() {
+    let (mut game, _dir) = geometry_runtime(128);
+    game.start().unwrap();
+    let held = game.extract_scene_frame().unwrap();
+    game.request_scene("next", "", "").unwrap();
+    game.tick(1. / 60., Default::default()).unwrap();
+    assert_matches_scratch(&game, 1);
+    assert_eq!(held.meshes.len(), 128);
+}
+
+#[test]
+fn despawned_bakes_do_not_count_against_a_new_one() {
+    let (mut game, _dir) = geometry_runtime(128);
+    let held = game.extract_scene_frame().unwrap();
+    for index in 0..128 {
+        let id = game.entity(&format!("slab-{index}")).unwrap();
+        game.app_mut().world_mut().despawn(id);
+    }
+    spawn_baked(&mut game, "slab-128");
+    assert_matches_scratch(&game, 1);
+    assert_eq!(held.meshes.len(), 128);
+}
+
+#[test]
+fn changing_one_mesh_at_the_bake_limit_replaces_its_bake() {
+    let (mut game, _dir) = geometry_runtime(128);
+    let held = game.extract_scene_frame().unwrap();
+    let id = game.entity("slab-0").unwrap();
+    game.app_mut()
+        .world_mut()
+        .entity_mut(id)
+        .insert(baked("slab-128"));
+    assert_matches_scratch(&game, 128);
+    assert_eq!(held.meshes.len(), 128);
+}
+
+#[test]
+fn extraction_recovers_after_exceeding_the_bake_limit() {
+    let (mut game, _dir) = geometry_runtime(128);
+    let held = game.extract_scene_frame().unwrap();
+    let extra = spawn_baked(&mut game, "slab-128");
+    for result in [
+        game.extract_scene_frame(),
+        game.extract_scene_frame(),
+        game.extract_scene_frame_from_scratch(),
+    ] {
+        let error = result.expect_err("129 distinct bakes exceed the limit");
+        assert_eq!(error.diagnostics[0].code, "material.subsurface.geometry");
+    }
+    let id = game.entity("slab-0").unwrap();
+    game.app_mut().world_mut().despawn(id);
+    assert_matches_scratch(&game, 128);
+    game.app_mut().world_mut().despawn(extra);
+    assert_matches_scratch(&game, 127);
+    assert_eq!(held.meshes.len(), 128);
+}
