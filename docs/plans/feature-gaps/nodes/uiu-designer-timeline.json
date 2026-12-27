@@ -27,10 +27,10 @@
   "id": "uiu-designer-timeline",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes uiu-079, uiu-105.",
+  "notes": "Priority medium. Closes uiu-079, uiu-105. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-editor/src/native",
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/designer_timeline.rs",
     "crates/engine-project-core/src/events.rs",
     "crates/engine-project-core/src/ui_tree/animation.rs",
     "crates/engine-project-ui/src/ui_tree/document"

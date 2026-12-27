@@ -37,12 +37,12 @@
   "id": "net-content-delivery",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes net-108, net-109. Expects: Asset area: mounting a downloaded content bundle; Any static file host for real deployment; tests use a local server.",
+  "notes": "Priority medium. Closes net-108, net-109. Expects: Asset area: mounting a downloaded content bundle; Any static file host for real deployment; tests use a local server. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/content_roots.rs, crates/engine-project-core/src/schema/project.rs, crates/engine-project/src/lib.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/packaging.rs; these are not path conflicts.",
   "paths": [
     "Cargo.toml",
     "crates/engine-content-delivery",
-    "crates/engine-project/src",
-    "crates/engine-tooling/src/packaging"
+    "crates/engine-project/src/content_delivery.rs",
+    "crates/engine-tooling/src/packaging/content_delivery.rs"
   ],
   "prs": [],
   "repos": [],

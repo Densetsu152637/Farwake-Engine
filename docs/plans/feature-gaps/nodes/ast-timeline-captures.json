@@ -33,11 +33,11 @@
   "id": "ast-timeline-captures",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ast-093, ast-099, ast-100, ast-103, ast-104, ast-105. Expects: Networking area: per-object and per-field byte counts from replication.",
+  "notes": "Priority high. Closes ast-093, ast-099, ast-100, ast-103, ast-104, ast-105. Expects: Networking area: per-object and per-field byte counts from replication. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs, crates/engine/src/lib.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-core/src/profile.rs",
     "crates/engine-desktop/src/present_timing.rs",
-    "crates/engine-editor/src/portable",
+    "crates/engine-editor/src/portable/timeline_captures.rs",
     "crates/engine-project-core/src/scheduled_events.rs",
     "crates/engine-project-net/src/networking/inspect.rs",
     "crates/engine-render-pipeline/src/pipeline.rs"

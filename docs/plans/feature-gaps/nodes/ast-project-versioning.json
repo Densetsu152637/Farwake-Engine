@@ -29,11 +29,13 @@
   "id": "ast-project-versioning",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority medium. Closes ast-120, ast-121. Expects: Other areas that change a document format register an upgrade step here instead of rejecting older schemas.",
+  "notes": "[foundation] Priority medium. Closes ast-120, ast-121. Expects: Other areas that change a document format register an upgrade step here instead of rejecting older schemas. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/files.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts.",
   "paths": [
-    "crates/engine-project-core/src/schema",
-    "crates/engine-tooling/src/cli",
-    "crates/engine-tooling/src/cli.rs"
+    "crates/engine-project-core/src/schema/project.rs",
+    "crates/engine-project-core/src/schema/project_versioning.rs",
+    "crates/engine-project-core/src/schema/validate.rs",
+    "crates/engine-tooling/src/cli.rs",
+    "crates/engine-tooling/src/cli/project_versioning.rs"
   ],
   "prs": [],
   "repos": [],

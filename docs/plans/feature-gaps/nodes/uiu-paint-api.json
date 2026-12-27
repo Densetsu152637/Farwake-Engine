@@ -29,7 +29,7 @@
   "id": "uiu-paint-api",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes uiu-008, uiu-009, uiu-010.",
+  "notes": "[foundation] Priority high. Closes uiu-008, uiu-009, uiu-010. No later node in this plan registers a new module in this node's files.",
   "paths": [
     "crates/engine-project-core/src/ui_tree/layout",
     "crates/engine-project-core/src/ui_tree/render",

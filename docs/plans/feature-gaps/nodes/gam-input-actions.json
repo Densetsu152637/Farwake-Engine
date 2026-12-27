@@ -34,7 +34,7 @@
   "id": "gam-input-actions",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes gam-087, gam-088, gam-089, gam-090.",
+  "notes": "[foundation] Priority high. Closes gam-087, gam-088, gam-089, gam-090. No later node in this plan registers a new module in this node's files.",
   "paths": [
     "crates/engine-project-core/src/input",
     "crates/engine-project-core/src/persistence/mod.rs",

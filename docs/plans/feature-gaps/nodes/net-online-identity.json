@@ -39,7 +39,7 @@
   "id": "net-online-identity",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes net-088, net-091, net-092, plt-085. Expects: Third-party provider accounts for live verification; tests use a local test issuer.",
+  "notes": "[foundation] Priority high. Closes net-088, net-091, net-092, plt-085. Expects: Third-party provider accounts for live verification; tests use a local test issuer. No later node in this plan registers a new module in this node's files.",
   "paths": [
     "crates/engine-online/src/client.rs",
     "crates/engine-online/src/config.rs",

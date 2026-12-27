@@ -29,13 +29,13 @@
   "id": "wld-world-build",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes wld-022, wld-023. Expects: Rendering: textured proxy materials drawn like ordinary meshes.; World streaming: multi-level proxy selection from optimisation-0.12 world-lods..",
+  "notes": "Priority medium. Closes wld-022, wld-023. Expects: Rendering: textured proxy materials drawn like ordinary meshes.; World streaming: multi-level proxy selection from optimisation-0.12 world-lods.. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-world/src/world/streaming/partition/proxy.rs, crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts.",
   "paths": [
     "crates/engine-mcp/src/tools/streaming",
     "crates/engine-mcp/src/tools/streaming.rs",
     "crates/engine-mesh-lod/src/hlod.rs",
-    "crates/engine-tooling/src/cli",
     "crates/engine-tooling/src/cli.rs",
+    "crates/engine-tooling/src/cli/world_build.rs",
     "docs/streaming.md"
   ],
   "prs": [],

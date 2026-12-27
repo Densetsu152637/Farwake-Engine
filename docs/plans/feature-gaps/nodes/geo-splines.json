@@ -31,7 +31,7 @@
   "id": "geo-splines",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes geo-078, geo-072, edt-087. Expects: Scripting area: expose spline sampling to scripts.",
+  "notes": "[foundation] Priority high. Closes geo-078, geo-072, edt-087. Expects: Scripting area: expose spline sampling to scripts. No later node in this plan registers a new module in this node's files.",
   "paths": [
     "crates/engine-core/src",
     "crates/engine-editor/src/portable/gizmo.rs",

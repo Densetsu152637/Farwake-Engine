@@ -31,7 +31,7 @@
   "id": "uiu-box-styles-assets",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes uiu-041, uiu-043, uiu-052, uiu-036, uiu-113. Expects: file change watching from the editor hot-reload or asset pipeline area, if a shared watcher exists.",
+  "notes": "[foundation] Priority high. Closes uiu-041, uiu-043, uiu-052, uiu-036, uiu-113. Expects: file change watching from the editor hot-reload or asset pipeline area, if a shared watcher exists. No later node in this plan registers a new module in this node's files.",
   "paths": [
     "crates/engine-project-core/src/ui_tree/render",
     "crates/engine-project-core/src/ui_tree/style.rs",

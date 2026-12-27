@@ -31,7 +31,7 @@
   "id": "ani-clip-curves-sync",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes ani-024, ani-035, ani-090.",
+  "notes": "[foundation] Priority high. Closes ani-024, ani-035, ani-090. No later node in this plan registers a new module in this node's files.",
   "paths": [
     "crates/engine-animation/src/clip.rs",
     "crates/engine-animation/src/graph",

@@ -36,7 +36,7 @@
   "id": "lit-sky-sources",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes lit-088, lit-089, lit-090, lit-095, lit-096, lit-101, lit-105.",
+  "notes": "Priority high. Closes lit-088, lit-089, lit-090, lit-095, lit-096, lit-101, lit-105. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-assets/src/import.rs, crates/engine-render-pipeline/src/shader.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-desktop/src/renderer/atmosphere.rs",
     "crates/engine-desktop/src/renderer/clouds.rs",
@@ -46,7 +46,7 @@
     "crates/engine-render-pipeline/src/atmosphere",
     "crates/engine-render-pipeline/src/indirect/data.rs",
     "crates/engine-render-pipeline/src/lighting/sky.rs",
-    "crates/engine-render-pipeline/src/wgsl",
+    "crates/engine-render-pipeline/src/wgsl/sky_sources.wgsl",
     "crates/engine-tooling/src/lightmap"
   ],
   "prs": [],

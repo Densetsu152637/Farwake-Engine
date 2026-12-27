@@ -36,9 +36,9 @@
   "id": "plt-xr-composition",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes plt-064, plt-066, plt-067, plt-068, plt-130. Expects: Live headset checks stay with roadmap node hw-verification..",
+  "notes": "Priority medium. Closes plt-064, plt-066, plt-067, plt-068, plt-130. Expects: Live headset checks stay with roadmap node hw-verification.. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/renderer/scene3d.rs; these are not path conflicts.",
   "paths": [
-    "crates/engine-desktop/src/renderer",
+    "crates/engine-desktop/src/renderer/xr_composition.rs",
     "crates/engine-xr/src/render.rs",
     "crates/engine-xr/src/runtime.rs",
     "crates/engine-xr/src/session.rs",

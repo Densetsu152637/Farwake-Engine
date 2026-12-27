@@ -29,6 +29,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "fnd-components-split",
     "plt-xr-host"
   ],
   "forest": "F-base-plt",
@@ -36,13 +37,13 @@
   "id": "plt-xr-interaction",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority medium. Closes plt-054, plt-055, plt-057, plt-058.",
+  "notes": "[foundation] Priority medium. Closes plt-054, plt-055, plt-057, plt-058. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-ui/src/lib.rs, crates/engine-project-ui/src/ui_tree/world_panel.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/input",
-    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project-core/src/schema/components/xr_interaction.rs",
     "crates/engine-project-core/src/xr",
     "crates/engine-project-core/src/xr.rs",
-    "crates/engine-project-ui/src",
+    "crates/engine-project-ui/src/xr_interaction.rs",
     "crates/engine-project/src/xr.rs",
     "crates/engine-xr/src/bridge.rs",
     "docs/xr.md"

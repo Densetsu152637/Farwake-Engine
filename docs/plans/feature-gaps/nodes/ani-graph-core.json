@@ -29,7 +29,7 @@
   "id": "ani-graph-core",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes ani-012, ani-014, ani-015, ani-025, ani-089, ani-107.",
+  "notes": "[foundation] Priority high. Closes ani-012, ani-014, ani-015, ani-025, ani-089, ani-107. No later node in this plan registers a new module in this node's files.",
   "paths": [
     "crates/engine-animation/src/graph",
     "crates/engine-animation/src/player.rs",

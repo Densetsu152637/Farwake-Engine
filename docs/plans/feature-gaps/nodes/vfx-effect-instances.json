@@ -31,6 +31,7 @@
   "depends": [
     "fnd-scene-extract",
     "fnd-script-builtins",
+    "fnd-sequencer-tracks-split",
     "vfx-emission-timing",
     "wld-prefab-spawn",
     "wld-sequence-tracks"
@@ -40,19 +41,18 @@
   "id": "vfx-effect-instances",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes vfx-006, vfx-116, vfx-037, vfx-038, vfx-065, vfx-111. Expects: socket and bone world transforms from animation; project asset catalog entry for effect assets.",
+  "notes": "[foundation] Priority high. Closes vfx-006, vfx-116, vfx-037, vfx-038, vfx-065, vfx-111. Expects: socket and bone world transforms from animation; project asset catalog entry for effect assets. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-core/src/particles.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/particles.rs, crates/engine-project-logic/src/scripting/mod.rs, crates/engine-project/src/runtime/lifecycle.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-sequencer/src/timeline.rs; these are not path conflicts.",
   "paths": [
     "crates/engine-project-core/src/catalog.rs",
     "crates/engine-project-core/src/events.rs",
-    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/particles/effect_instances.rs",
     "crates/engine-project-core/src/runtime/spawn.rs",
     "crates/engine-project-core/src/sequencer",
-    "crates/engine-project-logic/src/scripting",
+    "crates/engine-project-logic/src/scripting/effect_instances.rs",
     "crates/engine-project-sim/src/simulation/physics/destruction",
     "crates/engine-project-world/src/sequencer",
-    "crates/engine-project/src/runtime/render3d.rs",
     "crates/engine-project/src/runtime/render3d/particles.rs",
-    "crates/engine-sequencer/src/timeline.rs",
+    "crates/engine-sequencer/src/timeline/effect.rs",
     "docs/rendering-particles.md"
   ],
   "prs": [],
