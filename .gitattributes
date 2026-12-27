@@ -2,3 +2,5 @@
 * text=auto
 # Shell scripts run under bash on every runner, including Windows checkouts.
 *.sh text eol=lf
+# The plan tool hashes these files byte by byte, so every checkout must hold the same bytes.
+docs/plans/** text eol=lf
