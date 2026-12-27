@@ -169,6 +169,8 @@ Acceptance:
 - PRs: none
 - Issues: none
 
+> Follow-up from the review of 8a8d8e23: a rejected denoiser shader leaves a noisy image without a message and is rebuilt every frame. Keep the failure, report it once and do not retry each frame. A rejected DLSS composite fails every frame that uses it: consider a fallback to the frame without it.
+
 Acceptance:
 - [ ] Bytes allocated at 3840 by 2160 are reported for each signal before and after, with image tests unchanged.
 

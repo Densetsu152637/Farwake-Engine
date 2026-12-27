@@ -14,7 +14,7 @@
   "id": "denoiser-memory",
   "issues": [],
   "kind": "pr",
-  "notes": "",
+  "notes": "Follow-up from the review of 8a8d8e23: a rejected denoiser shader leaves a noisy image without a message and is rebuilt every frame. Keep the failure, report it once and do not retry each frame. A rejected DLSS composite fails every frame that uses it: consider a fallback to the frame without it.",
   "paths": [
     "crates/engine-render-rt/src/denoiser.rs"
   ],
