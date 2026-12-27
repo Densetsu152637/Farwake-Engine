@@ -50,6 +50,9 @@
     "crates/engine-project/src/runtime/cull.rs",
     "crates/engine-project/src/runtime/lifecycle.rs",
     "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/camera.rs",
+    "crates/engine-project/src/runtime/render3d/light.rs",
+    "crates/engine-project/src/runtime/render3d/mesh.rs",
     "crates/engine-project/src/runtime/render.rs",
     "crates/engine-project/src/runtime/scene.rs",
     "docs/project-format.md"

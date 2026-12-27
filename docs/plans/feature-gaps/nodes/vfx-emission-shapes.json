@@ -38,6 +38,7 @@
     "crates/engine-project-core/src/particles.rs",
     "crates/engine-project-core/src/schema/particle_docs.rs",
     "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
     "crates/engine-render-pipeline/src/particles.rs",
     "crates/engine-render-pipeline/src/particles/",
     "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",

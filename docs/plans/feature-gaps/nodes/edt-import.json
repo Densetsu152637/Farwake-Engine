@@ -48,5 +48,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add an import panel with reimport on source change, import hooks and a texture settings viewer",
-  "tree": "edt-import"
+  "tree": "ast-importers"
 }

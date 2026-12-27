@@ -42,6 +42,8 @@
     "crates/engine-project-logic/src/scripting",
     "crates/engine-project/src/runtime",
     "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/mesh.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
     "crates/engine-render-pipeline/src/builtin",
     "crates/engine-render-pipeline/src/particles/",
     "crates/engine-render-pipeline/src/wgsl/",

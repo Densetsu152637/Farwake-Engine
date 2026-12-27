@@ -301,6 +301,12 @@
       "title": "Add fly mode, fitted framing, orthographic views, camera settings and camera piloting"
     },
     {
+      "id": "F-edt-undo-history",
+      "pinned": false,
+      "repo": "",
+      "title": "Add a history list that jumps to a chosen editor state"
+    },
+    {
       "id": "F-edt-view-modes",
       "pinned": false,
       "repo": "",
@@ -341,6 +347,12 @@
       "pinned": false,
       "repo": "",
       "title": "Deform meshes along splines and build spline-shaped 2D terrain"
+    },
+    {
+      "id": "F-geo-tile-painting",
+      "pinned": false,
+      "repo": "",
+      "title": "Add tile palette painting in the editor viewport"
     },
     {
       "id": "F-lit-editor-tools",
@@ -415,16 +427,10 @@
       "title": "Add self-hosted leaderboards and remote configuration"
     },
     {
-      "id": "F-net-content-delivery",
-      "pinned": false,
-      "repo": "",
-      "title": "Add downloadable title files and versioned content bundle delivery"
-    },
-    {
       "id": "F-net-http",
       "pinned": false,
       "repo": "",
-      "title": "Add an asynchronous HTTP and WebSocket client API for game code and scripts"
+      "title": "Add the HTTP client, content bundle delivery and telemetry upload"
     },
     {
       "id": "F-net-level-travel",
@@ -491,6 +497,12 @@
       "pinned": false,
       "repo": "",
       "title": "Deliver application lifecycle events, a close veto and a frame rate cap"
+    },
+    {
+      "id": "F-plt-server-build",
+      "pinned": false,
+      "repo": "",
+      "title": "Add a paced, unbounded headless server run and a dedicated-server package"
     },
     {
       "id": "F-plt-store-services",
@@ -987,6 +999,133 @@
       "note": "grouped 3 node(s) into forests",
       "op": "forest-group",
       "rev": 60
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved plt-server-gpu-free to forest F-base-scene",
+      "op": "forest-move",
+      "rev": 61
+    },
+    {
+      "check": 2,
+      "date": "2026-12-27",
+      "node": "wld-sequence-tracks",
+      "note": "replaced wld-sequence-tracks check 2",
+      "op": "replace-check",
+      "rev": 62
+    },
+    {
+      "check": 1,
+      "date": "2026-12-27",
+      "node": "fnd-scene-extract",
+      "note": "replaced fnd-scene-extract check 1",
+      "op": "replace-check",
+      "rev": 63
+    },
+    {
+      "check": 4,
+      "date": "2026-12-27",
+      "node": "vfx-screen-effects",
+      "note": "replaced vfx-screen-effects check 4",
+      "op": "replace-check",
+      "rev": 64
+    },
+    {
+      "check": 2,
+      "date": "2026-12-27",
+      "node": "ast-play-debug",
+      "note": "replaced ast-play-debug check 2",
+      "op": "replace-check",
+      "rev": 65
+    },
+    {
+      "check": 3,
+      "date": "2026-12-27",
+      "node": "geo-viewport-brushes",
+      "note": "replaced geo-viewport-brushes check 3",
+      "op": "replace-check",
+      "rev": 66
+    },
+    {
+      "date": "2026-12-27",
+      "from": "geo-viewport-brushes",
+      "into": [
+        "geo-tile-painting",
+        "edt-undo-history"
+      ],
+      "note": "split geo-tile-painting, edt-undo-history out of geo-viewport-brushes",
+      "op": "split",
+      "rev": 67
+    },
+    {
+      "check": 3,
+      "date": "2026-12-27",
+      "node": "geo-viewport-brushes",
+      "note": "replaced geo-viewport-brushes check 3",
+      "op": "replace-check",
+      "rev": 68
+    },
+    {
+      "check": 4,
+      "date": "2026-12-27",
+      "node": "geo-viewport-brushes",
+      "note": "replaced geo-viewport-brushes check 4",
+      "op": "replace-check",
+      "rev": 69
+    },
+    {
+      "date": "2026-12-27",
+      "note": "removed forest F-base-geo",
+      "op": "forest-rm",
+      "rev": 70
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-base-geo with geo-splines, geo-viewport-brushes",
+      "op": "forest-add",
+      "rev": 71
+    },
+    {
+      "date": "2026-12-27",
+      "note": "pinned forest F-base-geo: Shared foundation, built before the forests that depend on it",
+      "op": "forest-pin",
+      "rev": 72
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-geo-tile-painting with geo-tile-painting",
+      "op": "forest-add",
+      "rev": 73
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-edt-undo-history with edt-undo-history",
+      "op": "forest-add",
+      "rev": 74
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-plt-server-build with plt-server-build",
+      "op": "forest-add",
+      "rev": 75
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved ast-importers to forest F-edt-import",
+      "op": "forest-move",
+      "rev": 76
+    },
+    {
+      "date": "2026-12-27",
+      "note": "moved net-content-delivery, net-telemetry-reports to forest F-net-http",
+      "op": "forest-move",
+      "rev": 77
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set title of forest F-net-http",
+      "op": "forest-set",
+      "rev": 78
     }
   ],
   "schema": 3,

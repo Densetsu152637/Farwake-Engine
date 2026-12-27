@@ -26,7 +26,7 @@
   "depends": [
     "fnd-scene-extract"
   ],
-  "forest": "F-base-plt",
+  "forest": "F-base-scene",
   "group": "plt",
   "id": "plt-server-gpu-free",
   "issues": [],
@@ -39,6 +39,7 @@
     "crates/engine-project/Cargo.toml",
     "crates/engine-project/src/runtime/render3d.rs",
     "crates/engine-project/src/runtime/render3d/lit2d.rs",
+    "crates/engine-project/src/runtime/render3d/mesh.rs",
     "crates/engine-render-pipeline"
   ],
   "prs": [],
@@ -48,5 +49,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Remove the wgpu dependency from the simulation crates",
-  "tree": "plt-server-gpu-free"
+  "tree": "fnd-scene-extract"
 }

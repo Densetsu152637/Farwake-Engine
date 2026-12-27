@@ -3,7 +3,7 @@
     {
       "done": false,
       "origin": "fnd-scene-extract",
-      "text": "Do camera, mesh, light, post and particle extraction live in separate modules under runtime/render3d, with all existing engine-project tests passing unchanged?"
+      "text": "Do camera, mesh, light, post and particle extraction live in runtime/render3d/{camera,mesh,light,post,particles}.rs, with all existing engine-project tests passing unchanged?"
     },
     {
       "done": false,
@@ -21,7 +21,12 @@
   "kind": "pr",
   "notes": "[foundation] Priority high. Closes no feature by itself.",
   "paths": [
-    "crates/engine-project/src/runtime/render3d.rs"
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/camera.rs",
+    "crates/engine-project/src/runtime/render3d/light.rs",
+    "crates/engine-project/src/runtime/render3d/mesh.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
+    "crates/engine-project/src/runtime/render3d/post.rs"
   ],
   "prs": [],
   "repos": [],

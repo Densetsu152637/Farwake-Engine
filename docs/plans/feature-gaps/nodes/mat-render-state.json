@@ -28,7 +28,9 @@
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
+  "depends": [
+    "plt-server-gpu-free"
+  ],
   "forest": "F-base-mat",
   "group": "mat",
   "id": "mat-render-state",

@@ -1,0 +1,49 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-viewport-brushes",
+      "text": "Can a harness test pick from a tile palette and paint tiles on a chosen layer in the viewport?"
+    },
+    {
+      "done": false,
+      "origin": "geo-tile-painting",
+      "text": "Does one Undo revert a whole tile stroke, including its asset file change on save?"
+    },
+    {
+      "done": false,
+      "origin": "geo-tile-painting",
+      "text": "Do existing MCP tilemap tool tests pass unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "fnd-editor-controller-modules",
+    "geo-viewport-brushes"
+  ],
+  "forest": "F-geo-tile-painting",
+  "group": "geo",
+  "id": "geo-tile-painting",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes geo-103, edt-102. Split from geo-viewport-brushes.",
+  "paths": [
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/portable/picking.rs",
+    "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-mcp/src/tools/tilemap.rs",
+    "crates/engine-project/src/document.rs",
+    "crates/engine-tilemap/src"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add tile palette painting in the editor viewport",
+  "tree": "geo-tile-painting"
+}

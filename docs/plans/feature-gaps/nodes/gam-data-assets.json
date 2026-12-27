@@ -38,12 +38,13 @@
   "kind": "pr",
   "notes": "[foundation] Priority high. Closes gam-074, gam-075, gam-076, gam-033.",
   "paths": [
-    "crates",
+    "Cargo.toml",
     "crates/engine-editor/src/portable",
     "crates/engine-mcp/src/tools",
     "crates/engine-project-core/src",
     "crates/engine-project-core/src/catalog.rs",
     "crates/engine-project-core/src/schema/project.rs",
+    "crates/engine-reflect-derive",
     "docs/project-format.md"
   ],
   "prs": [],

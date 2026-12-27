@@ -8,7 +8,7 @@
     {
       "done": false,
       "origin": "wld-sequence-tracks",
-      "text": "Do tests show activation, material-parameter and particle-trigger tracks applying on play and after seek?"
+      "text": "Do tests show activation and material-parameter tracks applying on play and after seek?"
     },
     {
       "done": false,
@@ -30,6 +30,7 @@
   "blockedReason": "",
   "depends": [
     "fnd-scene-extract",
+    "mat-params-instances",
     "wld-entity-state"
   ],
   "forest": "F-base-wld",
@@ -43,6 +44,8 @@
     "crates/engine-project-world/src/sequencer",
     "crates/engine-project-world/src/sequencer.rs",
     "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/mesh.rs",
+    "crates/engine-project/src/runtime/render3d/post.rs",
     "crates/engine-sequencer/src",
     "docs/cinematics.md"
   ],

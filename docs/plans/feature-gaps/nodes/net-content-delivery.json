@@ -32,14 +32,16 @@
     "ast-content-archive",
     "net-http-client"
   ],
-  "forest": "F-net-content-delivery",
+  "forest": "F-net-http",
   "group": "net",
   "id": "net-content-delivery",
   "issues": [],
   "kind": "pr",
   "notes": "Priority medium. Closes net-108, net-109. Expects: Asset area: mounting a downloaded content bundle; Any static file host for real deployment; tests use a local server.",
   "paths": [
-    "crates",
+    "Cargo.toml",
+    "crates/engine-content-delivery",
+    "crates/engine-project/src",
     "crates/engine-tooling/src/packaging"
   ],
   "prs": [],

@@ -33,15 +33,17 @@
     "net-http-client",
     "ren-capture"
   ],
-  "forest": "F-edt-audit",
+  "forest": "F-net-http",
   "group": "net",
   "id": "net-telemetry-reports",
   "issues": [],
   "kind": "pr",
   "notes": "Priority high. Closes net-124, net-113, net-104, net-128. Expects: Rendering area: screenshot capture callable from game code; A hosted collector for real deployment; tests use a local one.",
   "paths": [
-    "crates",
+    "Cargo.toml",
     "crates/engine-log/src",
+    "crates/engine-online/src",
+    "crates/engine-telemetry",
     "crates/engine-tooling/src/runtime_entry.rs"
   ],
   "prs": [],
@@ -51,5 +53,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add crash report upload, bug reports and consent-gated analytics",
-  "tree": "net-telemetry-reports"
+  "tree": "net-content-delivery"
 }

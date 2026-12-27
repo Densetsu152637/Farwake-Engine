@@ -29,7 +29,8 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "fnd-scene-extract"
+    "fnd-scene-extract",
+    "plt-server-gpu-free"
   ],
   "forest": "F-base-mat",
   "group": "mat",
@@ -42,6 +43,7 @@
     "crates/engine-project-core/src/rendering3d/mesh.rs",
     "crates/engine-project-core/src/schema",
     "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/mesh.rs",
     "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
     "crates/engine-render-pipeline/src/builtin/mesh/upload.rs",
     "crates/engine-render-pipeline/src/shader.rs",

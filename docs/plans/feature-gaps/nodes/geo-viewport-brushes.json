@@ -13,22 +13,12 @@
     {
       "done": false,
       "origin": "geo-viewport-brushes",
-      "text": "Can a harness test slice a sprite sheet, pick from a tile palette and paint tiles on a chosen layer in the viewport?"
+      "text": "Does one Undo revert a whole foliage or terrain stroke, including its asset file change on save?"
     },
     {
       "done": false,
       "origin": "geo-viewport-brushes",
-      "text": "Does one Undo revert a whole tile, foliage or terrain stroke, including its asset file change on save?"
-    },
-    {
-      "done": false,
-      "origin": "geo-viewport-brushes",
-      "text": "Does a history list show recent actions and jump to a chosen state?"
-    },
-    {
-      "done": false,
-      "origin": "geo-viewport-brushes",
-      "text": "Do existing MCP terrain, foliage and tilemap tool tests pass unchanged?"
+      "text": "Do existing MCP terrain and foliage tool tests pass unchanged?"
     }
   ],
   "aliases": [],
@@ -42,7 +32,7 @@
   "id": "geo-viewport-brushes",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes geo-053, geo-067, geo-103, edt-047, edt-095, edt-102, edt-048.",
+  "notes": "[foundation] Priority high. Closes geo-053, geo-067, edt-047, edt-095.",
   "paths": [
     "crates/engine-editor/src/controller.rs",
     "crates/engine-editor/src/portable/panels.rs",
@@ -52,11 +42,9 @@
     "crates/engine-foliage/src/paint.rs",
     "crates/engine-mcp/src/tools/foliage.rs",
     "crates/engine-mcp/src/tools/terrain.rs",
-    "crates/engine-mcp/src/tools/tilemap.rs",
     "crates/engine-project-world/src/world/foliage",
     "crates/engine-project/src/document.rs",
-    "crates/engine-terrain/src/brush.rs",
-    "crates/engine-tilemap/src"
+    "crates/engine-terrain/src/brush.rs"
   ],
   "prs": [],
   "repos": [],
@@ -64,6 +52,6 @@
   "securityReason": "",
   "size": "large",
   "status": "pending",
-  "title": "Add editor viewport brushes for terrain, foliage and tilemaps",
+  "title": "Add editor viewport brushes for terrain and foliage",
   "tree": "geo-viewport-brushes"
 }

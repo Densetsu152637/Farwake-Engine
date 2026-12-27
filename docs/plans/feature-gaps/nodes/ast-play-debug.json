@@ -8,7 +8,7 @@
     {
       "done": false,
       "origin": "ast-play-debug",
-      "text": "Does a graph breakpoint pause execution, show node values and support step and resume in a headless test?"
+      "text": "Does this node add no graph breakpoint or step debugger of its own, leaving graph debugging to gam-script-authoring?"
     },
     {
       "done": false,
@@ -46,6 +46,6 @@
   "securityReason": "A debug channel into a running game is a new control surface.",
   "size": "large",
   "status": "pending",
-  "title": "Enter play without a rebuild for script-only changes and add graph breakpoints and debugger attach",
+  "title": "Enter play without a rebuild for script-only changes and add native debugger attach",
   "tree": "ast-play-debug"
 }

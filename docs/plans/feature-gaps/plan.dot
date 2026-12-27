@@ -79,6 +79,7 @@ digraph plan {
   "edt-shell-registries" [label="edt-shell-registries\npending"];
   "edt-shell-ux" [label="edt-shell-ux\npending"];
   "edt-snapping-pivots" [label="edt-snapping-pivots\npending"];
+  "edt-undo-history" [label="edt-undo-history\npending"];
   "edt-view-modes" [label="edt-view-modes\npending"];
   "fnd-editor-controller-modules" [label="fnd-editor-controller-modules\npending"];
   "fnd-scene-extract" [label="fnd-scene-extract\npending"];
@@ -107,6 +108,7 @@ digraph plan {
   "geo-sprite-import" [label="geo-sprite-import\nblocked"];
   "geo-terrain-surface" [label="geo-terrain-surface\npending"];
   "geo-terrain-tools" [label="geo-terrain-tools\npending"];
+  "geo-tile-painting" [label="geo-tile-painting\npending"];
   "geo-tilemap-features" [label="geo-tilemap-features\npending"];
   "geo-viewport-brushes" [label="geo-viewport-brushes\npending"];
   "lit-2d-shadows" [label="lit-2d-shadows\npending"];
@@ -177,8 +179,9 @@ digraph plan {
   "plt-build-configs" [label="plt-build-configs\npending"];
   "plt-game-cpu" [label="plt-game-cpu\npending"];
   "plt-scalability" [label="plt-scalability\npending"];
-  "plt-server-build" [label="plt-server-build\nblocked"];
+  "plt-server-build" [label="plt-server-build\npending"];
   "plt-server-gpu-free" [label="plt-server-gpu-free\npending"];
+  "plt-server-signals" [label="plt-server-signals\nblocked"];
   "plt-store-services" [label="plt-store-services\npending"];
   "plt-xr-composition" [label="plt-xr-composition\npending"];
   "plt-xr-host" [label="plt-xr-host\npending"];
@@ -246,6 +249,7 @@ digraph plan {
   "wld-sequence-tracks" [label="wld-sequence-tracks\npending"];
   "wld-world-build" [label="wld-world-build\npending"];
   "ais-movement" -> "ais-action-library";
+  "aud-gameplay-sounds" -> "ais-action-library";
   "wld-prefab-spawn" -> "ais-action-library";
   "ais-movement" -> "ais-anim-coupling";
   "ani-root-motion" -> "ais-anim-coupling";
@@ -330,6 +334,8 @@ digraph plan {
   "fnd-editor-controller-modules" -> "edt-shell-registries";
   "edt-shell-registries" -> "edt-shell-ux";
   "edt-shell-registries" -> "edt-snapping-pivots";
+  "edt-shell-registries" -> "edt-undo-history";
+  "fnd-editor-controller-modules" -> "edt-undo-history";
   "edt-shell-registries" -> "edt-view-modes";
   "ren-debug-views" -> "edt-view-modes";
   "gam-interaction-damage" -> "gam-ability-extensions";
@@ -360,6 +366,9 @@ digraph plan {
   "geo-sprite-assets" -> "geo-sprite-import";
   "geo-terrain-tools" -> "geo-terrain-surface";
   "edt-shell-registries" -> "geo-terrain-tools";
+  "edt-shell-registries" -> "geo-tile-painting";
+  "fnd-editor-controller-modules" -> "geo-tile-painting";
+  "geo-viewport-brushes" -> "geo-tile-painting";
   "edt-shell-registries" -> "geo-viewport-brushes";
   "fnd-editor-controller-modules" -> "geo-viewport-brushes";
   "fnd-scene-extract" -> "lit-2d-shadows";
@@ -382,14 +391,17 @@ digraph plan {
   "mat-graph-nodes" -> "mat-authoring-diagnostics";
   "ren-debug-views" -> "mat-authoring-diagnostics";
   "mat-graph-outputs" -> "mat-displacement";
+  "plt-server-gpu-free" -> "mat-graph-nodes";
   "edt-shell-registries" -> "mat-graph-outputs";
   "mat-graph-nodes" -> "mat-graph-outputs";
   "mat-params-instances" -> "mat-graph-outputs";
   "lit-light-properties" -> "mat-lit-response";
   "mat-params-instances" -> "mat-lit-response";
   "fnd-scene-extract" -> "mat-params-instances";
+  "plt-server-gpu-free" -> "mat-params-instances";
   "mat-pipeline-warmup" -> "mat-pipeline-disk-cache";
   "mat-render-state" -> "mat-pipeline-warmup";
+  "plt-server-gpu-free" -> "mat-render-state";
   "fnd-script-builtins" -> "mat-render-targets";
   "mat-params-instances" -> "mat-samplers-uv";
   "fnd-scene-extract" -> "mat-scene-inputs";
@@ -455,6 +467,7 @@ digraph plan {
   "ren-resolution-scale" -> "plt-scalability";
   "plt-server-gpu-free" -> "plt-server-build";
   "fnd-scene-extract" -> "plt-server-gpu-free";
+  "plt-server-build" -> "plt-server-signals";
   "net-backend-services" -> "plt-store-services";
   "net-social" -> "plt-store-services";
   "plt-xr-host" -> "plt-xr-composition";
@@ -496,6 +509,8 @@ digraph plan {
   "fnd-scene-extract" -> "vfx-effect-instances";
   "fnd-script-builtins" -> "vfx-effect-instances";
   "vfx-emission-timing" -> "vfx-effect-instances";
+  "wld-prefab-spawn" -> "vfx-effect-instances";
+  "wld-sequence-tracks" -> "vfx-effect-instances";
   "edt-shell-registries" -> "vfx-effect-scalability";
   "fnd-scene-extract" -> "vfx-effect-scalability";
   "vfx-emission-timing" -> "vfx-effect-scalability";
@@ -518,6 +533,7 @@ digraph plan {
   "fnd-script-builtins" -> "vfx-screen-effects";
   "mat-scene-inputs" -> "vfx-screen-effects";
   "ren-view-layers" -> "vfx-screen-effects";
+  "wld-sequence-tracks" -> "vfx-screen-effects";
   "fnd-scene-extract" -> "vfx-trails-lines";
   "fnd-script-builtins" -> "vfx-trails-lines";
   "vfx-emission-timing" -> "vfx-trails-lines";
@@ -550,5 +566,6 @@ digraph plan {
   "fnd-editor-controller-modules" -> "wld-sequence-editor";
   "wld-sequence-clips" -> "wld-sequence-editor";
   "fnd-scene-extract" -> "wld-sequence-tracks";
+  "mat-params-instances" -> "wld-sequence-tracks";
   "wld-entity-state" -> "wld-sequence-tracks";
 }

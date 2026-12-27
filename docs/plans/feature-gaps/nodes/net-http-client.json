@@ -39,8 +39,9 @@
   "notes": "[foundation] Priority high. Closes net-016. Expects: Dependency approval for a TLS-capable HTTP and WebSocket library.",
   "paths": [
     "Cargo.toml",
-    "crates",
+    "crates/engine-http",
     "crates/engine-project-logic/src/scripting",
+    "crates/engine-project/src",
     "crates/engine/src/lib.rs"
   ],
   "prs": [],
@@ -50,5 +51,5 @@
   "size": "few-medium",
   "status": "blocked",
   "title": "Add an asynchronous HTTP and WebSocket client API for game code and scripts",
-  "tree": "net-http-client"
+  "tree": "net-content-delivery"
 }

@@ -46,6 +46,7 @@
     "crates/engine-project-logic/src/scripting",
     "crates/engine-project/src/runtime",
     "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/camera.rs",
     "crates/engine-project/src/runtime/render.rs",
     "docs/gameplay2d.md"
   ],

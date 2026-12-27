@@ -27,22 +27,26 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "Owner decision: Whether the server may also handle OS termination signals, which needs audited unsafe code or a new dependency; without approval shutdown is by request only.",
+  "blockedReason": "",
   "depends": [
     "plt-server-gpu-free"
   ],
+  "forest": "F-plt-server-build",
   "group": "plt",
   "id": "plt-server-build",
   "issues": [],
   "kind": "pr",
   "notes": "Priority high. Closes plt-035, plt-036, net-003, net-004.",
   "paths": [
+    "crates/engine-audio",
     "crates/engine-desktop/Cargo.toml",
     "crates/engine-desktop/src/runner.rs",
     "crates/engine-desktop/src/runner/headless.rs",
+    "crates/engine-project-core/Cargo.toml",
     "crates/engine-project-core/src/schema",
     "crates/engine-project/Cargo.toml",
     "crates/engine-project/src/runtime/lifecycle.rs",
+    "crates/engine-project/src/video.rs",
     "crates/engine-tooling/Cargo.toml",
     "crates/engine-tooling/src/arguments.rs",
     "crates/engine-tooling/src/cli.rs",
@@ -59,6 +63,7 @@
   "security": true,
   "securityReason": "Separates server-only from client-only content; a leak ships server data to players.",
   "size": "large",
-  "status": "blocked",
-  "title": "Add a paced, unbounded headless server run and a dedicated-server package"
+  "status": "pending",
+  "title": "Add a paced, unbounded headless server run and a dedicated-server package",
+  "tree": "plt-server-build"
 }

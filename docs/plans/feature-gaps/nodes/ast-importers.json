@@ -37,6 +37,7 @@
     "ast-import-settings",
     "geo-mesh-geometry"
   ],
+  "forest": "F-edt-import",
   "group": "ast",
   "id": "ast-importers",
   "issues": [],
@@ -57,5 +58,6 @@
   "securityReason": "Runs an external program and project code on untrusted asset files and adds image parsers. Parses untrusted binary and text model files and adds an extension point that runs importer code.",
   "size": "large",
   "status": "blocked",
-  "title": "Add an importer registry with import hooks and Blender-based FBX and .blend conversion"
+  "title": "Add an importer registry with import hooks and Blender-based FBX and .blend conversion",
+  "tree": "ast-importers"
 }

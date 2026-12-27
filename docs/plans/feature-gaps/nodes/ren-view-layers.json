@@ -38,6 +38,8 @@
     "crates/engine-project-core/src/schema/components.rs",
     "crates/engine-project/src/runtime/cull.rs",
     "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/camera.rs",
+    "crates/engine-project/src/runtime/render3d/mesh.rs",
     "crates/engine-render-pipeline/src/builtin",
     "crates/engine-render-pipeline/src/context.rs",
     "crates/engine-render-pipeline/src/targets.rs",

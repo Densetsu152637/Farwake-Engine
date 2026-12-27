@@ -31,7 +31,9 @@
   "depends": [
     "fnd-scene-extract",
     "fnd-script-builtins",
-    "vfx-emission-timing"
+    "vfx-emission-timing",
+    "wld-prefab-spawn",
+    "wld-sequence-tracks"
   ],
   "forest": "F-base-vfx",
   "group": "vfx",
@@ -49,13 +51,14 @@
     "crates/engine-project-sim/src/simulation/physics/destruction",
     "crates/engine-project-world/src/sequencer",
     "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
     "crates/engine-sequencer/src/timeline.rs",
     "docs/rendering-particles.md"
   ],
   "prs": [],
   "repos": [],
-  "security": false,
-  "securityReason": "",
+  "security": true,
+  "securityReason": "Parses new effect documents that downloaded packs can supply.",
   "size": "large",
   "status": "pending",
   "title": "Add effect assets with spawnable instances controlled by scripts, gameplay and timelines",

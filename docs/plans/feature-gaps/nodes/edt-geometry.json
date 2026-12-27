@@ -33,9 +33,10 @@
   "kind": "pr",
   "notes": "Priority high. Closes edt-083, edt-074, edt-075, edt-076, edt-082.",
   "paths": [
-    "crates",
+    "Cargo.toml",
     "crates/engine-editor/src/portable",
     "crates/engine-editor/src/portable/viewport.rs",
+    "crates/engine-mesh-edit",
     "crates/engine-project-core/src/rendering3d/geometry.rs"
   ],
   "prs": [],

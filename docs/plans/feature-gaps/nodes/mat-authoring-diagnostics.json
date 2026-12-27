@@ -41,6 +41,7 @@
     "crates/engine-editor/src/portable/mod.rs",
     "crates/engine-editor/src/portable/viewport.rs",
     "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/mesh.rs",
     "crates/engine-render-pipeline/src/builtin/mesh",
     "crates/engine-render-pipeline/src/shader.rs"
   ],

@@ -25,6 +25,7 @@
   "blockedReason": "",
   "depends": [
     "ais-movement",
+    "aud-gameplay-sounds",
     "wld-prefab-spawn"
   ],
   "forest": "F-ais-action-library",
@@ -36,6 +37,8 @@
   "paths": [
     "crates/engine-project-core/src/ai",
     "crates/engine-project-logic/src/ai",
+    "crates/engine-project-sim/src/simulation",
+    "crates/engine-project/src",
     "docs/ai-behavior-trees.md",
     "docs/ai-state-trees.md"
   ],

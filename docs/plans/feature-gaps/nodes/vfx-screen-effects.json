@@ -18,7 +18,7 @@
     {
       "done": false,
       "origin": "vfx-screen-effects",
-      "text": "Can a script and a timeline fade or flash the screen to a colour over a given duration, shown by named tests?"
+      "text": "Can a script fade or flash the screen to a colour over a given duration, shown by a named test, with the sequence fade track test still passing?"
     },
     {
       "done": false,
@@ -36,7 +36,8 @@
   "depends": [
     "fnd-script-builtins",
     "mat-scene-inputs",
-    "ren-view-layers"
+    "ren-view-layers",
+    "wld-sequence-tracks"
   ],
   "forest": "F-mat-scene-inputs",
   "group": "vfx",
