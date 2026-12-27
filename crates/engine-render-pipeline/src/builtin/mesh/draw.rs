@@ -156,7 +156,7 @@ impl MeshRenderer {
                 current = Some(key);
             }
             self.bind_batch_material(pass, state, params, batch);
-            if batch.lightmapped {
+            if batch.second_stream {
                 batch.mesh.bind_uv2(pass);
             }
             // Reconstruction precedes Hi-Z compaction, like the normal prepass.
@@ -207,7 +207,7 @@ impl MeshRenderer {
                 current = Some(batch.program);
             }
             self.bind_batch_material(pass, state, params, batch);
-            if batch.lightmapped {
+            if batch.second_stream {
                 batch.mesh.bind_uv2(pass);
             }
             batch.mesh.draw(pass, batch.instances.clone());

@@ -186,6 +186,8 @@ pub enum SubsurfaceQuality {
     Low,
     /// Twelve off-center samples per light.
     High,
+    /// Four taps constrained by a baked closed mesh and measured thickness.
+    Geometry,
 }
 
 /// Local diffusion of direct light in the built-in 3D material.
@@ -224,6 +226,7 @@ impl Subsurface {
         self.distance.into_iter().all(|v| (0.0..=1.0).contains(&v))
             && self.tint.into_iter().all(|v| (0.0..=1.0).contains(&v))
             && (0.0..=1.0).contains(&self.strength)
+            && (self.quality != SubsurfaceQuality::Geometry || self.thickness.is_none())
             && self.thickness.is_none_or(|v| (0.0..=1.0).contains(&v))
             && (!self.thickness_from_red || (mapped && self.thickness.is_some()))
     }
@@ -463,7 +466,7 @@ impl MeshMaterial {
         {
             return Err(Error::new(
                 "material.invalid",
-                "Subsurface factors and distances must be in 0..1. Red-channel thickness needs a thickness and metallic-roughness texture.",
+                "Subsurface factors and distances must be in 0..1. Red-channel thickness needs a thickness and metallic-roughness texture. Geometry measures thickness and rejects a scale.",
             ));
         }
         if self.version != 1
