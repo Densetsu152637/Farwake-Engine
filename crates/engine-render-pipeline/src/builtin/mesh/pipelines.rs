@@ -10,6 +10,7 @@ use crate::shader::{
     LIT_WGSL, MOTION_WGSL, NORMALS_WGSL, SHADOW_WGSL, ShaderComposer, SurfaceOutput,
     lit_lightmap_source, lit_surface_source, mesh_program,
 };
+use crate::source_cache::SourceCache;
 use crate::targets::{
     DEPTH_FORMAT, HDR_FORMAT, MOTION_FORMAT, NORMALS_FORMAT, SURFACE_MATERIAL_FORMAT,
 };
@@ -318,6 +319,63 @@ fn shadow_indices(gpu: &GpuContext) -> (wgpu::BindGroupLayout, (wgpu::Buffer, wg
     (shadow_layout, (index_buffer, index_group))
 }
 
+/// The composed WGSL of one program.
+fn program_source(
+    device: &wgpu::Device,
+    source: Option<&str>,
+    indirect: bool,
+    lightmapped: bool,
+    geometry: bool,
+) -> Result<String> {
+    if geometry {
+        mesh_program(device, &crate::shader::lit_geometry_source()?, indirect)
+    } else if lightmapped {
+        ensure!(
+            indirect && source.is_none(),
+            "lightmaps need the native indirect path and the built-in lit shader"
+        );
+        mesh_program(device, &lit_lightmap_source()?, true)
+    } else {
+        mesh_program(device, source.unwrap_or(LIT_WGSL), indirect)
+    }
+}
+
+/// The opaque and transparent pipelines of a composed material program.
+fn material_pipelines(
+    device: &wgpu::Device,
+    layout: &wgpu::PipelineLayout,
+    composed: &str,
+    uv2: bool,
+) -> Result<(wgpu::RenderPipeline, wgpu::RenderPipeline)> {
+    scoped(device, || {
+        let module = module(device, "engine material", composed);
+        let pipeline = |label, blend, depth_write| {
+            mesh_pipeline(
+                device,
+                MeshPipeline {
+                    label,
+                    layout,
+                    module: &module,
+                    target: Some((HDR_FORMAT, blend)),
+                    depth_write,
+                    masked: false,
+                    uv2,
+                    entry: "vs_main",
+                },
+            )
+        };
+        Ok((
+            pipeline("engine opaque material", None, true),
+            pipeline(
+                "engine transparent material",
+                Some(wgpu::BlendState::ALPHA_BLENDING),
+                false,
+            ),
+        ))
+    })
+    .context("creating the material pipeline")
+}
+
 pub(super) fn pass_pipelines(
     device: &wgpu::Device,
     layouts: &PipelineLayouts,
@@ -435,6 +493,7 @@ impl MeshRenderer {
             black_lightmap: None,
             programs: std::array::from_fn(|_| HashMap::new()),
             next_program: 1,
+            sources: SourceCache::new(LIT_WGSL),
             clear_guides: [None, None],
             solid,
             solid_group: super::cutout::solid_group(device, &mask_layout, &white.view, &sampler),
@@ -450,17 +509,18 @@ impl MeshRenderer {
         })
     }
 
-    /// Compile (or reuse) the program of a material source. Invalid shaders
+    /// Compile (or reuse) the program of the material source with id `id`
+    /// (`source` is its text, `None` for the built-in one). Invalid shaders
     /// fail here, before anything is submitted.
     pub(super) fn program(
         &mut self,
         gpu: &GpuContext,
         source: Option<&str>,
+        id: u64,
         variant: ProgramVariant,
         lightmapped: bool,
         geometry: bool,
     ) -> Result<u64> {
-        let key = source.unwrap_or(LIT_WGSL);
         let indirect = variant.indirect;
         let slot = if geometry {
             variant.geometry_slot()
@@ -492,62 +552,35 @@ impl MeshRenderer {
             }
             Ok(())
         };
-        if let Some(program) = self.programs[slot].get_mut(key) {
+        if let Some(program) = self.programs[slot].get_mut(&id) {
             prepare(program)?;
             return Ok(program.id);
         }
-        let composed = if geometry {
-            mesh_program(
-                &gpu.device,
-                &crate::shader::lit_geometry_source()?,
-                indirect,
-            )?
-        } else if lightmapped {
-            ensure!(
-                indirect && source.is_none(),
-                "lightmaps need the native indirect path and the built-in lit shader"
-            );
-            mesh_program(&gpu.device, &lit_lightmap_source()?, true)?
-        } else {
-            mesh_program(&gpu.device, key, indirect)?
+        // Only the frame's own source can fail for reasons of its text.
+        let custom = !geometry && !lightmapped && source.is_some();
+        let remembered = self.sources.get_mut(id).filter(|_| custom);
+        if let Some(error) =
+            remembered.and_then(|(_, failed)| failed[usize::from(indirect)].as_ref())
+        {
+            return Err(error.replay());
+        }
+        let compile = || -> Result<_> {
+            let composed = program_source(&gpu.device, source, indirect, lightmapped, geometry)?;
+            let layout = layout.context("indirect material layout unavailable")?;
+            material_pipelines(&gpu.device, layout, &composed, lightmapped || geometry)
         };
-        let device = &gpu.device;
-        let layout = layout.context("indirect material layout unavailable")?;
-        let (opaque, transparent) = scoped(device, || {
-            let module = module(device, "engine material", &composed);
-            Ok((
-                mesh_pipeline(
-                    device,
-                    MeshPipeline {
-                        label: "engine opaque material",
-                        layout,
-                        module: &module,
-                        target: Some((HDR_FORMAT, None)),
-                        depth_write: true,
-                        masked: false,
-                        uv2: lightmapped || geometry,
-                        entry: "vs_main",
-                    },
-                ),
-                mesh_pipeline(
-                    device,
-                    MeshPipeline {
-                        label: "engine transparent material",
-                        layout,
-                        module: &module,
-                        target: Some((HDR_FORMAT, Some(wgpu::BlendState::ALPHA_BLENDING))),
-                        depth_write: false,
-                        masked: false,
-                        uv2: lightmapped || geometry,
-                        entry: "vs_main",
-                    },
-                ),
-            ))
-        })
-        .context("creating the material pipeline")?;
-        let id = self.next_program;
+        let (opaque, transparent) = match compile() {
+            Ok(pipelines) => pipelines,
+            Err(error) => {
+                if custom && let Some((_, failed)) = self.sources.get_mut(id) {
+                    failed[usize::from(indirect)] = Some(error.replay());
+                }
+                return Err(error);
+            }
+        };
+        let program_id = self.next_program;
         let mut program = Program {
-            id,
+            id: program_id,
             opaque,
             transparent,
             surface: None,
@@ -555,8 +588,8 @@ impl MeshRenderer {
         };
         prepare(&mut program)?;
         self.next_program += 1;
-        self.programs[slot].insert(key.to_owned(), program);
-        Ok(id)
+        self.programs[slot].insert(id, program);
+        Ok(program_id)
     }
 
     pub(super) fn pipeline(

@@ -39,6 +39,7 @@ mod reconstruction;
 mod render;
 mod rt;
 mod scene3d;
+mod shader_checks;
 mod sprite;
 mod ssr;
 mod status;

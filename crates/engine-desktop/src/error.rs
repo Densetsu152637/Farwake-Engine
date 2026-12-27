@@ -49,6 +49,40 @@ impl Error {
     }
 }
 
+impl Error {
+    /// The error as a context source, without the pass-through layer.
+    pub(crate) fn into_source(self) -> BoxError {
+        match self {
+            Self::External(inner) => inner.into_inner(),
+            other => Box::new(other),
+        }
+    }
+
+    /// A copy of a remembered failure: the same variant and messages.
+    pub(crate) fn replay(&self) -> Self {
+        match self {
+            Self::Invalid(m) => Self::Invalid(m.clone()),
+            Self::Missing(m) => Self::Missing(m.clone()),
+            Self::Context { message, source } => Self::Context {
+                message: message.clone(),
+                source: replay_source(source.as_ref()),
+            },
+            Self::IndirectBudget(_) => Self::Invalid(self.to_string()),
+            Self::External(inner) => Self::external(replay_source(inner.get_ref())),
+        }
+    }
+}
+
+fn replay_source(source: &(dyn StdError + 'static)) -> BoxError {
+    if let Some(error) = source.downcast_ref::<engine_render::RenderError>() {
+        Box::new(error.clone())
+    } else if let Some(error) = source.downcast_ref::<Error>() {
+        Box::new(error.replay())
+    } else {
+        engine_render_pipeline::Error::replay_source(source)
+    }
+}
+
 macro_rules! external_from {
     ($($source:ty),+ $(,)?) => {
         $(impl From<$source> for Error {
