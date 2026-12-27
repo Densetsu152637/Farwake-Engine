@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
-      "text": "Does a headless test on a running game show debug segments and labels for navmesh, agent path, senses, query points and scores, behavior tree path, state tree state and blackboard when enabled, each view toggled on its own?",
       "done": false,
-      "origin": "ais-debug-draw"
+      "origin": "ais-debug-draw",
+      "text": "Does a headless test on a running game show debug segments and labels for navmesh, agent path, senses, query points and scores, behavior tree path, state tree state and blackboard when enabled, each view toggled on its own?"
     },
     {
-      "text": "Does an editor test show the baked navmesh drawn in the viewport?",
       "done": false,
-      "origin": "ais-debug-draw"
+      "origin": "ais-debug-draw",
+      "text": "Does an editor test show the baked navmesh drawn in the viewport?"
     },
     {
-      "text": "Do a headless running-game test and an editor viewport test show navmesh build details (walkable and rejected bake cells and polygon edges) drawn when enabled?",
       "done": false,
-      "origin": "ais-debug-draw"
+      "origin": "ais-debug-draw",
+      "text": "Do a headless running-game test and an editor viewport test show navmesh build details (walkable and rejected bake cells and polygon edges) drawn when enabled?"
     },
     {
-      "text": "Does an editor test place a test query actor and preview environment query points and scores without pressing Play?",
       "done": false,
-      "origin": "ais-debug-draw"
+      "origin": "ais-debug-draw",
+      "text": "Does an editor test place a test query actor and preview environment query points and scores without pressing Play?"
     },
     {
-      "text": "With the overlay disabled by default, does a test show no AI debug segments or labels extracted?",
       "done": false,
-      "origin": "ais-debug-draw"
+      "origin": "ais-debug-draw",
+      "text": "With the overlay disabled by default, does a test show no AI debug segments or labels extracted?"
     }
   ],
   "aliases": [],
@@ -31,14 +31,15 @@
   "depends": [
     "ais-movement",
     "ais-navmesh-queries",
-    "edt-shell-registries"
+    "edt-shell-registries",
+    "gam-debug-tools"
   ],
   "forest": "F-ais-debug-draw",
   "group": "ais",
   "id": "ais-debug-draw",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes ais-027, ais-052, ais-069. Expects: Rendering/UI: on-screen text for the overlay. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs; these are not path conflicts. Read agent paths from the single navigation service of ais-movement. Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project/src/simulation/mod.rs. Build details come from a new read-only debug geometry module in navmesh/debug_geometry.rs; its module declaration in navmesh.rs is a registration line. navmesh/bake.rs changes only to expose its raster fragments and rejected cells to that module, with bake results unchanged. Agent paths exist only in play and are drawn by the running game, which the editor runs as a separate process.",
+  "notes": "Priority high. Closes ais-027, ais-052, ais-069. Expects: Rendering/UI: on-screen text for the overlay. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs; these are not path conflicts. Read agent paths from the single navigation service of ais-movement. Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project/src/simulation/mod.rs. Build details come from a new read-only debug geometry module in navmesh/debug_geometry.rs; its module declaration in navmesh.rs is a registration line. navmesh/bake.rs changes only to expose its raster fragments and rejected cells to that module, with bake results unchanged. Agent paths exist only in play and are drawn by the running game, which the editor runs as a separate process. Register the AI text views as overlay categories of gam-debug-tools and the view toggles as its console variables; keep one overlay system.",
   "paths": [
     "crates/engine-desktop/src/defaults.rs",
     "crates/engine-editor/src/portable/panels/debug_draw.rs",

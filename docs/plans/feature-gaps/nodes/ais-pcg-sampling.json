@@ -32,7 +32,7 @@
     "ais-navmesh-queries",
     "geo-splines"
   ],
-  "forest": "F-base-ais",
+  "forest": "F-ais-movement",
   "group": "ais",
   "id": "ais-pcg-sampling",
   "issues": [],
@@ -52,5 +52,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add wider PCG sampling and point attributes on the existing spline component",
-  "tree": "ais-movement"
+  "tree": "ais-crowd-steering"
 }

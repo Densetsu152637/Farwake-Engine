@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show one command capturing and GGX-prefiltering the probes of a sample scene with no hand-prepared cube faces, and the output loading through the existing indirect asset loader?",
       "done": false,
-      "origin": "lit-probe-capture"
+      "origin": "lit-probe-capture",
+      "text": "Does a test show one command capturing and GGX-prefiltering the probes of a sample scene with no hand-prepared cube faces, and the output loading through the existing indirect asset loader?"
     },
     {
-      "text": "Does a test show the capture producing diffuse irradiance coefficients that match a known analytic environment within a stated error?",
       "done": false,
-      "origin": "lit-probe-capture"
+      "origin": "lit-probe-capture",
+      "text": "Does a test show the capture producing diffuse irradiance coefficients that match a known analytic environment within a stated error?"
     },
     {
-      "text": "Does a test show a real-time probe updating a moving object within a per-frame time-slice budget, with real-time capture off by default?",
       "done": false,
-      "origin": "lit-probe-capture"
+      "origin": "lit-probe-capture",
+      "text": "Does a test show a real-time probe updating a moving object within a per-frame time-slice budget, with real-time capture off by default?"
     },
     {
-      "text": "Do terrain and foliage receive probe lighting in an image test?",
       "done": false,
-      "origin": "lit-probe-capture"
+      "origin": "lit-probe-capture",
+      "text": "Do terrain and foliage receive probe lighting in an image test?"
     },
     {
-      "text": "Does a command test reject output paths outside the project and probe counts and cube sizes above stated limits, writing no partial files?",
       "done": false,
-      "origin": "lit-probe-capture"
+      "origin": "lit-probe-capture",
+      "text": "Does a command test reject output paths outside the project and probe counts and cube sizes above stated limits, writing no partial files?"
     },
     {
-      "text": "Do tests show existing externally prepared probe assets loading and rendering unchanged?",
       "done": false,
-      "origin": "lit-probe-capture"
+      "origin": "lit-probe-capture",
+      "text": "Do tests show existing externally prepared probe assets loading and rendering unchanged?"
     }
   ],
   "aliases": [],
@@ -36,7 +36,7 @@
   "depends": [
     "fnd-scene3d-split"
   ],
-  "forest": "F-lit-lightmap-shading",
+  "forest": "F-mat-texture-import",
   "group": "lit",
   "id": "lit-probe-capture",
   "issues": [],
@@ -64,5 +64,5 @@
   "size": "large",
   "status": "pending",
   "title": "Capture and prefilter light and reflection probes inside the engine, including runtime updates",
-  "tree": "lit-lightmap-shading"
+  "tree": "geo-instance-data"
 }

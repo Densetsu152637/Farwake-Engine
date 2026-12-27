@@ -1,50 +1,52 @@
 {
   "acceptance": [
     {
-      "text": "Does `cargo test -p engine-audio --test playback_control` show sample-ramped fade in, fade-out-then-stop and a crossfade between two voices?",
       "done": false,
-      "origin": "aud-playback-control"
+      "origin": "aud-playback-control",
+      "text": "Does `cargo test -p engine-audio --test playback_control` show sample-ramped fade in, fade-out-then-stop and a crossfade between two voices?"
     },
     {
-      "text": "Does the same test show intro-then-loop between authored loop points without a gap for resident and streamed clips, plus start offset and seek for resident clips?",
       "done": false,
-      "origin": "aud-playback-control"
+      "origin": "aud-playback-control",
+      "text": "Does the same test show intro-then-loop between authored loop points without a gap for resident and streamed clips, plus start offset and seek for resident clips?"
     },
     {
-      "text": "Does an engine-project test drive fade in, fade out and crossfade on emitters from project data and native game code?",
       "done": false,
-      "origin": "aud-playback-control"
+      "origin": "aud-playback-control",
+      "text": "Does an engine-project test drive fade in, fade out and crossfade on emitters from project data and native game code?"
     },
     {
-      "text": "Does an engine-project test set loop points, start offset and stereo pan from emitter project data and seek a playing resident clip from native game code?",
       "done": false,
-      "origin": "aud-playback-control"
+      "origin": "aud-playback-control",
+      "text": "Does an engine-project test set loop points, start offset and stereo pan from emitter project data and seek a playing resident clip from native game code?"
     },
     {
-      "text": "Does an engine-project test show a naturally finished source delivering one `audio.finished` event to gameplay on the next tick, and none when stopped by code?",
       "done": false,
-      "origin": "aud-playback-control"
+      "origin": "aud-playback-control",
+      "text": "Does an engine-project test show a naturally finished source delivering one `audio.finished` event to gameplay on the next tick, and none when stopped by code?"
     },
     {
-      "text": "Does `cargo test -p engine-audio --test playback_control` show explicit stereo pan, mono upmix to stereo and downmix of files with more than two channels to stereo (surround output excluded)?",
       "done": false,
-      "origin": "aud-playback-control"
+      "origin": "aud-playback-control",
+      "text": "Does `cargo test -p engine-audio --test playback_control` show explicit stereo pan, mono upmix to stereo and downmix of files with more than two channels to stereo (surround output excluded)?"
     },
     {
-      "text": "With pan, fades and loop points unset, is output bit-identical to before (mix_math tests unchanged)?",
       "done": false,
-      "origin": "aud-playback-control"
+      "origin": "aud-playback-control",
+      "text": "With pan, fades and loop points unset, is output bit-identical to before (mix_math tests unchanged)?"
     },
     {
-      "text": "Do tests show invalid loop points, start offsets, seek positions, pan and fade durations from project data and native calls, and unsupported channel counts, rejected with a typed error?",
       "done": false,
-      "origin": "aud-playback-control"
+      "origin": "aud-playback-control",
+      "text": "Do tests show invalid loop points, start offsets, seek positions, pan and fade durations from project data and native calls, and unsupported channel counts, rejected with a typed error?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
-  "depends": [],
-  "forest": "F-base-aud",
+  "depends": [
+    "opt-asset-audio"
+  ],
+  "forest": "F-aud-playback-control",
   "group": "aud",
   "id": "aud-playback-control",
   "issues": [],
@@ -72,5 +74,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add fades, loop points, seek, finished events and stereo pan",
-  "tree": "aud-mix-tree"
+  "tree": "aud-graph-cues"
 }

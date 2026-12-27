@@ -41,7 +41,7 @@
   "depends": [
     "uiu-paint-api"
   ],
-  "forest": "F-uiu-controls",
+  "forest": "F-uiu-designer",
   "group": "uiu",
   "id": "uiu-text-layout",
   "issues": [],
@@ -72,5 +72,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Expose UI text alignment, spacing, truncation, auto-fit and right-to-left mirroring",
-  "tree": "uiu-text-layout"
+  "tree": "uiu-designer"
 }

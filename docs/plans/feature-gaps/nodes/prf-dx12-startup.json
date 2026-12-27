@@ -1,0 +1,47 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "prf-dx12-startup",
+      "text": "The first lit frame is measured with DXC and FXC before and after."
+    },
+    {
+      "done": false,
+      "origin": "prf-dx12-startup",
+      "text": "Development runs use DXC when it is available and report the compiler in use."
+    },
+    {
+      "done": false,
+      "origin": "prf-dx12-startup",
+      "text": "DirectX 12 pipelines of the built-in features are created on more than one thread at start, shown by a test, and a rejected shader is still reported against its own feature."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-prf-shadow-batches",
+  "group": "prf",
+  "id": "prf-dx12-startup",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Merged already (docs/decisions/dx12-shader-compiler.md): packaged games load dxcompiler.dll only from beside the executable, with FXC fallback, and GpuContext logs and returns the compiler. Features are prepared one after another in engine-render-pipeline/src/pipeline.rs, each inside an error scope. Create pipelines concurrently, checking that wgpu error scopes still attribute failures. The decision forbids searching PATH and the working directory: give development runs an explicit absolute-path opt-in or a copy step, never a search. First lit frame needs a Windows DX12 machine: the builder supplies the example and command, root runs it. Moved from plan performance, node dx12-startup.",
+  "paths": [
+    "crates/engine-desktop/examples/prf_dx12_startup.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
+    "crates/engine-render-pipeline/src/pipeline.rs",
+    "crates/engine-render-wgpu/src/context.rs",
+    "crates/engine-render-wgpu/src/dx12_compiler.rs",
+    "crates/engine-world-render/src/foliage/gpu",
+    "crates/engine-world-render/src/terrain/gpu",
+    "crates/engine-world-render/src/water/gpu",
+    "docs/decisions/dx12-shader-compiler.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Affects where a development run loads the native DXC library from.",
+  "size": "large",
+  "status": "pending",
+  "title": "Compile DirectX 12 shaders in parallel",
+  "tree": "prf-dx12-startup"
+}

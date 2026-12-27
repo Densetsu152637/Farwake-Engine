@@ -1,0 +1,57 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "opt-runtime-io",
+      "text": "Inventory runtime disk paths. Move saves, loads, scene reads and other gameplay file I/O onto warm workers with bounded queues and nonblocking completion."
+    },
+    {
+      "done": false,
+      "origin": "opt-runtime-io",
+      "text": "Verify ordered atomic writes, cancellation, error propagation, shutdown and frame responsiveness under contention. Document synchronous tooling and explicit blocking compatibility boundaries."
+    },
+    {
+      "done": false,
+      "origin": "opt-runtime-io",
+      "text": "Run an integrated audit with thread attribution for startup, scene and cache reads, saves and slot deletion. Prove workers are reused in steady state."
+    },
+    {
+      "done": false,
+      "origin": "opt-runtime-io",
+      "text": "Attribute cold cache fill, writes, atomic renames and pressure eviction deletes to persistent workers in the integrated audit."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "opt-asset-audio",
+    "opt-asset-runtime"
+  ],
+  "forest": "F-opt-interactive-io",
+  "group": "opt",
+  "id": "opt-runtime-io",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Merged already: the I/O workers, cell reads through them (partition/workers.rs), crash-safe slot deletion and the proxy disk cache. PersistenceStore (engine-project-core/src/persistence) is still synchronous, and docs/optimisation/world-cache.md states that proxy cache reads, checksums and publication are synchronous. Callers include runtime lifecycle and engine-steam. Keep the synchronous API as a documented blocking boundary and add nonblocking submission with ordering per slot. Asset reads belong to opt-asset-runtime, audio to opt-asset-audio, editor work to opt-interactive-io. Verify thread attribution and contention in hosted tests; no timing claim without measurement. Moved from plan optimisation-0.12, node runtime-io.",
+  "paths": [
+    "crates/engine-project-core/src/persistence",
+    "crates/engine-project-core/src/threading.rs",
+    "crates/engine-project-world/src/world/streaming/partition/proxy.rs",
+    "crates/engine-project-world/src/world/streaming/partition/proxy/cache.rs",
+    "crates/engine-project/src/runtime/lifecycle.rs",
+    "crates/engine-project/src/runtime/mod.rs",
+    "crates/engine-project/src/runtime/scene.rs",
+    "crates/engine-project/tests/runtime",
+    "crates/engine-steam/src/cloud.rs",
+    "crates/engine-steam/src/plugin.rs",
+    "docs/optimisation/io-workers.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Moves save, load and cache file writes onto workers.",
+  "size": "large",
+  "status": "pending",
+  "title": "Move remaining gameplay disk access to persistent workers",
+  "tree": "edt-audit"
+}

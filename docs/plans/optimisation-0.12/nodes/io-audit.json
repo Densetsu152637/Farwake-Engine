@@ -17,7 +17,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node opt-io-audit, and built there.",
   "depends": [
     "asset-triggers",
     "interactive-io",
@@ -37,7 +37,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "blocked",
   "title": "Prove CPU progress during concurrent OS file reads and writes",
   "tree": "io-audit"
 }

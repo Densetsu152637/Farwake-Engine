@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show a scene's rules object selecting the controller, body and state classes, with no rules meaning current behavior?",
       "done": false,
-      "origin": "gam-game-framework"
+      "origin": "gam-game-framework",
+      "text": "Does a test show a scene's rules object selecting the controller, body and state classes, with no rules meaning current behavior?"
     },
     {
-      "text": "Does a loopback network test show one match state and one player state per connection, replicated, with the player state removed on disconnect and client writes to both rejected?",
       "done": false,
-      "origin": "gam-game-framework"
+      "origin": "gam-game-framework",
+      "text": "Does a loopback network test show one match state and one player state per connection, replicated, with the player state removed on disconnect and client writes to both rejected?"
     },
     {
-      "text": "Does a test show a human controller and an AI controller each possessing, releasing and switching bodies, driving only the possessed one?",
       "done": false,
-      "origin": "gam-game-framework"
+      "origin": "gam-game-framework",
+      "text": "Does a test show a human controller and an AI controller each possessing, releasing and switching bodies, driving only the possessed one?"
     },
     {
-      "text": "Does a test show engine, session, world and local-player services each created automatically and torn down at their scope boundaries?",
       "done": false,
-      "origin": "gam-game-framework"
+      "origin": "gam-game-framework",
+      "text": "Does a test show engine, session, world and local-player services each created automatically and torn down at their scope boundaries?"
     }
   ],
   "aliases": [],
@@ -28,7 +28,7 @@
     "wld-entity-state",
     "wld-scene-loading"
   ],
-  "forest": "F-gam-game-framework",
+  "forest": "F-gam-interaction-damage",
   "group": "gam",
   "id": "gam-game-framework",
   "issues": [],
@@ -49,5 +49,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add game rules, match and player state, possession and scoped services",
-  "tree": "gam-game-framework"
+  "tree": "gam-ability-extensions"
 }

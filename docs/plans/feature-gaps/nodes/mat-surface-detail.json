@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
-      "text": "Does a GPU readback test show parallax from a height map shifting texels at a grazing view and not head on?",
       "done": false,
-      "origin": "mat-surface-detail"
+      "origin": "mat-surface-detail",
+      "text": "Does a GPU readback test show parallax from a height map shifting texels at a grazing view and not head on?"
     },
     {
-      "text": "Does a readback test show tiled detail albedo and detail normal maps each modulating the base surface?",
       "done": false,
-      "origin": "mat-surface-detail"
+      "origin": "mat-surface-detail",
+      "text": "Does a readback test show tiled detail albedo and detail normal maps each modulating the base surface?"
     },
     {
-      "text": "Does a readback test show two surface layers blended by vertex colour, by height and by a mask texture, each case producing its expected pixels?",
       "done": false,
-      "origin": "mat-surface-detail"
+      "origin": "mat-surface-detail",
+      "text": "Does a readback test show two surface layers blended by vertex colour, by height and by a mask texture, each case producing its expected pixels?"
     },
     {
-      "text": "Does a readback test show materials without these fields pixel-identical to the pre-change baseline, and a named test show the material bind group layouts with all maps staying within device binding limits?",
       "done": false,
-      "origin": "mat-surface-detail"
+      "origin": "mat-surface-detail",
+      "text": "Does a readback test show materials without these fields pixel-identical to the pre-change baseline, and a named test show the material bind group layouts with all maps staying within device binding limits?"
     }
   ],
   "aliases": [],
@@ -28,7 +28,7 @@
     "mat-params-instances",
     "mat-samplers-uv"
   ],
-  "forest": "F-geo-decals",
+  "forest": "F-mat-samplers-uv",
   "group": "mat",
   "id": "mat-surface-detail",
   "issues": [],
@@ -62,5 +62,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add parallax, detail maps and height or vertex-colour blending",
-  "tree": "mat-samplers-uv"
+  "tree": "geo-lod-visibility"
 }

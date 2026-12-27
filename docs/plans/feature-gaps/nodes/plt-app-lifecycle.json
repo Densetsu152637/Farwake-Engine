@@ -1,35 +1,35 @@
 {
   "acceptance": [
     {
-      "text": "Do runner tests show game code receiving suspend, resume, focus lost and gained, low-memory and terminating events in order?",
       "done": false,
-      "origin": "plt-app-lifecycle"
+      "origin": "plt-app-lifecycle",
+      "text": "Do runner tests show game code receiving suspend, resume, focus lost and gained, low-memory and terminating events in order?"
     },
     {
-      "text": "Does a runner test show a registered close handler vetoing a window close request, a registered handler that allows it letting the window close, and the window closing as today with no handler?",
       "done": false,
-      "origin": "plt-app-lifecycle"
+      "origin": "plt-app-lifecycle",
+      "text": "Does a runner test show a registered close handler vetoing a window close request, a registered handler that allows it letting the window close, and the window closing as today with no handler?"
     },
     {
-      "text": "Does a pacing test with an injected clock show a runtime-set frame cap holding the target rate with VSync off and with VSync on (never above the cap), inline and on the render thread, with the fixed tick rate unchanged?",
       "done": false,
-      "origin": "plt-app-lifecycle"
+      "origin": "plt-app-lifecycle",
+      "text": "Does a pacing test with an injected clock show a runtime-set frame cap holding the target rate with VSync off and with VSync on (never above the cap), inline and on the render thread, with the fixed tick rate unchanged?"
     },
     {
-      "text": "Does a test with frame generation simulated as active show the cap limiting rendered frames independently of the existing frame_generation_fps output cap, which keeps its behaviour?",
       "done": false,
-      "origin": "plt-app-lifecycle"
+      "origin": "plt-app-lifecycle",
+      "text": "Does a test with frame generation simulated as active show the cap limiting rendered frames independently of the existing frame_generation_fps output cap, which keeps its behaviour?"
     },
     {
-      "text": "Does a pacing test show the frame rate uncapped by default?",
       "done": false,
-      "origin": "plt-app-lifecycle"
+      "origin": "plt-app-lifecycle",
+      "text": "Does a pacing test show the frame rate uncapped by default?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-plt-app-lifecycle",
+  "forest": "F-gam-script-authoring",
   "group": "plt",
   "id": "plt-app-lifecycle",
   "issues": [],
@@ -53,5 +53,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Deliver application lifecycle events, a close veto and a frame rate cap",
-  "tree": "plt-app-lifecycle"
+  "tree": "ast-play-debug"
 }

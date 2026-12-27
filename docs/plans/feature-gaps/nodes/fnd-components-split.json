@@ -1,25 +1,25 @@
 {
   "acceptance": [
     {
-      "text": "Does a test register a component from its own module with one line in components.rs, which dependants may add, and find it in spawn, snapshot, validation, COMPONENT_NAMES, component_docs and MCP edit and removal?",
       "done": false,
-      "origin": "fnd-components-split"
+      "origin": "fnd-components-split",
+      "text": "Does a test register a component from its own module with one line in components.rs, which dependants may add, and find it in spawn, snapshot, validation, COMPONENT_NAMES, component_docs and MCP edit and removal?"
     },
     {
-      "text": "Does inspection show every existing component in a per-feature module under schema/components/, including transform.rs, sprite.rs (sprite renderer) and mesh.rs (mesh renderer), with its field, spawn, snapshot, validation and doc supplied by its registration?",
       "done": false,
-      "origin": "fnd-components-split"
+      "origin": "fnd-components-split",
+      "text": "Does inspection show every existing component in a per-feature module under schema/components/, including transform.rs, sprite.rs (sprite renderer) and mesh.rs (mesh renderer), with its field, spawn, snapshot, validation and doc supplied by its registration?"
     },
     {
-      "text": "Is the split mechanical: public paths, serialized scene and prefab documents and all existing engine-project-core tests unchanged in `cargo test -p engine-project-core --locked`?",
       "done": false,
-      "origin": "fnd-components-split"
+      "origin": "fnd-components-split",
+      "text": "Is the split mechanical: public paths, serialized scene and prefab documents and all existing engine-project-core tests unchanged in `cargo test -p engine-project-core --locked`?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-base-components",
+  "forest": "F-fnd-components-split",
   "group": "ren",
   "id": "fnd-components-split",
   "issues": [],

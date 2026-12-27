@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "On Vulkan, does a named test show a second run loading the saved pipeline cache?",
       "done": false,
-      "origin": "mat-pipeline-disk-cache"
+      "origin": "mat-pipeline-disk-cache",
+      "text": "On Vulkan, does a named test show a second run loading the saved pipeline cache?"
     },
     {
-      "text": "Does the file carry an engine-written header (adapter and driver key, length, digest), with a test showing a corrupt, truncated or mismatched file discarded before it reaches wgpu?",
       "done": false,
-      "origin": "mat-pipeline-disk-cache"
+      "origin": "mat-pipeline-disk-cache",
+      "text": "Does the file carry an engine-written header (adapter and driver key, length, digest), with a test showing a corrupt, truncated or mismatched file discarded before it reaches wgpu?"
     },
     {
-      "text": "Does a test show the cache stored only in a per-user directory and never read from project or package content?",
       "done": false,
-      "origin": "mat-pipeline-disk-cache"
+      "origin": "mat-pipeline-disk-cache",
+      "text": "Does a test show the cache stored only in a per-user directory and never read from project or package content?"
     },
     {
-      "text": "Is the unsafe call confined to one named crate with its own lints table, a SAFETY comment and a docs/coding-standards.md entry?",
       "done": false,
-      "origin": "mat-pipeline-disk-cache"
+      "origin": "mat-pipeline-disk-cache",
+      "text": "Is the unsafe call confined to one named crate with its own lints table, a SAFETY comment and a docs/coding-standards.md entry?"
     },
     {
-      "text": "Is disk caching off unless enabled, with backends that cannot cache running with warm-up alone and reporting it?",
       "done": false,
-      "origin": "mat-pipeline-disk-cache"
+      "origin": "mat-pipeline-disk-cache",
+      "text": "Is disk caching off unless enabled, with backends that cannot cache running with warm-up alone and reporting it?"
     },
     {
-      "text": "Does a named Vulkan test show the built-in mesh pipelines and engine-render-wgpu pipelines created with the loaded cache, and the saved blob growing after they are created?",
       "done": false,
-      "origin": "mat-pipeline-disk-cache"
+      "origin": "mat-pipeline-disk-cache",
+      "text": "Does a named Vulkan test show the built-in mesh pipelines and engine-render-wgpu pipelines created with the loaded cache, and the saved blob growing after they are created?"
     }
   ],
   "aliases": [],

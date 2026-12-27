@@ -49,10 +49,11 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "aud-bus-effects",
     "aud-mix-tree",
     "uiu-paint-api"
   ],
-  "forest": "F-aud-video-playback",
+  "forest": "F-aud-gameplay-sounds",
   "group": "aud",
   "id": "aud-video-playback",
   "issues": [],
@@ -81,5 +82,5 @@
   "size": "large",
   "status": "pending",
   "title": "Complete video playback with loop, speed, UI, fullscreen and alpha",
-  "tree": "aud-video-playback"
+  "tree": "aud-gameplay-sounds"
 }

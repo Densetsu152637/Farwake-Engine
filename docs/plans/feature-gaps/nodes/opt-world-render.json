@@ -1,0 +1,43 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "opt-world-render",
+      "text": "Parallelize mesh preparation, visibility and compatible draw packet construction. Keep device submission on the render owner with explicit upload limits, back pressure and a serial fallback."
+    },
+    {
+      "done": false,
+      "origin": "opt-world-render",
+      "text": "Measure cold and warm flight across edited ordinary meshes, including origin shifts, camera reversal and teleport. Compare one and many workers for output parity, p99 stalls, draw calls, memory and cache hits."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "prf-probe-batches"
+  ],
+  "forest": "F-opt-asset-runtime",
+  "group": "opt",
+  "id": "opt-world-render",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Merged already: background cell reads and decode (partition/workers.rs, decode.rs), a per-tick HLOD spawn budget (partition/proxy.rs, tick.rs) and the proxy cache. Draw packets are built serially in builtin/mesh/prepare.rs, after prf-shadow-batches and prf-probe-batches change batching there; desktop uploads in renderer/cache.rs have no per-frame limit. Use the existing compute pool, keep device submission on the render owner and keep a serial switch. Streaming of GPU mesh residency belongs to opt-gpu-meshes. Parity tests run hosted; the builder supplies the flight example and command, and root runs the p99 and draw-call measurement on the graphics card. Moved from plan optimisation-0.12, node world-render.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/cache.rs",
+    "crates/engine-project-world/examples/opt_world_render.rs",
+    "crates/engine-project-world/src/world/streaming/partition",
+    "crates/engine-project-world/src/world/streaming/partition.rs",
+    "crates/engine-project/src/runtime/cull.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/prepare.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/upload.rs",
+    "docs/optimisation/world-workers.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Prepare distant mesh batches in parallel and budget uploads",
+  "tree": "geo-spline-meshes"
+}

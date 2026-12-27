@@ -12,7 +12,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node opt-interactive-io, and built there.",
   "depends": [
     "asset-pack",
     "graph-authoring",
@@ -32,7 +32,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "blocked",
   "title": "Isolate blocking editor and automation operations from compute",
   "tree": "interactive-io"
 }

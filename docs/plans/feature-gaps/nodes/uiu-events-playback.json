@@ -27,7 +27,7 @@
     "aud-gameplay-sounds",
     "uiu-paint-api"
   ],
-  "forest": "F-uiu-events-playback",
+  "forest": "F-uiu-designer",
   "group": "uiu",
   "id": "uiu-events-playback",
   "issues": [],
@@ -58,5 +58,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add animation playback control and events, UI sounds and binding converters",
-  "tree": "uiu-events-playback"
+  "tree": "uiu-designer"
 }

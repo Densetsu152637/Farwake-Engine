@@ -1,44 +1,44 @@
 {
   "acceptance": [
     {
-      "text": "Do geometry unit tests show ribbons through ordered particles, per-particle trails and moving-entity trails with bounded point counts, age-based fade and expiry after their lifetime?",
       "done": false,
-      "origin": "vfx-trails-lines"
+      "origin": "vfx-trails-lines",
+      "text": "Do geometry unit tests show ribbons through ordered particles, per-particle trails and moving-entity trails with bounded point counts, age-based fade and expiry after their lifetime?"
     },
     {
-      "text": "Does a test show moving-entity trails both camera-facing and with a fixed orientation (sword swipe and tyre mark cases)?",
       "done": false,
-      "origin": "vfx-trails-lines"
+      "origin": "vfx-trails-lines",
+      "text": "Does a test show moving-entity trails both camera-facing and with a fixed orientation (sword swipe and tyre mark cases)?"
     },
     {
-      "text": "Can a script create and update a camera-facing polyline with per-point width and colour, shown by a `cargo test -p engine-project` test?",
       "done": false,
-      "origin": "vfx-trails-lines"
+      "origin": "vfx-trails-lines",
+      "text": "Can a script create and update a camera-facing polyline with per-point width and colour, shown by a `cargo test -p engine-project` test?"
     },
     {
-      "text": "Do tests show a beam between two endpoints and along a multi-point spline, each with particles distributed along it, both straight (laser) and with seeded noise displacement (lightning)?",
       "done": false,
-      "origin": "vfx-trails-lines"
+      "origin": "vfx-trails-lines",
+      "text": "Do tests show a beam between two endpoints and along a multi-point spline, each with particles distributed along it, both straight (laser) and with seeded noise displacement (lightning)?"
     },
     {
-      "text": "Do ignored GPU readback tests show a ribbon, a trail, a beam and a line drawn with correct depth occlusion?",
       "done": false,
-      "origin": "vfx-trails-lines"
+      "origin": "vfx-trails-lines",
+      "text": "Do ignored GPU readback tests show a ribbon, a trail, a beam and a line drawn with correct depth occlusion?"
     },
     {
-      "text": "Do ignored GPU readback tests show a texture applied along a ribbon, a trail, a beam and a polyline?",
       "done": false,
-      "origin": "vfx-trails-lines"
+      "origin": "vfx-trails-lines",
+      "text": "Do ignored GPU readback tests show a texture applied along a ribbon, a trail, a beam and a polyline?"
     },
     {
-      "text": "Do named tests show script lines and beams over stated caps on lines, points per line and total points, and non-finite points, widths or colours, rejected with named errors?",
       "done": false,
-      "origin": "vfx-trails-lines"
+      "origin": "vfx-trails-lines",
+      "text": "Do named tests show script lines and beams over stated caps on lines, points per line and total points, and non-finite points, widths or colours, rejected with named errors?"
     },
     {
-      "text": "Do scenes with none of the new components add no draw calls and render unchanged, shown by a named test?",
       "done": false,
-      "origin": "vfx-trails-lines"
+      "origin": "vfx-trails-lines",
+      "text": "Do scenes with none of the new components add no draw calls and render unchanged, shown by a named test?"
     }
   ],
   "aliases": [],
@@ -47,9 +47,10 @@
     "fnd-components-split",
     "fnd-scene-extract",
     "fnd-script-builtins",
+    "geo-splines",
     "vfx-emission-timing"
   ],
-  "forest": "F-edt-view-modes",
+  "forest": "F-vfx-particle-appearance",
   "group": "vfx",
   "id": "vfx-trails-lines",
   "issues": [],
@@ -76,5 +77,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add ribbon, trail, beam and scripted line rendering",
-  "tree": "vfx-trails-lines"
+  "tree": "vfx-particle-appearance"
 }

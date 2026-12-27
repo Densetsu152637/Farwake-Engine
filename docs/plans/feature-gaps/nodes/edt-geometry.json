@@ -46,7 +46,7 @@
   "depends": [
     "edt-shell-registries"
   ],
-  "forest": "F-edt-geometry",
+  "forest": "F-phy-contact-data",
   "group": "edt",
   "id": "edt-geometry",
   "issues": [],

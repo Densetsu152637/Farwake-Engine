@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
-      "text": "Does an in-process three-peer test show, after the host drops and after it leaves cleanly, the elected client becoming server with replicated entities and player state restored?",
       "done": false,
-      "origin": "net-host-migration"
+      "origin": "net-host-migration",
+      "text": "Does an in-process three-peer test show, after the host drops and after it leaves cleanly, the elected client becoming server with replicated entities and player state restored?"
     },
     {
-      "text": "Does an in-process three-peer test show the third peer reconnecting to the new host and receiving further state?",
       "done": false,
-      "origin": "net-host-migration"
+      "origin": "net-host-migration",
+      "text": "Does an in-process three-peer test show the third peer reconnecting to the new host and receiving further state?"
     },
     {
-      "text": "Does a test reject messages and state from a stale migration epoch and from a peer that was not elected?",
       "done": false,
-      "origin": "net-host-migration"
+      "origin": "net-host-migration",
+      "text": "Does a test reject messages and state from a stale migration epoch and from a peer that was not elected?"
     },
     {
-      "text": "Does a test reject malformed restored state and state over the replication limits during promotion?",
       "done": false,
-      "origin": "net-host-migration"
+      "origin": "net-host-migration",
+      "text": "Does a test reject malformed restored state and state over the replication limits during promotion?"
     },
     {
-      "text": "With migration not enabled, does a test show host loss still ending the session as today?",
       "done": false,
-      "origin": "net-host-migration"
+      "origin": "net-host-migration",
+      "text": "With migration not enabled, does a test show host loss still ending the session as today?"
     }
   ],
   "aliases": [],
@@ -54,5 +54,5 @@
   "size": "large",
   "status": "pending",
   "title": "Promote a client to host and restore replicated state after the host leaves",
-  "tree": "net-host-migration"
+  "tree": "aud-voice-channels"
 }

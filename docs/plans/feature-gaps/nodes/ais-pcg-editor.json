@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Does an editor test create, edit, save and reopen a PCG graph, with existing assets loading unchanged and the only format addition an optional node disabled field omitted when false?",
       "done": false,
-      "origin": "ais-pcg-editor"
+      "origin": "ais-pcg-editor",
+      "text": "Does an editor test create, edit, save and reopen a PCG graph, with existing assets loading unchanged and the only format addition an optional node disabled field omitted when false?"
     },
     {
-      "text": "Does a round-trip test show the canvas conversion keeping every node, link, parameter and subgraph, and a malformed graph file reporting an error instead of being overwritten?",
       "done": false,
-      "origin": "ais-pcg-editor"
+      "origin": "ais-pcg-editor",
+      "text": "Does a round-trip test show the canvas conversion keeping every node, link, parameter and subgraph, and a malformed graph file reporting an error instead of being overwritten?"
     },
     {
-      "text": "Does a test show the viewport preview updating after a graph edit without a run command, with per-node point inspection?",
       "done": false,
-      "origin": "ais-pcg-editor"
+      "origin": "ais-pcg-editor",
+      "text": "Does a test show the viewport preview updating after a graph edit without a run command, with per-node point inspection?"
     },
     {
-      "text": "Does a test show a disabled node skipped in the run and its report?",
       "done": false,
-      "origin": "ais-pcg-editor"
+      "origin": "ais-pcg-editor",
+      "text": "Does a test show a disabled node skipped in the run and its report?"
     },
     {
-      "text": "Do editor tests show painting points, drawing a spline and sketching a volume each as an undoable document edit that updates the preview without a run command?",
       "done": false,
-      "origin": "ais-pcg-editor"
+      "origin": "ais-pcg-editor",
+      "text": "Do editor tests show painting points, drawing a spline and sketching a volume each as an undoable document edit that updates the preview without a run command?"
     },
     {
-      "text": "Does an editor test inspect runtime-generated cells and their points appearing and disappearing for a moving source?",
       "done": false,
-      "origin": "ais-pcg-editor"
+      "origin": "ais-pcg-editor",
+      "text": "Does an editor test inspect runtime-generated cells and their points appearing and disappearing for a moving source?"
     }
   ],
   "aliases": [],
@@ -41,7 +41,7 @@
     "fnd-editor-controller-modules",
     "geo-viewport-brushes"
   ],
-  "forest": "F-ais-pcg-editor",
+  "forest": "F-ais-action-library",
   "group": "ais",
   "id": "ais-pcg-editor",
   "issues": [],
@@ -64,5 +64,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add a visual PCG graph editor with preview and in-viewport authoring tools",
-  "tree": "ais-pcg-editor"
+  "tree": "ais-action-library"
 }

@@ -27,7 +27,7 @@
     "ani-foot-ik",
     "ani-root-motion"
   ],
-  "forest": "F-ani-constraints",
+  "forest": "F-ani-root-motion",
   "group": "ani",
   "id": "ani-retarget-setup",
   "issues": [],
@@ -46,5 +46,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add automatic retarget mapping, retarget contact fixes and mirroring",
-  "tree": "ani-constraints"
+  "tree": "ani-baked-instancing"
 }

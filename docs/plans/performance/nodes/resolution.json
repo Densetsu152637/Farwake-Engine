@@ -12,7 +12,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node prf-resolution, and built there.",
   "depends": [
     "shader-cache"
   ],
@@ -31,7 +31,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "blocked",
   "title": "Offer a 4K quality preset and dynamic resolution",
   "tree": "resolution"
 }

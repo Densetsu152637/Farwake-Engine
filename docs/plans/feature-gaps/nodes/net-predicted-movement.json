@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
-      "text": "Does a simulation test with loss show a predicted character with at least two swappable movement modes, including a switch between them, converging to server state after correction?",
       "done": false,
-      "origin": "net-predicted-movement"
+      "origin": "net-predicted-movement",
+      "text": "Does a simulation test with loss show a predicted character with at least two swappable movement modes, including a switch between them, converging to server state after correction?"
     },
     {
-      "text": "Does a test show both predicted projectile entities and predicted effect entities appearing immediately on the client, each replaced by the matching server entity with no duplicate, and removed when the server rejects it?",
       "done": false,
-      "origin": "net-predicted-movement"
+      "origin": "net-predicted-movement",
+      "text": "Does a test show both predicted projectile entities and predicted effect entities appearing immediately on the client, each replaced by the matching server entity with no duplicate, and removed when the server rejects it?"
     },
     {
-      "text": "Do tests show malformed, out-of-range and over-rate movement inputs and reused, foreign and over-cap predicted-spawn keys rejected by the server under stated limits?",
       "done": false,
-      "origin": "net-predicted-movement"
+      "origin": "net-predicted-movement",
+      "text": "Do tests show malformed, out-of-range and over-rate movement inputs and reused, foreign and over-cap predicted-spawn keys rejected by the server under stated limits?"
     },
     {
-      "text": "Do the existing networking tests in crates/engine-project/tests/network pass unchanged for sessions that configure no movement component?",
       "done": false,
-      "origin": "net-predicted-movement"
+      "origin": "net-predicted-movement",
+      "text": "Do the existing networking tests in crates/engine-project/tests/network pass unchanged for sessions that configure no movement component?"
     }
   ],
   "aliases": [],
@@ -27,7 +27,7 @@
     "net-replication-objects",
     "phy-character-modes"
   ],
-  "forest": "F-net-physics-prediction",
+  "forest": "F-net-diagnostics",
   "group": "net",
   "id": "net-predicted-movement",
   "issues": [],
@@ -50,5 +50,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add modular predicted movement and predicted spawning",
-  "tree": "net-physics-prediction"
+  "tree": "net-diagnostics"
 }

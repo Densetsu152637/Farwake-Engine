@@ -1,44 +1,44 @@
 {
   "acceptance": [
     {
-      "text": "Do tests show authored current maps and authored current velocities, on both a lake and an ocean, pushing buoyant bodies?",
       "done": false,
-      "origin": "vfx-water-flow"
+      "origin": "vfx-water-flow",
+      "text": "Do tests show authored current maps and authored current velocities, on both a lake and an ocean, pushing buoyant bodies?"
     },
     {
-      "text": "Does a GPU readback test show surface detail moving with the current on rivers, lakes and oceans?",
       "done": false,
-      "origin": "vfx-water-flow"
+      "origin": "vfx-water-flow",
+      "text": "Does a GPU readback test show surface detail moving with the current on rivers, lakes and oceans?"
     },
     {
-      "text": "Do tests show a river with per-point width, depth and velocity blending continuously into both a lake and an ocean in height and flow?",
       "done": false,
-      "origin": "vfx-water-flow"
+      "origin": "vfx-water-flow",
+      "text": "Do tests show a river with per-point width, depth and velocity blending continuously into both a lake and an ocean in height and flow?"
     },
     {
-      "text": "Does a GPU test show the drawn river blend matching the sampled height within a stated tolerance for both a lake and an ocean?",
       "done": false,
-      "origin": "vfx-water-flow"
+      "origin": "vfx-water-flow",
+      "text": "Does a GPU test show the drawn river blend matching the sampled height within a stated tolerance for both a lake and an ocean?"
     },
     {
-      "text": "Does an editor test add, move and delete river spline points and edit per-point width, depth and velocity, with undo?",
       "done": false,
-      "origin": "vfx-water-flow"
+      "origin": "vfx-water-flow",
+      "text": "Does an editor test add, move and delete river spline points and edit per-point width, depth and velocity, with undo?"
     },
     {
-      "text": "Does a loopback test show a client water clock converging to the server clock, giving matching wave heights?",
       "done": false,
-      "origin": "vfx-water-flow"
+      "origin": "vfx-water-flow",
+      "text": "Does a loopback test show a client water clock converging to the server clock, giving matching wave heights?"
     },
     {
-      "text": "Do named tests show non-finite and out-of-range clock messages, and malformed or over-cap current maps, rejected with named errors?",
       "done": false,
-      "origin": "vfx-water-flow"
+      "origin": "vfx-water-flow",
+      "text": "Do named tests show non-finite and out-of-range clock messages, and malformed or over-cap current maps, rejected with named errors?"
     },
     {
-      "text": "Are terrain and water unchanged for bodies that do not opt in, shown by a named test comparing heights and existing water tests?",
       "done": false,
-      "origin": "vfx-water-flow"
+      "origin": "vfx-water-flow",
+      "text": "Are terrain and water unchanged for bodies that do not opt in, shown by a named test comparing heights and existing water tests?"
     }
   ],
   "aliases": [],
@@ -49,7 +49,7 @@
     "vfx-water-interaction",
     "vfx-water-surface"
   ],
-  "forest": "F-gam-ability-extensions",
+  "forest": "F-vfx-water-interaction",
   "group": "vfx",
   "id": "vfx-water-flow",
   "issues": [],
@@ -73,5 +73,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add current maps, river blending and replicated water time",
-  "tree": "vfx-water-flow"
+  "tree": "vfx-preview-templates"
 }

@@ -1,40 +1,40 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show point damage and radial damage with falloff each delivering a victim event carrying instigator and hit info?",
       "done": false,
-      "origin": "gam-interaction-damage"
+      "origin": "gam-interaction-damage",
+      "text": "Does a test show point damage and radial damage with falloff each delivering a victim event carrying instigator and hit info?"
     },
     {
-      "text": "Does a test show the focus detector picking the best interactable, offering its actions with a prompt string naming them and running the chosen one, only for entities that have the component?",
       "done": false,
-      "origin": "gam-interaction-damage"
+      "origin": "gam-interaction-damage",
+      "text": "Does a test show the focus detector picking the best interactable, offering its actions with a prompt string naming them and running the chosen one, only for entities that have the component?"
     },
     {
-      "text": "Does a test show equipping an item attaching its visual, granting its abilities and updating a quick bar slot?",
       "done": false,
-      "origin": "gam-interaction-damage"
+      "origin": "gam-interaction-damage",
+      "text": "Does a test show equipping an item attaching its visual, granting its abilities and updating a quick bar slot?"
     },
     {
-      "text": "Does a test show swapping between quick bar slots and unequipping each removing the old visual and abilities?",
       "done": false,
-      "origin": "gam-interaction-damage"
+      "origin": "gam-interaction-damage",
+      "text": "Does a test show swapping between quick bar slots and unequipping each removing the old visual and abilities?"
     },
     {
-      "text": "Does a test show a UI-readable quick bar state and change event updating on equip, swap and unequip?",
       "done": false,
-      "origin": "gam-interaction-damage"
+      "origin": "gam-interaction-damage",
+      "text": "Does a test show a UI-readable quick bar state and change event updating on equip, swap and unequip?"
     },
     {
-      "text": "Does a test show a dialogue line resolving speaker variants and listener variants and delivering the chosen voice asset on the dialogue event a game plays it from, with text-only lines unchanged?",
       "done": false,
-      "origin": "gam-interaction-damage"
+      "origin": "gam-interaction-damage",
+      "text": "Does a test show a dialogue line resolving speaker variants and listener variants and delivering the chosen voice asset on the dialogue event a game plays it from, with text-only lines unchanged?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-aud-video-playback",
+  "forest": "F-gam-interaction-damage",
   "group": "gam",
   "id": "gam-interaction-damage",
   "issues": [],
@@ -56,5 +56,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add damage events, interaction, equipment visuals and voiced dialogue lines",
-  "tree": "gam-interaction-damage"
+  "tree": "gam-ability-extensions"
 }

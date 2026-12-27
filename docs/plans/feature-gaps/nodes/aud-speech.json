@@ -33,14 +33,12 @@
   ],
   "aliases": [],
   "blockedReason": "Owner decision: Which safe-wrapper dependency, or approved unsafe crate, provides system text-to-speech.",
-  "depends": [
-    "ani-skeleton-modular"
-  ],
+  "depends": [],
   "group": "aud",
   "id": "aud-speech",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes aud-085, aud-087. Expects: animation area: morph targets named for mouth shapes; platform speech APIs; only the Windows path can be checked live here. The lip-sync settings are a component (off unless authored); engine-project feeds it audio amplitude, as engine-project-sim has no audio dependency. Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project-core/src/simulation/mod.rs, crates/engine-audio/src/lib.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it.",
+  "notes": "Priority medium. Closes aud-085, aud-087. Expects: animation area: morph targets named for mouth shapes; platform speech APIs; only the Windows path can be checked live here. The lip-sync settings are a component (off unless authored); engine-project feeds it audio amplitude, as engine-project-sim has no audio dependency. Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project-core/src/simulation/mod.rs, crates/engine-audio/src/lib.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. Reuse dsp/fft.rs of aud-mix-inspection.",
   "paths": [
     "crates/engine-audio/src/dsp",
     "crates/engine-platform/Cargo.toml",

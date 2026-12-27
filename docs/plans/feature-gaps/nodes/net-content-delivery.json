@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Does a test fetch a published title file and serve the verified cached copy when offline?",
       "done": false,
-      "origin": "net-content-delivery"
+      "origin": "net-content-delivery",
+      "text": "Does a test fetch a published title file and serve the verified cached copy when offline?"
     },
     {
-      "text": "Does a test publish two bundle versions and show a client downloading only changed files and resuming an interrupted download?",
       "done": false,
-      "origin": "net-content-delivery"
+      "origin": "net-content-delivery",
+      "text": "Does a test publish two bundle versions and show a client downloading only changed files and resuming an interrupted download?"
     },
     {
-      "text": "Does a test download a signed bundle, cache and mount it and load its content, then show a newer published version replacing it?",
       "done": false,
-      "origin": "net-content-delivery"
+      "origin": "net-content-delivery",
+      "text": "Does a test download a signed bundle, cache and mount it and load its content, then show a newer published version replacing it?"
     },
     {
-      "text": "Do tests show title files and bundles accepted only when signed by a key pinned in the shipped project, unsigned ones and tampered ones each rejected, with no option to accept unsigned network content?",
       "done": false,
-      "origin": "net-content-delivery"
+      "origin": "net-content-delivery",
+      "text": "Do tests show title files and bundles accepted only when signed by a key pinned in the shipped project, unsigned ones and tampered ones each rejected, with no option to accept unsigned network content?"
     },
     {
-      "text": "Do tests reject a bad hash, a downgraded manifest version, a download over the size cap and a path escaping the cache?",
       "done": false,
-      "origin": "net-content-delivery"
+      "origin": "net-content-delivery",
+      "text": "Do tests reject a bad hash, a downgraded manifest version, a download over the size cap and a path escaping the cache?"
     },
     {
-      "text": "Does a test with no source configured show that no network request is made and nothing is downloaded?",
       "done": false,
-      "origin": "net-content-delivery"
+      "origin": "net-content-delivery",
+      "text": "Does a test with no source configured show that no network request is made and nothing is downloaded?"
     }
   ],
   "aliases": [],
@@ -42,7 +42,7 @@
   "id": "net-content-delivery",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes net-108, net-109, ast-041. Expects: Asset area: mounting a downloaded content bundle; Any static file host for real deployment; tests use a local server. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/content_roots.rs, crates/engine-project-core/src/schema/project.rs, crates/engine-project/src/lib.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/packaging.rs; these are not path conflicts. The authored source and pinned signing keys are a settings type in schema/content_delivery.rs, referenced from schema/project.rs. Registration lines allowed in: crates/engine-project/Cargo.toml and crates/engine-tooling/Cargo.toml (dependency lines), crates/engine-project-core/src/schema/mod.rs, scripts/ci/check-project-layers.sh (add content_delivery to the top: line). Title files are authenticated by the same pinned publisher key as bundles; the publish step signs them. Server download, cache and mount (ast-041) is done here, not in ast-content-packs.",
+  "notes": "Priority medium. Closes net-108, net-109, ast-041. Expects: Asset area: mounting a downloaded content bundle; Any static file host for real deployment; tests use a local server. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/content_roots.rs, crates/engine-project-core/src/schema/project.rs, crates/engine-project/src/lib.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/packaging.rs; these are not path conflicts. The authored source and pinned signing keys are a settings type in schema/content_delivery.rs, referenced from schema/project.rs. Registration lines allowed in: crates/engine-project/Cargo.toml and crates/engine-tooling/Cargo.toml (dependency lines), crates/engine-project-core/src/schema/mod.rs, scripts/ci/check-project-layers.sh (add content_delivery to the top: line). Title files are authenticated by the same pinned publisher key as bundles; the publish step signs them. Server download, cache and mount (ast-041) is done here, not in ast-content-packs. Compare the per-chunk digest list of ast-content-archive; add no second diff format.",
   "paths": [
     "Cargo.toml",
     "crates/engine-content-delivery",

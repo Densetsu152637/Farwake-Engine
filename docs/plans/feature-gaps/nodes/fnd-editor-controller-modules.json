@@ -29,7 +29,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-base-edt",
+  "forest": "F-edt-shell-registries",
   "group": "edt",
   "id": "fnd-editor-controller-modules",
   "issues": [],

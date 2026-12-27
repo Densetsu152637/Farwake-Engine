@@ -1,0 +1,37 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "prf-foliage-shadows",
+      "text": "Shadow tiles skip cells outside their view and do not copy the level tracker. Instances visited are counted before and after."
+    },
+    {
+      "done": false,
+      "origin": "prf-foliage-shadows",
+      "text": "Shadow atlas readback of the foliage shadow test is unchanged by the cell culling, including wind-swayed instances near a tile edge."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-prf-foliage-shadows",
+  "group": "prf",
+  "id": "prf-foliage-shadows",
+  "issues": [],
+  "kind": "pr",
+  "notes": "collect_shadow (engine-world-render/src/foliage/gpu.rs) clones the view's LodTracker for each set and shadow tile and tests every instance of every cell against the tile frustum. The colour path (Collector::set) already culls cells by bounding box and frustum using cached CellFacts and counts cells_visited and cells_culled. Reuse that cell bound for the tile frustum, widened for wind sway, without the colour view's distance rule dropping casters, and read tracker levels by reference. Add a shadow instances-visited counter to FoliageRenderStatus. geo-foliage-rendering builds on this. Counting logic is tested hosted; root runs the ignored GPU shadow test. Moved from plan performance, node foliage-shadows.",
+  "paths": [
+    "crates/engine-world-render/src/foliage.rs",
+    "crates/engine-world-render/src/foliage/gpu.rs",
+    "crates/engine-world-render/tests/gpu_foliage_shadows.rs",
+    "docs/world-foliage.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Cull foliage cells before shadow instances",
+  "tree": "prf-cloud-quality"
+}

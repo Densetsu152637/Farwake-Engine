@@ -36,9 +36,10 @@
   "depends": [
     "edt-geometry",
     "edt-shell-registries",
-    "fnd-editor-controller-modules"
+    "fnd-editor-controller-modules",
+    "prf-mesh-levels"
   ],
-  "forest": "F-edt-geometry",
+  "forest": "F-phy-contact-data",
   "group": "geo",
   "id": "geo-mesh-geometry",
   "issues": [],

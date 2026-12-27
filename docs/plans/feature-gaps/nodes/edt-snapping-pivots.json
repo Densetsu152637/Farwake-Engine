@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
-      "text": "Do tests drop an object and drag an object onto other geometry with surface snapping, each with and without normal alignment?",
       "done": false,
-      "origin": "edt-snapping-pivots"
+      "origin": "edt-snapping-pivots",
+      "text": "Do tests drop an object and drag an object onto other geometry with surface snapping, each with and without normal alignment?"
     },
     {
-      "text": "Does a test snap a vertex to a vertex while dragging?",
       "done": false,
-      "origin": "edt-snapping-pivots"
+      "origin": "edt-snapping-pivots",
+      "text": "Does a test snap a vertex to a vertex while dragging?"
     },
     {
-      "text": "Does an editor test move an object pivot and a mesh asset pivot, each as one undo step that persists across reload and serves as the rotate, scale and placement centre?",
       "done": false,
-      "origin": "edt-snapping-pivots"
+      "origin": "edt-snapping-pivots",
+      "text": "Does an editor test move an object pivot and a mesh asset pivot, each as one undo step that persists across reload and serves as the rotate, scale and placement centre?"
     },
     {
-      "text": "Does a harness test show a project-declared icon, debug shape and draggable handle in the editor view, with dragging the handle editing a component value as one undo step?",
       "done": false,
-      "origin": "edt-snapping-pivots"
+      "origin": "edt-snapping-pivots",
+      "text": "Does a harness test show a project-declared icon, debug shape and draggable handle in the editor view, with dragging the handle editing a component value as one undo step?"
     },
     {
-      "text": "With surface snapping off, do the existing gizmo tests pass unchanged?",
       "done": false,
-      "origin": "edt-snapping-pivots"
+      "origin": "edt-snapping-pivots",
+      "text": "With surface snapping off, do the existing gizmo tests pass unchanged?"
     }
   ],
   "aliases": [],
@@ -54,5 +54,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add surface and vertex snapping, persistent editable pivots and custom debug gizmos",
-  "tree": "edt-snapping-pivots"
+  "tree": "edt-navigation"
 }

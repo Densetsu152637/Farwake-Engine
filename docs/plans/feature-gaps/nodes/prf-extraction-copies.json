@@ -1,0 +1,42 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "prf-extraction-copies",
+      "text": "Extraction of 10,000 unchanged visible meshes allocates nothing per mesh."
+    },
+    {
+      "done": false,
+      "origin": "prf-extraction-copies",
+      "text": "3D meshes skip the 2D material lookup."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract",
+    "prf-motion-120"
+  ],
+  "forest": "F-lit-light-properties",
+  "group": "prf",
+  "id": "prf-extraction-copies",
+  "issues": [],
+  "kind": "pr",
+  "notes": "push_record (engine-project/src/runtime/retained.rs) clones the retained MeshDraw3D (ID string, material) and mesh_options into every SceneRenderFrame. extract_scene_2d (runtime/render3d.rs) validates every MeshMaterial entity and formats sprite: and mesh: IDs even for 3D meshes absent from the 2D draws. Share records through Arc fields so consumers that mutate model matrices still work. MeshDraw3D is defined in engine-project-core/src/rendering3d/frame.rs, which is at the plan's forest limit and so not listed: change it there only as sharing requires. The workspace forbids unsafe code, so count allocations through a dev-dependency allocator (benches already use divan's AllocProfiler). Verify with a counting test at 10,000 meshes and the retained extraction tests. Moved from plan performance, node extraction-copies.",
+  "paths": [
+    "crates/engine-project/Cargo.toml",
+    "crates/engine-project/benches/extraction.rs",
+    "crates/engine-project/src/runtime/render3d",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/retained.rs",
+    "crates/engine-project/tests/extraction_allocations.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Share draw records instead of copying them",
+  "tree": "lit-light-properties"
+}

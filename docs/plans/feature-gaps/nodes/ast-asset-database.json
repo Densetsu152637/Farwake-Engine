@@ -1,44 +1,44 @@
 {
   "acceptance": [
     {
-      "text": "Does a test move and rename an asset, updating the manifest and every referring file with validation passing, the old ID still resolving, a destination outside the project rejected and a failed move rolled back?",
       "done": false,
-      "origin": "ast-asset-database"
+      "origin": "ast-asset-database",
+      "text": "Does a test move and rename an asset, updating the manifest and every referring file with validation passing, the old ID still resolving, a destination outside the project rejected and a failed move rolled back?"
     },
     {
-      "text": "Do MCP and CLI tests filter by kind, tag, label and metadata without loading assets, and return both what an asset references and what references it, with rolled-up file size and estimated memory size?",
       "done": false,
-      "origin": "ast-asset-database"
+      "origin": "ast-asset-database",
+      "text": "Do MCP and CLI tests filter by kind, tag, label and metadata without loading assets, and return both what an asset references and what references it, with rolled-up file size and estimated memory size?"
     },
     {
-      "text": "Does a harness test browse folders with thumbnails, create a folder, create an asset, import, move and rename an asset, drag it into the scene, and see its references, referencers, disk size and memory size?",
       "done": false,
-      "origin": "ast-asset-database"
+      "origin": "ast-asset-database",
+      "text": "Does a harness test browse folders with thumbnails, create a folder, create an asset, import, move and rename an asset, drag it into the scene, and see its references, referencers, disk size and memory size?"
     },
     {
-      "text": "Does a test add and remove tags and labels and build a saved collection from the browser and from the CLI, all persisting after reload?",
       "done": false,
-      "origin": "ast-asset-database"
+      "origin": "ast-asset-database",
+      "text": "Does a test add and remove tags and labels and build a saved collection from the browser and from the CLI, all persisting after reload?"
     },
     {
-      "text": "Does a harness test search the browser by text, filter it by type, tag, label and state (missing file, rule violation and unreferenced) and save and reapply the filter?",
       "done": false,
-      "origin": "ast-asset-database"
+      "origin": "ast-asset-database",
+      "text": "Does a harness test search the browser by text, filter it by type, tag, label and state (missing file, rule violation and unreferenced) and save and reapply the filter?"
     },
     {
-      "text": "Does a test show optional project-declared rules rejecting a violating asset on project validate, on editor save and during packaging, with no change for projects without rules?",
       "done": false,
-      "origin": "ast-asset-database"
+      "origin": "ast-asset-database",
+      "text": "Does a test show optional project-declared rules rejecting a violating asset on project validate, on editor save and during packaging, with no change for projects without rules?"
     },
     {
-      "text": "Do MCP tests show create, move, process and batch-edit operations applying atomically and only when MCP writes are enabled?",
       "done": false,
-      "origin": "ast-asset-database"
+      "origin": "ast-asset-database",
+      "text": "Do MCP tests show create, move, process and batch-edit operations applying atomically and only when MCP writes are enabled?"
     },
     {
-      "text": "Does a test show export to and import from another project copying dependencies, confining every path to the destination root, refusing silent overwrites and rolling back on failure?",
       "done": false,
-      "origin": "ast-asset-database"
+      "origin": "ast-asset-database",
+      "text": "Does a test show export to and import from another project copying dependencies, confining every path to the destination root, refusing silent overwrites and rolling back on failure?"
     }
   ],
   "aliases": [],
@@ -47,7 +47,7 @@
     "edt-shell-registries",
     "fnd-editor-controller-modules"
   ],
-  "forest": "F-ast-asset-database",
+  "forest": "F-ast-import-settings",
   "group": "ast",
   "id": "ast-asset-database",
   "issues": [],
@@ -73,5 +73,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add asset move, tags, dependency queries, rules and a searchable editor browser",
-  "tree": "ast-asset-database"
+  "tree": "ani-import-fidelity"
 }

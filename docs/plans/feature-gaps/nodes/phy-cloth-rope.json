@@ -1,52 +1,53 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show a skinned garment imported from a model staying within per-vertex max distance of its animated pose, with authored stiffness, damping and wind each changing its motion?",
       "done": false,
-      "origin": "phy-cloth-rope"
+      "origin": "phy-cloth-rope",
+      "text": "Does a test show a skinned garment imported from a model staying within per-vertex max distance of its animated pose, with authored stiffness, damping and wind each changing its motion?"
     },
     {
-      "text": "Does a test show ragdoll bone bodies acting as cloth proxies, with both edge and triangle contact stopping a body that passes between vertices, when enabled?",
       "done": false,
-      "origin": "phy-cloth-rope"
+      "origin": "phy-cloth-rope",
+      "text": "Does a test show ragdoll bone bodies acting as cloth proxies, with both edge and triangle contact stopping a body that passes between vertices, when enabled?"
     },
     {
-      "text": "Does a test show self-collision and inter-cloth collision each keeping layers separated within a stated thickness and time budget?",
       "done": false,
-      "origin": "phy-cloth-rope"
+      "origin": "phy-cloth-rope",
+      "text": "Does a test show self-collision and inter-cloth collision each keeping layers separated within a stated thickness and time budget?"
     },
     {
-      "text": "Does a test show a rope or cable attached between sockets, between entities and between fixed world points, sagging under gravity within its length tolerance and swinging when an end moves?",
       "done": false,
-      "origin": "phy-cloth-rope"
+      "origin": "phy-cloth-rope",
+      "text": "Does a test show a rope or cable attached between sockets, between entities and between fixed world points, sagging under gravity within its length tolerance and swinging when an end moves?"
     },
     {
-      "text": "Does a render draw-data test show the rope drawn both as a tube and as a ribbon following its particles?",
       "done": false,
-      "origin": "phy-cloth-rope"
+      "origin": "phy-cloth-rope",
+      "text": "Does a render draw-data test show the rope drawn both as a tube and as a ribbon following its particles?"
     },
     {
-      "text": "Does a test show garment vertex counts and rope segment counts over stated caps, and non-finite or negative max distances, rejected with typed errors before simulation?",
       "done": false,
-      "origin": "phy-cloth-rope"
+      "origin": "phy-cloth-rope",
+      "text": "Does a test show garment vertex counts and rope segment counts over stated caps, and non-finite or negative max distances, rejected with typed errors before simulation?"
     },
     {
-      "text": "Do `cargo test -p engine-xpbd --locked` determinism tests pass with the new options off?",
       "done": false,
-      "origin": "phy-cloth-rope"
+      "origin": "phy-cloth-rope",
+      "text": "Do `cargo test -p engine-xpbd --locked` determinism tests pass with the new options off?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "ani-skeleton-modular"
+    "ani-skeleton-modular",
+    "vfx-trails-lines"
   ],
-  "forest": "F-phy-character-modes",
+  "forest": "F-phy-destruction-structure",
   "group": "phy",
   "id": "phy-cloth-rope",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes phy-082, phy-084, phy-085, phy-061, geo-081. Expects: Asset and animation areas: imported mesh vertices and skinning weights. Named sockets belong to ani-skeleton-modular; the rope attaches to them and adds no socket type. Registration lines allowed in: crates/engine-project-core/src/simulation/physics/descriptors.rs, crates/engine-project-sim/src/simulation/physics/mod.rs, crates/engine-project-sim/src/simulation/mod.rs (call that feeds the animated pose to the garment), crates/engine-project/src/simulation/physics.rs, crates/engine-project/src/runtime/render3d.rs and crates/engine-project/src/runtime/retained.rs (skip the intact skinned mesh of a simulated garment, as for Fractured).",
+  "notes": "Priority medium. Closes phy-082, phy-084, phy-085, phy-061, geo-081. Expects: Asset and animation areas: imported mesh vertices and skinning weights. Named sockets belong to ani-skeleton-modular; the rope attaches to them and adds no socket type. Registration lines allowed in: crates/engine-project-core/src/simulation/physics/descriptors.rs, crates/engine-project-sim/src/simulation/physics/mod.rs, crates/engine-project-sim/src/simulation/mod.rs (call that feeds the animated pose to the garment), crates/engine-project/src/simulation/physics.rs, crates/engine-project/src/runtime/render3d.rs and crates/engine-project/src/runtime/retained.rs (skip the intact skinned mesh of a simulated garment, as for Fractured). Feed the rope ribbon to the ribbon path of vfx-trails-lines; add only the tube geometry and the rope component here.",
   "paths": [
     "crates/engine-physics-render/src",
     "crates/engine-project-core/src/simulation/physics/deformables",

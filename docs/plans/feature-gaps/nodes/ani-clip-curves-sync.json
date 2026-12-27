@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show two cycles of different length in one sync group staying at the same normalised phase while blended?",
       "done": false,
-      "origin": "ani-clip-curves-sync"
+      "origin": "ani-clip-curves-sync",
+      "text": "Does a test show two cycles of different length in one sync group staying at the same normalised phase while blended?"
     },
     {
-      "text": "Does a test load clips with differently placed sync markers and show the markers aligning their phase while blended?",
       "done": false,
-      "origin": "ani-clip-curves-sync"
+      "origin": "ani-clip-curves-sync",
+      "text": "Does a test load clips with differently placed sync markers and show the markers aligning their phase while blended?"
     },
     {
-      "text": "Do tests show a named clip curve driving a graph parameter, a morph weight and a `MeshMaterial` field in step with playback?",
       "done": false,
-      "origin": "ani-clip-curves-sync"
+      "origin": "ani-clip-curves-sync",
+      "text": "Do tests show a named clip curve driving a graph parameter, a morph weight and a `MeshMaterial` field in step with playback?"
     },
     {
-      "text": "Does a test through both `import_model` and the MCP import tool show keyframe reduction lowering key count while keeping position, rotation and scale each within its given error threshold?",
       "done": false,
-      "origin": "ani-clip-curves-sync"
+      "origin": "ani-clip-curves-sync",
+      "text": "Does a test through both `import_model` and the MCP import tool show keyframe reduction lowering key count while keeping position, rotation and scale each within its given error threshold?"
     },
     {
-      "text": "Does a test show negative and non-finite thresholds, and curve and marker data that is over stated caps and curve and marker data that is non-finite, each rejected with a typed error?",
       "done": false,
-      "origin": "ani-clip-curves-sync"
+      "origin": "ani-clip-curves-sync",
+      "text": "Does a test show negative and non-finite thresholds, and curve and marker data that is over stated caps and curve and marker data that is non-finite, each rejected with a typed error?"
     },
     {
-      "text": "Does a regression test show existing clip JSON without curves or markers loading and sampling identically, with reduction off unless requested?",
       "done": false,
-      "origin": "ani-clip-curves-sync"
+      "origin": "ani-clip-curves-sync",
+      "text": "Does a regression test show existing clip JSON without curves or markers loading and sampling identically, with reduction off unless requested?"
     }
   ],
   "aliases": [],
@@ -36,7 +36,7 @@
   "depends": [
     "ani-graph-core"
   ],
-  "forest": "F-base-ani",
+  "forest": "F-ani-graph-core",
   "group": "ani",
   "id": "ani-clip-curves-sync",
   "issues": [],

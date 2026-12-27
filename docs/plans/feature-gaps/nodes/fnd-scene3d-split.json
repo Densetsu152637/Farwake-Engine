@@ -14,7 +14,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-base-scene",
+  "forest": "F-fnd-components-split",
   "group": "ren",
   "id": "fnd-scene3d-split",
   "issues": [],
@@ -31,5 +31,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Split the desktop 3D scene renderer into modules by concern",
-  "tree": "fnd-scene3d-split"
+  "tree": "fnd-components-split"
 }

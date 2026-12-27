@@ -23,7 +23,7 @@
     "fnd-editor-controller-modules",
     "geo-viewport-brushes"
   ],
-  "forest": "F-geo-tile-painting",
+  "forest": "F-geo-viewport-brushes",
   "group": "geo",
   "id": "geo-tile-painting",
   "issues": [],
@@ -45,5 +45,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add tile palette painting in the editor viewport",
-  "tree": "geo-tile-painting"
+  "tree": "geo-foliage-authoring"
 }

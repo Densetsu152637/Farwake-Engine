@@ -49,7 +49,7 @@
     "vfx-particle-appearance",
     "vfx-particle-motion"
   ],
-  "forest": "F-vfx-cpu-particles-events",
+  "forest": "F-vfx-effect-instances",
   "group": "vfx",
   "id": "vfx-cpu-particles-events",
   "issues": [],

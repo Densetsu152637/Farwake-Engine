@@ -17,12 +17,12 @@
     "mat-params-instances",
     "mat-render-state"
   ],
-  "forest": "F-ais-debug-draw",
+  "forest": "F-mat-params-instances",
   "group": "mat",
   "id": "mat-pipeline-warmup",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes mat-109, ast-058. Expects: performance/shader-cache and performance/dx12-startup cover source hashing and DX12 compile time; do not repeat them. The pipeline set is derived in memory at load from the materials of the loaded scene, including render-state, cutout and surface variants; no recording file is read or written. Take the materials from the whole loaded scene (a query added in runtime/render3d.rs), not from the culled frame.",
+  "notes": "Priority high. Closes mat-109, ast-058. Expects: performance/shader-cache and prf-dx12-startup cover source hashing and DX12 compile time; do not repeat them. The pipeline set is derived in memory at load from the materials of the loaded scene, including render-state, cutout and surface variants; no recording file is read or written. Take the materials from the whole loaded scene (a query added in runtime/render3d.rs), not from the culled frame.",
   "paths": [
     "crates/engine-desktop/src/defaults.rs",
     "crates/engine-desktop/src/renderer/mod.rs",
@@ -41,5 +41,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Prewarm material pipelines before the first gameplay frame",
-  "tree": "mat-pipeline-warmup"
+  "tree": "mat-params-instances"
 }

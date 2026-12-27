@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
-      "text": "Does a test bend and repeat a mesh along a spline with vertices following the curve and no gaps between segments?",
       "done": false,
-      "origin": "geo-spline-meshes"
+      "origin": "geo-spline-meshes",
+      "text": "Does a test bend and repeat a mesh along a spline with vertices following the curve and no gaps between segments?"
     },
     {
-      "text": "Does a test produce matching collision geometry for the deformed mesh when enabled, and none when disabled?",
       "done": false,
-      "origin": "geo-spline-meshes"
+      "origin": "geo-spline-meshes",
+      "text": "Does a test produce matching collision geometry for the deformed mesh when enabled, and none when disabled?"
     },
     {
-      "text": "Does a test build a filled and edge-textured 2D terrain shape with a polyline collider from a closed spline?",
       "done": false,
-      "origin": "geo-spline-meshes"
+      "origin": "geo-spline-meshes",
+      "text": "Does a test build a filled and edge-textured 2D terrain shape with a polyline collider from a closed spline?"
     },
     {
-      "text": "Does a test build edge sprites following the curve and an open polyline collider, with no fill, from an open spline?",
       "done": false,
-      "origin": "geo-spline-meshes"
+      "origin": "geo-spline-meshes",
+      "text": "Does a test build edge sprites following the curve and an open polyline collider, with no fill, from an open spline?"
     },
     {
-      "text": "Do tests show degenerate splines and over-limit segment counts rejected with typed errors?",
       "done": false,
-      "origin": "geo-spline-meshes"
+      "origin": "geo-spline-meshes",
+      "text": "Do tests show degenerate splines and over-limit segment counts rejected with typed errors?"
     }
   ],
   "aliases": [],
@@ -32,7 +32,7 @@
     "geo-splines",
     "phy-2d-collision"
   ],
-  "forest": "F-geo-spline-meshes",
+  "forest": "F-opt-asset-runtime",
   "group": "geo",
   "id": "geo-spline-meshes",
   "issues": [],

@@ -1,39 +1,39 @@
 {
   "acceptance": [
     {
-      "text": "Does a graph test show stacked override and additive layers, with an override layer at weights 0, 0.5 and 1 giving the base, halfway and layer pose on masked joints, and the weight changeable at run time?",
       "done": false,
-      "origin": "ani-layers-additive"
+      "origin": "ani-layers-additive",
+      "text": "Does a graph test show stacked override and additive layers, with an override layer at weights 0, 0.5 and 1 giving the base, halfway and layer pose on masked joints, and the weight changeable at run time?"
     },
     {
-      "text": "Does a graph test show a bone mask applied to a layer and to a single animation changing only the masked joints?",
       "done": false,
-      "origin": "ani-layers-additive"
+      "origin": "ani-layers-additive",
+      "text": "Does a graph test show a bone mask applied to a layer and to a single animation changing only the masked joints?"
     },
     {
-      "text": "Does a test derive an additive pose from a clip and its reference pose and show it reproducing the clip when added to that reference at weight 1, and leaving the base unchanged at weight 0?",
       "done": false,
-      "origin": "ani-layers-additive"
+      "origin": "ani-layers-additive",
+      "text": "Does a test derive an additive pose from a clip and its reference pose and show it reproducing the clip when added to that reference at weight 1, and leaving the base unchanged at weight 0?"
     },
     {
-      "text": "Does a test show an aim offset built from a 2D additive blend following yaw and pitch parameters?",
       "done": false,
-      "origin": "ani-layers-additive"
+      "origin": "ani-layers-additive",
+      "text": "Does a test show an aim offset built from a 2D additive blend following yaw and pitch parameters?"
     },
     {
-      "text": "Does a graph test show per-bone values in a blend profile making masked bones finish a transition at different times and have different blended values at the same transition time?",
       "done": false,
-      "origin": "ani-layers-additive"
+      "origin": "ani-layers-additive",
+      "text": "Does a graph test show per-bone values in a blend profile making masked bones finish a transition at different times and have different blended values at the same transition time?"
     },
     {
-      "text": "Do the existing tests in `cargo test -p engine-animation` and `cargo test -p engine-project --test animation` pass unchanged for graphs without layers, masks or blend profiles?",
       "done": false,
-      "origin": "ani-layers-additive"
+      "origin": "ani-layers-additive",
+      "text": "Do the existing tests in `cargo test -p engine-animation` and `cargo test -p engine-project --test animation` pass unchanged for graphs without layers, masks or blend profiles?"
     },
     {
-      "text": "Do tests show masks and profiles naming unknown bones, non-finite or out-of-range weights and more layers than a stated cap rejected with a typed error at graph load?",
       "done": false,
-      "origin": "ani-layers-additive"
+      "origin": "ani-layers-additive",
+      "text": "Do tests show masks and profiles naming unknown bones, non-finite or out-of-range weights and more layers than a stated cap rejected with a typed error at graph load?"
     }
   ],
   "aliases": [],
@@ -41,7 +41,7 @@
   "depends": [
     "ani-graph-core"
   ],
-  "forest": "F-ani-layers-additive",
+  "forest": "F-ani-skeleton-modular",
   "group": "ani",
   "id": "ani-layers-additive",
   "issues": [],

@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Do 2D and 3D tests show a hit event for a known collision reporting point, normal, impulse and relative speed, readable in a script `on_event` handler?",
       "done": false,
-      "origin": "phy-contact-data"
+      "origin": "phy-contact-data",
+      "text": "Do 2D and 3D tests show a hit event for a known collision reporting point, normal, impulse and relative speed, readable in a script `on_event` handler?"
     },
     {
-      "text": "Do 2D and 3D tests show a surface type, separate from the material preset, settable both per compound part and per mesh triangle group, and returned in both ray hits and hit events?",
       "done": false,
-      "origin": "phy-contact-data"
+      "origin": "phy-contact-data",
+      "text": "Do 2D and 3D tests show a surface type, separate from the material preset, settable both per compound part and per mesh triangle group, and returned in both ray hits and hit events?"
     },
     {
-      "text": "Does a test show the surface type resolved through an authored surface-to-effect table, with a defined result for an unmapped type?",
       "done": false,
-      "origin": "phy-contact-data"
+      "origin": "phy-contact-data",
+      "text": "Does a test show the surface type resolved through an authored surface-to-effect table, with a defined result for an unmapped type?"
     },
     {
-      "text": "Does a test show fracture events carrying impact point, impulse and debris velocities?",
       "done": false,
-      "origin": "phy-contact-data"
+      "origin": "phy-contact-data",
+      "text": "Does a test show fracture events carrying impact point, impulse and debris velocities?"
     },
     {
-      "text": "Do 2D and 3D tests show penetration direction and depth for overlapping colliders, and collider-to-collider closest points and distance for separated ones?",
       "done": false,
-      "origin": "phy-contact-data"
+      "origin": "phy-contact-data",
+      "text": "Do 2D and 3D tests show penetration direction and depth for overlapping colliders, and collider-to-collider closest points and distance for separated ones?"
     },
     {
-      "text": "Do existing start/stop event consumers pass their tests unchanged?",
       "done": false,
-      "origin": "phy-contact-data"
+      "origin": "phy-contact-data",
+      "text": "Do existing start/stop event consumers pass their tests unchanged?"
     }
   ],
   "aliases": [],
@@ -36,7 +36,7 @@
   "depends": [
     "phy-body-properties"
   ],
-  "forest": "F-phy-2d-collision",
+  "forest": "F-phy-contact-data",
   "group": "phy",
   "id": "phy-contact-data",
   "issues": [],
@@ -68,5 +68,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Carry contact and surface data in collision, fracture and query results",
-  "tree": "phy-contact-data"
+  "tree": "edt-geometry"
 }

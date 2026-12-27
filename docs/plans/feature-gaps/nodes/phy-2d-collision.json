@@ -1,39 +1,39 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show dynamic 2D bodies resting on tilemap collision, with polygon tiles keeping their outline and merged edges causing no snagging?",
       "done": false,
-      "origin": "phy-2d-collision"
+      "origin": "phy-2d-collision",
+      "text": "Does a test show dynamic 2D bodies resting on tilemap collision, with polygon tiles keeping their outline and merged edges causing no snagging?"
     },
     {
-      "text": "Do tests show open edge and polyline shapes, a concave polygon outline colliding without being filled to its hull, and child colliders composing into one composite?",
       "done": false,
-      "origin": "phy-2d-collision"
+      "origin": "phy-2d-collision",
+      "text": "Do tests show open edge and polyline shapes, a concave polygon outline colliding without being filled to its hull, and child colliders composing into one composite?"
     },
     {
-      "text": "Do tests show each of the wheel, target, relative and friction 2D joint presets behaving as documented?",
       "done": false,
-      "origin": "phy-2d-collision"
+      "origin": "phy-2d-collision",
+      "text": "Do tests show each of the wheel, target, relative and friction 2D joint presets behaving as documented?"
     },
     {
-      "text": "Do tests show a 2D one-way platform passing rigid bodies and characters from below and supporting both when they land from above?",
       "done": false,
-      "origin": "phy-2d-collision"
+      "origin": "phy-2d-collision",
+      "text": "Do tests show a 2D one-way platform passing rigid bodies and characters from below and supporting both when they land from above?"
     },
     {
-      "text": "Does a test show a 2D conveyor effector carrying rigid bodies and characters along its surface at the authored speed?",
       "done": false,
-      "origin": "phy-2d-collision"
+      "origin": "phy-2d-collision",
+      "text": "Does a test show a 2D conveyor effector carrying rigid bodies and characters along its surface at the authored speed?"
     },
     {
-      "text": "Does a test show a 2D area effector applying its authored force to rigid bodies and characters inside its region, and none outside it?",
       "done": false,
-      "origin": "phy-2d-collision"
+      "origin": "phy-2d-collision",
+      "text": "Does a test show a 2D area effector applying its authored force to rigid bodies and characters inside its region, and none outside it?"
     },
     {
-      "text": "Do existing `cargo test -p engine-physics --locked`, tilemap and `physics_*` tests pass unchanged for scenes without the new shapes, effectors and one-way settings?",
       "done": false,
-      "origin": "phy-2d-collision"
+      "origin": "phy-2d-collision",
+      "text": "Do existing `cargo test -p engine-physics --locked`, tilemap and `physics_*` tests pass unchanged for scenes without the new shapes, effectors and one-way settings?"
     }
   ],
   "aliases": [],
@@ -41,7 +41,7 @@
   "depends": [
     "phy-body-properties"
   ],
-  "forest": "F-phy-2d-collision",
+  "forest": "F-phy-body-properties",
   "group": "phy",
   "id": "phy-2d-collision",
   "issues": [],

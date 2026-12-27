@@ -1,0 +1,43 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "opt-asset-audio",
+      "text": "Route probes, reads and decode to bounded workers without blocking the mixer. Default file playback to bounded streaming, preserving explicit overrides, loops and procedural sources."
+    },
+    {
+      "done": false,
+      "origin": "opt-asset-audio",
+      "text": "Verify underrun, seek, stop, replay, cancellation and memory limits. No GPU uploads of PCM. Keep acoustic geometry separate."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-aud-playback-control",
+  "group": "opt",
+  "id": "opt-asset-audio",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Today load_clip (engine-project/src/audio/create.rs) decodes whole files through engine_audio::load_resident; AudioSources::create_stream (engine-audio/src/sources.rs) probes the file on the caller and DecodedStream (decode_worker.rs) runs its own thread. AudioEmitter.streamed selects streaming and is off by default. Merged already: engine_cpu::io::try_submit workers (engine-audio does not depend on engine-cpu yet). Make streaming the default for file playback, keeping an authored resident choice. Streams reject looped: true today, so looped clips stay resident unless streamed looping is added. Never submit I/O from the mixer callback. aud-import-codec owns compression; aud-playback-control owns loop points. Verify with engine-audio and engine-project tests, without a device. Moved from plan optimisation-0.12, node asset-audio.",
+  "paths": [
+    "crates/engine-audio/Cargo.toml",
+    "crates/engine-audio/src/decode.rs",
+    "crates/engine-audio/src/decode_worker.rs",
+    "crates/engine-audio/src/sources.rs",
+    "crates/engine-audio/tests/streaming.rs",
+    "crates/engine-project-core/src/acoustics/audio_components.rs",
+    "crates/engine-project-core/src/schema/docs.rs",
+    "crates/engine-project/src/audio",
+    "crates/engine-project/src/audio.rs",
+    "docs/audio-streaming.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Probes and decodes project-supplied audio files.",
+  "size": "large",
+  "status": "pending",
+  "title": "Stream audio into RAM by default through persistent workers",
+  "tree": "aud-graph-cues"
+}

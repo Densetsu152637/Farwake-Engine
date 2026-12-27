@@ -1,51 +1,51 @@
 {
   "acceptance": [
     {
-      "text": "Does a headless readback test show two and four cameras with viewport rectangles drawing different views into one frame, including an object visible only to a non-main camera?",
       "done": false,
-      "origin": "ren-camera-views"
+      "origin": "ren-camera-views",
+      "text": "Does a headless readback test show two and four cameras with viewport rectangles drawing different views into one frame, including an object visible only to a non-main camera?"
     },
     {
-      "text": "Does a readback test show a camera component targeting a named texture, drawing both meshes and sprites into it, which a mesh material and a sprite then sample?",
       "done": false,
-      "origin": "ren-camera-views"
+      "origin": "ren-camera-views",
+      "text": "Does a readback test show a camera component targeting a named texture, drawing both meshes and sprites into it, which a mesh material and a sprite then sample?"
     },
     {
-      "text": "Does a test show an overlay 3D camera drawing only its masked layer over the base view with its own depth clear?",
       "done": false,
-      "origin": "ren-camera-views"
+      "origin": "ren-camera-views",
+      "text": "Does a test show an overlay 3D camera drawing only its masked layer over the base view with its own depth clear?"
     },
     {
-      "text": "Do tests show letterbox, crop and stretch aspect presets, authored in project data, producing the expected viewport for both 2D and 3D?",
       "done": false,
-      "origin": "ren-camera-views"
+      "origin": "ren-camera-views",
+      "text": "Do tests show letterbox, crop and stretch aspect presets, authored in project data, producing the expected viewport for both 2D and 3D?"
     },
     {
-      "text": "Does a test show one public viewport mapping function, used by picking, converting window pointer positions through each camera viewport rectangle, including letterbox and crop, and rejecting positions outside it?",
       "done": false,
-      "origin": "ren-camera-views"
+      "origin": "ren-camera-views",
+      "text": "Does a test show one public viewport mapping function, used by picking, converting window pointer positions through each camera viewport rectangle, including letterbox and crop, and rejecting positions outside it?"
     },
     {
-      "text": "Does a test show the pointer mapped correctly under the stretch preset?",
       "done": false,
-      "origin": "ren-camera-views"
+      "origin": "ren-camera-views",
+      "text": "Does a test show the pointer mapped correctly under the stretch preset?"
     },
     {
-      "text": "Do the existing camera_view, camera_fit_regression and gpu_pixels tests show a scene with one active camera and no new fields rendering as before?",
       "done": false,
-      "origin": "ren-camera-views"
+      "origin": "ren-camera-views",
+      "text": "Do the existing camera_view, camera_fit_regression and gpu_pixels tests show a scene with one active camera and no new fields rendering as before?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
     "fnd-components-split",
-    "fnd-scene3d-split",
     "fnd-scene-extract",
+    "fnd-scene3d-split",
     "mat-render-targets",
     "ren-view-layers"
   ],
-  "forest": "F-mat-scene-inputs",
+  "forest": "F-ren-camera-views",
   "group": "ren",
   "id": "ren-camera-views",
   "issues": [],

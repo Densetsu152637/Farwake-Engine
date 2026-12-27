@@ -53,7 +53,7 @@
     "mat-render-targets",
     "ren-take-replay"
   ],
-  "forest": "F-edt-view-modes",
+  "forest": "F-ast-game-tests",
   "group": "ren",
   "id": "ren-capture",
   "issues": [],
@@ -80,5 +80,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add in-game screenshots, on-demand renders and fixed-step image sequence recording with optional video",
-  "tree": "ren-capture"
+  "tree": "ast-content-updates"
 }

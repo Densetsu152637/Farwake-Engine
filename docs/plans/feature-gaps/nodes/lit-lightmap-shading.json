@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Do named bake tests show a lit material's emissive colour, and separately its emissive texture, each lighting a neighbouring surface?",
       "done": false,
-      "origin": "lit-lightmap-shading"
+      "origin": "lit-lightmap-shading",
+      "text": "Do named bake tests show a lit material's emissive colour, and separately its emissive texture, each lighting a neighbouring surface?"
     },
     {
-      "text": "Does a named RT GI test show a lit material's emissive colour lighting a neighbouring surface?",
       "done": false,
-      "origin": "lit-lightmap-shading"
+      "origin": "lit-lightmap-shading",
+      "text": "Does a named RT GI test show a lit material's emissive colour lighting a neighbouring surface?"
     },
     {
-      "text": "Does an image test show a normal-mapped surface responding to baked light direction in directional mode?",
       "done": false,
-      "origin": "lit-lightmap-shading"
+      "origin": "lit-lightmap-shading",
+      "text": "Does an image test show a normal-mapped surface responding to baked light direction in directional mode?"
     },
     {
-      "text": "Does an image test show a shadowmask bake keeping static sun shadows beyond the real-time shadow distance without double shadowing, with a moving caster's real-time shadow still combining with the shadowmask?",
       "done": false,
-      "origin": "lit-lightmap-shading"
+      "origin": "lit-lightmap-shading",
+      "text": "Does an image test show a shadowmask bake keeping static sun shadows beyond the real-time shadow distance without double shadowing, with a moving caster's real-time shadow still combining with the shadowmask?"
     },
     {
-      "text": "Is bicubic sampling an opt-in setting verified by an image test, with existing lightmap assets loading and rendering unchanged?",
       "done": false,
-      "origin": "lit-lightmap-shading"
+      "origin": "lit-lightmap-shading",
+      "text": "Is bicubic sampling an opt-in setting verified by an image test, with existing lightmap assets loading and rendering unchanged?"
     },
     {
-      "text": "Do malformed-input tests show oversized, truncated and dimension-mismatched payloads, for both directional and shadowmask data, each rejected with an error and counted against the existing indirect byte limit?",
       "done": false,
-      "origin": "lit-lightmap-shading"
+      "origin": "lit-lightmap-shading",
+      "text": "Do malformed-input tests show oversized, truncated and dimension-mismatched payloads, for both directional and shadowmask data, each rejected with an error and counted against the existing indirect byte limit?"
     }
   ],
   "aliases": [],

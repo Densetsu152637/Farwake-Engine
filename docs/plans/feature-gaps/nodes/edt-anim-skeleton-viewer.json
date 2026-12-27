@@ -39,7 +39,7 @@
     "edt-anim-clip-editor",
     "edt-shell-registries"
   ],
-  "forest": "F-ais-live-debug",
+  "forest": "F-ani-root-motion",
   "group": "edt",
   "id": "edt-anim-skeleton-viewer",
   "issues": [],
@@ -56,5 +56,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add a skeleton and socket viewer and a retarget mapper to the editor",
-  "tree": "edt-anim-skeleton-viewer"
+  "tree": "ani-baked-instancing"
 }

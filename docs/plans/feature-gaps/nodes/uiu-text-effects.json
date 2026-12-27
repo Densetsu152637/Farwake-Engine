@@ -31,7 +31,7 @@
   "depends": [
     "uiu-paint-api"
   ],
-  "forest": "F-uiu-events-playback",
+  "forest": "F-uiu-text-effects",
   "group": "uiu",
   "id": "uiu-text-effects",
   "issues": [],
@@ -69,5 +69,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add text outline, shadow, gradient, colour emoji, custom styles and glyph animation",
-  "tree": "uiu-text-effects"
+  "tree": "uiu-controls"
 }

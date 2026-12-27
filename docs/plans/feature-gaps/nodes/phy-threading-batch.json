@@ -42,7 +42,7 @@
     "ast-perf-markers",
     "phy-body-properties"
   ],
-  "forest": "F-net-physics-prediction",
+  "forest": "F-phy-body-properties",
   "group": "phy",
   "id": "phy-threading-batch",
   "issues": [],
@@ -74,5 +74,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Run physics on worker threads with batched queries and profiler counters",
-  "tree": "phy-threading-batch"
+  "tree": "phy-2d-collision"
 }

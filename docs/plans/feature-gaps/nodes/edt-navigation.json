@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Does a unit test show Frame selection setting a distance that fits the entity bounds in the view?",
       "done": false,
-      "origin": "edt-navigation"
+      "origin": "edt-navigation",
+      "text": "Does a unit test show Frame selection setting a distance that fits the entity bounds in the view?"
     },
     {
-      "text": "Does a harness test fly the camera with held keys, orbit a pivot, and change speed, FOV and near and far planes, with defaults equal to the current camera and game cameras unchanged?",
       "done": false,
-      "origin": "edt-navigation"
+      "origin": "edt-navigation",
+      "text": "Does a harness test fly the camera with held keys, orbit a pivot, and change speed, FOV and near and far planes, with defaults equal to the current camera and game cameras unchanged?"
     },
     {
-      "text": "Do tests show switching between perspective and top, front and side orthographic views of a 3D scene, each picking the expected entity?",
       "done": false,
-      "origin": "edt-navigation"
+      "origin": "edt-navigation",
+      "text": "Do tests show switching between perspective and top, front and side orthographic views of a 3D scene, each picking the expected entity?"
     },
     {
-      "text": "Does a test show piloting a scene camera writing one undoable transform edit, and copying the view to an object matching the view matrix?",
       "done": false,
-      "origin": "edt-navigation"
+      "origin": "edt-navigation",
+      "text": "Does a test show piloting a scene camera writing one undoable transform edit, and copying the view to an object matching the view matrix?"
     },
     {
-      "text": "Does a test pilot a non-camera scene object from the viewport and write one undoable transform edit?",
       "done": false,
-      "origin": "edt-navigation"
+      "origin": "edt-navigation",
+      "text": "Does a test pilot a non-camera scene object from the viewport and write one undoable transform edit?"
     },
     {
-      "text": "Does a harness test show the measure tool reporting the known distance between two picked points?",
       "done": false,
-      "origin": "edt-navigation"
+      "origin": "edt-navigation",
+      "text": "Does a harness test show the measure tool reporting the known distance between two picked points?"
     }
   ],
   "aliases": [],

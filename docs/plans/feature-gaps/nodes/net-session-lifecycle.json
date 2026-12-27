@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show one runtime acting as both authority and local player while a second client joins and sees the host's player object?",
       "done": false,
-      "origin": "net-session-lifecycle"
+      "origin": "net-session-lifecycle",
+      "text": "Does a test show one runtime acting as both authority and local player while a second client joins and sees the host's player object?"
     },
     {
-      "text": "Does a test show a client that disconnects and reconnects mid-match within a configured window, with the same authenticated identity, regaining ownership and player state and receiving the current world state, while a different identity and a peer with no identity are refused that slot?",
       "done": false,
-      "origin": "net-session-lifecycle"
+      "origin": "net-session-lifecycle",
+      "text": "Does a test show a client that disconnects and reconnects mid-match within a configured window, with the same authenticated identity, regaining ownership and player state and receiving the current world state, while a different identity and a peer with no identity are refused that slot?"
     },
     {
-      "text": "Does a test over simulated latency and jitter show the client's server time and server tick estimates staying within stated bounds?",
       "done": false,
-      "origin": "net-session-lifecycle"
+      "origin": "net-session-lifecycle",
+      "text": "Does a test over simulated latency and jitter show the client's server time and server tick estimates staying within stated bounds?"
     },
     {
-      "text": "Does a test show that with reconnect retention off (the default) disconnect still revokes ownership as today?",
       "done": false,
-      "origin": "net-session-lifecycle"
+      "origin": "net-session-lifecycle",
+      "text": "Does a test show that with reconnect retention off (the default) disconnect still revokes ownership as today?"
     },
     {
-      "text": "Does a test show retained disconnected slots capped by a stated limit (default no larger than the peer limit), with those beyond the cap revoked and despawned, and expired slots removed?",
       "done": false,
-      "origin": "net-session-lifecycle"
+      "origin": "net-session-lifecycle",
+      "text": "Does a test show retained disconnected slots capped by a stated limit (default no larger than the peer limit), with those beyond the cap revoked and despawned, and expired slots removed?"
     }
   ],
   "aliases": [],
@@ -31,7 +31,7 @@
   "depends": [
     "net-replication-objects"
   ],
-  "forest": "F-aud-voice-channels",
+  "forest": "F-net-session-lifecycle",
   "group": "net",
   "id": "net-session-lifecycle",
   "issues": [],
@@ -52,5 +52,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add listen-server mode, reconnect with persistent peer identity, and a synchronized network clock",
-  "tree": "net-host-migration"
+  "tree": "net-ability-replication"
 }

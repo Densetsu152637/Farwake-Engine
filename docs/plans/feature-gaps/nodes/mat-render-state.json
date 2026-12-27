@@ -43,7 +43,7 @@
     "fnd-scene3d-split",
     "plt-server-gpu-free"
   ],
-  "forest": "F-base-mat",
+  "forest": "F-mat-params-instances",
   "group": "mat",
   "id": "mat-render-state",
   "issues": [],
@@ -75,5 +75,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add per-material blend, cull, depth and sort state",
-  "tree": "mat-graph-nodes"
+  "tree": "mat-params-instances"
 }

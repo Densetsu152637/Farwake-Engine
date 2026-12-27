@@ -34,7 +34,7 @@
     "vfx-emission-timing",
     "vfx-particle-appearance"
   ],
-  "forest": "F-vfx-preview-templates",
+  "forest": "F-vfx-water-interaction",
   "group": "vfx",
   "id": "vfx-preview-templates",
   "issues": [],

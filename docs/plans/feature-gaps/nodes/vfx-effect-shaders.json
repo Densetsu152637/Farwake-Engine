@@ -45,7 +45,7 @@
     "vfx-emission-shapes",
     "vfx-module-stack"
   ],
-  "forest": "F-mat-displacement",
+  "forest": "F-lit-translucent-particles",
   "group": "vfx",
   "id": "vfx-effect-shaders",
   "issues": [],
@@ -71,5 +71,5 @@
   "size": "large",
   "status": "pending",
   "title": "Allow custom WGSL, particle material graphs and scene-data sampling in effects",
-  "tree": "mat-displacement"
+  "tree": "lit-translucent-particles"
 }

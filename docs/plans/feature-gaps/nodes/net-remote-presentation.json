@@ -43,7 +43,7 @@
     "ani-montage-slots",
     "net-replication-objects"
   ],
-  "forest": "F-net-physics-prediction",
+  "forest": "F-net-session-lifecycle",
   "group": "net",
   "id": "net-remote-presentation",
   "issues": [],
@@ -69,5 +69,5 @@
   "size": "large",
   "status": "pending",
   "title": "Sync animation, configure transform replication, and smooth or extrapolate remote replicas",
-  "tree": "net-remote-presentation"
+  "tree": "net-ability-replication"
 }

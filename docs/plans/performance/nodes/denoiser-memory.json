@@ -7,7 +7,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node prf-denoiser-memory, and built there.",
   "depends": [],
   "forest": "F-denoiser-memory",
   "group": "resolution",
@@ -23,7 +23,7 @@
   "security": false,
   "securityReason": "",
   "size": "few-medium",
-  "status": "pending",
+  "status": "blocked",
   "title": "Size denoiser targets to their signals",
   "tree": "denoiser-memory"
 }

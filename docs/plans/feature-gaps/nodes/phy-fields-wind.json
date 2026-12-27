@@ -45,7 +45,7 @@
     "phy-forces-motion",
     "vfx-particle-motion"
   ],
-  "forest": "F-phy-fields-wind",
+  "forest": "F-phy-forces-motion",
   "group": "phy",
   "id": "phy-fields-wind",
   "issues": [],

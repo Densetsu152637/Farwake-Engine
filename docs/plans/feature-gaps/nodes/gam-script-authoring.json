@@ -52,7 +52,7 @@
     "fnd-play-channel",
     "gam-time-timers"
   ],
-  "forest": "F-ast-play-debug",
+  "forest": "F-gam-script-authoring",
   "group": "gam",
   "id": "gam-script-authoring",
   "issues": [],

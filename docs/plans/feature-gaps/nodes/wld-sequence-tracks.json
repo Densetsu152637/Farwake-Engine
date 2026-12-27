@@ -1,49 +1,49 @@
 {
   "acceptance": [
     {
-      "text": "Do sequencer tests show float, vector, colour and boolean tracks driving named fields of built-in and custom components, including transforms, light intensity and light colour, and restoring them on stop?",
       "done": false,
-      "origin": "wld-sequence-tracks"
+      "origin": "wld-sequence-tracks",
+      "text": "Do sequencer tests show float, vector, colour and boolean tracks driving named fields of built-in and custom components, including transforms, light intensity and light colour, and restoring them on stop?"
     },
     {
-      "text": "Do tests show an activation track showing, hiding, enabling and disabling each of an entity and a data layer on play and after seek, and restoring the previous state on stop?",
       "done": false,
-      "origin": "wld-sequence-tracks"
+      "origin": "wld-sequence-tracks",
+      "text": "Do tests show an activation track showing, hiding, enabling and disabling each of an entity and a data layer on play and after seek, and restoring the previous state on stop?"
     },
     {
-      "text": "Do tests show a material-parameter track applying on play and after seek and restoring the previous values on stop?",
       "done": false,
-      "origin": "wld-sequence-tracks"
+      "origin": "wld-sequence-tracks",
+      "text": "Do tests show a material-parameter track applying on play and after seek and restoring the previous values on stop?"
     },
     {
-      "text": "Does a readback test show a fade track reaching the authored colour in the final image, with no added pass when no fade is active?",
       "done": false,
-      "origin": "wld-sequence-tracks"
+      "origin": "wld-sequence-tracks",
+      "text": "Does a readback test show a fade track reaching the authored colour in the final image, with no added pass when no fade is active?"
     },
     {
-      "text": "Do tests show started, paused, stopped and finished events each received by native code, a graph script and a text script?",
       "done": false,
-      "origin": "wld-sequence-tracks"
+      "origin": "wld-sequence-tracks",
+      "text": "Do tests show started, paused, stopped and finished events each received by native code, a graph script and a text script?"
     },
     {
-      "text": "Do tests show a marker delivering its authored parameters to native code, a graph script and a text script at its time, and a range event firing on every frame of its range and not outside it?",
       "done": false,
-      "origin": "wld-sequence-tracks"
+      "origin": "wld-sequence-tracks",
+      "text": "Do tests show a marker delivering its authored parameters to native code, a graph script and a text script at its time, and a range event firing on every frame of its range and not outside it?"
     },
     {
-      "text": "Does a test show the opt-in input lock ignoring input and the player and HUD hidden during playback, all released on finish, stop and owner despawn, and off by default?",
       "done": false,
-      "origin": "wld-sequence-tracks"
+      "origin": "wld-sequence-tracks",
+      "text": "Does a test show the opt-in input lock ignoring input and the player and HUD hidden during playback, all released on finish, stop and owner despawn, and off by default?"
     },
     {
-      "text": "Do tests show an unknown target field, a wrong value type, a non-finite value and over-limit marker parameters each rejected with a named error that leaves the world unchanged?",
       "done": false,
-      "origin": "wld-sequence-tracks"
+      "origin": "wld-sequence-tracks",
+      "text": "Do tests show an unknown target field, a wrong value type, a non-finite value and over-limit marker parameters each rejected with a named error that leaves the world unchanged?"
     },
     {
-      "text": "Do existing version 1 timeline tests pass with the same parsed and sampled results?",
       "done": false,
-      "origin": "wld-sequence-tracks"
+      "origin": "wld-sequence-tracks",
+      "text": "Do existing version 1 timeline tests pass with the same parsed and sampled results?"
     }
   ],
   "aliases": [],
@@ -54,7 +54,7 @@
     "mat-params-instances",
     "wld-entity-state"
   ],
-  "forest": "F-base-wld",
+  "forest": "F-fnd-sequencer-tracks-split",
   "group": "wld",
   "id": "wld-sequence-tracks",
   "issues": [],
@@ -80,5 +80,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add property, activation, material, fade and event tracks to sequences",
-  "tree": "wld-camera-rigs"
+  "tree": "fnd-sequencer-tracks-split"
 }

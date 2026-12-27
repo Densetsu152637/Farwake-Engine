@@ -32,7 +32,7 @@
     "ast-perf-markers",
     "uiu-paint-api"
   ],
-  "forest": "F-uiu-debug-tools",
+  "forest": "F-uiu-paint-api",
   "group": "uiu",
   "id": "uiu-debug-tools",
   "issues": [],

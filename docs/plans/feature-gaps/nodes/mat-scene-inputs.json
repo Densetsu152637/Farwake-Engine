@@ -1,40 +1,40 @@
 {
   "acceptance": [
     {
-      "text": "Does a GPU readback test show a transparent custom material reading scene depth and colour for a soft intersection and a distortion, with no self-feedback?",
       "done": false,
-      "origin": "mat-scene-inputs"
+      "origin": "mat-scene-inputs",
+      "text": "Does a GPU readback test show a transparent custom material reading scene depth and colour for a soft intersection and a distortion, with no self-feedback?"
     },
     {
-      "text": "Does a named GPU readback test show a per-object ID value written by one mesh being read by a material and by a fullscreen effect to draw an outline, and an x-ray highlight where that mesh is behind an occluder?",
       "done": false,
-      "origin": "mat-scene-inputs"
+      "origin": "mat-scene-inputs",
+      "text": "Does a named GPU readback test show a per-object ID value written by one mesh being read by a material and by a fullscreen effect to draw an outline, and an x-ray highlight where that mesh is behind an occluder?"
     },
     {
-      "text": "Does a GPU readback test show a project-data fullscreen material asset running as a post-process without any Rust render feature, reading scene colour and depth, with a parameter change altering the pixels?",
       "done": false,
-      "origin": "mat-scene-inputs"
+      "origin": "mat-scene-inputs",
+      "text": "Does a GPU readback test show a project-data fullscreen material asset running as a post-process without any Rust render feature, reading scene colour and depth, with a parameter change altering the pixels?"
     },
     {
-      "text": "Are no extra targets or copies allocated when nothing requests them, checked by a named test?",
       "done": false,
-      "origin": "mat-scene-inputs"
+      "origin": "mat-scene-inputs",
+      "text": "Are no extra targets or copies allocated when nothing requests them, checked by a named test?"
     },
     {
-      "text": "Does a rejection test show a fullscreen material with out-of-contract bindings, an invalid shader and a source over the stated limit each refused with a diagnostic?",
       "done": false,
-      "origin": "mat-scene-inputs"
+      "origin": "mat-scene-inputs",
+      "text": "Does a rejection test show a fullscreen material with out-of-contract bindings, an invalid shader and a source over the stated limit each refused with a diagnostic?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "fnd-scene3d-split",
     "fnd-scene-extract",
+    "fnd-scene3d-split",
     "mat-params-instances",
     "ren-view-layers"
   ],
-  "forest": "F-mat-scene-inputs",
+  "forest": "F-lit-lightmap-shading",
   "group": "mat",
   "id": "mat-scene-inputs",
   "issues": [],
@@ -73,5 +73,5 @@
   "size": "large",
   "status": "pending",
   "title": "Expose scene depth, colour, object IDs and fullscreen materials",
-  "tree": "mat-scene-inputs"
+  "tree": "lit-lightmap-shading"
 }

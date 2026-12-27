@@ -1,40 +1,40 @@
 {
   "acceptance": [
     {
-      "text": "Does a mapper test show that enabling a higher priority context consumes a shared control, disabling it restores the lower one, and changing priorities changes which context wins?",
       "done": false,
-      "origin": "gam-input-actions"
+      "origin": "gam-input-actions",
+      "text": "Does a mapper test show that enabling a higher priority context consumes a shared control, disabling it restores the lower one, and changing priorities changes which context wins?"
     },
     {
-      "text": "Do mapper tests show radial dead zone on stick input, and scale, sensitivity, inversion, response curve and swizzle on keyboard, mouse and gamepad bindings, producing the expected values?",
       "done": false,
-      "origin": "gam-input-actions"
+      "origin": "gam-input-actions",
+      "text": "Do mapper tests show radial dead zone on stick input, and scale, sensitivity, inversion, response curve and swizzle on keyboard, mouse and gamepad bindings, producing the expected values?"
     },
     {
-      "text": "Do mapper tests with a fixed tick show hold, tap, multi-tap and repeat triggers each firing only on its pattern?",
       "done": false,
-      "origin": "gam-input-actions"
+      "origin": "gam-input-actions",
+      "text": "Do mapper tests with a fixed tick show hold, tap, multi-tap and repeat triggers each firing only on its pattern?"
     },
     {
-      "text": "Does a mapper test show a chord, a two-key 1D composite and a four-key 2D composite producing the expected action values?",
       "done": false,
-      "origin": "gam-input-actions"
+      "origin": "gam-input-actions",
+      "text": "Does a mapper test show a chord, a two-key 1D composite and a four-key 2D composite producing the expected action values?"
     },
     {
-      "text": "Does a desktop runner test show a context, processor and trigger set on the Runtime changing the runner's action frame?",
       "done": false,
-      "origin": "gam-input-actions"
+      "origin": "gam-input-actions",
+      "text": "Does a desktop runner test show a context, processor and trigger set on the Runtime changing the runner's action frame?"
     },
     {
-      "text": "Do the current input tests show existing binding files and saved rebinding settings loading and behaving unchanged?",
       "done": false,
-      "origin": "gam-input-actions"
+      "origin": "gam-input-actions",
+      "text": "Do the current input tests show existing binding files and saved rebinding settings loading and behaving unchanged?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-base-gam",
+  "forest": "F-gam-time-timers",
   "group": "gam",
   "id": "gam-input-actions",
   "issues": [],
@@ -56,5 +56,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add input contexts, value processors, triggers and composite bindings",
-  "tree": "fnd-script-builtins"
+  "tree": "gam-input-actions"
 }

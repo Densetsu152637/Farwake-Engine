@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Does a graph test show a spring chain node with stiffness, damping and gravity lagging its root and settling after it stops, with low damping overshooting before settling?",
       "done": false,
-      "origin": "ani-spring-bones"
+      "origin": "ani-spring-bones",
+      "text": "Does a graph test show a spring chain node with stiffness, damping and gravity lagging its root and settling after it stops, with low damping overshooting before settling?"
     },
     {
-      "text": "Does a test show angle limits never exceeded and no penetration of a sphere collider and of a capsule collider?",
       "done": false,
-      "origin": "ani-spring-bones"
+      "origin": "ani-spring-bones",
+      "text": "Does a test show angle limits never exceeded and no penetration of a sphere collider and of a capsule collider?"
     },
     {
-      "text": "Does a graph test show a trail node making a chain follow a moving root with delay and converge after it stops?",
       "done": false,
-      "origin": "ani-spring-bones"
+      "origin": "ani-spring-bones",
+      "text": "Does a graph test show a trail node making a chain follow a moving root with delay and converge after it stops?"
     },
     {
-      "text": "Does a test show, for both spring and trail nodes, identical results for identical inputs, and finite positions with preserved bone lengths at a large time step and after a teleport?",
       "done": false,
-      "origin": "ani-spring-bones"
+      "origin": "ani-spring-bones",
+      "text": "Does a test show, for both spring and trail nodes, identical results for identical inputs, and finite positions with preserved bone lengths at a large time step and after a teleport?"
     },
     {
-      "text": "Do the existing animation graph tests in `cargo test -p engine-animation` and `cargo test -p engine-project --test animation` pass with identical poses for graphs without spring or trail nodes?",
       "done": false,
-      "origin": "ani-spring-bones"
+      "origin": "ani-spring-bones",
+      "text": "Do the existing animation graph tests in `cargo test -p engine-animation` and `cargo test -p engine-project --test animation` pass with identical poses for graphs without spring or trail nodes?"
     },
     {
-      "text": "Do tests show unknown bones, non-finite or out-of-range parameters and chain or collider counts over stated caps rejected with a typed error at graph load?",
       "done": false,
-      "origin": "ani-spring-bones"
+      "origin": "ani-spring-bones",
+      "text": "Do tests show unknown bones, non-finite or out-of-range parameters and chain or collider counts over stated caps rejected with a typed error at graph load?"
     }
   ],
   "aliases": [],
@@ -36,7 +36,7 @@
   "depends": [
     "ani-graph-core"
   ],
-  "forest": "F-ani-layers-additive",
+  "forest": "F-ani-graph-core",
   "group": "ani",
   "id": "ani-spring-bones",
   "issues": [],
@@ -56,5 +56,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add spring and trail bone follow-through nodes",
-  "tree": "ani-spring-bones"
+  "tree": "ani-clip-curves-sync"
 }

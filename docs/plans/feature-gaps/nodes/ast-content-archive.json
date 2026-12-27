@@ -1,44 +1,49 @@
 {
   "acceptance": [
     {
-      "text": "Does a test load a packaged game from chunk archives with the same asset results as loose files, with loose files the default and projects without bundles unchanged?",
       "done": false,
-      "origin": "ast-content-archive"
+      "origin": "ast-content-archive",
+      "text": "Does a test load a packaged game from chunk archives with the same asset results as loose files, with loose files the default and projects without bundles unchanged?"
     },
     {
-      "text": "Does a CLI test pack a scene-and-prefab bundle that, when mounted, loads and adds objects to a base scene, which is unchanged when the bundle is absent?",
       "done": false,
-      "origin": "ast-content-archive"
+      "origin": "ast-content-archive",
+      "text": "Does a CLI test pack a scene-and-prefab bundle that, when mounted, loads and adds objects to a base scene, which is unchanged when the bundle is absent?"
     },
     {
-      "text": "Does a test pack with each selectable compression method, stored uncompressed and the ast-content-cook codec, and load identical bytes from each?",
       "done": false,
-      "origin": "ast-content-archive"
+      "origin": "ast-content-archive",
+      "text": "Does a test pack with each selectable compression method, stored uncompressed and the ast-content-cook codec, and load identical bytes from each?"
     },
     {
-      "text": "Does a test mount one chunk alone on request after start-up, with other chunks left unmounted and unread?",
       "done": false,
-      "origin": "ast-content-archive"
+      "origin": "ast-content-archive",
+      "text": "Does a test mount one chunk alone on request after start-up, with other chunks left unmounted and unread?"
     },
     {
-      "text": "Does a counter test show the archive loader finding each asset through the chunk index without directory scans, and a second start reusing the cache of unencrypted chunks with no decompression?",
       "done": false,
-      "origin": "ast-content-archive"
+      "origin": "ast-content-archive",
+      "text": "Does a counter test show the archive loader finding each asset through the chunk index without directory scans, and a second start reusing the cache of unencrypted chunks with no decompression?"
     },
     {
-      "text": "Does a test show optionally encrypted chunks unreadable as plain files in the package, loading with a game-supplied key, rejecting a missing key and a wrong key, and leaving no decrypted files after exit?",
       "done": false,
-      "origin": "ast-content-archive"
+      "origin": "ast-content-archive",
+      "text": "Does a test show optionally encrypted chunks unreadable as plain files in the package, loading with a game-supplied key, rejecting a missing key and a wrong key, and leaving no decrypted files after exit?"
     },
     {
-      "text": "Do tests show path traversal, declared and actual decompressed size over caps, excess entry count, digest mismatch and base-asset overrides rejected both with verification enabled and with it disabled?",
       "done": false,
-      "origin": "ast-content-archive"
+      "origin": "ast-content-archive",
+      "text": "Do tests show path traversal, declared and actual decompressed size over caps, excess entry count, digest mismatch and base-asset overrides rejected both with verification enabled and with it disabled?"
     },
     {
-      "text": "Are tampered, truncated and unsigned archives rejected when verification is enabled, in named tests?",
       "done": false,
-      "origin": "ast-content-archive"
+      "origin": "ast-content-archive",
+      "text": "Are tampered, truncated and unsigned archives rejected when verification is enabled, in named tests?"
+    },
+    {
+      "done": false,
+      "origin": "ast-content-archive",
+      "text": "Does a test read the release identifier, version and per-chunk digest list from a written archive manifest through public types, and find exactly the changed chunks between two archives?"
     }
   ],
   "aliases": [],
@@ -48,12 +53,12 @@
     "wld-prefab-links",
     "wld-scene-loading"
   ],
-  "forest": "F-base-ast",
+  "forest": "F-wld-scene-loading",
   "group": "ast",
   "id": "ast-content-archive",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority medium. Closes ast-038, ast-039, ast-040, ast-117, wld-031, wld-026. Expects: optimisation-0.12/asset-pack range-readable payloads should be stored in the same archives rather than in a second format. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-core/src/content_roots.rs, crates/engine-tooling/src/packaging.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/content/loaders.rs, crates/engine-project-core/src/content/mod.rs, crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-core/src/services.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts. Content updates, rollback and the layout report belong to ast-content-updates. Read model: mount and verify at start-up (chunks not marked for start-up are mounted and verified on request), extracting into a bounded content-addressed cache so the existing PathBuf loaders are unchanged; reading in place is out of scope. Compress with the ast-content-cook codec and its limits; add no second codec. Use ring (already in the workspace) for Ed25519 signatures. The signing private key comes only from flags or the environment, never from project files. Archive and verification settings are a defaulted manifest section. Encryption is opt-in AEAD with ring; the pack key comes from flags or the environment and the game supplies it through the runtime API, never from project or package files. Decrypted files are never reused across runs.",
+  "notes": "[foundation] Priority medium. Closes ast-038, ast-039, ast-040, ast-117, wld-031, wld-026. Expects: optimisation-0.12/asset-pack range-readable payloads should be stored in the same archives rather than in a second format. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-core/src/content_roots.rs, crates/engine-tooling/src/packaging.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/content/loaders.rs, crates/engine-project-core/src/content/mod.rs, crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-core/src/services.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts. Content updates, rollback and the layout report belong to ast-content-updates. Read model: mount and verify at start-up (chunks not marked for start-up are mounted and verified on request), extracting into a bounded content-addressed cache so the existing PathBuf loaders are unchanged; reading in place is out of scope. Compress with the ast-content-cook codec and its limits; add no second codec. Use ring (already in the workspace) for Ed25519 signatures. The signing private key comes only from flags or the environment, never from project files. Archive and verification settings are a defaulted manifest section. Encryption is opt-in AEAD with ring; the pack key comes from flags or the environment and the game supplies it through the runtime API, never from project or package files. Decrypted files are never reused across runs. This node owns the release identifier and version and the per-chunk digest list in the archive manifest, as public types. ast-content-packs, ast-content-updates and net-content-delivery read them.",
   "paths": [
     "crates/engine-assets/src/store.rs",
     "crates/engine-project-core/Cargo.toml",

@@ -12,7 +12,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node opt-world-render, and built there.",
   "depends": [
     "world-cache",
     "world-workers"
@@ -31,7 +31,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "blocked",
   "title": "Prepare distant mesh batches in parallel and budget uploads",
   "tree": "world-render"
 }

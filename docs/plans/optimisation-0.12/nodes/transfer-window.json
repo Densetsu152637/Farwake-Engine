@@ -17,7 +17,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node opt-transfer-window, and built there.",
   "depends": [
     "io-workers"
   ],
@@ -35,7 +35,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "blocked",
   "title": "Bound asynchronous graphics transfers by measured bandwidth",
   "tree": "transfer-window"
 }

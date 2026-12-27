@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Do tests show radio group exclusivity, and both radio buttons and a checkbox presentation drawing hover, pressed and disabled visuals?",
       "done": false,
-      "origin": "uiu-controls"
+      "origin": "uiu-controls",
+      "text": "Do tests show radio group exclusivity, and both radio buttons and a checkbox presentation drawing hover, pressed and disabled visuals?"
     },
     {
-      "text": "Do tests show a spin box changed by stepping, dragging and typing, and both handles of a range slider changed by dragging, by keyboard stepping, by gamepad stepping and by typed values, all clamped to limits without handles crossing?",
       "done": false,
-      "origin": "uiu-controls"
+      "origin": "uiu-controls",
+      "text": "Do tests show a spin box changed by stepping, dragging and typing, and both handles of a range slider changed by dragging, by keyboard stepping, by gamepad stepping and by typed values, all clamped to limits without handles crossing?"
     },
     {
-      "text": "Do render tests show an indeterminate spinner, an indeterminate progress bar and a radial meter whose fill follows its value?",
       "done": false,
-      "origin": "uiu-controls"
+      "origin": "uiu-controls",
+      "text": "Do render tests show an indeterminate spinner, an indeterminate progress bar and a radial meter whose fill follows its value?"
     },
     {
-      "text": "Do tests show a radial layout placing children around a circle, and an arc slider changing its value by pointer drag, by keyboard and by gamepad?",
       "done": false,
-      "origin": "uiu-controls"
+      "origin": "uiu-controls",
+      "text": "Do tests show a radial layout placing children around a circle, and an arc slider changing its value by pointer drag, by keyboard and by gamepad?"
     },
     {
-      "text": "Do named tests show integer and decimal text input accepting valid input and rejecting invalid characters, and email and a registered custom validator accepting valid input and flagging invalid input?",
       "done": false,
-      "origin": "uiu-controls"
+      "origin": "uiu-controls",
+      "text": "Do named tests show integer and decimal text input accepting valid input and rejecting invalid characters, and email and a registered custom validator accepting valid input and flagging invalid input?"
     },
     {
-      "text": "Do existing toggle, slider, progress and text input tests pass unchanged?",
       "done": false,
-      "origin": "uiu-controls"
+      "origin": "uiu-controls",
+      "text": "Do existing toggle, slider, progress and text input tests pass unchanged?"
     }
   ],
   "aliases": [],
@@ -36,7 +36,7 @@
   "depends": [
     "uiu-paint-api"
   ],
-  "forest": "F-uiu-controls",
+  "forest": "F-uiu-text-effects",
   "group": "uiu",
   "id": "uiu-controls",
   "issues": [],

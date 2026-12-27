@@ -42,7 +42,7 @@
     "aud-sound-containers",
     "fnd-scene-extract"
   ],
-  "forest": "F-aud-gameplay-sounds",
+  "forest": "F-uiu-box-styles-assets",
   "group": "uiu",
   "id": "uiu-localization-io",
   "issues": [],
@@ -70,5 +70,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add locale number and date formats, asset variants and translation exchange files",
-  "tree": "aud-gameplay-sounds"
+  "tree": "uiu-box-styles-assets"
 }

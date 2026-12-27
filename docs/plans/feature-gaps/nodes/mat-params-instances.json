@@ -40,12 +40,12 @@
   "blockedReason": "",
   "depends": [
     "fnd-components-split",
-    "fnd-scene3d-split",
     "fnd-scene-extract",
+    "fnd-scene3d-split",
     "fnd-script-builtins",
     "plt-server-gpu-free"
   ],
-  "forest": "F-base-mat",
+  "forest": "F-mat-params-instances",
   "group": "mat",
   "id": "mat-params-instances",
   "issues": [],
@@ -81,5 +81,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add material assets with parameters, instances, variants and global sets",
-  "tree": "mat-graph-nodes"
+  "tree": "mat-params-instances"
 }

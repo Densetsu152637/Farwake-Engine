@@ -1,44 +1,44 @@
 {
   "acceptance": [
     {
-      "text": "Does a test slice a sheet by grid and by alpha into named sprites with set pivots, referenced by a SpriteRenderer, with the stored pivot changing where each is drawn?",
       "done": false,
-      "origin": "geo-sprite-assets"
+      "origin": "geo-sprite-assets",
+      "text": "Does a test slice a sheet by grid and by alpha into named sprites with set pivots, referenced by a SpriteRenderer, with the stored pivot changing where each is drawn?"
     },
     {
-      "text": "Does a test pack textures into an atlas with padding and resolution variants, load it on demand and render identical pixels?",
       "done": false,
-      "origin": "geo-sprite-assets"
+      "origin": "geo-sprite-assets",
+      "text": "Does a test pack textures into an atlas with padding and resolution variants, load it on demand and render identical pixels?"
     },
     {
-      "text": "Does a test generate both a convex-hull and a compound 2D physics collider from sprite alpha?",
       "done": false,
-      "origin": "geo-sprite-assets"
+      "origin": "geo-sprite-assets",
+      "text": "Does a test generate both a convex-hull and a compound 2D physics collider from sprite alpha?"
     },
     {
-      "text": "Does an editor harness test edit a generated outline, save and reload it, and show physics colliding with the edited shape?",
       "done": false,
-      "origin": "geo-sprite-assets"
+      "origin": "geo-sprite-assets",
+      "text": "Does an editor harness test edit a generated outline, save and reload it, and show physics colliding with the edited shape?"
     },
     {
-      "text": "Does a test swap single parts and a whole skin by library category and label across a multi-part character while its sprite animation keeps playing from the same frame?",
       "done": false,
-      "origin": "geo-sprite-assets"
+      "origin": "geo-sprite-assets",
+      "text": "Does a test swap single parts and a whole skin by library category and label across a multi-part character while its sprite animation keeps playing from the same frame?"
     },
     {
-      "text": "Do tests show stated caps on image size, slice count, atlas size and outline points rejected before allocation?",
       "done": false,
-      "origin": "geo-sprite-assets"
+      "origin": "geo-sprite-assets",
+      "text": "Do tests show stated caps on image size, slice count, atlas size and outline points rejected before allocation?"
     },
     {
-      "text": "Do tests show malformed images and sprite asset files, and out-of-project paths through CLI and MCP, rejected with typed errors and no file written?",
       "done": false,
-      "origin": "geo-sprite-assets"
+      "origin": "geo-sprite-assets",
+      "text": "Do tests show malformed images and sprite asset files, and out-of-project paths through CLI and MCP, rejected with typed errors and no file written?"
     },
     {
-      "text": "Does a fixture test show existing SpriteRenderer scenes with hand-typed rectangles loading and rendering unchanged?",
       "done": false,
-      "origin": "geo-sprite-assets"
+      "origin": "geo-sprite-assets",
+      "text": "Does a fixture test show existing SpriteRenderer scenes with hand-typed rectangles loading and rendering unchanged?"
     }
   ],
   "aliases": [],
@@ -47,7 +47,7 @@
     "edt-shell-registries",
     "fnd-components-split"
   ],
-  "forest": "F-ani-2d-skeletal",
+  "forest": "F-geo-sprite-assets",
   "group": "geo",
   "id": "geo-sprite-assets",
   "issues": [],
@@ -73,5 +73,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add sprite slicing, atlas packing, sprite libraries and alpha collision shapes",
-  "tree": "ani-2d-skeletal"
+  "tree": "geo-2d-drawing"
 }

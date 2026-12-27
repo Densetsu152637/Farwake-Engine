@@ -41,7 +41,7 @@
     "mat-texture-import",
     "uiu-text-effects"
   ],
-  "forest": "F-mat-scene-inputs",
+  "forest": "F-lit-lightmap-shading",
   "group": "mat",
   "id": "mat-ui-light-textures",
   "issues": [],
@@ -89,5 +89,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add UI materials, light functions and authored cubemaps",
-  "tree": "mat-ui-light-textures"
+  "tree": "lit-lightmap-shading"
 }

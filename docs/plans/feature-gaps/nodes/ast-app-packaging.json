@@ -1,49 +1,49 @@
 {
   "acceptance": [
     {
-      "text": "Does a packaging test show the manifest icon, version and publisher in Windows exe resources, macOS Info.plist and the Linux AppImage metadata, with current defaults when absent and oversized and malformed image files rejected?",
       "done": false,
-      "origin": "ast-app-packaging"
+      "origin": "ast-app-packaging",
+      "text": "Does a packaging test show the manifest icon, version and publisher in Windows exe resources, macOS Info.plist and the Linux AppImage metadata, with current defaults when absent and oversized and malformed image files rejected?"
     },
     {
-      "text": "Does a headless test of the packaged runtime show the manifest splash displayed at start-up before the first game frame, do packaging tests show it included for Windows, macOS and Linux, and is no splash shown when the field is absent?",
       "done": false,
-      "origin": "ast-app-packaging"
+      "origin": "ast-app-packaging",
+      "text": "Does a headless test of the packaged runtime show the manifest splash displayed at start-up before the first game frame, do packaging tests show it included for Windows, macOS and Linux, and is no splash shown when the field is absent?"
     },
     {
-      "text": "Do tests with stub tools show Windows signing and installer, macOS signing, notarisation and installer image, and Linux AppImage steps run in order only when configured, without secrets in output?",
       "done": false,
-      "origin": "ast-app-packaging"
+      "origin": "ast-app-packaging",
+      "text": "Do tests with stub tools show Windows signing and installer, macOS signing, notarisation and installer image, and Linux AppImage steps run in order only when configured, without secrets in output?"
     },
     {
-      "text": "Does a test switch between two named plt-build-configs configurations, one marked as a server package, and show it omitting client-only content and running headless while the other is a client package?",
       "done": false,
-      "origin": "ast-app-packaging"
+      "origin": "ast-app-packaging",
+      "text": "Does a test switch between two named plt-build-configs configurations, one marked as a server package, and show it omitting client-only content and running headless while the other is a client package?"
     },
     {
-      "text": "Does a test show pre-build, mid-build and post-build hooks and a hook replacing a named step running in the stated order, and a failing hook failing the package?",
       "done": false,
-      "origin": "ast-app-packaging"
+      "origin": "ast-app-packaging",
+      "text": "Does a test show pre-build, mid-build and post-build hooks and a hook replacing a named step running in the stated order, and a failing hook failing the package?"
     },
     {
-      "text": "Does a test show every hook refused unless allowed by a command-line flag or per-user setting, never by any project file, and run without a shell with a stated timeout?",
       "done": false,
-      "origin": "ast-app-packaging"
+      "origin": "ast-app-packaging",
+      "text": "Does a test show every hook refused unless allowed by a command-line flag or per-user setting, never by any project file, and run without a shell with a stated timeout?"
     },
     {
-      "text": "Does a packaging test show the build report listing steps, included assets and their sizes?",
       "done": false,
-      "origin": "ast-app-packaging"
+      "origin": "ast-app-packaging",
+      "text": "Does a packaging test show the build report listing steps, included assets and their sizes?"
     },
     {
-      "text": "Does a packaging test show a developer-supplied FFmpeg and ffprobe copied into tools/ only when requested, and does a test run with configured real FFmpeg show the packaged game using the copies to play an imported video?",
       "done": false,
-      "origin": "ast-app-packaging"
+      "origin": "ast-app-packaging",
+      "text": "Does a packaging test show a developer-supplied FFmpeg and ffprobe copied into tools/ only when requested, and does a test run with configured real FFmpeg show the packaged game using the copies to play an imported video?"
     },
     {
-      "text": "Does a test show signing, installer and notarisation tool paths and identities, and the FFmpeg source path, taken only from flags, environment or per-user settings, never from project files, with the tools run without a shell?",
       "done": false,
-      "origin": "ast-app-packaging"
+      "origin": "ast-app-packaging",
+      "text": "Does a test show signing, installer and notarisation tool paths and identities, and the FFmpeg source path, taken only from flags, environment or per-user settings, never from project files, with the tools run without a shell?"
     }
   ],
   "aliases": [],
@@ -53,7 +53,7 @@
     "plt-server-build",
     "plt-server-package"
   ],
-  "forest": "F-ast-app-packaging",
+  "forest": "F-plt-build-configs",
   "group": "ast",
   "id": "ast-app-packaging",
   "issues": [],

@@ -42,7 +42,7 @@
     "fnd-components-split",
     "fnd-scene-extract"
   ],
-  "forest": "F-base-vfx",
+  "forest": "F-vfx-emission-timing",
   "group": "vfx",
   "id": "vfx-emission-timing",
   "issues": [],
@@ -70,5 +70,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add emitter timing, bursts, distance spawn, local space and velocity inheritance",
-  "tree": "vfx-effect-instances"
+  "tree": "vfx-emission-timing"
 }

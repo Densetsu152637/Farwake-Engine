@@ -1,44 +1,44 @@
 {
   "acceptance": [
     {
-      "text": "Does a test reimport an edited glTF with its stored settings, keeping asset IDs and references, and does a failed reimport leave the previous files and manifest intact?",
       "done": false,
-      "origin": "ast-import-settings"
+      "origin": "ast-import-settings",
+      "text": "Does a test reimport an edited glTF with its stored settings, keeping asset IDs and references, and does a failed reimport leave the previous files and manifest intact?"
     },
     {
-      "text": "Does a test change a stored per-asset setting through the CLI and through MCP and see reimport apply it?",
       "done": false,
-      "origin": "ast-import-settings"
+      "origin": "ast-import-settings",
+      "text": "Does a test change a stored per-asset setting through the CLI and through MCP and see reimport apply it?"
     },
     {
-      "text": "Is source watching off unless enabled, and does a test show that an enabled watcher reimports only the changed source?",
       "done": false,
-      "origin": "ast-import-settings"
+      "origin": "ast-import-settings",
+      "text": "Is source watching off unless enabled, and does a test show that an enabled watcher reimports only the changed source?"
     },
     {
-      "text": "Do tests show every step and linear clip attached to the prefab, and strip and fan primitives importing?",
       "done": false,
-      "origin": "ast-import-settings"
+      "origin": "ast-import-settings",
+      "text": "Do tests show every step and linear clip attached to the prefab, and strip and fan primitives importing?"
     },
     {
-      "text": "Does a test show a batch import with at least two sources in progress at once, giving the same manifest as serial import?",
       "done": false,
-      "origin": "ast-import-settings"
+      "origin": "ast-import-settings",
+      "text": "Does a test show a batch import with at least two sources in progress at once, giving the same manifest as serial import?"
     },
     {
-      "text": "Does a test show per-asset import timing reported and imports slower than a stated, configurable threshold flagged?",
       "done": false,
-      "origin": "ast-import-settings"
+      "origin": "ast-import-settings",
+      "text": "Does a test show per-asset import timing reported and imports slower than a stated, configurable threshold flagged?"
     },
     {
-      "text": "Do tests show malformed and oversize settings files and source paths outside the project rejected with a typed error and no file changed?",
       "done": false,
-      "origin": "ast-import-settings"
+      "origin": "ast-import-settings",
+      "text": "Do tests show malformed and oversize settings files and source paths outside the project rejected with a typed error and no file changed?"
     },
     {
-      "text": "Does a test show the existing one-shot import keeping its current output for sources with at most one step or linear clip and triangle-list primitives, and keeping its overwrite refusal when reimport is not requested?",
       "done": false,
-      "origin": "ast-import-settings"
+      "origin": "ast-import-settings",
+      "text": "Does a test show the existing one-shot import keeping its current output for sources with at most one step or linear clip and triangle-list primitives, and keeping its overwrite refusal when reimport is not requested?"
     }
   ],
   "aliases": [],
@@ -67,5 +67,5 @@
   "size": "large",
   "status": "pending",
   "title": "Store per-asset import settings and reimport in place when sources change",
-  "tree": "ast-import-settings"
+  "tree": "ani-import-fidelity"
 }

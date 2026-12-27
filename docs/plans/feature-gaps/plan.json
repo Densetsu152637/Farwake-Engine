@@ -5,121 +5,73 @@
       "id": "F-ais-action-library",
       "pinned": false,
       "repo": "",
-      "title": "Add built-in facing, animation, sound, spawn and attach AI actions"
-    },
-    {
-      "id": "F-ais-anim-coupling",
-      "pinned": false,
-      "repo": "",
-      "title": "Couple navigation with animation and let games drive link traversal"
+      "title": "Add built-in facing, animation, sound, spawn and attach AI actions; Debug running AI graphs in the editor with breakpoints and a scrubbable AI log; Add a visual PCG graph editor with preview and in-viewport authoring tools; Extend environme"
     },
     {
       "id": "F-ais-debug-draw",
       "pinned": false,
       "repo": "",
-      "title": "Draw navmesh and AI debug views in game and in the editor"
+      "title": "Draw navmesh and AI debug views in game and in the editor; Add script nodes, richer conditions, behavior events and shared blackboards; Add subtrees, input binding, slot behaviors and save/restore of running AI"
     },
     {
-      "id": "F-ais-live-debug",
+      "id": "F-ais-movement",
       "pinned": false,
       "repo": "",
-      "title": "Debug running AI graphs in the editor with breakpoints and a scrubbable AI log"
+      "title": "Route all AI movement through one navigation service with kinematics, links, carving and avoidance; Add corridor steering and per-agent avoidance quality and priority; Add PCG parameters, subgraphs, biomes and partitioned generation around "
     },
     {
       "id": "F-ais-navmesh-bake",
       "pinned": false,
       "repo": "",
-      "title": "Bake navmeshes from scene geometry with modifier volumes and automatic jump and drop links"
+      "title": "Bake navmeshes from scene geometry with modifier volumes and automatic jump and drop links; Couple navigation with animation and let games drive link traversal; Add tiled navmeshes with runtime rebuild and streamed loading; Add a population"
     },
     {
-      "id": "F-ais-pcg-editor",
+      "id": "F-ais-navmesh-queries",
       "pinned": false,
       "repo": "",
-      "title": "Add a visual PCG graph editor with preview and in-viewport authoring tools"
+      "title": "Add navmesh area costs, per-query filters, partial paths and spatial queries"
     },
     {
-      "id": "F-ais-pcg-graph-runtime",
+      "id": "F-ani-graph-composition",
       "pinned": false,
       "repo": "",
-      "title": "Add PCG parameters, subgraphs, biomes and partitioned generation around moving sources"
+      "title": "Add nested sub-state machines and linked swappable sub-graphs; Add aim, twist, chain IK, transform constraint and bone override pose nodes; Add humanoid hand, foot and look IK with ground tracing and foot locking"
     },
     {
-      "id": "F-ais-queries-senses",
+      "id": "F-ani-graph-core",
       "pinned": false,
       "repo": "",
-      "title": "Extend environment query generators and tests and perception senses"
+      "title": "Extend graph transitions, clip overrides, state events and the custom pose-node hook; Add clip float curves, sync markers, phase matching and keyframe reduction; Add spring and trail bone follow-through nodes"
     },
     {
-      "id": "F-ais-subtrees-state",
+      "id": "F-ani-root-motion",
       "pinned": false,
       "repo": "",
-      "title": "Add subtrees, input binding, slot behaviors and save/restore of running AI"
-    },
-    {
-      "id": "F-ani-2d-skeletal",
-      "pinned": false,
-      "repo": "",
-      "title": "Add 2D skeletal rigging and skinned sprites"
-    },
-    {
-      "id": "F-ani-constraints",
-      "pinned": false,
-      "repo": "",
-      "title": "Add aim, twist, chain IK, transform constraint and bone override pose nodes"
-    },
-    {
-      "id": "F-ani-import-fidelity",
-      "pinned": false,
-      "repo": "",
-      "title": "Sample cubic-spline channels, support eight skin influences and split clips on glTF import"
-    },
-    {
-      "id": "F-ani-layers-additive",
-      "pinned": false,
-      "repo": "",
-      "title": "Add animation layers, bone masks, additive poses, blend profiles and aim offsets"
+      "title": "Extract root motion and add motion, stride and orientation warping; Bake animation banks and vertex textures and draw animated crowds instanced; Add automatic retarget mapping, retarget contact fixes and mirroring; Add a skeleton and socket"
     },
     {
       "id": "F-ani-skeleton-modular",
       "pinned": false,
       "repo": "",
-      "title": "Add shared skeleton assets with named sockets, leader-pose parts and normal recomputation"
+      "title": "Add shared skeleton assets with named sockets, leader-pose parts and normal recomputation; Add animation layers, bone masks, additive poses, blend profiles and aim offsets; Add gameplay-triggered montages with sections, slot nodes and pose "
     },
     {
-      "id": "F-ast-app-packaging",
+      "id": "F-ast-crash-symbols",
       "pinned": false,
       "repo": "",
-      "title": "Add app identity, signing, installer, server target, hooks and build reports to packaging"
+      "title": "Capture crash reports and keep per-build symbols for symbolication; Prove CPU progress during concurrent OS file reads and writes"
     },
     {
-      "id": "F-ast-asset-database",
+      "id": "F-ast-game-tests",
       "pinned": false,
       "repo": "",
-      "title": "Add asset move, tags, dependency queries, rules and a searchable editor browser"
-    },
-    {
-      "id": "F-ast-content-cook",
-      "pinned": false,
-      "repo": "",
-      "title": "Add an opt-in cook step with a derived-data cache and mesh, animation and data compression"
-    },
-    {
-      "id": "F-ast-content-packs",
-      "pinned": false,
-      "repo": "",
-      "title": "Ship downloadable packs and plugins with scenes, scripts and server delivery, activated at runtime"
-    },
-    {
-      "id": "F-ast-content-updates",
-      "pinned": false,
-      "repo": "",
-      "title": "Content-only updates and layout report"
+      "title": "Add level functional tests, screenshot comparison, session orchestration and performance gates for games; Add content-only updates with rollback and a content layout report; Add multi-client editor play and a multiplayer game template; Add "
     },
     {
       "id": "F-ast-import-settings",
       "pinned": false,
       "repo": "",
-      "title": "Stored import settings and reimport"
+      "title": "Store per-asset import settings and reimport in place when sources change; Sample cubic-spline channels, support eight skin influences and split clips on glTF import; Add asset move, tags, dependency queries, rules and a searchable editor b"
     },
     {
       "id": "F-ast-importers",
@@ -128,371 +80,214 @@
       "title": "Add an importer registry with import hooks and Blender-based FBX and .blend conversion"
     },
     {
-      "id": "F-ast-play-debug",
+      "id": "F-ast-perf-markers",
       "pinned": false,
       "repo": "",
-      "title": "Enter play without a rebuild for script-only changes and add graph breakpoints and debugger attach"
+      "title": "Add nested markers and counters, load timing, CSV capture and profiler export; Upgrade older project, scene and asset documents on load and merge them semantically"
     },
     {
-      "id": "F-ast-timeline-captures",
+      "id": "F-aud-gamepad-rumble",
       "pinned": false,
       "repo": "",
-      "title": "Add a timeline view, memory tags and snapshots, network traffic history and gameplay recording"
-    },
-    {
-      "id": "F-aud-bus-effects",
-      "pinned": false,
-      "repo": "",
-      "title": "Add authored filters, dynamics, echo, ducking and sends"
+      "title": "Add gamepad rumble with authored and spatial vibration effects"
     },
     {
       "id": "F-aud-gameplay-sounds",
       "pinned": false,
       "repo": "",
-      "title": "Play sounds from scripts, animation events and surface contacts"
+      "title": "Play sounds from scripts, animation events and surface contacts; Add live meters, solo, bypass, spectrum and voice inspection; Add sound containers, retrigger, ambience and localized voice clips; Complete video playback with loop, speed, UI"
     },
     {
-      "id": "F-aud-graph-cues",
+      "id": "F-aud-mix-tree",
       "pinned": false,
       "repo": "",
-      "title": "Add sample-based cue nodes and parameter modulation to audio graphs"
+      "title": "Add data-authored mix groups with snapshots and grouped pause; Add authored filters, dynamics, echo, ducking and sends; Add voice priority, concurrency rules, virtualization and output settings"
     },
     {
-      "id": "F-aud-mix-inspection",
+      "id": "F-aud-playback-control",
       "pinned": false,
       "repo": "",
-      "title": "Add live meters, solo, bypass, spectrum and voice inspection"
-    },
-    {
-      "id": "F-aud-music-timeline",
-      "pinned": false,
-      "repo": "",
-      "title": "Add a musical clock and audio tracks on timelines"
-    },
-    {
-      "id": "F-aud-reverb-zones",
-      "pinned": false,
-      "repo": "",
-      "title": "Add attenuation curves and designer-placed reverb zones"
-    },
-    {
-      "id": "F-aud-video-playback",
-      "pinned": false,
-      "repo": "",
-      "title": "Complete video playback with loop, speed, UI, fullscreen and alpha"
-    },
-    {
-      "id": "F-aud-voice-budget",
-      "pinned": false,
-      "repo": "",
-      "title": "Add voice priority, concurrency rules, virtualization and output settings"
+      "title": "Add fades, loop points, seek, finished events and stereo pan; Add sample-based cue nodes and parameter modulation to audio graphs; Add attenuation curves and designer-placed reverb zones; Stream audio into RAM by default through persistent "
     },
     {
       "id": "F-aud-voice-channels",
       "pinned": false,
       "repo": "",
-      "title": "Add multi-channel voice membership and channel text chat"
+      "title": "Add multi-channel voice membership and channel text chat; Promote a client to host and restore replicated state after the host leaves; Add server-driven scene transitions and visibility-gated replication for streamed levels; Record and play"
     },
     {
-      "id": "F-base-ais",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundations: AI and procedural generation"
-    },
-    {
-      "id": "F-base-ani",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundations: Animation"
-    },
-    {
-      "id": "F-base-ast",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundations: Assets, build and quality"
-    },
-    {
-      "id": "F-base-aud",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundations: Audio and media"
-    },
-    {
-      "id": "F-base-components",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundation: component schema modules"
-    },
-    {
-      "id": "F-base-edt",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundations: Editor"
-    },
-    {
-      "id": "F-base-gam",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundations: Gameplay and scripting"
-    },
-    {
-      "id": "F-base-geo",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundations: Geometry, terrain and sprites"
-    },
-    {
-      "id": "F-base-lit",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundations: Lighting and atmosphere"
-    },
-    {
-      "id": "F-base-mat",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundations: Materials and textures"
-    },
-    {
-      "id": "F-base-net",
-      "pinned": true,
-      "reason": "Shared foundation",
-      "repo": "",
-      "title": "Foundations: Networking and online"
-    },
-    {
-      "id": "F-base-phy",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundations: Physics"
-    },
-    {
-      "id": "F-base-plt",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundations: Platforms and XR"
-    },
-    {
-      "id": "F-base-ren",
-      "pinned": true,
-      "reason": "Shared foundation",
-      "repo": "",
-      "title": "Foundation: view layers and masks"
-    },
-    {
-      "id": "F-base-scene",
-      "pinned": true,
-      "reason": "Shared foundation",
-      "repo": "",
-      "title": "Foundation: scene extraction modules"
-    },
-    {
-      "id": "F-base-sequencer",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundation: timeline track modules"
-    },
-    {
-      "id": "F-base-uiu",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundations: User interface"
-    },
-    {
-      "id": "F-base-vfx",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundations: Visual effects"
-    },
-    {
-      "id": "F-base-wld",
-      "pinned": true,
-      "reason": "Shared foundation, built before the forests that depend on it",
-      "repo": "",
-      "title": "Foundations: Scenes and cinematics"
-    },
-    {
-      "id": "F-edt-extensions",
+      "id": "F-edt-anim-editors",
       "pinned": false,
       "repo": "",
-      "title": "Add an editor extension API for windows, tools, inspectors and actions with startup scripts and package toggles"
-    },
-    {
-      "id": "F-edt-geometry",
-      "pinned": false,
-      "repo": "",
-      "title": "Add a mesh editing library and generate mesh tangents, collision and primitive shapes"
-    },
-    {
-      "id": "F-edt-import",
-      "pinned": false,
-      "repo": "",
-      "title": "Add an import panel with consented reimport on source change and a texture viewer"
+      "title": "Add zoom, typed widgets and live debugging to the animation graph editor; Add an animation clip editor with preview, event, marker and curve authoring; Add an import panel with consented reimport on source change and a texture viewer"
     },
     {
       "id": "F-edt-inspector",
       "pinned": false,
       "repo": "",
-      "title": "Build a component inspector with typed widgets, an add and remove picker, reset markers and multi-selection editing"
-    },
-    {
-      "id": "F-edt-mesh-tools",
-      "pinned": false,
-      "repo": "",
-      "title": "Add a mesh inspector with LOD authoring and collision shape generation"
+      "title": "Build a component inspector with typed widgets, an add and remove picker, reset markers and multi-selection editing; Add an editor extension API for windows, tools, inspectors and actions with startup scripts and package toggles; Add autosa"
     },
     {
       "id": "F-edt-navigation",
       "pinned": false,
       "repo": "",
-      "title": "Add fly mode, fitted framing, orthographic views, camera settings and camera piloting"
+      "title": "Add fly mode, fitted framing, orthographic views, camera settings and camera piloting; Add docking, rebindable keys, global search and a project settings window to the editor; Add surface and vertex snapping, persistent editable pivots and "
     },
     {
-      "id": "F-edt-undo-history",
+      "id": "F-edt-outliner",
       "pinned": false,
       "repo": "",
-      "title": "Add a history list that jumps to a chosen editor state"
+      "title": "Turn the hierarchy into a tree outliner with duplicate and paste, search, groups and editor-only hide and lock; Edit several scenes and regions of large worlds; Add prefab editing, layer panel, active parent and scene templates to the edito"
     },
     {
-      "id": "F-edt-view-modes",
+      "id": "F-edt-shell-registries",
       "pinned": false,
       "repo": "",
-      "title": "Add viewport debug view modes, visibility toggles and quality, resolution and aspect preview"
+      "title": "Add panel and command registries to the editor shell; Split the editor controller into feature modules with an extension point"
     },
     {
-      "id": "F-gam-ability-extensions",
+      "id": "F-fnd-components-split",
       "pinned": false,
       "repo": "",
-      "title": "Add ability immunity, cues, event waits and built-in prediction"
+      "title": "Split the component schema into one module per feature; Split the desktop 3D scene renderer into modules by concern"
     },
     {
-      "id": "F-gam-game-framework",
+      "id": "F-fnd-play-channel",
       "pinned": false,
       "repo": "",
-      "title": "Add game rules, match and player state, possession and scoped services"
+      "title": "Add a bounded message channel between the editor and the separately running game process; Play inside the editor viewport with pause and step, live log and command consoles, and keep-changes; Add console variables, gameplay debugger overlay"
     },
     {
-      "id": "F-geo-decals",
+      "id": "F-fnd-scene-extract",
       "pinned": false,
       "repo": "",
-      "title": "Make decals entities with textures, receiver masks and distance fading"
+      "title": "Split 3D scene extraction into modules; Remove the wgpu dependency from the simulation crates"
     },
     {
-      "id": "F-geo-foliage-authoring",
+      "id": "F-fnd-script-builtins",
       "pinned": false,
       "repo": "",
-      "title": "Add foliage collision and single-instance editing"
+      "title": "Let feature modules register engine script built-ins"
     },
     {
-      "id": "F-geo-foliage-rendering",
+      "id": "F-fnd-sequencer-tracks-split",
       "pinned": false,
       "repo": "",
-      "title": "Add shared-wind foliage sway, foliage interaction and impostor baking"
+      "title": "Split timeline tracks into one module per track kind; Add focus tracking, shot composition, group framing and camera paths; Add property, activation, material, fade and event tracks to sequences"
     },
     {
-      "id": "F-geo-spline-meshes",
+      "id": "F-gam-interaction-damage",
       "pinned": false,
       "repo": "",
-      "title": "Deform meshes along splines and build spline-shaped 2D terrain"
+      "title": "Add damage events, interaction, equipment visuals and voiced dialogue lines; Add ability immunity, cues, event waits and built-in prediction; Add typed data assets, data tables with CSV import, curves and derived reflection; Add game rules,"
+    },
+    {
+      "id": "F-gam-script-authoring",
+      "pinned": false,
+      "repo": "",
+      "title": "Add graph debugging, shared subgraphs, inspector event wiring and script file reload; Enter play without a rebuild for script-only changes and add native debugger attach; Deliver application lifecycle events, a close veto and a frame rate c"
+    },
+    {
+      "id": "F-gam-text-script-debug",
+      "pinned": false,
+      "repo": "",
+      "title": "Debug text scripts with breakpoints, stepping and variable reading"
+    },
+    {
+      "id": "F-gam-time-timers",
+      "pinned": false,
+      "repo": "",
+      "title": "Add game time scale, pausable timers, tweens and cross-frame coroutines; Add input contexts, value processors, triggers and composite bindings; Add local player devices, control schemes, prompts, rumble and on-screen keyboard; Add gameplay "
+    },
+    {
+      "id": "F-geo-sprite-assets",
+      "pinned": false,
+      "repo": "",
+      "title": "Add sprite slicing, atlas packing, sprite libraries and alpha collision shapes; Add 2D axis sorting, sprite masks, nine-slice and small-draw batching; Bake textured HLOD proxies and high-to-low detail maps"
+    },
+    {
+      "id": "F-geo-terrain-surface",
+      "pinned": false,
+      "repo": "",
+      "title": "Extend terrain material layers and stitch adjacent tiles; Add material previews, fallback shader and debug view modes; Give terrain layers and decals full materials and surface types"
     },
     {
       "id": "F-geo-terrain-tools",
       "pinned": false,
       "repo": "",
-      "title": "Add heightmap import and export, stamps, erosion and edit layers"
+      "title": "Add heightmap import and export, stamps, erosion and edit layers; Conform terrain to road and river splines"
     },
     {
-      "id": "F-geo-tile-painting",
+      "id": "F-geo-viewport-brushes",
       "pinned": false,
       "repo": "",
-      "title": "Add tile palette painting in the editor viewport"
+      "title": "Add editor viewport brushes for terrain and foliage; Add foliage collision and single-instance editing; Add tile palette painting in the editor viewport; Add isometric grids, animated and scripted tiles and more tile brushes"
     },
     {
-      "id": "F-lit-editor-tools",
+      "id": "F-lit-light-properties",
       "pinned": false,
       "repo": "",
-      "title": "Add a light table, environment panel, lighting debug views and light piloting to the editor"
-    },
-    {
-      "id": "F-lit-gpu-bake",
-      "pinned": false,
-      "repo": "",
-      "title": "Bake lightmaps on the GPU with progressive preview"
+      "title": "Add cookies, animated light textures, channels, source-size highlights, Kelvin and shadow caster modes; Complete clear coat, foliage transmission and specular antialiasing; Share draw records instead of copying them; Move probe weights to i"
     },
     {
       "id": "F-lit-lightmap-shading",
       "pinned": false,
       "repo": "",
-      "title": "Light bakes from emissive materials and add directional, bicubic and shadowmask lightmaps"
+      "title": "Light bakes from emissive materials and add directional, bicubic and shadowmask lightmaps; Add sphere probes, parallax projection and per-pixel probe blending; Expose scene depth, colour, object IDs and fullscreen materials; Add UI material"
     },
     {
-      "id": "F-lit-planar-translucent-reflections",
+      "id": "F-lit-probe-volume",
       "pinned": false,
       "repo": "",
-      "title": "Add planar reflections and scene reflections on water and translucent surfaces"
+      "title": "Add a baked volumetric probe grid sampled per pixel with leak prevention and sky occlusion; Add 2D occluders, shadow casting and more 2D light shapes; Add a light table, environment panel, lighting debug views and light piloting to the edit"
     },
     {
-      "id": "F-lit-probe-shapes",
+      "id": "F-lit-rt-geometry",
       "pinned": false,
       "repo": "",
-      "title": "Add sphere probes, parallax projection and per-pixel probe blending"
+      "title": "Add alpha test, terrain, foliage and displaced geometry to the ray tracing scene; Bake lightmaps on the GPU with progressive preview; Light ray-traced hits with local lights and textures and extend RT shadows and reflections; Add a clock-dr"
+    },
+    {
+      "id": "F-lit-shared-wind",
+      "pinned": false,
+      "repo": "",
+      "title": "Add one scene wind with directional and radial sources for foliage, cloth and particles; Add shared-wind foliage sway, foliage interaction and impostor baking; Add quality presets, per-feature scalability groups and device profiles; Add a f"
     },
     {
       "id": "F-lit-translucent-particles",
       "pinned": false,
       "repo": "",
-      "title": "Light translucents and particles with probes and shadows and let particles emit lights"
+      "title": "Light translucents and particles with probes and shadows and let particles emit lights; Allow custom WGSL, particle material graphs and scene-data sampling in effects; Improve particle lighting, fading, sorting, distortion and motion vector"
     },
     {
-      "id": "F-mat-displacement",
+      "id": "F-mat-graph-nodes",
       "pinned": false,
       "repo": "",
-      "title": "Support vertex displacement in every geometry pass"
+      "title": "Expand the material graph node library; Support vertex displacement in every geometry pass; Add graph surface outputs, custom parameters and reusable subgraphs; Add per-platform texture overrides and size-optimised packaging"
     },
     {
-      "id": "F-mat-graph-outputs",
+      "id": "F-mat-params-instances",
       "pinned": false,
       "repo": "",
-      "title": "Add graph surface outputs, custom parameters and reusable subgraphs"
+      "title": "Add material assets with parameters, instances, variants and global sets; Prewarm material pipelines before the first gameplay frame; Add per-material blend, cull, depth and sort state"
     },
     {
-      "id": "F-mat-render-targets",
+      "id": "F-mat-samplers-uv",
       "pinned": false,
       "repo": "",
-      "title": "Add camera capture, render-to-texture and async readback for games"
-    },
-    {
-      "id": "F-mat-scene-inputs",
-      "pinned": false,
-      "repo": "",
-      "title": "Expose scene depth, colour, object IDs and fullscreen materials"
+      "title": "Add texture filtering, addressing and UV transforms; Add draw distance, LOD bias, cross-fade, visibility events and culling debug views; Add parallax, detail maps and height or vertex-colour blending; Add MSAA and alpha-to-coverage"
     },
     {
       "id": "F-mat-texture-import",
       "pinned": false,
       "repo": "",
-      "title": "Import JPEG, TGA, HDR and EXR project textures"
+      "title": "Import JPEG, TGA, HDR and EXR project textures; Add per-instance shader data and indirect instanced draws from game buffers; Capture and prefilter light and reflection probes inside the engine, including runtime updates; Cook compressed tex"
     },
     {
-      "id": "F-net-backend-services",
+      "id": "F-net-diagnostics",
       "pinned": false,
       "repo": "",
-      "title": "Add self-hosted leaderboards and remote configuration"
+      "title": "Add per-entity and per-RPC bandwidth breakdown and an in-game statistics overlay; Replicate rigid bodies with client resimulation and selectable smoothing modes; Add modular predicted movement and predicted spawning; Expose RPCs and replica"
     },
     {
       "id": "F-net-http",
@@ -501,154 +296,208 @@
       "title": "Add the HTTP client, content bundle delivery and telemetry upload"
     },
     {
-      "id": "F-net-level-travel",
+      "id": "F-net-online-identity",
       "pinned": false,
       "repo": "",
-      "title": "Add server-driven scene transitions and visibility-gated replication for streamed levels"
+      "title": "Add anonymous and provider sign-in with persistent identity and persistent sanctions; Add self-hosted leaderboards and remote configuration; Add one-call join codes, quick join, member data, chat, LAN discovery and region probes; Add friend"
     },
     {
-      "id": "F-net-lobby-connect",
+      "id": "F-net-replication-objects",
       "pinned": false,
       "repo": "",
-      "title": "Add one-call join codes, quick join, member data, chat, LAN discovery and region probes"
+      "title": "Replicate runtime objects, components, parents, entity references, collections and player objects; Keep placed prefabs linked, with nesting and per-instance overrides; Spawn prefabs at runtime by asset ID, with despawn and pooling"
     },
     {
-      "id": "F-net-multiplayer-authoring",
+      "id": "F-net-session-lifecycle",
       "pinned": false,
       "repo": "",
-      "title": "Add multi-client editor play and a multiplayer game template"
+      "title": "Add listen-server mode, reconnect with persistent peer identity, and a synchronized network clock; Replicate ability state, attributes, effects and cues to clients; Sync animation, configure transform replication, and smooth or extrapolate "
     },
     {
-      "id": "F-net-physics-prediction",
+      "id": "F-opt-asset-runtime",
       "pinned": false,
       "repo": "",
-      "title": "Replicate rigid bodies with client resimulation and selectable smoothing modes"
+      "title": "Load runtime assets on demand with explicit residency destinations; Deform meshes along splines and build spline-shaped 2D terrain; Prepare distant mesh batches in parallel and budget uploads"
     },
     {
-      "id": "F-net-script-api",
+      "id": "F-opt-asset-triggers",
       "pinned": false,
       "repo": "",
-      "title": "Expose RPCs and replicated state to text scripts and visual graphs"
+      "title": "Force asset groups from gameplay and native events; Stream graphics textures into GPU storage and demote to RAM on eviction; Stream static geometry and demote GPU buffers into the RAM cache"
     },
     {
-      "id": "F-phy-2d-collision",
+      "id": "F-opt-interactive-io",
       "pinned": false,
       "repo": "",
-      "title": "Add 2D edge shapes, tilemap rigid-body collision, extra joints, one-way platforms and conveyors"
+      "title": "Isolate blocking editor and automation operations from compute; Add a dependency graph, size reports, project validation rules and performance findings; Add a mesh inspector with LOD authoring and collision shape generation; Move remaining "
     },
     {
-      "id": "F-phy-character-modes",
+      "id": "F-phy-body-properties",
       "pinned": false,
       "repo": "",
-      "title": "Extend character movement with crouch, acceleration, air control, swimming, flying and custom modes"
+      "title": "Add per-body mass, damping, axis lock, gravity scale and velocity limit settings; Add 2D edge shapes, tilemap rigid-body collision, extra joints, one-way platforms and conveyors; Extend character movement with crouch, acceleration, air cont"
     },
     {
-      "id": "F-phy-collision-authoring",
+      "id": "F-phy-contact-data",
       "pinned": false,
       "repo": "",
-      "title": "Cook collision from model meshes and add viewport collider handles and physics overlays"
+      "title": "Carry contact and surface data in collision, fracture and query results; Add a mesh editing library with parametric shapes, draw-and-extrude and grid blockout tools; Generate mesh tangents and collision, and add primitive shapes; Cook colli"
     },
     {
       "id": "F-phy-destruction-structure",
       "pinned": false,
       "repo": "",
-      "title": "Add destruction clustering, per-level damage thresholds and anchored connection graphs"
+      "title": "Add destruction clustering, per-level damage thresholds and anchored connection graphs; Add skinned garment cloth, ragdoll cloth proxies, self-collision and a rope component; Add editor tools for ragdoll setup, cloth weight painting and pre"
     },
     {
-      "id": "F-phy-fields-wind",
+      "id": "F-phy-forces-motion",
       "pinned": false,
       "repo": "",
-      "title": "Add region physics fields and physics volumes that react to the shared wind"
+      "title": "Add force and torque APIs, constant and radial force components, grab handle, projectiles and substep hooks; Add region physics fields and physics volumes that react to the shared wind"
     },
     {
-      "id": "F-plt-app-lifecycle",
+      "id": "F-plt-build-configs",
       "pinned": false,
       "repo": "",
-      "title": "Deliver application lifecycle events, a close veto and a frame rate cap"
+      "title": "Add saved build configurations and Linux cross-packaging from Windows; Add app identity, signing, installer, server target, hooks and build reports to packaging; Ship downloadable packs and plugins with scenes and scripts, activated at runt"
+    },
+    {
+      "id": "F-plt-game-cpu",
+      "pinned": false,
+      "repo": "",
+      "title": "Add significance-based update throttling and main-thread async helpers for game code; Add 2D skeletal rigging and skinned sprites; Cull, throttle, parallelise and share animation evaluation and add bone LOD; Bound asynchronous graphics tran"
     },
     {
       "id": "F-plt-server-build",
       "pinned": false,
       "repo": "",
-      "title": "Add a paced, unbounded headless server run and a dedicated-server package"
+      "title": "Add a paced, unbounded headless server run without GPU or window dependencies; Add an opt-in cook step with a derived-data cache and mesh, animation and data compression; Add per-asset audio import settings and compression choice; Add a ded"
     },
     {
       "id": "F-plt-store-services",
       "pinned": false,
       "repo": "",
-      "title": "Add one game-side online services interface with Steam leaderboards, friends, presence and overlay"
+      "title": "Add one game-side online services interface with Steam leaderboards, friends, presence and overlay; Add compositor quad layers, hidden-area masking, depth submission, refresh rate and blend mode; Add XR grab and select, locomotion, UI ray p"
     },
     {
-      "id": "F-ren-resolution-scale",
+      "id": "F-prf-foliage-shadows",
       "pinned": false,
       "repo": "",
-      "title": "Add a free render scale with selectable spatial filters, sharpening and texture mip bias"
+      "title": "Cull foliage cells before shadow instances; Choose the cloud resolution from measurements; Blend 3D cameras and meshes between ticks"
+    },
+    {
+      "id": "F-prf-resolution",
+      "pinned": false,
+      "repo": "",
+      "title": "Offer a 4K quality preset and dynamic resolution; Size denoiser targets to their signals"
+    },
+    {
+      "id": "F-prf-shadow-batches",
+      "pinned": false,
+      "repo": "",
+      "title": "Keep shadow casters batched across detail levels; Compile DirectX 12 shaders in parallel; Fail CI when CPU frame work regresses; Generate mesh detail levels at import"
+    },
+    {
+      "id": "F-ren-camera-views",
+      "pinned": false,
+      "repo": "",
+      "title": "Support multiple camera views: split screen, camera to texture, overlay camera and aspect rules; Add reusable UI component assets with named slots and runtime tree helpers; Add fractional anchors, pivots, element transforms and DPI scaling "
+    },
+    {
+      "id": "F-ren-debug-views",
+      "pinned": false,
+      "repo": "",
+      "title": "Add rendering debug views and pass resource inspection; Wire cached shadows and shadow atlas budgets to project settings; Add HDRI, gradient, custom-material and celestial skies, a 2D cloud layer and sky capture for fog; Record independent "
     },
     {
       "id": "F-ren-take-replay",
       "pinned": false,
       "repo": "",
-      "title": "Record gameplay takes of actors and cameras and play them back"
+      "title": "Record gameplay takes of actors and cameras and play them back; Add a musical clock and audio tracks on timelines; Make sequences reusable assets with dynamic cast, clocks, recording and replication"
     },
     {
-      "id": "F-uiu-controls",
+      "id": "F-ren-view-layers",
       "pinned": false,
       "repo": "",
-      "title": "Add radio, spin box, range slider, busy and radial widgets and typed text input"
+      "title": "Add 3D object layers, camera culling masks, masked redraws and an object outline mask; Make decals entities with textures, receiver masks and distance fading; Add screen-space ambient occlusion, contact shadows and global illumination; Add "
     },
     {
-      "id": "F-uiu-debug-tools",
+      "id": "F-uiu-box-styles-assets",
       "pinned": false,
       "repo": "",
-      "title": "Add an immediate-mode debug overlay with UI inspector and input debugger"
+      "title": "Add rounded borders, image brushes, shared theme files and live UI reload; Add UI materials, shaped masks and backdrop blur; Add locale number and date formats, asset variants and translation exchange files; Add entity-tracking screen marke"
     },
     {
-      "id": "F-uiu-drag-menus",
+      "id": "F-uiu-designer",
       "pinned": false,
       "repo": "",
-      "title": "Add drag and drop, reorderable lists and context menus"
+      "title": "Add a visual UI designer panel to the editor; Add timeline animation editing and event wiring to the UI designer; Add animation playback control and events, UI sounds and binding converters; Expose UI text alignment, spacing, truncation, au"
     },
     {
-      "id": "F-uiu-events-playback",
+      "id": "F-uiu-paint-api",
       "pinned": false,
       "repo": "",
-      "title": "Add animation playback control and events, UI sounds and binding converters"
+      "title": "Add a custom widget registry, vector paint and UI mesh API; Add an immediate-mode debug overlay with UI inspector and input debugger"
     },
     {
-      "id": "F-uiu-render-cache",
+      "id": "F-uiu-screens-focus",
       "pinned": false,
       "repo": "",
-      "title": "Cache UI geometry, batch compatible draws and report UI timings"
+      "title": "Add a screen stack, input modes, pointer blocking, focus events and per-player UI; Add device-aware input prompts, an action bar widget and hold-to-activate buttons; Extend scrolling and virtual lists with inertia, tiles, trees, tables and "
     },
     {
-      "id": "F-vfx-cpu-particles-events",
+      "id": "F-uiu-text-effects",
       "pinned": false,
       "repo": "",
-      "title": "Add a CPU particle mode with game access, events, sub-emitters, lights and decals"
+      "title": "Add text outline, shadow, gradient, colour emoji, custom styles and glyph animation; Add radio, spin box, range slider, busy and radial widgets and typed text input; Add drag and drop, reorderable lists and context menus; Cache UI geometry,"
+    },
+    {
+      "id": "F-vfx-effect-instances",
+      "pinned": false,
+      "repo": "",
+      "title": "Add effect assets with spawnable instances controlled by scripts, gameplay and timelines; Add a CPU particle mode with game access, events, sub-emitters, lights and decals; Add project-driven effect budgets, significance culling, bounds and"
+    },
+    {
+      "id": "F-vfx-emission-timing",
+      "pinned": false,
+      "repo": "",
+      "title": "Add emitter timing, bursts, distance spawn, local space and velocity inheritance"
+    },
+    {
+      "id": "F-vfx-particle-appearance",
+      "pinned": false,
+      "repo": "",
+      "title": "Add per-particle variation, lifetime curves, alignment, flipbooks and mesh particles; Add ribbon, trail, beam and scripted line rendering; Improve water reflections, mesh level of detail, horizon coverage and exclusion volumes"
     },
     {
       "id": "F-vfx-particle-motion",
       "pinned": false,
       "repo": "",
-      "title": "Add particle forces, scene wind, drag limits and collider or kill-volume interaction"
+      "title": "Add particle forces, scene wind, drag limits and collider or kill-volume interaction; Emit particles from primitive, static mesh and skinned sources"
     },
     {
-      "id": "F-vfx-preview-templates",
+      "id": "F-vfx-water-interaction",
       "pinned": false,
       "repo": "",
-      "title": "Add editor effect preview with stepping and a sample effect library"
+      "title": "Add ripples, wakes, local water deformers and persistent foam; Add editor effect preview with stepping and a sample effect library; Add staged full-screen passes with frame history, see-through highlight and screen fade or flash; Add curren"
+    },
+    {
+      "id": "F-wld-entity-state",
+      "pinned": false,
+      "repo": "",
+      "title": "Add entity tags, object layers, active state and entity data layers; Add a general spline component with editing, sampling and PCG inputs; Add camera capture, render-to-texture and async readback for games"
     },
     {
       "id": "F-wld-scene-loading",
       "pinned": false,
       "repo": "",
-      "title": "Load scenes additively and asynchronously with load volumes and seamless travel"
+      "title": "Load scenes additively and asynchronously with load volumes and seamless travel; Package content into chunked, verified archives; Expose spawning, level scripting and per-scene rules to game code and scripts; Add batch world builds with a m"
     },
     {
-      "id": "F-wld-sequence-assets",
+      "id": "F-wld-sequence-clips",
       "pinned": false,
       "repo": "",
-      "title": "Make sequences reusable assets with dynamic cast, clocks, recording and replication"
+      "title": "Add animation clip tracks, blending, subsequences and time warp; Add a timeline editor with keyframing, curves and camera piloting"
     }
   ],
   "gates": [],
@@ -716,6 +565,14 @@
     {
       "id": "plt",
       "title": "plt"
+    },
+    {
+      "id": "opt",
+      "title": "opt"
+    },
+    {
+      "id": "prf",
+      "title": "prf"
     }
   ],
   "moves": [],
@@ -1508,6 +1365,12 @@
       "note": "joined trees vfx-effect-shaders and mat-displacement of forest F-mat-displacement",
       "op": "forest-join",
       "rev": 127
+    },
+    {
+      "date": "2026-12-28",
+      "note": "consolidated for the zerg: 22 nodes of performance and optimisation-0.12 moved in, forests regrouped by dependency depth",
+      "op": "forest-regroup",
+      "rev": 128
     }
   ],
   "schema": 3,

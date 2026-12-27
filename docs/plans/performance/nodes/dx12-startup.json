@@ -12,7 +12,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node prf-dx12-startup, and built there.",
   "depends": [
     "light-loop"
   ],
@@ -31,7 +31,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "blocked",
   "title": "Compile DirectX 12 shaders in parallel",
   "tree": "dx12-startup"
 }

@@ -1,39 +1,39 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show a node selecting a system cursor shape, hiding the cursor, replacing it with a project hardware image cursor and replacing it with a widget cursor, with the system cursor unchanged by default?",
       "done": false,
-      "origin": "uiu-pointer-platform"
+      "origin": "uiu-pointer-platform",
+      "text": "Does a test show a node selecting a system cursor shape, hiding the cursor, replacing it with a project hardware image cursor and replacing it with a widget cursor, with the system cursor unchanged by default?"
     },
     {
-      "text": "Does a test drive hover, click and drag with a stick-controlled virtual cursor, off unless enabled?",
       "done": false,
-      "origin": "uiu-pointer-platform"
+      "origin": "uiu-pointer-platform",
+      "text": "Does a test drive hover, click and drag with a stick-controlled virtual cursor, off unless enabled?"
     },
     {
-      "text": "With a fake host, does focusing a text input with a gamepad send one platform-keyboard request, and fall back to the gam-input-devices keyboard when the host refuses?",
       "done": false,
-      "origin": "uiu-pointer-platform"
+      "origin": "uiu-pointer-platform",
+      "text": "With a fake host, does focusing a text input with a gamepad send one platform-keyboard request, and fall back to the gam-input-devices keyboard when the host refuses?"
     },
     {
-      "text": "Do tests show injected OS text scale, bold text, contrast, motion and caption preferences each reaching the accessibility settings and taking effect, only when the project opts in?",
       "done": false,
-      "origin": "uiu-pointer-platform"
+      "origin": "uiu-pointer-platform",
+      "text": "Do tests show injected OS text scale, bold text, contrast, motion and caption preferences each reaching the accessibility settings and taking effect, only when the project opts in?"
     },
     {
-      "text": "Do tests feed raw Windows, Linux and macOS setting values through each platform's reader and see them mapped to those preferences, with unavailable ones reported as unknown?",
       "done": false,
-      "origin": "uiu-pointer-platform"
+      "origin": "uiu-pointer-platform",
+      "text": "Do tests feed raw Windows, Linux and macOS setting values through each platform's reader and see them mapped to those preferences, with unavailable ones reported as unknown?"
     },
     {
-      "text": "Does a recorded manual check on Windows show the real reader picking up changed OS settings, and do the Linux and macOS builds compile their real OS readers?",
       "done": false,
-      "origin": "uiu-pointer-platform"
+      "origin": "uiu-pointer-platform",
+      "text": "Does a recorded manual check on Windows show the real reader picking up changed OS settings, and do the Linux and macOS builds compile their real OS readers?"
     },
     {
-      "text": "Does a test show a project that opts into nothing keeping its accessibility settings and UI output unchanged?",
       "done": false,
-      "origin": "uiu-pointer-platform"
+      "origin": "uiu-pointer-platform",
+      "text": "Does a test show a project that opts into nothing keeping its accessibility settings and UI output unchanged?"
     },
     {
       "done": false,
@@ -46,7 +46,7 @@
   "depends": [
     "gam-input-devices"
   ],
-  "forest": "F-uiu-drag-menus",
+  "forest": "F-ren-camera-views",
   "group": "uiu",
   "id": "uiu-pointer-platform",
   "issues": [],
@@ -82,5 +82,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add UI cursors, a gamepad virtual cursor, platform keyboard requests and OS accessibility preferences",
-  "tree": "uiu-pointer-platform"
+  "tree": "ren-camera-views"
 }

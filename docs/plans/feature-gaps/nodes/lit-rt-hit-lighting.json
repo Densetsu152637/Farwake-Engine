@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Does an RT test show point, spot, area and emissive light bounced by GI and seen in reflections with textured albedo, including a per-texel emissive texture?",
       "done": false,
-      "origin": "lit-rt-hit-lighting"
+      "origin": "lit-rt-hit-lighting",
+      "text": "Does an RT test show point, spot, area and emissive light bounced by GI and seen in reflections with textured albedo, including a per-texel emissive texture?"
     },
     {
-      "text": "Does an RT test show multi-bounce GI lit by local lights at the second bounce, changing as a light and an occluder move without baking, including off-screen contributors?",
       "done": false,
-      "origin": "lit-rt-hit-lighting"
+      "origin": "lit-rt-hit-lighting",
+      "text": "Does an RT test show multi-bounce GI lit by local lights at the second bounce, changing as a light and an occluder move without baking, including off-screen contributors?"
     },
     {
-      "text": "Do RT image tests show reflections across the roughness range, from a mirror on smooth surfaces to a glossy lobe on rough ones, including off-screen objects?",
       "done": false,
-      "origin": "lit-rt-hit-lighting"
+      "origin": "lit-rt-hit-lighting",
+      "text": "Do RT image tests show reflections across the roughness range, from a mirror on smooth surfaces to a glossy lobe on rough ones, including off-screen objects?"
     },
     {
-      "text": "Do image tests show ray-traced shadows for every directional light and for point, spot and area lights, with the area light giving a soft penumbra?",
       "done": false,
-      "origin": "lit-rt-hit-lighting"
+      "origin": "lit-rt-hit-lighting",
+      "text": "Do image tests show ray-traced shadows for every directional light and for point, spot and area lights, with the area light giving a soft penumbra?"
     },
     {
-      "text": "Does a test show a hit outside the camera view lit through a world-space light grid, with a bounded per-cell list and reported overflow?",
       "done": false,
-      "origin": "lit-rt-hit-lighting"
+      "origin": "lit-rt-hit-lighting",
+      "text": "Does a test show a hit outside the camera view lit through a world-space light grid, with a bounded per-cell list and reported overflow?"
     },
     {
-      "text": "Do existing tests show the raster fallback unchanged without ray query?",
       "done": false,
-      "origin": "lit-rt-hit-lighting"
+      "origin": "lit-rt-hit-lighting",
+      "text": "Do existing tests show the raster fallback unchanged without ray query?"
     }
   ],
   "aliases": [],
@@ -38,7 +38,7 @@
     "lit-lightmap-shading",
     "lit-rt-geometry"
   ],
-  "forest": "F-lit-probe-shapes",
+  "forest": "F-lit-rt-geometry",
   "group": "lit",
   "id": "lit-rt-hit-lighting",
   "issues": [],
@@ -66,5 +66,5 @@
   "size": "large",
   "status": "pending",
   "title": "Light ray-traced hits with local lights and textures and extend RT shadows and reflections",
-  "tree": "lit-rt-hit-lighting"
+  "tree": "lit-gpu-bake"
 }

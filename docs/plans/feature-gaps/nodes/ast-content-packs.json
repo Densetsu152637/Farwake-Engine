@@ -41,14 +41,15 @@
   "depends": [
     "ast-content-archive",
     "edt-extensions",
-    "mat-texture-import"
+    "mat-texture-import",
+    "opt-asset-runtime"
   ],
-  "forest": "F-ast-content-packs",
+  "forest": "F-plt-build-configs",
   "group": "ast",
   "id": "ast-content-packs",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ast-018, ast-045, ast-110, ast-112, ast-115. Expects: optimisation-0.12/asset-runtime for on-demand residency; Gameplay scripting area: rules for loading pack scripts; An entitlement check supplied by the store or game; the engine only exposes a hook. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/content/loaders.rs, crates/engine-project-core/src/content/mod.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-tooling/src/packaging.rs; these are not path conflicts. Download, resume and cache are net-content-delivery; this node mounts packs already on disk (Workshop or a local directory). The game supplies the base release version and any script grants through the runtime API, not through pack contents. Native plugin code is a project-declared crate compiled with the game; mounted packs carry data and scripts only. Module, re-export and match-arm lines are also allowed in crates/engine-tooling/src/cli.rs (with its USAGE line) and crates/engine-project-core/src/schema/mod.rs. A plugin's native part is an edt-extensions package (an optional Cargo dependency); add no second enable switch.",
+  "notes": "Priority medium. Closes ast-018, ast-045, ast-110, ast-112, ast-115. Expects: opt-asset-runtime for on-demand residency; Gameplay scripting area: rules for loading pack scripts; An entitlement check supplied by the store or game; the engine only exposes a hook. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/content/loaders.rs, crates/engine-project-core/src/content/mod.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-tooling/src/packaging.rs; these are not path conflicts. Download, resume and cache are net-content-delivery; this node mounts packs already on disk (Workshop or a local directory). The game supplies the base release version and any script grants through the runtime API, not through pack contents. Native plugin code is a project-declared crate compiled with the game; mounted packs carry data and scripts only. Module, re-export and match-arm lines are also allowed in crates/engine-tooling/src/cli.rs (with its USAGE line) and crates/engine-project-core/src/schema/mod.rs. A plugin's native part is an edt-extensions package (an optional Cargo dependency); add no second enable switch. Read the release identifier of ast-content-archive; define no second one.",
   "paths": [
     "crates/engine-project-core/src/content/content_packs.rs",
     "crates/engine-project-core/src/content_roots.rs",
@@ -69,5 +70,5 @@
   "size": "large",
   "status": "pending",
   "title": "Ship downloadable packs and plugins with scenes and scripts, activated at runtime",
-  "tree": "ast-content-packs"
+  "tree": "ast-app-packaging"
 }

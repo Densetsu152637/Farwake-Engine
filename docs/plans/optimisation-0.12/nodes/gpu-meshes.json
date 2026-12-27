@@ -17,7 +17,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node opt-gpu-meshes, and built there.",
   "depends": [
     "gpu-textures",
     "motion-history",
@@ -37,7 +37,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "blocked",
   "title": "Stream static geometry and demote GPU buffers into the RAM cache",
   "tree": "gpu-meshes"
 }

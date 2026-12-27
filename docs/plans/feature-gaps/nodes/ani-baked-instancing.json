@@ -1,57 +1,58 @@
 {
   "acceptance": [
     {
-      "text": "Does a bake test produce a bone animation bank whose replayed vertex positions match CPU skinning within tolerance?",
       "done": false,
-      "origin": "ani-baked-instancing"
+      "origin": "ani-baked-instancing",
+      "text": "Does a bake test produce a bone animation bank whose replayed vertex positions match CPU skinning within tolerance?"
     },
     {
-      "text": "Does a bake test produce a vertex animation texture, for both a skinned character and a non-skinned animated prop, whose sampled positions match the source within tolerance?",
       "done": false,
-      "origin": "ani-baked-instancing"
+      "origin": "ani-baked-instancing",
+      "text": "Does a bake test produce a vertex animation texture, for both a skinned character and a non-skinned animated prop, whose sampled positions match the source within tolerance?"
     },
     {
-      "text": "Does a GPU readback test show instances with different clip offsets drawn from one bone bank in one draw call?",
       "done": false,
-      "origin": "ani-baked-instancing"
+      "origin": "ani-baked-instancing",
+      "text": "Does a GPU readback test show instances with different clip offsets drawn from one bone bank in one draw call?"
     },
     {
-      "text": "Does a GPU readback test show instances with different clip offsets replayed in the vertex shader from one vertex texture in one draw call, without bones?",
       "done": false,
-      "origin": "ani-baked-instancing"
+      "origin": "ani-baked-instancing",
+      "text": "Does a GPU readback test show instances with different clip offsets replayed in the vertex shader from one vertex texture in one draw call, without bones?"
     },
     {
-      "text": "Does a test of recorded frame statistics show no per-instance CPU skinning for baked characters in either format?",
       "done": false,
-      "origin": "ani-baked-instancing"
+      "origin": "ani-baked-instancing",
+      "text": "Does a test of recorded frame statistics show no per-instance CPU skinning for baked characters in either format?"
     },
     {
-      "text": "Are scenes without the baked component rendered as before, shown by existing render tests passing unchanged?",
       "done": false,
-      "origin": "ani-baked-instancing"
+      "origin": "ani-baked-instancing",
+      "text": "Are scenes without the baked component rendered as before, shown by existing render tests passing unchanged?"
     },
     {
-      "text": "Does a test with truncated and inconsistent fixtures show the loader validating counts against length under size caps for both formats and returning typed errors?",
       "done": false,
-      "origin": "ani-baked-instancing"
+      "origin": "ani-baked-instancing",
+      "text": "Does a test with truncated and inconsistent fixtures show the loader validating counts against length under size caps for both formats and returning typed errors?"
     },
     {
-      "text": "Does a test show the bake command refusing an output path outside the project and writing nothing when the bake fails?",
       "done": false,
-      "origin": "ani-baked-instancing"
+      "origin": "ani-baked-instancing",
+      "text": "Does a test show the bake command refusing an output path outside the project and writing nothing when the bake fails?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "fnd-components-split"
+    "fnd-components-split",
+    "geo-instance-data"
   ],
-  "forest": "F-ais-debug-draw",
+  "forest": "F-ani-root-motion",
   "group": "ani",
   "id": "ani-baked-instancing",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority medium. Closes ani-084, ani-116. Expects: Instanced draw path from the rendering area; A GPU runner for readback tests. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/renderer/scene3d.rs, crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-render-pipeline/src/lib.rs, crates/engine-tooling/src/lib.rs; these are not path conflicts. Put the bank format and its bounded loader in engine-project-core (schema/components/baked_animation.rs) so asset validation can call it. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (asset kind entry and validation arm), crates/engine-tooling/src/cli.rs and crates/engine-tooling/src/cli/project.rs (bake command).",
+  "notes": "Priority medium. Closes ani-084, ani-116. Expects: Instanced draw path from the rendering area; A GPU runner for readback tests. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/renderer/scene3d.rs, crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-render-pipeline/src/lib.rs, crates/engine-tooling/src/lib.rs; these are not path conflicts. Put the bank format and its bounded loader in engine-project-core (schema/components/baked_animation.rs) so asset validation can call it. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (asset kind entry and validation arm), crates/engine-tooling/src/cli.rs and crates/engine-tooling/src/cli/project.rs (bake command). Carry the clip offset as a per-instance value of geo-instance-data; add no second per-instance channel.",
   "paths": [
     "crates/engine-desktop/src/renderer/baked_instancing.rs",
     "crates/engine-project-core/src/schema/components/baked_animation.rs",

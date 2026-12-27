@@ -26,7 +26,7 @@
   "depends": [
     "gam-script-authoring"
   ],
-  "forest": "F-ast-play-debug",
+  "forest": "F-gam-text-script-debug",
   "group": "gam",
   "id": "gam-text-script-debug",
   "issues": [],
@@ -49,5 +49,5 @@
   "size": "large",
   "status": "pending",
   "title": "Debug text scripts with breakpoints, stepping and variable reading",
-  "tree": "ast-play-debug"
+  "tree": "gam-text-script-debug"
 }

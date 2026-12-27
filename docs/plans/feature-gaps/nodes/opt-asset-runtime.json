@@ -1,0 +1,45 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "opt-asset-runtime",
+      "text": "Default game entry points to demand loading. Resolve mounted assets and dependencies for active scenes, cell changes and dynamic entities. Preserve strict editor validation and rollback."
+    },
+    {
+      "done": false,
+      "origin": "opt-asset-runtime",
+      "text": "Use stable handles with generation checks, deduplicated priority requests and explicit failures. Distinguish RAM-only data from graphics payloads and bound cached bytes."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "prf-extraction-copies"
+  ],
+  "forest": "F-opt-asset-runtime",
+  "group": "opt",
+  "id": "opt-asset-runtime",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Content::load (engine-project/src/runtime/render.rs) decodes every texture, mesh and font of the project at start; retained.rs looks meshes and textures up in those maps and fails on a missing ID. Already merged: bounded I/O workers (engine-cpu/src/io.rs), cooked graphics packs (engine-project-core/src/content/graphics.rs, not read by the runtime yet) and opt-in texture residency in the desktop renderer. Add the handle and request layer in new runtime/assets.rs with an explicit eager mode. This node owns RAM residency and requests; opt-gpu-textures and opt-gpu-meshes own GPU payloads, opt-asset-triggers the authored triggers, ast-content-packs pack mounting. Editor validation stays strict. Verify with hosted runtime tests. Moved from plan optimisation-0.12, node asset-runtime.",
+  "paths": [
+    "crates/engine-project-core/src/world/foliage/assets.rs",
+    "crates/engine-project/src/runtime/assets.rs",
+    "crates/engine-project/src/runtime/construct.rs",
+    "crates/engine-project/src/runtime/lifecycle.rs",
+    "crates/engine-project/src/runtime/render.rs",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/retained.rs",
+    "crates/engine-project/src/runtime/scene.rs",
+    "crates/engine-project/tests/runtime",
+    "docs/asset-pipeline.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Loads project-supplied and mounted assets on demand.",
+  "size": "large",
+  "status": "pending",
+  "title": "Load runtime assets on demand with explicit residency destinations",
+  "tree": "geo-spline-meshes"
+}

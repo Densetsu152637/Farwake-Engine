@@ -1,45 +1,46 @@
 {
   "acceptance": [
     {
-      "text": "Does a readback test show that a mesh on a layer excluded by the camera mask is absent from colour, depth and motion, with its shadow behaviour documented and asserted?",
       "done": false,
-      "origin": "ren-view-layers"
+      "origin": "ren-view-layers",
+      "text": "Does a readback test show that a mesh on a layer excluded by the camera mask is absent from colour, depth and motion, with its shadow behaviour documented and asserted?"
     },
     {
-      "text": "Does a readback test show a camera show-only actor list and a hidden actor list each filtering the drawn objects, and two views with different masks and lists in one run drawing different sets?",
       "done": false,
-      "origin": "ren-view-layers"
+      "origin": "ren-view-layers",
+      "text": "Does a readback test show a camera show-only actor list and a hidden actor list each filtering the drawn objects, and two views with different masks and lists in one run drawing different sets?"
     },
     {
-      "text": "Does a readback test show a layer-filtered redraw at a chosen stage applying an override material, an override depth state and an override stencil state, with stencil in the redraw's own attachment and DEPTH_FORMAT unchanged?",
       "done": false,
-      "origin": "ren-view-layers"
+      "origin": "ren-view-layers",
+      "text": "Does a readback test show a layer-filtered redraw at a chosen stage applying an override material, an override depth state and an override stencil state, with stencil in the redraw's own attachment and DEPTH_FORMAT unchanged?"
     },
     {
-      "text": "Does a readback test show an outline drawn only around objects marked in the object mask, including their occluded parts with the occluded option on and excluding occluded parts with it off?",
       "done": false,
-      "origin": "ren-view-layers"
+      "origin": "ren-view-layers",
+      "text": "Does a readback test show an outline drawn only around objects marked in the object mask, including their occluded parts with the occluded option on and excluding occluded parts with it off?"
     },
     {
-      "text": "Do existing scenes with no layers, masks or actor lists render identically to before (existing render tests unchanged)?",
       "done": false,
-      "origin": "ren-view-layers"
+      "origin": "ren-view-layers",
+      "text": "Do existing scenes with no layers, masks or actor lists render identically to before (existing render tests unchanged)?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
     "fnd-components-split",
-    "fnd-scene3d-split",
     "fnd-scene-extract",
+    "fnd-scene3d-split",
+    "mat-render-state",
     "wld-entity-state"
   ],
-  "forest": "F-base-ren",
+  "forest": "F-ren-view-layers",
   "group": "ren",
   "id": "ren-view-layers",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority high. Closes ren-112, ren-020, ren-023. Expects: World systems that emit meshes (terrain, foliage, water) accept a default layer. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project/src/runtime/render3d.rs, crates/engine-project/src/runtime/render3d/mesh.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-render-pipeline/src/builtin/passes.rs, crates/engine-render-pipeline/src/shader.rs; these are not path conflicts. Reuse the layer component and camera culling mask from wld-entity-state; add no second one. This node adds the redraw, outline mask and renderer propagation. Layer and outline bits travel MeshDraw3D to SceneMesh; batching and draw selection are in builtin/mesh. Registration lines allowed in: struct field defaults in MeshDraw3D literals (crates/engine-project/src/runtime/weather/particles.rs, crates/engine-desktop/src/renderer/paths/inputs.rs, renderer/tests.rs, renderer/sprite/tests.rs, crates/engine-desktop/tests, crates/engine-desktop/examples). Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. Show-only and hidden actor lists are camera fields that filter like the layer mask and belong to any camera view, so a capture view uses the same filter.",
+  "notes": "[foundation] Priority high. Closes ren-112, ren-020, ren-023. Expects: World systems that emit meshes (terrain, foliage, water) accept a default layer. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project/src/runtime/render3d.rs, crates/engine-project/src/runtime/render3d/mesh.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-render-pipeline/src/builtin/passes.rs, crates/engine-render-pipeline/src/shader.rs; these are not path conflicts. Reuse the layer component and camera culling mask from wld-entity-state; add no second one. This node adds the redraw, outline mask and renderer propagation. Layer and outline bits travel MeshDraw3D to SceneMesh; batching and draw selection are in builtin/mesh. Registration lines allowed in: struct field defaults in MeshDraw3D literals (crates/engine-project/src/runtime/weather/particles.rs, crates/engine-desktop/src/renderer/paths/inputs.rs, renderer/tests.rs, renderer/sprite/tests.rs, crates/engine-desktop/tests, crates/engine-desktop/examples). Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. Show-only and hidden actor lists are camera fields that filter like the layer mask and belong to any camera view, so a capture view uses the same filter. Reuse the depth and stencil types of mat-render-state for overrides.",
   "paths": [
     "crates/engine-desktop/src/renderer/scene3d/camera.rs",
     "crates/engine-project-core/src/rendering3d/camera.rs",
@@ -63,5 +64,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add 3D object layers, camera culling masks, masked redraws and an object outline mask",
-  "tree": "ren-view-layers"
+  "tree": "geo-decals"
 }

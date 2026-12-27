@@ -39,10 +39,9 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "ais-navmesh-queries",
-    "phy-character-modes"
+    "ais-navmesh-queries"
   ],
-  "forest": "F-base-ais",
+  "forest": "F-ais-movement",
   "group": "ais",
   "id": "ais-movement",
   "issues": [],
@@ -70,5 +69,5 @@
   "size": "large",
   "status": "pending",
   "title": "Route all AI movement through one navigation service with kinematics, links, carving and avoidance",
-  "tree": "ais-movement"
+  "tree": "ais-crowd-steering"
 }

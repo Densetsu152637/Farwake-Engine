@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show bytes attributed by entity, component, property and RPC over a time window in the inspect report?",
       "done": false,
-      "origin": "net-diagnostics"
+      "origin": "net-diagnostics",
+      "text": "Does a test show bytes attributed by entity, component, property and RPC over a time window in the inspect report?"
     },
     {
-      "text": "Does a UI test show an overlay drawing RTT, loss, bandwidth and packet counts from NetworkStatus values?",
       "done": false,
-      "origin": "net-diagnostics"
+      "origin": "net-diagnostics",
+      "text": "Does a UI test show an overlay drawing RTT, loss, bandwidth and packet counts from NetworkStatus values?"
     },
     {
-      "text": "Does a test show detailed accounting held to stated entry and window caps, with the report within its size limit?",
       "done": false,
-      "origin": "net-diagnostics"
+      "origin": "net-diagnostics",
+      "text": "Does a test show detailed accounting held to stated entry and window caps, with the report within its size limit?"
     },
     {
-      "text": "Does a test of a default session show the overlay not drawn and no detailed accounting recorded?",
       "done": false,
-      "origin": "net-diagnostics"
+      "origin": "net-diagnostics",
+      "text": "Does a test of a default session show the overlay not drawn and no detailed accounting recorded?"
     }
   ],
   "aliases": [],
@@ -27,7 +27,7 @@
     "net-replication-objects",
     "uiu-debug-tools"
   ],
-  "forest": "F-net-backend-services",
+  "forest": "F-net-diagnostics",
   "group": "net",
   "id": "net-diagnostics",
   "issues": [],

@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
-      "text": "Does a runtime test spawn a prefab by asset ID from native code, at a given transform, with internal entity references remapped, and despawn it?",
       "done": false,
-      "origin": "wld-prefab-spawn"
+      "origin": "wld-prefab-spawn",
+      "text": "Does a runtime test spawn a prefab by asset ID from native code, at a given transform, with internal entity references remapped, and despawn it?"
     },
     {
-      "text": "Does a test show that despawn leaves no entity, child entity, physics body and running script of the instance?",
       "done": false,
-      "origin": "wld-prefab-spawn"
+      "origin": "wld-prefab-spawn",
+      "text": "Does a test show that despawn leaves no entity, child entity, physics body and running script of the instance?"
     },
     {
-      "text": "Does a pool test show a released instance being reused with reset component, body and script state and no new entity allocation?",
       "done": false,
-      "origin": "wld-prefab-spawn"
+      "origin": "wld-prefab-spawn",
+      "text": "Does a pool test show a released instance being reused with reset component, body and script state and no new entity allocation?"
     },
     {
-      "text": "Does a test in crates/engine-project request both spawn and despawn using only the engine-project-core API (as engine-project-net and engine-project-logic callers must) and see both carried out by the same spawn path?",
       "done": false,
-      "origin": "wld-prefab-spawn"
+      "origin": "wld-prefab-spawn",
+      "text": "Does a test in crates/engine-project request both spawn and despawn using only the engine-project-core API (as engine-project-net and engine-project-logic callers must) and see both carried out by the same spawn path?"
     },
     {
-      "text": "Does a fan-out bomb test show fixed caps on total expanded entities, overrides and bytes per runtime spawn each refusing the spawn before allocation, and an unknown asset ID and a non-prefab asset ID each refused with an error that leaves the world unchanged?",
       "done": false,
-      "origin": "wld-prefab-spawn"
+      "origin": "wld-prefab-spawn",
+      "text": "Does a fan-out bomb test show fixed caps on total expanded entities, overrides and bytes per runtime spawn each refusing the spawn before allocation, and an unknown asset ID and a non-prefab asset ID each refused with an error that leaves the world unchanged?"
     }
   ],
   "aliases": [],
@@ -31,7 +31,7 @@
   "depends": [
     "wld-prefab-links"
   ],
-  "forest": "F-base-wld",
+  "forest": "F-net-replication-objects",
   "group": "wld",
   "id": "wld-prefab-spawn",
   "issues": [],
@@ -51,5 +51,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Spawn prefabs at runtime by asset ID, with despawn and pooling",
-  "tree": "wld-camera-rigs"
+  "tree": "net-replication-objects"
 }

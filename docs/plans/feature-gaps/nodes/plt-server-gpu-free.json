@@ -26,7 +26,7 @@
   "depends": [
     "fnd-scene-extract"
   ],
-  "forest": "F-base-scene",
+  "forest": "F-fnd-scene-extract",
   "group": "plt",
   "id": "plt-server-gpu-free",
   "issues": [],
@@ -55,5 +55,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Remove the wgpu dependency from the simulation crates",
-  "tree": "fnd-scene3d-split"
+  "tree": "fnd-scene-extract"
 }

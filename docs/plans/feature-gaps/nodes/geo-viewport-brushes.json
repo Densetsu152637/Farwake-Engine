@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Does an editor test raise, lower, smooth, flatten and layer-paint terrain by a viewport drag, using custom brush shapes and falloff?",
       "done": false,
-      "origin": "geo-viewport-brushes"
+      "origin": "geo-viewport-brushes",
+      "text": "Does an editor test raise, lower, smooth, flatten and layer-paint terrain by a viewport drag, using custom brush shapes and falloff?"
     },
     {
-      "text": "Does an editor test paint and erase foliage with a density setting on terrain and on static meshes?",
       "done": false,
-      "origin": "geo-viewport-brushes"
+      "origin": "geo-viewport-brushes",
+      "text": "Does an editor test paint and erase foliage with a density setting on terrain and on static meshes?"
     },
     {
-      "text": "Does an editor test scatter prefabs and meshes over surfaces deterministically from a seed, then select several instances and erase them?",
       "done": false,
-      "origin": "geo-viewport-brushes"
+      "origin": "geo-viewport-brushes",
+      "text": "Does an editor test scatter prefabs and meshes over surfaces deterministically from a seed, then select several instances and erase them?"
     },
     {
-      "text": "Does a test show scatter and paint honouring slope, height and minimum-spacing density filters?",
       "done": false,
-      "origin": "geo-viewport-brushes"
+      "origin": "geo-viewport-brushes",
+      "text": "Does a test show scatter and paint honouring slope, height and minimum-spacing density filters?"
     },
     {
-      "text": "Does an editor test undo and redo a whole foliage stroke, terrain stroke and scatter stroke, including the asset file change on save?",
       "done": false,
-      "origin": "geo-viewport-brushes"
+      "origin": "geo-viewport-brushes",
+      "text": "Does an editor test undo and redo a whole foliage stroke, terrain stroke and scatter stroke, including the asset file change on save?"
     },
     {
-      "text": "Do existing MCP terrain and foliage tool tests pass unchanged?",
       "done": false,
-      "origin": "geo-viewport-brushes"
+      "origin": "geo-viewport-brushes",
+      "text": "Do existing MCP terrain and foliage tool tests pass unchanged?"
     }
   ],
   "aliases": [],
@@ -37,7 +37,7 @@
     "edt-shell-registries",
     "fnd-editor-controller-modules"
   ],
-  "forest": "F-base-geo",
+  "forest": "F-geo-viewport-brushes",
   "group": "geo",
   "id": "geo-viewport-brushes",
   "issues": [],
@@ -63,5 +63,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add editor viewport brushes for terrain and foliage",
-  "tree": "geo-viewport-brushes"
+  "tree": "geo-foliage-authoring"
 }

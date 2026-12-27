@@ -51,7 +51,7 @@
     "wld-sequence-assets",
     "wld-sequence-tracks"
   ],
-  "forest": "F-ais-live-debug",
+  "forest": "F-wld-sequence-clips",
   "group": "wld",
   "id": "wld-sequence-clips",
   "issues": [],

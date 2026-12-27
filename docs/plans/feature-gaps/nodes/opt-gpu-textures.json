@@ -1,0 +1,53 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "opt-gpu-textures",
+      "text": "Use range uploads by default for cooked images. Release CPU payloads including retained references after upload. Support optional bounded asynchronous readback on eviction and restore without disk reads."
+    },
+    {
+      "done": false,
+      "origin": "opt-gpu-textures",
+      "text": "Exercise a texture larger than the transfer window, recreation, stale completions and cache pressure. Verify pixels and single ownership after each transfer, including forced requests."
+    },
+    {
+      "done": false,
+      "origin": "opt-gpu-textures",
+      "text": "With default settings, test eviction to RAM and restoration without disk reads when capacity permits."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene3d-split",
+    "opt-asset-runtime",
+    "opt-transfer-window",
+    "prf-block-textures"
+  ],
+  "forest": "F-opt-asset-triggers",
+  "group": "opt",
+  "id": "opt-gpu-textures",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Merged already: cooked packs with 64 KiB checked chunks (content/graphics.rs, Pack::open_known and read; only tests and examples call it) and opt-in residency (renderer/scene3d/residency.rs) that keeps a coarse mip, streams level zero by rows from a CPU Arc<Texture> and discards on eviction. Replace the CPU source with pack ranges under the window of opt-transfer-window, drop CPU payloads including references held by frame draws, and add readback demotion into the RAM cache of opt-asset-runtime. Handle the formats of prf-block-textures. Meshes belong to opt-gpu-meshes. Frame records (rendering3d/frame.rs, unlisted at the forest limit) may need handles. The builder supplies the example command for transfer and memory figures; root runs it on the graphics card. Moved from plan optimisation-0.12, node gpu-textures.",
+  "paths": [
+    "crates/engine-desktop/examples/opt_texture_residency.rs",
+    "crates/engine-desktop/src/renderer/cache.rs",
+    "crates/engine-desktop/src/renderer/scene3d/residency",
+    "crates/engine-desktop/src/renderer/scene3d/residency.rs",
+    "crates/engine-project-core/src/content/graphics",
+    "crates/engine-project-core/src/content/graphics.rs",
+    "crates/engine-project/src/runtime/assets.rs",
+    "crates/engine-render-pipeline/src/readback.rs",
+    "crates/engine-render-pipeline/src/resources.rs",
+    "docs/optimisation/texture-residency.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Reads cooked packs built from project files and streams them to the GPU.",
+  "size": "large",
+  "status": "pending",
+  "title": "Stream graphics textures into GPU storage and demote to RAM on eviction",
+  "tree": "opt-asset-triggers"
+}

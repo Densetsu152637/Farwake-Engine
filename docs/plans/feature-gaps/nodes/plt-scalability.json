@@ -1,48 +1,47 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show switching a named preset at runtime changing view distance, shadow, texture, effect and foliage density, feature toggles and render scale as one set without restart, reported in pipeline status?",
       "done": false,
-      "origin": "plt-scalability"
+      "origin": "plt-scalability",
+      "text": "Does a test show switching a named preset at runtime changing view distance, shadow, texture, effect and foliage density, feature toggles and render scale as one set without restart, reported in pipeline status?"
     },
     {
-      "text": "Does a test show project-authored preset definitions loading as named sets, with the low tier selecting a reduced set of render passes and the high tier the full set on the same project?",
       "done": false,
-      "origin": "plt-scalability"
+      "origin": "plt-scalability",
+      "text": "Does a test show project-authored preset definitions loading as named sets, with the low tier selecting a reduced set of render passes and the high tier the full set on the same project?"
     },
     {
-      "text": "Does a test show each of the view distance, shadow, texture, effect and foliage density groups overridden independently of the preset and surviving a save and reload of player settings?",
       "done": false,
-      "origin": "plt-scalability"
+      "origin": "plt-scalability",
+      "text": "Does a test show each of the view distance, shadow, texture, effect and foliage density groups overridden independently of the preset and surviving a save and reload of player settings?"
     },
     {
-      "text": "Does a test with fake adapter descriptions show device profile rules (platform and adapter match) and an opt-in hardware-tier default selecting presets, with a saved player choice taking precedence?",
       "done": false,
-      "origin": "plt-scalability"
+      "origin": "plt-scalability",
+      "text": "Does a test with fake adapter descriptions show device profile rules (platform and adapter match) and an opt-in hardware-tier default selecting presets, with a saved player choice taking precedence?"
     },
     {
-      "text": "Does a test show UI brightness changing UI nits independently of scene paper white, authored as a project setting?",
       "done": false,
-      "origin": "plt-scalability"
+      "origin": "plt-scalability",
+      "text": "Does a test show UI brightness changing UI nits independently of scene paper white, authored as a project setting?"
     },
     {
-      "text": "Does a UI test drive an HDR calibration screen with a reference pattern that adjusts scene paper white and UI brightness, applies them live and keeps them across a save and reload of player settings?",
       "done": false,
-      "origin": "plt-scalability"
+      "origin": "plt-scalability",
+      "text": "Does a UI test drive an HDR calibration screen with a reference pattern that adjusts scene paper white and UI brightness, applies them live and keeps them across a save and reload of player settings?"
     },
     {
-      "text": "Do existing render and settings tests pass, showing behaviour unchanged with no preset, profile, calibration or brightness set?",
       "done": false,
-      "origin": "plt-scalability"
+      "origin": "plt-scalability",
+      "text": "Do existing render and settings tests pass, showing behaviour unchanged with no preset, profile, calibration or brightness set?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "plt-app-lifecycle",
     "ren-resolution-scale"
   ],
-  "forest": "F-base-plt",
+  "forest": "F-lit-shared-wind",
   "group": "plt",
   "id": "plt-scalability",
   "issues": [],
@@ -78,5 +77,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add quality presets, per-feature scalability groups and device profiles",
-  "tree": "plt-scalability"
+  "tree": "geo-foliage-rendering"
 }

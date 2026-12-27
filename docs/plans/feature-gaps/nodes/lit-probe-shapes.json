@@ -1,32 +1,33 @@
 {
   "acceptance": [
     {
-      "text": "Does an image test show box and sphere parallax projection lining reflections up with room walls?",
       "done": false,
-      "origin": "lit-probe-shapes"
+      "origin": "lit-probe-shapes",
+      "text": "Does an image test show box and sphere parallax projection lining reflections up with room walls?"
     },
     {
-      "text": "Does an image sweep show per-pixel blending with no visible step across two local probes and from a probe to the global environment, for box and sphere influence volumes including their blend distances?",
       "done": false,
-      "origin": "lit-probe-shapes"
+      "origin": "lit-probe-shapes",
+      "text": "Does an image sweep show per-pixel blending with no visible step across two local probes and from a probe to the global environment, for box and sphere influence volumes including their blend distances?"
     },
     {
-      "text": "Is the volume limit documented and checked by a test, with malformed shape and blend values rejected?",
       "done": false,
-      "origin": "lit-probe-shapes"
+      "origin": "lit-probe-shapes",
+      "text": "Is the volume limit documented and checked by a test, with malformed shape and blend values rejected?"
     },
     {
-      "text": "Do tests show existing box-only assets loading without changes, and draws lying wholly inside one probe's full-weight region and wholly outside every volume rendering unchanged when projection is off?",
       "done": false,
-      "origin": "lit-probe-shapes"
+      "origin": "lit-probe-shapes",
+      "text": "Do tests show existing box-only assets loading without changes, and draws lying wholly inside one probe's full-weight region and wholly outside every volume rendering unchanged when projection is off?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "lit-probe-capture"
+    "lit-probe-capture",
+    "prf-probe-batches"
   ],
-  "forest": "F-lit-probe-shapes",
+  "forest": "F-lit-lightmap-shading",
   "group": "lit",
   "id": "lit-probe-shapes",
   "issues": [],
@@ -45,5 +46,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add sphere probes, parallax projection and per-pixel probe blending",
-  "tree": "lit-probe-shapes"
+  "tree": "lit-lightmap-shading"
 }

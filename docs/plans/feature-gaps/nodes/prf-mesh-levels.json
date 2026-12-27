@@ -1,0 +1,43 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "prf-mesh-levels",
+      "text": "Import creates levels with recorded error bounds and an opt-out."
+    },
+    {
+      "done": false,
+      "origin": "prf-mesh-levels",
+      "text": "Triangles submitted by a distant scene are counted before and after."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "prf-shadow-batches"
+  ],
+  "forest": "F-prf-shadow-batches",
+  "group": "prf",
+  "id": "prf-mesh-levels",
+  "issues": [],
+  "kind": "pr",
+  "notes": "engine_mesh_lod::build_lod_chain exists and the import does not call it. model_import/generate.rs writes one mesh file per primitive and a prefab MeshRenderer; transaction.rs publishes. MeshLods (rendering3d/mesh.rs) takes at most seven coarser mesh IDs with screen-height thresholds. engine-mesh-lod MeshData carries only positions, normals, UV0 and indices: keep colours, second UVs and skin weights or generate no levels for such primitives and report it. Record error bounds, stay inside import limits and atomic publication, add the opt-out to CLI and MCP. edt-mesh-tools owns editing, geo-mesh-geometry tangents and collision. The builder supplies the triangle-count example. Moved from plan performance, node mesh-levels.",
+  "paths": [
+    "crates/engine-desktop/examples/prf_mesh_levels.rs",
+    "crates/engine-mcp/src/tools/model_import.rs",
+    "crates/engine-mesh-lod/src/lod.rs",
+    "crates/engine-mesh-lod/src/simplify.rs",
+    "crates/engine-project-core/src/model_import",
+    "crates/engine-project-core/src/model_import.rs",
+    "crates/engine-tooling/src/cli/project.rs",
+    "docs/asset-pipeline.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Imports untrusted model files and writes additional project files.",
+  "size": "large",
+  "status": "pending",
+  "title": "Generate mesh detail levels at import",
+  "tree": "prf-dx12-startup"
+}

@@ -30,10 +30,9 @@
   "blockedReason": "",
   "depends": [
     "fnd-play-channel",
-    "gam-script-authoring",
-    "gam-text-script-debug"
+    "gam-script-authoring"
   ],
-  "forest": "F-ast-play-debug",
+  "forest": "F-gam-script-authoring",
   "group": "ast",
   "id": "ast-play-debug",
   "issues": [],

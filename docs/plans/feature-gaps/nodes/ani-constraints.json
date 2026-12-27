@@ -1,44 +1,44 @@
 {
   "acceptance": [
     {
-      "text": "Do tests show a look-at node with angle limits and weight tracking one target and a blend of at least two weighted targets, on a head bone and a weapon bone?",
       "done": false,
-      "origin": "ani-constraints"
+      "origin": "ani-constraints",
+      "text": "Do tests show a look-at node with angle limits and weight tracking one target and a blend of at least two weighted targets, on a head bone and a weapon bone?"
     },
     {
-      "text": "Do tests show both FABRIK and CCD each reaching a reachable target on a chain of four or more joints and stopping at its iteration bound otherwise?",
       "done": false,
-      "origin": "ani-constraints"
+      "origin": "ani-constraints",
+      "text": "Do tests show both FABRIK and CCD each reaching a reachable target on a chain of four or more joints and stopping at its iteration bound otherwise?"
     },
     {
-      "text": "Does a test show twist distribution spreading roll across twist bones?",
       "done": false,
-      "origin": "ani-constraints"
+      "origin": "ani-constraints",
+      "text": "Does a test show twist distribution spreading roll across twist bones?"
     },
     {
-      "text": "Do tests show position, rotation and parent constraints each blending several weighted sources, on skeleton bones and on a bound entity without a skeleton?",
       "done": false,
-      "origin": "ani-constraints"
+      "origin": "ani-constraints",
+      "text": "Do tests show position, rotation and parent constraints each blending several weighted sources, on skeleton bones and on a bound entity without a skeleton?"
     },
     {
-      "text": "Do separate tests show the set, offset and copy bone operations each surviving to the skinned mesh in the same tick?",
       "done": false,
-      "origin": "ani-constraints"
+      "origin": "ani-constraints",
+      "text": "Do separate tests show the set, offset and copy bone operations each surviving to the skinned mesh in the same tick?"
     },
     {
-      "text": "Does a test load a graph asset stacking several constraints with runtime-changeable weights over an animation, with no native code, and show weight zero leaving the pose unchanged?",
       "done": false,
-      "origin": "ani-constraints"
+      "origin": "ani-constraints",
+      "text": "Does a test load a graph asset stacking several constraints with runtime-changeable weights over an animation, with no native code, and show weight zero leaving the pose unchanged?"
     },
     {
-      "text": "Does a test show invalid chains, non-finite limits and weights, and source or iteration counts over stated caps rejected with typed errors?",
       "done": false,
-      "origin": "ani-constraints"
+      "origin": "ani-constraints",
+      "text": "Does a test show invalid chains, non-finite limits and weights, and source or iteration counts over stated caps rejected with typed errors?"
     },
     {
-      "text": "Do existing animation graph tests pass unchanged?",
       "done": false,
-      "origin": "ani-constraints"
+      "origin": "ani-constraints",
+      "text": "Do existing animation graph tests pass unchanged?"
     }
   ],
   "aliases": [],
@@ -46,7 +46,7 @@
   "depends": [
     "ani-graph-core"
   ],
-  "forest": "F-ani-constraints",
+  "forest": "F-ani-graph-composition",
   "group": "ani",
   "id": "ani-constraints",
   "issues": [],

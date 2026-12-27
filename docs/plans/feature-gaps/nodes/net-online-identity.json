@@ -1,55 +1,55 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show a locally generated device secret giving a guest identity that survives a client restart and cannot be claimed without the secret, which the server stores only as a hash?",
       "done": false,
-      "origin": "net-online-identity"
+      "origin": "net-online-identity",
+      "text": "Does a test show a locally generated device secret giving a guest identity that survives a client restart and cannot be claimed without the secret, which the server stores only as a hash?"
     },
     {
-      "text": "Do tests show both a custom provider token and an OpenID token exchanged for an engine token, each with bad signature, audience and expiry refused?",
       "done": false,
-      "origin": "net-online-identity"
+      "origin": "net-online-identity",
+      "text": "Do tests show both a custom provider token and an OpenID token exchanged for an engine token, each with bad signature, audience and expiry refused?"
     },
     {
-      "text": "Does a test show a ban with reason and expiry surviving a server restart, the banned identity refused at sign-in with that reason, and admitted again after expiry and after an admin lifts it?",
       "done": false,
-      "origin": "net-online-identity"
+      "origin": "net-online-identity",
+      "text": "Does a test show a ban with reason and expiry surviving a server restart, the banned identity refused at sign-in with that reason, and admitted again after expiry and after an admin lifts it?"
     },
     {
-      "text": "Does a test show the documented admin command of engine-online-server banning, restricting, listing and lifting, with a restricted identity able to sign in but refused matchmaking and lobby joins, and no sanction operation reachable by an unauthorised client?",
       "done": false,
-      "origin": "net-online-identity"
+      "origin": "net-online-identity",
+      "text": "Does a test show the documented admin command of engine-online-server banning, restricting, listing and lifting, with a restricted identity able to sign in but refused matchmaking and lobby joins, and no sanction operation reachable by an unauthorised client?"
     },
     {
-      "text": "Does a test show an account deletion request, proven by that identity's own credential, removing the stored identity and player data while keeping any active ban, and another identity's request refused?",
       "done": false,
-      "origin": "net-online-identity"
+      "origin": "net-online-identity",
+      "text": "Does a test show an account deletion request, proven by that identity's own credential, removing the stored identity and player data while keeping any active ban, and another identity's request refused?"
     },
     {
-      "text": "Do tests show a per-address sign-in rate limit and a cap on stored identities with expiry of idle guests?",
       "done": false,
-      "origin": "net-online-identity"
+      "origin": "net-online-identity",
+      "text": "Do tests show a per-address sign-in rate limit and a cap on stored identities with expiry of idle guests?"
     },
     {
-      "text": "Does a documentation check show docs/online-services.md stating that bans on anonymous identities are evadable?",
       "done": false,
-      "origin": "net-online-identity"
+      "origin": "net-online-identity",
+      "text": "Does a documentation check show docs/online-services.md stating that bans on anonymous identities are evadable?"
     },
     {
-      "text": "Does a test show anonymous sign-in and every provider disabled unless configured, with existing token and certificate sign-in unchanged?",
       "done": false,
-      "origin": "net-online-identity"
+      "origin": "net-online-identity",
+      "text": "Does a test show anonymous sign-in and every provider disabled unless configured, with existing token and certificate sign-in unchanged?"
     },
     {
-      "text": "Does a file-size check show protocol.rs at most 800 lines, with its request groups in modules under protocol/?",
       "done": false,
-      "origin": "net-online-identity"
+      "origin": "net-online-identity",
+      "text": "Does a file-size check show protocol.rs at most 800 lines, with its request groups in modules under protocol/?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-base-net",
+  "forest": "F-net-online-identity",
   "group": "net",
   "id": "net-online-identity",
   "issues": [],
@@ -82,5 +82,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add anonymous and provider sign-in with persistent identity and persistent sanctions",
-  "tree": "net-online-identity"
+  "tree": "net-backend-services"
 }

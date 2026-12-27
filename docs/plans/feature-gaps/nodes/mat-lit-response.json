@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
-      "text": "Does a GPU readback test show indirect coat reflection, a coat normal map and a coat texture each changing the result?",
       "done": false,
-      "origin": "mat-lit-response"
+      "origin": "mat-lit-response",
+      "text": "Does a GPU readback test show indirect coat reflection, a coat normal map and a coat texture each changing the result?"
     },
     {
-      "text": "Do GPU readback tests show direct and indirect backlit transmission on both built-in meshes and instanced foliage?",
       "done": false,
-      "origin": "mat-lit-response"
+      "origin": "mat-lit-response",
+      "text": "Do GPU readback tests show direct and indirect backlit transmission on both built-in meshes and instanced foliage?"
     },
     {
-      "text": "Does a readback test show reduced specular variance on a high-frequency normal surface with specular antialiasing enabled?",
       "done": false,
-      "origin": "mat-lit-response"
+      "origin": "mat-lit-response",
+      "text": "Does a readback test show reduced specular variance on a high-frequency normal surface with specular antialiasing enabled?"
     },
     {
-      "text": "Do readback tests show pixels identical to the pre-change baseline with these options at their defaults?",
       "done": false,
-      "origin": "mat-lit-response"
+      "origin": "mat-lit-response",
+      "text": "Do readback tests show pixels identical to the pre-change baseline with these options at their defaults?"
     }
   ],
   "aliases": [],
@@ -28,7 +28,7 @@
     "lit-light-properties",
     "mat-params-instances"
   ],
-  "forest": "F-edt-mesh-tools",
+  "forest": "F-lit-light-properties",
   "group": "mat",
   "id": "mat-lit-response",
   "issues": [],
@@ -67,5 +67,5 @@
   "size": "large",
   "status": "pending",
   "title": "Complete clear coat, foliage transmission and specular antialiasing",
-  "tree": "mat-lit-response"
+  "tree": "lit-light-properties"
 }

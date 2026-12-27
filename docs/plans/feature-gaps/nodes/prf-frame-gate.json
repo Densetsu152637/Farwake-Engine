@@ -1,0 +1,43 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "prf-frame-gate",
+      "text": "A deterministic check counts shader compositions, allocations and draw calls of a fixed scene and fails on growth."
+    },
+    {
+      "done": false,
+      "origin": "prf-frame-gate",
+      "text": "A documented command reports CPU and GPU frame time at 3840 by 2160 for the reference scenes."
+    },
+    {
+      "done": false,
+      "origin": "prf-frame-gate",
+      "text": "The deterministic check runs under cargo test --workspace without a hardware graphics adapter, fails rather than skips when it cannot count, and the builder reports the workflow line root has to add."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-prf-shadow-batches",
+  "group": "prf",
+  "id": "prf-frame-gate",
+  "issues": [],
+  "kind": "pr",
+  "notes": "No check counts frame work today. Shader composition is in engine-render-pipeline/src/shader.rs (compose, compose_material) with no counter; DrawStats counts draw calls; engine-replay holds sample records and .github/workflows/replay.yml only runs its CPU example. CI workspace-tests runs cargo test --workspace --locked on Windows, which picks the new test up without a workflow edit. If root wants a named step, the line is: cargo test --locked -p engine-render-pipeline --test frame_gate. Do not edit .github/workflows. The hosted gate must not depend on a graphics card; count through CPU batching or an adapter that CI has, and say which. The timing command is run by root at 3840 by 2160. Moved from plan performance, node frame-gate.",
+  "paths": [
+    "crates/engine-desktop/examples/prf_frame_gate.rs",
+    "crates/engine-render-pipeline/Cargo.toml",
+    "crates/engine-render-pipeline/src/shader.rs",
+    "crates/engine-render-pipeline/tests/frame_gate.rs",
+    "docs/profiling.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Fail CI when CPU frame work regresses",
+  "tree": "prf-dx12-startup"
+}

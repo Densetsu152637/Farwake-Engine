@@ -41,7 +41,7 @@
     "vfx-effect-shaders",
     "vfx-emission-timing"
   ],
-  "forest": "F-lit-planar-translucent-reflections",
+  "forest": "F-lit-translucent-particles",
   "group": "lit",
   "id": "lit-translucent-particles",
   "issues": [],

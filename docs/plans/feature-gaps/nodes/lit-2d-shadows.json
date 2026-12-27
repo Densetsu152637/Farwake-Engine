@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Does an image test show sprite occluders and tilemap occluders casting shadows onto sprite and tilemap receivers from point and directional 2D lights?",
       "done": false,
-      "origin": "lit-2d-shadows"
+      "origin": "lit-2d-shadows",
+      "text": "Does an image test show sprite occluders and tilemap occluders casting shadows onto sprite and tilemap receivers from point and directional 2D lights?"
     },
     {
-      "text": "Does an image test show spot (cone) and freeform polygon 2D lights, authored from project data, lighting sprites and tilemaps in their shapes?",
       "done": false,
-      "origin": "lit-2d-shadows"
+      "origin": "lit-2d-shadows",
+      "text": "Does an image test show spot (cone) and freeform polygon 2D lights, authored from project data, lighting sprites and tilemaps in their shapes?"
     },
     {
-      "text": "Does an image test show occluders casting shadows from the spot light and from the freeform light?",
       "done": false,
-      "origin": "lit-2d-shadows"
+      "origin": "lit-2d-shadows",
+      "text": "Does an image test show occluders casting shadows from the spot light and from the freeform light?"
     },
     {
-      "text": "Does a named test show the stated occluder cap and a reported diagnostic on overflow?",
       "done": false,
-      "origin": "lit-2d-shadows"
+      "origin": "lit-2d-shadows",
+      "text": "Does a named test show the stated occluder cap and a reported diagnostic on overflow?"
     },
     {
-      "text": "Do tests show invalid light shapes and occluder polygons (non-finite, degenerate or over the point cap) rejected with typed errors?",
       "done": false,
-      "origin": "lit-2d-shadows"
+      "origin": "lit-2d-shadows",
+      "text": "Do tests show invalid light shapes and occluder polygons (non-finite, degenerate or over the point cap) rejected with typed errors?"
     },
     {
-      "text": "Does an image comparison test show existing Light2D and SpriteLit images unchanged without occluders?",
       "done": false,
-      "origin": "lit-2d-shadows"
+      "origin": "lit-2d-shadows",
+      "text": "Does an image comparison test show existing Light2D and SpriteLit images unchanged without occluders?"
     }
   ],
   "aliases": [],
@@ -37,7 +37,7 @@
     "fnd-components-split",
     "fnd-scene-extract"
   ],
-  "forest": "F-gam-game-framework",
+  "forest": "F-lit-probe-volume",
   "group": "lit",
   "id": "lit-2d-shadows",
   "issues": [],

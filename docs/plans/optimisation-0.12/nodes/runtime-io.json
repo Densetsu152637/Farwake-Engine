@@ -22,7 +22,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node opt-runtime-io, and built there.",
   "depends": [
     "asset-audio",
     "asset-runtime",
@@ -43,7 +43,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "blocked",
   "title": "Move remaining gameplay disk access to persistent workers",
   "tree": "runtime-io"
 }

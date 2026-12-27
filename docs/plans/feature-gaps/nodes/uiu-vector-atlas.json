@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
-      "text": "Does a test import an SVG and draw it as a UI image at two scales, each within a stated per-pixel tolerance of a reference rasterisation at that size?",
       "done": false,
-      "origin": "uiu-vector-atlas"
+      "origin": "uiu-vector-atlas",
+      "text": "Does a test import an SVG and draw it as a UI image at two scales, each within a stated per-pixel tolerance of a reference rasterisation at that size?"
     },
     {
-      "text": "Do fixture tests show SVG external references, scripts, oversized documents and over-cap raster sizes each rejected before allocation?",
       "done": false,
-      "origin": "uiu-vector-atlas"
+      "origin": "uiu-vector-atlas",
+      "text": "Do fixture tests show SVG external references, scripts, oversized documents and over-cap raster sizes each rejected before allocation?"
     },
     {
-      "text": "Does a render test show a UI image referencing a named entry of a geo-sprite-assets atlas drawing the same pixels as the loose image?",
       "done": false,
-      "origin": "uiu-vector-atlas"
+      "origin": "uiu-vector-atlas",
+      "text": "Does a render test show a UI image referencing a named entry of a geo-sprite-assets atlas drawing the same pixels as the loose image?"
     },
     {
-      "text": "Does a test show several images from one atlas page drawn in fewer batches than the same loose images?",
       "done": false,
-      "origin": "uiu-vector-atlas"
+      "origin": "uiu-vector-atlas",
+      "text": "Does a test show several images from one atlas page drawn in fewer batches than the same loose images?"
     },
     {
-      "text": "Do existing UI images with paths and UV rectangles render as before (existing tests pass)?",
       "done": false,
-      "origin": "uiu-vector-atlas"
+      "origin": "uiu-vector-atlas",
+      "text": "Do existing UI images with paths and UV rectangles render as before (existing tests pass)?"
     }
   ],
   "aliases": [],
@@ -32,7 +32,7 @@
     "geo-sprite-assets",
     "uiu-paint-api"
   ],
-  "forest": "F-ast-content-cook",
+  "forest": "F-uiu-screens-focus",
   "group": "uiu",
   "id": "uiu-vector-atlas",
   "issues": [],
@@ -55,5 +55,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add SVG image assets and atlas entry references for UI",
-  "tree": "uiu-vector-atlas"
+  "tree": "uiu-input-prompts"
 }
