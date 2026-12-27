@@ -133,6 +133,19 @@ impl ScenePathTracer {
         .map(Self)
     }
 
+    /// Checks what [`Self::new`] and [`Self::set_shading`] would reject in the
+    /// shading inputs, without creating or uploading anything.
+    ///
+    /// # Errors
+    /// Rejects invalid materials, lights, textures, UVs or table budgets.
+    pub fn check(
+        limits: &wgpu::Limits,
+        materials: &[PathMaterial<'_>],
+        lights: &[PathLight],
+    ) -> Result<(), RtError> {
+        upload::check(limits, materials, lights)
+    }
+
     /// Replaces shading data without rebuilding the pipeline or textures.
     ///
     /// # Errors

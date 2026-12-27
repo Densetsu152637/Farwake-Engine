@@ -192,6 +192,21 @@ fn spatial_aa_schema() -> Value {
     }), &[]), {"type":"null"}],"description":"Optional current-frame spatial AA; absent or null disables it. Camera3D.render_features.effects.spatial_aa=false takes precedence."})
 }
 
+fn path_tracing_schema() -> Value {
+    let mut schema = closed(
+        json!({
+            "quality":{"type":"string","enum":["preview","balanced","native"],"default":"balanced","description":"Quarter, half or full viewport dimensions, rounded up."},
+            "samples":{"type":"integer","minimum":1,"maximum":64,"default":8,"description":"Stationary samples per pixel."},
+            "max_bounces":{"type":"integer","minimum":0,"maximum":8,"default":3,"description":"Secondary rays per path."}
+        }),
+        &[],
+    );
+    schema["description"] = json!(
+        "Present requests progressive path tracing on this camera; absent or null selects raster rendering (docs/rendering-scene-paths.md)."
+    );
+    json!({"oneOf":[schema, {"type":"null"}]})
+}
+
 fn screen_space_reflections_schema() -> Value {
     json!({"oneOf":[closed(json!({
         "max_steps":{"type":"integer","minimum":1,"maximum":256,"default":64,"description":"Samples along each projected ray; the stride grows when the ray covers more pixels."},
@@ -334,7 +349,7 @@ fn builtin_docs() -> Vec<ComponentDoc> {
             description: "Perspective or orthographic camera, right-handed Y-up and negative-Z forward. Active camera selection uses stable entity ID order. `upscaler` requests DLSS Super Resolution or the native temporal resolve and `frame_generation` DLSS Frame Generation; unsupported requests render natively with a reported reason. Optional `depth_of_field`, `motion_blur` and `spatial_aa` enable bounded native post effects unless `render_features` explicitly disables them. Optional `screen_space_reflections` enables bounded screen-space reflections of built-in lit materials (docs/rendering-ssr.md). Optional `atmosphere` adds a physically based sky, planet, sun disk and aerial perspective driven by the first directional light (docs/rendering-atmosphere.md). Optional `fog` adds height fog with wind-advected noise (docs/rendering-fog.md). Optional `clouds` adds a ray-marched volumetric cloud layer with self-shadowing and wind over sky and geometry (docs/rendering-clouds.md). Optional `decals` lists up to 64 world-space projected decals (docs/rendering-decals.md).",
             requires: &["Transform"],
             schema: closed(
-                json!({"version":version(),"active":{"type":"boolean","default":true},"lighting":lighting_schema(),"upscaler":upscaler_schema(),"frame_generation":frame_generation_schema(),"depth_of_field":depth_of_field_schema(),"motion_blur":motion_blur_schema(),"spatial_aa":spatial_aa_schema(),"screen_space_reflections":screen_space_reflections_schema(),"atmosphere":atmosphere_schema(),"fog":fog_schema(),"clouds":clouds_schema(),"weather":weather_schema(),"decals":decals_schema(),"render_features":{"type":"object","maxProperties":64,"propertyNames":{"pattern":"^[a-z0-9._-]{1,64}$"},"additionalProperties":{"type":"boolean"},"default":{},
+                json!({"version":version(),"active":{"type":"boolean","default":true},"lighting":lighting_schema(),"upscaler":upscaler_schema(),"frame_generation":frame_generation_schema(),"depth_of_field":depth_of_field_schema(),"motion_blur":motion_blur_schema(),"spatial_aa":spatial_aa_schema(),"screen_space_reflections":screen_space_reflections_schema(),"path_tracing":path_tracing_schema(),"atmosphere":atmosphere_schema(),"fog":fog_schema(),"clouds":clouds_schema(),"weather":weather_schema(),"decals":decals_schema(),"render_features":{"type":"object","maxProperties":64,"propertyNames":{"pattern":"^[a-z0-9._-]{1,64}$"},"additionalProperties":{"type":"boolean"},"default":{},
                     "description":"Per-camera render feature overrides by stable feature name (for example engine.opaque, engine.shadows, engine.sprites, the UI features ui.sdf_text, ui.world and ui.color_filter of engine-ui-render, or a native feature such as world.terrain): false disables the feature in this camera view, true enables a feature that is off by default. Required features (engine.output) cannot be disabled. Unknown names are reported in the run report's render_pipeline.unknown_overrides."},"projection":{"oneOf":[
                     closed(json!({"kind":{"const":"perspective"},"fov_y_radians":{"type":"number","exclusiveMinimum":0,"exclusiveMaximum":std::f32::consts::PI},"near":{"type":"number","exclusiveMinimum":0},"far":{"type":"number","exclusiveMinimum":0}}), &["kind","fov_y_radians","near","far"]),
                     closed(json!({"kind":{"const":"orthographic"},"height":{"type":"number","exclusiveMinimum":0},"near":{"type":"number","exclusiveMinimum":0},"far":{"type":"number","exclusiveMinimum":0}}), &["kind","height","near","far"])
@@ -563,3 +578,46 @@ pub const SCENE_RULES: [&str; 8] = [
     "A scene may contain at most one `engine.NetworkSession`; `engine.NetworkReplication` requires `engine.NetworkReplica` on the same entity, and `engine.NetworkHitboxes` and `engine.NetworkVoice` require a Transform.",
     "LightmapStatic requires a MeshRenderer or a light (DirectionalLight, PointLight, SpotLight or AreaLight) on the same entity; without a MeshRenderer its density, receive and side must keep their defaults.",
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_camera_schema_accepts_the_scene_paths_example() {
+        let scene: Value =
+            serde_json::from_str(include_str!("../../../../examples/scene-paths/scene.json"))
+                .unwrap();
+        let camera = &scene["entities"][0]["components"]["Camera3D"];
+        let doc = component_docs()
+            .into_iter()
+            .find(|d| d.name == "Camera3D")
+            .unwrap();
+        assert_eq!(doc.schema["additionalProperties"], false);
+        for key in camera.as_object().unwrap().keys() {
+            assert!(!doc.schema["properties"][key].is_null(), "{key}");
+        }
+        let path = &doc.schema["properties"]["path_tracing"]["oneOf"][0];
+        let validate = |value: &Value| crate::catalog::validate_value(path, value, 0);
+        validate(&camera["path_tracing"]).unwrap();
+        for bad in [
+            json!({"samples": 65}),
+            json!({"max_bounces": 9}),
+            json!({"quality": "ultra"}),
+            json!({"denoise": true}),
+        ] {
+            assert!(validate(&bad).is_err(), "{bad}");
+        }
+        // The schema defaults are the component's own.
+        let defaults: serde_json::Map<_, _> = path["properties"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .map(|(name, schema)| (name.clone(), schema["default"].clone()))
+            .collect();
+        assert_eq!(
+            Value::from(defaults),
+            serde_json::to_value(crate::rendering3d::PathTracing3D::default()).unwrap()
+        );
+    }
+}

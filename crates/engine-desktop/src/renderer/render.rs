@@ -111,6 +111,13 @@ impl GpuRenderer {
         world: Option<&World>,
     ) -> Result<RenderStats> {
         self.gpu.check_errors().map_err(Error::external)?;
+        let fallback = match self.try_paths(frame, target, world)? {
+            super::paths::CameraPath::Rendered(stats) => {
+                self.gpu.check_errors().map_err(Error::external)?;
+                return Ok(stats);
+            }
+            super::paths::CameraPath::Raster(status) => status,
+        };
         let request = frame.camera3d.as_ref().map(|c| c.camera.upscaler);
         let stats = match request {
             None => {
@@ -139,6 +146,7 @@ impl GpuRenderer {
                 stats
             }
         };
+        self.status.path_tracing = fallback;
         self.gpu.check_errors().map_err(Error::external)?;
         Ok(stats)
     }

@@ -92,6 +92,7 @@ fn scene(upscaler: UpscalerSettings) -> SceneRenderFrame {
         [1.0; 4],
     );
     SceneRenderFrame {
+        particle_emitters: false,
         indirect: None,
         applied_origin: [0.0; 3],
         scene_time: 0.0,

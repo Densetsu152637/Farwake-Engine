@@ -49,6 +49,9 @@ pub const MAX_REPORTED_RENDER_FEATURES: usize = 256;
 /// Renderer-reported render feature list and per-view state.
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]
 pub struct RenderPipelineStatus {
+    /// Progressive camera outcome when requested.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub path_tracing: Option<super::PathTracingStatus>,
     /// State of the pipeline.
     pub state: RenderPipelineState,
     /// The effective overrides of the active camera, including optional

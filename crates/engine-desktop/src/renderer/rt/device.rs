@@ -88,7 +88,11 @@ pub async fn prepare_ray_tracing(
         .as_ref()
         .and(frame.ray_tracing.as_ref())
         .is_some_and(RayTracing::any_enabled);
-    if !camera_wants {
+    let paths = frame
+        .camera3d
+        .as_ref()
+        .is_some_and(|c| c.camera.path_tracing.is_some());
+    if !camera_wants && !paths {
         return None;
     }
     let adapter = match GpuContext::request_adapter(instance, surface, options).await {

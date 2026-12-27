@@ -71,6 +71,32 @@ impl RtHost {
         self.report.as_ref()
     }
 
+    fn ensure_device(&mut self, gpu: &GpuContext) {
+        if !self.attempted {
+            let mut shared = lock(&self.shared);
+            self.attempted = true;
+            match RtDevice::new(&gpu.adapter, &gpu.device, &gpu.queue) {
+                Ok(rt) => {
+                    let rt = Arc::new(rt);
+                    shared.status = rt.status();
+                    let lost = rt.clone();
+                    gpu.on_device_lost(move |message| lost.report_device_lost(message));
+                    shared.rt = Some(rt);
+                }
+                Err(status) => shared.status = status,
+            }
+        }
+    }
+
+    pub(crate) fn path_device(&mut self, gpu: &GpuContext) -> Result<Arc<RtDevice>> {
+        self.ensure_device(gpu);
+        let shared = lock(&self.shared);
+        shared
+            .rt
+            .clone()
+            .ok_or_else(|| crate::error::Error::Invalid(shared.status.to_string()))
+    }
+
     /// Before `render_view`: map the authored settings, enable the features
     /// of enabled effects in `view`, create the RT device once, sync the
     /// scene and publish the frame inputs.
@@ -119,20 +145,10 @@ impl RtHost {
                 .context("registering the engine.rt features")?;
             self.registered = true;
         }
-        let mut shared = lock(&self.shared);
-        if !wanted.is_empty() && !self.attempted {
-            self.attempted = true;
-            match RtDevice::new(&gpu.adapter, &gpu.device, &gpu.queue) {
-                Ok(rt) => {
-                    let rt = Arc::new(rt);
-                    shared.status = rt.status();
-                    let lost = rt.clone();
-                    gpu.on_device_lost(move |message| lost.report_device_lost(message));
-                    shared.rt = Some(rt);
-                }
-                Err(status) => shared.status = status,
-            }
+        if !wanted.is_empty() {
+            self.ensure_device(gpu);
         }
+        let mut shared = lock(&self.shared);
         // An RT reflection request supersedes `engine.ssr` in the registry, but
         // without a device the effect can only fall back to nothing. Hand the
         // view to screen-space reflections instead of losing both.
