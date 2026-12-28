@@ -119,78 +119,85 @@ fn directional_shadows() -> Value {
 }
 
 /// Documentation of `DirectionalLight`, `PointLight`, `SpotLight` and `AreaLight`.
-pub(super) fn light_docs() -> Vec<ComponentDoc> {
-    vec![
-        ComponentDoc {
-            name: "DirectionalLight",
-            description: "An infinitely distant light (sun, moon) travelling along the entity's \
-                local -Z axis (world rotation; identity without Transform). Illuminance in lux. \
-                Any number may be active; shadows use 1..4 camera-fitted, texel-snapped cascades \
-                in the shadow atlas.",
-            requires: &[],
-            schema: closed(
-                json!({"version": version(), "enabled": enabled(), "color": color(),
-                "lux": {"type": "number", "minimum": 0, "maximum": 200_000, "default": 3,
-                    "description": "Illuminance in lux on a surface facing the light (direct \
-                        sunlight is about 100000; pair it with a matching exposure)."},
-                "shadows": directional_shadows()}),
-            ),
-            example: json!({"lux": 3, "shadows": {"enabled": true, "cascades": 3}}),
-        },
-        ComponentDoc {
-            name: "PointLight",
-            description: "An isotropic light at the entity's world position: intensity lumens / \
-                4 pi candela with windowed inverse-square falloff to `range`. Shadows render six \
-                cube faces into the shadow atlas. Requires Transform.",
-            requires: &["Transform"],
-            schema: closed(
-                json!({"version": version(), "enabled": enabled(), "color": color(),
-                "lumens": lumens(), "range": range(), "shadows": local_shadows()}),
-            ),
-            example: json!({"lumens": 800, "range": 8}),
-        },
-        ComponentDoc {
-            name: "SpotLight",
-            description: "A cone light at the entity's world position along its local -Z axis: \
-                full intensity (lumens / 4 pi cd, independent of the angles) inside \
-                `inner_angle_radians`, smooth falloff to zero at `outer_angle_radians`. Shadows \
-                render one perspective view (at most 160 degrees). Requires Transform.",
-            requires: &["Transform"],
-            schema: closed(
-                json!({"version": version(), "enabled": enabled(), "color": color(),
-                "lumens": lumens(), "range": range(),
-                "inner_angle_radians": {"type": "number", "minimum": 0, "default": 0.4,
-                    "description": "Half angle of the fully lit cone; below outer_angle_radians."},
-                "outer_angle_radians": {"type": "number", "exclusiveMinimum": 0,
-                    "maximum": std::f32::consts::FRAC_PI_2, "default": 0.55,
-                    "description": "Half angle where the light reaches zero, at most pi/2."},
-                "shadows": local_shadows()}),
-            ),
-            example: json!({"lumens": 1200, "range": 12, "inner_angle_radians": 0.3,
-                "outer_angle_radians": 0.5}),
-        },
-        ComponentDoc {
-            name: "AreaLight",
-            description: "A rectangle of uniform luminance (lumens / (pi * width * height) per \
-                side) centred on the entity in its local XY plane, emitting along local -Z (and \
-                +Z when two_sided). Diffuse lighting is the exact polygon integral; specular uses \
-                a representative point. Shadows are six cube faces from the centre (an \
-                approximation for large lights). Requires Transform.",
-            requires: &["Transform"],
-            schema: closed(
-                json!({"version": version(), "enabled": enabled(), "color": color(),
-                "lumens": lumens(),
-                "range": {"type": "number", "exclusiveMinimum": 0, "maximum": 100_000,
-                    "default": 10, "description": "Metres from the centre where the falloff \
-                        window reaches zero; must exceed half the rectangle's diagonal."},
-                "width": {"type": "number", "exclusiveMinimum": 0, "maximum": 1000, "default": 1,
-                    "description": "Size along local X in metres."},
-                "height": {"type": "number", "exclusiveMinimum": 0, "maximum": 1000, "default": 1,
-                    "description": "Size along local Y in metres."},
-                "two_sided": {"type": "boolean", "default": false},
-                "shadows": local_shadows()}),
-            ),
-            example: json!({"lumens": 2000, "width": 2, "height": 0.5, "range": 6}),
-        },
-    ]
+pub(super) fn directional_light_doc() -> ComponentDoc {
+    ComponentDoc {
+        name: "DirectionalLight",
+        description: "An infinitely distant light (sun, moon) travelling along the entity's \
+            local -Z axis (world rotation; identity without Transform). Illuminance in lux. \
+            Any number may be active; shadows use 1..4 camera-fitted, texel-snapped cascades \
+            in the shadow atlas.",
+        requires: &[],
+        schema: closed(
+            json!({"version": version(), "enabled": enabled(), "color": color(),
+            "lux": {"type": "number", "minimum": 0, "maximum": 200_000, "default": 3,
+                "description": "Illuminance in lux on a surface facing the light (direct \
+                    sunlight is about 100000; pair it with a matching exposure)."},
+            "shadows": directional_shadows()}),
+        ),
+        example: json!({"lux": 3, "shadows": {"enabled": true, "cascades": 3}}),
+    }
+}
+
+pub(super) fn point_light_doc() -> ComponentDoc {
+    ComponentDoc {
+        name: "PointLight",
+        description: "An isotropic light at the entity's world position: intensity lumens / \
+            4 pi candela with windowed inverse-square falloff to `range`. Shadows render six \
+            cube faces into the shadow atlas. Requires Transform.",
+        requires: &["Transform"],
+        schema: closed(
+            json!({"version": version(), "enabled": enabled(), "color": color(),
+            "lumens": lumens(), "range": range(), "shadows": local_shadows()}),
+        ),
+        example: json!({"lumens": 800, "range": 8}),
+    }
+}
+
+pub(super) fn spot_light_doc() -> ComponentDoc {
+    ComponentDoc {
+        name: "SpotLight",
+        description: "A cone light at the entity's world position along its local -Z axis: \
+            full intensity (lumens / 4 pi cd, independent of the angles) inside \
+            `inner_angle_radians`, smooth falloff to zero at `outer_angle_radians`. Shadows \
+            render one perspective view (at most 160 degrees). Requires Transform.",
+        requires: &["Transform"],
+        schema: closed(
+            json!({"version": version(), "enabled": enabled(), "color": color(),
+            "lumens": lumens(), "range": range(),
+            "inner_angle_radians": {"type": "number", "minimum": 0, "default": 0.4,
+                "description": "Half angle of the fully lit cone; below outer_angle_radians."},
+            "outer_angle_radians": {"type": "number", "exclusiveMinimum": 0,
+                "maximum": std::f32::consts::FRAC_PI_2, "default": 0.55,
+                "description": "Half angle where the light reaches zero, at most pi/2."},
+            "shadows": local_shadows()}),
+        ),
+        example: json!({"lumens": 1200, "range": 12, "inner_angle_radians": 0.3,
+            "outer_angle_radians": 0.5}),
+    }
+}
+
+pub(super) fn area_light_doc() -> ComponentDoc {
+    ComponentDoc {
+        name: "AreaLight",
+        description: "A rectangle of uniform luminance (lumens / (pi * width * height) per \
+            side) centred on the entity in its local XY plane, emitting along local -Z (and \
+            +Z when two_sided). Diffuse lighting is the exact polygon integral; specular uses \
+            a representative point. Shadows are six cube faces from the centre (an \
+            approximation for large lights). Requires Transform.",
+        requires: &["Transform"],
+        schema: closed(
+            json!({"version": version(), "enabled": enabled(), "color": color(),
+            "lumens": lumens(),
+            "range": {"type": "number", "exclusiveMinimum": 0, "maximum": 100_000,
+                "default": 10, "description": "Metres from the centre where the falloff \
+                    window reaches zero; must exceed half the rectangle's diagonal."},
+            "width": {"type": "number", "exclusiveMinimum": 0, "maximum": 1000, "default": 1,
+                "description": "Size along local X in metres."},
+            "height": {"type": "number", "exclusiveMinimum": 0, "maximum": 1000, "default": 1,
+                "description": "Size along local Y in metres."},
+            "two_sided": {"type": "boolean", "default": false},
+            "shadows": local_shadows()}),
+        ),
+        example: json!({"lumens": 2000, "width": 2, "height": 0.5, "range": 6}),
+    }
 }

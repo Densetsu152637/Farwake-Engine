@@ -142,67 +142,68 @@ fn overrides(properties: Map<String, Value>, description: &str) -> Value {
     group(stripped, description)
 }
 
-pub(super) fn post_docs() -> Vec<ComponentDoc> {
-    vec![
-        ComponentDoc {
-            name: "PostProcess",
-            description: "HDR post-processing of a camera, on the Camera3D entity: tonemapping, \
-                exposure (manual or histogram auto-exposure), bloom, HDR colour grading with an \
-                optional 3D LUT, vignette and film grain. Without it (and without an \
-                influencing PostProcessVolume) the camera renders with the default linear-clamp \
-                output. PostProcessVolume entities override it by region.",
-            requires: &[],
-            schema: closed(json!({"version": version(), "tonemap": tonemap(),
-                "exposure": group(exposure(), "Exposure."),
-                "bloom": group(bloom(), "Bloom."),
-                "grading": group(grading(), "HDR colour grading."),
-                "vignette": group(vignette(), "Vignette."),
-                "grain": group(grain(), "Film grain.")})),
-            example: json!({"tonemap": "aces", "bloom": {"enabled": true, "intensity": 0.2}}),
-        },
-        ComponentDoc {
-            name: "PostProcessVolume",
-            description: "Overrides PostProcess parameters by region. Every parameter is \
-                optional; unset parameters are not overridden. Volumes are evaluated at the \
-                camera position in ascending priority (ties by entity ID) on top of the \
-                camera's PostProcess; each is blended in by weight and a distance factor \
-                (1 inside the shape, fading to 0 over blend_distance metres outside). \
-                Continuous values interpolate; booleans, enums and asset ids switch at an \
-                influence of 0.5. Non-global shapes require Transform and are scaled by it.",
-            requires: &["Transform"],
-            schema: closed(json!({
-                "version": version(),
-                "enabled": flag(true, "Disabled volumes are ignored."),
-                "shape": {"oneOf": [
-                    {"type": "object", "properties": {"type": {"const": "global"}},
-                        "required": ["type"], "additionalProperties": false},
-                    {"type": "object", "properties": {"type": {"const": "box"},
-                        "size": {"type": "array", "items": {"type": "number",
-                            "exclusiveMinimum": 0, "maximum": 1_000_000},
-                            "minItems": 3, "maxItems": 3,
-                            "description": "Full extents in local metres."}},
-                        "required": ["type", "size"], "additionalProperties": false},
-                    {"type": "object", "properties": {"type": {"const": "sphere"},
-                        "radius": {"type": "number", "exclusiveMinimum": 0,
-                            "maximum": 1_000_000}},
-                        "required": ["type", "radius"], "additionalProperties": false}],
-                    "default": {"type": "global"}},
-                "priority": {"type": "integer", "minimum": -1000, "maximum": 1000, "default": 0,
-                    "description": "Higher priorities are applied later and win."},
-                "blend_distance": num(0.0, 100_000.0, 0.0, "Metres outside the shape over \
-                    which the influence fades to zero (0: hard edge)."),
-                "weight": num(0.0, 1.0, 1.0, "Overall strength."),
-                "tonemap": {"type": "string", "enum": ["none", "aces", "agx", "agx_punchy", "neutral"],
-                    "description": "Override of PostProcess.tonemap; omit to keep it."},
-                "exposure": overrides(exposure(), "Exposure overrides."),
-                "bloom": overrides(bloom(), "Bloom overrides."),
-                "grading": overrides(grading(), "Grading overrides."),
-                "vignette": overrides(vignette(), "Vignette overrides."),
-                "grain": overrides(grain(), "Grain overrides.")})),
-            example: json!({"shape": {"type": "box", "size": [6, 3, 6]}, "blend_distance": 2,
-                "tonemap": "agx", "vignette": {"enabled": true, "intensity": 0.5}}),
-        },
-    ]
+pub(super) fn post_process_doc() -> ComponentDoc {
+    ComponentDoc {
+        name: "PostProcess",
+        description: "HDR post-processing of a camera, on the Camera3D entity: tonemapping, \
+            exposure (manual or histogram auto-exposure), bloom, HDR colour grading with an \
+            optional 3D LUT, vignette and film grain. Without it (and without an \
+            influencing PostProcessVolume) the camera renders with the default linear-clamp \
+            output. PostProcessVolume entities override it by region.",
+        requires: &[],
+        schema: closed(json!({"version": version(), "tonemap": tonemap(),
+            "exposure": group(exposure(), "Exposure."),
+            "bloom": group(bloom(), "Bloom."),
+            "grading": group(grading(), "HDR colour grading."),
+            "vignette": group(vignette(), "Vignette."),
+            "grain": group(grain(), "Film grain.")})),
+        example: json!({"tonemap": "aces", "bloom": {"enabled": true, "intensity": 0.2}}),
+    }
+}
+
+pub(super) fn post_process_volume_doc() -> ComponentDoc {
+    ComponentDoc {
+        name: "PostProcessVolume",
+        description: "Overrides PostProcess parameters by region. Every parameter is \
+            optional; unset parameters are not overridden. Volumes are evaluated at the \
+            camera position in ascending priority (ties by entity ID) on top of the \
+            camera's PostProcess; each is blended in by weight and a distance factor \
+            (1 inside the shape, fading to 0 over blend_distance metres outside). \
+            Continuous values interpolate; booleans, enums and asset ids switch at an \
+            influence of 0.5. Non-global shapes require Transform and are scaled by it.",
+        requires: &["Transform"],
+        schema: closed(json!({
+            "version": version(),
+            "enabled": flag(true, "Disabled volumes are ignored."),
+            "shape": {"oneOf": [
+                {"type": "object", "properties": {"type": {"const": "global"}},
+                    "required": ["type"], "additionalProperties": false},
+                {"type": "object", "properties": {"type": {"const": "box"},
+                    "size": {"type": "array", "items": {"type": "number",
+                        "exclusiveMinimum": 0, "maximum": 1_000_000},
+                        "minItems": 3, "maxItems": 3,
+                        "description": "Full extents in local metres."}},
+                    "required": ["type", "size"], "additionalProperties": false},
+                {"type": "object", "properties": {"type": {"const": "sphere"},
+                    "radius": {"type": "number", "exclusiveMinimum": 0,
+                        "maximum": 1_000_000}},
+                    "required": ["type", "radius"], "additionalProperties": false}],
+                "default": {"type": "global"}},
+            "priority": {"type": "integer", "minimum": -1000, "maximum": 1000, "default": 0,
+                "description": "Higher priorities are applied later and win."},
+            "blend_distance": num(0.0, 100_000.0, 0.0, "Metres outside the shape over \
+                which the influence fades to zero (0: hard edge)."),
+            "weight": num(0.0, 1.0, 1.0, "Overall strength."),
+            "tonemap": {"type": "string", "enum": ["none", "aces", "agx", "agx_punchy", "neutral"],
+                "description": "Override of PostProcess.tonemap; omit to keep it."},
+            "exposure": overrides(exposure(), "Exposure overrides."),
+            "bloom": overrides(bloom(), "Bloom overrides."),
+            "grading": overrides(grading(), "Grading overrides."),
+            "vignette": overrides(vignette(), "Vignette overrides."),
+            "grain": overrides(grain(), "Grain overrides.")})),
+        example: json!({"shape": {"type": "box", "size": [6, 3, 6]}, "blend_distance": 2,
+            "tonemap": "agx", "vignette": {"enabled": true, "intensity": 0.5}}),
+    }
 }
 
 /// `RayTracing` (`crate::raytracing`): the per-camera ray-traced lighting.
