@@ -6,12 +6,13 @@
 //! [`take_query`] across ticks) and from trees through the built-in
 //! `engine.run_query` native task.
 use super::{
+    origin,
     perception::{PerceptionSensor, PerceptionStimulus, Perceptions},
     smart_object,
 };
 use crate::{
     Error, Result,
-    runtime::{AuthoredId, WorldOrigin},
+    runtime::AuthoredId,
     simulation::{
         NavFilter, NavigationAgent, NavigationMap, navigation_map,
         physics::{Dimension, QueryFilter, SensorFilter, ray_cast},
@@ -142,13 +143,6 @@ pub fn find_template(world: &mut World, name: &str) -> Option<Arc<QueryTemplate>
         .flat_map(|(_, c)| c.queries.iter())
         .find(|t| t.name == name)
         .map(|t| Arc::new(t.clone()))
-}
-
-fn origin(world: &World) -> WorldOrigin {
-    world
-        .get_resource::<WorldOrigin>()
-        .copied()
-        .unwrap_or_default()
 }
 
 /// Query contexts and results use the same absolute frame as navigation targets.
@@ -295,7 +289,7 @@ impl QueryHost for WorldQueryHost<'_> {
                 }
                 best.into_values()
                     .map(|k| Item {
-                        position: absolute(self.world, k.position),
+                        position: perceptions.absolute(k.position),
                         subject: Some(k.subject),
                         slot: None,
                     })

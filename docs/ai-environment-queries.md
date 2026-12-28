@@ -54,7 +54,9 @@ start. At most 512 items are generated.
 
 Position literals, targets, position keys and query results use absolute world
 coordinates, in the same frame as navigation goals. The host converts entity
-transforms and smart object slots to that frame. Sight tests convert the start
+transforms and smart object slots to that frame. Perceived actors keep their
+last observed world position across an origin shift, including before the next
+perception update. Sight tests convert the start
 of each ray to the current local physics frame, including across query slices.
 
 ### Tests
@@ -195,7 +197,7 @@ A built-in native task for trees:
 | `arrive_distance` | How close the user must get before occupying (default 1). |
 | `walk` | Drive the entity's `engine.NavigationAgent` to the slot (the agent names a navmesh, or give `navmesh`). Without it, walk there first (for example with `move_to`). |
 | `behavior_key` | `string` key that receives the slot's behaviour id. |
-| `position_key` | `vec3` key that receives the slot position. |
+| `position_key` | `vec3` key that receives the slot's absolute position, also used as the navigation goal. |
 
 It claims the nearest free matching slot (failure when none), occupies it on arrival,
 releases it after `duration` (success), and releases it as `aborted` when the state or

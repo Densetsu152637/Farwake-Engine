@@ -24,6 +24,8 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
+mod frame;
+
 /// Most perceivers one runtime supports.
 pub const MAX_PERCEIVERS: usize = 512;
 /// Most perceivable entities one runtime supports.
@@ -74,6 +76,7 @@ struct PendingDamage {
 #[derive(Resource, Default)]
 pub struct Perceptions {
     memory: Perception,
+    memory_origin: crate::runtime::WorldOrigin,
     settings: PerceptionSettings,
     pending_noises: Vec<PendingNoise>,
     pending_damages: Vec<PendingDamage>,
@@ -128,12 +131,14 @@ pub fn report_noise(
     let team = source
         .and_then(|e| world.get::<PerceptionStimulus>(e))
         .map_or(0, |s| s.team);
+    let origin = crate::ai::origin(world);
     let mut service = world.get_resource_mut::<Perceptions>().ok_or_else(|| {
         Error::new(
             "perception.unavailable",
             "report_noise needs a project runtime",
         )
     })?;
+    service.align_origin(origin);
     if service.pending_noises.len() >= MAX_PENDING {
         service.dropped_stimuli += 1;
     } else {
@@ -310,6 +315,7 @@ fn vector(payload: &Value, key: &str) -> Option<[f32; 3]> {
 
 fn step_inner(world: &mut World, state: &mut Perceptions, dt: f32) -> Result<()> {
     sync_settings(world, state)?;
+    state.align_origin(crate::ai::origin(world));
     let sensors: Vec<(Entity, PerceptionSensor)> = world
         .query::<(Entity, &PerceptionSensor)>()
         .iter(world)
@@ -576,7 +582,10 @@ fn write_blackboards(
         let target = best.and_then(|k| authored(world, k.subject));
         let writes: [(&Option<String>, Option<BbValue>); 3] = [
             (&keys.target, target.map(BbValue::Entity)),
-            (&keys.position, best.map(|k| BbValue::Vec3(k.position))),
+            (
+                &keys.position,
+                best.map(|k| BbValue::Vec3(state.absolute(k.position))),
+            ),
             (
                 &keys.sensed,
                 Some(BbValue::Bool(best.is_some_and(|k| k.sensed))),
