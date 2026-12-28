@@ -14,6 +14,84 @@ fn control(epoch: u64, action: Action) -> Api {
 }
 
 #[test]
+fn reload_and_play_after_stop_get_fresh_handler_registrations() {
+    use crate::browser_play::launcher_tests::{prepare, start, wait_for};
+    // Isolate the game's real, process-wide handler registry from editor tests.
+    if let Some(ready) = std::env::var_os("ENGINE_GENERATION_READY_FILE") {
+        start(Path::new(&ready));
+        registration_attempts(Path::new(&ready).parent().unwrap());
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let mut child = prepare(
+        dir.path(),
+        "browser_play::session::tests::reload_and_play_after_stop_get_fresh_handler_registrations",
+    );
+    let _launcher = child.start_with_lifetime_pipe().unwrap();
+    assert!(wait_for(|| child.try_wait().unwrap().is_some()));
+    assert!(child.stop().unwrap().success);
+}
+
+fn registration_attempts(root: &Path) {
+    use crate::runtime_entry::play_channel::{ChannelError, register};
+    use engine_core::{EngineApp, Error};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    static RELEASED: AtomicUsize = AtomicUsize::new(0);
+    struct Capture;
+    impl Drop for Capture {
+        fn drop(&mut self) {
+            RELEASED.fetch_add(1, Ordering::Relaxed);
+        }
+    }
+    fn configure(_: &mut EngineApp) -> engine_core::Result<()> {
+        let capture = Capture;
+        register(
+            "game.add",
+            Box::new(move |_, body| {
+                let _keep_alive = &capture;
+                body.as_u64()
+                    .map(|n| (n + 1).into())
+                    .ok_or_else(|| "a number".into())
+            }),
+        )
+        .map_err(|e| Error::msg(e.to_string()))?;
+        assert_eq!(
+            register("game.add", Box::new(|_, body| Ok(body))),
+            Err(ChannelError::Taken)
+        );
+        Ok(())
+    }
+    let mut session = session(root);
+    std::fs::write(&session.source.manifest,
+        r#"{"schema":1,"name":"browser","startup_scene":"main.scene.json","assets":[],"inputActions":{}}"#).unwrap();
+    std::fs::write(
+        root.join("main.scene.json"),
+        r#"{"schema":1,"scene_id":"scene:main","entities":[]}"#,
+    )
+    .unwrap();
+    std::fs::create_dir(&session.source.saves).unwrap();
+    session.source.configure = configure;
+    drop(session.source.load_runtime().unwrap());
+    // Exercise the real restart commands but deliberately fail before GPU setup.
+    session.source.configure = |app| {
+        configure(app)?;
+        Err(Error::msg("stop before graphics"))
+    };
+    for (attempt, action) in [(2, Action::Reload), (3, Action::Play)] {
+        session.control(Action::Stop).unwrap();
+        assert_eq!(
+            session.control(action).unwrap_err().to_string(),
+            "stop before graphics"
+        );
+        assert_eq!(RELEASED.load(Ordering::Relaxed), attempt);
+    }
+    session.source.configure = configure;
+    drop(session.source.load_runtime().unwrap());
+    assert_eq!(RELEASED.load(Ordering::Relaxed), 4);
+}
+
+#[test]
 fn only_one_controller_can_end_a_session_and_stale_commands_are_ignored() {
     let dir = tempfile::tempdir().unwrap();
     let mut session = session(dir.path());
