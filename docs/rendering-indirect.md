@@ -312,7 +312,9 @@ weight; absent global data blends against the existing constant ambient instead,
 the sky of the view's atmosphere if it has one
 ([rendering-atmosphere.md](rendering-atmosphere.md#sky-light-on-surfaces)).
 Large meshes do not interpolate across several probes, and reflection parallax is
-not box-corrected. A missing environment is different from an explicit zero-intensity
+not box-corrected.
+The probe blend weight of a built-in draw travels in its instance record (`params.y`, high 16 bits), so draws that differ only in weight share a material and a batch; custom materials keep their weights in the material uniform and share a batch only when equal.
+A missing environment is different from an explicit zero-intensity
 one: missing data retains legacy ambient; zero intensity intentionally supplies dark
 indirect lighting. Finite input validation does not guarantee arbitrary accumulated
 lighting fits the final half-float HDR target; callers still choose sensible exposure.
