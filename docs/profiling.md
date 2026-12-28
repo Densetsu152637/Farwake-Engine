@@ -161,7 +161,9 @@ wgpu's noop backend and fails when a count rises above the committed `BASELINE`:
 - draw calls and instances of a frame; the draw calls include the fullscreen draws of the
   built-in output, SSR, decal, post and tonemap passes (`ViewReport::fullscreen_draws`, counted
   where the pass issues them),
-- heap allocations of the rendering thread in a frame (the fewest of eight frames).
+- heap allocations on the rendering thread, using the median of eight frames.
+  Averaging the two middle counts keeps an extra allocation on alternate frames
+  visible while limiting the effect of a single allocation spike.
 
 It runs in `cargo test --workspace` and needs no graphics adapter; it fails, never skips, when a
 counter does not work. Alone:
