@@ -1,0 +1,275 @@
+//! Spatial queries over a [`NavMesh`]: corners, projection, raycast, random points and edge
+//! distance. Each honours a [`NavFilter`]; dynamic obstacles of an overlay are not consulted.
+use super::areas::Rules;
+use super::{NavFilter, NavLocation, NavMesh, QuerySettings, valid_point};
+use crate::error::{Error, Result, ensure};
+use glam::Vec2;
+use std::collections::{BTreeSet, VecDeque};
+
+const SIDES: [[i32; 2]; 4] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+/// The outcome of [`NavMesh::raycast`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct NavRaycast {
+    /// Whether the ray left the walkable surface before reaching its end.
+    pub hit: bool,
+    /// The point where the ray stopped, on the mesh.
+    pub position: [f32; 3],
+    /// XZ normal of the edge that was hit, facing back into the mesh; zero without a hit.
+    pub normal: [f32; 2],
+    /// Fraction of the requested XZ segment that was walked, `0..=1`.
+    pub fraction: f32,
+}
+/// The nearest edge of the walkable surface, from [`NavMesh::distance_to_edge`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct NavEdge {
+    /// XZ distance from the projected position to the edge.
+    pub distance: f32,
+    /// The closest point of the edge.
+    pub position: [f32; 3],
+}
+
+fn splitmix(state: &mut u64) -> u64 {
+    *state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    let mut z = *state;
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+/// A fraction in `0..1`.
+fn unit(state: &mut u64) -> f32 {
+    (splitmix(state) >> 40) as f32 / (1_u64 << 24) as f32
+}
+
+impl NavMesh {
+    /// The four corners of every baked polygon, in polygon order, for debug drawing and
+    /// sampling.
+    pub fn polygon_corners(&self) -> impl ExactSizeIterator<Item = [[f32; 3]; 4]> + '_ {
+        (0..self.polygons.len()).map(|i| self.corners_of(i))
+    }
+    /// The area of polygon `polygon`, if it exists.
+    pub fn polygon_area(&self, polygon: usize) -> Option<u8> {
+        self.polygons.get(polygon).map(|p| p.area)
+    }
+    fn cell_min(&self, polygon: usize) -> Vec2 {
+        let cell = self.polygons[polygon].cell;
+        Vec2::new(cell[0] as f32, cell[1] as f32) * self.settings.cell_size
+    }
+    pub(super) fn corners_of(&self, polygon: usize) -> [[f32; 3]; 4] {
+        let min = self.cell_min(polygon);
+        let s = self.settings.cell_size;
+        [
+            min,
+            min + Vec2::new(s, 0.),
+            min + Vec2::splat(s),
+            min + Vec2::new(0., s),
+        ]
+        .map(|v| self.polygons[polygon].point(v))
+    }
+    /// The linked neighbour across side `side` of `polygon` that the rules let a path enter.
+    fn neighbor(&self, polygon: usize, side: [i32; 2], rules: &Rules) -> Option<usize> {
+        let cell = self.polygons[polygon].cell;
+        self.polygons[polygon].links.iter().copied().find(|&n| {
+            let other = &self.polygons[n];
+            other.cell == [cell[0] + side[0], cell[1] + side[1]] && rules.passable(other.area)
+        })
+    }
+    /// Polygons connected to `start` under the rules.
+    fn reachable(&self, start: usize, rules: &Rules, limit: usize) -> Result<BTreeSet<usize>> {
+        let mut seen = BTreeSet::from([start]);
+        let mut queue = VecDeque::from([start]);
+        while let Some(node) = queue.pop_front() {
+            for side in SIDES {
+                if let Some(next) = self.neighbor(node, side, rules)
+                    && seen.insert(next)
+                {
+                    ensure!(
+                        seen.len() <= limit.max(1),
+                        Error::LimitExceeded("navigation reachability budget exceeded")
+                    );
+                    queue.push_back(next);
+                }
+            }
+        }
+        Ok(seen)
+    }
+    /// Projects (samples) `position` onto the closest polygon the filter may walk, within
+    /// `query.max_distance`.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`NavMesh::nearest`] and [`NavFilter::validate`].
+    pub fn project(
+        &self,
+        position: [f32; 3],
+        query: QuerySettings,
+        filter: &NavFilter,
+    ) -> Result<Option<NavLocation>> {
+        let rules = Rules::new(self, filter)?;
+        self.nearest_filtered(position, query, |i| !rules.passable(self.polygons[i].area))
+    }
+    /// Walks the surface in a straight XZ line from `start` (projected onto the mesh) towards
+    /// `end` and reports where it first leaves the walkable area. `None` when `start` is off
+    /// the mesh.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`NavMesh::project`]; [`Error::Invalid`] for an invalid `end`;
+    /// [`Error::LimitExceeded`] after more than `query.max_expansions` polygons.
+    pub fn raycast(
+        &self,
+        start: [f32; 3],
+        end: [f32; 3],
+        query: QuerySettings,
+        filter: &NavFilter,
+    ) -> Result<Option<NavRaycast>> {
+        ensure!(
+            valid_point(end),
+            Error::Invalid("invalid navigation position")
+        );
+        let Some(from) = self.project(start, query, filter)? else {
+            return Ok(None);
+        };
+        let rules = Rules::new(self, filter)?;
+        let origin = Vec2::new(from.position[0], from.position[2]);
+        let delta = Vec2::new(end[0], end[2]) - origin;
+        let s = self.settings.cell_size;
+        let mut polygon = from.polygon;
+        for _ in 0..=query.max_expansions {
+            let cell = self.polygons[polygon].cell;
+            let boundary = |axis: usize| {
+                let d = delta[axis];
+                if d == 0. {
+                    return f32::INFINITY;
+                }
+                let edge = (cell[axis] + i32::from(d > 0.)) as f32 * s;
+                ((edge - origin[axis]) / d).max(0.)
+            };
+            let (tx, tz) = (boundary(0), boundary(1));
+            let t = tx.min(tz);
+            if t >= 1. {
+                return Ok(Some(NavRaycast {
+                    hit: false,
+                    position: self.polygons[polygon].point(origin + delta),
+                    normal: [0.; 2],
+                    fraction: 1.,
+                }));
+            }
+            let side = if tx <= tz {
+                [if delta.x > 0. { 1 } else { -1 }, 0]
+            } else {
+                [0, if delta.y > 0. { 1 } else { -1 }]
+            };
+            match self.neighbor(polygon, side, &rules) {
+                Some(next) => polygon = next,
+                None => {
+                    return Ok(Some(NavRaycast {
+                        hit: true,
+                        position: self.polygons[polygon].point(origin + delta * t),
+                        normal: [-side[0] as f32, -side[1] as f32],
+                        fraction: t,
+                    }));
+                }
+            }
+        }
+        Err(Error::LimitExceeded("navigation raycast budget exceeded"))
+    }
+    /// A pseudo-random point within XZ `radius` of `center` on the surface connected to it,
+    /// determined by `seed` alone. `None` when `center` is off the mesh.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`NavMesh::project`]; [`Error::Invalid`] when `radius` is outside
+    /// `0..=100_000`; [`Error::LimitExceeded`] when more than `query.max_expansions` polygons
+    /// are connected.
+    pub fn random_reachable_point(
+        &self,
+        center: [f32; 3],
+        radius: f32,
+        seed: u64,
+        query: QuerySettings,
+        filter: &NavFilter,
+    ) -> Result<Option<NavLocation>> {
+        ensure!(
+            radius.is_finite() && (0.0..=100_000.).contains(&radius),
+            Error::Invalid("invalid navigation radius")
+        );
+        let Some(from) = self.project(center, query, filter)? else {
+            return Ok(None);
+        };
+        let rules = Rules::new(self, filter)?;
+        let c = Vec2::new(from.position[0], from.position[2]);
+        let s = self.settings.cell_size;
+        let near: Vec<usize> = self
+            .reachable(from.polygon, &rules, query.max_expansions)?
+            .into_iter()
+            .filter(|&i| {
+                let min = self.cell_min(i);
+                c.clamp(min, min + Vec2::splat(s)).distance(c) <= radius
+            })
+            .collect();
+        let mut state = seed;
+        for _ in 0..64 {
+            if near.is_empty() {
+                break;
+            }
+            let polygon = near[(splitmix(&mut state) % near.len() as u64) as usize];
+            let p = self.cell_min(polygon) + Vec2::new(unit(&mut state), unit(&mut state)) * s;
+            if p.distance(c) <= radius {
+                return Ok(Some(NavLocation {
+                    polygon,
+                    position: self.polygons[polygon].point(p),
+                }));
+            }
+        }
+        Ok(Some(from))
+    }
+    /// The closest edge of the surface connected to `position`, measured on XZ. `None` when
+    /// `position` is off the mesh.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`NavMesh::project`]; [`Error::LimitExceeded`] when more than
+    /// `query.max_expansions` polygons are connected.
+    pub fn distance_to_edge(
+        &self,
+        position: [f32; 3],
+        query: QuerySettings,
+        filter: &NavFilter,
+    ) -> Result<Option<NavEdge>> {
+        let Some(from) = self.project(position, query, filter)? else {
+            return Ok(None);
+        };
+        let rules = Rules::new(self, filter)?;
+        let p = Vec2::new(from.position[0], from.position[2]);
+        let mut best: Option<NavEdge> = None;
+        for polygon in self.reachable(from.polygon, &rules, query.max_expansions)? {
+            let min = self.cell_min(polygon);
+            let s = self.settings.cell_size;
+            for side in SIDES {
+                if self.neighbor(polygon, side, &rules).is_some() {
+                    continue;
+                }
+                let (a, b) = match side {
+                    [1, 0] => (min + Vec2::new(s, 0.), min + Vec2::splat(s)),
+                    [-1, 0] => (min, min + Vec2::new(0., s)),
+                    [0, 1] => (min + Vec2::new(0., s), min + Vec2::splat(s)),
+                    _ => (min, min + Vec2::new(s, 0.)),
+                };
+                let edge = b - a;
+                let q = a + edge * ((p - a).dot(edge) / edge.length_squared()).clamp(0., 1.);
+                let distance = q.distance(p);
+                if best.is_none_or(|e| distance < e.distance) {
+                    best = Some(NavEdge {
+                        distance,
+                        position: self.polygons[polygon].point(q),
+                    });
+                }
+            }
+        }
+        Ok(best)
+    }
+}
+
+#[cfg(test)]
+mod tests;

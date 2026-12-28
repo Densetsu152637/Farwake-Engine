@@ -6,6 +6,7 @@ use crate::{
     registry::{Annotations, Tool, ToolContext, ToolFailure, ToolOutcome, ToolResult},
     schema::{self, Args},
 };
+use engine_navigation::{NavFilter, NavOverlay};
 use engine_project::simulation::{BakeSettings, Obstacle, QuerySettings};
 use serde_json::{Map, Value, json};
 use std::{io::Write, path::Path};
@@ -74,6 +75,17 @@ pub(super) fn tools() -> Vec<Box<dyn Tool>> {
                                 "Optional query limits: snap distance and search budgets.",
                             ),
                         ),
+                        (
+                            "filter",
+                            described(
+                                nav_filter(),
+                                "Optional area filter: areas to include or exclude and cost overrides.",
+                            ),
+                        ),
+                        (
+                            "partial",
+                            json!({"type":"boolean","default":false,"description":"For an unreachable goal, return the path to the closest reachable point."}),
+                        ),
                     ],
                     &["path", "start", "goal"],
                 ),
@@ -81,6 +93,7 @@ pub(super) fn tools() -> Vec<Box<dyn Tool>> {
                     ("status", json!({"type":"string"})),
                     ("points", json!({"type":"array"})),
                     ("polygons", json!({"type":"integer"})),
+                    ("partial", json!({"type":"boolean"})),
                 ]),
                 annotations: Annotations::READ_ONLY,
                 access: AccessLevel::Read,
@@ -118,6 +131,34 @@ fn bake_settings() -> Value {
             (
                 "max_step",
                 json!({"type":"number","minimum":0,"maximum":100,"default":0.3}),
+            ),
+            (
+                "areas",
+                json!({"type":"array","maxItems":32,"items":schema::object(vec![("id",area_id()),("cost",area_cost()),("blocked",json!({"type":"boolean"}))],&["id"])}),
+            ),
+            (
+                "area_volumes",
+                json!({"type":"array","maxItems":4096,"items":schema::object(vec![("area",area_id()),("min",vector("Minimum world-space corner [x, y, z]")),("max",vector("Maximum world-space corner [x, y, z]"))],&["area","min","max"])}),
+            ),
+        ],
+        &[],
+    )
+}
+fn area_id() -> Value {
+    json!({"type":"integer","minimum":0,"maximum":255})
+}
+fn area_cost() -> Value {
+    json!({"type":"number","minimum":0.01,"maximum":1000})
+}
+fn nav_filter() -> Value {
+    let ids = || json!({"type":"array","maxItems":32,"items":area_id()});
+    schema::object(
+        vec![
+            ("include", ids()),
+            ("exclude", ids()),
+            (
+                "costs",
+                json!({"type":"array","maxItems":32,"items":schema::object(vec![("area",area_id()),("cost",area_cost())],&["area","cost"])}),
             ),
         ],
         &[],
@@ -257,11 +298,21 @@ fn query(cx: &ToolContext<'_>, args: &Map<String, Value>) -> ToolOutcome {
         Path::new(Args(args).string("path")?),
     )
     .map_err(ToolFailure::from)?;
-    let result = mesh.find_path(start, goal, query).map_err(|e| {
-        ToolFailure::from(engine_project::Error::new(
-            "navigation.query",
-            e.to_string(),
-        ))
-    })?;
-    Ok(ToolResult::new(super::clean(&result)))
+    let filter: NavFilter = decode(args.get("filter").cloned().unwrap_or(json!({})), "filter")?;
+    let partial: bool = decode(
+        args.get("partial").cloned().unwrap_or(json!(false)),
+        "partial",
+    )?;
+    let overlay = NavOverlay::new(&mesh);
+    let search = mesh
+        .find_route_filtered(start, goal, query, Some(&overlay), &filter, partial)
+        .map_err(|e| {
+            ToolFailure::from(engine_project::Error::new(
+                "navigation.query",
+                e.to_string(),
+            ))
+        })?;
+    let mut result = super::clean(&search.route.path);
+    result["partial"] = json!(search.partial);
+    Ok(ToolResult::new(result))
 }

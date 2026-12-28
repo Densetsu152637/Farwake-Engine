@@ -2,7 +2,8 @@
 use super::errors::{invalid, mapped};
 use crate::Result;
 pub use engine_navigation::{
-    BakeInput, BakeSettings, NavLocation, NavMesh, NavPath, Obstacle, QuerySettings,
+    AreaCost, AreaDefinition, AreaVolume, BakeInput, BakeSettings, NavFilter, NavLocation, NavMesh,
+    NavOverlay, NavPath, Obstacle, QuerySettings,
 };
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;

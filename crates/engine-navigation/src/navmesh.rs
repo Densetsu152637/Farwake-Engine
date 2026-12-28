@@ -7,11 +7,15 @@ use std::{
     collections::{BTreeMap, BinaryHeap},
 };
 
+mod areas;
 mod bake;
 mod funnel;
 mod overlay;
+mod queries;
+pub use areas::*;
 pub use bake::bake;
 pub use overlay::*;
+pub use queries::{NavEdge, NavRaycast};
 
 /// Most polygons (and XZ cells) a baked [`NavMesh`] may hold.
 pub const MAX_POLYGONS: usize = 65_536;
@@ -31,6 +35,12 @@ pub struct BakeSettings {
     pub max_slope_degrees: f32,
     /// Largest height difference an agent can step across between cells, `0..=100`.
     pub max_step: f32,
+    /// Area types of the mesh (at most [`MAX_AREAS`]).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub areas: Vec<AreaDefinition>,
+    /// Boxes that assign area types to floors (at most [`MAX_AREA_VOLUMES`]).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub area_volumes: Vec<AreaVolume>,
 }
 impl Default for BakeSettings {
     fn default() -> Self {
@@ -40,6 +50,8 @@ impl Default for BakeSettings {
             agent_height: 1.8,
             max_slope_degrees: 45.,
             max_step: 0.3,
+            areas: Vec::new(),
+            area_volumes: Vec::new(),
         }
     }
 }
@@ -144,6 +156,7 @@ struct Polygon {
     plane: [f32; 3],
     /// Lowest overhead surface over this cell, including partial ceilings.
     ceiling: f64,
+    area: u8,
     links: Vec<usize>,
 }
 impl Polygon {
@@ -199,27 +212,11 @@ impl NavMesh {
         let p = Vec3::from(position);
         let mut best = None;
         let mut distance = query.max_distance * query.max_distance;
-        for (index, polygon) in self.polygons.iter().enumerate() {
+        for index in 0..self.polygons.len() {
             if skip(index) {
                 continue;
             }
-            let min =
-                Vec2::new(polygon.cell[0] as f32, polygon.cell[1] as f32) * self.settings.cell_size;
-            let size = self.settings.cell_size;
-            let corners = [
-                min,
-                min + Vec2::new(size, 0.),
-                min + Vec2::splat(size),
-                min + Vec2::new(0., size),
-            ]
-            .map(|v| Vec3::from(polygon.point(v)));
-            let a = closest_triangle(p, corners[0], corners[1], corners[2]);
-            let b = closest_triangle(p, corners[0], corners[2], corners[3]);
-            let candidate = if a.distance_squared(p) <= b.distance_squared(p) {
-                a
-            } else {
-                b
-            };
+            let candidate = self.closest_on(index, p);
             let d = candidate.distance_squared(p);
             if d <= distance {
                 distance = d;
@@ -231,7 +228,19 @@ impl NavMesh {
         }
         Ok(best)
     }
+    /// The point of polygon `index` closest to `p`.
+    fn closest_on(&self, index: usize, p: Vec3) -> Vec3 {
+        let corners = self.corners_of(index).map(Vec3::from);
+        let a = closest_triangle(p, corners[0], corners[1], corners[2]);
+        let b = closest_triangle(p, corners[0], corners[2], corners[3]);
+        if a.distance_squared(p) <= b.distance_squared(p) {
+            a
+        } else {
+            b
+        }
+    }
     /// Finds a funnel-smoothed path from `start` to `goal`, each snapped to the mesh first.
+    /// A mesh with area types prices and forbids them as [`NavMesh::find_route`] does.
     ///
     /// # Errors
     ///
@@ -250,6 +259,9 @@ impl NavMesh {
         );
         if self.polygons.len() > query.max_polygons {
             return Ok(NavPath::BudgetExceeded);
+        }
+        if !self.settings.areas.is_empty() {
+            return Ok(self.find_route(start, goal, query, None)?.path);
         }
         let (Some(start), Some(goal)) = (self.nearest(start, query)?, self.nearest(goal, query)?)
         else {

@@ -41,8 +41,7 @@ different slopes inside a cell can leave a conservative hole; align surface
 changes/steps with the raster or use smaller cells. Coplanarity/overlap tests
 use small floating-point tolerances; coverage never deliberately fills an
 unresolved hole. Numerical ambiguity can conservatively reject usable cells.
-Off-mesh jumps, swimming, dynamic carving, local crowd avoidance and automatic
-physics obstacle extraction are not supplied.
+Swimming is not supplied.
 
 Limits are 65,536 vertices, 32,768 triangles, 4,096 obstacles, 65,536 occupied
 XZ cells/polygons, eight layers and 128 clipped fragments per cell (262,144
@@ -73,6 +72,32 @@ possible corridor. The query defaults are `max_distance: 2`,
 `max_points` bounds intermediate portal crossings as well as returned points;
 use a larger limit for long corridors. Funnel restarts have a four-million
 operation ceiling. Queries do not return partial paths on exhaustion.
+
+## Areas, filters and partial paths
+
+`BakeSettings.areas` defines up to 32 area types as `{"id":1,"cost":4,"blocked":false}`:
+`cost` (`0.01..=1000`) multiplies the cost of entering a polygon of the area and
+`blocked` areas are walked only by queries that include them. `area_volumes` (at most
+4,096 boxes, `{"area":1,"min":[..],"max":[..]}`) give the floors they touch an area;
+later volumes win and uncovered floors are area 0. Documents without areas bake and
+route as before. Invalid costs, duplicate ids and undefined ids are `Error::Invalid`;
+too many definitions are `Error::LimitExceeded`.
+
+A `NavFilter` (`include`, `exclude`, `costs`; at most 32 entries each) adjusts one query.
+`NavMesh::find_route_filtered(start, goal, query, overlay, filter, partial)` returns a
+`FilteredRoute`. With `partial`, an unreachable goal yields the route to the reachable
+point closest to it and `partial: true`; an exhausted query budget stays
+`BudgetExceeded`.
+
+Spatial queries, each under a filter (dynamic overlay obstacles are not consulted):
+
+| Call | Result |
+| --- | --- |
+| `project` | closest walkable point within `max_distance` |
+| `raycast` | where a straight XZ walk first leaves the surface, with edge normal |
+| `random_reachable_point` | seeded point in a radius on the connected surface |
+| `distance_to_edge` | closest border of the connected surface |
+| `polygon_corners`, `polygon_area` | baked quads for debug drawing and sampling |
 
 ## Project assets and runtime callbacks
 
@@ -141,14 +166,16 @@ Crowd steering, runtime obstacle carving, off-mesh links and formations are docu
 
 With write access, `navigation_bake` accepts `meshes` (asset IDs), `output`
 (new project-relative JSON file in an existing directory), optional `settings`
-and `obstacles`. It validates/bakes before publishing the file and never
+and `obstacles` (`settings` may hold `areas` and `area_volumes`). It validates/bakes before publishing the file and never
 overwrites an existing path. It returns polygon count, content hash and a
 manifest asset entry with a placeholder ID. Add that entry to `project.json`
 using normal revision/hash-aware `file_write`, choosing a unique asset ID.
 The manifest is not silently changed by baking. Source data is copied into the
 document; rebake after source edits.
 
-Read-only `navigation_query` accepts `path`, `start`, `goal`, and optional `query`.
+Read-only `navigation_query` accepts `path`, `start`, `goal`, and optional `query`,
+`filter` (a `NavFilter`) and `partial` (return the path to the closest reachable point;
+the result's `partial` says whether it stops short).
 It can query the generated file before manifest registration. Both tools use
 the shared project/navigation APIs, reject traversal/protected paths and do not
 compile or execute game code. Asset discovery accepts navigation kinds and

@@ -108,3 +108,34 @@ fn bake_is_write_gated_confined_and_never_overwrites() {
     assert_eq!(write(dir.path(), "navigation_bake", args)["ok"], false);
     assert!(!dir.path().join("assets/invalid.json").exists());
 }
+#[test]
+fn mcp_query_honours_area_filters_and_partial_paths() {
+    let dir = nav_fixture();
+    let args = json!({"meshes":["asset:mesh"],"output":"assets/nav.json","settings":{
+        "areas":[{"id":1,"blocked":true}],
+        "area_volumes":[{"area":1,"min":[4,-1,-1],"max":[6,1,11]}]}});
+    let result = write(dir.path(), "navigation_bake", args);
+    assert_eq!(result["ok"], true, "{result}");
+    let query = |extra: serde_json::Value| {
+        let mut args = json!({"path":"assets/nav.json","start":[2,0,5],"goal":[8,0,5]});
+        args.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        data(dir.path(), "navigation_query", args)
+    };
+    assert_eq!(query(json!({}))["status"], "unreachable");
+    let included = query(json!({"filter":{"include":[1]}}));
+    assert_eq!(included["status"], "reached", "{included}");
+    assert_eq!(included["partial"], false);
+    let partial = query(json!({"partial":true}));
+    assert_eq!(partial["status"], "reached", "{partial}");
+    assert_eq!(partial["partial"], true);
+    assert!(
+        partial["points"].as_array().unwrap().last().unwrap()[0]
+            .as_f64()
+            .unwrap()
+            <= 4.0
+    );
+    let bad = query(json!({"filter":{"costs":[{"area":1,"cost":0}]}}));
+    assert_eq!(bad["ok"], false, "{bad}");
+}

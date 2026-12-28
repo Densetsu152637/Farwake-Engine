@@ -174,6 +174,7 @@ pub fn bake(input: &BakeInput) -> Result<NavMesh> {
                 cell: *cell,
                 plane,
                 ceiling,
+                area: area_of(plane, &square, settings),
                 links: Vec::new(),
             });
         }
@@ -184,6 +185,26 @@ pub fn bake(input: &BakeInput) -> Result<NavMesh> {
         polygons,
         settings: settings.clone(),
     })
+}
+
+/// The area of the floor of `plane` in the cell `square`: the last volume that touches it.
+fn area_of(plane: [f32; 3], square: &[Vec2; 4], settings: &BakeSettings) -> u8 {
+    let heights = square.map(|p| height(plane, p));
+    let low = heights.iter().copied().fold(f32::INFINITY, f32::min);
+    let high = heights.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+    settings
+        .area_volumes
+        .iter()
+        .rev()
+        .find(|v| {
+            v.min[0] < square[2].x
+                && v.max[0] > square[0].x
+                && v.min[2] < square[2].y
+                && v.max[2] > square[0].y
+                && v.min[1] <= high + 0.0001
+                && v.max[1] >= low - 0.0001
+        })
+        .map_or(DEFAULT_AREA, |v| v.area)
 }
 
 /// The lowest overhead surface over a floor of `plane` in the cell `square`, or `None`
@@ -268,6 +289,7 @@ fn validate_input(input: &BakeInput) -> Result<()> {
             && (0.0..=100.).contains(&settings.max_step),
         Error::Invalid("invalid navigation bake settings")
     );
+    super::areas::validate_areas(&settings.areas, &settings.area_volumes)?;
     ensure!(
         !input.vertices.is_empty() && !input.triangles.is_empty(),
         Error::Invalid("navigation geometry is empty")
