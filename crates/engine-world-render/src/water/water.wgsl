@@ -211,10 +211,11 @@ fn water_output(position: vec3<f32>, follow: bool) -> Output {
     out.world = world.xyz;
     out.normal = normalize((water.world_from_local * vec4<f32>(normal, 0.0)).xyz);
     out.foam = foam;
-    // The level-of-detail grid reaches past the far plane: keep it just in front, so the
-    // ocean meets the horizon.
+    // Keep coverage beyond the far plane. The fragment shader resolves the true
+    // depth across triangles straddling it, where interpolating clamped Z would
+    // pull the horizon in front of visible geometry.
     if follow && effects.lod.y > 0.0 && out.position.w > 0.0 {
-        out.position.z = min(out.position.z, out.position.w * 0.999999);
+        out.position.z = min(out.position.z, out.position.w);
     }
     return out;
 }
@@ -236,7 +237,16 @@ fn water_output(position: vec3<f32>, follow: bool) -> Output {
     }
 }
 
+fn surface_depth(input: Output) -> f32 {
+    if effects.lod.y > 0.0 {
+        let clip = engine_view.clip_from_world * vec4<f32>(input.world, 1.0);
+        return clamp(clip.z / clip.w, 0.0, 1.0);
+    }
+    return input.position.z;
+}
+
 struct Separator {
+    @builtin(frag_depth) surface: f32,
     @location(0) depth: vec4<f32>,
     @location(1) absorption_rg: vec4<f32>,
     @location(2) absorption_b: vec4<f32>,
@@ -247,11 +257,13 @@ struct Separator {
 // Zero encodes a hole in the surface, including a hull or a cave.
 @fragment fn fs_separator(input: Output, @builtin(front_facing) front: bool) -> Separator {
     if excluded(input.world) { discard; }
-    let word = bitcast<u32>(input.position.z) + 1u;
+    let depth = surface_depth(input);
+    let word = bitcast<u32>(depth) + 1u;
     // From below the surface the transmitted layer is in air. The underwater
     // pass handles the path from the camera to the interface.
     let sigma = select(vec3<f32>(0.0), min(water.absorption.rgb, vec3<f32>(65504.0)), front);
     return Separator(
+        depth,
         unpack4x8unorm(word),
         unpack4x8unorm(pack2x16float(sigma.rg)),
         unpack4x8unorm(pack2x16float(vec2<f32>(sigma.b, 0.0)))
@@ -313,6 +325,23 @@ fn traced_reflection(origin: vec3<f32>, direction: vec3<f32>) -> vec4<f32> {
     return vec4<f32>(0.0);
 }
 
+// Every tap with nonzero filter weight must be behind the surface. Window
+// depth also orders parallel rays correctly in an orthographic camera.
+fn blocked_tap(uv: vec2<f32>, depth: f32) -> bool {
+    let size = textureDimensions(scene_depth);
+    let centre = uv * vec2<f32>(size) - vec2<f32>(0.5);
+    let lower = vec2<i32>(floor(centre));
+    let upper = vec2<i32>(ceil(centre));
+    let last = vec2<i32>(size) - vec2<i32>(1);
+    for (var y = lower.y; y <= upper.y; y++) {
+        for (var x = lower.x; x <= upper.x; x++) {
+            let pixel = clamp(vec2<i32>(x, y), vec2<i32>(0), last);
+            if textureLoad(scene_depth, pixel, 0) < depth { return true; }
+        }
+    }
+    return false;
+}
+
 struct RefractedScene {
     uv: vec2<f32>,
     color: vec3<f32>,
@@ -323,20 +352,15 @@ struct RefractedScene {
 }
 
 fn refracted_scene(input: Output, n: vec3<f32>, v: vec3<f32>, front: bool) -> RefractedScene {
-    let camera = engine_camera_position();
     let size = vec2<f32>(textureDimensions(scene_depth));
     let uv = input.position.xy / size;
-    let water_distance = distance(camera, input.world);
-    // Refraction: offset the scene lookup along the surface slope; reject samples in front
-    // of the water.
+    // Reject both displaced layers together at a solid foreground edge.
     var suv = clamp(uv + n.xz * water.shallow.w * 0.05, vec2<f32>(0.0), vec2<f32>(1.0));
-    var depth = depth_at(suv);
-    var behind = world_at(suv, depth);
-    if depth < 1.0 && distance(camera, behind) < water_distance {
+    if any(suv != uv) && blocked_tap(suv, surface_depth(input)) {
         suv = uv;
-        depth = depth_at(suv);
-        behind = world_at(suv, depth);
     }
+    let depth = depth_at(suv);
+    let behind = world_at(suv, depth);
     var scene = textureSampleLevel(scene_color, linear_clamp, suv, 0.0).rgb;
     let sky = depth >= 1.0;
     var thickness = select(distance(behind, input.world), 1000.0, sky);
@@ -359,16 +383,41 @@ fn refracted_scene(input: Output, n: vec3<f32>, v: vec3<f32>, front: bool) -> Re
     return RefractedScene(suv, scene, fog, behind, sky, thickness);
 }
 
-@fragment fn fs_main(input: Output, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
+fn water_view(world: vec3<f32>) -> vec3<f32> {
+    if engine_view.clip_from_view[3][3] > 0.5 { return engine_view.world_from_view[2].xyz; }
+    return normalize(engine_camera_position() - world);
+}
+
+// Intersect the camera ray with the foam layer in water-local metres. Test
+// the resulting point against both the real and refracted opaque depths.
+fn deep_foam(input: Output, ray: vec3<f32>, uv: vec2<f32>, lit: vec3<f32>, color: vec3<f32>) -> vec3<f32> {
+    let local_ray = (effects.local_from_world * vec4<f32>(ray, 0.0)).xyz;
+    if local_ray.y <= 1e-6 { return color; }
+    let travel = effects.field_info.y / local_ray.y;
+    let under = input.world - ray * travel;
+    let clip = engine_view.clip_from_world * vec4<f32>(under, 1.0);
+    let opaque = min(textureLoad(scene_depth, vec2<i32>(input.position.xy), 0), depth_at(uv));
+    if clip.w <= 0.0 || clip.z >= opaque * clip.w || excluded(under) { return color; }
+    let deep = field_sample((effects.local_from_world * vec4<f32>(under, 1.0)).xz).z;
+    let path = max(travel - excluded_length(input.world, under), 0.0);
+    let tint = exp(-water.absorption.xyz * path);
+    return mix(color, water.foam.rgb * lit * tint, clamp(deep * water.foam.w * 0.8, 0.0, 1.0));
+}
+
+struct WaterPixel {
+    @builtin(frag_depth) depth: f32,
+    @location(0) color: vec4<f32>,
+}
+
+@fragment fn fs_main(input: Output, @builtin(front_facing) front: bool) -> WaterPixel {
     if excluded(input.world) {
         discard;
     }
-    let camera = engine_camera_position();
     var n = normalize(input.normal);
     if !front {
         n = -n;
     }
-    let v = normalize(camera - input.world);
+    let v = water_view(input.world);
     let refracted = refracted_scene(input, n, v, front);
     let scene = refracted.color;
     let thickness = refracted.thickness;
@@ -438,16 +487,10 @@ fn refracted_scene(input: Output, n: vec3<f32>, v: vec3<f32>, front: bool) -> Re
         let local = (effects.local_from_world * vec4<f32>(input.world, 1.0)).xyz;
         surface_foam = max(surface_foam, field_sample(local.xz).y);
         if front {
-            // Deep foam hangs below the surface: looked up where the view ray reaches its
-            // depth, and dimmed and tinted by the water above it.
-            let depth_below = effects.field_info.y;
-            let under = input.world - v * (depth_below / max(v.y, 0.2));
-            let deep = field_sample((effects.local_from_world * vec4<f32>(under, 1.0)).xz).z;
-            let tint = exp(-water.absorption.xyz * depth_below);
-            color = mix(color, water.foam.rgb * lit * tint, clamp(deep * water.foam.w * 0.8, 0.0, 1.0));
+            color = deep_foam(input, v, refracted.uv, lit, color);
         }
     }
     let foam = clamp(surface_foam * water.foam.w, 0.0, 1.0);
     color = mix(color, water.foam.rgb * lit, foam);
-    return vec4<f32>(color * fog.a + fog.rgb, 1.0);
+    return WaterPixel(surface_depth(input), vec4<f32>(color * fog.a + fog.rgb, 1.0));
 }
