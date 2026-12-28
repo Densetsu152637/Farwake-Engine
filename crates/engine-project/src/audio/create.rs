@@ -228,12 +228,28 @@ pub fn load_clip(world: &World, id: &str) -> Result<Arc<Clip>> {
     if let Some(clip) = audio.clips.get(id) {
         return Ok(clip.clone());
     }
-    engine_audio::load_resident(
-        project.resolve_asset(id)?,
-        engine_audio::DecodeLimits::default(),
-        64 * 1024 * 1024,
+    let path = project.resolve_asset(id)?;
+    let limits = engine_audio::DecodeLimits::default();
+    engine_core::EngineApp::timed_load(
+        "audio",
+        &path,
+        || {
+            // The decoder reads the file as it decodes. While loads are timed, the file is read
+            // once first, so that the decode time is not the read time.
+            if engine_core::EngineApp::load_timing_enabled()
+                && path.metadata().is_ok_and(|data| data.is_file())
+                && let Ok(file) = std::fs::File::open(&path)
+            {
+                // A failed read is the decoder's to report.
+                let _ = std::io::copy(
+                    &mut std::io::Read::take(file, limits.max_file_bytes),
+                    &mut std::io::sink(),
+                );
+            }
+            Ok(())
+        },
+        |()| engine_audio::load_resident(&path, limits, 64 * 1024 * 1024).map_err(audio_error),
     )
-    .map_err(audio_error)
 }
 
 /// Native streamed file source, sharing regular handles, events, attachments and acoustics.

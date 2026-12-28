@@ -18,9 +18,15 @@ pub fn mapped(error: engine_foliage::Error) -> Error {
 pub fn load_foliage(project: &Project, id: &str) -> Result<FoliageAsset> {
     let asset = project.require_asset(id, "foliage")?;
     let path = crate::confined_file(&project.root, &asset.path)?;
-    let bytes = crate::schema::read_bounded(&path, engine_foliage::asset::MAX_FILE_BYTES as u64)?;
-    engine_foliage::asset::decode(&bytes)
-        .map_err(|e| Error::new(e.code, format!("foliage asset {id}: {}", e.message)))
+    engine_core::EngineApp::timed_load(
+        "foliage",
+        &path,
+        || crate::schema::read_bounded(&path, engine_foliage::asset::MAX_FILE_BYTES as u64),
+        |bytes| {
+            engine_foliage::asset::decode(&bytes)
+                .map_err(|e| Error::new(e.code, format!("foliage asset {id}: {}", e.message)))
+        },
+    )
 }
 
 pub(super) fn load_mesh(project: &Project, id: &str) -> Result<Arc<Mesh>> {

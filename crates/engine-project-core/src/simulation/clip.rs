@@ -159,7 +159,10 @@ impl ClipDocument {
 pub fn load_clip(project: &crate::Project, id: &str) -> Result<Arc<Clip>> {
     project.require_asset(id, "animation")?;
     let path = project.resolve_asset(id)?;
-    let document: ClipDocument =
-        serde_json::from_slice(&crate::schema::read_bounded(&path, 16 * 1024 * 1024)?)?;
-    document.into_clip()
+    engine_core::EngineApp::timed_load(
+        "animation",
+        &path,
+        || crate::schema::read_bounded(&path, 16 * 1024 * 1024),
+        |bytes| serde_json::from_slice::<ClipDocument>(&bytes)?.into_clip(),
+    )
 }

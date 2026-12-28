@@ -44,6 +44,12 @@ impl EngineApp {
         ENABLED.store(enabled, Ordering::Relaxed);
     }
 
+    /// Whether loads are timed, for a loader that reads its file only while they are.
+    #[must_use]
+    pub fn load_timing_enabled() -> bool {
+        ENABLED.load(Ordering::Relaxed)
+    }
+
     /// The kept load records, oldest first.
     #[must_use]
     pub fn load_timings() -> Vec<LoadTiming> {
