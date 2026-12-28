@@ -102,8 +102,9 @@ fn actual_editor_reload_uses_latest_snapshot_and_retains_game_on_compile_failure
     fs::write(&scene,r#"{"schema":1,"scene_id":"scene:main","entities":[{"id":"entity:player","name":"Player","components":{"Transform":{"position":[0,0,0]},"Script":{"asset":"asset:player"}}}]}"#).unwrap();
     let authored = fs::read(&scene).unwrap();
     let read_events = || fs::read_to_string(&events).unwrap_or_default();
-    let mut host = NativePlayHost::with_mode(PlayMode::Headless)
-        .with_target_dir(scratch.join("native-target"));
+    // Keep the reusable Cargo target shallow enough for MSVC's build-script objects.
+    let target = root().join("target/er");
+    let mut host = NativePlayHost::with_mode(PlayMode::Headless).with_target_dir(target);
     host.start(project(&manifest, 3.0)).unwrap();
     assert_eq!(settled(&mut host), PlayStatus::Running);
     wait_until(|| {
