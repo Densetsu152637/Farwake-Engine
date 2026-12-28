@@ -321,7 +321,6 @@ fn agents_with_different_area_filters_take_different_routes() {
     }
 }
 
-/// Smallest distance between the two agents crossing at (5, 5), and whether both arrived.
 #[test]
 fn a_failed_navigation_query_leaves_the_next_step_and_query_working() {
     let dir = plain(
@@ -335,6 +334,47 @@ fn a_failed_navigation_query_leaves_the_next_step_and_query_working() {
     assert!(navigation_map(runtime.app_mut().world_mut(), "nav").is_ok());
 }
 
+#[test]
+fn a_rejected_seventeenth_mesh_is_loaded_only_on_an_explicit_retry() {
+    let agents = (0..16)
+        .map(|i| {
+            agent(
+                &format!("walker{i}"),
+                [1., 0., 5.],
+                go([9., 0., 5.], json!({"navmesh":format!("floor{i}")})),
+            )
+        })
+        .collect();
+    let dir = plain(OPEN, agents);
+    let path = dir.path().join("project.json");
+    let mut manifest: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    let assets = manifest["assets"].as_array_mut().unwrap();
+    for i in 0..16 {
+        let file = format!("floor{i}.json");
+        fs::copy(dir.path().join("navigation.json"), dir.path().join(&file)).unwrap();
+        assets.push(json!({"id":format!("floor{i}"),"kind":"navigation","path":file}));
+    }
+    fs::write(path, manifest.to_string()).unwrap();
+
+    let mut runtime = start(&dir);
+    let error = navigation_map(runtime.app_mut().world_mut(), "nav").unwrap_err();
+    assert_eq!(error.diagnostics[0].code, "simulation.invalid");
+    assert!(error.diagnostics[0].message.contains("mesh cache capacity"));
+    // Free a slot before the next step. A retained query would silently fill it.
+    let last = runtime.entity("walker15").unwrap();
+    runtime
+        .app_mut()
+        .world_mut()
+        .entity_mut(last)
+        .remove::<NavigationAgent>();
+    tick(&mut runtime);
+    assert!(pos(&runtime, "walker0")[0] > 1.);
+    let world = runtime.app_mut().world_mut();
+    assert!(world.resource::<NavigationService>().map("nav").is_none());
+    navigation_map(world, "nav").unwrap();
+}
+
+/// Smallest distance between the two agents crossing at (5, 5), and whether both arrived.
 fn crossing(avoidance: bool) -> (f32, bool) {
     let extra = json!({"avoidance":avoidance,"radius":0.4});
     let dir = plain(

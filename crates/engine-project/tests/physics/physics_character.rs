@@ -312,7 +312,7 @@ fn native_jump_api_leaves_the_ground_and_lands_again() {
 }
 
 #[test]
-fn characters_must_be_kinematic_bodies_without_a_navigation_agent() {
+fn character_controllers_require_compatible_bodies_and_navigation() {
     let controller = |body: Value, extra: Option<(&str, Value)>| {
         let mut custom = json!({
             "engine.PhysicsBody3D":value(body),
@@ -335,6 +335,10 @@ fn characters_must_be_kinematic_bodies_without_a_navigation_agent() {
         Some(("engine.NavigationAgent", json!({"waypoints":[[1.,0.,0.]]}))),
     ));
     assert!(nav.contains("NavigationAgent"), "{nav}");
+    let mut hero = hero2([0., 1., 0.], json!({}));
+    hero["components"]["custom"]["engine.NavigationAgent"] = value(json!({}));
+    let nav2 = rejection(vec![floor2(), hero]);
+    assert!(nav2.contains("3D NavigationAgent"), "{nav2}");
     let two = rejection(vec![
         floor2(),
         entity(
