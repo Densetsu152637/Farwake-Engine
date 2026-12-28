@@ -16,6 +16,13 @@ pub struct AnimationPlayer {
     pub speed: f32,
     /// Authored ids of the entities the clip animates.
     pub bindings: Vec<String>,
+    /// Seconds a change of clip, looping or speed blends from the displayed pose.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub crossfade: f32,
+}
+#[allow(clippy::trivially_copy_pass_by_ref)] // Serde calls it with a reference.
+fn is_zero(value: &f32) -> bool {
+    *value == 0.
 }
 /// Mesh-local deformation binding. Node indices refer to the retained model document.
 #[derive(Component, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -37,6 +44,7 @@ impl Default for AnimationPlayer {
             looping: true,
             speed: 1.,
             bindings: vec![],
+            crossfade: 0.,
         }
     }
 }
@@ -280,6 +288,9 @@ pub struct AnimationGraphPlayer {
     pub bindings: Vec<String>,
     /// Values of the graph parameters.
     pub parameters: BTreeMap<String, Value>,
+    /// Replacement animation assets by the clip ID the graph names, for this player only.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub clips: BTreeMap<String, String>,
 }
 /// `engine.MorphWeights`: authored morph target weights of one primitive.
 #[derive(Component, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

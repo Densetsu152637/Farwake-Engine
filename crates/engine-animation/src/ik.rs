@@ -1,4 +1,4 @@
-//! Rotation-only two-bone inverse kinematics in skeleton coordinates.
+//! Rotation-only two-bone and chain inverse kinematics in skeleton coordinates.
 use crate::error::{Result, ensure};
 use crate::{LocalPose, Quat, Skeleton, Vec3};
 use glam::DVec3;
@@ -256,4 +256,203 @@ fn rotate_to(
     pose[joint].rotation =
         (parent.conjugate() * delta * rotation(skeleton, pose, joint)).normalize();
     pose[joint].validate()
+}
+
+/// Most joints of one solved chain.
+pub const MAX_CHAIN_JOINTS: usize = 32;
+/// Most iterations of one chain solve.
+pub const MAX_CHAIN_ITERATIONS: u32 = 64;
+
+/// The iterative method of a chain solve.
+#[derive(Clone, Copy, Debug, Default, serde::Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ChainSolver {
+    /// Forward and backward reaching over joint positions.
+    #[default]
+    Fabrik,
+    /// Cyclic coordinate descent over joint rotations.
+    Ccd,
+}
+/// Method and bounds of a chain solve.
+#[derive(Clone, Copy, Debug)]
+pub struct ChainSettings {
+    solver: ChainSolver,
+    iterations: u32,
+    tolerance: f32,
+}
+impl ChainSettings {
+    /// Bounds a solve to `iterations` passes, stopping once the end is within `tolerance`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Invalid`](crate::Error::Invalid) unless iterations are 1 to
+    /// [`MAX_CHAIN_ITERATIONS`] and the tolerance is finite and positive.
+    pub fn new(solver: ChainSolver, iterations: u32, tolerance: f32) -> Result<Self> {
+        ensure!(
+            (1..=MAX_CHAIN_ITERATIONS).contains(&iterations)
+                && tolerance.is_finite()
+                && tolerance > 0.,
+            "invalid chain IK iterations or tolerance"
+        );
+        Ok(Self {
+            solver,
+            iterations,
+            tolerance,
+        })
+    }
+}
+/// The result of a chain solve.
+#[derive(Clone, Debug)]
+pub struct ChainSolution {
+    /// The solved pose; only the chain's rotations differ from the input.
+    pub pose: Vec<LocalPose>,
+    /// Passes used.
+    pub iterations: u32,
+    /// Distance left between the end joint and the target.
+    pub distance: f32,
+}
+/// A chain's joints in skeleton space.
+fn chain_points(
+    base: (Vec3, Quat, f32),
+    pose: &[LocalPose],
+    chain: &[usize],
+) -> Vec<(Vec3, Quat, f32)> {
+    chain
+        .iter()
+        .scan(base, |(position, rotation, scale), &joint| {
+            let local = pose[joint];
+            *position += *rotation * (local.translation * *scale);
+            *rotation = (*rotation * local.rotation).normalize();
+            *scale *= local.scale.x;
+            Some((*position, *rotation, *scale))
+        })
+        .collect()
+}
+/// Rotates chain joint `i` so that the direction to `from` becomes the direction to `to`.
+fn turn(
+    base: (Vec3, Quat, f32),
+    pose: &mut [LocalPose],
+    chain: &[usize],
+    i: usize,
+    from: Vec3,
+    to: Vec3,
+) {
+    let points = chain_points(base, pose, chain);
+    let origin = points[i].0;
+    let (Some(from), Some(to)) = (
+        (from - origin).try_normalize(),
+        (to - origin).try_normalize(),
+    ) else {
+        return;
+    };
+    let parent = if i == 0 { base.1 } else { points[i - 1].1 };
+    pose[chain[i]].rotation =
+        (parent.conjugate() * Quat::from_rotation_arc(from, to) * points[i].1).normalize();
+}
+/// One forward and backward reaching pass over joint positions.
+fn reach(points: &mut [Vec3], lengths: &[f32], target: Vec3) {
+    let root = points[0];
+    let end = points.len() - 1;
+    points[end] = target;
+    for i in (0..end).rev() {
+        let back = (points[i] - points[i + 1])
+            .try_normalize()
+            .unwrap_or(Vec3::Y);
+        points[i] = points[i + 1] + back * lengths[i];
+    }
+    points[0] = root;
+    for i in 0..end {
+        let on = (points[i + 1] - points[i])
+            .try_normalize()
+            .unwrap_or(Vec3::Y);
+        points[i + 1] = points[i] + on * lengths[i];
+    }
+}
+/// Bends `chain` (parent to direct child) so its last joint approaches `target`, a point in
+/// skeleton space. A straight chain aimed along its own line cannot choose a bend and stays
+/// straight.
+///
+/// # Errors
+///
+/// [`Error::Invalid`](crate::Error::Invalid) when the chain is shorter than two joints,
+/// longer than [`MAX_CHAIN_JOINTS`], not a direct parent chain or has a zero-length bone,
+/// the target is non-finite, or a scale is not positive and uniform.
+pub fn solve_chain(
+    skeleton: &Skeleton,
+    pose: &[LocalPose],
+    chain: &[usize],
+    target: Vec3,
+    settings: ChainSettings,
+) -> Result<ChainSolution> {
+    ensure!(
+        (2..=MAX_CHAIN_JOINTS).contains(&chain.len())
+            && chain.iter().all(|&i| i < skeleton.joint_count())
+            && chain
+                .windows(2)
+                .all(|pair| skeleton.parents()[pair[1]] == Some(pair[0])),
+        "chain IK requires a direct parent chain"
+    );
+    ensure!(
+        target.is_finite() && pose.len() == skeleton.joint_count(),
+        "invalid chain IK target or pose"
+    );
+    let mut current = Some(chain[chain.len() - 1]);
+    while let Some(i) = current {
+        let scale = pose[i].scale;
+        ensure!(
+            scale.min_element() > 0.
+                && scale.max_element() - scale.min_element() <= scale.max_element() * 1e-4,
+            "IK requires positive uniform scale on the chain and its ancestors"
+        );
+        current = skeleton.parents()[i];
+    }
+    let base = match skeleton.parents()[chain[0]] {
+        Some(parent) => {
+            let matrix = skeleton.global_matrices(pose)?[parent];
+            let (scale, rotation, position) = matrix.to_scale_rotation_translation();
+            (position, rotation.normalize(), scale.x)
+        }
+        None => (Vec3::ZERO, Quat::IDENTITY, 1.),
+    };
+    let mut solved = pose.to_vec();
+    let start: Vec<Vec3> = chain_points(base, &solved, chain)
+        .iter()
+        .map(|p| p.0)
+        .collect();
+    let lengths: Vec<f32> = start.windows(2).map(|p| p[0].distance(p[1])).collect();
+    ensure!(
+        lengths.iter().all(|l| l.is_finite() && *l > 1e-6),
+        "degenerate IK bone length"
+    );
+    let end = chain.len() - 1;
+    let mut iterations = 0;
+    let mut distance = start[end].distance(target);
+    while distance > settings.tolerance && iterations < settings.iterations {
+        iterations += 1;
+        match settings.solver {
+            ChainSolver::Ccd => {
+                for i in (0..end).rev() {
+                    let tip = chain_points(base, &solved, chain)[end].0;
+                    turn(base, &mut solved, chain, i, tip, target);
+                }
+            }
+            ChainSolver::Fabrik => {
+                let mut points: Vec<Vec3> = chain_points(base, &solved, chain)
+                    .iter()
+                    .map(|p| p.0)
+                    .collect();
+                reach(&mut points, &lengths, target);
+                for i in 0..end {
+                    let child = chain_points(base, &solved, chain)[i + 1].0;
+                    turn(base, &mut solved, chain, i, child, points[i + 1]);
+                }
+            }
+        }
+        distance = chain_points(base, &solved, chain)[end].0.distance(target);
+    }
+    Ok(ChainSolution {
+        pose: solved,
+        iterations,
+        distance,
+    })
 }

@@ -1,10 +1,11 @@
 //! Authored pose graphs evaluated in the animation stage before physics and skinning.
+use super::physics::foot_ik::{GroundTraces, PlayerTraces, Trace};
 use super::*;
 use engine_animation::{
     LocalPose, Skeleton,
-    graph::{Graph, GraphPlayer, GraphRigs},
+    graph::{Graph, GraphPlayer, GraphRigs, GroundHit, StateEvent, StatePhase},
 };
-use std::sync::Arc;
+use std::{cell::RefCell, sync::Arc};
 
 pub(super) fn bindings(
     world: &World,
@@ -13,6 +14,9 @@ pub(super) fn bindings(
 ) -> Result<Vec<Entity>> {
     if config.parameters.len() > 64 {
         return Err(invalid("Animation graph parameter override limit exceeded"));
+    }
+    if config.clips.len() > 256 {
+        return Err(invalid("Animation graph clip override limit exceeded"));
     }
     let is_remote = |entity| {
         world
@@ -42,6 +46,8 @@ struct Player {
     targets: Vec<Entity>,
     player: GraphPlayer,
     rig: Option<RigBinding>,
+    /// State events of the binding evaluation, delivered with the next step.
+    pending: Vec<StateEvent>,
 }
 /// Compiles the graph, loads its clips and rig and starts a player over the bound `targets`.
 #[allow(clippy::expect_used)] // Invariant: `bindings` checked each `Transform`; rig is `Some`.
@@ -56,9 +62,21 @@ fn load_player(
         Graph::compile(&document)
             .map_err(|d| crate::graphs::into_error(d, std::path::Path::new(&config.graph)))?,
     );
+    if let Some(id) = config
+        .clips
+        .keys()
+        .find(|key| !graph.clip_ids().any(|id| id == key.as_str()))
+    {
+        return Err(invalid(format!(
+            "Animation graph has no clip {id} to override"
+        )));
+    }
     let clips = graph
         .clip_ids()
-        .map(|id| Ok((id.to_owned(), load_clip(project, id)?)))
+        .map(|id| {
+            let asset = config.clips.get(id).map_or(id, String::as_str);
+            Ok((id.to_owned(), load_clip(project, asset)?))
+        })
         .collect::<Result<_>>()?;
     let rest = targets
         .iter()
@@ -112,12 +130,137 @@ fn load_player(
     };
     // Apply startup transitions at time zero without advancing any clip clock.
     player.update(0.).map_err(mapped)?;
+    let pending = player
+        .state_events()
+        .iter()
+        .filter(|event| event.phase == StatePhase::Enter)
+        .cloned()
+        .collect();
     Ok(Player {
         config: config.clone(),
         targets,
         player,
         rig,
+        pending,
     })
+}
+/// Drops consumed triggers from the authored overrides, so the next synchronization does
+/// not set them again.
+fn consume_triggers(world: &mut World, owner: Entity, player: &mut Player) {
+    if player.player.consumed_triggers().is_empty() {
+        return;
+    }
+    let Some(mut config) = world.get_mut::<AnimationGraphPlayer>(owner) else {
+        return;
+    };
+    for name in player.player.consumed_triggers() {
+        if let Some(value) = config.parameters.get_mut(name) {
+            *value = serde_json::Value::Bool(false);
+        }
+    }
+    player.config = config.clone();
+}
+/// Skeleton space to world space: the transform of the bound joints' common parent.
+fn skeleton_space(world: &World, targets: &[Entity]) -> Result<(Mat4, Option<Entity>)> {
+    let bound: BTreeSet<_> = targets.iter().copied().collect();
+    let mut current = targets.first().copied();
+    // Bound hierarchies are acyclic; the bound stops a broken one.
+    for _ in 0..=targets.len() {
+        let Some(parent) = current
+            .and_then(|entity| world.get::<crate::Parent>(entity))
+            .and_then(|parent| crate::services::find_entity(world, &parent.0))
+        else {
+            break;
+        };
+        if !bound.contains(&parent) {
+            let matrix = crate::world_transform(world, parent)?.matrix;
+            return Ok((Mat4::from_cols_array_2d(&matrix), Some(parent)));
+        }
+        current = Some(parent);
+    }
+    Ok((Mat4::IDENTITY, None))
+}
+/// Advances one player in its world, answering foot traces with the hits of the previous
+/// physics synchronization and queueing this update's rays.
+fn update_grounded(
+    world: &World,
+    owner: Entity,
+    player: &mut Player,
+    dt: f32,
+) -> Result<Vec<engine_animation::graph::GraphEvent>> {
+    let (space, anchor) = skeleton_space(world, &player.targets)?;
+    let inverse = space.inverse();
+    let traces = world.get_resource::<GroundTraces>();
+    let previous: Vec<Trace> = traces.map_or_else(Vec::new, |resource| {
+        let players = resource
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        players
+            .get(&owner)
+            .map_or_else(Vec::new, |p| p.traces.clone())
+    });
+    let requested = RefCell::new(Vec::new());
+    let probe = |origin: Vec3, direction: Vec3, length: f32| {
+        let mut requested = requested.borrow_mut();
+        let index = requested.len();
+        let ray = space.transform_vector3(direction);
+        // Uniform scale carries lengths from skeleton space to world space.
+        requested.push(Trace {
+            origin: space.transform_point3(origin),
+            direction: ray.normalize_or_zero(),
+            length: length * ray.length(),
+            hit: None,
+        });
+        let (position, normal) = previous.get(index)?.hit?;
+        Some(GroundHit {
+            position: inverse.transform_point3(position),
+            normal: space
+                .transpose()
+                .transform_vector3(normal)
+                .normalize_or_zero(),
+        })
+    };
+    let events = player
+        .player
+        .update_in_world(dt, space, Some(&probe))
+        .map_err(mapped)?;
+    let requested = requested.into_inner();
+    if let Some(resource) = world.get_resource::<GroundTraces>() {
+        let mut players = resource
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if requested.is_empty() {
+            players.remove(&owner);
+        } else {
+            let mut exclude = player.targets.clone();
+            exclude.push(owner);
+            exclude.extend(anchor);
+            players.insert(
+                owner,
+                PlayerTraces {
+                    exclude,
+                    traces: requested,
+                },
+            );
+        }
+    }
+    Ok(events)
+}
+fn emit_state(world: &mut World, owner: Entity, graph: &str, event: &StateEvent) -> Result<()> {
+    let name = match event.phase {
+        StatePhase::Enter => "animation.state.enter",
+        StatePhase::Update => "animation.state.update",
+        StatePhase::Exit => "animation.state.exit",
+    };
+    emit(
+        world,
+        owner,
+        None,
+        name,
+        serde_json::json!({"graph":graph,"machine":event.machine,"state":event.state}),
+    )
 }
 #[derive(Default)]
 pub(super) struct GraphAnimations {
@@ -127,6 +270,7 @@ impl GraphAnimations {
     pub fn sync(&mut self, world: &mut World) -> Result<()> {
         self.players
             .retain(|entity, _| world.get::<AnimationGraphPlayer>(*entity).is_some());
+        let mut bound = Vec::new();
         for entity in crate::walk::with::<AnimationGraphPlayer>(world) {
             let Some(config) = entity.get::<AnimationGraphPlayer>() else {
                 continue;
@@ -136,11 +280,13 @@ impl GraphAnimations {
                 p.config.graph != config.graph
                     || p.config.rig != config.rig
                     || p.config.bindings != config.bindings
+                    || p.config.clips != config.clips
                     || p.targets != targets
             });
             if rebuild {
                 let player = load_player(world, config, targets)?;
                 self.players.insert(entity.id(), player);
+                bound.push(entity.id());
             } else if let Some(player) = self.players.get_mut(&entity.id()) {
                 if let Some(rig) = &player.rig {
                     rig.validate(world, &targets)?;
@@ -152,6 +298,11 @@ impl GraphAnimations {
                 player.config = config.clone();
             }
         }
+        for owner in bound {
+            if let Some(player) = self.players.get_mut(&owner) {
+                consume_triggers(world, owner, player);
+            }
+        }
         // A graph's initial pose is authoritative on startup, including before first extraction.
         for player in self.players.values() {
             write_pose(world, &player.targets, player.player.pose())?;
@@ -159,17 +310,31 @@ impl GraphAnimations {
         Ok(())
     }
     pub fn step(&mut self, world: &mut World, dt: f32) -> Result<()> {
+        world.init_resource::<GroundTraces>();
+        if let Some(resource) = world.get_resource::<GroundTraces>() {
+            resource
+                .0
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .retain(|owner, _| self.players.contains_key(owner));
+        }
         for (owner, player) in &mut self.players {
-            let events = player.player.update(dt).map_err(mapped)?;
+            let events = update_grounded(world, *owner, player, dt)?;
             write_pose(world, &player.targets, player.player.pose())?;
+            consume_triggers(world, *owner, player);
             for event in events {
+                let clip = player.config.clips.get(&event.clip).unwrap_or(&event.clip);
                 emit(
                     world,
                     *owner,
                     None,
                     "animation.event",
-                    serde_json::json!({"name":event.event.name,"time":event.event.time,"clip":event.clip,"graph":player.config.graph}),
+                    serde_json::json!({"name":event.event.name,"time":event.event.time,"clip":clip,"graph":player.config.graph}),
                 )?;
+            }
+            let pending = std::mem::take(&mut player.pending);
+            for event in pending.iter().chain(player.player.state_events()) {
+                emit_state(world, *owner, &player.config.graph, event)?;
             }
         }
         Ok(())

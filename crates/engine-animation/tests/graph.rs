@@ -1,7 +1,13 @@
 use engine_animation::{graph::*, *};
 use engine_graph::GraphDocument;
 use serde_json::{Value, json};
-use std::{collections::BTreeMap, sync::Arc};
+use std::{
+    collections::BTreeMap,
+    sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    },
+};
 fn doc(nodes: Value, edges: Value, variables: Value) -> GraphDocument {
     GraphDocument::from_value(
         json!({"version":1,"kind":"animation","nodes":nodes,"edges":edges,"variables":variables}),
@@ -505,4 +511,311 @@ fn flat_graph_initial_overrides_are_applied_before_pose_validation() {
     )
     .unwrap();
     assert_eq!(player.pose()[0].scale, Vec3::ONE);
+}
+
+/// Three states `idle`, `walk`, `hurt` playing clips a, b, c, frozen unless `speed` says otherwise.
+fn machine(speed: f32, looping: bool, transitions: Value, variables: Value) -> GraphDocument {
+    let state = |id: &str| json!({"id":id,"node_type":"clip","params":{"clip":id,"speed":speed,"looping":looping}});
+    doc(
+        json!([
+            state("a"),
+            state("b"),
+            state("c"),
+            {"id":"machine","node_type":"state_machine","params":{"states":["idle","walk","hurt"],"initial":"idle","transitions":transitions}},
+            {"id":"out","node_type":"output"}
+        ]),
+        json!([
+            edge("a", "machine", "states"),
+            edge("b", "machine", "states"),
+            edge("c", "machine", "states"),
+            edge("machine", "out", "pose")
+        ]),
+        variables,
+    )
+}
+fn set(player: &mut GraphPlayer, values: Value) {
+    let values: BTreeMap<String, Value> = serde_json::from_value(values).unwrap();
+    player.set_parameters(&values).unwrap();
+}
+fn x(player: &GraphPlayer) -> f32 {
+    player.pose()[0].translation.x
+}
+#[test]
+fn compound_transition_conditions_combine_all_any_and_not() {
+    let document = machine(
+        0.,
+        true,
+        json!([{"from":"idle","to":"walk","duration":0,"condition":{"all":[
+            {"parameter":"speed","op":"gt","value":1},
+            {"any":[{"parameter":"grounded","op":"eq","value":true},{"parameter":"speed","op":"ge","value":9}]},
+            {"not":{"parameter":"stunned","op":"eq","value":true}}
+        ]}}]),
+        json!([{"name":"speed","type":"float"},{"name":"grounded","type":"bool"},{"name":"stunned","type":"bool"}]),
+    );
+    for (values, expected) in [
+        (json!({"speed":0.5,"grounded":true}), 0.),
+        (json!({"speed":2}), 0.),
+        (json!({"speed":2,"grounded":true,"stunned":true}), 0.),
+        (json!({"speed":2,"grounded":true}), 10.),
+        (json!({"speed":9}), 10.),
+    ] {
+        let mut player = new_player(&document);
+        set(&mut player, values.clone());
+        player.update(0.).unwrap();
+        assert_eq!(x(&player), expected, "{values}");
+    }
+}
+#[test]
+fn transition_exit_time_waits_for_seconds_in_the_source_state() {
+    let document = machine(
+        0.,
+        true,
+        json!([{"from":"idle","to":"walk","duration":0,"exit_time":0.5}]),
+        json!([]),
+    );
+    let mut player = new_player(&document);
+    for expected in [0., 0., 10.] {
+        player.update(0.25).unwrap();
+        assert_eq!(x(&player), expected);
+    }
+}
+#[test]
+fn clip_finished_condition_leaves_a_state_after_its_clip_ends() {
+    let document = machine(
+        1.,
+        false,
+        json!([{"from":"idle","to":"walk","duration":0,"condition":{"clip_finished":true}}]),
+        json!([]),
+    );
+    let mut player = new_player(&document);
+    player.update(0.5).unwrap();
+    approx(x(&player), 0.5);
+    player.update(0.5).unwrap();
+    approx(x(&player), 1.);
+    player.update(0.).unwrap();
+    approx(x(&player), 11.);
+    let looping = machine(
+        1.,
+        true,
+        json!([{"from":"idle","to":"walk","duration":0,"condition":{"clip_finished":true}}]),
+        json!([]),
+    );
+    let mut player = new_player(&looping);
+    for _ in 0..4 {
+        player.update(0.75).unwrap();
+    }
+    assert!(x(&player) < 2.);
+}
+#[test]
+fn any_state_transitions_apply_from_every_other_state() {
+    let document = machine(
+        0.,
+        true,
+        json!([
+            {"from":"*","to":"hurt","duration":0,"parameter":"hit","op":"eq","value":true},
+            {"from":"idle","to":"walk","duration":0,"parameter":"go","op":"eq","value":true}
+        ]),
+        json!([{"name":"hit","type":"bool"},{"name":"go","type":"bool"}]),
+    );
+    for walking in [false, true] {
+        let mut player = new_player(&document);
+        set(&mut player, json!({"go":walking}));
+        player.update(0.).unwrap();
+        assert_eq!(x(&player), if walking { 10. } else { 0. });
+        set(&mut player, json!({"go":walking,"hit":true}));
+        player.update(0.).unwrap();
+        assert_eq!(x(&player), 20.);
+        // The state itself is not re-entered while the condition stays true.
+        player.update(0.1).unwrap();
+        assert_eq!(x(&player), 20.);
+    }
+}
+#[test]
+fn triggers_are_consumed_by_the_transition_that_reads_them() {
+    let document = machine(
+        0.,
+        true,
+        json!([
+            {"from":"idle","to":"walk","duration":0,"condition":{"trigger":"jump"}},
+            {"from":"walk","to":"idle","duration":0,"exit_time":0.25}
+        ]),
+        json!([{"name":"jump","type":"bool"}]),
+    );
+    let mut player = new_player(&document);
+    set(&mut player, json!({"jump":true}));
+    player.update(0.25).unwrap();
+    assert_eq!(x(&player), 10.);
+    assert!(player.consumed_triggers().contains("jump"));
+    assert_eq!(player.parameters()["jump"], json!(false));
+    player.update(0.25).unwrap();
+    assert_eq!(x(&player), 0.);
+    player.update(0.25).unwrap();
+    assert_eq!(x(&player), 0.);
+    assert!(player.consumed_triggers().is_empty());
+}
+#[test]
+fn restart_on_entry_rewinds_the_target_state_clip() {
+    for restart in [false, true] {
+        let document = machine(
+            1.,
+            true,
+            json!([{"from":"idle","to":"walk","duration":0,"restart":restart,"parameter":"go","op":"eq","value":true}]),
+            json!([{"name":"go","type":"bool"}]),
+        );
+        let mut player = new_player(&document);
+        player.update(0.25).unwrap();
+        set(&mut player, json!({"go":true}));
+        player.update(0.125).unwrap();
+        approx(x(&player), if restart { 10. } else { 10.375 });
+        let events = player.update(0.25).unwrap();
+        approx(x(&player), if restart { 10.25 } else { 10.625 });
+        assert_eq!(events.len(), usize::from(restart));
+    }
+}
+#[test]
+fn transition_blends_over_its_duration_with_the_chosen_curve() {
+    for (curve, quarter, half) in [
+        (None, 2.5, 5.),
+        (Some("linear"), 2.5, 5.),
+        (Some("ease_in"), 0.625, 2.5),
+        (Some("ease_out"), 4.375, 7.5),
+        (Some("ease_in_out"), 1.5625, 5.),
+    ] {
+        let mut transition =
+            json!({"from":"idle","to":"walk","duration":2,"parameter":"go","op":"eq","value":true});
+        if let Some(curve) = curve {
+            transition["curve"] = json!(curve);
+        }
+        let document = machine(
+            0.,
+            true,
+            json!([transition]),
+            json!([{"name":"go","type":"bool"}]),
+        );
+        let mut player = new_player(&document);
+        set(&mut player, json!({"go":true}));
+        player.update(0.5).unwrap();
+        approx(x(&player), quarter);
+        player.update(0.5).unwrap();
+        approx(x(&player), half);
+        player.update(1.).unwrap();
+        approx(x(&player), 10.);
+    }
+}
+/// Passes its input through and counts evaluations.
+#[derive(Debug)]
+struct Counter(Arc<AtomicUsize>);
+impl PoseNode for Counter {
+    fn evaluate(&self, context: &PoseContext<'_>) -> Result<Vec<LocalPose>> {
+        self.0.fetch_add(1, Ordering::SeqCst);
+        Ok(context.inputs[0].to_vec())
+    }
+}
+#[test]
+fn inertialized_transition_decays_the_offset_without_evaluating_the_outgoing_state() {
+    let count = Arc::new(AtomicUsize::new(0));
+    let shared = count.clone();
+    register_pose_node("test_inertial_counter", move |_| {
+        Ok(Arc::new(Counter(shared.clone())))
+    })
+    .unwrap();
+    let document = doc(
+        json!([
+            {"id":"a","node_type":"clip","params":{"clip":"a","speed":0}},
+            {"id":"b","node_type":"clip","params":{"clip":"b","looping":false}},
+            {"id":"counted","node_type":"custom_pose","params":{"node":"test_inertial_counter"}},
+            {"id":"machine","node_type":"state_machine","params":{"states":["idle","walk"],"initial":"idle","transitions":[
+                {"from":"idle","to":"walk","duration":1,"mode":"inertialize","parameter":"go","op":"eq","value":true}]}},
+            {"id":"out","node_type":"output"}
+        ]),
+        json!([
+            edge("a", "counted", "inputs"),
+            edge("counted", "machine", "states"),
+            edge("b", "machine", "states"),
+            edge("machine", "out", "pose")
+        ]),
+        json!([{"name":"go","type":"bool"}]),
+    );
+    let mut player = new_player(&document);
+    player.update(0.).unwrap();
+    let before = count.load(Ordering::SeqCst);
+    set(&mut player, json!({"go":true}));
+    // The offset from the displayed 0 to the target's 10.25 decays while the target moves.
+    player.update(0.25).unwrap();
+    approx(x(&player), 10.25 - 10.25 * 0.75);
+    player.update(0.25).unwrap();
+    approx(x(&player), 10.5 - 10.25 * 0.5);
+    player.update(0.5).unwrap();
+    approx(x(&player), 11.);
+    assert_eq!(count.load(Ordering::SeqCst), before);
+}
+#[test]
+fn transition_condition_caps_are_typed_errors() {
+    let leaf = json!({"parameter":"go","op":"eq","value":true});
+    let compile = |condition: Value| {
+        Graph::compile(&machine(
+            0.,
+            true,
+            json!([{"from":"idle","to":"walk","duration":0,"condition":condition}]),
+            json!([{"name":"go","type":"bool"}]),
+        ))
+    };
+    let nested = |levels: usize| (0..levels).fold(leaf.clone(), |inner, _| json!({"not":inner}));
+    assert!(compile(nested(MAX_CONDITION_DEPTH - 1)).is_ok());
+    assert_eq!(
+        compile(nested(MAX_CONDITION_DEPTH)).unwrap_err()[0].code,
+        LIMIT_CODE
+    );
+    let wide = |count: usize| json!({"all": vec![leaf.clone(); count]});
+    assert!(compile(wide(MAX_CONDITION_TERMS - 1)).is_ok());
+    assert_eq!(
+        compile(wide(MAX_CONDITION_TERMS)).unwrap_err()[0].code,
+        LIMIT_CODE
+    );
+    for bad in [
+        json!({"all":[]}),
+        json!({"trigger":"missing"}),
+        json!({"clip_finished":false}),
+    ] {
+        assert!(compile(bad.clone()).is_err(), "{bad}");
+    }
+}
+/// Adds its authored offset to the first input, or to the rest pose without inputs.
+#[derive(Debug)]
+struct Shift(f32);
+impl PoseNode for Shift {
+    fn evaluate(&self, context: &PoseContext<'_>) -> Result<Vec<LocalPose>> {
+        let mut pose = context.inputs.first().map_or(context.rest, |p| *p).to_vec();
+        pose[0].translation.x += self.0;
+        Ok(pose)
+    }
+}
+#[test]
+fn a_registered_native_pose_node_evaluates_in_a_graph() {
+    let build = |config: &Value| {
+        let by = config["by"]
+            .as_f64()
+            .ok_or_else(|| Error::Invalid("by is required".into()))?;
+        Ok(Arc::new(Shift(by as f32)) as Arc<dyn PoseNode>)
+    };
+    register_pose_node("test_shift", build).unwrap();
+    assert!(register_pose_node("test_shift", build).is_err());
+    let mut document = doc(
+        json!([
+            {"id":"b","node_type":"clip","params":{"clip":"b","speed":0}},
+            {"id":"shift","node_type":"custom_pose","params":{"node":"test_shift","config":{"by":5}}},
+            {"id":"out","node_type":"output"}
+        ]),
+        json!([edge("b", "shift", "inputs"), edge("shift", "out", "pose")]),
+        json!([]),
+    );
+    let mut player = new_player(&document);
+    approx(x(&player), 15.);
+    assert_eq!(player.update(0.25).unwrap().len(), 0);
+    document.nodes[1].params.insert("config".into(), json!({}));
+    assert!(Graph::compile(&document).is_err());
+    document.nodes[1]
+        .params
+        .insert("node".into(), json!("test_unregistered"));
+    assert!(Graph::compile(&document).is_err());
 }
