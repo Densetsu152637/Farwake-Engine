@@ -48,6 +48,9 @@ script backends:
   native function runs, so invalid script data never reaches game code.
   Feature modules declare each `engine.*` built-in with `BuiltinDecl` and choose
   `.requires(grant)` or `.ungated()`. Only read-only functions may be ungated.
+  The name `engine.after` is reserved for the Rhai timer. A module that uses it
+  receives `script.function.invalid`. A repeated name produces
+  `script.function.duplicate` during project-aware validation and startup.
   Register the implementation with `register_builtin_fn` before `Runtime::start`
   or startup fails with `script.function.unregistered`.
 - **Capabilities** apply to each `engine.ScriptGraph` or `engine.TextScript` component.

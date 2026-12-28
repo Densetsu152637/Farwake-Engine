@@ -16,6 +16,7 @@ use std::fs;
 #[cfg(feature = "text-scripting")]
 mod component_writes;
 mod stop_grants;
+mod timer;
 
 #[derive(Resource, Default)]
 struct Marks(Vec<i64>);
@@ -219,7 +220,7 @@ fn duplicate_and_undeclared_built_in_names_are_typed_errors() {
 }
 
 fn reserved_timer() -> Vec<BuiltinDecl> {
-    vec![BuiltinDecl::new("engine.after", FnSig::new(&[], None)).ungated()]
+    vec![timer::declaration("engine.after")]
 }
 
 #[test]

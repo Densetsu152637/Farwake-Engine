@@ -92,7 +92,7 @@ impl ScriptState {
     pub(super) fn new() -> Result<Self> {
         let declarations = builtin_declarations()?;
         let mut registry = HostRegistry::new();
-        builtins::register_builtins(&mut registry)?;
+        builtins::register_builtins(&mut registry, &declarations)?;
         Ok(Self {
             registry,
             builtins: declarations,

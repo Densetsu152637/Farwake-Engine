@@ -225,9 +225,13 @@ fn module_builtins() -> impl Iterator<Item = BuiltinDecl> {
 /// Every built-in declaration, checked: the engine's and those of the feature modules.
 ///
 /// # Errors
-/// `script.function.invalid` for a bad or missing name or signature, a missing capability,
-/// or a capability that does not fit; `script.function.duplicate` for a name declared twice.
+/// `script.function.invalid` for a bad name or signature, the reserved `engine.after`
+/// timer, or an invalid capability. `script.function.duplicate` for a name declared twice.
 pub fn builtin_declarations() -> Result<Vec<BuiltinDecl>> {
+    checked_builtins().map(|(declarations, _)| declarations)
+}
+
+fn checked_builtins() -> Result<(Vec<BuiltinDecl>, SigTable)> {
     let mut declarations = engine_builtins();
     let engine = declarations.len();
     declarations.extend(module_builtins());
@@ -246,6 +250,11 @@ pub fn builtin_declarations() -> Result<Vec<BuiltinDecl>> {
         };
         if !name.starts_with(engine_script::host::RESERVED_PREFIX) {
             return Err(invalid("built-ins live in the `engine.` namespace"));
+        }
+        if *name == "engine.after" {
+            return Err(invalid(
+                "engine.after is reserved for the text script timer",
+            ));
         }
         match capability {
             None => return Err(invalid("declares no capability")),
@@ -268,31 +277,31 @@ pub fn builtin_declarations() -> Result<Vec<BuiltinDecl>> {
         seen.insert(name, sig.clone())
             .map_err(|e| Error::new(e.code, e.message))?;
     }
-    Ok(declarations)
+    Ok((declarations, seen))
 }
 
-/// Names and signatures of the engine's built-in host functions, including those the
-/// feature modules declare. A declaration without a capability is left out.
+/// Built-in host function signatures, or an empty list if any declaration is invalid.
+/// Use [`builtin_declarations`] for the diagnostic.
 pub fn builtin_signatures() -> Vec<(&'static str, FnSig)> {
-    engine_builtins()
+    builtin_declarations()
+        .unwrap_or_default()
         .into_iter()
-        .chain(module_builtins())
-        .filter(|d| d.capability.is_some())
         .map(|d| (d.name, d.sig))
         .collect()
 }
 
-/// Every signature a graph of `project` may call: the built-ins plus the project's
-/// declarations. Never runs game code.
+/// Every signature a graph of `project` may call, or an empty table for invalid
+/// declarations. Project validation reports the underlying diagnostic.
 pub fn signature_table(project: &Project) -> SigTable {
-    let mut table = SigTable::new();
-    for (name, sig) in builtin_signatures() {
-        // An invalid or repeated declaration fails the runtime in `builtin_declarations`.
-        let _ = table.insert(name, sig);
-    }
+    checked_signature_table(project).unwrap_or_default()
+}
+
+pub(super) fn checked_signature_table(project: &Project) -> Result<SigTable> {
+    let (_, mut table) = checked_builtins()?;
     for declaration in &project.script_functions {
-        // Declarations were validated when the project loaded.
-        let _ = table.insert(&declaration.name, declaration.sig());
+        table
+            .insert(&declaration.name, declaration.sig())
+            .map_err(|e| Error::new(e.code, e.message))?;
     }
-    table
+    Ok(table)
 }

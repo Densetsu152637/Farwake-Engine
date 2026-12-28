@@ -4,7 +4,7 @@
 //! `engine.component_set`) and emitted events are staged in [`ScriptRun`] and
 //! committed by the runtime only when the whole run returns `Ok`; a trap discards
 //! them. Reads see the world as of the start of the run.
-use super::functions::builtin_signatures;
+use super::functions::BuiltinDecl;
 use crate::{
     EngineEvent, Error, Result, Transform,
     catalog::CustomValue,
@@ -479,7 +479,10 @@ fn f_time(
 }
 
 /// Registers every built-in under its reserved name.
-pub(crate) fn register_builtins(registry: &mut HostRegistry<World>) -> Result<()> {
+pub(crate) fn register_builtins(
+    registry: &mut HostRegistry<World>,
+    declarations: &[BuiltinDecl],
+) -> Result<()> {
     let table: &[(&str, NativeFn<World>)] = &[
         ("engine.self", f_self),
         ("engine.find_entity", f_find_entity),
@@ -493,13 +496,15 @@ pub(crate) fn register_builtins(registry: &mut HostRegistry<World>) -> Result<()
         ("engine.random_float", f_random_float),
         ("engine.time", f_time),
     ];
-    let signatures: BTreeMap<&str, _> = builtin_signatures().into_iter().collect();
     for &(name, function) in table {
-        let sig = signatures.get(name).cloned().ok_or_else(|| {
-            Error::new(codes::FUNCTION_INVALID, format!("no signature for {name}"))
-        })?;
+        let declaration = declarations
+            .iter()
+            .find(|d| d.name == name)
+            .ok_or_else(|| {
+                Error::new(codes::FUNCTION_INVALID, format!("no signature for {name}"))
+            })?;
         registry
-            .register_builtin(name, sig, function)
+            .register_builtin(name, declaration.sig.clone(), function)
             .map_err(|e| Error::new(e.code, e.message))?;
     }
     Ok(())
