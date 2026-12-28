@@ -14,7 +14,8 @@
 //! 2. drops the records of entities it did not meet (despawned, or without a `MeshRenderer`
 //!    any more);
 //! 3. culls over the records, with their cached boxes, and clones only what is drawn into the
-//!    frame.
+//!    frame. The visible options and motion maps are shared with earlier frames until their
+//!    inputs change. Visibility and motion are checked even for otherwise unchanged records.
 //!
 //! The change ticks are this module's own (`last_run`, the tick of the previous extraction), as
 //! a system keeps its own, so a frame that was not extracted (an occluded window) loses
@@ -69,6 +70,8 @@ use bevy_ecs::entity::EntityHashMap;
 use bevy_ecs::query::QueryItem;
 use bevy_ecs::world::WorldId;
 use glam::Mat4;
+
+mod metadata;
 
 /// Which of the components a record is built from the entity has.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -163,6 +166,7 @@ pub struct ExtractionDelta {
 #[derive(Default)]
 pub(super) struct Retained {
     records: EntityHashMap<Record>,
+    visible: metadata::VisibleMetadata,
     rigid_updates: bool,
     /// Tick of the previous successful extraction.
     last_run: Option<Tick>,
@@ -176,7 +180,12 @@ pub(super) struct Retained {
 }
 
 impl Retained {
-    fn drop_unseen(&mut self, delta: &mut ExtractionDelta) {
+    fn finish_pass(
+        &mut self,
+        frame: &mut SceneRenderFrame,
+        stats: &mut ExtractionStats,
+        mut delta: ExtractionDelta,
+    ) {
         self.records.retain(|entity, record| {
             let keep = record.seen == self.pass;
             if !keep {
@@ -184,6 +193,10 @@ impl Retained {
             }
             keep
         });
+        self.visible.publish(frame);
+        stats.drawn = frame.meshes.len();
+        stats.retained = self.records.len();
+        self.delta = delta;
     }
 
     /// Whether the records cannot be carried into this pass and are all rebuilt.
@@ -315,16 +328,15 @@ impl Record {
     }
 }
 
-/// Add the draw of `record` to the frame unless it has none or the culling rejects it.
-fn add_to_frame(
-    record: &Record,
+/// Return the draw unless the record has none or the culling rejects it.
+fn visible_draw<'a>(
+    record: &'a Record,
     culler: Option<&Culler>,
-    frame: &mut SceneRenderFrame,
     stats: &mut ExtractionStats,
-) {
+) -> Option<&'a MeshDraw3D> {
     let Some(draw) = &record.draw else {
         stats.not_3d += 1;
-        return;
+        return None;
     };
     if let (Some(culler), Some(world_box)) = (culler, &record.bounds) {
         match culler.decide(world_box, record.casts_shadows) {
@@ -332,14 +344,11 @@ fn add_to_frame(
             Verdict::CastsIntoView => stats.kept_for_shadow += 1,
             Verdict::Outside => {
                 stats.outside_frustum += 1;
-                return;
+                return None;
             }
         }
     }
-    frame.meshes.push(draw.clone());
-    if let Some(options) = &record.options {
-        frame.mesh_options.insert(draw.id.clone(), options.clone());
-    }
+    Some(draw)
 }
 
 impl Runtime {
@@ -417,7 +426,11 @@ impl Runtime {
             .is_some_and(|lookup| newer(lookup.last_changed()));
         if full {
             retained.records.clear();
+            retained.visible = metadata::VisibleMetadata::default();
+        } else {
+            frame.meshes.reserve(self.extraction_stats().drawn);
         }
+        retained.visible.begin();
         retained.pass += 1;
         let epoch = retained.pass;
         let mut delta = ExtractionDelta {
@@ -468,26 +481,22 @@ impl Runtime {
                     .get_mut(&entity)
                     .expect("the record was just built or kept");
                 record.seen = epoch;
-                let before = frame.meshes.len();
-                add_to_frame(record, pass.culler, frame, &mut stats);
-                if let Some(draw) = frame.meshes.get(before)
-                    && let Some(snapshot) =
-                        MotionSnapshot::extract(world, entity, self.scene_revision)
-                {
-                    frame.mesh_motion.insert(draw.id.clone(), snapshot);
+                if let Some(draw) = visible_draw(record, pass.culler, &mut stats) {
+                    let motion = MotionSnapshot::extract(world, entity, self.scene_revision);
+                    retained
+                        .visible
+                        .record(&draw.id, record.options.as_ref(), motion);
+                    frame.meshes.push(draw.clone());
                 }
             }
         }
-        retained.drop_unseen(&mut delta);
-        stats.drawn = frame.meshes.len();
-        stats.retained = retained.records.len();
+        retained.finish_pass(frame, &mut stats, delta);
         retained.last_run = Some(this_run);
         retained.world = Some(world.id());
         retained.scene_revision = self.scene_revision;
         retained.lit_2d = pass.lit_2d;
         retained.fragments_drawn = pass.fragments_drawn;
         retained.shader_epoch = shader_epoch;
-        retained.delta = delta;
         Ok(stats)
     }
 

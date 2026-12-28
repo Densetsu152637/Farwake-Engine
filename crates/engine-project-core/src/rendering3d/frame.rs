@@ -128,10 +128,12 @@ pub struct SceneRenderFrame {
     pub particle_emitters: bool,
     /// 3D mesh draws.
     pub meshes: Vec<MeshDraw3D>,
-    /// Draw-ID-keyed options, absent for legacy level-zero direct draws.
-    pub mesh_options: BTreeMap<DrawId, Shared<MeshDrawOptions3D>>,
-    /// Opted-in opaque draws keyed by draw ID. Empty selects rigid motion.
-    pub mesh_motion: BTreeMap<DrawId, MotionSnapshot>,
+    /// Options for visible draws, absent for legacy level-zero direct draws. Editing a
+    /// shared snapshot copies the map, leaving earlier frames and retained options intact.
+    pub mesh_options: Shared<BTreeMap<DrawId, Shared<MeshDrawOptions3D>>>,
+    /// Opted-in opaque draws keyed by draw ID. Empty selects rigid motion. The map is
+    /// shared until a consumer edits it or the visible motion inputs change.
+    pub mesh_motion: Shared<BTreeMap<DrawId, MotionSnapshot>>,
     /// Enabled light components in stable entity ID order.
     pub lights: Vec<crate::lights::LightInstance3D>,
     /// Enabled `FogVolume` components in stable entity ID order.
@@ -186,8 +188,8 @@ impl From<RenderFrame> for SceneRenderFrame {
             scene_time: 0.0,
             particle_emitters: false,
             meshes: vec![],
-            mesh_options: BTreeMap::new(),
-            mesh_motion: BTreeMap::new(),
+            mesh_options: Shared::default(),
+            mesh_motion: Shared::default(),
             lights: vec![],
             fog_volumes: vec![],
             post: Default::default(),

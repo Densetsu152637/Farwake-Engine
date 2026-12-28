@@ -2,7 +2,7 @@
 
 use engine_project::{
     ActionFrame, AuthoredId, MeshRenderer, Project, Runtime, Transform,
-    rendering3d::{HiZOccluder, MeshMaterial, MeshMotion},
+    rendering3d::{HiZOccluder, MeshMaterial, MeshMotion, MotionTopology},
 };
 use serde_json::json;
 use std::fs;
@@ -105,7 +105,7 @@ fn an_unchanged_extraction_shares_every_mesh_id_material_and_option() {
         assert!(std::ptr::eq(&*a.material, &*b.material), "{}", a.id);
     }
     assert_eq!(second.mesh_options.len(), 3);
-    for ((a_id, a), (b_id, b)) in first.mesh_options.iter().zip(&second.mesh_options) {
+    for ((a_id, a), (b_id, b)) in first.mesh_options.iter().zip(second.mesh_options.iter()) {
         assert!(std::ptr::eq(a_id.as_str(), b_id.as_str()), "{a_id}");
         assert!(std::ptr::eq(&**a, &**b), "{a_id}");
     }
@@ -115,8 +115,8 @@ fn an_unchanged_extraction_shares_every_mesh_id_material_and_option() {
     }
 }
 
-fn unchanged_allocations(count: usize) -> [u64; 5] {
-    let (mut runtime, _dir) = mesh_scene(0);
+fn visible_mesh_scene(count: usize) -> (Runtime, tempfile::TempDir) {
+    let (mut runtime, dir) = mesh_scene(0);
     let world = runtime.app_mut().world_mut();
     for index in 0..count {
         world.spawn((
@@ -135,6 +135,11 @@ fn unchanged_allocations(count: usize) -> [u64; 5] {
             MeshMotion::default(),
         ));
     }
+    (runtime, dir)
+}
+
+fn unchanged_allocations(count: usize) -> [u64; 5] {
+    let (runtime, _dir) = visible_mesh_scene(count);
     let warm = runtime.extract_scene_frame().unwrap();
     assert_eq!(warm.meshes.len(), count);
     std::array::from_fn(|_| {
@@ -163,6 +168,84 @@ fn unchanged_visible_meshes_have_no_per_mesh_allocations() {
     // temporary string per draw or fresh tree nodes exceed this fixed margin.
     let limit = small.into_iter().min().unwrap() + 32;
     assert!(large.into_iter().all(|count| count <= limit));
+}
+
+#[test]
+fn a_moving_camera_reuses_visible_maps_while_a_previous_frame_is_held() {
+    let count = 10_000;
+    let (mut runtime, _dir) = visible_mesh_scene(count);
+    let camera = runtime.entity("camera").unwrap();
+    let held = runtime.extract_scene_frame().unwrap();
+    let allocations = [0.0, 0.1, -0.2, 0.25, -0.125].map(|x| {
+        let world = runtime.app_mut().world_mut();
+        world.get_mut::<Transform>(camera).unwrap().position[0] = x;
+        let sample = allocation_counter::measure(|| {
+            let frame = runtime.extract_scene_frame().unwrap();
+            assert_eq!(frame.meshes.len(), count);
+            assert!(std::ptr::eq(&*held.mesh_options, &*frame.mesh_options));
+            assert!(std::ptr::eq(&*held.mesh_motion, &*frame.mesh_motion));
+        });
+        assert_eq!(runtime.extraction_stats().changed, 0);
+        sample.count_total
+    });
+    eprintln!("moving camera allocations with a held 10,000-mesh frame {allocations:?}");
+    assert!(
+        allocations
+            .iter()
+            .all(|&count| count <= allocations[0] + 32)
+    );
+}
+
+#[test]
+fn culling_and_motion_edits_do_not_mutate_previous_snapshots() {
+    let (mut runtime, _dir) = mesh_scene(1);
+    let camera = runtime.entity("camera").unwrap();
+    let mesh = runtime.entity("mesh-0").unwrap();
+    let world = runtime.app_mut().world_mut();
+    world.entity_mut(mesh).insert(MeshMotion::default());
+    let held = runtime.extract_scene_frame().unwrap();
+    let mut edited = held.clone();
+    edited.mesh_options.clear();
+    edited
+        .mesh_motion
+        .get_mut("mesh-0")
+        .unwrap()
+        .motion
+        .revision = 8;
+    let unchanged = runtime.extract_scene_frame().unwrap();
+    assert!(unchanged.mesh_options.contains_key("mesh-0"));
+    assert_eq!(unchanged.mesh_motion["mesh-0"].motion.revision, 0);
+
+    let world = runtime.app_mut().world_mut();
+    world.get_mut::<MeshMotion>(mesh).unwrap().revision = 2;
+    let revised = runtime.extract_scene_frame().unwrap();
+    assert_eq!(revised.mesh_motion["mesh-0"].motion.revision, 2);
+    assert_eq!(runtime.extraction_stats().changed, 0);
+    let world = runtime.app_mut().world_mut();
+    world.get_mut::<MeshMotion>(mesh).unwrap().displaced = Some(held.meshes[0].mesh.clone());
+    let displaced = runtime.extract_scene_frame().unwrap();
+    assert!(displaced.mesh_motion["mesh-0"].motion.displaced.is_some());
+    let world = runtime.app_mut().world_mut();
+    world.entity_mut(mesh).insert(MotionTopology::default());
+    let rebound = runtime.extract_scene_frame().unwrap();
+    assert_ne!(
+        rebound.mesh_motion["mesh-0"].owner,
+        held.mesh_motion["mesh-0"].owner
+    );
+
+    let world = runtime.app_mut().world_mut();
+    world.get_mut::<Transform>(camera).unwrap().position[0] = 1000.0;
+    let culled = runtime.extract_scene_frame().unwrap();
+    assert!(culled.meshes.is_empty());
+    assert!(culled.mesh_motion.is_empty() && culled.mesh_options.is_empty());
+    let world = runtime.app_mut().world_mut();
+    world.get_mut::<Transform>(camera).unwrap().position[0] = 0.0;
+    let returned = runtime.extract_scene_frame().unwrap();
+    assert!(returned.mesh_options.contains_key("mesh-0"));
+    assert_eq!(returned.mesh_motion["mesh-0"].motion.revision, 2);
+    assert!(held.mesh_options.contains_key("mesh-0"));
+    assert_eq!(held.mesh_motion["mesh-0"].motion.revision, 0);
+    assert!(held.mesh_motion["mesh-0"].motion.displaced.is_none());
 }
 
 #[test]
