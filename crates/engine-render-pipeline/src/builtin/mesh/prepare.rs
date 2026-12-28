@@ -1,6 +1,7 @@
 //! Per-view frame preparation of the mesh path: validation, program
 //! compilation, draw order, material arena, instancing, visibility and uploads.
 
+use super::draw::ShadowRun;
 use super::upload::{UploadInputs, upload_instances, upload_materials};
 use super::{
     Batch, GpuInstance, MAX_SCENE_MESHES, MaterialKey, MeshPreparation, MeshRenderer,
@@ -554,7 +555,16 @@ fn build_batches(
                 (keys[k].0, keys[k].1 | flags)
             })
             .collect();
-        for (members, _) in mesh_groups(&group_input, grouping, batching) {
+        for (mut members, _) in mesh_groups(&group_input, grouping, batching) {
+            // Casters with the same shadow mesh stay adjacent, so one shadow
+            // draw covers them when some keep other geometry.
+            if let Some(input) = visibility.filter(|_| !transparent) {
+                members.sort_by_key(|&member| {
+                    let source = order[member + range.start];
+                    let shadow = input[source].shadow_mesh.as_ref();
+                    shadow.unwrap_or(&meshes[source].mesh).id()
+                });
+            }
             let first = members[0] + range.start;
             let start = instances.len() as u32;
             for &member in &members {
@@ -568,17 +578,18 @@ fn build_batches(
                     let instance_index = instances.len() as u32 - 1;
                     opaque_sources.push(source);
                     if mesh.params.cast_shadows
-                        && let Some(shadows) = &mut state.shadow_base
+                        && let Some(runs) = &mut state.shadow_base
                     {
                         #[allow(clippy::unwrap_used)] // Invariant: visibility is Some.
-                        shadows.push((
-                            visibility.unwrap()[source]
-                                .shadow_mesh
-                                .clone()
-                                .unwrap_or_else(|| mesh.mesh.clone()),
-                            instance_index,
+                        let shadow = visibility.unwrap()[source].shadow_mesh.as_ref();
+                        let shadow = shadow.unwrap_or(&mesh.mesh);
+                        ShadowRun::push(
+                            runs,
+                            (shadow.clone(), shadow.id()),
+                            keys[first].1 as u32,
                             state.opaque.len(),
-                        ));
+                            instance_index,
+                        );
                     }
                 }
             }
@@ -603,7 +614,7 @@ fn build_batches(
     }
     state.models.finish(meshes.len());
     state.draws = meshes.len();
-    // Casters are drawn one by one only when some keep level-zero geometry;
+    // Casters are drawn by shadow mesh only when some keep other geometry;
     // otherwise the instanced batches already draw exactly their meshes.
     if let Some(input) = visibility
         && !opaque_sources.iter().any(|&source| {

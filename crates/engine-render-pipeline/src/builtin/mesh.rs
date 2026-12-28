@@ -355,8 +355,8 @@ pub(crate) struct MeshViewState {
     indirect_ranges: Vec<std::ops::Range<usize>>,
     indirect_output: Option<IndirectOutput>,
     occluders: Vec<(Arc<GpuMesh>, u32)>,
-    // Level-zero shadow mesh, instance index and owning material batch.
-    shadow_base: Option<Vec<(Arc<GpuMesh>, u32, usize)>>,
+    // Shadow casters by run, set when some draw its own shadow mesh.
+    shadow_base: Option<Vec<draw::ShadowRun>>,
     masks: HashMap<u32, wgpu::BindGroup>,
     transparent: Vec<Batch>,
     pub draws: usize,
