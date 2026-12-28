@@ -116,6 +116,9 @@ Changing a physics component's `motion` takes effect at the next physics sync.
 Until then, both `rebase_now` and `set_absolute_position` use the live body's
 motion type. A ray cast immediately after a shift sees the body in the new frame
 even if a script has just changed it from fixed to dynamic or vice versa.
+If a fixed root has a new absolute placement waiting for sync, another origin
+shift preserves that placement and the collider's previous absolute position
+separately. When the live pose matches the root, both use its exact projection.
 
 Because every offset produced by the threshold rule is a multiple of a power-of-two `snap`
 below 1e12 m, offsets and deltas are exact in f64 (no drift however many shifts run), and
