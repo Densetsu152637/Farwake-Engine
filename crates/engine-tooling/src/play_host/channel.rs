@@ -58,6 +58,8 @@ pub(crate) struct EditorLink {
     received: Receiver<Message>,
     losses: Arc<Losses>,
     outbound: Option<Outbound>,
+    /// Told once the game said that its side of the channel is open.
+    ready: Option<Receiver<()>>,
     reader: JoinHandle<()>,
     requests: u64,
 }
@@ -71,7 +73,9 @@ impl EditorLink {
     ) -> std::io::Result<Self> {
         let (queue, received) = sync_channel(MAX_QUEUED_MESSAGES);
         let losses = Arc::new(Losses::default());
+        let (ready, game_ready) = sync_channel(1);
         let forward = Forward {
+            ready,
             accepted: accepted.clone(),
             queue,
             losses: losses.clone(),
@@ -85,16 +89,22 @@ impl EditorLink {
             received,
             losses,
             outbound: None,
+            ready: Some(game_ready),
             reader,
             requests: 0,
         })
     }
 
-    /// Opens the direction to the game on its standard input.
+    /// Opens the direction to the game on its standard input. Queued frames leave once the game
+    /// is ready: earlier ones could end up in the buffer with which the game reads its start line.
     pub(crate) fn attach_input(
         &mut self,
         input: impl Write + Send + 'static,
     ) -> std::io::Result<()> {
+        let input = AfterReady {
+            ready: self.ready.take(),
+            input,
+        };
         self.outbound = Some(Outbound::start(self.nonce, input)?);
         Ok(())
     }
@@ -120,13 +130,37 @@ impl EditorLink {
         }
     }
 
+    /// Closes the direction to an ended game. What the game sent can still be received.
+    pub(crate) fn close_input(&mut self) {
+        self.outbound = None;
+    }
+
     /// Waits a bounded time until the output of an ended game is forwarded.
     pub(crate) fn drain(&self) {
         wait_for(&self.reader, DRAIN_TIMEOUT);
     }
 }
 
+/// The game's standard input, which gets its first byte after the game is ready.
+struct AfterReady<W> {
+    ready: Option<Receiver<()>>,
+    input: W,
+}
+impl<W: Write> Write for AfterReady<W> {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        if let Some(ready) = self.ready.take() {
+            // An error says that the game's output ended: writing then fails by itself.
+            let _ = ready.recv();
+        }
+        self.input.write(bytes)
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.input.flush()
+    }
+}
+
 struct Forward {
+    ready: SyncSender<()>,
     accepted: Accepted,
     queue: SyncSender<Message>,
     losses: Arc<Losses>,
@@ -150,6 +184,9 @@ impl Forward {
                 match item {
                     Item::Text(text) => forward(&text),
                     Item::Message(message) if self.accepted.contains(&message.kind) => {
+                        if message.kind == READY_KIND {
+                            let _ = self.ready.try_send(());
+                        }
                         if self.queue.try_send(message).is_err() {
                             self.losses.dropped.fetch_add(1, Ordering::Relaxed);
                         }
@@ -296,6 +333,40 @@ mod tests {
             queued += 1;
         }
         assert_eq!(queued, MAX_QUEUED_MESSAGES);
+    }
+
+    /// Gives what the test sends, and ends when the test drops the other end.
+    struct Feed(mpsc::Receiver<Vec<u8>>);
+    impl Read for Feed {
+        fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+            let Ok(bytes) = self.0.recv() else {
+                return Ok(0);
+            };
+            buffer[..bytes.len()].copy_from_slice(&bytes);
+            Ok(bytes.len())
+        }
+    }
+
+    #[test]
+    fn the_editor_writes_to_the_game_only_after_the_game_is_ready() {
+        let nonce = Nonce::generate();
+        let (game, output) = mpsc::channel();
+        let input = Sink::default();
+        let mut link =
+            EditorLink::new(nonce, Accepted::default(), Feed(output), Sink::default()).unwrap();
+        link.attach_input(input.clone()).unwrap();
+        assert_eq!(link.send(PING_KIND, Value::Null), Ok(1));
+        thread::sleep(Duration::from_millis(100));
+        assert!(
+            input.0.lock().unwrap().is_empty(),
+            "sent before the game was ready"
+        );
+        game.send(event(nonce, READY_KIND, 0)).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(20);
+        while input.0.lock().unwrap().is_empty() {
+            assert!(Instant::now() < deadline);
+            thread::sleep(Duration::from_millis(5));
+        }
     }
 
     #[test]

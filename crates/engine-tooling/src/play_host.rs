@@ -44,6 +44,8 @@ pub struct NativePlayHost {
     reloading: bool,
     terminal: Option<PlayStatus>,
     accepted: channel::Accepted,
+    /// The channel of the game that ended last, until the next start.
+    ended: Option<channel::EditorLink>,
     #[cfg(feature = "lightmap")]
     lightmaps: lightmap::LightmapTask,
 }
@@ -74,6 +76,7 @@ impl NativePlayHost {
             reloading: false,
             terminal: None,
             accepted: channel::Accepted::default(),
+            ended: None,
             #[cfg(feature = "lightmap")]
             lightmaps: lightmap::LightmapTask::default(),
         }
@@ -199,6 +202,7 @@ impl NativePlayHost {
                             format!("Previous game teardown failed; candidate not started: {error}")
                         }
                     };
+                    self.ended = old.take_channel();
                     return self.stopped(false, message);
                 }
             }
@@ -249,6 +253,7 @@ impl PlayHost for NativePlayHost {
         }
         self.reloading = false;
         self.terminal = None;
+        self.ended = None;
         self.prepare(project);
         Ok(())
     }
@@ -274,7 +279,7 @@ impl PlayHost for NativePlayHost {
         let candidate_result = self.discard_candidate();
         let had_active = self.active.is_some();
         let active_result = if let Some(mut running) = self.active.take() {
-            running
+            let result = running
                 .stop()
                 .map_err(Into::into)
                 .and_then(|exit| -> Result<()> {
@@ -290,7 +295,9 @@ impl PlayHost for NativePlayHost {
                         )))?;
                     }
                     Ok(())
-                })
+                });
+            self.ended = running.take_channel();
+            result
         } else {
             Ok(())
         };
@@ -309,7 +316,12 @@ impl PlayHost for NativePlayHost {
         if let Some(running) = self.active.as_mut()
             && let Some(exit) = running.try_wait()?
         {
-            self.active.take();
+            if let Some(mut ended) = self.active.take() {
+                // Ends what the game left running, so that its output ends too. Dropping the
+                // generation stops it again if this fails.
+                let _ = ended.stop();
+                self.ended = ended.take_channel();
+            }
             self.stopped(
                 exit.success,
                 format!("Native game exited with {:?}", exit.code),
@@ -361,11 +373,11 @@ impl PlayHost for NativePlayHost {
         Ok(self.accepted.insert(kind)?)
     }
     fn receive_play_message(&mut self) -> Result<Option<(String, u64, Value)>> {
-        let Some(link) = self
+        let active = self
             .active
             .as_mut()
-            .and_then(RunningGeneration::channel_mut)
-        else {
+            .and_then(RunningGeneration::channel_mut);
+        let Some(link) = active.or(self.ended.as_mut()) else {
             return Ok(None);
         };
         Ok(link

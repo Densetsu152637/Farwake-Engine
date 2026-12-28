@@ -243,6 +243,14 @@ impl RunningGeneration {
     pub(crate) fn channel_mut(&mut self) -> Option<&mut EditorLink> {
         self.channel.as_mut()
     }
+    /// Takes the play channel of an ended game, with all of its output that arrives in bounded
+    /// time.
+    pub(crate) fn take_channel(&mut self) -> Option<EditorLink> {
+        let mut channel = self.channel.take()?;
+        channel.close_input();
+        channel.drain();
+        Some(channel)
+    }
     /// Fault injection for lifecycle tests: retaining this handle keeps the real
     /// prepared child alive while activation exercises a missing control pipe.
     #[cfg(test)]
