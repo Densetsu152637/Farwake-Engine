@@ -269,7 +269,7 @@ pub struct IdentitySettings {
     /// Most identities stored.
     #[serde(default = "default_max_identities")]
     pub max_identities: usize,
-    /// Guests idle this long are removed.
+    /// Idle guest retention. Before the first successful hello this is capped at the token lifetime.
     #[serde(default = "default_guest_expiry")]
     pub guest_idle_expiry_secs: u64,
     /// Sign-in attempts per address per window.
@@ -321,7 +321,7 @@ pub enum KeySettings {
         /// Key id.
         #[serde(default)]
         kid: Option<String>,
-        /// File holding at least 32 bytes.
+        /// File holding at least 32 bytes after removing one optional final LF or CRLF.
         secret_file: PathBuf,
     },
     /// RSA public key.
@@ -367,8 +367,12 @@ fn provider_key(settings: &KeySettings) -> Result<(Option<String>, ProviderKey),
         KeySettings::Hs256 { kid, secret_file } => {
             pem::ensure_owner_only(secret_file)?;
             let mut secret = zeroize::Zeroizing::new(pem::read_file(secret_file)?);
-            while secret.last().is_some_and(u8::is_ascii_whitespace) {
+            // Accept one line ending from a text editor. All other bytes belong to the key.
+            if secret.last() == Some(&b'\n') {
                 secret.pop();
+                if secret.last() == Some(&b'\r') {
+                    secret.pop();
+                }
             }
             (kid.clone(), ProviderKey::Hs256(secret))
         }
@@ -725,6 +729,9 @@ pub fn decode_token_text(text: &str) -> Result<Vec<u8>, OnlineError> {
         .decode(text.trim().as_bytes())
         .map_err(|_| OnlineError::Invalid("token is not base64url"))
 }
+
+#[cfg(test)]
+mod identity_tests;
 
 #[cfg(test)]
 mod tests {

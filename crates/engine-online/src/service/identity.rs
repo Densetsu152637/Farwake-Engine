@@ -261,8 +261,9 @@ impl OnlineService {
             let (code, message) = account_error(error);
             return self.refuse_sign_in(peer, id, code, message, now);
         }
+        // The same credential will name the same subject. Its bounded join-code allowance
+        // stays in force until the window expires, just as it does across a reconnect.
         self.directory.forget(subject);
-        self.guessers.remove(subject);
         self.push_send(
             peer,
             id,

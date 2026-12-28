@@ -111,12 +111,12 @@ impl OnlineService {
         if self.refuse_banned(peer, id, &subject, now) {
             return;
         }
-        if let Some(accounts) = self.accounts.as_mut() {
-            accounts.seen(&subject, now.unix_secs);
-        }
         if self.directory.is_banned(&subject) {
             self.stats.auth_failures = self.stats.auth_failures.saturating_add(1);
             return self.reject(peer, id, ErrorCode::Forbidden, "account not permitted", now);
+        }
+        if let Some(accounts) = self.accounts.as_mut() {
+            accounts.seen(&subject, now.unix_secs);
         }
         // The newest authenticated connection for a subject wins.
         if let Some(&old) = self.by_subject.get(&subject)

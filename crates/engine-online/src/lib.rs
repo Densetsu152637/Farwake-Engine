@@ -90,6 +90,8 @@ pub mod protocol;
 pub mod relay;
 pub mod server;
 pub mod service;
+#[cfg(test)]
+mod test_dir;
 mod text;
 pub mod token;
 
