@@ -692,7 +692,9 @@ pub(crate) struct Stub {
     sent: Vec<(PeerId, Vec<u8>)>,
     // The flow tests run real requests from peer 2 against a deterministic service.
     online: Option<Box<Sim>>,
-    hold_replies: bool,
+    hold_after: Option<usize>,
+    /// Run a host request after the nth send, before the client receives the batch.
+    host_request: Option<(usize, ClientBody)>,
     max_sends: Option<usize>,
 }
 impl MessageEndpoint for Stub {
@@ -721,6 +723,15 @@ impl MessageEndpoint for Stub {
         self.sent.push((peer, payload.to_vec()));
         if let Some(sim) = &mut self.online {
             sim.service.on_message(2, payload, sim.now);
+            if let Some((_, body)) = self.host_request.take_if(|(n, _)| *n == self.sent.len()) {
+                let request = ClientEnvelope {
+                    v: PROTOCOL_VERSION,
+                    id: 1,
+                    body,
+                };
+                let payload = request.encode(&OnlineLimits::default()).unwrap();
+                sim.service.on_message(1, &payload, sim.now);
+            }
             for action in sim.service.drain_actions() {
                 match action {
                     Action::Send { peer: 2, payload } => self.events.push(LinkEvent::Message {
@@ -742,7 +753,7 @@ impl MessageEndpoint for Stub {
         Ok(())
     }
     fn poll(&mut self, _: PollBudget) -> engine_network::Result<Vec<LinkEvent>> {
-        if self.hold_replies {
+        if self.hold_after.is_some_and(|n| self.sent.len() >= n) {
             return Ok(Vec::new());
         }
         Ok(std::mem::take(&mut self.events))

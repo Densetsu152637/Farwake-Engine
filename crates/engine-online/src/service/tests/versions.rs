@@ -51,6 +51,57 @@ fn legacy_peer(sim: &mut Sim) {
 }
 
 #[test]
+fn exhausted_peers_still_cannot_switch_or_use_an_unknown_protocol() {
+    for version in [2, 3] {
+        let mut cfg = ServiceConfig::default();
+        cfg.limits.request_burst = 1;
+        cfg.limits.requests_per_second = 1;
+        let mut sim = Sim::with_service(plain_service(&key(), cfg));
+        legacy_peer(&mut sim);
+        let list = || ClientBody::ListSessions {
+            filter: Default::default(),
+            after: None,
+            limit: 1,
+        };
+        let served = send(&mut sim, 1, list());
+        assert!(matches!(
+            &served[..],
+            [ServerEnvelope {
+                v: 1,
+                id: 17,
+                body: ServerBody::SessionList { .. }
+            }]
+        ));
+        let limited = send(&mut sim, 1, list());
+        assert!(matches!(
+            &limited[..],
+            [ServerEnvelope {
+                v: 1,
+                id: 17,
+                body: ServerBody::Error {
+                    code: ErrorCode::RateLimited,
+                    ..
+                }
+            }]
+        ));
+        assert!(!sim.disconnected.contains(&2));
+        let denied = send(&mut sim, version, list());
+        assert!(matches!(
+            &denied[..],
+            [ServerEnvelope {
+                v: 1,
+                id: 17,
+                body: ServerBody::Error {
+                    code: ErrorCode::Unsupported,
+                    ..
+                }
+            }]
+        ));
+        assert!(sim.disconnected.contains(&2));
+    }
+}
+
+#[test]
 fn legacy_peers_never_receive_new_session_notifications() {
     let mut cfg = ServiceConfig::default();
     cfg.limits.chat_enabled = true;

@@ -114,13 +114,13 @@ fn an_unqueued_cancellation_reports_how_to_recover_even_with_no_request_budget()
 #[test]
 fn a_timeout_with_a_delayed_join_reply_releases_the_correct_membership() {
     let (mut client, session) = fixture(ServiceConfig::default(), true);
-    client.endpoint_mut().hold_replies = true;
+    client.endpoint_mut().hold_after = Some(1);
     assert!(matches!(
         by_code(&mut client, &session),
         ConnectError::Timeout
     ));
     assert!(!member(&client, session.id));
-    client.endpoint_mut().hold_replies = false;
+    client.endpoint_mut().hold_after = None;
     assert!(matches!(
         by_code(&mut client, &session),
         ConnectError::NoRelay
@@ -300,4 +300,163 @@ fn a_refused_relay_setup_keeps_other_events_and_releases_the_slot() {
         ClientEvent::Notification(ServerBody::MemberAttributes { .. })
     )));
     assert!(client.poll().unwrap().is_empty());
+}
+
+#[test]
+fn quick_join_observes_only_the_kick_for_the_new_membership() {
+    for same_session in [true, false] {
+        let mut cfg = ServiceConfig::default();
+        cfg.limits.max_memberships_per_peer = 2;
+        let (mut client, session) = fixture(cfg, false);
+        let sim = client.endpoint_mut().online.as_mut().unwrap();
+        let target = if same_session {
+            session.id
+        } else {
+            let other = created(sim.request(1, room(true)));
+            let join = ClientBody::JoinSession {
+                target: JoinTarget::Code {
+                    code: other.code.unwrap(),
+                },
+                candidates: None,
+            };
+            assert!(matches!(sim.request(2, join), ServerBody::Joined { .. }));
+            other.id
+        };
+        let player = sim.service.peers[&2].subject.clone();
+        client.endpoint_mut().host_request = Some((
+            2,
+            ClientBody::Kick {
+                session_id: target,
+                epoch: 1,
+                player,
+            },
+        ));
+        let result = quick_join(
+            &mut client,
+            SessionFilter::default(),
+            Duration::ZERO,
+            &mut || {},
+        );
+        if same_session {
+            assert!(matches!(
+                result,
+                Err(ConnectError::Refused {
+                    code: ErrorCode::Forbidden,
+                    ..
+                })
+            ));
+        } else {
+            assert_eq!(result.unwrap().unwrap().0.id, session.id);
+        }
+        assert_eq!(member(&client, session.id), !same_session);
+        assert_eq!(
+            client.endpoint().sent.len(),
+            2,
+            "a kick already released its slot"
+        );
+        let pending = client.poll().unwrap();
+        assert!(
+            pending.contains(&ClientEvent::Notification(ServerBody::Kicked {
+                session_id: target
+            }))
+        );
+        assert!(
+            pending
+                .iter()
+                .any(|event| matches!(event, ClientEvent::Notification(
+            ServerBody::MemberAttributes { session_id, .. }
+        ) if *session_id == session.id))
+        );
+        assert!(client.poll().unwrap().is_empty());
+    }
+}
+
+#[test]
+fn host_change_after_the_relay_token_aborts_before_connection_setup() {
+    let cfg = ServiceConfig {
+        relay_audience: Some("test-relay".into()),
+        ..ServiceConfig::default()
+    };
+    let (mut client, session) = fixture(cfg, true);
+    client.endpoint_mut().host_request = Some((
+        2,
+        ClientBody::LeaveSession {
+            session_id: session.id,
+        },
+    ));
+    let region = crate::lobby::regions::Region {
+        name: "local".into(),
+        relay: "127.0.0.1:4001".parse().unwrap(),
+    };
+    let mut setup = false;
+    let result = join_by_code(
+        &mut client,
+        JoinOptions {
+            code: session.code.as_deref().unwrap(),
+            relays: &[region],
+            latencies: &BTreeMap::new(),
+            quic: Default::default(),
+            timeout: Duration::ZERO,
+        },
+        |_| {
+            setup = true;
+            None
+        },
+        &mut || {},
+    );
+    assert!(matches!(
+        result,
+        Err(ConnectError::Refused {
+            code: ErrorCode::StaleEpoch,
+            ..
+        })
+    ));
+    assert!(!setup);
+    assert!(!member(&client, session.id));
+    let pending = client.poll().unwrap();
+    assert!(
+        pending
+            .iter()
+            .any(|event| matches!(event, ClientEvent::Notification(
+        ServerBody::HostChanged { session_id, epoch, .. }
+    ) if *session_id == session.id && *epoch > session.epoch))
+    );
+}
+
+#[test]
+fn quick_join_reports_recovery_ids_when_a_delayed_join_cannot_be_cancelled() {
+    let mut cfg = ServiceConfig::default();
+    cfg.limits.max_memberships_per_peer = 2;
+    let (mut client, session) = fixture(cfg, false);
+    let sim = client.endpoint_mut().online.as_mut().unwrap();
+    let existing = created(sim.request(2, room(true)));
+    client.endpoint_mut().hold_after = Some(2);
+    client.endpoint_mut().max_sends = Some(2);
+    let result = quick_join(
+        &mut client,
+        SessionFilter::default(),
+        Duration::ZERO,
+        &mut || {},
+    );
+    let Err(ConnectError::CleanupRequired {
+        request_id,
+        session_id: None,
+        cause,
+        cleanup: OnlineError::Network(engine_network::Error::QueueFull),
+    }) = result
+    else {
+        panic!("expected a timeout and an outstanding join")
+    };
+    assert!(matches!(*cause, ConnectError::Timeout));
+    assert!(member(&client, session.id));
+    client.endpoint_mut().hold_after = None;
+    client.endpoint_mut().max_sends = None;
+    assert!(client.poll().unwrap().iter().any(|event| matches!(event,
+        ClientEvent::Response { id, body: ServerBody::Joined { .. } } if *id == request_id
+    )));
+    client
+        .request(ClientBody::CancelJoin { request_id })
+        .unwrap();
+    assert!(!member(&client, session.id));
+    assert!(member(&client, existing.id));
 }
