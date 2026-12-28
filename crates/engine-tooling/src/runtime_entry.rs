@@ -18,6 +18,7 @@ use std::sync::{
 use std::thread;
 use std::time::Duration;
 
+pub mod play_channel;
 mod screenshot;
 
 /// Runs a native game generation from the process arguments and returns its exit code.
@@ -121,13 +122,19 @@ fn execute(configure: fn(&mut EngineApp) -> engine_core::Result<()>) -> Result<s
     let session = steam
         .as_ref()
         .map(|_| engine_steam::SteamSession::new(engine_steam::default_backend()));
-    let services: Vec<Box<dyn engine_project::HostService>> = match (&session, steam) {
+    let mut services: Vec<Box<dyn engine_project::HostService>> = match (&session, steam) {
         (Some(session), Some(manifest)) => vec![Box::new(engine_steam::SteamPlugin::new(
             session.clone(),
             manifest,
         ))],
         _ => Vec::new(),
     };
+    if let Some(channel) = play_channel::service(
+        std::env::var_os(play_channel::NONCE_VARIABLE),
+        editor_generation(),
+    ) {
+        services.push(Box::new(channel));
+    }
     let pipelined = pipelined(runtime.project());
     let report = engine_desktop::run_with_services(
         runtime,
