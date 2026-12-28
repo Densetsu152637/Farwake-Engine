@@ -463,6 +463,116 @@ fn staging_classifies_a_custom_manifest_before_creating_the_launch_alias() {
 }
 
 #[test]
+fn launch_alias_never_overwrites_the_startup_scene_or_a_declared_texture() {
+    for scene_at_alias in [true, false] {
+        let mut fixture = package_fixture();
+        let game = fixture.project.root.clone();
+        let alias = game.join("project.json");
+        let authored = game.join("authored.json");
+        fs::rename(&alias, &authored).unwrap();
+        // Use the filesystem's actual case behavior for this fixture.
+        let referenced = if scene_at_alias {
+            "main.scene.json"
+        } else {
+            "color.ppm"
+        };
+        fs::copy(game.join(referenced), &alias).unwrap();
+        let spelling = if game.join("PROJECT.JSON").try_exists().unwrap() {
+            "PROJECT.JSON"
+        } else {
+            "./project.json"
+        };
+        let mut manifest: serde_json::Value =
+            serde_json::from_slice(&fs::read(&authored).unwrap()).unwrap();
+        if scene_at_alias {
+            manifest["startup_scene"] = spelling.into();
+        } else {
+            manifest["assets"][0]["path"] = spelling.into();
+        }
+        fs::write(&authored, manifest.to_string()).unwrap();
+        fixture.project = Project::load(&authored).unwrap();
+        let original = fs::read(&alias).unwrap();
+        let destination = fixture.root.join("conflict");
+        let error = try_package(&fixture, &destination, PackageFormat::Dir).unwrap_err();
+        assert_eq!(error.diagnostics[0].code, "package.manifest.conflict");
+        assert!(!destination.exists());
+        assert!(staging_leftovers(&fixture.root).is_empty());
+        assert_eq!(fs::read(&alias).unwrap(), original);
+        Project::load(&authored).unwrap();
+    }
+}
+
+#[test]
+fn launch_alias_is_validated_against_referenced_partition_cells() {
+    let mut fixture = package_fixture();
+    let root = fixture.project.root.clone();
+    let authored = root.join("authored.json");
+    fs::rename(root.join("project.json"), &authored).unwrap();
+    let cell = br#"{"schema":1,"scene_id":"cell","entities":[]}"#;
+    fs::write(root.join("project.json"), cell).unwrap();
+    fs::write(
+        root.join("world.partition"),
+        r#"{"schema":1,"cell_size":8,
+        "cells":[{"key":[0,0,0],"file":"project.json"}]}"#,
+    )
+    .unwrap();
+    let mut manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(&authored).unwrap()).unwrap();
+    manifest["assets"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!({
+            "id":"world","kind":"partition","path":"world.partition"
+        }));
+    fs::write(&authored, manifest.to_string()).unwrap();
+    fixture.project = Project::load(&authored).unwrap();
+    let destination = fixture.root.join("conflict.zip");
+    let error = try_package(&fixture, &destination, PackageFormat::Zip).unwrap_err();
+    assert_eq!(error.diagnostics[0].code, "package.manifest.conflict");
+    assert!(!destination.exists());
+    assert_eq!(fs::read(root.join("project.json")).unwrap(), cell);
+    Project::load(authored).unwrap();
+}
+
+#[test]
+fn case_only_manifest_spelling_publishes_a_literal_lowercase_launch_alias() {
+    let mut fixture = package_fixture();
+    let root = fixture.project.root.clone();
+    let authored = root.join("Project.JSON");
+    fs::rename(root.join("project.json"), root.join("intermediate")).unwrap();
+    fs::rename(root.join("intermediate"), &authored).unwrap();
+    let bytes = fs::read(&authored).unwrap();
+    fixture.project = Project::load(&authored).unwrap();
+    let game = package_as(&fixture, "mixed-case", PackageFormat::Dir).join("game");
+    assert!(
+        fs::read_dir(&game)
+            .unwrap()
+            .any(|entry| entry.unwrap().file_name() == "project.json")
+    );
+    assert_eq!(fs::read(game.join("project.json")).unwrap(), bytes);
+    assert_eq!(fs::read(&authored).unwrap(), bytes);
+    let launched = Project::load(game.join("project.json")).unwrap();
+    assert_eq!(launched.name, fixture.project.name);
+    assert_eq!(launched.startup_scene, fixture.project.startup_scene);
+}
+
+#[cfg(unix)]
+#[test]
+fn launch_alias_does_not_follow_a_source_symlink() {
+    let mut fixture = package_fixture();
+    let root = fixture.project.root.clone();
+    let authored = root.join("authored.json");
+    fs::rename(root.join("project.json"), &authored).unwrap();
+    std::os::unix::fs::symlink("authored.json", root.join("project.json")).unwrap();
+    fixture.project = Project::load(&authored).unwrap();
+    let destination = fixture.root.join("linked-game");
+    let error = try_package(&fixture, &destination, PackageFormat::Dir).unwrap_err();
+    assert_eq!(error.diagnostics[0].code, "tooling.path");
+    assert!(!destination.exists());
+    assert!(staging_leftovers(&fixture.root).is_empty());
+}
+
+#[test]
 fn degenerate_archive_names_are_refused_before_any_work() {
     let fixture = package_fixture();
     for (name, format) in [
