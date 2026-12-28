@@ -35,7 +35,7 @@ function devices(canvas, enabled) {
     }
   }
   function key(event) {
-    if (!focused() || event.metaKey) return;
+    if (!focused() || (event.metaKey && event.type === "keydown")) return;
     const token = keyToken(event.code);
     if (!token) return;
     event.preventDefault();
@@ -66,8 +66,9 @@ function devices(canvas, enabled) {
   canvas.addEventListener("pointermove", position);
   canvas.addEventListener("pointerleave", () => { pointer = null; });
   canvas.addEventListener("pointercancel", clear);
-  canvas.addEventListener("lostpointercapture", event => {
-    if (event.buttons) clear();
+  canvas.addEventListener("lostpointercapture", () => {
+    // Normal pointerup already removed its button. Keep its pending tap.
+    if ([...held].some(token => token.startsWith("Mouse:"))) clear();
   });
   canvas.addEventListener("contextmenu", event => event.preventDefault());
   canvas.addEventListener("wheel", event => {

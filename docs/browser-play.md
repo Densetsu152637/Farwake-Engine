@@ -36,7 +36,7 @@ session. Close the first tab before switching to another.
 
 Click or Tab to the canvas to focus it. Use the project's keyboard and mouse
 bindings. Tab leaves the canvas. The sidebar shows the project scene, ticks,
-attached native script count, most recent mapped action and pointer position
+attached native script count, most recent gameplay action and pointer position
 in the 640 × 360 output. In First Project, tap Right and look for
 `move_right`. A project with no visible meshes may produce a blank frame.
 
@@ -60,7 +60,8 @@ For a complete walk-through see the [player journey](journeys/player/player-02-b
   for generated builds. `ENGINE_RENDER_BACKEND` selects the native graphics API.
 - On startup failure, read the CLI diagnostics. After a failed Reload, check
   the terminal, correct the project and choose Reload, then Play.
-- Focus loss clears held input. The companion discards stale input after
+- Focus loss clears held input. On return, one neutral simulation tick
+  precedes new presses. The companion discards stale input after
   600 ms without a sample. Without authenticated traffic the controller
   expires after three seconds, suspending simulation. The server exits after
   five minutes. Choose End session for immediate shutdown.

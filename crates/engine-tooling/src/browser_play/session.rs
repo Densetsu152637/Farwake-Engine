@@ -183,7 +183,7 @@ impl Session {
         self.status.details.pointer = None;
         self.next_send = Instant::now();
         if let Some(game) = &mut self.game {
-            game.devices = Default::default();
+            game.devices.release();
         }
     }
 

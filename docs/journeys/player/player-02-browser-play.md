@@ -9,7 +9,7 @@ graphics adapter and a desktop browser on the same computer.
 | 1 | Run `engine browser-play examples/first-project/project.json`. Open the printed URL privately. | First Project appears in the heading and tab. Ready appears after the first frame. Scene reads `scene:first-project`, with one native script and zero ticks. |
 | 2 | Tab to Play and press Enter. | Playing is announced. Focus moves to the canvas. Ticks advance. |
 | 3 | Tap Right. Move and click the pointer in the canvas. | Last action reads `move_right`. Pointer coordinates follow the cursor. |
-| 4 | Hold Right and Tab out of the canvas. Release Right. | Focus leaves the canvas. Game input clears. Tab back and press Right again to make a fresh press. |
+| 4 | Hold Right and Tab out of the canvas. Release Right, Tab back and tap Right immediately. | Focus leaves the canvas and held input clears. On return the first new tap moves the player once. |
 | 5 | Activate Stop. | Stopped appears. Ticks freeze and active scripts drop to zero. |
 | 6 | Activate Play, then Reload. | Each starts fresh with a single script, no stale input and advancing ticks. |
 | 7 | Choose End session and confirm. | Session ended appears and the command exits. The old URL can no longer reach the server. |
@@ -27,3 +27,6 @@ forced colours and reduced motion.
 ## What changed
 
 2026-12-28. Added the browser companion journey and its shutdown check.
+
+2026-12-28. Check the first tap after refocus in step 4. Last action now
+reads the gameplay frame after device and UI filtering.

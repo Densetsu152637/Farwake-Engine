@@ -5,7 +5,7 @@ use crate::runtime_entry::screenshot::{Offscreen, open_offscreen, publish_status
 use anyhow::Result;
 use engine_audio::{AudioConfig, AudioEngine};
 use engine_desktop::FIXED_DELTA;
-use engine_project::{Project, Runtime, input::ActionMapper};
+use engine_project::{ActionFrame, Project, Runtime, input::ActionMapper};
 use serde::Serialize;
 
 #[derive(Default, Serialize)]
@@ -65,11 +65,13 @@ impl Game {
             return Ok(false);
         }
         let input = self.devices.sample(&mut self.runtime, &mut self.mapper)?;
-        if let Some(action) = input.pressed.first() {
-            details.last_action = Some(action.clone());
-        }
         details.pointer = self.devices.pointer;
         self.runtime.tick(FIXED_DELTA as f32, input)?;
+        // Display the gameplay-facing frame after device filtering and UI capture.
+        let delivered = self.runtime.app().world().resource::<ActionFrame>();
+        if let Some(action) = delivered.pressed.first() {
+            details.last_action = Some(action.clone());
+        }
         self.audio.mix(&mut [0.0_f32; 1600])?;
         details.ticks += 1;
         Ok(!self.runtime.app().stop_requested())
