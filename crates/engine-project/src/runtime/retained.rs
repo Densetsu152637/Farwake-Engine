@@ -176,6 +176,16 @@ pub(super) struct Retained {
 }
 
 impl Retained {
+    fn drop_unseen(&mut self, delta: &mut ExtractionDelta) {
+        self.records.retain(|entity, record| {
+            let keep = record.seen == self.pass;
+            if !keep {
+                delta.removed.push(*entity);
+            }
+            keep
+        });
+    }
+
     /// Whether the records cannot be carried into this pass and are all rebuilt.
     fn is_stale(
         &self,
@@ -468,13 +478,7 @@ impl Runtime {
                 }
             }
         }
-        retained.records.retain(|entity, record| {
-            let keep = record.seen == epoch;
-            if !keep {
-                delta.removed.push(*entity);
-            }
-            keep
-        });
+        retained.drop_unseen(&mut delta);
         stats.drawn = frame.meshes.len();
         stats.retained = retained.records.len();
         retained.last_run = Some(this_run);
