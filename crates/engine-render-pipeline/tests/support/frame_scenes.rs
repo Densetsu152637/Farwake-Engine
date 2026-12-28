@@ -17,7 +17,8 @@ pub const SCENE_NAMES: [&str; 3] = ["instanced", "lit-shadows", "screen-effects"
 /// One fixed scene seen by one fixed camera.
 pub struct ReferenceScene {
     pub name: &'static str,
-    view: ViewData,
+    /// The camera and its effects.
+    pub view: ViewData,
     lights: LightList,
     objects: Vec<Object>,
 }

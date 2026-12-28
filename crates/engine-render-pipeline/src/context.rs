@@ -90,6 +90,8 @@ pub(crate) struct FrameIo {
     pub fog: Option<crate::fog::FogInputs>,
     /// The clouds `engine.clouds` published in this frame; part of every later fog.
     pub clouds: Option<crate::clouds::CloudSurfaceUniform>,
+    /// Fullscreen-triangle draws of built-in passes, for the view's report.
+    pub fullscreen_draws: usize,
 }
 
 impl FrameIo {
