@@ -98,7 +98,7 @@ pub(crate) struct GpuTimer {
 
 impl GpuTimer {
     /// `None` when `gpu` was created without [`gpu_timer_features`].
-    fn new(gpu: &GpuContext) -> Option<Self> {
+    pub(crate) fn new(gpu: &GpuContext) -> Option<Self> {
         if !gpu.device.features().contains(gpu_timer_features()) {
             return None;
         }
@@ -255,6 +255,40 @@ mod tests {
             timer.drain(|frame, _| finished.push(frame));
             assert_eq!(finished, [frame]);
         }
+    }
+
+    #[test]
+    #[ignore = "requires a real GPU adapter with timestamp queries"]
+    fn a_drained_gpu_time_reaches_the_csv_capture() {
+        let requirements = GpuRequirements::default()
+            .with(DeviceFeatureRequest::new("timing test").require(gpu_timer_features()))
+            .unwrap();
+        let gpu = GpuContext::headless_with_options(&WgpuOptions {
+            requirements,
+            ..Default::default()
+        })
+        .unwrap();
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("run.csv");
+        let mut app = engine_core::EngineApp::new();
+        app.start_capture(Some(&path), None).unwrap();
+        let mut timer = GpuTimer::new(&gpu).unwrap();
+        // Several rows: a capture test running beside this one may take one published time.
+        for frame in 0..8 {
+            timer.begin(&gpu, frame);
+            timer.end(&gpu);
+            gpu.wait_idle().unwrap();
+            timer.drain(|_, _| {});
+            app.tick(0.1).unwrap();
+        }
+        app.shutdown().unwrap();
+
+        let csv = std::fs::read_to_string(&path).unwrap();
+        let timed = csv
+            .lines()
+            .skip(1)
+            .any(|row| row.split(',').nth(3).is_some_and(|gpu| !gpu.is_empty()));
+        assert!(timed, "{csv}");
     }
 
     #[test]

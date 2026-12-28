@@ -436,7 +436,10 @@ pub fn load_navmesh(project: &crate::Project, id: &str) -> Result<Arc<NavMesh>> 
 /// Returns the read and parse errors, and the bake errors.
 pub fn load_navmesh_file(root: &std::path::Path, path: &std::path::Path) -> Result<Arc<NavMesh>> {
     let path = crate::confined_file(root, path)?;
-    let document: NavMeshDocument =
-        serde_json::from_slice(&crate::schema::read_bounded(&path, 16 * 1024 * 1024)?)?;
-    document.bake()
+    engine_core::EngineApp::timed_load(
+        "navigation",
+        &path,
+        || crate::schema::read_bounded(&path, 16 * 1024 * 1024),
+        |bytes| serde_json::from_slice::<NavMeshDocument>(&bytes)?.bake(),
+    )
 }

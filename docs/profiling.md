@@ -175,3 +175,34 @@ the ones the failing test prints (with `--nocapture` it prints them when passing
 lower count), in the same commit, and says in the commit message why the frame now does more work.
 A new or changed reference scene changes its row the same way. Allocation counts include wgpu's
 own, so a wgpu upgrade can move them. A row of `None` has never been recorded and fails.
+
+## Capture of a run
+
+The desktop runner writes a capture while the run goes on, when the environment names a file.
+Project files are never read for it, and unset or blank variables capture nothing. A file that
+cannot be created fails the run before anything loads. Headless and windowed runs both capture.
+
+| Variable | Writes |
+| --- | --- |
+| `ENGINE_PROFILE_CSV=<file>` | One CSV row per tick, streamed during the run |
+| `ENGINE_PROFILE_TRACE=<file>` | A Chrome trace (Trace Event Format, for `chrome://tracing` or Perfetto) of the markers, counters and thread names, written at shutdown. It needs the `trace-export` feature of `engine-core`; without it the run fails at start |
+
+A native host can call `EngineApp::start_capture` with its own paths instead.
+
+Each file stops growing at 64 MiB. Rows or events past the cap are dropped; the CSV logs a
+warning with their number, and the trace records it in `otherData.omittedEvents`.
+
+The CSV starts with the columns `frame,frame_ms,cpu_ms,gpu_ms`: the tick number, the time since
+the previous row, the CPU time of the tick, and the GPU time of the latest frame that finished
+since the previous row. Then follows one column per counter known at the first row
+(`EngineApp::markers`), and `other`, which holds counters that appeared later as
+`name=value` joined by `;`.
+
+`gpu_ms` is filled only in a windowed run on an adapter with the `TIMESTAMP_QUERY` and
+`TIMESTAMP_QUERY_INSIDE_ENCODERS` features, which a CSV capture requests by itself;
+`ENGINE_FRAME_TIMING` is not needed. It is empty in a row for which no new GPU time arrived, in
+a headless run and for frames drawn by frame generation.
+
+A capture also turns on load timing: `EngineApp::load_timings` then holds the file read and
+decode time of each mesh, texture, font, audio clip, animation clip, string table, navmesh,
+tileset, tilemap, terrain and foliage load.

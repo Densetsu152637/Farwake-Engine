@@ -1,5 +1,9 @@
 //! Starts the CSV and trace capture of a run from the environment. Project files
 //! are never read for it (see `docs/profiling.md`).
+use crate::{
+    DeviceFeatureRequest, GpuRequirements, present_timing::gpu_timer_features,
+    renderer::perf_markers::time_gpu_frames,
+};
 use anyhow::{Context, Result};
 use engine_core::EngineApp;
 use std::{ffi::OsString, path::PathBuf};
@@ -29,7 +33,19 @@ fn attach_from(app: &mut EngineApp, variable: impl Fn(&str) -> Option<OsString>)
     let (csv, trace) = (path(CSV_ENV_VAR), path(TRACE_ENV_VAR));
     app.start_capture(csv.as_deref(), trace.as_deref())
         .map_err(|error| anyhow::anyhow!("{error:#}"))
-        .with_context(|| format!("starting the {CSV_ENV_VAR} and {TRACE_ENV_VAR} capture"))
+        .with_context(|| format!("starting the {CSV_ENV_VAR} and {TRACE_ENV_VAR} capture"))?;
+    // The CSV has a GPU time column, so ask for it without `ENGINE_FRAME_TIMING`. An
+    // adapter without timestamp queries still runs, with an empty column.
+    if csv.is_some() {
+        app.world_mut()
+            .get_resource_or_insert_with(GpuRequirements::default)
+            .request(
+                DeviceFeatureRequest::new("engine-desktop frame capture")
+                    .prefer(gpu_timer_features()),
+            )?;
+        time_gpu_frames();
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -53,6 +69,37 @@ mod tests {
         app.tick(0.1).unwrap();
         app.shutdown().unwrap();
         assert_eq!(std::fs::read_to_string(&file).unwrap().lines().count(), 2);
+    }
+
+    #[test]
+    fn a_csv_capture_alone_asks_for_the_gpu_timer_features() {
+        let directory = tempfile::tempdir().unwrap();
+        let file = directory.path().join("run.csv");
+        let mut app = EngineApp::new();
+        attach_from(&mut app, |_| None).unwrap();
+        assert!(app.world().get_resource::<GpuRequirements>().is_none());
+
+        attach_from(&mut app, |name| {
+            (name == CSV_ENV_VAR).then(|| file.clone().into_os_string())
+        })
+        .unwrap();
+        let requirements = app.world().resource::<GpuRequirements>();
+        assert_eq!(requirements.requests()[0].optional, gpu_timer_features());
+        assert!(requirements.requests()[0].required.is_empty());
+    }
+
+    #[test]
+    fn the_profiling_document_describes_the_capture() {
+        let document = include_str!("../../../../docs/profiling.md");
+        for part in [
+            CSV_ENV_VAR,
+            TRACE_ENV_VAR,
+            "frame,frame_ms,cpu_ms,gpu_ms",
+            "64 MiB",
+            "trace-export",
+        ] {
+            assert!(document.contains(part), "docs/profiling.md lacks {part}");
+        }
     }
 
     #[test]

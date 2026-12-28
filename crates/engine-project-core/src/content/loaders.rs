@@ -224,6 +224,94 @@ mod tests {
     use engine_core::EngineApp;
 
     #[test]
+    fn animation_string_table_navmesh_tile_terrain_and_foliage_loads_record_their_time() {
+        let directory = tempfile::tempdir().unwrap();
+        let root = std::fs::canonicalize(directory.path()).unwrap();
+        let write = |name: &str, bytes: &[u8]| std::fs::write(root.join(name), bytes).unwrap();
+        write(
+            "scene.json",
+            br#"{"schema":1,"scene_id":"scene","entities":[]}"#,
+        );
+        write(
+            "project.json",
+            br#"{"schema":1,"name":"timing","startup_scene":"scene.json","assets":[]}"#,
+        );
+        // The assets are declared after the load, so that only the calls below load them.
+        let mut project = crate::Project::load(root.join("project.json")).unwrap();
+        let files = [
+            ("animation", "clip.json"),
+            ("string_table", "table.ftl"),
+            ("navigation", "nav.json"),
+            ("tileset", "tiles.json"),
+            ("tilemap", "map.json"),
+            ("terrain", "land.terrain"),
+            ("foliage", "plants.foliage"),
+        ];
+        for (kind, name) in files.into_iter().chain([("texture", "atlas.png")]) {
+            project.assets.insert(
+                kind.into(),
+                crate::Asset {
+                    id: kind.into(),
+                    path: name.into(),
+                    kind: kind.into(),
+                },
+            );
+        }
+        write(
+            "clip.json",
+            br#"{"version":1,"duration":1,"joints":1,"tracks":[]}"#,
+        );
+        write("table.ftl", b"greeting = Hello\n");
+        write(
+            "nav.json",
+            br#"{"version":1,"input":{"vertices":[[0,0,0],[4,0,0],[0,0,4]],"triangles":[[0,1,2]]}}"#,
+        );
+        image::RgbaImage::new(16, 16)
+            .save(root.join("atlas.png"))
+            .unwrap();
+        let mut tiles = engine_tilemap::TilesetDocument::new("test", "texture", [16, 16]);
+        tiles.tiles = vec![engine_tilemap::TileDef {
+            id: 1,
+            name: "tile".into(),
+            source: [0, 0, 16, 16],
+            collision: engine_tilemap::CollisionKind::None,
+            properties: Default::default(),
+        }];
+        let tiles = engine_tilemap::Tileset::from_document(tiles).unwrap();
+        write("tiles.json", tiles.to_json().as_bytes());
+        let map =
+            engine_tilemap::Tilemap::new(engine_tilemap::CellRect::new([0, 0], [4, 4])).unwrap();
+        write("map.json", map.to_json().as_bytes());
+        let land =
+            engine_terrain::Heightfield::from_heights(17, 17, 1.0, vec![0.0; 17 * 17]).unwrap();
+        write("land.terrain", &engine_terrain::asset::encode(&land));
+        let field = engine_foliage::FoliageField::new(16.0).unwrap();
+        write(
+            "plants.foliage",
+            &engine_foliage::asset::encode(&[], &field).unwrap(),
+        );
+
+        EngineApp::set_load_timing(true);
+        crate::simulation::clip::load_clip(&project, "animation").unwrap();
+        crate::localization::document::load_string_table(&root.join("table.ftl")).unwrap();
+        crate::simulation::navmesh::load_navmesh(&project, "navigation").unwrap();
+        let (tileset, _) =
+            crate::world::tilemap::assets::load_tileset(&project, "tileset").unwrap();
+        crate::world::tilemap::assets::load_tilemap(&project, "tilemap", &tileset).unwrap();
+        crate::world::terrain::assets::load_terrain(&project, "terrain").unwrap();
+        crate::world::foliage::assets::load_foliage(&project, "foliage").unwrap();
+
+        let records = EngineApp::load_timings();
+        for (kind, name) in files {
+            let path = root.join(name);
+            let found: Vec<_> = records.iter().filter(|r| r.path == path).collect();
+            assert_eq!(found.len(), 1, "{name}");
+            assert_eq!((found[0].kind, found[0].succeeded), (kind, true));
+            assert!(found[0].read_ns > 0 && found[0].decode_ns > 0, "{name}");
+        }
+    }
+
+    #[test]
     fn mesh_texture_and_font_loads_record_read_and_decode_time_per_asset() {
         EngineApp::set_load_timing(true);
         let directory = tempfile::tempdir().unwrap();

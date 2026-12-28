@@ -230,13 +230,25 @@ pub fn load_clip(world: &World, id: &str) -> Result<Arc<Clip>> {
     }
     let path = project.resolve_asset(id)?;
     let limits = engine_audio::DecodeLimits::default();
-    // The decoder streams from the file, so the read half is the open and header probe;
-    // the packets are read while they are decoded.
     engine_core::EngineApp::timed_load(
         "audio",
         &path,
-        || engine_audio::AudioDecoder::open(&path, limits).map_err(audio_error),
-        |_probe| engine_audio::load_resident(&path, limits, 64 * 1024 * 1024).map_err(audio_error),
+        || {
+            // The decoder reads the file as it decodes. While loads are timed, the file is read
+            // once first, so that the decode time is not the read time.
+            if engine_core::EngineApp::load_timing_enabled()
+                && path.metadata().is_ok_and(|data| data.is_file())
+                && let Ok(file) = std::fs::File::open(&path)
+            {
+                // A failed read is the decoder's to report.
+                let _ = std::io::copy(
+                    &mut std::io::Read::take(file, limits.max_file_bytes),
+                    &mut std::io::sink(),
+                );
+            }
+            Ok(())
+        },
+        |()| engine_audio::load_resident(&path, limits, 64 * 1024 * 1024).map_err(audio_error),
     )
 }
 
