@@ -1,4 +1,5 @@
 //! The renderer-reported state of the active 3D camera view.
+use super::camera::{effective_frame_generation, effective_upscaler};
 use super::*;
 
 impl Runtime {

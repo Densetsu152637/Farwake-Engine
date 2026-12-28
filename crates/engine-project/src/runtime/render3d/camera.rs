@@ -33,7 +33,7 @@ pub(super) fn frame_camera(world: &World, camera: &Camera3D) -> Result<Camera3D>
 }
 
 /// A native override wins over the camera's authored request.
-fn effective_upscaler(world: &World, camera: &Camera3D) -> UpscalerSettings {
+pub(super) fn effective_upscaler(world: &World, camera: &Camera3D) -> UpscalerSettings {
     world
         .get_resource::<UpscalerControl>()
         .and_then(|control| control.override_settings)
@@ -41,7 +41,7 @@ fn effective_upscaler(world: &World, camera: &Camera3D) -> UpscalerSettings {
 }
 
 /// A valid native override wins over the camera's authored request.
-fn effective_frame_generation(world: &World, camera: &Camera3D) -> FrameGenerationSettings {
+pub(super) fn effective_frame_generation(world: &World, camera: &Camera3D) -> FrameGenerationSettings {
     world
         .get_resource::<FrameGenerationControl>()
         .and_then(|control| control.override_settings)
