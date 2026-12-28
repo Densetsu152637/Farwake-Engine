@@ -47,6 +47,9 @@ struct Player {
     player: GraphPlayer,
     rig: Option<RigBinding>,
     uses_world_space: bool,
+    /// Frame of the original local pose, retained across clip overrides.
+    rest_origin: [f64; 3],
+    /// Frame of the most recent world-space filter evaluation.
     origin: [f64; 3],
     /// State events of the binding evaluation, delivered with the next step.
     pending: Vec<StateEvent>,
@@ -81,9 +84,10 @@ fn load_player(
             Ok((id.to_owned(), load_clip(project, asset)?))
         })
         .collect::<Result<_>>()?;
-    let rest = if let Some(previous) =
-        previous.filter(|p| p.config.rig == config.rig && p.targets == targets)
-    {
+    let previous = previous.filter(|p| p.config.rig == config.rig && p.targets == targets);
+    let origin = super::navigation::origin(world);
+    let rest_origin = previous.map_or(origin, |p| p.rest_origin);
+    let rest = if let Some(previous) = previous {
         // A clip override may leave a joint unkeyed. Its current transform is the
         // previous clip's output, not the pose originally bound to this skeleton.
         previous.player.rest_pose().to_vec()
@@ -154,7 +158,8 @@ fn load_player(
         player,
         rig,
         uses_world_space,
-        origin: super::navigation::origin(world),
+        rest_origin,
+        origin,
         pending,
     })
 }
@@ -205,8 +210,13 @@ fn update_grounded(
     if !player.uses_world_space {
         return player.player.update(dt).map_err(mapped);
     }
-    let (space, anchor) = skeleton_space(world, &player.targets)?;
+    let (mut space, anchor) = skeleton_space(world, &player.targets)?;
     let current = super::navigation::origin(world);
+    if anchor.is_none() && player.rig.is_some() {
+        // Without an external parent the binding frame is the skeleton's anchor.
+        let offset = super::navigation::reframe([0.; 3], player.rest_origin, current);
+        space = Mat4::from_translation(Vec3::from(offset));
+    }
     if current != player.origin {
         let delta = std::array::from_fn(|i| current[i] - player.origin[i]);
         player.player.shift_world_origin(delta).map_err(mapped)?;
@@ -318,7 +328,7 @@ impl GraphAnimations {
         }
         // A graph's initial pose is authoritative on startup, including before first extraction.
         for player in self.players.values() {
-            write_pose(world, &player.targets, player.player.pose())?;
+            write_pose(world, player)?;
         }
         Ok(())
     }
@@ -327,7 +337,7 @@ impl GraphAnimations {
         let mut updates = 0;
         for (owner, player) in &mut self.players {
             let events = update_grounded(world, *owner, player, physics, dt)?;
-            write_pose(world, &player.targets, player.player.pose())?;
+            write_pose(world, player)?;
             consume_triggers(world, *owner, player);
             for event in events {
                 let clip = player.config.clips.get(&event.clip).unwrap_or(&event.clip);
@@ -380,12 +390,19 @@ impl GraphAnimations {
         Ok(())
     }
 }
-fn write_pose(world: &mut World, targets: &[Entity], pose: &[LocalPose]) -> Result<()> {
-    for (target, pose) in targets.iter().zip(pose) {
+fn write_pose(world: &mut World, player: &Player) -> Result<()> {
+    let current = super::navigation::origin(world);
+    let shifted_rig = player.rig.is_some() && current != player.rest_origin;
+    for (target, pose) in player.targets.iter().zip(player.player.pose()) {
+        let mut position = pose.translation.to_array();
+        // Children already inherit the shift from their scene parent.
+        if shifted_rig && world.get::<crate::Parent>(*target).is_none() {
+            position = super::navigation::reframe(position, player.rest_origin, current);
+        }
         let mut transform = world
             .get_mut::<Transform>(*target)
             .ok_or_else(|| invalid("Animation graph target removed"))?;
-        transform.position = pose.translation.to_array();
+        transform.position = position;
         transform.rotation = pose.rotation.to_array();
         transform.scale = pose.scale.to_array();
     }
