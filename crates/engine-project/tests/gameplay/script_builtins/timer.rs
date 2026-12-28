@@ -40,7 +40,7 @@ fn a_graph_can_call_a_distinct_timer_shaped_builtin() {
             {"id":"mark", "node_type":"call", "params":{"function":"engine.after_tick"},
              "ports":[
                 {"name":"exec", "direction":"in", "type":"flow", "multiple":true},
-                {"name":"then", "direction":"out", "type":"flow"},
+                {"name":"then", "direction":"out", "type":"flow", "multiple":true},
                 {"name":"seconds", "direction":"in", "type":"float"},
                 {"name":"callback", "direction":"in", "type":"string"}
              ]}
