@@ -5,6 +5,7 @@ use engine_project::{
     content::{Mesh, sprite_quad},
     rendering3d::{CameraInstance3D, MeshDraw3D, MeshMaterial, Projection3D},
 };
+use glam::Mat4;
 use std::sync::Arc;
 
 fn geometry() -> Arc<Mesh> {
