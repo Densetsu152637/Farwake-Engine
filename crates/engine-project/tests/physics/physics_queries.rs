@@ -75,6 +75,42 @@ fn fixed_box(id: &str, at: [f32; 3], half: [f32; 3], extra: Value) -> Value {
     }
     entity(id, at, body3(body))
 }
+#[test]
+fn fixed_queries_see_each_origin_shift_before_another_physics_step() {
+    let (_dir, mut runtime) = started(vec![
+        settings(json!({})),
+        entity(
+            "wall2",
+            [5., 0., 0.],
+            body2(json!({"motion":"fixed","half_extents":[1.,1.]})),
+        ),
+        fixed_box("wall3", [5., 0., 0.], [1., 1., 1.], json!({})),
+    ]);
+    tick(&mut runtime, 0.02);
+    for offset in [0., 128., -64.] {
+        let report = engine_project::world::coordinates::rebase_now(
+            runtime.app_mut().world_mut(),
+            [offset, 0., 0.],
+        )
+        .unwrap();
+        assert_eq!(report.bodies, 0);
+        let origin = Vec3::X * (1. - offset as f32);
+        for (dimension, name) in [(Dimension::Two, "wall2"), (Dimension::Three, "wall3")] {
+            let hit = physics::ray_cast(
+                world(&runtime),
+                dimension,
+                origin,
+                Vec3::X,
+                7.,
+                &QueryFilter::default(),
+            )
+            .unwrap()
+            .unwrap();
+            assert_eq!(hit.entity, ent(&runtime, name));
+            assert!((hit.distance - 3.).abs() < TOL);
+        }
+    }
+}
 /// Fixed ground slab (top at y = 0), a fixed box, a fixed ball and a sensor ball.
 fn arena() -> Vec<Value> {
     vec![

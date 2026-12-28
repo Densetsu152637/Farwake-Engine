@@ -242,7 +242,7 @@ fn a_spring_chain_lags_when_the_entity_that_carries_the_rig_moves_in_the_world()
     assert!(trail(&runtime) < -0.1, "{}", trail(&runtime));
 }
 
-fn rebase_pose(spring: bool, offsets: [f64; 2]) -> Vec<Vec3> {
+fn rebase_pose(spring: bool, anchor: Option<&str>, offsets: [f64; 2]) -> Vec<Vec3> {
     let body = json!({"id":"body","name":"body","components":{"Transform":{"position":[0,0,0]}}});
     let dir = fixture(
         json!({"definition":{"pelvis":0,"left_foot":[4,5,6]},"grounding":{"left_lock":"plant"}}),
@@ -258,7 +258,7 @@ fn rebase_pose(spring: bool, offsets: [f64; 2]) -> Vec<Vec3> {
     }
     let path = dir.path().join("scene.json");
     let mut scene: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
-    scene["entities"][0]["parent"] = json!("body");
+    scene["entities"][0]["parent"] = json!(anchor);
     write(path, scene);
     let mut runtime =
         Runtime::new(Project::load(dir.path().join("project.json")).unwrap()).unwrap();
@@ -278,7 +278,9 @@ fn rebase_pose(spring: bool, offsets: [f64; 2]) -> Vec<Vec3> {
             .unwrap();
         for _ in 0..3 {
             runtime.tick(0.02, InputSnapshot::default()).unwrap();
-            samples.push(position(&runtime, "ankle") + Vec3::X * x as f32);
+            for joint in ["pelvis", "ankle"] {
+                samples.push(position(&runtime, joint) + Vec3::X * x as f32);
+            }
         }
     }
     samples
@@ -287,8 +289,19 @@ fn rebase_pose(spring: bool, offsets: [f64; 2]) -> Vec<Vec3> {
 #[test]
 fn origin_shifts_preserve_a_locked_foot_and_a_moving_spring() {
     for spring in [false, true] {
-        let control = rebase_pose(spring, [0., 0.]);
-        let shifted = rebase_pose(spring, [0.0625, 128.]);
+        let control = rebase_pose(spring, Some("body"), [0., 0.]);
+        let shifted = rebase_pose(spring, Some("body"), [0.0625, 128.]);
+        for (a, b) in control.into_iter().zip(shifted) {
+            close(a, b);
+        }
+    }
+}
+
+#[test]
+fn origin_shifts_preserve_unparented_rig_roots_and_ankles() {
+    for spring in [false, true] {
+        let control = rebase_pose(spring, None, [0., 0.]);
+        let shifted = rebase_pose(spring, None, [128., -64.]);
         for (a, b) in control.into_iter().zip(shifted) {
             close(a, b);
         }
