@@ -27,7 +27,7 @@ use crate::error::{Result, ensure};
 use glam::{Vec3, Vec4};
 
 pub use budget::ParticleBudget;
-pub(crate) use gpu::{ParticleShared, descriptor, install};
+pub(crate) use gpu::{ParticleSelection, ParticleShared, descriptor, install};
 pub use order::{depth_key, reference_order};
 use settings::MAX_SOFT_DISTANCE;
 pub use settings::{ParticleCollision, ParticleTexture};

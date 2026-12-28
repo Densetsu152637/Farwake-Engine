@@ -300,10 +300,19 @@ impl ProgramVariant {
     }
 }
 
+#[derive(Clone, Copy)]
+enum ColorPass {
+    Opaque,
+    Transparent,
+    Submerged,
+}
+
 struct Program {
     id: u64,
     opaque: wgpu::RenderPipeline,
     transparent: wgpu::RenderPipeline,
+    /// Only custom fragment programs need a wrapper to clip their output.
+    submerged: std::sync::OnceLock<wgpu::RenderPipeline>,
     /// Surface-material variant of the built-in lit program, built the first
     /// time a view runs screen-space reflections. Custom shaders never have one.
     surface: Option<wgpu::RenderPipeline>,
@@ -365,6 +374,10 @@ pub(crate) struct MeshViewState {
     indirect: bool,
 }
 impl MeshViewState {
+    pub(crate) fn has_transparent(&self) -> bool {
+        !self.transparent.is_empty()
+    }
+
     pub(crate) fn queries(&self) -> &[VisibilityQuery] {
         &self.queries
     }

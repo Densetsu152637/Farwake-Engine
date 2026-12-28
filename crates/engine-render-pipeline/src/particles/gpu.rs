@@ -30,6 +30,7 @@ use crate::pipeline::names;
 use crate::shader::{PARTICLES_DRAW_WGSL, PARTICLES_SIM_WGSL, validate_wgsl};
 use crate::view::ViewId;
 use draw::ParticleFeature;
+pub(crate) use draw::ParticleSelection;
 use engine_render_wgpu::GpuContext;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard};

@@ -5,6 +5,7 @@ use super::{SceneFrame, ViewState, names};
 use crate::builtin::mesh::MeshRenderer;
 use crate::builtin::passes::{OutputJob, OutputPass, UpscalePass};
 use crate::builtin::ssr::{SsrJob, SsrPass};
+use crate::context::refraction::TransparentDraws;
 use crate::context::{FeatureContext, FrameIo, HdrSource, PipelineLayouts};
 use crate::error::{Context, Error, Result, bail, ensure};
 use crate::feature::{
@@ -26,6 +27,7 @@ pub(super) struct StageRun<'a, 'f> {
     pub(super) layouts: &'a PipelineLayouts,
     pub(super) registry: &'a mut FeatureRegistry,
     pub(super) mesh: &'a mut MeshRenderer,
+    pub(super) particles: &'a crate::particles::ParticleShared,
     pub(super) hiz: Option<&'a (HiZKernel, HiZIndirect)>,
     pub(super) output: &'a mut OutputPass,
     pub(super) upscale: &'a UpscalePass,
@@ -68,7 +70,9 @@ pub(super) fn run_stage(
             .shadow_work
             .begin(&run.state.lighting, resolved, encoder);
     }
-    if stage == Stage::Transparent && resolved.is_enabled(names::TRANSPARENT) {
+    let meshes = stage == Stage::Transparent && resolved.is_enabled(names::TRANSPARENT);
+    let particles = stage == Stage::Transparent && resolved.is_enabled(names::PARTICLES);
+    if meshes {
         let targets = io.targets.as_ref().context("no scene targets")?;
         run.state
             .mesh
@@ -113,6 +117,11 @@ pub(super) fn run_stage(
                     layouts: run.layouts,
                     world: run.frame.world,
                     shadows: Some(&run.state.lighting),
+                    transparent: (stage == Stage::Transparent).then_some(TransparentDraws {
+                        lighting: run.lighting,
+                        mesh: meshes.then_some((&*run.mesh, &run.state.mesh, run.frame.meshes)),
+                        particles: particles.then_some(run.particles),
+                    }),
                     io,
                     stats,
                     name,
@@ -130,6 +139,12 @@ pub(super) fn run_stage(
     }
     if stage == Stage::Shadow {
         run.state.shadow_work.finish(encoder);
+    }
+    if stage == Stage::Transparent
+        && io.refraction.is_none()
+        && let Some(targets) = &mut io.targets
+    {
+        targets.refraction = None;
     }
     Ok(())
 }

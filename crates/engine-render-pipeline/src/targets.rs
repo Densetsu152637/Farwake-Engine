@@ -242,6 +242,8 @@ pub struct FrameTargets {
     pub surface_material: Option<SurfaceMaterial>,
     /// Normal and roughness response of the decals, while a view has one.
     pub(crate) decal_material: Option<DecalMaterial>,
+    /// Depth separator and premultiplied submerged colour, only in split views.
+    pub(crate) refraction: Option<crate::context::refraction::Targets>,
     /// Depth of the motion prepass (kept apart from scene depth).
     pub(crate) motion_depth: Option<Target>,
     pub(crate) upscaled: Option<Target>,
@@ -285,6 +287,7 @@ impl FrameTargets {
             rt_guides: None,
             surface_material: None,
             decal_material: None,
+            refraction: None,
             motion_depth: None,
             upscaled: None,
             post: [None, None],

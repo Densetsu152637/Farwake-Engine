@@ -1,7 +1,9 @@
 //! Programs and pipelines of the mesh path: material programs, the shadow,
 //! motion, normals, occluder-depth and diagnostic pipelines.
 
-use super::{MeshRenderer, PassPipelines, Program, ProgramVariant};
+mod refraction;
+
+use super::{ColorPass, MeshRenderer, PassPipelines, Program, ProgramVariant};
 use crate::context::PipelineLayouts;
 use crate::error::{Context, Result, ensure};
 use crate::pipeline::create_concurrently;
@@ -637,6 +639,7 @@ impl MeshRenderer {
             id: program_id,
             opaque,
             transparent,
+            submerged: Default::default(),
             surface: None,
             guides: None,
         };
@@ -646,22 +649,20 @@ impl MeshRenderer {
         Ok(program_id)
     }
 
-    pub(super) fn pipeline(
-        &self,
-        program: u64,
-        transparent: bool,
-    ) -> Option<&wgpu::RenderPipeline> {
+    fn by_id(&self, program: u64) -> Option<&Program> {
         self.programs
             .iter()
             .flat_map(|programs| programs.values())
             .find(|p| p.id == program)
-            .map(|p| {
-                if transparent {
-                    &p.transparent
-                } else {
-                    &p.opaque
-                }
-            })
+    }
+
+    pub(super) fn pipeline(&self, program: u64, kind: ColorPass) -> Option<&wgpu::RenderPipeline> {
+        let program = self.by_id(program)?;
+        Some(match kind {
+            ColorPass::Opaque => &program.opaque,
+            ColorPass::Transparent => &program.transparent,
+            ColorPass::Submerged => program.submerged.get().unwrap_or(&program.transparent),
+        })
     }
 
     pub(super) fn surface_pipeline(
@@ -669,14 +670,10 @@ impl MeshRenderer {
         program: u64,
         output: SurfaceOutput,
     ) -> Option<&wgpu::RenderPipeline> {
-        self.programs
-            .iter()
-            .flat_map(|programs| programs.values())
-            .find(|p| p.id == program)
-            .and_then(|p| match output {
-                SurfaceOutput::Specular => p.surface.as_ref(),
-                SurfaceOutput::Diffuse => p.guides.as_ref(),
-            })
+        self.by_id(program).and_then(|p| match output {
+            SurfaceOutput::Specular => p.surface.as_ref(),
+            SurfaceOutput::Diffuse => p.guides.as_ref(),
+        })
     }
 
     #[allow(dead_code)]

@@ -65,6 +65,7 @@ fn layouts(device: &wgpu::Device) -> (wgpu::BindGroupLayout, wgpu::BindGroupLayo
             ),
             entry(7, uniform(), both),
             entry(8, float_texture(false), both),
+            entry(9, float_texture(true), fragment),
         ],
     });
     let fog_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -83,6 +84,32 @@ fn water_pipeline(
     device: &wgpu::Device,
     layout: &wgpu::PipelineLayout,
     module: &wgpu::ShaderModule,
+) -> wgpu::RenderPipeline {
+    surface_pipeline(
+        device,
+        layout,
+        module,
+        "fs_main",
+        &[Some(HDR_FORMAT.into())],
+    )
+}
+
+fn separator_pipeline(
+    device: &wgpu::Device,
+    layout: &wgpu::PipelineLayout,
+    module: &wgpu::ShaderModule,
+) -> wgpu::RenderPipeline {
+    let targets = [(); 3].map(|_| Some(wgpu::TextureFormat::Rgba8Unorm.into()));
+    surface_pipeline(device, layout, module, "fs_separator", &targets)
+}
+
+// Both passes must rasterize the same displaced surface and depth.
+fn surface_pipeline(
+    device: &wgpu::Device,
+    layout: &wgpu::PipelineLayout,
+    module: &wgpu::ShaderModule,
+    fragment: &str,
+    targets: &[Option<wgpu::ColorTargetState>],
 ) -> wgpu::RenderPipeline {
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
         label: Some("world.water"),
@@ -108,9 +135,9 @@ fn water_pipeline(
         multisample: Default::default(),
         fragment: Some(wgpu::FragmentState {
             module,
-            entry_point: Some("fs_main"),
+            entry_point: Some(fragment),
             compilation_options: Default::default(),
-            targets: &[Some(HDR_FORMAT.into())],
+            targets,
         }),
         multiview_mask: None,
         cache: None,
@@ -325,9 +352,14 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         bind_group_layouts: &[Some(&setup.layouts.view), Some(&fog_layout)],
         immediate_size: 0,
     });
-    let [water, shadow, underwater] = setup.create_concurrently(
+    let [water, separator, shadow, underwater] = setup.create_concurrently(
         [
             (water_pipeline as PipelineOf, &water_layout, &water_module),
+            (
+                separator_pipeline as PipelineOf,
+                &water_layout,
+                &water_module,
+            ),
             (
                 shadow_pipeline as PipelineOf,
                 &shadow_pipeline_layout,
@@ -364,6 +396,7 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         layout,
         fog_layout,
         water: water?,
+        separator: separator?,
         shadow: shadow?,
         shadow_indices,
         shadow_index_stride,

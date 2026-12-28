@@ -99,6 +99,7 @@ struct Prepared {
     layout: wgpu::BindGroupLayout,
     fog_layout: wgpu::BindGroupLayout,
     water: wgpu::RenderPipeline,
+    separator: wgpu::RenderPipeline,
     shadow: wgpu::RenderPipeline,
     shadow_indices: wgpu::BindGroup,
     shadow_index_stride: u32,
@@ -138,6 +139,7 @@ struct GpuBody {
 #[derive(Default)]
 pub(crate) struct FrameDraw {
     pub bodies: usize,
+    pub draw_calls: usize,
     pub uploads: u64,
     pub notes: Vec<String>,
 }
@@ -155,6 +157,7 @@ pub(crate) struct Shared {
 struct SceneViews<'a> {
     color: &'a wgpu::TextureView,
     depth: &'a wgpu::TextureView,
+    submerged: &'a wgpu::TextureView,
 }
 
 /// The bind group of one body: its uniform, ocean and shore textures (placeholders where it
@@ -205,6 +208,10 @@ fn body_bind_group(
     entries.push(wgpu::BindGroupEntry {
         binding: 8,
         resource: wgpu::BindingResource::TextureView(&interaction),
+    });
+    entries.push(wgpu::BindGroupEntry {
+        binding: 9,
+        resource: wgpu::BindingResource::TextureView(scene.submerged),
     });
     gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
         label: Some(label),
@@ -337,7 +344,13 @@ impl Shared {
                         sample_count: 1,
                         dimension: wgpu::TextureDimension::D2,
                         format,
-                        usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+                        usage: wgpu::TextureUsages::TEXTURE_BINDING
+                            | wgpu::TextureUsages::COPY_DST
+                            | if format == DEPTH_FORMAT {
+                                wgpu::TextureUsages::RENDER_ATTACHMENT
+                            } else {
+                                wgpu::TextureUsages::empty()
+                            },
                         view_formats: &[],
                     })
                 };
@@ -402,10 +415,27 @@ impl Shared {
         }
         let (color_view, depth_view) = self.copy_scene(ctx)?;
         let prepared = self.prepared(crate::names::WATER)?;
-        let scene = SceneViews {
+        let blank = prepared.blank_color.create_view(&Default::default());
+        let mut scene = SceneViews {
             color: &color_view,
             depth: &depth_view,
+            submerged: &blank,
         };
+        let gpu = ctx.gpu;
+        let view_group = ctx.view_bind_group;
+        let submerged = ctx.capture_transparency(&depth_view, |pass| {
+            pass.set_pipeline(&prepared.separator);
+            pass.set_bind_group(0, view_group, &[]);
+            for id in &drawn {
+                let body = &self.bodies[id];
+                let group = body_bind_group(gpu, prepared, body, &scene, "world.water separator");
+                draw_body(pass, &group, &body.mesh);
+            }
+        })?;
+        if let Some(layer) = &submerged {
+            scene.submerged = layer;
+            frame.draw_calls += drawn.len();
+        }
         let groups: Vec<_> = drawn
             .iter()
             .map(|id| {
@@ -414,7 +444,6 @@ impl Shared {
                 (group, body.mesh.clone())
             })
             .collect();
-        let view_group = ctx.view_bind_group;
         let mut pass = ctx.scene_pass("world.water")?;
         pass.set_pipeline(&prepared.water);
         pass.set_bind_group(0, view_group, &[]);
@@ -423,6 +452,7 @@ impl Shared {
         }
         drop(pass);
         frame.bodies = groups.len();
+        frame.draw_calls += groups.len();
         Ok(frame)
     }
 
@@ -452,6 +482,7 @@ impl Shared {
         let scene = SceneViews {
             color: &blank_color,
             depth: &blank_depth,
+            submerged: &blank_color,
         };
         let groups: Vec<_> = drawn
             .iter()

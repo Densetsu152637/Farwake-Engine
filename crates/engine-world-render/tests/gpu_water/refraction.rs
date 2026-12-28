@@ -209,6 +209,7 @@ fn opaque_occlusion_exclusions_and_view_switches_bound_the_capture() -> Result<(
     let world = tilted(1.0);
     let scene = [glass.clone()];
     red(&frame(&mut r, &v, &scene, Some(&world))?, 80, 0.735);
+    assert_eq!(r.status.get().draw_calls, 2);
     // Both behind a submerged solid.
     let mut wall = pane(&r.gpu, -2.0)?;
     wall.id = "wall";
@@ -221,6 +222,7 @@ fn opaque_occlusion_exclusions_and_view_switches_bound_the_capture() -> Result<(
     red(&frame(&mut r, &v, &scene, Some(&world))?, 80, 0.49);
     v.features.set(engine_names::PARTICLES, false);
     red(&frame(&mut r, &v, &scene, Some(&world))?, 80, 0.0);
+    assert_eq!(r.status.get().draw_calls, 1, "unused separator");
     v.features.set(engine_names::TRANSPARENT, true);
     red(&frame(&mut r, &v, &scene, Some(&world))?, 80, 0.49);
     let cave = effects::with_effects(
@@ -262,6 +264,100 @@ fn water_respects_the_particle_budget_and_soft_gap_behind_it() -> Result<()> {
         let report = r.pipeline.particle_view_report(v.id).unwrap();
         assert_eq!(report.skipped, usize::from(budget == 0));
         assert_eq!(report.instances, u32::from(budget != 0));
+        assert_eq!(report.half_resolution, 0);
+        assert_eq!(report.resolution_fallbacks, usize::from(budget != 0));
+        assert_eq!(r.status.get().draw_calls, 1 + usize::from(budget != 0));
     }
+    Ok(())
+}
+
+// The first entry point has no fragment position. The second supplies its
+// own depth and an early return, even though the vertices are in front.
+const CUSTOM: &str = r#"
+#import engine::material
+@vertex fn vs_main(v: EngineVertex) -> @builtin(position) vec4<f32> {
+    return engine_clip_from_world() * vec4<f32>(v.position, 1.0);
+}
+@fragment fn fs_main() -> @location(0) vec4<f32> {
+    return vec4<f32>(1.0, 0.0, 0.0, 0.5);
+}
+"#;
+
+const CUSTOM_DEPTH: &str = r#"
+#import engine::material
+struct Input { @builtin(position) projected: vec4<f32>, }
+struct Pixel { @builtin(frag_depth) z: f32, @location(0) rgba: vec4<f32>, }
+@vertex fn vs_main(v: EngineVertex) -> Input {
+    return Input(engine_clip_from_world() * vec4<f32>(v.position, 1.0));
+}
+@fragment fn fs_main(sampled: Input) -> Pixel {
+    if sampled.projected.x < 20.0 {
+        return Pixel(0.1, vec4<f32>(0.0));
+    }
+    return Pixel(0.38, vec4<f32>(1.0, 0.0, 0.0, 0.5));
+}
+"#;
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn custom_fragment_programs_refract_at_their_final_depth() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let v = overhead()?;
+    let mut crossing_pane = pane(&r.gpu, 0.0)?;
+    crossing_pane.shader = Some(CUSTOM);
+    let scene = [crossing_pane];
+    let straight = frame(&mut r, &v, &scene, Some(&tilted(0.0)))?;
+    let bent = frame(&mut r, &v, &scene, Some(&tilted(1.0)))?;
+    crossing(&straight, &bent);
+
+    let mut deeper = pane(&r.gpu, 4.0)?;
+    deeper.shader = Some(CUSTOM_DEPTH);
+    let scene = [deeper];
+    let straight = frame(&mut r, &v, &scene, Some(&tilted(0.0)))?;
+    let bent = frame(&mut r, &v, &scene, Some(&tilted(1.0)))?;
+    shift(&straight, &bent);
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn submerged_opacity_and_absorption_end_at_the_particle_even_over_sky() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let v = overhead()?;
+    particle(&mut r, -4.0, ParticleBlend::Alpha, 0.0)?;
+    let mut water = surface(lake(20.0), Waves::Flat, 0.0);
+    water.optics.foam_intensity = 0.0;
+    water.optics.absorption = [0.25; 3];
+    let world = world_with(water, 20.0, 32);
+    // 4 m of water at 0.25 per metre. Using the sky path instead would
+    // extinguish the drop. Blending it after water would leave it at 0.5.
+    let image = frame(&mut r, &v, &[], Some(&world))?;
+    red(&image, 80, 0.49 * (-1.0f32).exp());
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn a_submerged_pane_gets_air_fog_once_at_the_surface() -> Result<()> {
+    let (mut r, controls) = renderer_with_fog()?;
+    let mut glass = pane(&r.gpu, -2.0)?;
+    glass.world_from_local = Mat4::from_scale(Vec3::new(4.0, 1.0, 4.0));
+    glass.params.tint[3] = 1.0;
+    let scene = [glass];
+    let mut water = surface(lake(50.0), Waves::Flat, 0.0);
+    water.optics.absorption = [0.0; 3];
+    water.optics.foam_intensity = 0.0;
+    water.optics.refraction = 0.0;
+    let world = world_with(water, 50.0, 16);
+    let eye = Vec3::new(0.0, 5.0, 10.0);
+    let v = view(eye, Vec3::new(0.0, 0.0, -2.0))?;
+    let clear = scene_hdr(&mut r, &v, &scene, &world, false)?.pixel(80, ROW);
+    assert!(clear[0] > 0.8 && clear[1] < 0.1, "{clear:?}");
+    let fog = FogFrame::new(thick_air(), eye.as_dvec3().to_array(), 0.0)?;
+    controls.set(v.id, Some(fog))?;
+    let fogged = scene_hdr(&mut r, &v, &scene, &world, true)?;
+    let dir = pixel_dir(&v, 80, ROW);
+    let expected = through_air(thick_air(), eye, dir, eye.y / -dir.y, clear)?;
+    close_hdr(fogged.pixel(80, ROW), expected, 0.03, "submerged pane");
     Ok(())
 }

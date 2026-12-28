@@ -116,7 +116,8 @@ fn fs(in: Out) -> @location(0) vec4<f32> {
     if dot(in.corner, in.corner) > 1.0 {
         discard;
     }
-    return vec4<f32>(in.color.rgb * in.color.a, in.color.a);
+    let color = vec4<f32>(in.color.rgb * in.color.a, in.color.a);
+    return engine_submerged(color, in.position.xyz);
 }
 
 // 0 where the scene surface behind the fragment touches the billboard, 1 from the
@@ -176,7 +177,7 @@ fn shade_billboard(in: ShadedOut) -> vec4<f32> {
 
 @fragment
 fn fs_shaded(in: ShadedOut) -> @location(0) vec4<f32> {
-    return shade_billboard(in);
+    return engine_submerged(shade_billboard(in), in.position.xyz);
 }
 
 // No depth attachment at half resolution. Match the full-resolution LessEqual

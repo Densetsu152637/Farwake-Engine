@@ -81,6 +81,10 @@ fn engine_decal_surface(surface: EngineSurface, frag: vec2<f32>) -> EngineSurfac
     return surface;
 }
 
+// Sprite targets never participate in the water separator.
+fn engine_refracting() -> bool { return false; }
+fn engine_submerged(color: vec4<f32>, frag: vec3<f32>) -> vec4<f32> { return color; }
+
 // Sprites have no air and no fog in front of them.
 fn engine_aerial_perspective(color: vec3<f32>, world: vec3<f32>, frag: vec2<f32>) -> vec3<f32> {
     return color;
