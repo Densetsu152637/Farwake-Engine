@@ -26,6 +26,16 @@ pub(super) struct Game {
     pub devices: Devices,
 }
 
+impl ProjectSource {
+    /// Load a fresh configured runtime before opening any audio or graphics devices.
+    pub(super) fn load_runtime(&self) -> Result<Runtime> {
+        let mut runtime = Runtime::new(Project::load(&self.manifest)?)?;
+        (self.configure)(runtime.app_mut()).map_err(into_anyhow)?;
+        runtime.set_user_data_root(self.saves.clone())?;
+        Ok(runtime)
+    }
+}
+
 impl Game {
     pub fn project_name(&self) -> &str {
         &self.runtime.project().name
@@ -33,9 +43,7 @@ impl Game {
 
     pub fn open(source: &ProjectSource) -> Result<Self> {
         let backends = engine_desktop::resolve_backends_from_environment(None)?;
-        let mut runtime = Runtime::new(Project::load(&source.manifest)?)?;
-        (source.configure)(runtime.app_mut()).map_err(into_anyhow)?;
-        runtime.set_user_data_root(source.saves.clone())?;
+        let mut runtime = source.load_runtime()?;
         let mut audio = AudioEngine::offline(AudioConfig::default())?;
         let initialized = (|| -> Result<_> {
             runtime.set_audio(audio.control())?;

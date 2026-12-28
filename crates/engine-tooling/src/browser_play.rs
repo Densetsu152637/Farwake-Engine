@@ -5,7 +5,7 @@ mod input;
 mod session;
 
 #[cfg(test)]
-mod launcher_tests;
+pub(crate) mod launcher_tests;
 
 use crate::runtime_entry::StopMonitor;
 use anyhow::{Result, anyhow};
