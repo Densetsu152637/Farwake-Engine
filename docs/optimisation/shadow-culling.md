@@ -23,6 +23,17 @@ the ordinary path. `shadow_stats(view)`
 reports the reason, cache hit and per-tile draw and instance counts after
 submission. Always check the renderer's normal device error reporting.
 
+## Instancing with differing shadow meshes
+
+When some draws cast another mesh than their camera level, for example the finer
+mesh of a draw shown at a coarser level, casters are drawn in runs: consecutive
+instances with the same shadow mesh and material share one draw in every shadow
+view. One differing caster adds its own run and leaves the others instanced.
+This holds with shadow culling on or off.
+
+No authored shadow detail bias exists yet: hosts set
+`MeshVisibility::shadow_mesh`, and the desktop host casts level zero.
+
 ## Reproduce the comparison
 
 Commands are unverified pending hosted checks and a graphics adapter.

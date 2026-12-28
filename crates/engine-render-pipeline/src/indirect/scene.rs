@@ -224,7 +224,10 @@ mod tests {
             let word = instance_probe_word(1, weight);
             assert_eq!(word & 0xffff, 1);
             let decoded = (word >> 16) as f32 / 65535.0;
-            assert!((decoded - weight).abs() <= 0.5 / 65535.0, "{weight}: {decoded}");
+            assert!(
+                (decoded - weight).abs() <= 0.5 / 65535.0,
+                "{weight}: {decoded}"
+            );
         }
     }
 

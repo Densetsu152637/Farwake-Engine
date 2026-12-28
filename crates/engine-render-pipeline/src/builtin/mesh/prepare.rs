@@ -644,12 +644,7 @@ fn build_batches(
 }
 
 /// The `EngineInstance` of one mesh draw.
-fn instance(
-    mesh: &SceneMesh<'_>,
-    model: Mat4,
-    previous: Mat4,
-    local_weight: f32,
-) -> GpuInstance {
+fn instance(mesh: &SceneMesh<'_>, model: Mat4, previous: Mat4, local_weight: f32) -> GpuInstance {
     let [lightmap_flags, lightmap_scale, lightmap_offset] = mesh
         .lightmap
         .as_ref()
