@@ -31,12 +31,8 @@ fn child(dxc: Option<&std::ffi::OsStr>) -> String {
     text
 }
 
-/// Check the measurement line, or report that there was none to take.
+/// Check the measurement line from a successful child.
 fn check(output: &str, compiler: &str) {
-    if output.contains("skipped: no DirectX 12 adapter") {
-        eprintln!("skipped: no DirectX 12 adapter");
-        return;
-    }
     // The test harness prints on the same line as the first output of a test.
     let line = output
         .lines()
@@ -56,7 +52,9 @@ fn check(output: &str, compiler: &str) {
 #[ignore = "needs a graphics card with DirectX 12"]
 fn first_lit_frame_command_names_its_shader_compiler() {
     if std::env::var_os(CHILD).is_some() {
-        example::run().unwrap();
+        example::run()
+            .unwrap()
+            .expect("a DirectX 12 adapter is required");
         return;
     }
     check(&child(None), "FXC (");
