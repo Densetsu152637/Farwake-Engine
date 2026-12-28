@@ -1,10 +1,10 @@
 //! The built-in `engine.*` host functions and the staging they write through.
 //!
-//! Built-ins never change the world directly. Writes (`engine.set_position`,
-//! `engine.component_set`) and emitted events are staged in [`ScriptRun`] and
-//! committed by the runtime only when the whole run returns `Ok`; a trap discards
-//! them. Reads see the world as of the start of the run.
-use super::functions::builtin_signatures;
+//! The stock engine operations stage writes (`engine.set_position`,
+//! `engine.component_set`) and emitted events in [`ScriptRun`]. The runtime
+//! commits them only on success. Reads do not see pending writes. Trusted
+//! native callbacks can change the world directly.
+use super::functions::BuiltinDecl;
 use crate::{
     EngineEvent, Error, Result, Transform,
     catalog::CustomValue,
@@ -76,6 +76,7 @@ fn prepare_writes(world: &World) -> Result<Vec<PreparedStaged>> {
                 field,
                 value,
             } => {
+                check_script_field(name, field).map_err(|e| Error::new(e.code, e.message))?;
                 if world.get_entity(*entity).is_err() {
                     continue;
                 }
@@ -288,6 +289,17 @@ fn f_component_get(
         .ok_or_else(|| argument(format!("{name} has no field {field:?}")))
 }
 
+// The native registry permits only one name per type. Keep this list positive:
+// a new script configuration field must be reviewed before a guest can write it.
+fn check_script_field(name: &str, field: &str) -> std::result::Result<(), ScriptError> {
+    if matches!(name, super::SCRIPT_GRAPH | super::TEXT_SCRIPT) && field != "seed" {
+        return Err(denied(format!(
+            "scripts may only change the seed of {name}"
+        )));
+    }
+    Ok(())
+}
+
 fn f_component_set(
     cx: &mut NativeCx<'_, World>,
     args: &[Value],
@@ -304,6 +316,7 @@ fn f_component_set(
     if field.is_empty() {
         return Err(argument("component_set needs a field name"));
     }
+    check_script_field(name, field)?;
     let project = project(cx.world)?;
     let descriptor = project
         .component_catalog
@@ -466,7 +479,10 @@ fn f_time(
 }
 
 /// Registers every built-in under its reserved name.
-pub(crate) fn register_builtins(registry: &mut HostRegistry<World>) -> Result<()> {
+pub(crate) fn register_builtins(
+    registry: &mut HostRegistry<World>,
+    declarations: &[BuiltinDecl],
+) -> Result<()> {
     let table: &[(&str, NativeFn<World>)] = &[
         ("engine.self", f_self),
         ("engine.find_entity", f_find_entity),
@@ -480,13 +496,15 @@ pub(crate) fn register_builtins(registry: &mut HostRegistry<World>) -> Result<()
         ("engine.random_float", f_random_float),
         ("engine.time", f_time),
     ];
-    let signatures: BTreeMap<&str, _> = builtin_signatures().into_iter().collect();
     for &(name, function) in table {
-        let sig = signatures.get(name).cloned().ok_or_else(|| {
-            Error::new(codes::FUNCTION_INVALID, format!("no signature for {name}"))
-        })?;
+        let declaration = declarations
+            .iter()
+            .find(|d| d.name == name)
+            .ok_or_else(|| {
+                Error::new(codes::FUNCTION_INVALID, format!("no signature for {name}"))
+            })?;
         registry
-            .register_builtin(name, sig, function)
+            .register_builtin(name, declaration.sig.clone(), function)
             .map_err(|e| Error::new(e.code, e.message))?;
     }
     Ok(())

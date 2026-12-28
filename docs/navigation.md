@@ -226,10 +226,20 @@ using normal revision/hash-aware `file_write`, choosing a unique asset ID.
 The manifest is not silently changed by baking. Source data is copied into the
 document; rebake after source edits.
 
-Read-only `navigation_query` accepts `path`, `start`, `goal`, and optional `query`,
-`filter` (a `NavFilter`) and `partial` (return the path to the closest reachable point;
-the result's `partial` says whether it stops short).
-It can query the generated file before manifest registration. Both tools use
+Read-only `navigation_query` accepts `path`, `start`, `goal` and optional `query`
+limits, `filter` (a `NavFilter`) and `partial`. Set `partial` to true to request a
+route to the closest reachable point if the goal is unreachable. Such a route
+still has `status` set to `reached`. The returned `partial` flag indicates whether
+the route stops short.
+
+Each jump or drop appears in the `links` array in path order. Use the zero-based
+`entry_index` and `exit_index` to identify the consecutive `points` that require
+off-mesh traversal. The `link` field is the native link ID. A true `forward`
+means traversal from the link's start to its end. Jumps can run in either
+direction and drops run downhill only. A route with no crossings, an unreachable
+result or a budget limit returns an empty `links` array.
+
+`navigation_query` can read the generated file before manifest registration. Both tools use
 the shared project/navigation APIs, reject traversal/protected paths and do not
 compile or execute game code. Asset discovery accepts navigation kinds and
 reports settings, polygon counts and NavigationAgent uses.

@@ -43,6 +43,10 @@ pub fn register_script_fn(
 /// `Runtime::start` fails with `script.function.unregistered` for a declaration without an
 /// implementation.
 ///
+/// The callback is trusted native code. Changes it makes directly to the world
+/// take effect immediately and survive later traps in the same run. Validate
+/// inputs before mutating state and document irreversible effects.
+///
 /// # Errors
 /// `script.unavailable` for an `app` that is not a project runtime,
 /// `script.function.invalid` for a name no module declares and

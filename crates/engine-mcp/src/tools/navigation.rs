@@ -62,7 +62,10 @@ pub(super) fn tools() -> Vec<Box<dyn Tool>> {
             Spec {
                 name: "navigation_query",
                 title: "Query navigation path",
-                description: "Find a bounded continuous path through a saved navigation document. Endpoints project onto the nearest floor within max_distance. Returns reached, unreachable, or budget_exceeded. Uses the same bake/query API as native agents; no game execution.",
+                description: "Find a bounded route through a saved navigation document. Endpoints \
+                    project onto the nearest floor within max_distance. Check partial on a \
+                    reached result and follow links for off-mesh jumps and drops between points. \
+                    Other statuses are unreachable and budget_exceeded. No game execution.",
                 input: schema::object(
                     vec![
                         (
@@ -92,12 +95,7 @@ pub(super) fn tools() -> Vec<Box<dyn Tool>> {
                     ],
                     &["path", "start", "goal"],
                 ),
-                output: schema::output(vec![
-                    ("status", json!({"type":"string"})),
-                    ("points", json!({"type":"array"})),
-                    ("polygons", json!({"type":"integer"})),
-                    ("partial", json!({"type":"boolean"})),
-                ]),
+                output: query_output(),
                 annotations: Annotations::READ_ONLY,
                 access: AccessLevel::Read,
             },
@@ -105,6 +103,44 @@ pub(super) fn tools() -> Vec<Box<dyn Tool>> {
         ),
     ]
 }
+
+fn query_output() -> Value {
+    let link = schema::object(
+        vec![
+            (
+                "link",
+                schema::integer("Off-mesh link ID.", 0, i64::from(u32::MAX), None),
+            ),
+            (
+                "forward",
+                json!({"type":"boolean","description":"True when crossing from the link's start to its end."}),
+            ),
+            (
+                "entry_index",
+                json!({"type":"integer","minimum":0,"description":"Zero-based index in points where traversal begins."}),
+            ),
+            (
+                "exit_index",
+                json!({"type":"integer","minimum":1,"description":"Index of the landing point, entry_index plus one."}),
+            ),
+        ],
+        &["link", "forward", "entry_index", "exit_index"],
+    );
+    schema::output(vec![
+        ("status", json!({"type":"string"})),
+        ("points", json!({"type":"array"})),
+        ("polygons", json!({"type":"integer"})),
+        (
+            "partial",
+            json!({"type":"boolean","description":"A reached path ends short of the goal."}),
+        ),
+        (
+            "links",
+            json!({"type":"array","items":link,"description":"Off-mesh transitions in path order. Empty if none are crossed."}),
+        ),
+    ])
+}
+
 fn vector(description: &str) -> Value {
     json!({"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"},"description":description})
 }
@@ -346,5 +382,20 @@ fn query(cx: &ToolContext<'_>, args: &Map<String, Value>) -> ToolOutcome {
         })?;
     let mut result = super::clean(&search.route.path);
     result["partial"] = json!(search.partial);
+    result["links"] = Value::Array(
+        search
+            .route
+            .links
+            .iter()
+            .map(|step| {
+                json!({
+                    "link": step.link,
+                    "forward": step.forward,
+                    "entry_index": step.entry_index,
+                    "exit_index": step.exit_index,
+                })
+            })
+            .collect(),
+    );
     Ok(ToolResult::new(result))
 }

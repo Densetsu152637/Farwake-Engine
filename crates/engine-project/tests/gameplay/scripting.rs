@@ -339,6 +339,67 @@ fn a_faulting_script_is_disabled_by_default_and_can_stop_the_runtime() {
     );
 }
 
+fn component_set_node(id: &str) -> Value {
+    call_node(
+        id,
+        "engine.component_set",
+        vec![
+            port("name", "in", "string", false),
+            port("field", "in", "string", false),
+            port("value", "in", "json", false),
+        ],
+    )
+}
+
+#[test]
+fn a_graph_with_component_write_access_cannot_replace_its_own_capabilities() {
+    let writer = graph(
+        vec![
+            node("s", "on_start", json!({})),
+            component_set_node("set"),
+            node(
+                "name",
+                "const",
+                json!({"type": "string", "value": "engine.ScriptGraph"}),
+            ),
+            node(
+                "field",
+                "const",
+                json!({"type": "string", "value": "capabilities"}),
+            ),
+            node(
+                "caps",
+                "const",
+                json!({"type": "json", "value": {"emit": "any"}}),
+            ),
+        ],
+        vec![
+            edge("s", "then", "set", "exec"),
+            edge("name", "value", "set", "name"),
+            edge("field", "value", "set", "field"),
+            edge("caps", "value", "set", "value"),
+        ],
+        vec![],
+    );
+    let dir = project_with(
+        &[("writer", writer)],
+        vec![script_entity(
+            "hero",
+            json!({"graph": "writer", "capabilities": {
+                "write": ["engine.ScriptGraph"]
+            }}),
+        )],
+        None,
+    );
+    let mut runtime = runtime(&dir, false);
+    runtime.start().unwrap();
+    tick(&mut runtime, 2).unwrap();
+    assert_eq!(
+        scripts(&runtime)["instances"][0]["fault"]["code"],
+        "script.capability.denied"
+    );
+}
+
 #[test]
 fn a_denied_capability_discards_every_staged_write_of_the_run() {
     // set_position (allowed) and then component_set of a component the script
@@ -351,15 +412,7 @@ fn a_denied_capability_discards_every_staged_write_of_the_run() {
             port("position", "in", "vec3", false),
         ],
     );
-    let denied = call_node(
-        "deny",
-        "engine.component_set",
-        vec![
-            port("name", "in", "string", false),
-            port("field", "in", "string", false),
-            port("value", "in", "json", false),
-        ],
-    );
+    let denied = component_set_node("deny");
     let g = graph(
         vec![
             node("s", "on_start", json!({})),
@@ -479,15 +532,7 @@ fn a_later_native_decode_failure_discards_earlier_staged_position() {
             port("position", "in", "vec3", false),
         ],
     );
-    let component = call_node(
-        "component",
-        "engine.component_set",
-        vec![
-            port("name", "in", "string", false),
-            port("field", "in", "string", false),
-            port("value", "in", "json", false),
-        ],
-    );
+    let component = component_set_node("component");
     let g = graph(
         vec![
             node("s", "on_start", json!({})),

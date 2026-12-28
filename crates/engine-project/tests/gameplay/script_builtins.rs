@@ -13,6 +13,11 @@ use engine_script::{Effects, FnSig, NativeCx, ScriptError, Value as Script, Valu
 use serde_json::{Value, json};
 use std::fs;
 
+#[cfg(feature = "text-scripting")]
+mod component_writes;
+mod stop_grants;
+mod timer;
+
 #[derive(Resource, Default)]
 struct Marks(Vec<i64>);
 
@@ -27,11 +32,11 @@ fn code_of(error: &Error) -> String {
     error.diagnostics[0].code.clone()
 }
 
-/// A graph that calls `engine.probe_mark(7)` on start.
-fn marking_graph() -> String {
+/// A graph that calls `engine.probe_mark(7)` from the given entry point.
+fn marking_graph(entry: &str) -> String {
     json!({"version": 1, "kind": "script_graph", "variables": [],
     "nodes": [
-        {"id": "start", "node_type": "on_start", "params": {}},
+        {"id": "start", "node_type": entry, "params": {}},
         {"id": "seven", "node_type": "const", "params": {"type": "int", "value": 7}},
         {"id": "mark", "node_type": "call", "params": {"function": "engine.probe_mark"},
          "ports": [
@@ -75,7 +80,7 @@ fn graph_project(grants: &[&str]) -> tempfile::TempDir {
     project_with(
         "graph",
         "script.graph.json",
-        &marking_graph(),
+        &marking_graph("on_start"),
         "engine.ScriptGraph",
         "graph",
         grants,
@@ -104,6 +109,30 @@ fn run_once(runtime: &mut Runtime) -> (Vec<i64>, Value) {
         runtime.app().world().resource::<Marks>().0.clone(),
         scripts["instances"][0]["fault"].clone(),
     )
+}
+
+#[test]
+fn native_script_adapters_cannot_register_under_an_alias() {
+    let _declared = probe::declare(probe::builtins);
+    let dir = graph_project(&[]);
+    let mut project = load(&dir).unwrap();
+    let mut graph = scripting::descriptor();
+    graph.name = "game.GraphAlias".into();
+    let mut text = scripting::text_descriptor();
+    text.name = "game.TextAlias".into();
+    project.component_catalog = ComponentCatalog::new(vec![graph, text]).unwrap();
+    let mut runtime = Runtime::new(project).unwrap();
+    for error in [
+        register_component::<scripting::ScriptGraph>(runtime.app_mut(), "game.GraphAlias", 1),
+        register_component::<scripting::TextScript>(runtime.app_mut(), "game.TextAlias", 1),
+    ] {
+        let error = error.unwrap_err();
+        assert_eq!(code_of(&error), "component.schema.invalid");
+        assert_eq!(
+            error.diagnostics[0].message,
+            "Component adapter already registered"
+        );
+    }
 }
 
 #[test]
@@ -188,6 +217,35 @@ fn duplicate_and_undeclared_built_in_names_are_typed_errors() {
     let _again = probe::declare(probe::builtins);
     let error = builtin_declarations().unwrap_err();
     assert_eq!(code_of(&error), "script.function.duplicate");
+}
+
+fn reserved_timer() -> Vec<BuiltinDecl> {
+    vec![timer::declaration("engine.after")]
+}
+
+#[test]
+fn graph_validation_rejects_duplicate_and_reserved_builtin_declarations() {
+    let _module = probe::declare(probe::builtins);
+    let dir = graph_project(&[probe::GRANT]);
+    let project = load(&dir).unwrap();
+    for (module, expected) in [
+        (
+            probe::builtins as scripting::BuiltinModule,
+            "script.function.duplicate",
+        ),
+        (reserved_timer, "script.function.invalid"),
+    ] {
+        let _invalid = probe::declare(module);
+        assert_eq!(
+            code_of(&graphs::load_graph(&project, "script").unwrap_err()),
+            expected
+        );
+        assert_eq!(code_of(&load(&dir).unwrap_err()), expected);
+        assert_eq!(code_of(&builtin_declarations().unwrap_err()), expected);
+        assert!(builtin_signatures().is_empty());
+        assert!(scripting::signature_table(&project).is_empty());
+    }
+    graphs::load_graph(&project, "script").unwrap();
 }
 
 fn unmarked() -> Vec<BuiltinDecl> {
