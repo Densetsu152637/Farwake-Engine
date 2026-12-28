@@ -190,7 +190,11 @@ identifies graphs that need the owner transform. Clip-only graphs evaluate in
 local space even when they have a rig.
 
 The project moves remembered foot locks and chain points into the new local
-frame on a floating-origin shift. Velocities survive a rebase. Native hosts
+frame on a floating-origin shift. A rig without an external parent keeps the
+origin of its bound rest pose, including across clip overrides. Ground probes
+and spring evaluation use that frame, and only unparented rig roots receive
+the offset when the pose is written. Children inherit it from their parent.
+Velocities survive a rebase. Native hosts
 call `GraphPlayer::shift_world_origin(new_origin_minus_old)` before the next
 world-space update. Real movement and teleports still use the owner transform.
 

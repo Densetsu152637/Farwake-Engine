@@ -278,23 +278,14 @@ fn invalid(message: impl Into<String>) -> Error {
     Error::new("world.origin.invalid", message)
 }
 
-/// Dynamic and kinematic bodies with a synced simulation body, in entity order.
-fn moving_bodies(world: &mut World) -> Vec<(Entity, BodyState)> {
+/// Capture the live poses before changing the coordinate frame.
+fn synced_bodies(world: &mut World) -> Vec<(Entity, Motion, BodyState)> {
     let mut query = world.query::<(Entity, Option<&PhysicsBody2D>, Option<&PhysicsBody3D>)>();
-    let candidates: Vec<Entity> = query
+    query
         .iter(world)
-        .filter(|(_, two, three)| {
-            two.is_some_and(|b| b.motion != Motion::Fixed)
-                || three.is_some_and(|b| b.motion != Motion::Fixed)
-        })
-        .map(|(entity, ..)| entity)
-        .collect();
-    candidates
-        .into_iter()
-        .filter_map(|entity| {
-            physics::body_state(world, entity)
-                .ok()
-                .map(|state| (entity, state))
+        .filter_map(|(entity, two, three)| {
+            let motion = two.map(|b| b.motion).or_else(|| three.map(|b| b.motion))?;
+            Some((entity, motion, physics::body_state(world, entity).ok()?))
         })
         .collect()
 }
@@ -302,8 +293,8 @@ fn moving_bodies(world: &mut World) -> Vec<(Entity, BodyState)> {
 /// Moves the origin from `from` to `to`: every root `Transform` moves by `from - to`, roots
 /// with an exact `engine.AbsolutePosition` are recomputed from their f64 value, dynamic and
 /// kinematic bodies are teleported with their velocities kept, world transforms are refreshed
-/// and [`EVENT_ORIGIN_SHIFTED`] is emitted. Fixed bodies follow their `Transform` (the physics
-/// sync rebuilds them). Fails without changing anything when `to` is out of range or physics
+/// and [`EVENT_ORIGIN_SHIFTED`] is emitted. Fixed bodies move before queries can observe the
+/// new origin. Fails without changing anything when `to` is out of range or physics
 /// state that cannot be translated exists.
 pub(super) fn shift(
     world: &mut World,
@@ -330,7 +321,7 @@ pub(super) fn shift(
     if let Some(reason) = unsupported(world) {
         return Err(Error::new("world.origin.unsupported", reason));
     }
-    let bodies = moving_bodies(world);
+    let bodies = synced_bodies(world);
     // Roots first, so a teleported child body converts its pose against shifted parents.
     let roots: Vec<Entity> = world
         .query_filtered::<Entity, (With<Transform>, Without<Parent>)>()
@@ -373,16 +364,21 @@ pub(super) fn shift(
         }
         report.roots += 1;
     }
-    for (entity, state) in bodies {
+    for (entity, motion, state) in bodies {
         let position = match exact.get(&entity) {
             Some(local) => Vec3::from(*local),
             None => Vec3::from(std::array::from_fn::<f32, 3, _>(|i| {
                 (f64::from(state.position[i]) - delta[i]) as f32
             })),
         };
-        match physics::set_body_pose(world, entity, position, state.rotation, None) {
-            Ok(()) => report.bodies += 1,
-            Err(error) => note(world, format!("body {}: {error}", entity.to_bits())),
+        let result = if motion == Motion::Fixed {
+            physics::rebase_fixed_body(world, entity, position)
+        } else {
+            physics::set_body_pose(world, entity, position, state.rotation, None)
+                .map(|()| report.bodies += 1)
+        };
+        if let Err(error) = result {
+            note(world, format!("body {}: {error}", entity.to_bits()));
         }
     }
     settle_absolute(world, &roots, &exact, &mut rebased, to);
