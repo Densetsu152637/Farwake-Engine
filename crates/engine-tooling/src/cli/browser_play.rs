@@ -4,6 +4,7 @@ use crate::{artifacts, compiler::RunningGeneration};
 use anyhow::Result;
 use engine_project::Project;
 use std::ffi::OsString;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
@@ -39,16 +40,29 @@ pub(super) fn launch(arguments: &[OsString]) -> Result<Outcome> {
     // Inherit stdout so readiness reaches the caller before the foreground game exits.
     let mut child = RunningGeneration::prepare(artifact, &args, &cancel)?;
     let _lifetime = child.start_with_lifetime_pipe()?;
-    wait_for_companion(&mut child, &cancel, std::io::stderr())
+    Ok(wait_for_companion(&mut child, &cancel, std::io::stderr()))
 }
 
 fn wait_for_companion(
     child: &mut RunningGeneration,
     cancel: &AtomicBool,
-    _diagnostics: impl std::io::Write,
-) -> Result<Outcome> {
-    let exit = child.wait(cancel)?;
-    Ok(Outcome::Exit(exit.code.unwrap_or(3)))
+    mut diagnostics: impl Write,
+) -> Outcome {
+    // A natural exit only reaps the leader. Stop must release the rest of
+    // its job or process group before the launcher can report success.
+    let leader = child.wait(cancel);
+    let (operation, error) = match (leader, child.stop()) {
+        (Ok(exit), Ok(_)) => return Outcome::Exit(exit.code.unwrap_or(3)),
+        (_, Err(error)) => ("cleanup", error),
+        (Err(error), Ok(_)) => ("wait", error),
+    };
+    // The companion owns stdout. Never repeat readiness or echo its private URL.
+    let _ = writeln!(
+        diagnostics,
+        "Browser Play: companion {operation} failed ({})",
+        error.code
+    );
+    Outcome::Exit(3)
 }
 
 #[cfg(test)]
@@ -111,8 +125,7 @@ mod tests {
                 child.fail_cleanup_once_for_test();
             }
             let mut diagnostic = Vec::new();
-            let outcome =
-                wait_for_companion(&mut child, &AtomicBool::new(false), &mut diagnostic).unwrap();
+            let outcome = wait_for_companion(&mut child, &AtomicBool::new(false), &mut diagnostic);
             if inject_failure {
                 assert!(matches!(outcome, Outcome::Exit(3)));
                 assert_eq!(

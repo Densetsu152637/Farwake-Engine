@@ -86,9 +86,15 @@ fn registration_attempts(root: &Path) {
         );
         assert_eq!(RELEASED.load(Ordering::Relaxed), attempt);
     }
+    // A registration outside the browser attempt belongs to its original caller.
+    register("game.add", Box::new(|_, body| Ok(body))).unwrap();
     session.source.configure = configure;
     drop(session.source.load_runtime().unwrap());
     assert_eq!(RELEASED.load(Ordering::Relaxed), 4);
+    assert_eq!(
+        register("game.add", Box::new(|_, body| Ok(body))),
+        Err(ChannelError::Taken)
+    );
 }
 
 #[test]

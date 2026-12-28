@@ -1,6 +1,7 @@
 //! One live native runtime and offscreen renderer per Play generation.
 use super::{HEIGHT, ProjectSource, WIDTH, input::Devices};
 use crate::boundary::into_anyhow;
+use crate::runtime_entry::play_channel;
 use crate::runtime_entry::screenshot::{Offscreen, open_offscreen, publish_status};
 use anyhow::Result;
 use engine_audio::{AudioConfig, AudioEngine};
@@ -30,7 +31,8 @@ impl ProjectSource {
     /// Load a fresh configured runtime before opening any audio or graphics devices.
     pub(super) fn load_runtime(&self) -> Result<Runtime> {
         let mut runtime = Runtime::new(Project::load(&self.manifest)?)?;
-        (self.configure)(runtime.app_mut()).map_err(into_anyhow)?;
+        play_channel::configure_without_channel(|| (self.configure)(runtime.app_mut()))
+            .map_err(into_anyhow)?;
         runtime.set_user_data_root(self.saves.clone())?;
         Ok(runtime)
     }
