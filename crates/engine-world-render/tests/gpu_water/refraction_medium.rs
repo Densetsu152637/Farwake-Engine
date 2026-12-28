@@ -114,6 +114,34 @@ fn dry_intervals_clip_opaque_panes_and_particles_at_each_fragment() -> Result<()
 
 #[test]
 #[ignore = "requires a native GPU adapter"]
+fn dry_box_storage_obeys_the_view_budget_and_releases_the_cluster_copy() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let v = overhead()?;
+    let scene = [pane(&r.gpu, -4.0)?];
+    let mut wet = pond(vec![dry(0.0, -2.0, 1.0)]);
+    // Three byte planes, one HDR layer, the cluster header and counts, one box.
+    let targets = 20 * u64::from(SIZE[0]) * u64::from(SIZE[1]);
+    let bytes = targets + 64 + 16 * 9 * 24 * 4 + 80;
+    wet.insert_resource(water::WaterRefractionBudget { bytes: bytes - 1 });
+    let rejected = frame(&mut r, &v, &scene, Some(&wet)).unwrap_err();
+    assert!(
+        format!("{rejected:#}").contains("view budget"),
+        "{rejected:#}"
+    );
+    let retained = |r: &Renderer| r.pipeline.targets(v.id).map_or(0, |t| t.refraction_bytes());
+    assert_eq!(retained(&r), 0);
+    wet.insert_resource(water::WaterRefractionBudget { bytes });
+    frame(&mut r, &v, &scene, Some(&wet))?;
+    assert_eq!(retained(&r), bytes);
+    frame(&mut r, &v, &scene, Some(&pond(vec![])))?;
+    assert_eq!(retained(&r), targets);
+    frame(&mut r, &v, &[], Some(&wet))?;
+    assert_eq!(retained(&r), 0);
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
 fn disabling_the_surface_still_limits_the_underwater_ray() -> Result<()> {
     let mut r = Renderer::new()?;
     let mut v = looking_up()?;
