@@ -354,6 +354,44 @@ fn frame_gate_rejects_disabled_and_idle_reference_passes() {
 }
 
 #[test]
+fn frame_gate_rejects_a_single_frame_with_lost_geometry() {
+    let _composing = composing();
+    let gpu = noop_gpu();
+    let output = target(&gpu, SIZE);
+    let mut pipeline = ScenePipeline::new(gpu.clone()).expect("scene pipeline");
+    let scenes = reference_scenes(&gpu, SIZE).expect("reference scenes");
+    for (scene, expected) in scenes.iter().zip([1024, 256, 16]) {
+        let report = scene
+            .render(&mut pipeline, &output)
+            .expect("valid workload");
+        wait(&gpu);
+        assert_eq!(report.draws, expected, "{}", scene.name);
+        for (draw_calls, instances, draws) in [
+            (0, report.instances, expected),
+            (report.draw_calls, 0, expected),
+            (report.draw_calls, expected - 1, expected),
+            (report.draw_calls, report.instances, expected - 1),
+        ] {
+            let broken = ViewReport {
+                draw_calls,
+                instances,
+                draws,
+                ..report.clone()
+            };
+            let mut samples = [&report; FRAMES];
+            samples[3] = &broken;
+            let rejected: Vec<_> = samples
+                .iter()
+                .enumerate()
+                .filter_map(|(i, sample)| scene.validate_report(sample).is_err().then_some(i))
+                .collect();
+            assert_eq!(rejected, [3], "{} {broken:?}", scene.name);
+        }
+    }
+    gpu.check_errors().expect("valid reference frames");
+}
+
+#[test]
 fn frame_gate_detects_alternating_allocations_and_ignores_a_single_spike() {
     let base = Counts {
         setup_compositions: 1,

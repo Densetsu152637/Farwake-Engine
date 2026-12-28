@@ -456,9 +456,14 @@ pillars) with `downscale` 1, 2 and 4, each with a still and a moving camera, aft
 of warm-up. It prints one JSON object per line: `pass_ms`, the median GPU time of the
 `engine.clouds` passes over 32 frames, and `mean_difference` and `max_difference`, the
 absolute difference of the last frame's linear HDR luminance from the full resolution frame at
-the same camera. `--width`, `--height` and `--frames` change the run. The time lies between
-two timestamps written around the pass; an adapter without `TIMESTAMP_QUERY` reports
-`null`. The graphics test `cloud_quality_command_reports_pass_time_and_difference_for_every_downscale`
+the same camera. Set `--frames` to 1 through 4096 measured frames per camera and downscale.
+The 16 warm-up frames are additional. The command checks positive `--width` and `--height`
+against the device's 2D texture limit and checks that the padded HDR readback fits its buffer limit.
+
+The benchmark records timestamps around the cloud pass. An adapter without `TIMESTAMP_QUERY`
+reports `null` for `pass_ms`. With timestamp support the command requires a positive, finite
+sample for every measured frame. For an even sample count it averages the middle two times.
+The graphics test `cloud_quality_command_reports_pass_time_and_difference_for_every_downscale`
 runs the same code at 320 x 180.
 
 No measurement at 3840 x 2160 has been recorded yet, so the default is unchanged.

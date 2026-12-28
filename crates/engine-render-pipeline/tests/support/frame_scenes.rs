@@ -41,8 +41,24 @@ impl ReferenceScene {
         target: &OutputTarget,
     ) -> Result<ViewReport> {
         let report = self.render_variant(pipeline, target)?;
+        self.validate_report(&report)?;
+        Ok(report)
+    }
+
+    /// Check the work of this frame before aggregating any counters.
+    pub(super) fn validate_report(&self, report: &ViewReport) -> Result<()> {
         if report.aborted {
             return Err(Error::Invalid(format!("{} frame aborted", self.name)));
+        }
+        // Submitted meshes count once. Every object must also reach at least
+        // the opaque pass, even when no additional shadow or effect pass runs.
+        let expected = self.objects.len();
+        if report.draws != expected || report.draw_calls == 0 || report.instances < expected {
+            return Err(Error::Invalid(format!(
+                "{} requires {expected} submitted meshes, geometry draws and at least {expected} \
+                 instances, got {} meshes, {} draws and {} instances",
+                self.name, report.draws, report.draw_calls, report.instances
+            )));
         }
         for &name in self.required_features {
             let activity = report.features.get(name).map(|state| &state.activity);
@@ -60,7 +76,7 @@ impl ReferenceScene {
                 self.name, self.minimum_fullscreen_draws, report.fullscreen_draws
             )));
         }
-        Ok(report)
+        Ok(())
     }
 
     /// Render a control that deliberately omits reference passes.

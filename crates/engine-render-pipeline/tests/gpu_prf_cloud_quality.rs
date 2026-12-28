@@ -6,6 +6,20 @@ mod example;
 use engine_render_pipeline::clouds::CloudSettings;
 
 #[test]
+fn cloud_quality_rejects_excessive_frame_counts_before_gpu_setup() {
+    for count in ["1", "4096"] {
+        let options = example::Options::parse(&["--frames", count]).unwrap();
+        assert_eq!(options.frames.to_string(), count);
+    }
+    for count in ["0", "4097", "4294967295"] {
+        assert!(
+            example::Options::parse(&["--frames", count]).is_err(),
+            "accepted --frames {count}"
+        );
+    }
+}
+
+#[test]
 #[ignore = "needs a graphics card"]
 fn cloud_quality_command_reports_pass_time_and_difference_for_every_downscale() {
     let rows = example::run(&["--width", "320", "--height", "180", "--frames", "4"]).unwrap();

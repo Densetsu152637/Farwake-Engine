@@ -6,11 +6,14 @@
 //! a still and a moving camera, and prints one JSON object per line: the median GPU time of the
 //! `engine.clouds` passes and the difference of the last frame's luminance from the full
 //! resolution frame at the same camera. `--width`, `--height` and `--frames` change the size
-//! and the number of measured frames. See docs/rendering-clouds.md.
+//! and the number of measured frames (1 to 4096). See docs/rendering-clouds.md.
 //!
 //! The time is taken between two empty compute passes that write a timestamp, registered as
 //! features before and after `engine.clouds`, so the renderer needs no timing hook. An adapter
 //! without `TIMESTAMP_QUERY` reports `"pass_ms":null`; the differences are still measured.
+
+#[path = "prf_cloud_quality/measurement.rs"]
+mod measurement;
 
 use engine_render_pipeline::clouds::{
     CLOUDS_FEATURE, CloudControls, CloudFrame, CloudSettings, register_features,
@@ -18,83 +21,13 @@ use engine_render_pipeline::clouds::{
 use engine_render_pipeline::*;
 use engine_render_wgpu::WgpuOptions;
 use glam::{EulerRot, Mat4, Quat, Vec3};
+pub use measurement::{Options, Row};
+use measurement::{WARM_UP, difference, median_time, validate_size};
 
 /// The downscales measured, full resolution first: it is the reference of the others.
 pub const DOWNSCALES: [u32; 3] = [1, 2, 4];
-/// Frames rendered before the measured ones; a quarter resolution history needs 16.
-const WARM_UP: u32 = 16;
 const FOV: f32 = 1.0;
 const FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8UnormSrgb;
-
-/// What one run measures.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Options {
-    pub size: [u32; 2],
-    pub frames: u32,
-}
-
-impl Default for Options {
-    fn default() -> Self {
-        Self {
-            size: [3840, 2160],
-            frames: 32,
-        }
-    }
-}
-
-impl Options {
-    /// The options of the command line after the program name.
-    pub fn parse(args: &[&str]) -> BoxResult<Self> {
-        let mut options = Self::default();
-        let mut rest = args.iter();
-        while let Some(&name) = rest.next() {
-            let value: u32 = rest
-                .next()
-                .ok_or_else(|| format!("{name} needs a value"))?
-                .parse()?;
-            if value == 0 {
-                return Err(format!("{name} must be at least 1").into());
-            }
-            match name {
-                "--width" => options.size[0] = value,
-                "--height" => options.size[1] = value,
-                "--frames" => options.frames = value,
-                _ => return Err(format!("unknown argument {name}").into()),
-            }
-        }
-        Ok(options)
-    }
-}
-
-/// One scene, camera motion and downscale.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Row {
-    pub scene: &'static str,
-    pub moving: bool,
-    pub downscale: u32,
-    /// Median GPU time of the cloud passes; `None` without `TIMESTAMP_QUERY`.
-    pub pass_ms: Option<f64>,
-    /// Mean absolute luminance difference from full resolution (linear HDR).
-    pub mean_difference: f64,
-    /// Largest absolute luminance difference from full resolution.
-    pub max_difference: f64,
-}
-
-impl Row {
-    pub fn json(&self) -> String {
-        let time = self
-            .pass_ms
-            .map_or_else(|| "null".into(), |ms| format!("{ms:.4}"));
-        format!(
-            r#"{{"scene":"{}","camera":"{}","downscale":{},"pass_ms":{time},"mean_difference":{:.6},"max_difference":{:.6}}}"#,
-            self.scene,
-            if self.moving { "moving" } else { "still" },
-            self.downscale,
-            self.mean_difference,
-            self.max_difference,
-        )
-    }
-}
 
 /// Two timestamps around the cloud passes.
 #[derive(Clone)]
@@ -291,6 +224,7 @@ impl Bench {
             requirements: GpuRequirements::default().with(timing)?,
             ..Default::default()
         })?;
+        validate_size(size, &gpu.device.limits())?;
         let mut pipeline = ScenePipeline::new(gpu.clone())?;
         let clouds = CloudControls::default();
         let mut registry = FeatureRegistry::default();
@@ -335,7 +269,7 @@ impl Bench {
         scene: Scene,
         moving: bool,
         downscale: u32,
-        frames: u32,
+        frame_end: u32,
     ) -> BoxResult<(Option<f64>, HdrImage)> {
         // A new view starts without a history.
         let id = ViewId(self.next_view);
@@ -362,8 +296,14 @@ impl Bench {
             1.0,
             2.0e5,
         );
-        let mut times = Vec::new();
-        for frame in 0..WARM_UP + frames {
+        let expected = self
+            .gpu
+            .device
+            .features()
+            .contains(wgpu::Features::TIMESTAMP_QUERY)
+            .then_some((frame_end - WARM_UP) as usize);
+        let mut times = Vec::with_capacity(expected.unwrap_or(0));
+        for frame in 0..frame_end {
             let step = if moving { frame as f32 } else { 0.0 };
             let camera = Vec3::new(step * 2.0, 2.0, 0.0);
             let turn = Quat::from_euler(EulerRot::YXZ, step * 0.003, 0.3, 0.0);
@@ -385,7 +325,7 @@ impl Bench {
                     time,
                 )?),
             )?;
-            self.pipeline.render_view(
+            let report = self.pipeline.render_view(
                 &SceneFrame {
                     view: &view,
                     meshes: &meshes,
@@ -395,6 +335,10 @@ impl Bench {
                 &self.target,
                 &mut NoHost,
             )?;
+            let clouds = report.features.get(CLOUDS_FEATURE);
+            if report.aborted || clouds.is_none_or(|state| state.activity != Activity::Ran) {
+                return Err(format!("cloud pass did not run in frame {frame}").into());
+            }
             if let Some(timer) = &self.timer {
                 let milliseconds = timer.milliseconds(&self.gpu)?;
                 if frame >= WARM_UP {
@@ -405,31 +349,13 @@ impl Bench {
         self.gpu.check_errors()?;
         let image = self.pipeline.read_scene_hdr(id)?;
         self.pipeline.forget_view(id);
-        times.sort_by(f64::total_cmp);
-        Ok((times.get(times.len() / 2).copied(), image))
+        Ok((median_time(&mut times, expected)?, image))
     }
-}
-
-/// Mean and largest absolute luminance difference of two images of one size.
-fn difference(a: &HdrImage, b: &HdrImage) -> BoxResult<(f64, f64)> {
-    if a.size != b.size || a.pixels.is_empty() {
-        return Err("images of different or zero size".into());
-    }
-    let luma = |p: &[f32; 4]| {
-        0.2126 * f64::from(p[0]) + 0.7152 * f64::from(p[1]) + 0.0722 * f64::from(p[2])
-    };
-    let mut sum = 0.0;
-    let mut largest = 0.0f64;
-    for (p, q) in a.pixels.iter().zip(&b.pixels) {
-        let difference = (luma(p) - luma(q)).abs();
-        sum += difference;
-        largest = largest.max(difference);
-    }
-    Ok((sum / a.pixels.len() as f64, largest))
 }
 
 /// Measure every scene, camera motion and downscale.
 pub fn measure(options: Options) -> BoxResult<Vec<Row>> {
+    let frame_end = options.frame_end()?;
     let mut bench = Bench::new(options.size)?;
     eprintln!("adapter: {}", bench.gpu.adapter.get_info().name);
     let mut rows = Vec::new();
@@ -437,7 +363,7 @@ pub fn measure(options: Options) -> BoxResult<Vec<Row>> {
         for moving in [false, true] {
             let mut reference = None;
             for downscale in DOWNSCALES {
-                let (pass_ms, image) = bench.run(scene, moving, downscale, options.frames)?;
+                let (pass_ms, image) = bench.run(scene, moving, downscale, frame_end)?;
                 let full = reference.get_or_insert_with(|| image.clone());
                 let (mean_difference, max_difference) = difference(&image, full)?;
                 rows.push(Row {
