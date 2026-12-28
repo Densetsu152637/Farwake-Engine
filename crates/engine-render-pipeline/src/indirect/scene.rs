@@ -180,6 +180,20 @@ impl IndirectScene {
     }
 }
 
+impl IndirectUniform {
+    /// The weight of the local probe environment; the global one is the rest.
+    pub(crate) fn local_weight(&self) -> f32 {
+        self.weights_lods[1]
+    }
+
+    /// Drop the probe weights. Built-in materials read their instance's, so
+    /// draws that differ only in weights share one material.
+    pub(crate) fn clear_probe_weights(&mut self) {
+        self.weights_lods[0] = 0.0;
+        self.weights_lods[1] = 0.0;
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Pod, Zeroable)]
 pub(crate) struct IndirectUniform {
@@ -189,6 +203,13 @@ pub(crate) struct IndirectUniform {
     environment_from_world1: [[f32; 4]; 4],
     weights_lods: [f32; 4],
     scales: [f32; 4],
+}
+
+/// `EngineInstance.params.y`: lightmap flags below, the local probe weight as
+/// a unorm16 above.
+pub(crate) fn instance_probe_word(lightmap_flags: u32, local_weight: f32) -> u32 {
+    let weight = (local_weight.clamp(0.0, 1.0) * 65535.0).round() as u32;
+    (lightmap_flags & 0xffff) | (weight << 16)
 }
 
 pub(crate) struct ResolvedIndirect {
@@ -371,5 +392,40 @@ impl MaterialArena {
             indirect: indirect_offset,
             stride: end.div_ceil(align) * align,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn instance_word_carries_probe_weight_beside_lightmap_flags() {
+        assert_eq!(instance_probe_word(3, 0.0), 3);
+        assert_eq!(instance_probe_word(0, 1.0), 0xffff_0000);
+        for weight in [0.0, 0.216, 0.5, 0.972, 1.0] {
+            let word = instance_probe_word(1, weight);
+            assert_eq!(word & 0xffff, 1);
+            let decoded = (word >> 16) as f32 / 65535.0;
+            assert!(
+                (decoded - weight).abs() <= 0.5 / 65535.0,
+                "{weight}: {decoded}"
+            );
+        }
+    }
+
+    #[test]
+    fn cleared_probe_weights_leave_one_material_across_a_blend_band() {
+        let resolved = |local: f32| {
+            let mut uniform = IndirectUniform::zeroed();
+            uniform.weights_lods = [1.0 - local, local, 3.0, 3.0];
+            uniform
+        };
+        let (mut near, mut far) = (resolved(0.9), resolved(0.2));
+        assert_eq!((near.local_weight(), far.local_weight()), (0.9, 0.2));
+        near.clear_probe_weights();
+        far.clear_probe_weights();
+        assert_eq!(bytemuck::bytes_of(&near), bytemuck::bytes_of(&far));
+        assert_eq!(near.weights_lods, [0.0, 0.0, 3.0, 3.0]);
     }
 }

@@ -259,7 +259,9 @@ pub struct GpuInstance {
     pub normal_from_local: [[f32; 4]; 4],
     /// Last frame's model transform, for motion vectors.
     pub previous_world_from_local: [[f32; 4]; 4],
-    /// Per-instance values; `x` is the picking id ([`id_hash`]).
+    /// Per-instance values; `x` is the picking id ([`id_hash`]), `y` the
+    /// lightmap flags (low 16 bits) and the weight of the local probe
+    /// environment (high 16 bits, unorm), `zw` the lightmap atlas region.
     pub params: [u32; 4],
 }
 
@@ -355,8 +357,8 @@ pub(crate) struct MeshViewState {
     indirect_ranges: Vec<std::ops::Range<usize>>,
     indirect_output: Option<IndirectOutput>,
     occluders: Vec<(Arc<GpuMesh>, u32)>,
-    // Level-zero shadow mesh, instance index and owning material batch.
-    shadow_base: Option<Vec<(Arc<GpuMesh>, u32, usize)>>,
+    // Shadow casters by run, set when some draw its own shadow mesh.
+    shadow_base: Option<Vec<draw::ShadowRun>>,
     masks: HashMap<u32, wgpu::BindGroup>,
     transparent: Vec<Batch>,
     pub draws: usize,

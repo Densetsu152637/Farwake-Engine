@@ -8,6 +8,8 @@ struct Output {
     @location(2) color: vec4<f32>,
     // Magnitude of the vertex UVs. Locations 4 and 5 belong to the lightmapped variant.
     @location(6) uv_extent: f32,
+    // Global and local probe weight of the instance.
+    @location(7) @interpolate(flat) probe_weights: vec2<f32>,
     @location(3) normal: vec3<f32>,
 }
 
@@ -19,11 +21,13 @@ struct Output {
     out.uv = vertex.uv;
     out.uv_extent = max(abs(vertex.uv.x), abs(vertex.uv.y));
     out.color = vertex.color;
+    out.probe_weights = engine_instance_probe_weights(instance);
     out.normal = (engine_normal_from_local(instance) * vec4<f32>(vertex.normal, 0.0)).xyz;
     return out;
 }
 
 @fragment fn fs_main(input: Output, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
+    engine_instance_probe = vec3<f32>(input.probe_weights, 1.0);
     let color = textureSample(image, image_sampler, input.uv) * input.color * material.tint;
     let derivative_normal = cross(dpdx(input.world), dpdy(input.world));
     var n = derivative_normal / max(length(derivative_normal), 1e-18);

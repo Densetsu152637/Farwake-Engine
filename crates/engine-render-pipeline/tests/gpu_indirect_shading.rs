@@ -1,6 +1,7 @@
 //! Actual native ScenePipeline material readbacks; no authored/desktop adapter.
 //! These tests are source-only until root runs the real-adapter gate.
 use engine_render_pipeline::BoxResult as Result;
+use engine_render_pipeline::visibility::MeshVisibility;
 use engine_render_pipeline::{indirect::*, *};
 use engine_render_wgpu::WgpuOptions;
 use glam::{Mat4, Quat, Vec3};
@@ -10,6 +11,8 @@ struct Harness {
     gpu: GpuContext,
     pipeline: ScenePipeline,
     mesh: Arc<GpuMesh>,
+    /// Draw calls of the last frame, over all passes.
+    draw_calls: usize,
 }
 impl Harness {
     fn new() -> Result<Self> {
@@ -34,6 +37,7 @@ impl Harness {
             pipeline: ScenePipeline::new(gpu.clone())?,
             gpu,
             mesh,
+            draw_calls: 0,
         })
     }
     fn draw(
@@ -82,7 +86,7 @@ impl Harness {
             size,
             viewport: Viewport::full(size),
         };
-        self.pipeline.render_view(
+        let report = self.pipeline.render_view(
             &SceneFrame {
                 view: &view,
                 meshes,
@@ -92,6 +96,7 @@ impl Harness {
             &target,
             &mut NoHost,
         )?;
+        self.draw_calls = report.draw_calls;
         Ok(self.pipeline.read_scene_hdr(id)?)
     }
     fn mesh<'a>(&self, id: &'a str, x: f32, metallic: f32, roughness: f32) -> SceneMesh<'a> {
@@ -637,5 +642,191 @@ fn material_maps_preserve_hdr_emission_and_attenuate_only_indirect_light() -> Re
         &[0, 255, 255, 255],
     )?);
     close(render(&mut h, &mesh, Vec3::ZERO)?, emission, 0.002);
+    Ok(h.gpu.check_errors()?)
+}
+
+/// A global environment and one probe at the origin whose blend band covers
+/// `0.5 < |x| < 1.5`.
+fn blend_band(
+    h: &Harness,
+    global: [f32; 3],
+    local: [f32; 3],
+) -> Result<(IndirectScene, ProbeVolume)> {
+    let resources = h.resources(&[
+        environment(global, |_, _| [0.0; 3]),
+        environment(local, |_, _| [0.0; 3]),
+    ])?;
+    let volume = ProbeVolume::new(
+        "band".into(),
+        Mat4::IDENTITY,
+        Vec3::new(1.5, 1.0, 1.0),
+        1.0,
+        0,
+    )?;
+    let probe = IndirectProbe {
+        volume: volume.clone(),
+        lighting: lighting(1),
+    };
+    let scene = IndirectScene::new(resources, Some(lighting(0)), vec![probe])?;
+    Ok((scene, volume))
+}
+
+#[test]
+#[ignore = "requires a real GPU; batches of copies with distinct probe weights"]
+fn blend_band_copies_share_one_batch_and_thousands_render() -> Result<()> {
+    let mut h = Harness::new()?;
+    let (scene, _) = blend_band(&h, [1.0; 3], [0.5; 3])?;
+    h.pipeline
+        .set_indirect(ViewId::MAIN, Some(Arc::new(scene)))?;
+    let ids: Vec<_> = (0..5000).map(|i| format!("copy{i:04}")).collect();
+    let mut single = 0;
+    for count in [1, 100, 5000] {
+        // Every copy has its own blend weight.
+        let meshes: Vec<_> = ids[..count]
+            .iter()
+            .enumerate()
+            .map(|(i, id)| h.mesh(id, 0.5 + 0.999 * i as f32 / count as f32, 0.0, 1.0))
+            .collect();
+        let image = h.draw(ViewId::MAIN, &meshes, [64; 2], Vec3::ZERO)?;
+        assert!(at(&image, 0.6)[0] > 0.1, "{count} copies are visible");
+        if count == 1 {
+            single = h.draw_calls;
+        }
+        assert_eq!(h.draw_calls, single, "{count} copies are one batch");
+    }
+    Ok(h.gpu.check_errors()?)
+}
+
+#[test]
+#[ignore = "requires a real GPU; per-instance probe weights against per-material ones"]
+fn blend_band_readback_matches_per_draw_probe_weights() -> Result<()> {
+    let mut h = Harness::new()?;
+    let (global, local) = ([4.0, 2.0, 0.25], [0.25, 1.0, 2.0]);
+    let (scene, volume) = blend_band(&h, global, local)?;
+    h.pipeline
+        .set_indirect(ViewId::MAIN, Some(Arc::new(scene)))?;
+    // A custom material has no instance index: it reads its material's weights.
+    let custom = LIT_WGSL.replace(
+        "engine_instance_probe = vec3<f32>(input.probe_weights, 1.0);",
+        "",
+    );
+    assert_ne!(custom, LIT_WGSL);
+    let xs = [-1.2, -0.6, 0.0, 1.0, 1.7];
+    let ids = ["custom", "near", "core", "half", "outside"];
+    let mut meshes: Vec<_> = ids
+        .iter()
+        .zip(xs)
+        .map(|(id, x)| h.mesh(id, x, 0.0, 1.0))
+        .collect();
+    meshes[0].shader = Some(&custom);
+    let image = h.draw(ViewId::MAIN, &meshes, [128; 2], Vec3::ZERO)?;
+    for x in xs {
+        // The weights one draw at this origin resolves to, as the material
+        // uniform held them before they moved to the instance.
+        let weight = select_probe(std::slice::from_ref(&volume), Vec3::new(x, 0.0, 0.0))?;
+        let expected = std::array::from_fn(|c| {
+            0.96 * (global[c] * weight.global_weight + local[c] * weight.local_weight)
+        });
+        close(at(&image, x), expected, 0.005);
+    }
+    Ok(h.gpu.check_errors()?)
+}
+
+#[test]
+#[ignore = "requires a real GPU; shadow draw counts with differing caster meshes"]
+fn coarse_shadow_caster_keeps_other_casters_instanced() -> Result<()> {
+    let mut h = Harness::new()?;
+    let vertices = [(-0.2, -0.2), (0.2, -0.2), (0.0, 0.2)].map(|(x, y)| EngineVertex {
+        position: [x, y, 0.0],
+        uv: [0.5; 2],
+        color: [1.0; 4],
+        normal: [0.0, 0.0, 1.0],
+    });
+    let triangle =
+        || GpuMesh::from_engine_vertices(&h.gpu.device, "coarse caster", &vertices, &[0, 1, 2]);
+    let (coarse, other) = (triangle()?, triangle()?);
+    let ids: Vec<_> = (0..100).map(|i| format!("caster{i:03}")).collect();
+    let meshes: Vec<_> = ids.iter().map(|id| h.mesh(id, 0.0, 0.0, 1.0)).collect();
+    let visibility = vec![
+        MeshVisibility {
+            bounds: Some(([-0.25, -0.25, 0.0], [0.25, 0.25, 0.0])),
+            occluder: false,
+            shadow_mesh: None,
+        };
+        meshes.len()
+    ];
+    // Camera level coarse, shadows keep the finer mesh.
+    let mut coarse_meshes = meshes.clone();
+    coarse_meshes[50].mesh = coarse;
+    let mut coarse_visibility = visibility.clone();
+    coarse_visibility[50].shadow_mesh = Some(h.mesh.clone());
+    // One caster draws another shadow mesh.
+    let mut other_visibility = visibility.clone();
+    other_visibility[50].shadow_mesh = Some(other);
+
+    let view = ViewData::new(
+        ViewId::MAIN,
+        Mat4::from_translation(Vec3::new(0.0, 0.0, 3.0)),
+        glam::camera::rh::proj::directx::orthographic(-2.0, 2.0, -2.0, 2.0, 0.1, 10.0),
+        [64; 2],
+        [64; 2],
+    )?;
+    let texture = h.gpu.device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("shadow draw counts"),
+        size: wgpu::Extent3d {
+            width: 64,
+            height: 64,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format: wgpu::TextureFormat::Rgba8UnormSrgb,
+        usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+        view_formats: &[],
+    });
+    let target = OutputTarget {
+        view: texture.create_view(&Default::default()),
+        format: texture.format(),
+        size: [64; 2],
+        viewport: Viewport::full([64; 2]),
+    };
+    let sun = Light::directional(Vec3::NEG_Z, Vec3::ONE, 1.0);
+    let lights = [
+        LightList { lights: vec![sun] },
+        LightList {
+            lights: vec![sun.with_shadow(ShadowSettings::default())],
+        },
+    ];
+    // Camera draw calls without a shadow, and the shadow draw calls on top.
+    let mut count = |meshes: &[SceneMesh<'_>], visibility: &[MeshVisibility]| -> Result<_> {
+        let mut calls = [0; 2];
+        for (calls, lights) in calls.iter_mut().zip(&lights) {
+            *calls = h
+                .pipeline
+                .render_view_with_visibility(
+                    &SceneFrame {
+                        view: &view,
+                        meshes,
+                        lights,
+                        world: None,
+                    },
+                    &target,
+                    &mut NoHost,
+                    Some(visibility),
+                )?
+                .draw_calls;
+        }
+        Ok((calls[0], calls[1] - calls[0]))
+    };
+    let (camera, shadow) = count(&meshes, &visibility)?;
+    assert!(shadow > 0, "the sun casts");
+    // Before: one shadow draw per caster and shadow view. After: the casters
+    // still share one, and only the camera gains the coarse batch.
+    assert_eq!(
+        count(&coarse_meshes, &coarse_visibility)?,
+        (camera + 1, shadow)
+    );
+    assert_eq!(count(&meshes, &other_visibility)?, (camera, 2 * shadow));
     Ok(h.gpu.check_errors()?)
 }
