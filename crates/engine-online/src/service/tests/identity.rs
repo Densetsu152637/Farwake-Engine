@@ -258,3 +258,38 @@ fn duplicate_provider_names_are_refused_by_the_policy() {
         Err(error) if error.kind() == std::io::ErrorKind::InvalidInput
     ));
 }
+
+#[test]
+fn a_transport_batch_uses_one_sanction_snapshot_and_bounds_durable_deletions() {
+    let dir = Dir::new("batch");
+    let mut sim = Sim::open(&key(), &dir, guests());
+    fs::write(dir.file("sanctions.json"), b"invalid").unwrap();
+    sim.service.begin_poll();
+    let first = sim.login(1, guest(1));
+    let second = sim.login(2, guest(2));
+    sim.service.tick(sim.now);
+    assert_eq!(sim.service.stats().store_failures, 1);
+    let delete = |subject: &str, who| ClientBody::DeleteAccount {
+        subject: subject.into(),
+        credential: guest(who),
+    };
+    assert!(matches!(
+        sim.request(1, delete(&first, 1)),
+        ServerBody::AccountDeleted { .. }
+    ));
+    assert_eq!(
+        error_of(&sim.request(2, delete(&second, 2))).0,
+        ErrorCode::RateLimited
+    );
+    assert!(sim.service.accounts().unwrap().contains(&second));
+    sim.service.end_poll();
+    fs::write(dir.file("sanctions.json"), br#"{"sanctions":[]}"#).unwrap();
+    sim.service.begin_poll();
+    assert!(matches!(
+        sim.request(2, delete(&second, 2)),
+        ServerBody::AccountDeleted { .. }
+    ));
+    sim.login(3, guest(3));
+    sim.service.end_poll();
+    assert_eq!(sim.service.stats().store_failures, 1);
+}

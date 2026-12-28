@@ -5,7 +5,7 @@ certificate-bound authentication tokens, a lobby / session browser, rule-based m
 host migration on top of the engine's authenticated transports
 ([network transports](networking-transport.md)), plus a reference server binary,
 `engine-online-server`. Everything runs from this repository: there is no third-party hosted
-service, and no account database (a trait boundary, `PlayerDirectory`, is the integration point).
+service. The optional account store uses local files. Games supply ratings through `PlayerDirectory`.
 
 NAT traversal and relay forwarding are **not** here (they live in the NAT/relay crate,
 [NAT traversal and relay](online-nat-relay.md)); this crate only carries what they need: an opaque
@@ -21,7 +21,7 @@ fingerprint** that joiners pin.
  ┌───────────────┐   mutual-TLS 1.3 (QUIC | TCP)   ┌──────────────────────────────────────────┐
  │ OnlineClient  │ ─────── Lane::SESSION ───────▶ │ OnlineServer<E: MessageEndpoint>          │
  │  (any         │   JSON, ReliableOrdered         │   CertificateBinding (authorize hook)     │
- │  endpoint)    │ ◀──────────────────────────────  │   └─ OnlineService  (sans-IO, takes time) │
+ │  endpoint)    │ ◀──────────────────────────────  │   └─ OnlineService  (explicit clock)      │
  └───────────────┘                                  │        SessionGate ─ TokenVerifier        │
         │ join token (cert-bound)                   │        Lobby ─ MigrationState hook        │
         ▼                                           │        Matchmaker                         │
@@ -33,8 +33,8 @@ fingerprint** that joiners pin.
 | Layer | Types | I/O |
 | --- | --- | --- |
 | Cores (sans-IO, deterministic) | `token::{TokenIssuer, TokenVerifier}`, `SessionGate`, `Lobby`, `Matchmaker`, `elect_host` | none; time is passed in (`Now`) |
-| Service | `OnlineService` (gate + lobby + matchmaker + issuer) | none: `on_connected`, `on_message`, `on_disconnected`, `tick`, `drain_actions` |
-| Drivers | `OnlineServer<E>`, `OnlineClient<E>` for any `MessageEndpoint` | the endpoint's nonblocking `poll` |
+| Service | `OnlineService` (gate + lobby + matchmaker + issuer) | Optional synchronous account storage and directory callbacks |
+| Drivers | `OnlineServer<E>`, `OnlineClient<E>` for any `MessageEndpoint` | Nonblocking transport polling plus service work on the server |
 | Binary | `engine-online-server` (`config` module) | binds one socket |
 
 Every message is untrusted input: sizes are capped before parsing, every field is re-validated
@@ -117,12 +117,12 @@ your policy admits the peer, it records the SHA-256 of the **leaf** certificate 
 never claimed expire after `ttl`. At `Connected`, `OnlineServer` claims the fingerprint and hands
 it to the `SessionGate`.
 
-`SessionGate` then enforces: **no valid token within `auth_timeout_ms` (default 5 s) means
-disconnect**, and until a token verifies the peer receives no lobby or matchmaking service. Any
-failure (bad token, wrong certificate, replay, non-`hello` first message, malformed message)
-closes the connection immediately after a single generic reply (`authentication failed`; the real
-reason is never an oracle). A peer without a recorded fingerprint is disconnected. The token that
-admitted a peer is also an expiry: when it expires the peer is disconnected and must `hello` again
+`SessionGate` disconnects a peer without a valid `hello` within `auth_timeout_ms` (default 5 s).
+Version 1 starts with `hello`. Version 2 also accepts `sign_in` and `delete_account` before
+`hello`. Neither extends the deadline or grants access to the lobby or matchmaking. A bad token,
+wrong certificate or replay gets a generic authentication failure and closes the connection.
+A peer without a recorded fingerprint is disconnected. When the admitting token expires the
+peer is disconnected and must send `hello` again
 with a fresh token on a new connection. Deadlines and admitting-token expiry are checked before
 processing each request as well as during periodic ticks, so queued messages cannot extend admission
 after a delayed poll. A new authenticated connection for the same subject replaces the old one.
@@ -182,7 +182,9 @@ A peer that has not said `hello` may send `sign_in` with a credential. The answe
 (`OnlineClient::sign_in`, `OnlineClient::hello`).
 
 * **Guest.** `DeviceSecret::load_or_create(path)` generates 32 random bytes and keeps them on the
-  device (mode 0600 on Unix). The same secret names the same identity after client and server
+  device (mode 0600 on Unix). First creation requires hard-link support in the destination
+  directory so concurrent creators can publish a complete file without overwriting a winner.
+  The same secret names the same identity after client and server
   restarts. The server stores only its SHA-256. Whoever holds the file is that player.
 * **Provider.** The server checks a compact JWT against locally configured keys. It fetches
   nothing from the network. To rotate keys, edit the configuration and restart the server. `custom`
@@ -199,7 +201,10 @@ with a key kept in the identity file, so it reveals neither the secret nor the p
 
 **Limits.** Each network address (each /64 for IPv6) may make `attempts_per_address` sign-in or deletion
 attempts per `attempt_window_secs` (default 10 per 60 s). Peers whose transport reports no address
-share one allowance. The store holds up to `max_identities` records. Disconnected guests expire
+share one allowance. When all 4,096 address windows are active, new addresses must wait for
+a window to expire. The store holds up to `max_identities` records. File-backed stores also stop
+creating identities at 174,760 records to reserve space within the 64 MiB snapshot limit.
+Disconnected guests expire
 after `guest_idle_expiry_secs` (default 90 days). Until a new guest completes its first successful
 `hello`, this period is capped at `token_ttl_secs` (default one hour) since the last sign-in.
 The server checks expiry periodically and before refusing a new identity at capacity. The pending
@@ -214,6 +219,16 @@ server returns `internal` and keeps the account and player data so the client ca
 Sanctions stay, and because the subject derives from the credential they apply again if the same
 credential signs in anew. Deleting and recreating an account also leaves its current join-code
 failure window in effect.
+
+A custom directory must return true from `PlayerDirectory::supports_deletion` and remove player
+data synchronously in `forget`. Otherwise the service refuses deletion with `unsupported`.
+The built-in directory implements both methods.
+
+Use unique provider names and separate destinations for `identity_file` and `sanctions_file`.
+The configuration checks both before opening the stores. Each JSON snapshot must fit in
+64 MiB. A failed replacement preserves the previous file. Sanctions take effect only after
+successful publication. An existing empty sanctions file is invalid. A failed refresh keeps
+the last valid sanctions and increments `store_failures`.
 
 ### Bans and restrictions
 
@@ -375,14 +390,27 @@ the session attribute `region`, else the only configured one. With several relay
 the `region` attribute (or the server set it) to the relay it allocates on; without it `join_by_code`
 fails with `NoRelay` instead of guessing a relay the host may not use.
 
+After a failed setup or timeout the helper queues `cancel_join` for the specific join request,
+even if `joined` is still in flight. The ordered connection delivers this before a retry. The
+server releases only the matching latest join on this connection. If queuing fails,
+`ConnectError::CleanupRequired` includes the original request ID and any known session ID.
+Poll the client and retry `ClientBody::CancelJoin { request_id }` before joining again, or
+disconnect to release all memberships on that connection.
+
+On success, consume `RelayedSession::initial_game_events` before polling the game link and read
+the online notifications in `RelayedSession::notifications`. A disconnect in the handshake batch
+fails the call. Unrelated replies remain available from `OnlineClient::poll`. Quick join and
+failed calls also leave notifications there. Drain deferred events before starting more joins.
+
 **Quick join.** `lobby::connect::quick_join` (sans-IO: `lobby::quickjoin::QuickJoin`) lists public
 sessions with space and tries the next one if a session fills up, disappears or has removed the
 player. A ban or restriction ends the attempt. Private sessions are never listed or joinable by id,
-so only their code gets in.
+so only their code gets in. The helper uses pages of at most 25 entries, respecting the client's
+`max_list_page`. Use `QuickJoin::with_limits` for the same behavior with custom limits offline.
 
 **Member data.** `set_member_attributes` replaces your own attributes (`player` must be you), at most
-`max_member_attribute_bytes` (128) in total. Every member gets `member_attributes`, and a later joiner
-receives the existing ones right after `joined`.
+`max_member_attribute_bytes` (128) in total. Version 2 members receive `member_attributes`.
+Later version 2 joiners receive existing attributes right after `joined`.
 
 **Chat** is off unless `chat_enabled`. `chat` goes to a lobby you are in or to a player who shares a
 session with you; the server sets `from`, and a request that tries to is `bad_request`. Text is at
@@ -398,7 +426,8 @@ probes from new sources. Replies are unauthenticated, so verify a host when conn
 
 **Region probes.** `lobby::regions::RegionProbe` measures the round trip to each region's relay and
 yields the `latencies` of a ticket; `select_region` picks the lowest acceptable one, as matchmaking
-does for the match's region.
+does for the match's region. Use distinct region names and one address family per probe.
+Retries reuse a transaction ID, so elapsed time starts at the first send.
 
 ## Matchmaking
 
@@ -480,17 +509,23 @@ For `Hosting::Player` sessions the lobby tracks `host` and `epoch` (starts at 1)
 
 ## Wire protocol (`protocol` module)
 
-Additional request types: `sign_in`, `delete_account`, `set_member_attributes`, `chat`,
-`set_muted`; replies and notifications: `signed_in`, `account_deleted`, `member_attributes`, `chat`;
-error codes: `expired`, `too_large`.
+**Upgrade servers first.** The new client sends version 2. Old servers refuse it. Upgraded
+servers also accept the original version 1 token-only protocol. The first supported version
+selects the vocabulary for the connection. Changing version or using an unsupported version
+closes it. Reconnect to change versions. The signed token format is unchanged.
+
+Version 2 adds `sign_in`, `delete_account`, `set_member_attributes`, `chat`, `set_muted` and
+`cancel_join`. Version 1 peers never receive `signed_in`, `account_deleted`, `member_attributes`,
+`chat`, `expired` or `too_large`. They see `not_found` for expired codes. Clients using the
+experimental account or chat features under version 1 must upgrade to version 2.
 
 One JSON document per `Lane::SESSION` payload, `Delivery::ReliableOrdered`, at most
 `max_message_bytes` (64 KiB) in either direction:
 
-```json
-{"v":1,"id":7,"body":{"type":"create_session","name":"Friday","mode":"duel","capacity":4,"private":true}}
-{"v":1,"id":7,"body":{"type":"session_created","session":{...},"join_token":"<base64url>"}}
-{"v":1,"id":0,"body":{"type":"host_changed","session_id":3,"epoch":2,...}}        // notification: id 0
+```text
+{"v":2,"id":7,"body":{"type":"create_session","name":"Friday","mode":"duel","capacity":4,"private":true}}
+{"v":2,"id":7,"body":{"type":"session_created","session":{...},"join_token":"<base64url>"}}
+{"v":2,"id":0,"body":{"type":"host_changed","session_id":3,"epoch":2,...}}        // notification: id 0
 ```
 
 JSON was chosen over a bespoke binary format because this is low-rate control traffic that must be
@@ -499,8 +534,7 @@ inspectable and easy to implement in other languages. Strictness comes from the 
 variants and trailing data; the size is capped *before* parsing; `serde_json` bounds nesting depth
 (a 50 000-deep input is rejected without stack overflow); and every decoded field is re-validated
 (`ClientBody::validate`) before any state changes. Blobs (tokens, candidates, state) are base64url
-without padding. A protocol version other than 1 is refused and the connection closed. A
-worst-case full session view and a worst-case host-change notification are tested to fit the
+without padding. A worst-case full session view and host-change notification are tested to fit the
 limit, and `OnlineLimits::validate` re-checks that for custom limits.
 
 Requests: `hello`, `create_session`, `list_sessions`, `join_session`, `leave_session`, `set_ready`,
@@ -522,7 +556,7 @@ let service = OnlineService::new(ServiceConfig::default(), issuer, Arc::new(veri
     .with_directory(Box::new(my_directory))          // ratings / bans
     .with_migration_state(Box::new(my_state_hook));  // optional
 let mut server = OnlineServer::new(endpoint, service, binding);
-server.poll()?;                                       // nonblocking; call every few ms
+server.poll()?;                                       // call every few ms
 
 // client side
 let mut client = OnlineClient::new(quic_or_tcp_client, OnlineLimits::default())?;
@@ -533,8 +567,12 @@ for event in client.poll()? {                         // Connected / Response{id
 }
 ```
 
-The sans-IO `OnlineService` can be driven directly (`on_connected`, `on_message`, `tick`,
-`drain_actions`) from a custom transport or a test.
+Custom transports and tests can call `OnlineService::on_connected`, `on_message`,
+`on_disconnected`, `tick` and `drain_actions` directly. With file storage, a call can read
+sanctions or synchronously save identities. `OnlineServer::poll` shares one sanctions refresh
+across its transport batch and tick. It allows one durable deletion attempt per batch. Retry
+further `rate_limited` deletions on a later poll. A periodic identity save can also occur.
+Run the driver off latency-sensitive threads when using file stores or blocking callbacks.
 
 ## Reference server (`engine-online-server`)
 
@@ -545,7 +583,7 @@ engine-online-server issue-token --config server.json --client-cert client.pem -
 ```
 
 `run` prints `engine-online-server listening <addr> transport=<quic|tcp> key_id=<id>` once bound.
-It runs a nonblocking poll loop (2 ms sleep when idle). `--exit-on-stdin-close` is an opt-in
+It polls the transport with a 2 ms sleep when idle. `--exit-on-stdin-close` is an opt-in
 graceful shutdown (every connection is closed); it is off by default because process supervisors
 often start services with a closed stdin. Without it, stop the process with a signal (there is no
 signal handler, which would need `unsafe` or an extra dependency).
@@ -611,8 +649,9 @@ The optional sign-in section (everything in it defaults to off or to the limits 
   explicit operator decision (`0.0.0.0:7777`, then open that UDP/TCP port in the firewall).
 * `transport` is `quic` (UDP, mutual TLS 1.3, address-validated) or `tcp` (mutual TLS 1.3 over TCP).
 * The three TLS entries are file paths (PEM or DER). On Unix the server refuses to start unless
-  `server_key`, `signing_key` and each `secret_file` are accessible only by their owner. Nothing in the
-  process prints key or token material, config values or file contents. Errors name the path only.
+  `server_key`, `signing_key` and each `secret_file` are accessible only by their owner.
+  Protect command output too. `issue-token` prints the token, `generate-key` prints the key ID
+  and public key, and `sanctions` lists operator records. Keep these outputs out of shared logs.
 * `client_roots` decides who may even connect. Issue client certificates from your CA at
   enrollment, or pin each client's self-signed certificate as a root. The online token then decides
   what that certificate may do.

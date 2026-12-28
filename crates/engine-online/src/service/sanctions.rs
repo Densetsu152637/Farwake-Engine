@@ -52,8 +52,10 @@ struct SanctionFile {
 #[derive(Default)]
 pub struct SanctionStore {
     path: Option<PathBuf>,
-    seen: Vec<u8>,
+    seen: Option<Vec<u8>>,
     entries: Vec<Sanction>,
+    #[cfg(test)]
+    write_limit: Option<usize>,
 }
 impl SanctionStore {
     /// A store kept in memory only.
@@ -85,14 +87,14 @@ impl SanctionStore {
             return Ok(());
         };
         let Some(bytes) = storage::read(path)? else {
-            self.seen.clear();
+            self.seen = None;
             self.entries.clear();
             return Ok(());
         };
-        if bytes != self.seen {
+        if self.seen.as_ref() != Some(&bytes) {
             let file: SanctionFile = storage::parse(&bytes)?;
             self.entries = file.sanctions;
-            self.seen = bytes;
+            self.seen = Some(bytes);
         }
         Ok(())
     }
@@ -119,11 +121,12 @@ impl SanctionStore {
         }
         self.refresh()?;
         let now = sanction.created;
-        self.entries.retain(|s| {
+        let mut entries = self.entries.clone();
+        entries.retain(|s| {
             s.active(now) && (s.subject != sanction.subject || s.kind != sanction.kind)
         });
-        self.entries.push(sanction);
-        self.save()
+        entries.push(sanction);
+        self.commit(entries)
     }
     /// Removes the sanctions of `subject` (of one kind, or all) and saves. Returns how many.
     ///
@@ -132,23 +135,61 @@ impl SanctionStore {
     /// The I/O error.
     pub fn lift(&mut self, subject: &str, kind: Option<SanctionKind>) -> std::io::Result<usize> {
         self.refresh()?;
-        let before = self.entries.len();
-        self.entries
-            .retain(|s| s.subject != subject || kind.is_some_and(|k| k != s.kind));
-        let lifted = before - self.entries.len();
+        let mut entries = self.entries.clone();
+        entries.retain(|s| s.subject != subject || kind.is_some_and(|k| k != s.kind));
+        let lifted = self.entries.len() - entries.len();
         if lifted > 0 {
-            self.save()?;
+            self.commit(entries)?;
         }
         Ok(lifted)
     }
-    fn save(&mut self) -> std::io::Result<()> {
-        let Some(path) = &self.path else {
-            return Ok(());
-        };
-        let file = SanctionFile {
-            sanctions: self.entries.clone(),
-        };
-        self.seen = storage::write(path, &file)?;
+    fn commit(&mut self, entries: Vec<Sanction>) -> std::io::Result<()> {
+        let file = SanctionFile { sanctions: entries };
+        if let Some(path) = &self.path {
+            let limit = storage::MAX_STORE_BYTES;
+            #[cfg(test)]
+            let limit = self.write_limit.unwrap_or(limit);
+            self.seen = Some(storage::write_bounded(path, &file, limit)?);
+        }
+        self.entries = file.sanctions;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_dir::Dir;
+
+    #[test]
+    fn failed_lift_and_set_never_change_live_or_persisted_sanctions() {
+        let dir = Dir::new("failed-sanctions");
+        let path = dir.file("sanctions");
+        let mut store = SanctionStore::open(&path).unwrap();
+        let ban = |subject: &str| Sanction {
+            subject: subject.into(),
+            kind: SanctionKind::Ban,
+            reason: "test".into(),
+            created: 100,
+            until: None,
+        };
+        store.set(ban("a")).unwrap();
+        store.write_limit = Some(1);
+        assert_eq!(
+            store.lift("a", None).unwrap_err().kind(),
+            std::io::ErrorKind::FileTooLarge
+        );
+        assert!(store.active("a", SanctionKind::Ban, 101).is_some());
+        assert_eq!(
+            store.set(ban("b")).unwrap_err().kind(),
+            std::io::ErrorKind::FileTooLarge
+        );
+        store.refresh().unwrap();
+        assert!(store.active("b", SanctionKind::Ban, 101).is_none());
+        store.write_limit = None;
+        store.set(ban("c")).unwrap();
+        let restarted = SanctionStore::open(&path).unwrap();
+        let subjects: Vec<_> = restarted.list(101).map(|s| s.subject.as_str()).collect();
+        assert_eq!(subjects, ["a", "c"]);
     }
 }

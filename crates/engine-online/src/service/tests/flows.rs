@@ -86,6 +86,32 @@ fn failed_relay_setup_releases_only_the_new_membership_for_retry() {
 }
 
 #[test]
+fn an_unqueued_cancellation_reports_how_to_recover_even_with_no_request_budget() {
+    let mut cfg = ServiceConfig::default();
+    cfg.limits.request_burst = 1;
+    cfg.limits.requests_per_second = 1;
+    let (mut client, session) = fixture(cfg, true);
+    client.endpoint_mut().max_sends = Some(1);
+    let ConnectError::CleanupRequired {
+        request_id,
+        session_id,
+        cause,
+        cleanup: OnlineError::Network(engine_network::Error::QueueFull),
+    } = by_code(&mut client, &session)
+    else {
+        panic!("the join succeeded but its cancellation could not be queued")
+    };
+    assert!(matches!(*cause, ConnectError::NoRelay));
+    assert_eq!(session_id, Some(session.id));
+    assert!(member(&client, session.id));
+    client.endpoint_mut().max_sends = None;
+    client
+        .request(ClientBody::CancelJoin { request_id })
+        .unwrap();
+    assert!(!member(&client, session.id));
+}
+
+#[test]
 fn a_timeout_with_a_delayed_join_reply_releases_the_correct_membership() {
     let (mut client, session) = fixture(ServiceConfig::default(), true);
     client.endpoint_mut().hold_replies = true;
@@ -150,6 +176,48 @@ fn quick_join_honours_small_list_limits() {
 }
 
 #[test]
+fn quick_join_honours_custom_page_limits_after_a_cursor_and_retry() {
+    use crate::lobby::quickjoin::{QuickJoin, QuickJoinStep};
+    let limits = OnlineLimits {
+        max_list_page: 2,
+        ..OnlineLimits::default()
+    };
+    let mut quick = QuickJoin::with_limits(SessionFilter::default(), &limits);
+    assert!(matches!(
+        quick.start(),
+        ClientBody::ListSessions {
+            limit: 2,
+            after: None,
+            ..
+        }
+    ));
+    let page = quick.on_response(ServerBody::SessionList {
+        sessions: Vec::new(),
+        next: Some(7),
+    });
+    assert!(matches!(
+        page,
+        QuickJoinStep::Send(ClientBody::ListSessions {
+            limit: 2,
+            after: Some(7),
+            ..
+        })
+    ));
+    let retry = quick.on_response(ServerBody::Error {
+        code: ErrorCode::NotFound,
+        message: "gone".into(),
+    });
+    assert!(matches!(
+        retry,
+        QuickJoinStep::Send(ClientBody::ListSessions {
+            limit: 2,
+            after: None,
+            ..
+        })
+    ));
+}
+
+#[test]
 fn quick_join_returns_the_request_rate_refusal_instead_of_timing_out() {
     let mut cfg = ServiceConfig::default();
     cfg.limits.request_burst = 1;
@@ -169,4 +237,67 @@ fn quick_join_returns_the_request_rate_refusal_instead_of_timing_out() {
         })
     ));
     assert!(!member(&client, session.id));
+}
+
+#[test]
+fn a_stale_cancellation_cannot_release_a_newer_membership() {
+    let (mut client, session) = fixture(ServiceConfig::default(), false);
+    let old = client.request(join(session.id)).unwrap();
+    client
+        .request(ClientBody::LeaveSession {
+            session_id: session.id,
+        })
+        .unwrap();
+    let current = client.request(join(session.id)).unwrap();
+    client
+        .request(ClientBody::CancelJoin { request_id: old })
+        .unwrap();
+    assert!(member(&client, session.id));
+    client
+        .request(ClientBody::CancelJoin {
+            request_id: current,
+        })
+        .unwrap();
+    assert!(!member(&client, session.id));
+}
+
+#[test]
+fn a_refused_relay_setup_keeps_other_events_and_releases_the_slot() {
+    let cfg = ServiceConfig {
+        relay_audience: Some("test-relay".into()),
+        ..ServiceConfig::default()
+    };
+    let (mut client, session) = fixture(cfg, true);
+    let previous = client
+        .request(ClientBody::ListSessions {
+            filter: SessionFilter::default(),
+            after: None,
+            limit: 1,
+        })
+        .unwrap();
+    let region = crate::lobby::regions::Region {
+        name: "local".into(),
+        relay: "127.0.0.1:4001".parse().unwrap(),
+    };
+    let result = join_by_code(
+        &mut client,
+        JoinOptions {
+            code: session.code.as_deref().unwrap(),
+            relays: &[region],
+            latencies: &BTreeMap::new(),
+            quic: Default::default(),
+            timeout: Duration::ZERO,
+        },
+        |_| None,
+        &mut || {},
+    );
+    assert!(matches!(result, Err(ConnectError::NoSecurity)));
+    assert!(!member(&client, session.id));
+    let pending = client.poll().unwrap();
+    assert!(matches!(pending.first(), Some(ClientEvent::Response { id, .. }) if *id == previous));
+    assert!(pending.iter().any(|event| matches!(
+        event,
+        ClientEvent::Notification(ServerBody::MemberAttributes { .. })
+    )));
+    assert!(client.poll().unwrap().is_empty());
 }

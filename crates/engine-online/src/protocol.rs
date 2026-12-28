@@ -12,7 +12,7 @@
 //! padding. Latency-critical gameplay traffic never uses this lane.
 //!
 //! ```text
-//! {"v":1,"id":7,"body":{"type":"create_session","name":"Lobby","mode":"duel","capacity":4}}
+//! {"v":2,"id":7,"body":{"type":"create_session","name":"Lobby","mode":"duel","capacity":4}}
 //! ```
 use crate::limits::OnlineLimits;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
@@ -34,8 +34,9 @@ pub use session::{
     CreateSession, Hosting, JoinTarget, MemberView, SessionFilter, SessionSummary, SessionView,
 };
 
-/// Version every envelope carries.
-pub const PROTOCOL_VERSION: u16 = 1;
+/// Current control protocol. Servers also accept token-only version 1 connections.
+pub const PROTOCOL_VERSION: u16 = 2;
+pub(crate) const LEGACY_VERSION: u16 = 1;
 /// Identifier of a session.
 pub type SessionId = u64;
 /// Identifier of a matchmaking ticket.
@@ -44,7 +45,7 @@ pub type TicketId = u64;
 pub type Attributes = BTreeMap<String, String>;
 /// Longest join code accepted on the wire (real codes are [`crate::lobby::CODE_LEN`] characters).
 pub const MAX_CODE_BYTES: usize = 32;
-const MAX_IDENT_BYTES: usize = 32;
+pub(crate) const MAX_IDENT_BYTES: usize = 32;
 /// Hard ceiling on ratings; keeps skill arithmetic far from overflow.
 pub const MAX_RATING: i32 = 100_000;
 
@@ -76,7 +77,7 @@ impl<'de> Deserialize<'de> for Blob {
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 #[non_exhaustive]
 pub enum ClientBody {
-    /// First message: authenticates the connection.
+    /// Authenticates the connection, optionally after a version 2 credential exchange.
     Hello {
         /// Connect token.
         token: Blob,
@@ -143,6 +144,12 @@ pub enum ClientBody {
     LeaveSession {
         /// The session.
         session_id: SessionId,
+    },
+    /// Cancels this connection's most recent join if it still matches the request.
+    /// A late cancellation for another join or a failed request has no effect.
+    CancelJoin {
+        /// The original JoinSession request ID.
+        request_id: u32,
     },
     /// Sets your ready flag.
     SetReady {
@@ -600,19 +607,37 @@ impl ClientEnvelope {
         payload: &[u8],
         limits: &OnlineLimits,
     ) -> Result<Self, (ProtocolError, u32)> {
-        if payload.len() > limits.max_message_bytes {
-            return Err((ProtocolError::Oversized, 0));
-        }
-        let envelope: Self =
-            serde_json::from_slice(payload).map_err(|_| (ProtocolError::Malformed, 0))?;
-        if envelope.v != PROTOCOL_VERSION {
-            return Err((ProtocolError::Version(envelope.v), envelope.id));
-        }
+        let envelope = Self::parse(payload, limits).map_err(|error| (error, 0))?;
         envelope
-            .body
             .validate(limits)
-            .map_err(|why| (ProtocolError::Invalid(why), envelope.id))?;
+            .map_err(|error| (error, envelope.id))?;
         Ok(envelope)
+    }
+
+    /// Parse before admission so refusals can use the sender's ID and protocol.
+    pub(crate) fn parse(payload: &[u8], limits: &OnlineLimits) -> Result<Self, ProtocolError> {
+        if payload.len() > limits.max_message_bytes {
+            return Err(ProtocolError::Oversized);
+        }
+        serde_json::from_slice(payload).map_err(|_| ProtocolError::Malformed)
+    }
+
+    pub(crate) fn validate(&self, limits: &OnlineLimits) -> Result<(), ProtocolError> {
+        if !matches!(self.v, LEGACY_VERSION | PROTOCOL_VERSION)
+            || (self.v == LEGACY_VERSION
+                && matches!(
+                    self.body,
+                    ClientBody::SignIn { .. }
+                        | ClientBody::DeleteAccount { .. }
+                        | ClientBody::SetMemberAttributes { .. }
+                        | ClientBody::Chat { .. }
+                        | ClientBody::SetMuted { .. }
+                        | ClientBody::CancelJoin { .. }
+                ))
+        {
+            return Err(ProtocolError::Version(self.v));
+        }
+        self.body.validate(limits).map_err(ProtocolError::Invalid)
     }
 }
 impl ServerEnvelope {
@@ -637,10 +662,49 @@ impl ServerEnvelope {
         }
         let envelope: Self =
             serde_json::from_slice(payload).map_err(|_| ProtocolError::Malformed)?;
-        if envelope.v != PROTOCOL_VERSION {
+        if !matches!(envelope.v, LEGACY_VERSION | PROTOCOL_VERSION)
+            || (envelope.v == LEGACY_VERSION && !envelope.body.legacy_compatible())
+        {
             return Err(ProtocolError::Version(envelope.v));
         }
         Ok(envelope)
+    }
+}
+
+impl ServerBody {
+    fn legacy_compatible(&self) -> bool {
+        !matches!(
+            self,
+            Self::SignedIn { .. }
+                | Self::AccountDeleted { .. }
+                | Self::MemberAttributes { .. }
+                | Self::Chat { .. }
+                | Self::Error {
+                    code: ErrorCode::Expired | ErrorCode::TooLarge,
+                    ..
+                }
+        )
+    }
+
+    /// Project replies onto the negotiated vocabulary before serializing.
+    pub(crate) fn for_version(self, v: u16) -> Option<Self> {
+        if v != LEGACY_VERSION || self.legacy_compatible() {
+            return Some(self);
+        }
+        match self {
+            Self::Error {
+                code: ErrorCode::Expired,
+                ..
+            } => Some(Self::Error {
+                code: ErrorCode::NotFound,
+                message: "not found".into(),
+            }),
+            Self::MemberAttributes { .. } | Self::Chat { .. } => None,
+            _ => Some(Self::Error {
+                code: ErrorCode::Unsupported,
+                message: "requires version 2".into(),
+            }),
+        }
     }
 }
 fn encode<T: Serialize>(value: &T, max: usize) -> Result<Vec<u8>, ProtocolError> {

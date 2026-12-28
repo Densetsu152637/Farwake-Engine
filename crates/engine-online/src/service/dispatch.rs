@@ -94,6 +94,7 @@ impl OnlineService {
             ClientBody::JoinSession { target, candidates } => {
                 self.handle_join(peer, id, &actor, &target, candidates.as_ref(), now);
             }
+            ClientBody::CancelJoin { request_id } => self.cancel_join(peer, id, request_id),
             ClientBody::LeaveSession { session_id } => match self.lobby.leave(peer, session_id) {
                 Ok(()) => self.push_send(peer, id, ServerBody::Left { session_id }),
                 Err(error) => self.lobby_error(peer, id, error),

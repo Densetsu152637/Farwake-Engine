@@ -22,6 +22,29 @@ fn account_error(error: AccountError) -> (ErrorCode, &'static str) {
 }
 
 impl OnlineService {
+    /// Share a single file snapshot across one transport batch and its tick.
+    pub(crate) fn begin_poll(&mut self) {
+        self.poll_io = Some(super::PollIo::default());
+    }
+    pub(crate) fn end_poll(&mut self) {
+        self.poll_io = None;
+    }
+
+    fn refresh_sanctions(&mut self) {
+        if let Some(io) = &mut self.poll_io {
+            if io.sanctions_checked {
+                return;
+            }
+            io.sanctions_checked = true;
+        }
+        if let Some(accounts) = &mut self.accounts
+            && accounts.sanctions_mut().refresh().is_err()
+        {
+            // Continue enforcing the last valid file and make the failed refresh observable.
+            self.stats.store_failures = self.stats.store_failures.saturating_add(1);
+        }
+    }
+
     /// Enables guest and provider sign-in, account deletion and persistent sanctions. Without
     /// this call only token sign-in exists.
     #[must_use]
@@ -113,11 +136,14 @@ impl OnlineService {
 
     /// Answers with the reason and drops the peer if `subject` is banned.
     pub(super) fn refuse_banned(&mut self, peer: PeerId, id: u32, subject: &str, now: Now) -> bool {
-        let Some(accounts) = self.accounts.as_mut() else {
+        self.refresh_sanctions();
+        self.disconnect_if_banned(peer, id, subject, now)
+    }
+
+    fn disconnect_if_banned(&mut self, peer: PeerId, id: u32, subject: &str, now: Now) -> bool {
+        let Some(accounts) = self.accounts.as_ref() else {
             return false;
         };
-        // A file that cannot be read keeps the sanctions already loaded.
-        let _ = accounts.sanctions_mut().refresh();
         let Some(ban) = accounts
             .sanctions()
             .active(subject, SanctionKind::Ban, now.unix_secs)
@@ -147,10 +173,10 @@ impl OnlineService {
         let Some(subject) = self.peers.get(&peer).map(|p| p.subject.clone()) else {
             return false;
         };
-        let Some(accounts) = self.accounts.as_mut() else {
+        self.refresh_sanctions();
+        let Some(accounts) = self.accounts.as_ref() else {
             return false;
         };
-        let _ = accounts.sanctions_mut().refresh();
         let Some(restriction) =
             accounts
                 .sanctions()
@@ -257,7 +283,32 @@ impl OnlineService {
         if !accounts.contains(subject) {
             return self.refuse_sign_in(peer, id, ErrorCode::NotFound, "not found", now);
         }
+        if !self.directory.supports_deletion() {
+            return self.refuse_sign_in(
+                peer,
+                id,
+                ErrorCode::Unsupported,
+                "player directory is read-only",
+                now,
+            );
+        }
+        if accounts.file_backed()
+            && let Some(io) = &mut self.poll_io
+        {
+            if io.deletion_attempted {
+                self.stats.rate_limited = self.stats.rate_limited.saturating_add(1);
+                return self.refuse_sign_in(
+                    peer,
+                    id,
+                    ErrorCode::RateLimited,
+                    "retry deletion next poll",
+                    now,
+                );
+            }
+            io.deletion_attempted = true;
+        }
         if let Err(error) = accounts.delete(subject) {
+            self.stats.store_failures = self.stats.store_failures.saturating_add(1);
             let (code, message) = account_error(error);
             return self.refuse_sign_in(peer, id, code, message, now);
         }
@@ -286,10 +337,10 @@ impl OnlineService {
             .mono_ms
             .saturating_add(self.cfg.limits.match_interval_ms);
         let connected = self.connected_subjects();
+        self.refresh_sanctions();
         let Some(accounts) = self.accounts.as_mut() else {
             return;
         };
-        let _ = accounts.sanctions_mut().refresh();
         if !accounts.tick(now.mono_ms, now.unix_secs, &connected) {
             self.stats.store_failures = self.stats.store_failures.saturating_add(1);
         }
@@ -309,7 +360,7 @@ impl OnlineService {
             let banned = sanctioned(SanctionKind::Ban);
             let restricted = sanctioned(SanctionKind::Restrict);
             if banned {
-                self.refuse_banned(peer, 0, &subject, now);
+                self.disconnect_if_banned(peer, 0, &subject, now);
             } else if restricted && let Some(ticket) = self.matchmaker.peer_gone(peer) {
                 self.push_send(
                     peer,
