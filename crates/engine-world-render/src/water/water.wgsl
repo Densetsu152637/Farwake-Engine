@@ -46,6 +46,8 @@ struct WaterUniform {
 @group(1) @binding(5) var scene_depth: texture_depth_2d;
 @group(1) @binding(6) var linear_clamp: sampler;
 @group(1) @binding(7) var<uniform> effects: Effects;
+// The interaction grid: (height, foam, deep foam, 0) per sample.
+@group(1) @binding(8) var interaction: texture_2d<f32>;
 @group(2) @binding(0) var<uniform> shadow_index: vec4<u32>;
 
 struct Output {
@@ -128,6 +130,27 @@ fn lod_offset(u: vec2<f32>) -> vec2<f32> {
     return u * effects.lod.x + sign(u) * far * u2 * u2 * u2;
 }
 
+// Bilinear interaction sample at water-local p, zero outside the grid
+// (engine_water::InteractionField::sample).
+fn field_sample(p: vec2<f32>) -> vec4<f32> {
+    let n = effects.field_info.x;
+    if n < 1.0 {
+        return vec4<f32>(0.0);
+    }
+    let cells = (p - effects.field.xy) / effects.field.zw * n;
+    if any(cells < vec2<f32>(0.0)) || any(cells > vec2<f32>(n)) {
+        return vec4<f32>(0.0);
+    }
+    let at = clamp(cells - vec2<f32>(0.5), vec2<f32>(0.0), vec2<f32>(n - 1.0));
+    let base = floor(at);
+    let f = at - base;
+    let c = vec2<i32>(base);
+    let last = vec2<i32>(i32(n) - 1);
+    let top = mix(textureLoad(interaction, c, 0), textureLoad(interaction, min(c + vec2<i32>(1, 0), last), 0), f.x);
+    let bottom = mix(textureLoad(interaction, min(c + vec2<i32>(0, 1), last), 0), textureLoad(interaction, min(c + vec2<i32>(1, 1), last), 0), f.x);
+    return mix(top, bottom, f.y);
+}
+
 // position: unit grid vertex (x, z in 0..1) or, for rivers, the local ribbon vertex.
 // `follow`: draw the camera-centred level-of-detail grid when the body has one.
 fn water_output(position: vec3<f32>, follow: bool) -> Output {
@@ -169,6 +192,15 @@ fn water_output(position: vec3<f32>, follow: bool) -> Output {
         local = vec3<f32>(x0.x + d.offset.x, d.offset.y, x0.y + d.offset.z);
         normal = d.normal;
         foam = max(crest_foam(d.det), shore_foam);
+    }
+    if effects.field_info.x > 0.0 {
+        // Ripples, wakes and deformers raise the surface and tilt its normal.
+        let at = local.xz;
+        let cell = effects.field.zw / effects.field_info.x;
+        local.y += field_sample(at).x;
+        let dx = field_sample(at + vec2<f32>(cell.x, 0.0)).x - field_sample(at - vec2<f32>(cell.x, 0.0)).x;
+        let dz = field_sample(at + vec2<f32>(0.0, cell.y)).x - field_sample(at - vec2<f32>(0.0, cell.y)).x;
+        normal = normalize(normal - vec3<f32>(dx / (2.0 * cell.x), 0.0, dz / (2.0 * cell.y)));
     }
     let world = water.world_from_local * vec4<f32>(local, 1.0);
     var out: Output;
@@ -344,7 +376,21 @@ fn traced_reflection(origin: vec3<f32>, direction: vec3<f32>) -> vec4<f32> {
     // Shoreline foam where the ground is close below the surface, plus vertex foam.
     let ground_depth = select(input.world.y - behind.y, 1000.0, sky);
     let shore = 1.0 - smoothstep(0.0, max(water.shore.x, 0.001), ground_depth);
-    let foam = clamp(max(input.foam, shore) * water.foam.w, 0.0, 1.0);
+    var surface_foam = max(input.foam, shore);
+    if effects.field_info.x > 0.0 {
+        let local = (effects.local_from_world * vec4<f32>(input.world, 1.0)).xyz;
+        surface_foam = max(surface_foam, field_sample(local.xz).y);
+        if front {
+            // Deep foam hangs below the surface: looked up where the view ray reaches its
+            // depth, and dimmed and tinted by the water above it.
+            let depth_below = effects.field_info.y;
+            let under = input.world - v * (depth_below / max(v.y, 0.2));
+            let deep = field_sample((effects.local_from_world * vec4<f32>(under, 1.0)).xz).z;
+            let tint = exp(-water.absorption.xyz * depth_below);
+            color = mix(color, water.foam.rgb * lit * tint, clamp(deep * water.foam.w * 0.8, 0.0, 1.0));
+        }
+    }
+    let foam = clamp(surface_foam * water.foam.w, 0.0, 1.0);
     color = mix(color, water.foam.rgb * lit, foam);
     return vec4<f32>(color * fog.a + fog.rgb, 1.0);
 }

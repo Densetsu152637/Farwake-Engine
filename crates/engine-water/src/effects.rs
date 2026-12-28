@@ -1,8 +1,9 @@
 //! Optional per-body effects on top of a [`crate::WaterSurface`]: exclusion volumes (no water
 //! inside them) and the settings of the renderer's opt-in features. Every default is off, so
 //! a body without them behaves as before.
-use crate::{Error, Result};
+use crate::{Error, InteractionField, Result};
 use glam::{Mat4, Vec3};
+use std::sync::Arc;
 
 /// Most exclusion volumes per water body (the size of the shader's array).
 pub const MAX_EXCLUSION_VOLUMES: usize = 8;
@@ -65,6 +66,8 @@ pub struct WaterEffects {
     pub scattering: f32,
     /// The camera-centred level-of-detail grid; `None` draws the authored grid.
     pub lod: Option<LodGrid>,
+    /// Ripples, wakes, deformers and foam; `None` when interaction is off.
+    pub interaction: Option<Arc<InteractionField>>,
 }
 
 impl WaterEffects {

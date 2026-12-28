@@ -1,0 +1,252 @@
+use super::*;
+
+fn settings() -> InteractionSettings {
+    InteractionSettings {
+        enabled: true,
+        size: [32.0, 32.0],
+        resolution: 64,
+        wave_speed: 4.0,
+        damping: 0.2,
+        ..InteractionSettings::default()
+    }
+}
+
+fn calm(_: Vec2) -> f32 {
+    0.0
+}
+
+fn run(field: &mut InteractionField, seconds: f32) {
+    for _ in 0..(seconds * 30.0).round() as u32 {
+        field.step(1.0 / 30.0, calm);
+    }
+}
+
+/// Largest absolute height within 1.5 m of `p` over `seconds`.
+fn peak(field: &mut InteractionField, p: Vec2, seconds: f32) -> f32 {
+    let mut peak = 0.0f32;
+    for _ in 0..(seconds * 30.0).round() as u32 {
+        field.step(1.0 / 30.0, calm);
+        for d in [-1.5, -0.75, 0.0, 0.75, 1.5] {
+            peak = peak.max(field.sample(p + Vec2::new(d, 0.0)).height.abs());
+        }
+    }
+    peak
+}
+
+#[test]
+fn a_disturbance_propagates_across_the_grid_at_the_wave_speed() {
+    let mut field = InteractionField::new(settings()).unwrap();
+    field.disturb(Vec2::ZERO, 1.5, 0.5);
+    let far = Vec2::new(10.0, 0.0);
+    assert!(peak(&mut field, far, 1.0) < 2.0e-3, "not there yet");
+    assert!(peak(&mut field, far, 3.0) > 0.01, "arrived");
+}
+
+#[test]
+fn a_disturbance_reflects_from_the_bounded_edge() {
+    // The same pulse, 3 m from the -x edge, in a narrow and in a wide grid: only the narrow
+    // one has an edge to send it back to the probe.
+    let probe = Vec2::new(-1.0, 0.0);
+    let echo = |width: f32, resolution: u32| {
+        let mut field = InteractionField::new(InteractionSettings {
+            size: [width, width],
+            resolution,
+            ..settings()
+        })
+        .unwrap();
+        field.disturb(Vec2::new(-5.0, 0.0), 1.0, 0.5);
+        run(&mut field, 1.0);
+        let mut sum = 0.0;
+        for _ in 0..90 {
+            field.step(1.0 / 30.0, calm);
+            sum += field.sample(probe).height.abs();
+        }
+        sum
+    };
+    let (bounded, open) = (echo(16.0, 32), echo(64.0, 128));
+    assert!((bounded - open).abs() > 0.02, "{bounded} {open}");
+}
+
+#[test]
+fn ripples_damp_away_and_two_runs_are_identical() {
+    let start = || {
+        let mut field = InteractionField::new(InteractionSettings {
+            damping: 1.0,
+            ..settings()
+        })
+        .unwrap();
+        field.disturb(Vec2::new(2.0, -3.0), 1.5, 0.5);
+        field
+    };
+    let energy = |f: &InteractionField| f.texels().iter().map(|t| t[0] * t[0]).sum::<f32>();
+    let (mut a, mut b) = (start(), start());
+    let before = energy(&a);
+    run(&mut a, 6.0);
+    run(&mut b, 6.0);
+    assert_eq!(a, b);
+    assert!(energy(&a) < before * 0.01, "{} {before}", energy(&a));
+}
+
+#[test]
+fn a_moving_body_leaves_ripples_and_a_wake() {
+    let mut field = InteractionField::new(settings()).unwrap();
+    let velocity = Vec2::new(6.0, 0.0);
+    let mut x = -10.0;
+    for _ in 0..90 {
+        x += velocity.x / 30.0;
+        field.move_body(Vec2::new(x, 0.0), velocity, 1.0, 1.0 / 30.0);
+        field.step(1.0 / 30.0, calm);
+    }
+    let strongest = |xs: std::ops::Range<i32>, z: f32| {
+        xs.map(|i| field.sample(Vec2::new(i as f32 * 0.5, z)).height.abs())
+            .fold(0.0, f32::max)
+    };
+    // The wake trails behind the body; the ripples have spread to the side of its path.
+    assert!(strongest(-16..8, 0.0) > 0.005);
+    assert!(strongest(-16..8, 4.0) > 0.002);
+    // Well ahead of the body the water is still calm.
+    assert!(strongest(28..30, 0.0) < 1.0e-3);
+}
+
+#[test]
+fn shape_deformers_raise_and_lower_the_sampled_height() {
+    let bow = Deformer {
+        center: [-5.0, 0.0],
+        half_extent: [3.0, 2.0],
+        amplitude: 0.4,
+        ..Deformer::default()
+    };
+    let shore = Deformer {
+        center: [8.0, 0.0],
+        half_extent: [4.0, 8.0],
+        amplitude: 0.3,
+        shape: DeformerShape::Ridge,
+        wavelength: 8.0,
+        speed: 0.0,
+        ..Deformer::default()
+    };
+    let hollow = Deformer {
+        center: [-5.0, 8.0],
+        amplitude: -0.4,
+        ..bow.clone()
+    };
+    let field = InteractionField::new(InteractionSettings {
+        deformers: vec![bow, shore, hollow],
+        ..settings()
+    })
+    .unwrap();
+    let h = |x: f32, z: f32| field.sample(Vec2::new(x, z)).height;
+    assert!(h(-5.0, 0.0) > 0.3);
+    assert!(h(-5.0, 8.0) < -0.3);
+    assert!(h(8.0, 0.0) > 0.2, "crest");
+    assert!(h(8.0, 4.0) < -0.05, "trough");
+    assert_eq!(h(0.0, -12.0), 0.0);
+}
+
+#[test]
+fn texture_deformers_raise_and_lower_the_sampled_height() {
+    let deformer = Deformer {
+        half_extent: [4.0, 2.0],
+        amplitude: 0.5,
+        texture: Some(DeformerTexture {
+            width: 2,
+            height: 1,
+            values: vec![1.0, -1.0],
+        }),
+        ..Deformer::default()
+    };
+    let field = InteractionField::new(InteractionSettings {
+        deformers: vec![deformer],
+        ..settings()
+    })
+    .unwrap();
+    assert!(field.sample(Vec2::new(-3.0, 0.0)).height > 0.4);
+    assert!(field.sample(Vec2::new(3.0, 0.0)).height < -0.4);
+}
+
+#[test]
+fn foam_from_a_placed_source_persists_and_decays() {
+    let mut field = InteractionField::new(InteractionSettings {
+        foam_sources: vec![FoamSource {
+            rate: 2.0,
+            deep: 0.5,
+            ..FoamSource::default()
+        }],
+        foam_seconds: 2.0,
+        deep_foam_seconds: 8.0,
+        ..settings()
+    })
+    .unwrap();
+    run(&mut field, 1.0);
+    let full = field.sample(Vec2::ZERO);
+    assert!(full.foam > 0.4 && full.deep_foam > 0.4, "{full:?}");
+    // Without the source the foam stays for a while, then fades; deep foam lasts longer.
+    field.stop_sources();
+    run(&mut field, 1.0);
+    let later = field.sample(Vec2::ZERO);
+    assert!(later.foam > 0.3 * full.foam && later.foam < 0.8 * full.foam);
+    assert!(later.deep_foam > later.foam);
+    run(&mut field, 12.0);
+    assert!(field.sample(Vec2::ZERO).foam < 0.01);
+}
+
+#[test]
+fn foam_from_breaking_waves_persists_and_decays() {
+    let mut field = InteractionField::new(InteractionSettings {
+        breaking_foam: 2.0,
+        ..settings()
+    })
+    .unwrap();
+    for _ in 0..15 {
+        field.step(1.0 / 30.0, |p| if p.x > 0.0 { 1.0 } else { 0.0 });
+    }
+    let crest = Vec2::new(5.0, 0.0);
+    let fresh = field.sample(crest).foam;
+    assert!(fresh > 0.7, "{fresh}");
+    assert_eq!(field.sample(Vec2::new(-5.0, 0.0)).foam, 0.0);
+    run(&mut field, 3.0);
+    let kept = field.sample(crest).foam;
+    assert!(kept > 0.2 && kept < fresh, "{kept}");
+}
+
+#[test]
+fn interaction_settings_over_the_caps_are_rejected_with_named_errors() {
+    let code = |s: InteractionSettings| s.validate().unwrap_err().code;
+    assert!(settings().validate().is_ok());
+    assert_eq!(
+        code(InteractionSettings {
+            resolution: MAX_GRID_RESOLUTION + 1,
+            ..settings()
+        }),
+        "water.interaction.resolution"
+    );
+    assert_eq!(
+        code(InteractionSettings {
+            deformers: vec![Deformer::default(); MAX_DEFORMERS + 1],
+            ..settings()
+        }),
+        "water.interaction.deformers"
+    );
+    let side = MAX_DEFORMER_TEXTURE + 1;
+    assert_eq!(
+        code(InteractionSettings {
+            deformers: vec![Deformer {
+                texture: Some(DeformerTexture {
+                    width: side,
+                    height: 1,
+                    values: vec![0.0; side as usize],
+                }),
+                ..Deformer::default()
+            }],
+            ..settings()
+        }),
+        "water.interaction.deformer_texture"
+    );
+    assert_eq!(
+        code(InteractionSettings {
+            foam_sources: vec![FoamSource::default(); MAX_FOAM_SOURCES + 1],
+            ..settings()
+        }),
+        "water.interaction.foam_sources"
+    );
+}

@@ -79,8 +79,18 @@ fn missed_reflections_show_the_environment_map() -> Result<()> {
             ..Default::default()
         },
     );
-    let plain = r.render_aerial(&v, &[], Some(&flat(100.0)), ALTITUDE_ABOVE, true)?;
-    let mapped = r.render_aerial(&v, &[], Some(&world), ALTITUDE_ABOVE, true)?;
+    let controls = r.aerial.clone().expect("built with_aerial");
+    let mut v = v;
+    let settings = atmosphere::AtmosphereSettings::default();
+    controls.set(
+        v.id,
+        Some(atmosphere::AtmosphereFrame::new(settings, ALTITUDE_ABOVE)?),
+    )?;
+    v.features.set(atmosphere::ATMOSPHERE_FEATURE, true);
+    v.features
+        .set(atmosphere::ATMOSPHERE_LIGHTING_FEATURE, true);
+    let (plain, _) = r.render(&v, &[], Some(&flat(100.0)))?;
+    let (mapped, _) = r.render(&v, &[], Some(&world))?;
     let changed = differing(&plain, &mapped);
     eprintln!("pixels showing the environment map: {changed}");
     assert!(changed > (SIZE[0] * SIZE[1]) as usize / 20, "{changed}");

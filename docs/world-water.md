@@ -337,3 +337,28 @@ per-vertex terrain shore texture; prefab instancing does not remap `follow`; ove
 boxes count their shared path twice in fog. Transparent meshes and particles below the
 surface are not refracted: they draw after the water (`engine.transparent`), so refraction
 covers opaque geometry only.
+
+## Interaction
+
+`engine.WaterBody.interaction` is off unless `enabled`. It puts a grid of `resolution` samples
+per side over `size` metres around `center` (water-local). Outside it nothing is added.
+
+- **Ripples and wakes**: a damped wave equation (`wave_speed`, `damping`) with reflecting
+  edges, sub-stepped to stay stable, deterministic. A dynamic `engine.PhysicsBody3D` with
+  `engine.Buoyancy` that touches the surface raises water ahead of its motion and lowers it
+  behind, scaled by `body_strength`.
+- **Deformers** (at most 16): an elliptic `bump` (bow wave; a negative `amplitude` lowers), a
+  travelling `ridge` (shore wave) or a height `texture` (at most 128 texels per side).
+- **Foam**: `foam_sources` (at most 32) and `breaking_foam` on breaking crests add coverage that
+  decays with `foam_seconds`. A source's `deep` share, and half of the breaking foam, becomes
+  deep foam (`deep_foam_seconds`), drawn `deep_foam_depth` below the surface and dimmed by the
+  water above it.
+
+The added height is part of water queries and buoyancy and of the rendered surface (the same
+samples). The rendered detail is bounded by the body's mesh: keep `half_extent /
+grid_resolution` (or the level-of-detail near cells) near the grid's cell size. The CPU
+fallback mesh does not show interaction. The grid resets when the body's component changes.
+
+Errors: `water.interaction.resolution` (over 256), `water.interaction.deformers`,
+`water.interaction.deformer_texture`, `water.interaction.foam_sources` and
+`water.interaction.invalid`.

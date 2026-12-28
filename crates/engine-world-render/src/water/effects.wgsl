@@ -9,6 +9,10 @@ struct Effects {
     lod: vec4<f32>,
     half_extent: array<vec4<f32>, 8>,
     box_from_world: array<mat4x4<f32>, 8>,
+    // The interaction grid: xy its (x, z) corner, zw its size, in water-local metres.
+    field: vec4<f32>,
+    // x: samples per side (0: no interaction); y: deep foam depth.
+    field_info: vec4<f32>,
 }
 
 // Whether world point p is inside an exclusion volume (engine_water::ExclusionBox).

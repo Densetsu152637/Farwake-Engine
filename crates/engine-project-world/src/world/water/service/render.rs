@@ -157,9 +157,12 @@ fn update_cpu_mesh(world: &mut World, entity: Entity, body: &mut Body, shore: Op
                 .into(),
         );
     }
-    if !body.component.exclusions.is_empty() || body.component.reflections {
+    if !body.component.exclusions.is_empty()
+        || body.component.reflections
+        || body.component.interaction.enabled
+    {
         body.notes.push(
-            "exclusion volumes are not cut out of, and reflections not drawn on, the CPU surface mesh"
+            "exclusion volumes, reflections and interaction are not drawn on the CPU surface mesh"
                 .into(),
         );
     }

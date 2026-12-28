@@ -21,6 +21,8 @@ use std::sync::Arc;
 mod cloudy;
 #[path = "gpu_water/effects.rs"]
 mod effects;
+#[path = "gpu_water/interaction.rs"]
+mod interaction;
 
 const SIZE: [u32; 2] = [160, 120];
 

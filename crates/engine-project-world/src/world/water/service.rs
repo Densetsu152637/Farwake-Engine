@@ -6,13 +6,15 @@ use crate::runtime::AuthoredId;
 use bevy_ecs::prelude::*;
 use engine_terrain::Heightfield;
 use engine_water::{
-    GerstnerSet, OceanSpectrum, RiverSpline, Underwater, WaterEffects, WaterSurface,
+    GerstnerSet, InteractionField, OceanSpectrum, RiverSpline, Underwater, WaterEffects,
+    WaterSurface,
 };
 use glam::{Mat4, Vec3};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
 mod buoyancy;
+mod interaction;
 mod mesh;
 mod query;
 mod render;
@@ -195,6 +197,8 @@ struct Body {
     effects: Arc<WaterEffects>,
     /// The `follow` id of each box of `effects.exclusions`.
     exclusion_owners: Vec<String>,
+    /// Ripple and foam state; `None` when interaction is off.
+    interaction: Option<Arc<InteractionField>>,
 }
 
 impl Body {
@@ -281,7 +285,8 @@ fn place_effects(world: &mut World) {
             .filter(|e| e.follow.is_empty() || frame(&e.follow).is_some())
             .map(|e| e.follow.clone())
             .collect();
-        let effects = body.component.effects(frame);
+        let mut effects = body.component.effects(frame);
+        effects.interaction = body.interaction.clone();
         // Unchanged effects keep their allocation, which the renderer compares by.
         if *body.effects != effects {
             body.effects = Arc::new(effects);

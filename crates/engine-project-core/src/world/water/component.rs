@@ -2,8 +2,9 @@
 use crate::{ComponentDescriptor, Error, Project, Result, Scene};
 use bevy_ecs::prelude::*;
 use engine_water::{
-    ExclusionBox, GerstnerWave, LodGrid, MAX_EXCLUSION_VOLUMES, MAX_GERSTNER_WAVES, OceanSettings,
-    RiverSettings, ShorelineSettings, WaterEffects, WaterOptics,
+    ExclusionBox, GerstnerWave, InteractionSettings, LodGrid, MAX_DEFORMER_TEXTURE, MAX_DEFORMERS,
+    MAX_EXCLUSION_VOLUMES, MAX_FOAM_SOURCES, MAX_GERSTNER_WAVES, MAX_GRID_RESOLUTION,
+    OceanSettings, RiverSettings, ShorelineSettings, WaterEffects, WaterOptics,
 };
 use glam::{Mat4, Vec3};
 use serde::{Deserialize, Serialize};
@@ -226,6 +227,8 @@ pub struct WaterBodyComponent {
     pub scattering: f32,
     /// Camera-centred level of detail (`kind: ocean` only).
     pub lod: WaterLod,
+    /// Ripples, wakes, local deformers and persistent foam.
+    pub interaction: InteractionSettings,
 }
 impl Default for WaterBodyComponent {
     fn default() -> Self {
@@ -245,6 +248,7 @@ impl Default for WaterBodyComponent {
             reflections: false,
             scattering: 0.0,
             lod: WaterLod::default(),
+            interaction: InteractionSettings::default(),
         }
     }
 }
@@ -295,6 +299,7 @@ impl WaterBodyComponent {
             return Err(invalid("grid_resolution must be within 8..=256"));
         }
         self.validate_effects()?;
+        self.interaction.validate().map_err(mapped)?;
         Ok(())
     }
 }
@@ -324,6 +329,7 @@ impl WaterBodyComponent {
             .collect();
         WaterEffects {
             exclusions,
+            interaction: None,
             reflections: self.reflections,
             scattering: self.scattering,
             lod: (self.lod.enabled && self.kind == WaterKind::Ocean).then_some(LodGrid {
@@ -478,6 +484,44 @@ fn exclusion_schema() -> Value {
         "yaw_degrees":{"type":"number"}
     }})
 }
+fn interaction_schema() -> Value {
+    let deformer = json!({"type":"object","additionalProperties":false,"properties":{
+        "center":vector(2, -100000.0, 100000.0),
+        "half_extent":vector(2, 0.01, 10000.0),
+        "yaw_degrees":{"type":"number"},
+        "amplitude":number(-100000.0, 100000.0, "peak height, metres; negative lowers"),
+        "shape":{"type":"string","enum":["bump","ridge"]},
+        "wavelength":number(0.1, 10000.0, "ridge crest spacing, metres"),
+        "speed":number(-100000.0, 100000.0, "ridge crest speed, m/s"),
+        "texture":{"type":"object","additionalProperties":false,"properties":{
+            "width":{"type":"integer","minimum":1,"maximum":MAX_DEFORMER_TEXTURE},
+            "height":{"type":"integer","minimum":1,"maximum":MAX_DEFORMER_TEXTURE},
+            "values":{"type":"array","maxItems":MAX_DEFORMER_TEXTURE * MAX_DEFORMER_TEXTURE,
+                "items":{"type":"number","minimum":-1,"maximum":1}}
+        }}
+    }});
+    let source = json!({"type":"object","additionalProperties":false,"properties":{
+        "center":vector(2, -100000.0, 100000.0),
+        "radius":number(0.01, 10000.0, "metres"),
+        "rate":number(0.0, 10.0, "coverage per second"),
+        "deep":number(0.0, 1.0, "share that becomes deep foam")
+    }});
+    json!({"type":"object","additionalProperties":false,"properties":{
+        "enabled":{"type":"boolean"},
+        "center":vector(2, -100000.0, 100000.0),
+        "size":vector(2, 0.4, 10000.0),
+        "resolution":{"type":"integer","minimum":8,"maximum":MAX_GRID_RESOLUTION},
+        "wave_speed":number(0.1, 20.0, "ripple speed, m/s"),
+        "damping":number(0.0, 20.0, "ripple decay per second"),
+        "body_strength":number(0.0, 1.0, "wake height per metre a floating body travels"),
+        "deformers":{"type":"array","maxItems":MAX_DEFORMERS,"items":deformer},
+        "foam_sources":{"type":"array","maxItems":MAX_FOAM_SOURCES,"items":source},
+        "breaking_foam":number(0.0, 10.0, "foam per second on breaking crests"),
+        "foam_seconds":number(0.1, 600.0, "surface foam decay time"),
+        "deep_foam_seconds":number(0.1, 600.0, "deep foam decay time"),
+        "deep_foam_depth":number(0.0, 100.0, "metres below the surface")
+    }})
+}
 fn optics_schema() -> Value {
     json!({"type":"object","additionalProperties":false,"properties":{
         "shallow_color":color(),"deep_color":color(),
@@ -544,7 +588,8 @@ fn water_descriptor() -> ComponentDescriptor {
                 "enabled":{"type":"boolean","description":"ocean only: camera-centred grid coarsening with distance"},
                 "near_extent":number(1.0, 10000.0, "half size of the fine area, metres"),
                 "reach":number(1.0, 100000.0, "distance to the grid edge, metres")
-            }}
+            }},
+            "interaction":interaction_schema()
         }}),
         defaults: serde_json::to_value(WaterBodyComponent::default()).expect("finite defaults"),
         requires: vec!["Transform".into()],

@@ -5,6 +5,7 @@ use super::{WaterClock, Waters, install, step_water};
 use crate::Transform;
 use crate::runtime::AuthoredId;
 use bevy_ecs::prelude::*;
+use engine_water::Deformer;
 use glam::Vec3;
 
 fn id(name: &str) -> AuthoredId {
@@ -23,6 +24,30 @@ fn lake(exclusions: Vec<WaterExclusion>) -> WaterBodyComponent {
     };
     body.waves.model = WaveModel::None;
     body
+}
+
+/// An authored deformer raises the height queries and buoyancy read; without interaction
+/// the surface is unchanged.
+#[test]
+fn queries_see_deformers_only_when_interaction_is_enabled() {
+    let height = |enabled: bool| {
+        let mut world = World::new();
+        install(&mut world);
+        let mut body = lake(Vec::new());
+        body.interaction.enabled = enabled;
+        body.interaction.deformers = vec![Deformer {
+            amplitude: 0.4,
+            half_extent: [4.0, 4.0],
+            ..Deformer::default()
+        }];
+        world.spawn((id("lake"), Transform::default(), body));
+        step_water(&mut world, 1.0 / 60.0).unwrap();
+        water_at(&world, Vec3::new(0.0, -1.0, 0.0))
+            .unwrap()
+            .surface_height
+    };
+    assert!(height(true) > 0.3);
+    assert_eq!(height(false), 0.0);
 }
 
 /// Sampled water height reports no water inside a static volume, and the volume's owner

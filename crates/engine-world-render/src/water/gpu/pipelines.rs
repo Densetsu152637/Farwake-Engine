@@ -64,6 +64,7 @@ fn layouts(device: &wgpu::Device) -> (wgpu::BindGroupLayout, wgpu::BindGroupLayo
                 fragment,
             ),
             entry(7, uniform(), both),
+            entry(8, float_texture(false), both),
         ],
     });
     let fog_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {

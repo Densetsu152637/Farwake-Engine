@@ -11,7 +11,7 @@ use engine_render_pipeline::{
     DEPTH_FORMAT, DrawStats, FeatureContext, FeatureSetup, GpuContext, GpuMesh, HDR_FORMAT,
 };
 use engine_water::{MAX_EXCLUSION_VOLUMES, NoGround, Underwater, WaterEffects, WaterSurface};
-use glam::{Mat4, Vec3};
+use glam::{Mat4, Vec2, Vec3};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
@@ -53,6 +53,8 @@ struct EffectsUniform {
     lod: [f32; 4],
     half_extent: [[f32; 4]; MAX_EXCLUSION_VOLUMES],
     box_from_world: [[[f32; 4]; 4]; MAX_EXCLUSION_VOLUMES],
+    field: [f32; 4],
+    field_info: [f32; 4],
 }
 
 fn effects_uniform(item: &WaterRenderItem, effects: &WaterEffects) -> EffectsUniform {
@@ -77,6 +79,16 @@ fn effects_uniform(item: &WaterRenderItem, effects: &WaterEffects) -> EffectsUni
             lod.snap(item.grid_resolution),
             0.0,
         ];
+    }
+    if let Some(field) = &effects.interaction {
+        let s = field.settings();
+        u.field = [
+            s.center[0] - s.size[0] * 0.5,
+            s.center[1] - s.size[1] * 0.5,
+            s.size[0],
+            s.size[1],
+        ];
+        u.field_info = [s.resolution as f32, s.deep_foam_depth, 0.0, 0.0];
     }
     u
 }
@@ -116,6 +128,8 @@ struct GpuBody {
     ocean: Option<(usize, wgpu::Texture, wgpu::Texture, usize)>,
     /// Shore texture and the FNV-1a hash of the uploaded grid.
     shore: Option<(wgpu::Texture, usize)>,
+    /// Interaction grid texture and the revision of the uploaded samples.
+    interaction: Option<(wgpu::Texture, u64)>,
 }
 
 /// Counts of one water pass.
@@ -163,6 +177,10 @@ fn body_bind_group(
         .shore
         .as_ref()
         .map_or(blank_rg, |(t, _)| t.create_view(&Default::default()));
+    let interaction = body.interaction.as_ref().map_or_else(
+        || displacement.clone(),
+        |(t, _)| t.create_view(&Default::default()),
+    );
     let views = [&displacement, &normal, &shore, scene.color, scene.depth];
     let mut entries = vec![wgpu::BindGroupEntry {
         binding: 0,
@@ -181,6 +199,10 @@ fn body_bind_group(
     entries.push(wgpu::BindGroupEntry {
         binding: 7,
         resource: body.effects.as_entire_binding(),
+    });
+    entries.push(wgpu::BindGroupEntry {
+        binding: 8,
+        resource: wgpu::BindingResource::TextureView(&interaction),
     });
     gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
         label: Some(label),
@@ -209,10 +231,26 @@ pub fn camera_underwater(
     set: &WaterRenderSet,
     camera: Vec3,
 ) -> Option<(String, Underwater, Arc<WaterSurface>)> {
+    underwater_body(set, None, camera)
+}
+
+/// [`camera_underwater`] against the surfaces as raised by their interaction grids.
+fn underwater_body(
+    set: &WaterRenderSet,
+    effects: Option<&WaterEffectsSet>,
+    camera: Vec3,
+) -> Option<(String, Underwater, Arc<WaterSurface>)> {
     let mut best: Option<(f32, String, Underwater, Arc<WaterSurface>)> = None;
     for item in &set.items {
         let m = Mat4::from_cols_array_2d(&item.world_from_local);
-        let local = m.inverse().transform_point3(camera);
+        let mut local = m.inverse().transform_point3(camera);
+        // A raised surface is the same as a lowered camera.
+        if let Some(field) = effects
+            .and_then(|e| e.bodies.get(&item.id))
+            .and_then(|e| e.interaction.as_ref())
+        {
+            local.y -= field.sample(Vec2::new(local.x, local.z)).height;
+        }
         if let Some(under) = item.surface.underwater(local, &NoGround)
             && best.as_ref().is_none_or(|b| under.depth > b.0)
         {
@@ -257,12 +295,14 @@ impl Shared {
         for item in items {
             match self.sync_body(gpu, item) {
                 Ok(n) => {
-                    if let Some(body) = self.bodies.get(&item.id) {
+                    if let Some(body) = self.bodies.get_mut(&item.id) {
                         let none = WaterEffects::default();
                         let own = effects.and_then(|e| e.bodies.get(&item.id));
-                        let uniform = effects_uniform(item, own.map_or(&none, |e| e.as_ref()));
+                        let own = own.map_or(&none, |e| e.as_ref());
+                        let uniform = effects_uniform(item, own);
                         gpu.queue
                             .write_buffer(&body.effects, 0, bytemuck::bytes_of(&uniform));
+                        frame.uploads += upload::sync_interaction(gpu, body, own);
                     }
                     frame.uploads += n;
                     drawn.push(item.id.clone());
@@ -451,15 +491,14 @@ impl Shared {
             return Ok(None);
         };
         let camera = ctx.view.camera_position();
-        let Some((id, _, surface)) = camera_underwater(set, camera) else {
+        let all = ctx.world.and_then(|w| w.get_resource::<WaterEffectsSet>());
+        let Some((id, _, surface)) = underwater_body(set, all, camera) else {
             return Ok(None);
         };
         let Some(item) = set.items.iter().find(|i| i.id == id) else {
             return Ok(None);
         };
-        let effects = ctx
-            .world
-            .and_then(|w| w.get_resource::<WaterEffectsSet>())
+        let effects = all
             .and_then(|e| e.bodies.get(&id))
             .cloned()
             .unwrap_or_default();

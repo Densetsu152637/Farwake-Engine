@@ -27,7 +27,15 @@ fn query_body(
         return None;
     }
     let sampler = local_ground(ground, body);
-    let sample: SurfaceSample = body.surface.sample(Vec2::new(local.x, local.z), &sampler)?;
+    let at = Vec2::new(local.x, local.z);
+    let mut sample: SurfaceSample = body.surface.sample(at, &sampler)?;
+    if let Some(field) = &body.interaction {
+        let added = field.sample(at);
+        let slope = field.slope(at);
+        sample.height += added.height;
+        sample.normal = (sample.normal - Vec3::new(slope.x, 0.0, slope.y)).normalize_or(Vec3::Y);
+        sample.crest_foam = sample.crest_foam.max(added.foam);
+    }
     let surface =
         body.world_from_local
             .transform_point3(Vec3::new(local.x, sample.height, local.z));
