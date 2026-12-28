@@ -661,7 +661,7 @@ impl MeshRenderer {
         Some(match kind {
             ColorPass::Opaque => &program.opaque,
             ColorPass::Transparent => &program.transparent,
-            ColorPass::Submerged => program.submerged.get().unwrap_or(&program.transparent),
+            ColorPass::Submerged => program.submerged.get()?,
         })
     }
 

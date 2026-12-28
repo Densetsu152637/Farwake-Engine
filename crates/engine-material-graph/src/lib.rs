@@ -383,7 +383,7 @@ fn splice_lit(lines: &str, outputs: &str) -> Result<String, Vec<GraphDiagnostic>
         "select(shaded, color.rgb, material.options.x > 0.5)",
         "surface.metallic = material.options.y * select(1.0, mr.b, maps.z > 0.5);",
         "surface.roughness = material.options.z * select(1.0, mr.g, maps.z > 0.5);",
-        "return vec4<f32>(result, color.a);",
+        "let opacity = color.a;",
     ] {
         if template.matches(marker).count() != 1 {
             return Err(template_changed(CHANGED));
@@ -400,7 +400,7 @@ fn splice_lit(lines: &str, outputs: &str) -> Result<String, Vec<GraphDiagnostic>
      .replace("select(shaded, color.rgb, material.options.x > 0.5)", "select(shaded, graph_base_color, material.options.x > 0.5)")
      .replace("surface.metallic = material.options.y * select(1.0, mr.b, maps.z > 0.5);", "surface.metallic = graph_metallic;")
      .replace("surface.roughness = material.options.z * select(1.0, mr.g, maps.z > 0.5);", "surface.roughness = graph_roughness;")
-     .replace("return vec4<f32>(result, color.a);", "return vec4<f32>(result, graph_alpha);");
+     .replace("let opacity = color.a;", "let opacity = graph_alpha;");
     if source == LIT_WGSL || !source.contains("let graph_base_color") {
         return Err(template_changed(CHANGED));
     }

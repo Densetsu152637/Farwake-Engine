@@ -1,7 +1,7 @@
-//! Lazily wrap a custom fragment entry point for the submerged draw. Work on
+//! Lazily wrap each fragment entry point for the submerged draw. Work on
 //! validated IR: parameter names, interpolators, early returns, derivatives and
 //! a user-written fragment depth are all part of the material's contract.
-use super::{HDR_FORMAT, MeshPipeline, MeshRenderer, mesh_pipeline, mesh_program, scoped};
+use super::{HDR_FORMAT, MeshPipeline, MeshRenderer, mesh_pipeline, program_source, scoped};
 use crate::builtin::mesh::{MeshViewState, SceneMesh};
 use crate::error::{Context, Error, Result, ensure};
 use crate::shader::validate_wgsl;
@@ -11,7 +11,7 @@ use naga::{
 };
 
 impl MeshRenderer {
-    /// A cached custom program owns its replay pipeline. Evicting the program
+    /// A cached program owns its replay pipeline. Evicting the program
     /// or changing its source evicts the matching wrapper with it.
     pub(crate) fn prepare_submerged(
         &self,
@@ -19,7 +19,7 @@ impl MeshRenderer {
         state: &MeshViewState,
         meshes: &[SceneMesh<'_>],
     ) -> Result<()> {
-        for batch in state.transparent.iter().filter(|b| !b.lit) {
+        for batch in &state.transparent {
             let program = self
                 .by_id(batch.program)
                 .context("missing transparent program")?;
@@ -27,18 +27,18 @@ impl MeshRenderer {
                 continue;
             }
             let mesh = &meshes[batch.source];
-            let source = mesh.shader.context("missing transparent shader")?;
-            // The source cache interns an explicitly supplied built-in and
-            // the default material under the same ID. It already filters once.
-            if source == crate::shader::LIT_WGSL {
-                program
-                    .submerged
-                    .get_or_init(|| program.transparent.clone());
-                continue;
-            }
-            // Shared imports expand once. Custom programs can omit lighting.
-            let source = format!("{source}\n#import engine::lighting\n");
-            let composed = mesh_program(device, &source, state.indirect)?;
+            // A generated graph, a lightly edited built-in and the stock shader
+            // all go through this same filter at the final fragment depth.
+            let source = mesh
+                .shader
+                .map(|s| format!("{s}\n#import engine::lighting\n"));
+            let composed = program_source(
+                device,
+                source.as_deref(),
+                state.indirect,
+                mesh.lightmap.is_some(),
+                mesh.geometry_diffusion(),
+            )?;
             let module = wrap(&composed).with_context(|| format!("submerged mesh {}", mesh.id))?;
             let layout = if state.indirect {
                 self.indirect_pipeline_layout
@@ -62,7 +62,7 @@ impl MeshRenderer {
                         target: Some((HDR_FORMAT, Some(wgpu::BlendState::ALPHA_BLENDING))),
                         depth_write: false,
                         masked: false,
-                        uv2: false,
+                        uv2: batch.second_stream,
                         entry: "vs_main",
                     },
                 ))
