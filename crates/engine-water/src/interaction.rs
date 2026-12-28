@@ -21,6 +21,8 @@ pub const MAX_FOAM_SOURCES: usize = 32;
 const MIN_CELL: f32 = 0.05;
 /// Largest wave-speed times step over cell size of one sub-step (stable below 0.707).
 const COURANT: f32 = 0.5;
+/// Time advanced by one call, including the corresponding body displacement.
+const MAX_STEP_SECONDS: f32 = 0.25;
 
 mod deformer;
 mod frame;
@@ -319,16 +321,32 @@ impl InteractionField {
 
     /// A body of `radius` at `p` moving with horizontal `velocity` for `dt` seconds: it
     /// pushes water up ahead of itself and leaves a hollow behind, which the wave equation
-    /// spreads into ripples and a wake.
+    /// spreads into ripples and a wake. Travel is limited to 20 m/s over the same
+    /// maximum 0.25 s interval as [`Self::step`].
     pub fn move_body(&mut self, p: Vec2, velocity: Vec2, radius: f32, dt: f32) {
         let speed = velocity.length();
-        if !(speed.is_finite() && speed > 0.05) {
+        if !(speed.is_finite() && speed > 0.05 && dt.is_finite() && dt > 0.0) {
             return;
         }
-        let ahead = velocity / speed * radius * 0.5;
-        let amount = self.frame.settings.body_strength * speed.min(20.0) * dt;
-        self.disturb(p + ahead, radius, amount);
-        self.disturb(p - ahead, radius, -amount);
+        let settings = &self.frame.settings;
+        let direction = velocity / speed;
+        let ahead = direction * radius * 0.5;
+        let amount = settings.body_strength * speed.min(20.0) * dt.min(MAX_STEP_SECONDS);
+        // A translating height profile h has vertical velocity -u·grad(h).
+        // Starting it at rest sends equal waves forward and backward. Limit
+        // transport to the wave speed so it obeys the same Courant bound.
+        let transport = direction * speed.min(settings.wave_speed) / (2.0 * settings.cell());
+        let n = settings.resolution as usize;
+        for (center, height) in [(p + ahead, amount), (p - ahead, -amount)] {
+            if !center.is_finite() {
+                continue;
+            }
+            settings.each_near(center, radius, |i, weight| {
+                let displacement = height * weight;
+                self.ripple[i] += displacement;
+                add_wake_flux(&mut self.velocity, n, i, transport * displacement);
+            });
+        }
     }
 
     /// Advances ripples and foam by `dt` seconds. `breaking` is how strongly the wave at a
@@ -337,7 +355,7 @@ impl InteractionField {
         if !(dt.is_finite() && dt > 0.0) {
             return;
         }
-        let dt = dt.min(0.25);
+        let dt = dt.min(MAX_STEP_SECONDS);
         self.step_ripples(dt);
         self.advance_foam(dt);
         Arc::make_mut(&mut self.frame).add_foam(dt, breaking);
@@ -419,6 +437,20 @@ impl InteractionField {
         }
         frame.revision += 1;
     }
+}
+
+// Scatter the centred derivative to the same neighbours as the wave stencil.
+// At a wall, keep the missing neighbour's share in this cell. Each pair then
+// sums to zero even when the body overlaps the edge of the grid.
+fn add_wake_flux(velocity: &mut [f32], n: usize, i: usize, flux: Vec2) {
+    let mut transfer = |coordinate: usize, stride: usize, amount: f32| {
+        let back = if coordinate == 0 { i } else { i - stride };
+        let front = if coordinate + 1 == n { i } else { i + stride };
+        velocity[back] -= amount;
+        velocity[front] += amount;
+    };
+    transfer(i % n, 1, flux.x);
+    transfer(i / n, n, flux.y);
 }
 
 #[cfg(test)]

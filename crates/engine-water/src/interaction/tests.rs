@@ -201,6 +201,81 @@ fn ripples_damp_away_and_two_runs_are_identical() {
 }
 
 #[test]
+fn a_hull_launches_more_wave_energy_in_its_direction_of_travel() {
+    // After a single push a pair of stationary height disturbances would send
+    // equal waves both ways. A moving bow carries water along with it.
+    for direction in [Vec2::X, -Vec2::X, Vec2::Y, -Vec2::Y] {
+        for hz in [30, 60] {
+            let dt = 1.0 / hz as f32;
+            let mut field = InteractionField::new(settings()).unwrap();
+            field.move_body(Vec2::ZERO, direction * 6.0, 1.0, dt);
+            for _ in 0..hz / 5 {
+                field.step(dt, calm);
+            }
+            let energy = |side: Vec2| {
+                field
+                    .texels()
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, _)| field.settings().position(*i).dot(side) > 0.0)
+                    .map(|(_, t)| t[0] * t[0])
+                    .sum::<f32>()
+            };
+            let (ahead, behind) = (energy(direction), energy(-direction));
+            assert!(
+                ahead > 2.0 * behind && behind > 0.0,
+                "{direction:?} at {hz} Hz: {ahead} ahead, {behind} behind"
+            );
+        }
+    }
+}
+
+#[test]
+fn equal_displacements_above_the_wave_speed_carry_the_same_momentum() {
+    let pulse = |speed: f32, body_strength| {
+        let mut field = InteractionField::new(InteractionSettings {
+            wave_speed: 0.5,
+            body_strength,
+            ..settings()
+        })
+        .unwrap();
+        field.move_body(Vec2::ZERO, Vec2::Y * speed, 1.0, 1.0 / 30.0);
+        field.step(1.0 / 30.0, calm);
+        field
+    };
+    let slow = pulse(1.0, 1.0);
+    let fast = pulse(16.0, 1.0 / 16.0);
+    assert!(slow.sample(Vec2::Y * 0.5).height > 0.0);
+    assert_eq!(slow.texels(), fast.texels());
+}
+
+#[test]
+fn a_fast_wake_reflects_without_pumping_water_into_the_grid() {
+    let push = |speed: f32, dt: f32| {
+        let mut field = InteractionField::new(InteractionSettings {
+            size: [0.4, 0.8],
+            resolution: 8,
+            wave_speed: 20.0,
+            body_strength: 1.0,
+            damping: 0.0,
+            ..settings()
+        })
+        .unwrap();
+        // Both lobes cross the walls. Their signed volumes cancel by symmetry.
+        field.move_body(Vec2::ZERO, Vec2::X * speed, 0.35, dt);
+        field.step(dt, calm);
+        field
+    };
+    let capped = push(20.0, 0.25);
+    assert_eq!(push(1.0e6, 1.0), capped);
+    let volume: f32 = capped.texels().iter().map(|t| t[0]).sum();
+    let displaced: f32 = capped.texels().iter().map(|t| t[0].abs()).sum();
+    assert!(displaced > 0.0 && displaced.is_finite());
+    assert!(volume.abs() < displaced * 1.0e-4, "{volume} / {displaced}");
+    assert!(capped.texels().iter().all(|t| t[1] == 0.0 && t[2] == 0.0));
+}
+
+#[test]
 fn a_moving_body_leaves_ripples_and_a_wake() {
     let mut field = InteractionField::new(settings()).unwrap();
     let velocity = Vec2::new(6.0, 0.0);

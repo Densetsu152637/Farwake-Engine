@@ -457,8 +457,12 @@ per side over `size` metres around `center` (water-local). Outside it nothing is
 - **Ripples and wakes**: a damped wave equation (`wave_speed`, `damping`) with reflecting
   edges, sub-stepped to stay stable, deterministic. A dynamic `engine.PhysicsBody3D` with
   `engine.Buoyancy` that touches the surface raises water ahead of its motion and lowers it
-  behind, scaled by `body_strength`. For a box, ball, capsule or cylinder, the
-  engine projects the scaled and rotated collider onto the water body's axes.
+  behind. `body_strength` sets the height per metre travelled, counting up to
+  20 m/s for at most 0.25 s per step. The displaced water also starts moving
+  with the hull, so more of the wave travels forward. This motion is limited
+  by `wave_speed` and reflects at the grid edges. For a box, ball, capsule or
+  cylinder, the engine projects the scaled and rotated collider onto the water
+  body's axes.
   Contact occurs when its vertical extent overlaps the undisturbed surface
   sampled at the collider centre. The larger horizontal half-extent sets the wake
   radius. Custom shapes use a fixed approximation. A moving body wakes the
