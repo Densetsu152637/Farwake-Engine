@@ -71,6 +71,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_live_frame_report_is_protected_from_a_native_capture_replacement() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("timing.json");
+        let mut app = EngineApp::new();
+        let mut timing = attach_from(&mut app, |name| {
+            (name == FRAME_TIMING_ENV_VAR).then(|| path.clone().into_os_string())
+        })
+        .unwrap();
+        let error = app.start_capture(Some(&path), None).unwrap_err();
+        assert_eq!(error.kind(), engine_core::ErrorKind::InvalidInput);
+        timing.finish(None).unwrap();
+        let report: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert_eq!(report["frames_presented"], 0);
+        app.start_capture(Some(&path), None).unwrap();
+        app.tick(0.1).unwrap();
+        app.shutdown().unwrap();
+        assert_eq!(std::fs::read_to_string(path).unwrap().lines().count(), 2);
+    }
+
+    #[test]
     fn csv_and_frame_timing_write_separate_reports_with_one_feature_request() {
         let directory = tempfile::tempdir().unwrap();
         let csv = directory.path().join("frames.csv");
