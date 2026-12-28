@@ -351,7 +351,13 @@ pub(super) fn shift(
         report.roots += 1;
     }
     for (entity, motion, state) in bodies {
-        let position = match exact.get(&entity) {
+        // A fixed root can have an exact placement waiting for physics sync.
+        // Only reuse that projection if it describes the live collider too.
+        let staged_fixed = motion == Motion::Fixed
+            && rebased
+                .get(&entity)
+                .is_some_and(|root| root.before != state.position.to_array());
+        let position = match exact.get(&entity).filter(|_| !staged_fixed) {
             Some(local) => Vec3::from(*local),
             None => Vec3::from(std::array::from_fn::<f32, 3, _>(|i| {
                 (f64::from(state.position[i]) - delta[i]) as f32
