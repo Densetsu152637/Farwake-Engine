@@ -2,6 +2,7 @@
 //! name: validation, startup checks, the grant, and calls from graphs and text scripts.
 use bevy_ecs::prelude::*;
 use engine_project::{
+    Result,
     scripting::{
         BuiltinCapability, BuiltinDecl, builtin_declarations, builtin_signatures, probe,
         register_builtin_fn,
@@ -231,7 +232,7 @@ fn a_module_declaration_without_a_fitting_capability_is_refused() {
         let error = Runtime::new(load(&dir).unwrap()).err().unwrap();
         assert_eq!(code_of(&error), "script.function.invalid");
     }
-    Runtime::new(load(&dir).unwrap()).unwrap();
+    let _runtime = Runtime::new(load(&dir).unwrap()).unwrap();
 }
 
 #[test]

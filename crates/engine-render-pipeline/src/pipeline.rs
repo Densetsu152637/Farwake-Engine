@@ -929,7 +929,7 @@ mod tests {
             if !self.met.both() {
                 return Err("prepared alone".into());
             }
-            setup
+            let _module = setup
                 .gpu
                 .device
                 .create_shader_module(wgpu::ShaderModuleDescriptor {

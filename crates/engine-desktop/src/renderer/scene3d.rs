@@ -23,7 +23,9 @@ mod motion;
 mod residency;
 mod upload;
 pub use camera::camera_matrix;
-pub(crate) use camera::{camera_projection, camera_view};
+#[cfg(feature = "dlss")]
+pub(crate) use camera::camera_projection;
+pub(crate) use camera::camera_view;
 pub use indirect::ActiveIndirectBudgetExceeded;
 pub(crate) use indirect::AuthoredIndirectCache;
 pub(crate) use light::light_list;

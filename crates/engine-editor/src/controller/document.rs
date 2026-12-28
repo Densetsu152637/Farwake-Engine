@@ -50,7 +50,7 @@ impl EditorController {
             self.document = Some(candidate);
             self.manifest = Some(manifest.as_ref().to_path_buf());
             self.features_project_opened();
-            self.selection = self
+            self.selection.0 = self
                 .document
                 .as_ref()
                 .and_then(|d| d.snapshot().entities.first().map(|e| e.id.clone()))

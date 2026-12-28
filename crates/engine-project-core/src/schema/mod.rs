@@ -3,7 +3,6 @@ use crate::{
     Error, Result,
     input::{BindingMap, validate_bindings},
 };
-use bevy_ecs::prelude::Component;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
