@@ -392,6 +392,40 @@ fn frame_gate_rejects_a_single_frame_with_lost_geometry() {
 }
 
 #[test]
+fn frame_gate_rejects_a_missing_opaque_batch_in_a_shadowed_frame() {
+    let _composing = composing();
+    let gpu = noop_gpu();
+    let output = target(&gpu, SIZE);
+    let mut pipeline = ScenePipeline::new(gpu.clone()).expect("scene pipeline");
+    let scenes = reference_scenes(&gpu, SIZE).expect("reference scenes");
+    let lit = &scenes[1];
+    let report = lit.render(&mut pipeline, &output).expect("lit-shadows");
+    wait(&gpu);
+    gpu.check_errors().expect("valid shadowed frame");
+    assert_eq!(report.draws, 256);
+    assert_eq!(report.lighting.shadow_views, 4);
+    assert_eq!(report.instances, 256 * 5); // Opaque and four sun cascades.
+
+    // Remove one of the four opaque batches. All shadow instances remain,
+    // so a floor of one instance per submitted mesh would still pass.
+    let mut missing = report.clone();
+    missing.draw_calls -= 1;
+    missing.instances -= 64;
+    assert!(missing.draw_calls > 0 && missing.instances >= missing.draws);
+    let error = lit
+        .validate_report(&missing)
+        .expect_err("shadow work must not hide a lost opaque batch");
+    assert!(error.to_string().contains("instances"), "{error}");
+
+    // A correct draw counter alone cannot establish that every instance ran.
+    missing.draw_calls = report.draw_calls;
+    assert!(lit.validate_report(&missing).is_err());
+    let mut no_views = report;
+    no_views.lighting.shadow_views = 0;
+    assert!(lit.validate_report(&no_views).is_err());
+}
+
+#[test]
 fn frame_gate_detects_alternating_allocations_and_ignores_a_single_spike() {
     let base = Counts {
         setup_compositions: 1,
