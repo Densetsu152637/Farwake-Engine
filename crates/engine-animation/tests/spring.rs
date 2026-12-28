@@ -102,6 +102,26 @@ fn a_spring_chain_lags_its_root_settles_and_overshoots_when_damping_is_low() {
     assert!(rest < 0.01, "{rest}");
 }
 #[test]
+fn splitting_a_straight_spring_does_not_multiply_the_initial_tip_lag() {
+    let tip = |bone, joints: &[usize]| {
+        let rig = rig(bone);
+        let mut player = player(
+            spring(json!({"joints":joints,"gravity":[0,0,0],"stiffness":0})),
+            &rig,
+        )
+        .unwrap();
+        player.update(1. / 120.).unwrap();
+        move_root(&mut player, Vec3::X);
+        player.update(1. / 120.).unwrap();
+        let pose = points(&rig, &player);
+        pose[joints.len() - 1]
+    };
+    // The same three-unit span starts at rest with no forces in either rig.
+    let single = tip(-Vec3::Y * 3., &[0, 1]);
+    let split = tip(-Vec3::Y, &[0, 1, 2, 3]);
+    assert!(single.distance(split) < 1e-4, "{single} vs {split}");
+}
+#[test]
 fn a_trail_follows_a_moving_root_with_delay_and_converges() {
     let (lag, overshoot, rest) = follow(trail(0.2));
     assert!(lag > 0.2, "{lag}");

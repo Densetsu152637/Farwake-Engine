@@ -212,11 +212,14 @@ test joint positions. After a stalled correction the solver checks both sides
 of a perpendicular plane, first within `angle_limit` and then beyond it.
 If no sample clears every collider, it keeps the tested pose with the smallest
 maximum penetration. An update simulates at most 0.1 s in steps of at most 1/120 s.
-Each step carries velocity into the next. A chain root that moves further than
-twice the chain length in one update restarts at the animated shape. Constraints
-apply on the first timed step, after a restart and after blending at positive
-weights. Weight zero clears the chain's state. Equal inputs give equal
-poses. Joint indices are checked when the player loads the graph.
+Each spring inherits its parent's simulated movement without adding it to the
+spring's own velocity. The bones share the root's movement in proportion to
+their lengths, so adding joints does not multiply the initial lag at the tip.
+A chain root that moves further than twice the chain length in one update
+restarts at the animated shape. Constraints apply on the first timed step,
+after a restart and after blending at positive weights. Weight zero clears
+the chain's state. Equal inputs give equal poses. Joint indices are checked
+when the player loads the graph.
 
 ## Project integration
 

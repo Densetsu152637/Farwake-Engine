@@ -16,9 +16,10 @@ against a bounded XZ raster, groups coplanar fragments into layers, rejects
 positive-area duplicate/overlapping floor triangles, and retains only completely
 covered cells. Coverage uses double-precision clipping and polygon subtraction,
 not an accepted percentage of missing area: any unresolved positive-area
-remainder blocks the cell. Subtraction uses original triangle boundaries to
-avoid creating cracks from repeatedly clipped shared edges. Each retained cell
-becomes a convex quad on its source plane.
+remainder blocks the cell. Subtraction records the original directed edge that
+cut out each remainder. When an adjacent triangle uses the same boundary, the
+baker skips that redundant cut so rounded intersections cannot open a crack.
+Each retained cell becomes a convex quad on its source plane.
 Quads connect only through shared cell edges whose endpoint height differences
 fit `max_step`. Disconnected floors never acquire arbitrary waypoint links.
 

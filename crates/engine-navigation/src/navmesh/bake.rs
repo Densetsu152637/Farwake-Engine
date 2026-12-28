@@ -23,16 +23,19 @@ fn height64(plane: [f32; 3], p: DVec2) -> f64 {
 fn covered(square: &[DVec2; 4], floors: &[&Fragment], work: &mut usize) -> Result<bool> {
     const MAX_REMAINDERS: usize = 1024;
     const MAX_VERTICES: usize = 64;
-    let mut remaining = vec![square.to_vec()];
+    let mut remaining = vec![(square.to_vec(), None)];
     for floor in floors {
         let mut next = Vec::new();
-        for mut inside in remaining {
+        for (mut inside, retained_edge) in remaining {
             for (&a, &b) in floor
                 .footprint
                 .iter()
                 .zip(floor.footprint.iter().cycle().skip(1))
             {
-                if a == b {
+                // This remainder already lies inside the half-plane that cut it
+                // out. Clipping its rounded vertices against that same shared
+                // edge again can manufacture a thin gap between adjacent floors.
+                if a == b || retained_edge == Some((a, b)) {
                     continue;
                 }
                 if inside.is_empty() {
@@ -51,7 +54,7 @@ fn covered(square: &[DVec2; 4], floors: &[&Fragment], work: &mut usize) -> Resul
                     Error::LimitExceeded("navigation coverage vertex capacity exceeded")
                 );
                 if area(&outside) > 0. {
-                    next.push(outside);
+                    next.push((outside, Some((b, a))));
                 }
                 inside = clip(&inside, a, b);
             }
