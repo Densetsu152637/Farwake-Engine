@@ -13,12 +13,19 @@ bevy_tasks.workspace = true
 engine-ecs.workspace = true
 tracing.workspace = true
 serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", optional = true }
+
+[features]
+default = []
+# Writes a capture's markers and counters as Chrome Trace Event Format.
+trace-export = ["dep:serde_json"]
 
 [dev-dependencies]
 anyhow.workspace = true
 engine-log.workspace = true
 engine-replay.workspace = true
 serde_json = "1"
+tempfile = "3"
 thiserror.workspace = true
 
 [[example]]

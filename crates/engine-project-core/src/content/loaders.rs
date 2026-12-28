@@ -43,8 +43,12 @@ pub struct Texture {
 /// `project.document.malformed` for bad JSON; `project.file.too_large` or `project.file.io`
 /// when the file cannot be read.
 pub fn load_mesh(path: &Path) -> Result<Mesh> {
-    let bytes = read_bounded(path, 64 * 1024 * 1024)?;
-    decode_mesh(&bytes)
+    engine_core::EngineApp::timed_load(
+        "mesh",
+        path,
+        || read_bounded(path, 64 * 1024 * 1024),
+        |bytes| decode_mesh(&bytes),
+    )
 }
 
 /// Decode a bounded mesh snapshot so cache keys describe the exact parsed bytes.
@@ -136,8 +140,12 @@ pub fn decode_mesh(bytes: &[u8]) -> Result<Mesh> {
 /// `asset.texture.invalid` when the data is not a valid image within the limits;
 /// `project.file.too_large` or `project.file.io` when the file cannot be read.
 pub fn load_texture(path: &Path) -> Result<Texture> {
-    let bytes = read_bounded(path, 128 * 1024 * 1024)?;
-    decode_texture(&bytes)
+    engine_core::EngineApp::timed_load(
+        "texture",
+        path,
+        || read_bounded(path, 128 * 1024 * 1024),
+        |bytes| decode_texture(&bytes),
+    )
 }
 
 pub(super) fn decode_texture(bytes: &[u8]) -> Result<Texture> {
@@ -208,4 +216,50 @@ pub(super) fn decode_texture(bytes: &[u8]) -> Result<Texture> {
         height,
         pixels,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use engine_core::EngineApp;
+
+    #[test]
+    fn mesh_texture_and_font_loads_record_read_and_decode_time_per_asset() {
+        EngineApp::set_load_timing(true);
+        let directory = tempfile::tempdir().unwrap();
+        let write = |name: &str, text: &str| -> std::path::PathBuf {
+            let path = directory.path().join(name);
+            std::fs::write(&path, text).unwrap();
+            path
+        };
+        let mesh = write(
+            "a.mesh",
+            "CGMESH 1 vertex 0 0 0 0 0 vertex 1 0 0 1 0 vertex 0 1 0 0 1",
+        );
+        let pixels = "1 2 3 ".repeat(64 * 64);
+        let texture = write("a.ppm", &format!("P3 64 64 255 {pixels}"));
+        let font = write(
+            "a.font.json",
+            r#"{"schema":1,"texture":"t","lineHeight":5,"fallback":97,
+                "glyphs":[{"codepoint":97,"source":[0,0,1,1],"advance":1,"bearing":[0,0]}]}"#,
+        );
+        let face = write("a.ttf", "not a font");
+        load_mesh(&mesh).unwrap();
+        load_texture(&texture).unwrap();
+        super::super::load_font(&font).unwrap();
+        assert!(super::super::load_font_face(&face).is_err());
+
+        let records = EngineApp::load_timings();
+        for (kind, path, succeeded) in [
+            ("mesh", mesh, true),
+            ("texture", texture, true),
+            ("font", font, true),
+            ("font", face, false),
+        ] {
+            let found: Vec<_> = records.iter().filter(|r| r.path == path).collect();
+            assert_eq!(found.len(), 1, "{}", path.display());
+            assert_eq!((found[0].kind, found[0].succeeded), (kind, succeeded));
+            assert!(found[0].read_ns > 0 && found[0].decode_ns > 0);
+        }
+    }
 }

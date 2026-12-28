@@ -21,6 +21,7 @@ use std::{
 
 mod desktop;
 mod headless;
+mod perf_markers;
 mod render_thread;
 mod shutdown;
 mod timing;
@@ -277,6 +278,8 @@ pub fn run_with_services(
     if let Some(path) = &options.user_data {
         runtime.set_user_data_root(path.clone())?;
     }
+    // Before anything loads, so that startup loads are timed.
+    perf_markers::attach(runtime.app_mut())?;
     run_before_graphics(&mut services, &mut runtime)?;
     let (audio, mapper) = start_runtime(&mut runtime, &options)?;
     if options.headless {
