@@ -34,6 +34,23 @@ fn peak(field: &mut InteractionField, p: Vec2, seconds: f32) -> f32 {
 }
 
 #[test]
+fn distant_finite_disturbances_leave_the_grid_unchanged_but_the_last_cell_is_live() {
+    let mut field = InteractionField::new(settings()).unwrap();
+    for axis in [Vec2::X, Vec2::Y] {
+        for sign in [-1.0, 1.0] {
+            field.disturb(axis * (sign * f32::MAX), 0.5, 0.25);
+            field.move_body(axis * (sign * 1.0e20), Vec2::X, 0.5, 0.1);
+        }
+    }
+    field.step(1.0 / 60.0, calm);
+    assert!(field.texels().iter().all(|t| t[0] == 0.0));
+    let last = Vec2::splat(15.75);
+    field.disturb(last, 0.5, 0.25);
+    field.step(1.0 / 60.0, calm);
+    assert!(field.sample(last).height > 0.0);
+}
+
+#[test]
 fn a_disturbance_propagates_across_the_grid_at_the_wave_speed() {
     let mut field = InteractionField::new(settings()).unwrap();
     field.disturb(Vec2::ZERO, 1.5, 0.5);

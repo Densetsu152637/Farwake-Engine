@@ -1,0 +1,258 @@
+//! Dynamic body admission, water selection, displacement and river work limits.
+use super::*;
+use crate::simulation::physics::Motion;
+use crate::world::water::{MAX_BUOYANT_BODIES, failure};
+use engine_water::DeformerTexture;
+
+fn active_pond(exclusions: Vec<WaterExclusion>) -> WaterBodyComponent {
+    let mut pond = lake(exclusions);
+    pond.interaction.enabled = true;
+    pond.interaction.size = [16.0; 2];
+    pond.interaction.resolution = 32;
+    pond
+}
+
+fn disturbed(world: &World, water: Entity) -> bool {
+    world.resource::<Waters>().bodies[&water]
+        .interaction
+        .as_ref()
+        .unwrap()
+        .texels()
+        .iter()
+        .any(|t| t[0] != 0.0)
+}
+
+fn prepare_tick(world: &mut World) {
+    crate::simulation::prepare(world).unwrap();
+    step_water(world, 1.0 / 60.0).unwrap();
+}
+
+#[test]
+fn only_the_first_1024_authored_ids_receive_buoyancy_and_raise_wakes() {
+    let mut world = physics_world();
+    let lake = world
+        .spawn((id("lake"), Transform::default(), active_pond(vec![])))
+        .id();
+    let mut boats = Vec::new();
+    for index in (0..=MAX_BUOYANT_BODIES).rev() {
+        let moving = index == MAX_BUOYANT_BODIES;
+        let velocity = if moving { [3.0, 0.0, 0.0] } else { [0.0; 3] };
+        let boat = world
+            .spawn((
+                id(&format!("boat-{index:04}")),
+                Transform::default(),
+                floating_box(velocity),
+            ))
+            .id();
+        boats.push(boat);
+    }
+    prepare_tick(&mut world);
+    assert!(buoyancy_status(&world, boats[0]).is_none());
+    assert!(buoyancy_status(&world, boats[1]).is_some());
+    assert!(!disturbed(&world, lake));
+    world.entity_mut(boats[1]).remove::<BuoyancyComponent>();
+    prepare_tick(&mut world);
+    assert!(buoyancy_status(&world, boats[0]).is_some());
+    assert!(disturbed(&world, lake));
+}
+
+#[test]
+fn kinematic_bodies_cannot_emit_buoyancy_wakes() {
+    let mut world = physics_world();
+    let pond = world
+        .spawn((id("lake"), Transform::default(), active_pond(vec![])))
+        .id();
+    let (mut hull, buoyant) = floating_box([3.0, 0.0, 0.0]);
+    hull.motion = Motion::Kinematic;
+    let boat = world
+        .spawn((id("boat"), Transform::default(), hull, buoyant))
+        .id();
+    prepare_tick(&mut world);
+    let notes = buoyancy_status(&world, boat).unwrap().notes;
+    assert!(notes.iter().any(|n| n.contains("only dynamic")));
+    assert!(!disturbed(&world, pond));
+}
+
+#[test]
+fn the_current_dry_volume_blocks_cargo_wakes_but_the_hulls_own_volume_does_not() {
+    let mut world = physics_world();
+    let door = spawn_followed(&mut world, "door", Vec3::ZERO);
+    let hull = spawn_followed(&mut world, "hull", Vec3::ZERO);
+    world.entity_mut(hull).insert(floating_box([3.0, 0.0, 0.0]));
+    let volumes = ["door", "hull"].map(|name| WaterExclusion {
+        follow: name.into(),
+        half_extent: [1.0; 3],
+        ..WaterExclusion::default()
+    });
+    let pond = world
+        .spawn((
+            id("lake"),
+            Transform::default(),
+            active_pond(volumes.into()),
+        ))
+        .id();
+    prepare_tick(&mut world);
+    assert!(!disturbed(&world, pond));
+    assert_eq!(buoyancy_status(&world, hull).unwrap().submerged_volume, 0.0);
+    world.get_mut::<Transform>(door).unwrap().position[0] = 5.0;
+    step_water(&mut world, 1.0 / 60.0).unwrap();
+    assert!(disturbed(&world, pond));
+    assert!(buoyancy_status(&world, hull).unwrap().submerged_volume > 0.0);
+}
+
+#[test]
+fn wakes_follow_the_selected_or_highest_lake_and_skip_dry_caves() {
+    for (selection, dry, expected) in [
+        ("lower", false, [true, false]),
+        ("", false, [false, true]),
+        ("", true, [true, false]),
+        ("upper", true, [false, false]),
+    ] {
+        let mut world = physics_world();
+        let (body, mut buoyant) = floating_box([3.0, 0.0, 0.0]);
+        buoyant.water = selection.into();
+        world.spawn((id("boat"), Transform::default(), body, buoyant));
+        let lower = world
+            .spawn((id("lower"), Transform::default(), active_pond(vec![])))
+            .id();
+        let transform = Transform {
+            position: [0.0, 0.25, 0.0],
+            ..Transform::default()
+        };
+        let cave = WaterExclusion {
+            half_extent: [1.0; 3],
+            ..WaterExclusion::default()
+        };
+        let exclusions = if dry { vec![cave] } else { vec![] };
+        let upper = world
+            .spawn((id("upper"), transform, active_pond(exclusions)))
+            .id();
+        prepare_tick(&mut world);
+        assert_eq!(
+            [disturbed(&world, lower), disturbed(&world, upper)],
+            expected,
+            "selection {selection:?}, upper lake dry {dry}"
+        );
+    }
+}
+
+#[test]
+fn automatic_buoyancy_uses_scaled_and_inherited_physical_dimensions() {
+    for inherited in [false, true] {
+        let mut world = physics_world();
+        world.spawn((id("lake"), Transform::default(), active_pond(vec![])));
+        let root = spawn_followed(&mut world, "root", Vec3::new(0.0, 1.5, 0.0));
+        world.get_mut::<Transform>(root).unwrap().scale = [1.0, 8.0, 1.0];
+        let hull = if inherited {
+            world
+                .spawn((
+                    id("child"),
+                    crate::Parent("root".into()),
+                    Transform::default(),
+                ))
+                .id()
+        } else {
+            root
+        };
+        world.entity_mut(hull).insert(floating_box([0.0; 3]));
+        prepare_tick(&mut world);
+        let status = buoyancy_status(&world, hull).unwrap();
+        assert!((status.submerged_volume - 2.5).abs() < 1.0e-5, "{status:?}");
+    }
+}
+
+#[test]
+fn authored_points_volume_and_slab_height_keep_their_explicit_values() {
+    let mut world = physics_world();
+    world.spawn((id("lake"), Transform::default(), lake(vec![])));
+    let pose = Transform {
+        scale: [2.0; 3],
+        ..Transform::default()
+    };
+    let buoyant = BuoyancyComponent {
+        points: vec![[0.0, 0.25, 0.0]],
+        volume: 4.0,
+        point_height: 1.0,
+        ..BuoyancyComponent::default()
+    };
+    let hull = world
+        .spawn((id("hull"), pose, PhysicsBody3D::default(), buoyant))
+        .id();
+    prepare_tick(&mut world);
+    let status = buoyancy_status(&world, hull).unwrap();
+    assert!((status.submerged_volume - 1.0).abs() < 1.0e-5, "{status:?}");
+}
+
+#[test]
+fn signed_texture_heights_change_sampled_water_and_actual_displacement() {
+    let mut world = physics_world();
+    let mut pond = active_pond(vec![]);
+    pond.interaction.deformers.push(Deformer {
+        amplitude: 0.25,
+        half_extent: [6.0, 4.0],
+        texture: Some(DeformerTexture {
+            width: 2,
+            height: 1,
+            values: vec![1.0, -1.0],
+        }),
+        ..Deformer::default()
+    });
+    world.spawn((id("pond"), Transform::default(), pond));
+    let boxes = [-4.0, 4.0].map(|x| {
+        let entity = spawn_followed(&mut world, &format!("box-{x}"), Vec3::X * x);
+        world.entity_mut(entity).insert(floating_box([0.0; 3]));
+        entity
+    });
+    prepare_tick(&mut world);
+    for ((hull, x), height) in boxes.into_iter().zip([-4.0, 4.0]).zip([0.25, -0.25]) {
+        let sample = water_at(&world, Vec3::X * x).unwrap();
+        let displaced = buoyancy_status(&world, hull).unwrap().submerged_volume;
+        assert_eq!(sample.surface_height, height);
+        assert!((displaced - (0.5 + height)).abs() < 1.0e-5);
+    }
+}
+
+fn foaming_river(points: usize, subdivisions: u32, resolution: u32) -> WaterBodyComponent {
+    let mut river = active_pond(vec![]);
+    river.kind = WaterKind::River;
+    river.interaction.size = [32.0; 2];
+    river.interaction.resolution = resolution;
+    river.interaction.breaking_foam = 5.0;
+    river.river.points = (0..points).map(|i| [i as f32 * 4.0, 0.0, 0.0]).collect();
+    river.river.subdivisions = subdivisions;
+    river.waves.model = WaveModel::Gerstner;
+    river.waves.gerstner = vec![GerstnerWave {
+        wavelength: 8.0,
+        amplitude: 0.5,
+        steepness: 1.0,
+        ..GerstnerWave::default()
+    }];
+    river
+}
+
+#[test]
+fn oversized_river_crest_work_is_reported_while_small_breakers_still_emit_foam() {
+    let mut world = World::new();
+    install(&mut world);
+    let large = world
+        .spawn((
+            id("large"),
+            Transform::default(),
+            foaming_river(10, 32, 128),
+        ))
+        .id();
+    let small = world
+        .spawn((id("small"), Transform::default(), foaming_river(6, 4, 64)))
+        .id();
+    step_water(&mut world, 1.0 / 60.0).unwrap();
+    let reason = failure(&world, large).expect("over-budget river must be skipped");
+    assert!(
+        reason.contains("water.interaction.river_foam_budget"),
+        "{reason}"
+    );
+    let field = world.resource::<Waters>().bodies[&small]
+        .interaction
+        .as_ref()
+        .unwrap();
+    assert!(field.texels().iter().any(|t| t[1] > 0.0));
+}
