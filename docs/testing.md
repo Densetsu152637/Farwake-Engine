@@ -240,7 +240,9 @@ are never run by ordinary `cargo test`, so they must be run and reported separat
 | Command | Needs | Establishes |
 | --- | --- | --- |
 | `cargo test -p engine-desktop --test gpu_pixels -- --ignored --nocapture` | GPU adapter | Real offscreen pixels for sprites, fonts, clipping, ordering, resizing and a custom WGSL pass |
-| `cargo test -p engine-desktop --test scene3d -- --ignored --nocapture` | GPU adapter | Real depth, clipping, directional lighting and custom material/WGSL pixels |
+| `cargo test -p engine-desktop --test scene3d -- --ignored --nocapture` | GPU adapter with BC texture compression | Real depth, clipping, directional lighting, custom material/WGSL pixels, BC5 normal lighting and an RGBA zero-blue control |
+| `cargo test -p engine-desktop --test scene3d -- --ignored --nocapture --skip gpu_a_two_channel_normal_map_lights_like_one_with_its_z_stored` | GPU adapter without BC texture compression | All scene readbacks except the BC5 lighting comparison |
+| `cargo test -p engine-desktop --lib without_device_compression -- --ignored --test-threads=1 --nocapture` | Any GPU adapter, including one without BC | Both BC5 and BC7 fallback readbacks on a fresh device with BC disabled |
 | `cargo test -p engine-render-pipeline --test gpu_lights -- --ignored --test-threads=1 --nocapture` | GPU adapter | Light falloff, spot cones, area lights versus integration, 1024-light clustering versus all lights, cascades, cube/spot shadows, PCSS and atlas overflow, with measured values |
 | `cargo test --manifest-path examples/native-extension/Cargo.toml external_custom_pass_verifies_real_offscreen_pixels -- --ignored --nocapture` | GPU adapter | An external crate's custom render pass draws and updates real pixels |
 | `cargo test -p engine-audio native_device_opens_submits_pcm_and_closes -- --ignored --nocapture` | Audio output device | Native device open, callback progress, PCM consumption and shutdown (not audibility) |
