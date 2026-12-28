@@ -76,3 +76,15 @@ impl Authored for Transform {
         Ok(())
     }
 }
+
+pub(super) fn check_2d_requirement(scene: &Scene, entity: &SceneEntity) -> Result<()> {
+    let components = &entity.components;
+    if components.transform.is_none()
+        && (components.sprite_renderer.is_some() || components.collider_2d.is_some())
+    {
+        return Err(
+            scene.component_error(entity, "SpriteRenderer and Collider2D require Transform")
+        );
+    }
+    Ok(())
+}

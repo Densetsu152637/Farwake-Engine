@@ -135,8 +135,10 @@ macro_rules! register_components {
             docs.into_iter().map(|(_, doc)| doc).collect()
         }
 
-        static CHECKS: LazyLock<[(u16, Check); COUNT]> = LazyLock::new(|| {
-            let mut checks: [(u16, Check); COUNT] = [
+        static CHECKS: LazyLock<[(u16, Check); COUNT + 1]> = LazyLock::new(|| {
+            let mut checks: [(u16, Check); COUNT + 1] = [
+                // The stable sort keeps the shared prerequisite ahead of all three 2D checks.
+                (SpriteRenderer::ORDER, transform::check_2d_requirement),
                 $($(#[$a])* (<$t as Authored>::ORDER, |scene, entity| {
                     check(entity.components.$f.as_ref(), scene, entity)
                 }),)*

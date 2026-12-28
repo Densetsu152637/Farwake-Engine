@@ -28,7 +28,8 @@ fn script_schema_tool() -> Box<dyn Tool> {
             description: "Describe what a script_graph (visual script) may do: the graph kind with \
                 every node type, the host functions a `call` node can use (built-in engine.* \
                 functions and the project's scriptFunctions declarations, each with its typed \
-                parameters, return type, purity, fuel cost and effects), the engine.ScriptGraph \
+                parameters, return type, purity, fuel cost and effects, plus a grant to list in \
+                capabilities.grants for gated built-ins), the engine.ScriptGraph \
                 component fields and capability model, the run limits (fuel, call depth, state \
                 memory, emits) and the stable diagnostic and trap codes. Read this before \
                 writing a script graph; then author it with graph_edit (use set_ports for the \
@@ -226,6 +227,14 @@ fn function_json(name: &str, sig: &engine_script::FnSig, builtin: bool) -> Value
     value
 }
 
+fn builtin_json(declaration: &scripting::BuiltinDecl) -> Value {
+    let mut value = function_json(declaration.name, &declaration.sig, true);
+    if let Some(scripting::BuiltinCapability::Grant(grant)) = declaration.capability {
+        value["grant"] = json!(grant);
+    }
+    value
+}
+
 fn script_schema(cx: &ToolContext<'_>, args: &Map<String, Value>) -> ToolOutcome {
     let node_type = args.get("node_type").and_then(Value::as_str);
     let kind = engine_script::graph::shared_kind();
@@ -247,9 +256,9 @@ fn script_schema(cx: &ToolContext<'_>, args: &Map<String, Value>) -> ToolOutcome
         }
         info["node_types"] = Value::Array(found);
     }
-    let mut functions: Vec<Value> = scripting::builtin_signatures()
+    let mut functions: Vec<Value> = scripting::builtin_declarations()?
         .iter()
-        .map(|(name, sig)| function_json(name, sig, true))
+        .map(builtin_json)
         .collect();
     let project = open_project(cx);
     let loaded = project.is_some();

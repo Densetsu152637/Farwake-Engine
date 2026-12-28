@@ -46,13 +46,19 @@ script backends:
   `script.function.signature` when a declaration has no matching implementation.
   Every argument is checked (type, finiteness, string and JSON bounds) before the
   native function runs, so invalid script data never reaches game code.
-  Feature modules declare `engine.*` built-ins (`BuiltinDecl`) and implement them with `register_builtin_fn`; a gated one runs only when the script's `capabilities.grants` names its grant, and `Runtime::start` fails for a declaration without an implementation.
-- **Capabilities** are per `engine.ScriptGraph` or `engine.TextScript` component and denied by default:
-  `read` and `write` list component names `engine.component_get` and
-  `engine.component_set` may touch on the script's own entity (writes must pass the
-  component's schema; `engine.set_position` is denied on an entity whose pose is
-  owned by physics, animation or navigation), `emit` is `self_only` or `any`, and
-  `spawn` is reserved (maximum 0: runtime spawn is not shipped).
+  Feature modules declare each `engine.*` built-in with `BuiltinDecl` and choose
+  `.requires(grant)` or `.ungated()`. Only read-only functions may be ungated.
+  Register the implementation with `register_builtin_fn` before `Runtime::start`
+  or startup fails with `script.function.unregistered`.
+- **Capabilities** apply to each `engine.ScriptGraph` or `engine.TextScript` component.
+  The `read`, `write` and `grants` lists default to empty. Each accepts up to
+  16 nonempty names of at most 128 bytes each, with no control characters.
+  Use `grants` to authorize gated built-ins. Use `read` and `write` to name
+  components that `engine.component_get` and `engine.component_set` may access
+  on the script's own entity. Writes must pass the component's schema.
+  `engine.set_position` is denied when physics, animation or navigation owns
+  the pose. The `emit` scope defaults to `self_only` and can be set to `any`.
+  The reserved `spawn` field must be zero.
 - **Budgets**: fuel per instance and tick (default 10,000, authorable
   100..1,000,000, 2,000,000 across all instances), guest call depth 16, instance
   state 64 KiB, 64 pending waits, 16 emits per instance and 256 in total per tick.
@@ -81,10 +87,13 @@ script backends:
   component overrides change before that boundary and reject the queued candidate,
   the reload is cancelled and recorded in the runtime log. File
   watching is out of scope.
-- **MCP**: `script_schema` describes the contract (node types, host functions,
-  limits, codes and the text backend), `graph_validate` applies the project's
-  declared functions when a project is open and `script_check` parses a `.rhai`
-  source. None of them executes scripts or game code.
+- **MCP** tools describe and check scripts without executing scripts or game code.
+  `script_schema` lists node types, host functions, limits, codes and the text
+  backend. For each gated built-in, copy its `functions[].grant` value into
+  `capabilities.grants` on the calling component. Other functions omit `grant`.
+  `graph_validate` checks calls against available signatures, including the open
+  project's declarations. `script_check` parses a `.rhai` source. The runtime
+  checks the calling component's grants before invoking a gated function.
 
 ## Text scripts (Rhai)
 
@@ -100,9 +109,9 @@ their data shape, but nothing parses or runs a source: validating a project that
 
 `engine.TextScript` has the fields of `engine.ScriptGraph` except `graph` and
 `variables`: `script` (asset id, required), `seed`, `enabled`, `fuel_per_tick`
-(100..1,000,000, default 10,000), `capabilities` (`read`, `write`, `spawn` = 0, `emit`)
+(100..1,000,000, default 10,000), `capabilities` (`read`, `write`, `spawn` = 0, `emit`, `grants`)
 and `fault_policy`. Project validation checks the shape, that the asset exists with kind
-`text_script`, that capability names are catalog components and that the source parses.
+`text_script`, that `read` and `write` name catalog components and that the source parses.
 Nothing is run to validate: top-level statements in a source are never evaluated (only
 function definitions and a literal `events` list are kept), so a load, a `script_check`
 or a reload cannot execute script code.
@@ -190,7 +199,7 @@ does not run again until its component or asset is replaced or reloaded.
 | `script.call.depth` | More than 16 nested script calls, including through function pointers |
 | `script.host.argument` | A host argument of the wrong type, non-finite, oversize or an invalid handle (the native function is not called), or a bad timer delay |
 | `script.host.failed` | A host function failed, or any other Rhai runtime error: unknown function or namespace, wrong operand types, arithmetic errors |
-| `script.capability.denied` | A read or write outside `capabilities`, a non-self target, a pose-owned `set_position`, or an emit scope violation |
+| `script.capability.denied` | A gated built-in's required grant is missing from `capabilities.grants`, a read or write exceeds `capabilities`, the target is non-self, the pose is owned during `set_position`, or the emit scope is violated |
 | `script.value.nonfinite` | A non-finite number reached a boundary |
 | `script.event.limit` | More than 16 emits per instance or 256 in total per tick |
 
