@@ -119,8 +119,10 @@ bounding-sphere diameter over viewport height (`radius * proj[1][1] / distance`
 for perspective, `radius * proj[1][1]` for orthographic), where the sphere is level
 zero's local AABB transformed by the model (largest axis scale). Selection is
 per view and draw ID with the `ScreenSizeLods` dead band; a camera cut
-(`reset_history`) forgets it. Authored LODs never cull. Level zero is always the
-shadow geometry. Runtime geometry overrides (skinning, World-generated meshes)
+(`reset_history`) forgets it. Authored LODs never cull. Level zero is the
+shadow geometry unless `shadow_bias` (default 0, at most 7) is set: a caster may
+then be that many levels coarser, but never coarser than the level its camera
+draws. Runtime geometry overrides (skinning, World-generated meshes)
 are level zero only and ignore `MeshLods`. Level meshes are validated and
 budgeted like base meshes, and uploaded lazily when first selected.
 

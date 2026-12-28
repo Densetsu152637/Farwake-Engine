@@ -33,8 +33,9 @@ This holds with shadow culling on or off.
 
 `MeshLods.shadow_bias` (default 0, at most 7) authors how many levels coarser
 than level zero a shadow caster may be, and reaches
-`MeshDrawOptions3D::shadow_bias`. The desktop host does not read it yet: hosts
-set `MeshVisibility::shadow_mesh`, and the desktop host casts level zero.
+`MeshDrawOptions3D::shadow_bias`. The desktop host casts the coarsest level the
+bias allows without passing the camera's selected level, through
+`MeshVisibility::shadow_mesh`.
 
 ## Reproduce the comparison
 

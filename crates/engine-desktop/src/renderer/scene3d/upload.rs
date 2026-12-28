@@ -223,10 +223,13 @@ impl SceneUploads {
             let Some(mesh) = pose.upload(drawn, level, frame.mesh_motion.get(&draw.id))? else {
                 continue;
             };
-            let shadow_mesh = if level == 0 {
+            // A caster is at most the authored shadow bias coarser than level zero, and
+            // never coarser than the camera level.
+            let shadow_level = level.min(options.map_or(0, |o| o.shadow_bias as usize));
+            let shadow_mesh = if shadow_level == level {
                 None
             } else {
-                self.upload(gpu, &draw.mesh, &mut stats)?
+                self.upload(gpu, chain[shadow_level], &mut stats)?
             };
             let mut texture = |source: &Option<Arc<Texture>>| {
                 self.upload_texture(gpu, source, &streams, &mut live_textures, &mut stats)
@@ -434,5 +437,119 @@ mod tests {
             upload(&normal).texture.format(),
             wgpu::TextureFormat::Rgba8UnormSrgb
         );
+    }
+
+    #[test]
+    #[ignore = "needs a GPU adapter"]
+    fn a_distant_caster_casts_the_level_its_shadow_bias_allows() {
+        use engine_project::Camera2D;
+        use engine_project::content::Vertex;
+        use engine_project::rendering3d::MeshMaterial;
+        use engine_project::runtime::RenderFrame;
+
+        let quad = |half: f32| {
+            Arc::new(Mesh {
+                uv2: vec![],
+                normals: vec![],
+                vertices: [[-half, -half], [half, -half], [half, half], [-half, half]]
+                    .into_iter()
+                    .map(|[x, y]| Vertex {
+                        position: [x, y, 0.0],
+                        uv: [0.0; 2],
+                        color: [1.0; 4],
+                    })
+                    .collect(),
+                indices: vec![0, 1, 2, 0, 2, 3],
+            })
+        };
+        let chain = [quad(0.5), quad(0.4), quad(0.3)];
+        let mut frame = SceneRenderFrame {
+            particle_emitters: false,
+            indirect: None,
+            applied_origin: [0.0; 3],
+            scene_time: 0.0,
+            mesh_options: Default::default(),
+            mesh_motion: Default::default(),
+            sprites: RenderFrame {
+                camera: Camera2D {
+                    logical_size: [8, 8],
+                    ..Default::default()
+                },
+                draws: vec![],
+            },
+            camera3d: None,
+            meshes: vec![MeshDraw3D {
+                lightmap: None,
+                id: "caster".into(),
+                mesh: chain[0].clone(),
+                texture: None,
+                metallic_roughness_texture: None,
+                normal_texture: None,
+                emissive_texture: None,
+                occlusion_texture: None,
+                // Ten units away: the screen fraction is far below both thresholds.
+                model: Mat4::from_translation(glam::Vec3::new(0.0, 0.0, -10.0)).to_cols_array_2d(),
+                material: MeshMaterial::default(),
+                shader: None,
+            }],
+            lights: vec![],
+            post: Default::default(),
+            ray_tracing: None,
+            materials2d: Default::default(),
+            lighting2d: None,
+            fog_volumes: vec![],
+            streams: vec![],
+        };
+        let view = ViewData::new(
+            engine_render_pipeline::ViewId::MAIN,
+            Mat4::IDENTITY,
+            glam::camera::rh::proj::directx::perspective(
+                std::f32::consts::FRAC_PI_2,
+                1.0,
+                0.1,
+                100.0,
+            ),
+            [8, 8],
+            [8, 8],
+        )
+        .unwrap();
+        let gpu = GpuContext::headless_with_options(&WgpuOptions::default()).unwrap();
+        let mut uploads = SceneUploads::default();
+        // The camera draws level two. The bias picks the caster's level, never a coarser
+        // one than the camera's; `None` means the caster uses the camera mesh.
+        for (bias, caster) in [(0, Some(0)), (1, Some(1)), (7, None)] {
+            frame.mesh_options.insert(
+                "caster".into(),
+                MeshDrawOptions3D {
+                    levels: chain[1..].to_vec(),
+                    policy: engine_mesh_lod::ScreenSizeLods {
+                        thresholds: vec![0.5, 0.2],
+                        cull_below: None,
+                        hysteresis: 0.1,
+                    },
+                    occluder: false,
+                    shadow_bias: bias,
+                },
+            );
+            let inputs = uploads.sync(&gpu, &frame, &view).unwrap();
+            let shadow = inputs.visibility.unwrap().remove(0).shadow_mesh;
+            let expected = caster.map(|level: usize| {
+                uploads
+                    .upload(&gpu, &chain[level], &mut RenderStats::default())
+                    .unwrap()
+                    .unwrap()
+            });
+            match (shadow, expected) {
+                (None, None) => {}
+                (Some(shadow), Some(expected)) => {
+                    assert!(Arc::ptr_eq(&shadow, &expected), "bias {bias}");
+                }
+                (shadow, expected) => panic!(
+                    "bias {bias}: shadow mesh {}, expected {}",
+                    shadow.is_some(),
+                    expected.is_some()
+                ),
+            }
+        }
     }
 }
