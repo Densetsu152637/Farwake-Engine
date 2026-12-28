@@ -140,11 +140,19 @@ pub fn decode_mesh(bytes: &[u8]) -> Result<Mesh> {
 /// `asset.texture.invalid` when the data is not a valid image within the limits;
 /// `project.file.too_large` or `project.file.io` when the file cannot be read.
 pub fn load_texture(path: &Path) -> Result<Texture> {
+    load_texture_with(path, |texture, _| texture)
+}
+
+/// Both the pixels and any caller-specific metadata use the same bounded read.
+pub(super) fn load_texture_with<T>(
+    path: &Path,
+    finish: impl FnOnce(Texture, &[u8]) -> T,
+) -> Result<T> {
     engine_core::EngineApp::timed_load(
         "texture",
         path,
         || read_bounded(path, 128 * 1024 * 1024),
-        |bytes| decode_texture(&bytes),
+        |bytes| Ok(finish(decode_texture(&bytes)?, &bytes)),
     )
 }
 

@@ -533,7 +533,7 @@ mod tests {
         let (_dir, project) = block_texture_project();
         cook(&project, "colour").unwrap();
         let colour = Arc::new(load_texture(&project.resolve_asset("colour").unwrap()).unwrap());
-        assert!(attach(&project, "colour", &colour));
+        let _colour_attachment = attach(&project, "colour", &colour).unwrap();
         assert_eq!(cooked(&colour).unwrap().format, BlockFormat::Bc7);
 
         let gpu = gpu_without_bc();
@@ -610,7 +610,7 @@ mod tests {
         cook(&project, "colour").unwrap();
         cook(&project, "normal").unwrap();
         let colour = decode("colour");
-        assert!(attach(&project, "colour", &colour));
+        let _colour_attachment = attach(&project, "colour", &colour).unwrap();
         let gpu_colour = upload(&colour);
         assert_eq!(
             gpu_colour.texture.format(),
@@ -625,7 +625,7 @@ mod tests {
         // This uploader requests all channels, so only a lit normal binding
         // elsewhere may use the two-channel pack.
         let normal = decode("normal");
-        assert!(attach(&project, "normal", &normal));
+        let _normal_attachment = attach(&project, "normal", &normal).unwrap();
         assert_eq!(cooked(&normal).unwrap().format, BlockFormat::Bc5);
         assert_eq!(
             upload(&normal).texture.format(),
@@ -697,14 +697,15 @@ mod tests {
         let rgba = plain.meshes[0].normal_map.as_ref().unwrap();
         assert_eq!(rgba.texture.format(), wgpu::TextureFormat::Rgba8UnormSrgb);
         cook(&project, "normal").unwrap();
-        assert!(attach(&project, "normal", source));
+        let old_attachment = attach(&project, "normal", source).unwrap();
         let initial = cooked(source).unwrap();
         let first = uploads.sync(&gpu, &frame, &view).unwrap();
         let compressed = first.meshes[0].normal_map.as_ref().unwrap();
         assert_eq!(compressed.texture.format(), wgpu::TextureFormat::Bc5RgUnorm);
         assert_eq!(first.stats.texture_uploads, 1);
         assert_eq!(first.meshes[1].base_color.as_ref().unwrap().id(), rgba.id());
-        assert!(attach(&project, "normal", source));
+        let current_attachment = attach(&project, "normal", source).unwrap();
+        drop(old_attachment);
         assert!(!Arc::ptr_eq(&initial, &cooked(source).unwrap()));
         let next = uploads.sync(&gpu, &frame, &view).unwrap();
         assert_eq!(
@@ -716,6 +717,15 @@ mod tests {
             compressed.id()
         );
         assert_eq!(next.meshes[1].base_color.as_ref().unwrap().id(), rgba.id());
+        drop(current_attachment);
+        assert!(cooked(source).is_none());
+        let fallback = uploads.sync(&gpu, &frame, &view).unwrap();
+        assert_eq!(
+            fallback.meshes[0].normal_map.as_ref().unwrap().id(),
+            rgba.id()
+        );
+        assert_eq!(fallback.stats.cached_textures, 1);
+        let _stream_attachment = attach(&project, "normal", source).unwrap();
         frame.streams.push(StreamFrame {
             name: "live".into(),
             mode: TextureStreamMode::CpuUpload,
@@ -736,6 +746,68 @@ mod tests {
 
     #[test]
     #[ignore = "needs a GPU with BC texture compression"]
+    fn attached_bc5_failed_refresh_evicts_warm_blocks_and_reuses_decoded_pixels() {
+        let gpu = GpuContext::headless_with_options(&WgpuOptions::default()).unwrap();
+        assert!(
+            gpu.device
+                .features()
+                .contains(wgpu::Features::TEXTURE_COMPRESSION_BC)
+        );
+        for failure in ["missing", "stale", "corrupt"] {
+            let (_dir, project) = block_texture_project();
+            let (frame, view) = shared_normal_frame(&project);
+            let source = frame.meshes[0].normal_texture.as_ref().unwrap();
+            let mut uploads = SceneUploads::default();
+            cook(&project, "normal").unwrap();
+            let _attachment = attach(&project, "normal", source).unwrap();
+            let before = uploads.sync(&gpu, &frame, &view).unwrap();
+            assert_eq!(
+                before.meshes[0]
+                    .normal_map
+                    .as_ref()
+                    .unwrap()
+                    .texture
+                    .format(),
+                wgpu::TextureFormat::Bc5RgUnorm
+            );
+            let rgba = before.meshes[1].base_color.as_ref().unwrap();
+            let pack = std::fs::read_dir(&project.root)
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .find(|path| path.extension().is_some_and(|ext| ext == "pack"))
+                .unwrap();
+            match failure {
+                "missing" => std::fs::remove_file(pack).unwrap(),
+                "stale" => {
+                    let pixels = source
+                        .pixels
+                        .chunks_exact(4)
+                        .map(|p| format!("{} {} {} ", p[0], p[1], p[2]))
+                        .collect::<String>();
+                    std::fs::write(
+                        project.resolve_asset("normal").unwrap(),
+                        format!("P3 32 16 255 {pixels}"),
+                    )
+                    .unwrap();
+                }
+                _ => std::fs::write(pack, b"truncated").unwrap(),
+            }
+            assert!(attach(&project, "normal", source).is_none(), "{failure}");
+            assert!(cooked(source).is_none());
+            let after = uploads.sync(&gpu, &frame, &view).unwrap();
+            let normal = after.meshes[0].normal_map.as_ref().unwrap();
+            assert_eq!(normal.texture.format(), wgpu::TextureFormat::Rgba8UnormSrgb);
+            assert_eq!(normal.id(), rgba.id(), "{failure}");
+            assert_eq!(
+                (after.stats.texture_uploads, after.stats.cached_textures),
+                (0, 1)
+            );
+        }
+        gpu.check_errors().unwrap();
+    }
+
+    #[test]
+    #[ignore = "needs a GPU with BC texture compression"]
     fn attached_bc5_uploads_every_normal_mip_and_keeps_full_channel_bindings_separate() {
         let gpu = GpuContext::headless_with_options(&WgpuOptions::default()).unwrap();
         assert!(
@@ -747,7 +819,7 @@ mod tests {
         cook(&project, "normal").unwrap();
         let (mut frame, view) = shared_normal_frame(&project);
         let source = frame.meshes[0].normal_texture.as_ref().unwrap().clone();
-        assert!(attach(&project, "normal", &source));
+        let _normal_attachment = attach(&project, "normal", &source).unwrap();
         let blocks = cooked(&source).unwrap();
         assert_eq!(blocks.format, BlockFormat::Bc5);
         let mut uploads = SceneUploads::default();
@@ -823,7 +895,7 @@ mod tests {
         cook(&project, "normal").unwrap();
         let (frame, view) = shared_normal_frame(&project);
         let source = frame.meshes[0].normal_texture.as_ref().unwrap();
-        assert!(attach(&project, "normal", source));
+        let _normal_attachment = attach(&project, "normal", source).unwrap();
         assert_eq!(cooked(source).unwrap().format, BlockFormat::Bc5);
         let mut uploads = SceneUploads::default();
         let inputs = uploads.sync(&gpu, &frame, &view).unwrap();

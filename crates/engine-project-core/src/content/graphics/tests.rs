@@ -199,7 +199,7 @@ fn cooked_block_textures_report_memory_upload_bytes_and_bounded_image_error() {
         // The cooked pack holds the same blocks: decode them against the source.
         cook(&project, id).unwrap();
         let source = Arc::new(load_texture(&project.resolve_asset(id).unwrap()).unwrap());
-        assert!(attach(&project, id, &source));
+        let _attachment = attach(&project, id, &source).unwrap();
         let blocks = cooked(&source).unwrap();
         assert_eq!((blocks.format, blocks.size), (format, [64, 64]));
         assert_eq!(blocks.levels.len(), 7);
@@ -246,16 +246,55 @@ fn packaging_cooks_bc5_only_for_textures_used_solely_as_normal_maps() {
 }
 
 #[test]
+fn render_load_checks_a_single_decode_and_propagates_source_errors() {
+    let (_dir, project) = block_fixture();
+    let path = project.resolve_asset("colour").unwrap();
+    cook(&project, "colour").unwrap();
+    engine_core::EngineApp::set_load_timing(true);
+    let (texture, attachment) = load_for_render(&project, "colour").unwrap();
+    let guard = attachment.unwrap();
+    let records = engine_core::EngineApp::load_timings();
+    assert_eq!(records.iter().filter(|entry| entry.path == path).count(), 1);
+    let blocks = Arc::downgrade(&cooked(&texture).unwrap());
+    drop(guard);
+    assert!(blocks.upgrade().is_none());
+    assert!(cooked(&texture).is_none());
+    fs::write(path, "invalid image").unwrap();
+    assert!(load_for_render(&project, "colour").is_err());
+}
+
+#[test]
+fn replacing_a_valid_pack_with_a_different_size_or_rgba_only_asset_retires_the_guard() {
+    for size in [[32, 16], [7, 5]] {
+        let (_dir, project) = block_fixture();
+        let path = project.resolve_asset("colour").unwrap();
+        cook(&project, "colour").unwrap();
+        let (old, guard) = load_for_render(&project, "colour").unwrap();
+        let _old_guard = guard.unwrap();
+        assert!(cooked(&old).is_some());
+        fs::remove_file(project.root.join(filename("colour"))).unwrap();
+        image::RgbaImage::new(size[0], size[1]).save(path).unwrap();
+        cook(&project, "colour").unwrap();
+        assert!(attach(&project, "colour", &old).is_none());
+        assert!(cooked(&old).is_none());
+        let (new, fresh_guard) = load_for_render(&project, "colour").unwrap();
+        assert_eq!([new.width, new.height], size);
+        assert_eq!(cooked(&new).is_some(), size == [32, 16]);
+        assert_eq!(fresh_guard.is_some(), size == [32, 16]);
+    }
+}
+
+#[test]
 fn same_size_replacement_cannot_attach_to_previous_pixels() {
     let (_dir, project) = block_fixture();
     let path = project.resolve_asset("colour").unwrap();
     let old = Arc::new(load_texture(&path).unwrap());
     image::RgbaImage::new(64, 64).save(&path).unwrap();
     cook(&project, "colour").unwrap();
-    assert!(!attach(&project, "colour", &old));
+    assert!(attach(&project, "colour", &old).is_none());
     assert!(cooked(&old).is_none());
     let new = Arc::new(load_texture(&path).unwrap());
-    assert!(attach(&project, "colour", &new));
+    let _new_attachment = attach(&project, "colour", &new).unwrap();
     assert_eq!(cooked(&new).unwrap().format, BlockFormat::Bc7);
 }
 
@@ -266,7 +305,7 @@ fn failed_refresh_retires_the_previous_mips_on_the_same_texture() {
         let path = project.resolve_asset("colour").unwrap();
         let source = Arc::new(load_texture(&path).unwrap());
         cook(&project, "colour").unwrap();
-        assert!(attach(&project, "colour", &source));
+        let _attachment = attach(&project, "colour", &source).unwrap();
         assert!(cooked(&source).is_some());
         let pack = project.root.join(filename("colour"));
         match failure {
@@ -293,7 +332,7 @@ fn failed_refresh_retires_the_previous_mips_on_the_same_texture() {
                 fs::write(pack, bytes).unwrap();
             }
         }
-        assert!(!attach(&project, "colour", &source), "{failure}");
+        assert!(attach(&project, "colour", &source).is_none(), "{failure}");
         assert!(
             cooked(&source).is_none(),
             "{failure} left old blocks attached"
@@ -336,11 +375,14 @@ fn textures_without_a_usable_pack_keep_their_rgba8_pixels() {
     let (_dir, project) = block_fixture();
     let decode = |id: &str| Arc::new(load_texture(&project.resolve_asset(id).unwrap()).unwrap());
     let source = decode("colour");
-    assert!(!attach(&project, "colour", &source), "no pack");
+    assert!(attach(&project, "colour", &source).is_none(), "no pack");
     cook(&project, "colour").unwrap();
     image::RgbaImage::new(64, 64)
         .save(project.resolve_asset("colour").unwrap())
         .unwrap();
-    assert!(!attach(&project, "colour", &decode("colour")), "stale pack");
+    assert!(
+        attach(&project, "colour", &decode("colour")).is_none(),
+        "stale pack"
+    );
     assert!(cooked(&source).is_none());
 }

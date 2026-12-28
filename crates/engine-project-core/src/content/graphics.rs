@@ -12,7 +12,9 @@ use std::io::{Read, Seek, SeekFrom};
 use std::path::PathBuf;
 
 pub use block::BlockFormat;
-pub use cooked::{CookedTexture, Measurement, attach, cooked, measure};
+pub use cooked::{
+    CookedTexture, Measurement, TextureAttachment, attach, cooked, load_for_render, measure,
+};
 pub use encode::{cook, cook_all};
 pub use layout::{Chunk, Layout, Stream, WINDOW};
 

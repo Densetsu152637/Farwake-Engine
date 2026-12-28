@@ -64,10 +64,18 @@ A version 1 pack is rejected as stale; package again.
 
 ## Block textures at run time
 
-The runtime's content loader calls
-`engine_project::content::graphics::attach(&project, id, &texture)` for every
-declared texture, which reads the blocks of a fresh pack for the decoded
-`Arc<Texture>`. The engine's device request takes `TEXTURE_COMPRESSION_BC`
+The runtime uses `engine_project::content::graphics::load_for_render` to decode
+each texture once. When a pack exists, its source digest must match the exact
+bytes decoded. The runtime keeps the returned `TextureAttachment` guard alive.
+Frames held beyond runtime teardown still have their decoded RGBA8 pixels.
+
+Loaders that already have pixels can call `graphics::attach(&project, id, &texture)`.
+This re-decodes the file and checks pixel equality. Keep the returned
+`Option<TextureAttachment>` in a named binding for as long as uploads need it.
+A refresh immediately hides the previous chain. Only the latest refresh can
+publish verified blocks, and a failed refresh leaves the source on RGBA8.
+
+The engine's device request takes `TEXTURE_COMPRESSION_BC`
 where the adapter has it. The eager 3D renderer uploads attached BC7 mip chains
 for base colour, metallic-roughness and normal maps when the device enables BC.
 

@@ -6,6 +6,7 @@ use crate::rendering3d::{STREAM_TEXTURE_PREFIX, StreamFrame, TextureStreams};
 pub(super) struct Content {
     pub(super) indirect: BTreeMap<String, Arc<crate::indirect::IndirectAsset>>,
     pub(super) textures: BTreeMap<String, Arc<Texture>>,
+    texture_attachments: Vec<crate::content::graphics::TextureAttachment>,
     pub(super) meshes: BTreeMap<String, Arc<Mesh>>,
     pub(super) fonts: BTreeMap<String, FontAtlas>,
     /// Shaping backend over `font_face` assets; `None` when the project has none.
@@ -27,15 +28,15 @@ impl Content {
         let mut faces = BTreeMap::new();
         let mut config = None;
         for asset in project.assets.values() {
+            if asset.kind == "texture" {
+                let (texture, attachment) =
+                    crate::content::graphics::load_for_render(project, &asset.id)?;
+                content.texture_attachments.extend(attachment);
+                content.textures.insert(asset.id.clone(), texture);
+                continue;
+            }
             let path = project.resolve_asset(&asset.id)?;
             match asset.kind.as_str() {
-                "texture" => {
-                    let texture = Arc::new(content::load_texture(&path)?);
-                    // A packaged pack's blocks ride along; the renderer uploads them where
-                    // the device takes them and the decoded pixels otherwise.
-                    crate::content::graphics::attach(project, &asset.id, &texture);
-                    content.textures.insert(asset.id.clone(), texture);
-                }
                 "mesh" => {
                     content
                         .meshes

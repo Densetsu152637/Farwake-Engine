@@ -586,7 +586,7 @@ fn gpu_a_two_channel_normal_map_lights_like_one_with_its_z_stored() -> anyhow::R
     let compressed = Arc::new(engine_project::content::load_texture(
         &project.resolve_asset("normal-map")?,
     )?);
-    assert!(attach(&project, "normal-map", &compressed));
+    let _normal_attachment = attach(&project, "normal-map", &compressed).unwrap();
     assert_eq!(cooked(&compressed).unwrap().format, BlockFormat::Bc5);
     let rgba = Arc::new((*compressed).clone());
     s.meshes[0].normal_texture = Some(compressed);
