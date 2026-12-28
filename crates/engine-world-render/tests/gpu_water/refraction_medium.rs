@@ -3,6 +3,9 @@ use super::*;
 use engine_project::world::water::WaterEffectsSet;
 use engine_water::{Deformer, InteractionField, InteractionSettings, RiverSettings, RiverSpline};
 
+#[path = "refraction_boundaries.rs"]
+mod boundaries;
+
 fn medium(shape: WaterShape, waves: Waves) -> WaterSurface {
     let mut water = surface(shape, waves, 0.0);
     water.optics.absorption = [0.2; 3];
