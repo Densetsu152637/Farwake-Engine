@@ -221,11 +221,17 @@ fn timing_off_measures_nothing_and_writes_nothing() {
     timing.finish(None).unwrap();
 }
 
+fn timing_file(path: PathBuf) -> Result<FrameTiming> {
+    crate::runner::perf_markers::attach_from(&mut engine_core::EngineApp::new(), |name| {
+        (name == FRAME_TIMING_ENV_VAR).then(|| path.clone().into_os_string())
+    })
+}
+
 #[test]
 fn timing_on_writes_its_file_even_without_a_window() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("timing.json");
-    let mut timing = FrameTiming::to_file(path.clone()).unwrap();
+    let mut timing = timing_file(path.clone()).unwrap();
     let mut requirements = GpuRequirements::default();
     timing.request_features(&mut requirements).unwrap();
     assert_eq!(requirements.requests()[0].optional, gpu_timer_features());
@@ -241,6 +247,6 @@ fn timing_on_writes_its_file_even_without_a_window() {
 fn an_unusable_path_fails_before_the_run_and_names_the_variable() {
     let directory = tempfile::tempdir().unwrap();
     let missing = directory.path().join("missing").join("timing.json");
-    let error = format!("{:#}", FrameTiming::to_file(missing).err().unwrap());
+    let error = format!("{:#}", timing_file(missing).err().unwrap());
     assert!(error.contains(FRAME_TIMING_ENV_VAR), "{error}");
 }

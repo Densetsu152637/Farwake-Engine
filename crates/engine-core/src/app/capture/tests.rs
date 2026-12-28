@@ -7,6 +7,62 @@ fn lines(path: &Path) -> Vec<String> {
 }
 
 #[test]
+fn delayed_gpu_samples_follow_their_capture_and_submission_order() {
+    let dir = tempfile::tempdir().unwrap();
+    let first = dir.path().join("first.csv");
+    let second = dir.path().join("second.csv");
+    let other = dir.path().join("other.csv");
+    let mut app = EngineApp::new();
+    let mut headless = EngineApp::new();
+    let markers = app.markers();
+    app.start_capture(Some(&first), None).unwrap();
+    headless.start_capture(Some(&other), None).unwrap();
+    // A wrapped ring can return slot zero before slot seven, and an older
+    // submission can even finish after the next row consumes the newest one.
+    let late = markers.begin_gpu_frame().unwrap();
+    let seven = markers.begin_gpu_frame().unwrap();
+    let zero = markers.begin_gpu_frame().unwrap();
+    zero.finish(3_000_000);
+    seven.finish(2_000_000);
+    headless.tick(0.1).unwrap();
+    app.tick(0.1).unwrap();
+    late.finish(1_000_000);
+    app.tick(0.1).unwrap();
+    let stale = markers.begin_gpu_frame().unwrap();
+    markers.gpu_frame_time(4_000_000);
+    app.start_capture(Some(&second), None).unwrap();
+    stale.finish(5_000_000);
+    app.tick(0.1).unwrap();
+    app.shutdown().unwrap();
+    headless.shutdown().unwrap();
+    assert!(markers.begin_gpu_frame().is_none());
+    let gpu_times = |path: &Path| {
+        lines(path)
+            .iter()
+            .skip(1)
+            .map(|line| line.split(',').nth(3).unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(gpu_times(&first), ["3.000000", ""]);
+    assert_eq!(gpu_times(&other), [""]);
+    assert_eq!(gpu_times(&second), [""]);
+}
+
+#[test]
+fn a_failed_replacement_releases_automatic_recording() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = EngineApp::new();
+    let first = dir.path().join("first.csv");
+    app.start_capture(Some(&first), None).unwrap();
+    app.tick(0.1).unwrap();
+    let bad = dir.path().join("missing/run.csv");
+    let error = app.start_capture(Some(&bad), None).unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::InvalidInput);
+    assert!(!app.markers().enabled());
+    assert_eq!(lines(&first).len(), 2);
+}
+
+#[test]
 fn a_long_run_streams_one_csv_row_per_frame_with_bounded_memory() {
     const FRAMES: u64 = 20_000;
     let directory = tempfile::tempdir().unwrap();
@@ -72,7 +128,8 @@ fn a_csv_capture_stops_at_its_size_cap() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("capped.csv");
     let mut app = EngineApp::new();
-    app.start_capped_capture(Some(&path), None, 200).unwrap();
+    app.start_capped_capture(Some(&path), None, None, 200)
+        .unwrap();
     for _ in 0..100 {
         app.tick(0.1).unwrap();
     }
@@ -256,7 +313,8 @@ mod trace_export {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("capped.json");
         let mut app = EngineApp::new();
-        app.start_capped_capture(None, Some(&path), 1_024).unwrap();
+        app.start_capped_capture(None, Some(&path), None, 1_024)
+            .unwrap();
         for _ in 0..1_000 {
             app.markers().counter("enemies", 1.0);
         }

@@ -1,9 +1,7 @@
 //! Starts the CSV and trace capture of a run from the environment. Project files
 //! are never read for it (see `docs/profiling.md`).
-use crate::{
-    DeviceFeatureRequest, GpuRequirements, present_timing::gpu_timer_features,
-    renderer::perf_markers::time_gpu_frames,
-};
+use super::timing::{FRAME_TIMING_ENV_VAR, FrameTiming};
+use crate::{DeviceFeatureRequest, GpuRequirements, present_timing::gpu_timer_features};
 use anyhow::{Context, Result};
 use engine_core::EngineApp;
 use std::{ffi::OsString, path::PathBuf};
@@ -20,37 +18,84 @@ const TRACE_ENV_VAR: &str = "ENGINE_PROFILE_TRACE";
 ///
 /// Returns an error if a named file cannot be created, or a trace is asked from a
 /// build without the feature.
-pub(super) fn attach(app: &mut EngineApp) -> Result<()> {
-    attach_from(app, |name| std::env::var_os(name))
+pub(super) fn attach(app: &mut EngineApp, headless: bool) -> Result<FrameTiming> {
+    attach_from(app, |name| {
+        if headless && name == FRAME_TIMING_ENV_VAR {
+            None
+        } else {
+            std::env::var_os(name)
+        }
+    })
 }
 
-fn attach_from(app: &mut EngineApp, variable: impl Fn(&str) -> Option<OsString>) -> Result<()> {
+pub(super) fn attach_from(
+    app: &mut EngineApp,
+    variable: impl Fn(&str) -> Option<OsString>,
+) -> Result<FrameTiming> {
     let path = |name| {
         variable(name)
             .filter(|value| !value.to_string_lossy().trim().is_empty())
             .map(PathBuf::from)
     };
     let (csv, trace) = (path(CSV_ENV_VAR), path(TRACE_ENV_VAR));
-    app.start_capture(csv.as_deref(), trace.as_deref())
-        .map_err(|error| anyhow::anyhow!("{error:#}"))
-        .with_context(|| format!("starting the {CSV_ENV_VAR} and {TRACE_ENV_VAR} capture"))?;
+    let timing = path(FRAME_TIMING_ENV_VAR);
     // The CSV has a GPU time column, so ask for it without `ENGINE_FRAME_TIMING`. An
     // adapter without timestamp queries still runs, with an empty column.
-    if csv.is_some() {
+    if timing.is_none()
+        && (csv.is_some() || (trace.is_none() && app.markers().capturing_gpu_time()))
+    {
         app.world_mut()
             .get_resource_or_insert_with(GpuRequirements::default)
             .request(
                 DeviceFeatureRequest::new("engine-desktop frame capture")
                     .prefer(gpu_timer_features()),
             )?;
-        time_gpu_frames();
     }
-    Ok(())
+    let file = app
+        .start_capture_with_host_output(csv.as_deref(), trace.as_deref(), timing.as_deref())
+        .map_err(|error| anyhow::anyhow!("{error:#}"))
+        .with_context(|| {
+            format!(
+                "starting the {CSV_ENV_VAR}, {TRACE_ENV_VAR} and {FRAME_TIMING_ENV_VAR} capture"
+            )
+        })?;
+    Ok(timing
+        .zip(file)
+        .map_or_else(FrameTiming::default, |(path, file)| {
+            FrameTiming::to_file(path, file)
+        }))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn csv_and_frame_timing_write_separate_reports_with_one_feature_request() {
+        let directory = tempfile::tempdir().unwrap();
+        let csv = directory.path().join("frames.csv");
+        let report = directory.path().join("timing.json");
+        let mut app = EngineApp::new();
+        let mut timing = attach_from(&mut app, |name| match name {
+            CSV_ENV_VAR => Some(csv.clone().into_os_string()),
+            FRAME_TIMING_ENV_VAR => Some(report.clone().into_os_string()),
+            _ => None,
+        })
+        .unwrap();
+        let mut requests = app
+            .world_mut()
+            .remove_resource::<GpuRequirements>()
+            .unwrap_or_default();
+        timing.request_features(&mut requests).unwrap();
+        assert_eq!(requests.requests().len(), 1);
+        app.tick(0.1).unwrap();
+        app.shutdown().unwrap();
+        timing.finish(None).unwrap();
+        assert_eq!(std::fs::read_to_string(csv).unwrap().lines().count(), 2);
+        let report: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(report).unwrap()).unwrap();
+        assert_eq!(report["frames_presented"], 0);
+    }
 
     #[test]
     fn frame_timing_and_csv_must_have_distinct_destinations() {
@@ -125,7 +170,8 @@ mod tests {
         let error = attach_from(&mut app, |name| {
             (name == CSV_ENV_VAR).then(|| file.clone().into_os_string())
         })
-        .unwrap_err();
+        .err()
+        .unwrap();
         let text = format!("{error:#}");
         assert!(
             text.contains(CSV_ENV_VAR) && text.contains("run.csv"),

@@ -6,7 +6,8 @@ mod tick;
 pub use capture::CAPTURE_SIZE_CAP;
 pub use loads::{LoadTiming, MAX_LOAD_TIMINGS};
 pub use markers::{
-    MAX_COUNTERS, MAX_MARKER_EVENTS, MarkerCapture, MarkerEvent, MarkerKind, MarkerScope, Markers,
+    GpuFrame, MAX_COUNTERS, MAX_MARKER_EVENTS, MarkerCapture, MarkerEvent, MarkerKind, MarkerScope,
+    Markers,
 };
 
 use std::{
@@ -472,7 +473,13 @@ impl EngineApp {
     /// Panics if the [`Time`] resource was removed through [`EngineApp::world_mut`]
     /// after startup; a panicking shutdown system panics through this call.
     pub fn shutdown(&mut self) -> Result<()> {
+        let failed = self.state == AppState::Failed;
         let stopped = self.stop_stages();
+        // A returned render job can stop the app after the next update but
+        // before its extract. Nothing will run that extract after shutdown.
+        if let Some(elapsed) = self.pending_extract.take() {
+            self.end_profile_frame(elapsed, !failed && stopped.is_ok());
+        }
         let captured = self.finish_capture();
         match (stopped, captured) {
             (Err(error), Err(capture)) => {

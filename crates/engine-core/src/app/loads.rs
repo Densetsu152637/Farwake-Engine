@@ -7,7 +7,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{
         Mutex, MutexGuard,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicUsize, Ordering},
     },
     time::{Duration, Instant},
 };
@@ -31,23 +31,40 @@ pub struct LoadTiming {
 }
 
 static ENABLED: AtomicBool = AtomicBool::new(false);
+static CAPTURES: AtomicUsize = AtomicUsize::new(0);
 static LOG: Mutex<VecDeque<LoadTiming>> = Mutex::new(VecDeque::new());
+
+/// One automatic owner, released even if an app is dropped without shutdown.
+pub(super) struct CaptureLoads;
+
+impl CaptureLoads {
+    pub(super) fn start() -> Self {
+        CAPTURES.fetch_add(1, Ordering::Relaxed);
+        Self
+    }
+}
+
+impl Drop for CaptureLoads {
+    fn drop(&mut self) {
+        CAPTURES.fetch_sub(1, Ordering::Relaxed);
+    }
+}
 
 fn log() -> MutexGuard<'static, VecDeque<LoadTiming>> {
     LOG.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 impl EngineApp {
-    /// Turns load timing on or off for the whole process (off by default). A capture
-    /// turns it on.
+    /// Controls manual process-wide load timing (off by default). Every active
+    /// file capture also holds its own request until it finishes or is dropped.
     pub fn set_load_timing(enabled: bool) {
         ENABLED.store(enabled, Ordering::Relaxed);
     }
 
-    /// Whether loads are timed, for a loader that reads its file only while they are.
+    /// Whether loaders should measure source I/O and decoding.
     #[must_use]
     pub fn load_timing_enabled() -> bool {
-        ENABLED.load(Ordering::Relaxed)
+        ENABLED.load(Ordering::Relaxed) || CAPTURES.load(Ordering::Relaxed) != 0
     }
 
     /// The kept load records, oldest first.
@@ -68,7 +85,7 @@ impl EngineApp {
         read: impl FnOnce() -> Result<B, E>,
         decode: impl FnOnce(B) -> Result<T, E>,
     ) -> Result<T, E> {
-        if !ENABLED.load(Ordering::Relaxed) {
+        if !Self::load_timing_enabled() {
             return read().and_then(decode);
         }
         let started = Instant::now();
@@ -81,14 +98,27 @@ impl EngineApp {
             decode_time = started.elapsed();
             result
         });
+        Self::record_load_timing(kind, path, read_time, decode_time, result.is_ok());
+        result
+    }
+
+    /// Records an already measured load in the bounded process log. For
+    /// interleaved decoders, include only source I/O in `read_time` and exclude
+    /// it from `decode_time`. Check [`Self::load_timing_enabled`] before measuring.
+    pub fn record_load_timing(
+        kind: &'static str,
+        path: &Path,
+        read_time: Duration,
+        decode_time: Duration,
+        succeeded: bool,
+    ) {
         record(LoadTiming {
             kind,
             path: path.to_owned(),
             read_ns: nanos(read_time),
             decode_ns: nanos(decode_time),
-            succeeded: result.is_ok(),
+            succeeded,
         });
-        result
     }
 }
 

@@ -8,7 +8,7 @@ use std::{
     marker::PhantomData,
     sync::{
         Arc, Mutex, MutexGuard, OnceLock,
-        atomic::{AtomicU8, AtomicU32, AtomicU64, Ordering},
+        atomic::{AtomicU8, AtomicU32, Ordering},
     },
     time::Instant,
 };
@@ -20,11 +20,13 @@ pub const MAX_MARKER_EVENTS: usize = 262_144;
 pub const MAX_COUNTERS: usize = 64;
 
 const OFF: u8 = 0;
-const COUNTERS: u8 = 1;
-const EVENTS: u8 = 2;
+const MANUAL: u8 = 1;
+const CSV: u8 = 2;
+const TRACE: u8 = 4;
+const EVENTS: u8 = MANUAL | TRACE;
 
-/// GPU frame time published by the host, in nanoseconds; zero means none.
-static HOST_GPU_NS: AtomicU64 = AtomicU64::new(0);
+mod gpu;
+pub use gpu::GpuFrame;
 static NEXT_THREAD: AtomicU32 = AtomicU32::new(1);
 static EPOCH: OnceLock<Instant> = OnceLock::new();
 
@@ -77,10 +79,30 @@ pub struct MarkerCapture {
 
 #[derive(Default)]
 struct Data {
+    manual: Recorder,
+    files: Recorder,
+    generation: u64,
+    gpu: gpu::Samples,
+}
+
+#[derive(Default)]
+struct Recorder {
     capture: MarkerCapture,
     /// Latest value of each counter, in the order the names first appeared.
     counters: Vec<(&'static str, f64)>,
-    gpu_ns: Option<u64>,
+}
+
+impl Recorder {
+    fn counter(&mut self, name: &'static str, value: f64, at: Option<Instant>) {
+        if let Some(entry) = self.counters.iter_mut().find(|(n, _)| *n == name) {
+            entry.1 = value;
+        } else if self.counters.len() < MAX_COUNTERS {
+            self.counters.push((name, value));
+        }
+        if let Some(at) = at {
+            push(&mut self.capture, name, at, MarkerKind::Counter { value });
+        }
+    }
 }
 
 #[derive(Default)]
@@ -106,21 +128,43 @@ pub struct Markers(Arc<State>);
 /// ```
 #[must_use = "the scope ends when this guard is dropped"]
 pub struct MarkerScope {
-    recording: Option<(Markers, &'static str, Instant, u32)>,
+    recording: Option<OpenScope>,
     // DEPTH and the thread identity used by Drop are thread-local.
     _thread_bound: PhantomData<*const ()>,
 }
 
+struct OpenScope {
+    markers: Markers,
+    name: &'static str,
+    start: Instant,
+    depth: u32,
+    manual: bool,
+    trace: Option<u64>,
+}
+
 impl Markers {
-    /// Turns recording of scopes and counters on or off. Recorded data stays.
+    /// Turns manual recording on or off independently of file captures.
+    /// Previously recorded manual data stays available through [`Self::take`].
     pub fn set_enabled(&self, enabled: bool) {
-        let mode = if enabled { EVENTS } else { OFF };
-        self.0.mode.store(mode, Ordering::Relaxed);
+        if enabled {
+            self.0.mode.fetch_or(MANUAL, Ordering::Relaxed);
+        } else {
+            self.0.mode.fetch_and(!MANUAL, Ordering::Relaxed);
+        }
     }
 
-    /// Records counter values without keeping events, unless events are already on.
-    pub(crate) fn enable_counters(&self) {
-        self.0.mode.fetch_max(COUNTERS, Ordering::Relaxed);
+    pub(super) fn begin_capture(&self, csv: bool, trace: bool) {
+        let mut data = self.data();
+        data.generation = data.generation.wrapping_add(1);
+        let mode = (if csv { CSV } else { OFF }) | (if trace { TRACE } else { OFF });
+        self.0.mode.fetch_or(mode, Ordering::Relaxed);
+    }
+
+    pub(super) fn end_capture(&self) -> MarkerCapture {
+        let mut data = self.data();
+        self.0.mode.fetch_and(MANUAL, Ordering::Relaxed);
+        data.gpu = gpu::Samples::default();
+        std::mem::take(&mut data.files).capture
     }
 
     /// Whether counters are recorded.
@@ -139,10 +183,19 @@ impl Markers {
 
     /// Opens a scope that ends when the guard drops. Scopes nest by thread.
     pub fn scope(&self, name: &'static str) -> MarkerScope {
-        let recording = (self.mode() == EVENTS).then(|| {
+        let mode = self.mode();
+        let recording = (mode & EVENTS != 0).then(|| {
+            let trace = (mode & TRACE != 0).then(|| self.data().generation);
             let depth = DEPTH.get();
             DEPTH.set(depth + 1);
-            (self.clone(), name, now(), depth)
+            OpenScope {
+                markers: self.clone(),
+                name,
+                start: now(),
+                depth,
+                manual: mode & MANUAL != 0,
+                trace,
+            }
         });
         MarkerScope {
             recording,
@@ -156,63 +209,66 @@ impl Markers {
         if mode == OFF || !value.is_finite() {
             return;
         }
-        let at = now();
         let mut data = self.data();
-        if let Some(entry) = data.counters.iter_mut().find(|(n, _)| *n == name) {
-            entry.1 = value;
-        } else if data.counters.len() < MAX_COUNTERS {
-            data.counters.push((name, value));
+        let mode = self.mode();
+        let at = (mode & EVENTS != 0).then(now);
+        if mode & MANUAL != 0 {
+            data.manual.counter(name, value, at);
         }
-        if mode == EVENTS {
-            push(&mut data.capture, name, at, MarkerKind::Counter { value });
+        if mode & (CSV | TRACE) != 0 {
+            data.files
+                .counter(name, value, at.filter(|_| mode & TRACE != 0));
         }
     }
 
     /// The latest value of every counter, in the order the names first appeared.
     #[must_use]
     pub fn counters(&self) -> Vec<(&'static str, f64)> {
-        self.data().counters.clone()
-    }
-
-    /// Gives the GPU time of a finished frame to the next captured CSV row.
-    pub fn gpu_frame_time(&self, nanoseconds: u64) {
-        if self.enabled() {
-            self.data().gpu_ns = Some(nanoseconds);
+        let data = self.data();
+        if self.mode() & (CSV | TRACE) != 0 {
+            data.files.counters.clone()
+        } else {
+            data.manual.counters.clone()
         }
     }
 
-    /// The GPU time not yet used by a CSV row, from this recorder or the host.
-    pub(crate) fn take_gpu_time(&self) -> Option<u64> {
-        let own = self.data().gpu_ns.take();
-        own.or_else(|| Some(HOST_GPU_NS.swap(0, Ordering::Relaxed)).filter(|&ns| ns != 0))
-    }
-
-    /// Removes and returns the recorded events.
+    /// Removes and returns manually recorded events, leaving a file trace intact.
     #[must_use]
     pub fn take(&self) -> MarkerCapture {
-        std::mem::take(&mut self.data().capture)
+        std::mem::take(&mut self.data().manual.capture)
     }
 
     /// Allocated room of the event buffer.
     #[must_use]
     pub fn buffer_capacity(&self) -> usize {
-        self.data().capture.events.capacity()
+        let data = self.data();
+        data.manual.capture.events.capacity() + data.files.capture.events.capacity()
     }
 }
 
 impl Drop for MarkerScope {
     fn drop(&mut self) {
-        let Some((markers, name, start, depth)) = self.recording.take() else {
+        let Some(OpenScope {
+            markers,
+            name,
+            start,
+            depth,
+            manual,
+            trace,
+        }) = self.recording.take()
+        else {
             return;
         };
         DEPTH.set(depth);
         let duration_ns = nanos(start.elapsed());
-        push(
-            &mut markers.data().capture,
-            name,
-            start,
-            MarkerKind::Scope { duration_ns, depth },
-        );
+        let kind = MarkerKind::Scope { duration_ns, depth };
+        let mut data = markers.data();
+        if manual {
+            push(&mut data.manual.capture, name, start, kind);
+        }
+        if trace == Some(data.generation) && markers.mode() & TRACE != 0 {
+            push(&mut data.files.capture, name, start, kind);
+        }
     }
 }
 
@@ -221,12 +277,6 @@ impl EngineApp {
     #[must_use]
     pub fn markers(&self) -> Markers {
         self.markers.clone()
-    }
-
-    /// Lets the host that measures GPU frames hand the latest time to the running
-    /// capture, which writes it in its next CSV row.
-    pub fn publish_gpu_frame_time(nanoseconds: u64) {
-        HOST_GPU_NS.store(nanoseconds, Ordering::Relaxed);
     }
 }
 

@@ -270,7 +270,7 @@ impl EngineApp {
         Ok(true)
     }
 
-    fn end_profile_frame(&mut self, elapsed: Duration, succeeded: bool) {
+    pub(super) fn end_profile_frame(&mut self, elapsed: Duration, succeeded: bool) {
         self.profiler.end_frame(
             elapsed,
             self.world

@@ -8,6 +8,7 @@ use crate::{
     DlssConfig, DlssRequest, GpuRequirements, RenderLimits, WgpuOptions, WindowSurface,
     accessibility::AccessBridge,
     input::{Gamepads, window_input},
+    renderer::perf_markers::CaptureSource,
     runner::{render_thread::Statuses, shutdown::stop_requested},
     window::RendererParts,
 };
@@ -112,11 +113,12 @@ impl DesktopRunner {
             ..Default::default()
         };
         let frame = Some(frame);
+        let capture = CaptureSource::new(self.runtime.app().markers(), self.timing.is_on());
         if self.options.pipelined {
             let parts = pollster::block_on(RendererParts::request(
                 &window, limits, options, &dlss, request, frame,
             ))?;
-            let host = PipelinedHost::open(window, parts, self.take_resource())?;
+            let host = PipelinedHost::open(window, parts, self.take_resource(), capture)?;
             self.surface = Some(Host::Pipelined(Box::new(host)));
             return Ok(None);
         }
@@ -124,6 +126,7 @@ impl DesktopRunner {
             window, limits, options, &dlss, request, frame,
         ))?;
         host.renderer.set_features(self.take_resource())?;
+        host.renderer.set_capture_source(capture);
         Ok(Some(Box::new(host)))
     }
 
