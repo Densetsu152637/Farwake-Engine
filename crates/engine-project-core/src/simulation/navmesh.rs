@@ -436,7 +436,35 @@ pub fn load_navmesh(project: &crate::Project, id: &str) -> Result<Arc<NavMesh>> 
 /// Returns the read and parse errors, and the bake errors.
 pub fn load_navmesh_file(root: &std::path::Path, path: &std::path::Path) -> Result<Arc<NavMesh>> {
     let path = crate::confined_file(root, path)?;
-    let document: NavMeshDocument =
-        serde_json::from_slice(&crate::schema::read_bounded(&path, 16 * 1024 * 1024)?)?;
-    document.bake()
+    engine_core::EngineApp::timed_load(
+        "navmesh",
+        &path,
+        || crate::schema::read_bounded(&path, 16 * 1024 * 1024),
+        |bytes| serde_json::from_slice::<NavMeshDocument>(&bytes)?.bake(),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use engine_core::EngineApp;
+
+    #[test]
+    fn a_navmesh_load_records_read_and_decode_time() {
+        EngineApp::set_load_timing(true);
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(
+            dir.path().join("nav.json"),
+            r#"{"version":1,"input":{"vertices":[[0,0,0],[20,0,0],[0,0,20]],"triangles":[[0,2,1]]}}"#,
+        )
+        .unwrap();
+        load_navmesh_file(dir.path(), std::path::Path::new("nav.json")).unwrap();
+
+        let path = crate::confined_file(dir.path(), std::path::Path::new("nav.json")).unwrap();
+        let records = EngineApp::load_timings();
+        let found: Vec<_> = records.iter().filter(|r| r.path == path).collect();
+        assert_eq!(found.len(), 1);
+        assert_eq!((found[0].kind, found[0].succeeded), ("navmesh", true));
+        assert!(found[0].read_ns > 0 && found[0].decode_ns > 0);
+    }
 }
