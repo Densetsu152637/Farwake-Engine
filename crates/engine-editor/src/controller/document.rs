@@ -61,37 +61,16 @@ impl EditorController {
         self.finish("Project opened", result)
     }
 
-    /// Prepare a replacement without stopping the running game. Activation
-    /// happens at poll after readiness and successful previous-game teardown.
+    /// Reads the open project from disk again, as [`open`](Self::open) does.
     ///
     /// # Errors
     ///
-    /// Returns the host's failure to accept the replacement.
-    fn reload(&mut self, project: Project) -> Result<()>;
-    /// Discard only the pending candidate; retain the previous game.
-    ///
-    /// # Errors
-    ///
-    /// Returns the host's failure to discard the candidate; the controller then
-    /// still treats the reload as pending.
-    fn cancel_reload(&mut self) -> Result<()>;
-    /// Stops the game and discards any pending candidate.
-    ///
-    /// # Errors
-    ///
-    /// Returns the host's failure to release the generation; the controller then
-    /// stays in play mode.
-    fn stop(&mut self) -> Result<()>;
-    /// Reports the current state of the build or game.
-    ///
-    /// # Errors
-    ///
-    /// Returns the host's failure to determine that state.
-    fn poll(&mut self) -> Result<PlayStatus>;
-    /// Whether this host can bake lightmaps. A host that says no gets none of the calls below, and
-    /// the editor does not show the action.
-    fn offers_lightmaps(&self) -> bool {
-        false
+    /// Returns [`EditorError::NoProject`] when nothing is open, and otherwise
+    /// fails as [`open`](Self::open) does. `NoProject` is returned without being
+    /// recorded in the status or log.
+    pub fn reload(&mut self, discard_unsaved: bool) -> Result<()> {
+        let path = self.manifest.clone().ok_or(EditorError::NoProject)?;
+        self.open(path, discard_unsaved)
     }
 
     /// Applies one edit to the scene if it is still at `expected_revision`.

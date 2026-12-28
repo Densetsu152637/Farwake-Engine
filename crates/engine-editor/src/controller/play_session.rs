@@ -110,34 +110,81 @@ impl EditorController {
         )
     }
 
-    /// Stops the game and discards any pending candidate.
+    /// Ends the play session; does nothing when none is active.
     ///
     /// # Errors
     ///
-    /// Returns the host's failure to release the generation; the controller then
-    /// stays in play mode.
-    fn stop(&mut self) -> Result<()>;
-    /// Reports the current state of the build or game.
-    ///
-    /// # Errors
-    ///
-    /// Returns the host's failure to determine that state.
-    fn poll(&mut self) -> Result<PlayStatus>;
-    /// Whether this host can bake lightmaps. A host that says no gets none of the calls below, and
-    /// the editor does not show the action.
-    fn offers_lightmaps(&self) -> bool {
-        false
+    /// Returns the host's failure to stop the game; the session stays active.
+    pub fn stop(&mut self) -> Result<()> {
+        if !self.session.playing {
+            return Ok(());
+        }
+        let result = (|| {
+            self.host.stop()?;
+            self.session.playing = false;
+            self.session.runtime_running = false;
+            self.session.reloading = false;
+            if let Some(document) = &mut self.document {
+                document.end_play();
+            }
+            Ok(())
+        })();
+        self.finish("Play stopped; runtime state discarded", result)
     }
 
-    /// Reports the current state of the build or game.
+    /// Polls compiler/runtime progress without modifying authored state.
     ///
     /// # Errors
     ///
-    /// Returns the host's failure to determine that state.
-    fn poll(&mut self) -> Result<PlayStatus>;
-    /// Whether this host can bake lightmaps. A host that says no gets none of the calls below, and
-    /// the editor does not show the action.
-    fn offers_lightmaps(&self) -> bool {
-        false
+    /// Returns the host's polling failure, or [`EditorError::Play`] with its
+    /// message when it rejected a replacement or the game stopped unsuccessfully.
+    pub fn poll(&mut self) -> Result<()> {
+        if !self.session.playing {
+            return Ok(());
+        }
+        match self.host.poll() {
+            Ok(PlayStatus::Compiling) => {
+                self.session.runtime_running = false;
+                self.status = "Compiling native runtime; authored scene is unchanged".into();
+                Ok(())
+            }
+            Ok(PlayStatus::Reloading) => {
+                self.session.runtime_running = true;
+                self.session.reloading = true;
+                self.status = "Preparing replacement; previous game continues".into();
+                Ok(())
+            }
+            Ok(PlayStatus::ReloadFailed { message }) => {
+                self.session.runtime_running = true;
+                self.session.reloading = false;
+                self.finish("Reload failed", Err(EditorError::Play(message).into()))
+            }
+            Ok(PlayStatus::Running) => {
+                self.session.runtime_running = true;
+                if self.session.reloading {
+                    self.session.reloading = false;
+                    return self.finish(
+                        "Game reloaded from authored snapshot; runtime state restarted",
+                        Ok(()),
+                    );
+                }
+                self.status = "Native play running; authored scene is unchanged".into();
+                Ok(())
+            }
+            Ok(PlayStatus::Stopped { success, message }) => {
+                self.session.playing = false;
+                self.session.runtime_running = false;
+                self.session.reloading = false;
+                if let Some(document) = &mut self.document {
+                    document.end_play();
+                }
+                if success {
+                    self.finish(&format!("Play finished: {message}"), Ok(()))
+                } else {
+                    self.finish("Play failed", Err(EditorError::Play(message).into()))
+                }
+            }
+            Err(error) => self.finish("Play status failed", Err(error)),
+        }
     }
 }
