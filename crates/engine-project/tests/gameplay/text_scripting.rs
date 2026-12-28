@@ -715,9 +715,14 @@ fn capability_violations_trap_with_the_denied_code_and_change_nothing() {
             r#"engine::component_get("engine.TextScript", "seed");"#,
             json!({"script": "s"}),
         ),
-        // A write that is granted but violates the component schema.
+        // A grant for the component cannot change its execution limits.
         (
             r#"engine::component_set("engine.TextScript", "fuel_per_tick", 5);"#,
+            json!({"script": "s", "capabilities": {"write": ["engine.TextScript"]}}),
+        ),
+        // The grant permits seed writes, but the schema requires an unsigned value.
+        (
+            r#"engine::component_set("engine.TextScript", "seed", -1);"#,
             json!({"script": "s", "capabilities": {"write": ["engine.TextScript"]}}),
         ),
         // A write to a component that is only readable.
