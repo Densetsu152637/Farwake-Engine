@@ -198,7 +198,7 @@ struct Body {
     /// The `follow` id of each box of `effects.exclusions`.
     exclusion_owners: Vec<String>,
     /// Ripple and foam state; `None` when interaction is off.
-    interaction: Option<Arc<InteractionField>>,
+    interaction: Option<InteractionField>,
 }
 
 impl Body {
@@ -285,9 +285,8 @@ fn place_effects(world: &mut World) {
             .filter(|e| e.follow.is_empty() || frame(&e.follow).is_some())
             .map(|e| e.follow.clone())
             .collect();
-        let mut effects = body.component.effects(frame);
-        effects.interaction = body.interaction.clone();
-        // Unchanged effects keep their allocation, which the renderer compares by.
+        // Keep the live solver private. Only render extraction retains its samples.
+        let effects = body.component.effects(frame);
         if *body.effects != effects {
             body.effects = Arc::new(effects);
         }

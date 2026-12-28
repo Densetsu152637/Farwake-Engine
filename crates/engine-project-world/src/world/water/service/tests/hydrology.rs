@@ -28,6 +28,86 @@ fn prepare_tick(world: &mut World) {
 }
 
 #[test]
+fn unchanged_texture_and_grid_storage_is_not_reallocated_each_tick() {
+    use engine_water::{MAX_DEFORMER_TEXTURE, MAX_DEFORMERS};
+
+    let side = MAX_DEFORMER_TEXTURE;
+    let texels = side.pow(2) as usize;
+    let texture_bytes = (texels * size_of::<f32>()) as u64;
+    let control = allocation_counter::measure(|| {
+        std::hint::black_box(vec![0.0f32; texels]);
+    });
+    assert!(control.bytes_total >= texture_bytes, "counter is inactive");
+
+    for (enabled, publish) in [(false, false), (true, false), (true, true)] {
+        let mut world = World::new();
+        install(&mut world);
+        world.insert_resource(WaterGpuRenderer);
+        let mut pond = active_pond(vec![]);
+        pond.interaction.enabled = enabled;
+        pond.interaction.resolution = 128;
+        pond.interaction.deformers = vec![
+            Deformer {
+                texture: Some(DeformerTexture {
+                    width: side,
+                    height: side,
+                    values: vec![0.0; texels]
+                }),
+                ..Deformer::default()
+            };
+            MAX_DEFORMERS
+        ];
+        world.spawn((id("lake"), Transform::default(), pond));
+        let advance = |world: &mut World| {
+            step_water(world, 1.0 / 60.0).unwrap();
+            if publish {
+                update_water_render(world).unwrap();
+            }
+        };
+        // The render set holds one frame while the solver writes the next.
+        for _ in 0..3 {
+            advance(&mut world);
+        }
+        let stats = allocation_counter::measure(|| advance(&mut world));
+        println!("interaction={enabled}, retained={publish}: {stats:?}");
+        // Even one texture clone or one new ripple buffer would exceed this limit.
+        assert!(stats.bytes_total < texture_bytes, "{stats:?}");
+    }
+}
+
+#[test]
+fn retained_render_snapshots_keep_previous_heights_and_revision() {
+    let mut world = physics_world();
+    world.insert_resource(WaterGpuRenderer);
+    world.spawn((id("lake"), Transform::default(), active_pond(vec![])));
+    world.spawn((
+        id("boat"),
+        Transform::default(),
+        floating_box([3.0, 0.0, 0.0]),
+    ));
+    prepare_tick(&mut world);
+    update_water_render(&mut world).unwrap();
+    let snapshot = |world: &World| {
+        world.resource::<WaterEffectsSet>().bodies["lake"]
+            .interaction
+            .as_ref()
+            .unwrap()
+            .clone()
+    };
+    let held = snapshot(&world);
+    let initial = held.texels().to_vec();
+    let revision = held.revision();
+    step_water(&mut world, 1.0 / 60.0).unwrap();
+    update_water_render(&mut world).unwrap();
+    let current = snapshot(&world);
+    assert_eq!(held.revision(), revision);
+    assert_eq!(held.texels(), initial);
+    assert!(current.revision() > revision);
+    assert!(current.texels() != held.texels());
+    assert!(std::ptr::eq(current.settings(), held.settings()));
+}
+
+#[test]
 fn only_the_first_1024_authored_ids_receive_buoyancy_and_raise_wakes() {
     let mut world = physics_world();
     let lake = world

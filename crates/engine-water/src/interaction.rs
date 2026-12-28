@@ -7,6 +7,7 @@
 use crate::{Error, Result};
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
+use std::sync::Arc;
 
 /// Most grid samples per side.
 pub const MAX_GRID_RESOLUTION: u32 = 256;
@@ -22,7 +23,9 @@ const MIN_CELL: f32 = 0.05;
 const COURANT: f32 = 0.5;
 
 mod deformer;
+mod frame;
 pub use deformer::{Deformer, DeformerShape, DeformerTexture};
+pub use frame::InteractionFrame;
 
 /// A placed emitter of foam.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -184,79 +187,24 @@ pub struct InteractionSample {
     pub deep_foam: f32,
 }
 
-/// The simulated grid of one water body.
-#[derive(Clone, Debug, PartialEq)]
-pub struct InteractionField {
-    settings: InteractionSettings,
-    ripple: Vec<f32>,
-    velocity: Vec<f32>,
-    /// Per sample `(height, foam, deep foam, 0)`, the texels the GPU reads.
-    texels: Vec<[f32; 4]>,
-    time: f64,
-    revision: u64,
-}
-
-impl InteractionField {
-    /// A calm field with the deformers in place.
-    ///
-    /// # Errors
-    ///
-    /// The errors of [`InteractionSettings::validate`].
-    pub fn new(settings: InteractionSettings) -> Result<Self> {
-        settings.validate()?;
-        let count = (settings.resolution * settings.resolution) as usize;
-        let mut field = Self {
-            settings,
-            ripple: vec![0.0; count],
-            velocity: vec![0.0; count],
-            texels: vec![[0.0; 4]; count],
-            time: 0.0,
-            revision: 0,
-        };
-        field.compose();
-        Ok(field)
-    }
-
-    /// The settings the field was built from.
-    #[must_use]
-    pub fn settings(&self) -> &InteractionSettings {
-        &self.settings
-    }
-
-    /// Stops the placed foam sources; the foam already there keeps fading.
-    pub fn stop_sources(&mut self) {
-        self.settings.foam_sources.clear();
-    }
-
-    /// The samples, row-major along X then Z, as `(height, foam, deep foam, 0)`.
-    #[must_use]
-    pub fn texels(&self) -> &[[f32; 4]] {
-        &self.texels
-    }
-
-    /// Changes whenever the samples did.
-    #[must_use]
-    pub fn revision(&self) -> u64 {
-        self.revision
-    }
-
+impl InteractionSettings {
     fn cell(&self) -> Vec2 {
-        Vec2::from(self.settings.size) / self.settings.resolution as f32
+        Vec2::from(self.size) / self.resolution as f32
     }
 
     fn corner(&self) -> Vec2 {
-        Vec2::from(self.settings.center) - Vec2::from(self.settings.size) * 0.5
+        Vec2::from(self.center) - Vec2::from(self.size) * 0.5
     }
 
     fn position(&self, index: usize) -> Vec2 {
-        let n = self.settings.resolution as usize;
+        let n = self.resolution as usize;
         let at = Vec2::new((index % n) as f32, (index / n) as f32);
         self.corner() + (at + Vec2::splat(0.5)) * self.cell()
     }
 
     /// Calls `change` with every sample within `radius` of `p` and its smooth weight.
-    fn each_near(&mut self, p: Vec2, radius: f32, mut change: impl FnMut(&mut Self, usize, f32)) {
-        let n = self.settings.resolution as i32;
+    fn each_near(&self, p: Vec2, radius: f32, mut change: impl FnMut(usize, f32)) {
+        let n = self.resolution as i32;
         let radius = radius.max(self.cell().max_element());
         let lo = ((p - Vec2::splat(radius) - self.corner()) / self.cell()).floor();
         let hi = ((p + Vec2::splat(radius) - self.corner()) / self.cell()).ceil();
@@ -269,17 +217,103 @@ impl InteractionField {
                 let r = self.position(index).distance(p) / radius;
                 if r < 1.0 {
                     let c = (r * std::f32::consts::FRAC_PI_2).cos();
-                    change(self, index, c * c);
+                    change(index, c * c);
                 }
             }
         }
+    }
+}
+
+/// The simulated grid of one water body. Only the completed frame is shared
+/// with readers. The live ripple and velocity arrays remain private.
+#[derive(Clone, Debug)]
+pub struct InteractionField {
+    frame: Arc<InteractionFrame>,
+    spare: Option<Arc<InteractionFrame>>,
+    ripple: Vec<f32>,
+    velocity: Vec<f32>,
+    time: f64,
+}
+
+impl PartialEq for InteractionField {
+    fn eq(&self, other: &Self) -> bool {
+        // A render buffer retained for reuse has no effect on simulation state.
+        self.frame == other.frame
+            && self.ripple == other.ripple
+            && self.velocity == other.velocity
+            && self.time == other.time
+    }
+}
+
+impl InteractionField {
+    /// A calm field with the deformers in place.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`InteractionSettings::validate`].
+    pub fn new(settings: InteractionSettings) -> Result<Self> {
+        settings.validate()?;
+        let count = settings.resolution.pow(2) as usize;
+        let mut field = Self {
+            frame: Arc::new(InteractionFrame::new(Arc::new(settings))),
+            spare: None,
+            ripple: vec![0.0; count],
+            velocity: vec![0.0; count],
+            time: 0.0,
+        };
+        field.compose();
+        Ok(field)
+    }
+
+    /// Shares the most recently composed samples until all readers release them.
+    #[must_use]
+    pub fn frame(&self) -> Arc<InteractionFrame> {
+        self.frame.clone()
+    }
+
+    /// The settings the field was built from.
+    #[must_use]
+    pub fn settings(&self) -> &InteractionSettings {
+        self.frame.settings()
+    }
+
+    /// Stops the placed foam sources. Existing foam keeps fading.
+    pub fn stop_sources(&mut self) {
+        let frame = Arc::make_mut(&mut self.frame);
+        Arc::make_mut(&mut frame.settings).foam_sources.clear();
+    }
+
+    /// The current frame's row-major samples.
+    #[must_use]
+    pub fn texels(&self) -> &[[f32; 4]] {
+        self.frame.texels()
+    }
+
+    /// Changes whenever the samples do.
+    #[must_use]
+    pub fn revision(&self) -> u64 {
+        self.frame.revision()
+    }
+
+    /// Bilinear sample at water-local `p`, zero outside the grid.
+    #[must_use]
+    pub fn sample(&self, p: Vec2) -> InteractionSample {
+        self.frame.sample(p)
+    }
+
+    /// The slope `(dh/dx, dh/dz)` of the added height at `p`.
+    #[must_use]
+    pub fn slope(&self, p: Vec2) -> Vec2 {
+        self.frame.slope(p)
     }
 
     /// Raises (or with a negative `amount` lowers) the ripple surface around `p`.
     /// Samples and render texels include the change after the next [`Self::step`].
     pub fn disturb(&mut self, p: Vec2, radius: f32, amount: f32) {
         if p.is_finite() && radius.is_finite() && amount.is_finite() {
-            self.each_near(p, radius, |field, i, w| field.ripple[i] += amount * w);
+            self.frame
+                .settings
+                .each_near(p, radius, |i, w| self.ripple[i] += amount * w);
         }
     }
 
@@ -292,7 +326,7 @@ impl InteractionField {
             return;
         }
         let ahead = velocity / speed * radius * 0.5;
-        let amount = self.settings.body_strength * speed.min(20.0) * dt;
+        let amount = self.frame.settings.body_strength * speed.min(20.0) * dt;
         self.disturb(p + ahead, radius, amount);
         self.disturb(p - ahead, radius, -amount);
     }
@@ -305,20 +339,21 @@ impl InteractionField {
         }
         let dt = dt.min(0.25);
         self.step_ripples(dt);
-        self.step_foam(dt, breaking);
+        self.advance_foam(dt);
+        Arc::make_mut(&mut self.frame).add_foam(dt, breaking);
         self.time += f64::from(dt);
         self.compose();
     }
 
     fn step_ripples(&mut self, dt: f32) {
-        let n = self.settings.resolution as usize;
-        let cell = self.cell();
-        let speed = self.settings.wave_speed;
+        let n = self.frame.settings.resolution as usize;
+        let cell = self.frame.settings.cell();
+        let speed = self.frame.settings.wave_speed;
         let steps = (speed * dt / (COURANT * cell.min_element()))
             .ceil()
             .max(1.0) as u32;
         let h = dt / steps as f32;
-        let decay = (-self.settings.damping * h).exp();
+        let decay = (-self.frame.settings.damping * h).exp();
         let inverse = Vec2::ONE / (cell * cell);
         for _ in 0..steps {
             for z in 0..n {
@@ -341,84 +376,48 @@ impl InteractionField {
         }
     }
 
-    fn step_foam(&mut self, dt: f32, breaking: impl Fn(Vec2) -> f32) {
-        let surface = (-dt / self.settings.foam_seconds).exp();
-        let deep = (-dt / self.settings.deep_foam_seconds).exp();
-        for texel in &mut self.texels {
-            texel[1] *= surface;
-            texel[2] *= deep;
-        }
-        for source in self.settings.foam_sources.clone() {
-            self.each_near(Vec2::from(source.center), source.radius, |field, i, w| {
-                let added = source.rate * dt * w;
-                let texel = &mut field.texels[i];
-                texel[1] = (texel[1] + added * (1.0 - source.deep)).min(1.0);
-                texel[2] = (texel[2] + added * source.deep).min(1.0);
-            });
-        }
-        if self.settings.breaking_foam > 0.0 {
-            for i in 0..self.texels.len() {
-                let added =
-                    breaking(self.position(i)).clamp(0.0, 1.0) * self.settings.breaking_foam * dt;
-                let texel = &mut self.texels[i];
-                texel[1] = (texel[1] + added).min(1.0);
-                texel[2] = (texel[2] + added * 0.5).min(1.0);
+    fn advance_foam(&mut self, dt: f32) {
+        let surface = (-dt / self.frame.settings.foam_seconds).exp();
+        let deep = (-dt / self.frame.settings.deep_foam_seconds).exp();
+        if let Some(current) = Arc::get_mut(&mut self.frame) {
+            for texel in &mut current.texels {
+                texel[1] *= surface;
+                texel[2] *= deep;
             }
+            return;
         }
+
+        // A renderer still owns the current samples. Recycle the previous buffer
+        // once released. Only decayed foam carries over, heights are recomputed.
+        let mut next = self
+            .spare
+            .take()
+            .filter(|frame| Arc::strong_count(frame) == 1)
+            .unwrap_or_else(|| Arc::new(InteractionFrame::new(self.frame.settings.clone())));
+        let output = Arc::make_mut(&mut next);
+        output.settings = self.frame.settings.clone();
+        output.revision = self.frame.revision;
+        for (new, old) in output.texels.iter_mut().zip(&self.frame.texels) {
+            new[1] = old[1] * surface;
+            new[2] = old[2] * deep;
+        }
+        self.spare = Some(std::mem::replace(&mut self.frame, next));
     }
 
     /// Writes the heights (ripples plus deformers) into the texels.
     fn compose(&mut self) {
-        for i in 0..self.texels.len() {
-            let p = self.position(i);
-            let deformed: f32 = self
+        let frame = Arc::make_mut(&mut self.frame);
+        for (i, texel) in frame.texels.iter_mut().enumerate() {
+            let p = frame.settings.position(i);
+            let deformed: f32 = frame
                 .settings
                 .deformers
                 .iter()
                 .map(|d| d.height_validated(p, self.time))
                 .sum();
-            self.texels[i][0] = self.ripple[i] + deformed;
+            texel[0] = self.ripple[i] + deformed;
         }
-        self.revision += 1;
-    }
-
-    /// Bilinear sample at water-local `p`; nothing outside the grid. `water.wgsl`
-    /// (`field_sample`) computes the same.
-    #[must_use]
-    pub fn sample(&self, p: Vec2) -> InteractionSample {
-        if !p.is_finite() {
-            return InteractionSample::default();
-        }
-        let n = self.settings.resolution as usize;
-        let at = (p - self.corner()) / self.cell();
-        if !(at.min_element() >= 0.0 && at.max_element() <= n as f32) {
-            return InteractionSample::default();
-        }
-        let at = (at - Vec2::splat(0.5)).clamp(Vec2::ZERO, Vec2::splat(n as f32 - 1.0));
-        let (x, z) = (at.x as usize, at.y as usize);
-        let f = at - Vec2::new(x as f32, z as f32);
-        let texel = |x: usize, z: usize, c: usize| self.texels[z.min(n - 1) * n + x.min(n - 1)][c];
-        let value = |c: usize| {
-            let top = texel(x, z, c) + (texel(x + 1, z, c) - texel(x, z, c)) * f.x;
-            let bottom = texel(x, z + 1, c) + (texel(x + 1, z + 1, c) - texel(x, z + 1, c)) * f.x;
-            top + (bottom - top) * f.y
-        };
-        InteractionSample {
-            height: value(0),
-            foam: value(1),
-            deep_foam: value(2),
-        }
-    }
-
-    /// The slope `(dh/dx, dh/dz)` of the added height at `p`.
-    #[must_use]
-    pub fn slope(&self, p: Vec2) -> Vec2 {
-        let cell = self.cell();
-        let h = |d: Vec2| self.sample(p + d).height;
-        Vec2::new(
-            (h(Vec2::new(cell.x, 0.0)) - h(Vec2::new(-cell.x, 0.0))) / (2.0 * cell.x),
-            (h(Vec2::new(0.0, cell.y)) - h(Vec2::new(0.0, -cell.y))) / (2.0 * cell.y),
-        )
+        frame.revision += 1;
     }
 }
 

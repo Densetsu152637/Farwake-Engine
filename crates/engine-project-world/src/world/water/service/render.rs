@@ -58,7 +58,11 @@ pub fn update_water_render(world: &mut World) -> Result<()> {
         };
         set.items
             .extend(draw_body(world, &ground, entity, &mut body, gpu_installed));
-        if !body.effects.is_off() {
+        if let Some(field) = &body.interaction {
+            let mut output = (*body.effects).clone();
+            output.interaction = Some(field.frame());
+            effects.bodies.insert(body.id.clone(), Arc::new(output));
+        } else if !body.effects.is_off() {
             effects.bodies.insert(body.id.clone(), body.effects.clone());
         }
         world.resource_mut::<Waters>().bodies.insert(entity, body);

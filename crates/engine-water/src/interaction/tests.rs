@@ -51,6 +51,54 @@ fn distant_finite_disturbances_leave_the_grid_unchanged_but_the_last_cell_is_liv
 }
 
 #[test]
+fn retained_frames_share_settings_but_never_live_solver_storage() {
+    let mut field = InteractionField::new(InteractionSettings {
+        foam_sources: vec![FoamSource::default()],
+        deformers: vec![Deformer {
+            texture: Some(DeformerTexture {
+                width: 1,
+                height: 1,
+                values: vec![0.5],
+            }),
+            ..Deformer::default()
+        }],
+        ..settings()
+    })
+    .unwrap();
+    let solver = (field.ripple.as_ptr(), field.velocity.as_ptr());
+    let first = field.frame();
+    let initial = first.texels().to_vec();
+    let first_buffer = first.texels().as_ptr();
+    field.disturb(Vec2::ZERO, 2.0, 0.25);
+    field.step(1.0 / 30.0, calm);
+    let second = field.frame();
+    assert_ne!(first_buffer, second.texels().as_ptr());
+    assert!(std::ptr::eq(first.settings(), second.settings()));
+    assert_eq!(first.texels(), initial);
+    assert_eq!(first.sample(Vec2::ZERO).foam, 0.0);
+    let foam = second.sample(Vec2::ZERO).foam;
+    assert!(foam > 0.0);
+    drop(first);
+
+    field.step(1.0 / 30.0, calm);
+    assert_eq!(
+        first_buffer,
+        field.texels().as_ptr(),
+        "released frame was not reused"
+    );
+    assert_eq!(solver, (field.ripple.as_ptr(), field.velocity.as_ptr()));
+    assert_eq!(second.sample(Vec2::ZERO).foam, foam);
+    assert!(field.sample(Vec2::ZERO).foam > foam);
+    let stable = field.texels().as_ptr();
+    field.step(1.0 / 30.0, calm);
+    assert_eq!(
+        field.texels().as_ptr(),
+        stable,
+        "exclusive frame should update in place"
+    );
+}
+
+#[test]
 fn standalone_height_validates_the_texture_and_query() {
     let textured = |texture| Deformer {
         amplitude: 2.0,

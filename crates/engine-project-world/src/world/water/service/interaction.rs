@@ -5,7 +5,6 @@ use crate::simulation::physics::{self, PhysicsBody3D, Shape};
 use bevy_ecs::prelude::*;
 use engine_water::InteractionField;
 use glam::{Mat3, Mat4, Vec2, Vec3};
-use std::sync::Arc;
 
 /// Simulated pose and motion, with the collider's authored dimensions.
 struct Mover<'a> {
@@ -118,7 +117,7 @@ pub(super) fn step_interaction(world: &mut World, dt: f32) {
             let Some(mut field) = body.interaction.take() else {
                 continue;
             };
-            step_body(&waters.ground, body, Arc::make_mut(&mut field), &movers, dt);
+            step_body(&waters.ground, body, &mut field, &movers, dt);
             body.interaction = Some(field);
         }
     });

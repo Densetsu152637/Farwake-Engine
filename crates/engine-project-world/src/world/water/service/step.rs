@@ -76,8 +76,7 @@ fn build(component: &WaterBodyComponent, id: String, revision: u64) -> Result<Bo
         _ => None,
     };
     let interaction = if component.interaction.enabled {
-        let field = InteractionField::new(component.interaction.clone()).map_err(mapped)?;
-        Some(Arc::new(field))
+        Some(InteractionField::new(component.interaction.clone()).map_err(mapped)?)
     } else {
         None
     };
@@ -142,10 +141,7 @@ fn advance(body: &mut Body, clock: &WaterClock) -> Result<()> {
 /// Builds or refreshes one water body for this tick.
 #[allow(clippy::expect_used)] // Invariant: the owner list holds water bodies; the body is built above.
 fn update_body(world: &mut World, clock: &WaterClock, id: String, entity: Entity) -> Result<()> {
-    let component = world
-        .get::<WaterBodyComponent>(entity)
-        .cloned()
-        .expect("filtered");
+    let component = world.get::<WaterBodyComponent>(entity).expect("filtered");
     let m = matrix(world, entity)?;
     if !m.is_finite() || m.determinant().abs() < 1.0e-12 {
         return Err(invalid(
@@ -153,15 +149,17 @@ fn update_body(world: &mut World, clock: &WaterClock, id: String, entity: Entity
             format!("{id}: singular transform"),
         ));
     }
-    let mut waters = world.resource_mut::<Waters>();
+    let waters = world.resource::<Waters>();
     let rebuild = waters
         .bodies
         .get(&entity)
-        .is_none_or(|b| b.component != component || b.id != id);
-    if rebuild {
-        waters.revisions += 1;
-        let revision = waters.revisions;
-        let mut body = build(&component, id, revision)?;
+        .is_none_or(|b| &b.component != component || b.id != id);
+    let replacement = rebuild
+        .then(|| build(component, id, waters.revisions + 1))
+        .transpose()?;
+    let mut waters = world.resource_mut::<Waters>();
+    if let Some(mut body) = replacement {
+        waters.revisions = body.revision;
         if let Some(old) = waters.bodies.remove(&entity) {
             body.mesh = old.mesh;
         }
