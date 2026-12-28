@@ -182,11 +182,14 @@ fn the_current_dry_volume_blocks_cargo_wakes_but_the_hulls_own_volume_does_not()
 
 #[test]
 fn wakes_follow_the_selected_or_highest_lake_and_skip_dry_caves() {
-    for (selection, dry, expected) in [
-        ("lower", false, [true, false]),
-        ("", false, [false, true]),
-        ("", true, [true, false]),
-        ("upper", true, [false, false]),
+    for (selection, dry, height, expected) in [
+        ("lower", false, 0.25, [true, false]),
+        ("", false, 0.25, [false, true]),
+        ("", true, 0.25, [true, false]),
+        ("upper", true, 0.25, [false, false]),
+        // The upper surface is wet, but too far above the boat to wake.
+        ("", true, 5.0, [true, false]),
+        ("upper", true, 5.0, [false, false]),
     ] {
         let mut world = physics_world();
         let (body, mut buoyant) = floating_box([3.0, 0.0, 0.0]);
@@ -196,10 +199,11 @@ fn wakes_follow_the_selected_or_highest_lake_and_skip_dry_caves() {
             .spawn((id("lower"), Transform::default(), active_pond(vec![])))
             .id();
         let transform = Transform {
-            position: [0.0, 0.25, 0.0],
+            position: [0.0, height, 0.0],
             ..Transform::default()
         };
         let cave = WaterExclusion {
+            center: [0.0, -height, 0.0],
             half_extent: [1.0; 3],
             ..WaterExclusion::default()
         };
@@ -211,7 +215,7 @@ fn wakes_follow_the_selected_or_highest_lake_and_skip_dry_caves() {
         assert_eq!(
             [disturbed(&world, lower), disturbed(&world, upper)],
             expected,
-            "selection {selection:?}, upper lake dry {dry}"
+            "selection {selection:?}, dry cave {dry}, upper surface {height}"
         );
     }
 }
@@ -338,6 +342,62 @@ fn foaming_river(points: usize, subdivisions: u32, resolution: u32) -> WaterBody
         ..GerstnerWave::default()
     }];
     river
+}
+
+#[test]
+fn folded_fft_at_zero_threshold_leaves_persistent_surface_and_deep_foam() {
+    let mut world = World::new();
+    install(&mut world);
+    let mut pond = active_pond(vec![]);
+    pond.waves.model = WaveModel::Fft;
+    pond.waves.fft.resolution = 32;
+    pond.waves.fft.patch_length = 16.0;
+    pond.waves.fft.amplitude = 100.0;
+    pond.waves.fft.choppiness = 2.0;
+    pond.waves.fft.seed = 1;
+    pond.optics.foam_threshold = 0.0;
+    pond.interaction.breaking_foam = 6.0;
+    let water = world.spawn((id("surf"), Transform::default(), pond)).id();
+    step_water(&mut world, 1.0 / 60.0).unwrap();
+    let mut waters = world.resource_mut::<Waters>();
+    let body = waters.bodies.get_mut(&water).unwrap();
+    // Pick an actual folded crest at a cell centre in the 16 m, 32² interaction grid.
+    let cell = (0..32 * 32)
+        .find(|i| {
+            let at = glam::Vec2::new((i % 32) as f32, (i / 32) as f32) * 0.5 - 7.75;
+            let sample = body.surface.sample(at, &engine_water::NoGround).unwrap();
+            sample.determinant <= 0.0 && sample.crest_foam == 1.0
+        })
+        .expect("the seeded FFT patch must fold at a sampled position");
+    let field = body.interaction.as_mut().unwrap();
+    let before = field.texels()[cell];
+    assert!(
+        before[1] > 0.0 && before[2] > 0.0,
+        "missing foam {before:?}"
+    );
+    // Remove the crest input. Each layer must survive and decay independently.
+    field.step(1.0 / 60.0, |_| 0.0);
+    let after = field.texels()[cell];
+    for layer in [1, 2] {
+        assert!(
+            after[layer] > 0.0 && after[layer] < before[layer],
+            "{before:?} -> {after:?}"
+        );
+    }
+}
+
+#[test]
+fn choppy_fft_at_zero_threshold_still_obeys_the_river_foam_limit() {
+    use super::super::interaction::sample_crests;
+
+    let mut river = foaming_river(3, 64, 256);
+    river.waves.model = WaveModel::Fft;
+    river.optics.foam_threshold = 0.0;
+    assert!(sample_crests(&river).is_err());
+    river.river.subdivisions = 32;
+    assert!(sample_crests(&river).unwrap());
+    river.waves.fft.choppiness = 0.0;
+    assert!(!sample_crests(&river).unwrap());
 }
 
 #[test]
