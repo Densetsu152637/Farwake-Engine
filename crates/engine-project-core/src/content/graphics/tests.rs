@@ -346,7 +346,7 @@ fn colour_use_in_a_declared_scene_with_a_non_json_suffix_rules_out_bc5() {
     fs::write(
         project.root.join("level.scene"),
         r#"{"schema":1,"scene_id":"level","entities":[{"id":"plane","name":"Plane",
-            "components":{"Sprite":{"texture":"normal"}}}]}"#,
+            "components":{"Transform":{"position":[0,0,0]},"SpriteRenderer":{"texture":"normal"}}}]}"#,
     )
     .unwrap();
     let mut manifest: serde_json::Value =
@@ -368,6 +368,23 @@ fn colour_use_in_a_declared_scene_with_a_non_json_suffix_rules_out_bc5() {
         Pack::open(&project, "normal").unwrap().layout(),
         Layout::Bc7 { .. }
     ));
+}
+
+#[test]
+fn only_direct_normal_values_and_real_manifest_declarations_qualify_for_bc5() {
+    let (_dir, project) = block_fixture();
+    for other in [
+        r#"{"kind":"metadata","path":"preview","id":"normal"}"#,
+        r#"{"normal_texture":["normal"]}"#,
+        r#"{"texture":"normal""#,
+    ] {
+        fs::write(project.root.join("other.json"), other).unwrap();
+        assert_eq!(
+            measure(&project, "normal").unwrap().unwrap().format,
+            BlockFormat::Bc7,
+            "{other}"
+        );
+    }
 }
 
 #[test]
