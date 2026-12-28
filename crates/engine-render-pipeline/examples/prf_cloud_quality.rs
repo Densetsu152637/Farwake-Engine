@@ -115,8 +115,9 @@ impl PipelineFeature for Marker {
             Self::Start(_) => FeatureDescriptor::new("measure.start", Stage::OpaqueEffects)
                 .after(names::SSR)
                 .before(CLOUDS_FEATURE),
-            Self::End(_) => FeatureDescriptor::new("measure.end", Stage::OpaqueEffects)
-                .after(CLOUDS_FEATURE),
+            Self::End(_) => {
+                FeatureDescriptor::new("measure.end", Stage::OpaqueEffects).after(CLOUDS_FEATURE)
+            }
         }
     }
 
@@ -125,14 +126,17 @@ impl PipelineFeature for Marker {
             Self::Start(timer) => (timer, None, Some(0)),
             Self::End(timer) => (timer, Some(1), None),
         };
-        drop(ctx.encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
-            label: Some("cloud timer"),
-            timestamp_writes: Some(wgpu::ComputePassTimestampWrites {
-                query_set: &timer.queries,
-                beginning_of_pass_write_index: beginning,
-                end_of_pass_write_index: end,
-            }),
-        }));
+        drop(
+            ctx.encoder
+                .begin_compute_pass(&wgpu::ComputePassDescriptor {
+                    label: Some("cloud timer"),
+                    timestamp_writes: Some(wgpu::ComputePassTimestampWrites {
+                        query_set: &timer.queries,
+                        beginning_of_pass_write_index: beginning,
+                        end_of_pass_write_index: end,
+                    }),
+                }),
+        );
         if beginning.is_some() {
             ctx.encoder
                 .resolve_query_set(&timer.queries, 0..2, &timer.resolve, 0);
@@ -145,7 +149,11 @@ impl PipelineFeature for Marker {
 
 impl Timer {
     fn install(gpu: &GpuContext, pipeline: &mut ScenePipeline) -> BoxResult<Option<Self>> {
-        if !gpu.device.features().contains(wgpu::Features::TIMESTAMP_QUERY) {
+        if !gpu
+            .device
+            .features()
+            .contains(wgpu::Features::TIMESTAMP_QUERY)
+        {
             return Ok(None);
         }
         let buffer = |usage| {
@@ -371,7 +379,11 @@ impl Bench {
             let time = f64::from(frame) / 60.0;
             self.clouds.set(
                 id,
-                Some(CloudFrame::new(settings, camera.as_dvec3().to_array(), time)?),
+                Some(CloudFrame::new(
+                    settings,
+                    camera.as_dvec3().to_array(),
+                    time,
+                )?),
             )?;
             self.pipeline.render_view(
                 &SceneFrame {
