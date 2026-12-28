@@ -9,11 +9,7 @@ use std::sync::Arc;
 /// singular transform, invalid wave setup or `water.interaction.river_foam_budget`), if it was.
 /// Skipped bodies do not fail the tick.
 pub fn failure(world: &World, entity: Entity) -> Option<String> {
-    world
-        .get_resource::<Waters>()?
-        .failures
-        .get(&entity)
-        .cloned()
+    super::body_error(world, entity).map(ToString::to_string)
 }
 
 fn query_body(

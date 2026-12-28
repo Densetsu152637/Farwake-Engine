@@ -208,9 +208,11 @@ pub fn step_water(world: &mut World, dt: f32) -> Result<()> {
         for (id, entity) in owners.split_off(MAX_WATER_BODIES) {
             failures.insert(
                 entity,
-                format!(
-                    "water.capacity: At most {MAX_WATER_BODIES} engine.WaterBody entities; \
-                     `{id}` is ignored"
+                invalid(
+                    "water.capacity",
+                    format!(
+                        "At most {MAX_WATER_BODIES} engine.WaterBody entities; `{id}` is ignored"
+                    ),
                 ),
             );
         }
@@ -234,7 +236,7 @@ pub fn step_water(world: &mut World, dt: f32) -> Result<()> {
     let ground = snapshot_ground(world);
     for (id, entity) in owners {
         if let Err(error) = update_body(world, &clock, id, entity) {
-            failures.insert(entity, error.to_string());
+            failures.insert(entity, error);
             // A body that cannot be updated is not queried with stale state either.
             if let Some(body) = world.resource_mut::<Waters>().bodies.remove(&entity)
                 && let Some(mesh) = body.mesh
@@ -247,7 +249,11 @@ pub fn step_water(world: &mut World, dt: f32) -> Result<()> {
         let previous = &world.resource::<Waters>().failures;
         failures
             .iter()
-            .filter(|(entity, message)| previous.get(*entity) != Some(message))
+            .filter(|(entity, error)| {
+                previous
+                    .get(*entity)
+                    .is_none_or(|old| old.diagnostics != error.diagnostics)
+            })
             .map(|(entity, message)| format!("water entity:{}: {message}", entity.to_bits()))
             .collect()
     };

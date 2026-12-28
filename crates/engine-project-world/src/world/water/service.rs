@@ -227,7 +227,12 @@ pub struct Waters {
     revisions: u64,
     /// Water bodies skipped by the last tick and why (more than [`MAX_WATER_BODIES`] bodies, a
     /// singular transform, an invalid wave setup). The rest of the world keeps ticking.
-    failures: BTreeMap<Entity, String>,
+    failures: BTreeMap<Entity, crate::Error>,
+}
+
+/// Keep the original diagnostic for an explicitly selected headless query.
+pub(super) fn body_error(world: &World, entity: Entity) -> Option<&crate::Error> {
+    world.get_resource::<Waters>()?.failures.get(&entity)
 }
 
 /// Terrain heights snapshot for shoreline attenuation (world space).

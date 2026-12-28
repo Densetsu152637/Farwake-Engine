@@ -373,6 +373,46 @@ fn river_foam_budget_includes_the_limit_and_skips_inactive_crest_sampling() {
 }
 
 #[test]
+fn a_skipped_river_reports_one_error_and_recovers_after_reducing_the_grid() {
+    use crate::runtime::RuntimeLog;
+    use crate::world::water::sample_world;
+
+    let mut world = World::new();
+    install(&mut world);
+    world.insert_resource(RuntimeLog::default());
+    let large = world
+        .spawn((
+            id("large"),
+            Transform::default(),
+            foaming_river(10, 32, 128),
+        ))
+        .id();
+    world.spawn((id("other"), Transform::default(), lake(vec![])));
+    for _ in 0..2 {
+        step_water(&mut world, 1.0 / 60.0).unwrap();
+    }
+    let log = &world.resource::<RuntimeLog>().0;
+    assert_eq!(log.len(), 1, "{log:?}");
+    let code = "water.interaction.river_foam_budget";
+    assert!(log[0].contains(code));
+    let error = sample_world(&world, 2, &[], Some("large")).unwrap_err();
+    assert_eq!(error.diagnostics[0].code, code);
+    let valid = sample_world(&world, 2, &[], None).unwrap();
+    assert_eq!(valid.bodies.len(), 1);
+    assert_eq!(valid.bodies[0].id, "other");
+
+    world
+        .get_mut::<WaterBodyComponent>(large)
+        .unwrap()
+        .interaction
+        .resolution = 16;
+    step_water(&mut world, 1.0 / 60.0).unwrap();
+    assert!(failure(&world, large).is_none());
+    let recovered = sample_world(&world, 3, &[], Some("large")).unwrap();
+    assert!(recovered.bodies.iter().any(|b| b.id == "large"));
+}
+
+#[test]
 fn oversized_river_crest_work_is_reported_while_small_breakers_still_emit_foam() {
     let mut world = World::new();
     install(&mut world);
