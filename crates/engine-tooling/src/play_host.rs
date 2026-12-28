@@ -17,8 +17,12 @@ use std::sync::{
 };
 use std::thread;
 
+pub(crate) mod channel;
 #[cfg(feature = "lightmap")]
 mod lightmap;
+
+use crate::runtime_entry::play_channel::ChannelError;
+use serde_json::Value;
 
 /// Builds the edited project natively and runs it for the editor. With the feature `lightmap` it
 /// also bakes the lightmaps of the project.
@@ -39,6 +43,7 @@ pub struct NativePlayHost {
     target_dir: Option<PathBuf>,
     reloading: bool,
     terminal: Option<PlayStatus>,
+    accepted: channel::Accepted,
     #[cfg(feature = "lightmap")]
     lightmaps: lightmap::LightmapTask,
 }
@@ -68,6 +73,7 @@ impl NativePlayHost {
             target_dir: std::env::var_os("ENGINE_NATIVE_TARGET_DIR").map(PathBuf::from),
             reloading: false,
             terminal: None,
+            accepted: channel::Accepted::default(),
             #[cfg(feature = "lightmap")]
             lightmaps: lightmap::LightmapTask::default(),
         }
@@ -90,6 +96,7 @@ impl NativePlayHost {
         self.cancel = cancel.clone();
         let mode = self.mode;
         let target_dir = self.target_dir.clone();
+        let accepted = self.accepted.clone();
         self.worker = Some(thread::spawn(move || {
             let (mut compiler, request) = compile_request_with(&project, target_dir)?;
             let artifact = compiler.compile(&request, &cancel)?;
@@ -110,7 +117,14 @@ impl NativePlayHost {
             if mode == PlayMode::Headless {
                 arguments.push("--headless".into());
             }
-            RunningGeneration::prepare(artifact, &arguments, &cancel).map_err(Into::into)
+            RunningGeneration::prepare_with_channel(
+                artifact,
+                &arguments,
+                &cancel,
+                accepted,
+                std::io::stdout(),
+            )
+            .map_err(Into::into)
         }));
     }
 
@@ -332,6 +346,31 @@ impl PlayHost for NativePlayHost {
             success: true,
             message: "Stopped".into(),
         }))
+    }
+    fn offers_play_channel(&self) -> bool {
+        true
+    }
+    fn send_play_message(&mut self, kind: &str, body: Value) -> Result<u64> {
+        let link = self
+            .active
+            .as_mut()
+            .and_then(RunningGeneration::channel_mut);
+        Ok(link.ok_or(ChannelError::NotRunning)?.send(kind, body)?)
+    }
+    fn listen_play_messages(&mut self, kind: &str) -> Result<()> {
+        Ok(self.accepted.insert(kind)?)
+    }
+    fn receive_play_message(&mut self) -> Result<Option<(String, u64, Value)>> {
+        let Some(link) = self
+            .active
+            .as_mut()
+            .and_then(RunningGeneration::channel_mut)
+        else {
+            return Ok(None);
+        };
+        Ok(link
+            .receive()?
+            .map(|message| (message.kind, message.id, message.body)))
     }
     // Without the feature the defaults of the trait say that there is no baker.
     #[cfg(feature = "lightmap")]

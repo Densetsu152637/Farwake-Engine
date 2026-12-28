@@ -67,6 +67,10 @@ lifecycle events, unsaved replacement positions, failed compilation preserving t
 old game, and separate private save directories. See
 [Native hot reload](editor-hot-reload.md) for the exact replacement boundary.
 
+## Play channel
+
+Editor play carries a bounded message channel to the running game over its standard streams (`EditorController::send_play_message` and `receive_play_message`; games answer with `engine_tooling::runtime_entry::play_channel`). Plain runs and packaged games have none.
+
 ## Verification
 
 ```text

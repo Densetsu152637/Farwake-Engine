@@ -12,6 +12,7 @@ use crate::EditorError;
 mod document;
 mod features;
 mod lightmap;
+mod play_channel;
 mod play_session;
 mod scene_safety;
 mod selection;
@@ -93,6 +94,38 @@ pub trait PlayHost {
     fn capability(&mut self, kind: TypeId) -> Option<&mut dyn Any> {
         let _ = kind;
         None
+    }
+    /// Whether this host has a message channel to the running game. A host that says no keeps the
+    /// defaults of the three methods below.
+    fn offers_play_channel(&self) -> bool {
+        false
+    }
+    /// Queues a request of `kind` to the running game and returns its number without waiting.
+    ///
+    /// # Errors
+    ///
+    /// Returns the host's refusal; the default refuses every message.
+    fn send_play_message(&mut self, kind: &str, body: serde_json::Value) -> Result<u64> {
+        let _ = (kind, body);
+        Err(EditorError::PlayState("this host has no play channel").into())
+    }
+    /// Accepts the events of `kind` from the game.
+    ///
+    /// # Errors
+    ///
+    /// Returns the host's refusal; the default has no channel.
+    fn listen_play_messages(&mut self, kind: &str) -> Result<()> {
+        let _ = kind;
+        Err(EditorError::PlayState("this host has no play channel").into())
+    }
+    /// The next message of the game as kind, request number (0 for an event) and body, without
+    /// waiting.
+    ///
+    /// # Errors
+    ///
+    /// Returns the host's report of lost messages.
+    fn receive_play_message(&mut self) -> Result<Option<(String, u64, serde_json::Value)>> {
+        Ok(None)
     }
     /// Whether this host can bake lightmaps. A host that says no gets none of the calls below, and
     /// the editor does not show the action.
