@@ -4,6 +4,7 @@ mod compile;
 mod constraints;
 mod custom;
 mod filter;
+mod humanoid;
 mod machine;
 mod rig;
 mod runtime;

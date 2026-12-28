@@ -1,6 +1,7 @@
 //! Animation, skinning and the sequencer, one module per subject.
 
 mod animation_graph;
+mod animation_humanoid;
 mod animation_ik;
 mod animation_retarget;
 mod imported_animation;

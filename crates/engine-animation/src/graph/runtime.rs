@@ -1,10 +1,11 @@
 use super::compile::{Node, valid_parameter};
 use super::filter::{Filter, FilterContext, Rig};
 use super::machine::{self, State, StateEvent};
-use super::{Graph, GraphRigs, PoseContext, PoseNode};
+use super::{Graph, GraphRigs, GroundProbe, PoseContext, PoseNode};
 use crate::error::{Error, Result, ensure};
 use crate::{
-    Clip, ClipEvent, LocalPose, Skeleton, Vec3, blend_poses, ik::TwoBone, retarget::RetargetMap,
+    Clip, ClipEvent, LocalPose, Mat4, Skeleton, Vec3, blend_poses, ik::TwoBone,
+    retarget::RetargetMap,
 };
 use serde_json::Value;
 use std::{
@@ -179,7 +180,7 @@ impl GraphPlayer {
             consumed: BTreeSet::new(),
         };
         player.set_parameters(parameters)?;
-        player.evaluate(0., false)?;
+        player.evaluate(0., false, Mat4::IDENTITY, None)?;
         Ok(player)
     }
     /// The output pose of the last evaluation.
@@ -247,13 +248,39 @@ impl GraphPlayer {
     /// [`Error::Overflow`] when a clip clock or pose overflows, and [`Error::Capacity`]
     /// past 4096 events.
     pub fn update(&mut self, dt: f32) -> Result<Vec<GraphEvent>> {
+        self.update_in_world(dt, Mat4::IDENTITY, None)
+    }
+    /// [`update`](Self::update) for a rig that stands in a world: `world` takes skeleton space
+    /// to world space, so locked feet and spring chains react to the owner's motion, and
+    /// `ground` answers the foot traces of grounding nodes in skeleton space.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`update`](Self::update), and [`Error::Invalid`] when `world` is
+    /// non-finite or singular.
+    pub fn update_in_world(
+        &mut self,
+        dt: f32,
+        world: Mat4,
+        ground: Option<&GroundProbe<'_>>,
+    ) -> Result<Vec<GraphEvent>> {
         ensure!(
             dt.is_finite() && (0.0..=60.).contains(&dt),
             "invalid animation timestep"
         );
-        self.evaluate(dt, true)
+        ensure!(
+            world.is_finite() && world.determinant().abs() > 1e-12,
+            "invalid animation world transform"
+        );
+        self.evaluate(dt, true, world, ground)
     }
-    fn evaluate(&mut self, dt: f32, transition: bool) -> Result<Vec<GraphEvent>> {
+    fn evaluate(
+        &mut self,
+        dt: f32,
+        transition: bool,
+        world: Mat4,
+        ground: Option<&GroundProbe<'_>>,
+    ) -> Result<Vec<GraphEvent>> {
         let mut states = self.states.clone();
         let step = transition.then(|| {
             machine::step(
@@ -285,7 +312,12 @@ impl GraphPlayer {
                 continue;
             }
             let mut inputs = Vec::new();
-            let frame = Frame { poses: &poses, dt };
+            let frame = Frame {
+                poses: &poses,
+                dt,
+                world,
+                ground,
+            };
             let pose = self.node_pose(i, &mut states[i], &frame, &mut inputs)?;
             for (input, weight) in inputs {
                 if weight > 0. {
@@ -434,7 +466,7 @@ impl GraphPlayer {
             }
             Node::Filter { input, filter } => {
                 inputs.push((*input, 1.));
-                self.filtered(filter.as_ref(), &poses[*input], state, frame.dt)?
+                self.filtered(filter.as_ref(), &poses[*input], state, frame)?
             }
             Node::Custom {
                 inputs: sources,
@@ -471,16 +503,16 @@ impl GraphPlayer {
         filter: &dyn Filter,
         input: &[LocalPose],
         state: &mut State,
-        dt: f32,
+        frame: &Frame<'_>,
     ) -> Result<Vec<LocalPose>> {
         let mut pose = input.to_vec();
         let context = FilterContext {
             rig: Rig(self.skeleton.as_deref()),
             rest: &self.rest,
             parameters: &self.parameters,
-            dt,
-            world: glam::Mat4::IDENTITY,
-            ground: None,
+            dt: frame.dt,
+            world: frame.world,
+            ground: frame.ground,
         };
         filter.apply(&context, &mut pose, &mut state.memory)?;
         for joint in &pose {
@@ -535,6 +567,8 @@ fn initial_states(graph: &Graph, rig: Rig<'_>, rest: &[LocalPose]) -> Result<Vec
 struct Frame<'a> {
     poses: &'a [Vec<LocalPose>],
     dt: f32,
+    world: Mat4,
+    ground: Option<&'a GroundProbe<'a>>,
 }
 fn weighted_pose(poses: &[Vec<LocalPose>], inputs: &[(usize, f32)]) -> Result<Vec<LocalPose>> {
     let mut total = 0.;

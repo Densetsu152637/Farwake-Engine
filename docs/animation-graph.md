@@ -145,6 +145,36 @@ to drop it. A look-at target that falls on the joint changes nothing. Caps repor
 the rig. These nodes require positive uniform scale on the joint and its
 ancestors (bone overrides and twist do not).
 
+## Humanoid IK, grounding and foot locking
+
+`humanoid_ik` changes one `input` pose of a rigged graph. `definition` names the
+chains by joint index: `pelvis`, `head` and the three-joint `left_hand`,
+`right_hand`, `left_foot`, `right_foot` (parent to child). `goals` gives, per
+chain name, a vec3 variable `position`, optional `rotation` (XYZ Euler radians)
+and `hint` (the point an elbow or knee bends toward) and a `weight`. `gaze` is
+`{"target", "weight", "limit", "axis"}` for the head. Positions are in skeleton
+coordinates. A script or native system sets them through the component's
+`parameters`, for example with `engine.component_set`. Non-finite values are
+rejected and leave the pose unchanged; unknown chain names fail validation and
+indices outside the rig fail binding.
+
+`grounding` is off unless the node has it:
+`{"ray_start": 0.5, "ray_length": 0.5, "max_pelvis": 0.3, "max_slope": 1.047,
+"weight": 1, "left_lock": "var", "right_lock": "var"}`. Each foot is traced along
+world down from above its animated ankle. The model's origin plane is the ground
+the animation was authored for: the ankle moves by the height of the hit above
+that plane and turns with the surface normal, and the pelvis lowers to the lowest
+foot, never more than `max_pelvis` and never up. A foot with no hit (or a surface
+steeper than `max_slope`) keeps its animated pose. While a lock variable is true
+the foot holds the world position and rotation it had when the lock began. An
+explicit foot goal replaces grounding for that foot.
+
+A project graph player traces 3D colliders (sensors, its own entity, its bound
+joints and their common parent are skipped). The animation stage runs before
+physics, so a trace is cast in the same update and read in the next one. The
+common parent of the bound joints places the skeleton in the world. A native host
+of `GraphPlayer` passes both through `update_in_world`.
+
 ## Project integration
 
 Attach the built-in component to an entity with Transform:

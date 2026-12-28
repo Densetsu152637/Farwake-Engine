@@ -28,6 +28,7 @@ pub(super) fn compile(
         "rotation_constraint" => Constraint::compile(authored, Channels::Rotation),
         "parent_constraint" => Constraint::compile(authored, Channels::Parent),
         "bone_override" => Override::compile(authored),
+        "humanoid_ik" => super::humanoid::Humanoid::compile(authored),
         _ => return None,
     })
 }

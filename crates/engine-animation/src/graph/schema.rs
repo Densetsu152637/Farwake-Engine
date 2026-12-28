@@ -154,6 +154,13 @@ fn constraint_nodes(registry: NodeTypeRegistry) -> NodeTypeRegistry {
                 .param(optional("axis", json!([1., 0., 0.])))
                 .param(optional("weight", json!(1.))),
         )
+        .with(
+            filter("humanoid_ik")
+                .param(param("definition", ParamType::Json))
+                .param(optional("goals", json!(null)))
+                .param(optional("gaze", json!(null)))
+                .param(optional("grounding", json!(null))),
+        )
         .with(constraint("position_constraint"))
         .with(constraint("rotation_constraint"))
         .with(constraint("parent_constraint"))
