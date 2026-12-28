@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browser Play · Farwake</title>
+  <link rel="stylesheet" href="/play.css">
+  <script defer src="/play.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 36 32" fill="currentColor">
+          <path d="M2 22 18 1l-4 18ZM18 18l4-14 11 16ZM1 26l14-4 20 2-8 6-12-4-13 4Z"/>
+        </svg>
+        <span>Farwake</span>
+        <span class="product">Browser Play</span>
+      </div>
+      <button id="end" disabled>End session</button>
+    </header>
+    <section aria-labelledby="project">
+      <div class="toolbar">
+        <div class="title">
+          <h1 id="project">Local game</h1>
+          <strong role="status" id="state">Connecting</strong>
+        </div>
+        <div class="controls">
+          <button id="play" disabled>
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1 15 8 3 15Z"/></svg>
+            Play
+          </button>
+          <button id="stop" disabled>
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="1"/></svg>
+            Stop
+          </button>
+          <button id="reload" disabled>
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M13 5a5.8 5.8 0 1 0 .5 5M14 1v5H9"/>
+            </svg>
+            Reload
+          </button>
+        </div>
+      </div>
+      <div class="workspace">
+        <canvas width="640" height="360" tabindex="0" aria-label="Game canvas" aria-describedby="hint">
+          Game display requires canvas support.
+        </canvas>
+        <dl>
+          <div><dt>Scene</dt><dd id="scene">—</dd></div>
+          <div><dt>Ticks</dt><dd id="ticks">—</dd></div>
+          <div><dt>Native scripts</dt><dd id="scripts">—</dd></div>
+          <div><dt>Last action</dt><dd id="action">—</dd></div>
+          <div><dt>Pointer</dt><dd id="pointer">—</dd></div>
+        </dl>
+      </div>
+      <p id="error" role="alert"></p>
+      <footer>
+        <p id="hint">Waiting for the local game.</p>
+        <span>Local companion · Rust + wgpu</span>
+      </footer>
+    </section>
+  </main>
+  <dialog aria-labelledby="question">
+    <h2 id="question">End this session?</h2>
+    <p>The game and the local server will close. Start the command again to reconnect.</p>
+    <div class="dialog-actions">
+      <button id="cancel" autofocus>Cancel</button>
+      <button id="confirm">End session</button>
+    </div>
+  </dialog>
+</body>
+</html>

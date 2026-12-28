@@ -226,6 +226,29 @@ impl RunningGeneration {
     /// Returns `process.started` when already started, `process.start` when the control
     /// pipe is closed, or `compiler.io` when writing to it fails.
     pub fn start(&mut self) -> Result<(), BuildFailure> {
+        let stdin = self.release_start_barrier()?;
+        if let Some(channel) = &mut self.channel {
+            channel.attach_input(stdin).map_err(io_error)?;
+        }
+        self.started = true;
+        Ok(())
+    }
+
+    /// Browser Play keeps stdin open so EOF signals the loss of its launcher.
+    /// The editor needs exclusive access to this pipe for play messages.
+    pub(crate) fn start_with_lifetime_pipe(&mut self) -> Result<ChildStdin, BuildFailure> {
+        if self.channel.is_some() {
+            return Err(failure(
+                "process.start",
+                "The editor play channel owns the control pipe",
+            ));
+        }
+        let stdin = self.release_start_barrier()?;
+        self.started = true;
+        Ok(stdin)
+    }
+
+    fn release_start_barrier(&mut self) -> Result<ChildStdin, BuildFailure> {
         if self.started {
             return Err(failure("process.started", "Generation has already started"));
         }
@@ -237,12 +260,9 @@ impl RunningGeneration {
             .write_all(b"start\n")
             .and_then(|()| stdin.flush())
             .map_err(io_error)?;
-        if let Some(channel) = &mut self.channel {
-            channel.attach_input(stdin).map_err(io_error)?;
-        }
-        self.started = true;
-        Ok(())
+        Ok(stdin)
     }
+
     /// The piped standard output of a [`GenerationRole::SingleRun`] generation, once.
     pub fn take_stdout(&mut self) -> Option<ChildStdout> {
         self.stdout.take()

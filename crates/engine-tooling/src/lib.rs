@@ -17,6 +17,7 @@ extern crate self as engine_tooling;
 pub mod arguments;
 pub mod artifacts;
 mod boundary;
+pub mod browser_play;
 pub mod cli;
 pub mod compiler;
 pub mod game_location;

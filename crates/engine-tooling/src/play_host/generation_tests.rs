@@ -42,12 +42,18 @@ fn generation_probe() {
     // Write the observation before readiness so the launcher can't race the write.
     let observed = if nonce.is_some() { "channel" } else { "plain" };
     fs::write(ready.with_file_name("observed"), observed).unwrap();
-    fs::write(ready, b"ready").unwrap();
+    fs::write(&ready, b"ready").unwrap();
     let mut input = io::stdin().lock();
     let mut start = String::new();
     input.read_line(&mut start).unwrap();
     assert_eq!(start, "start\n");
     let Some(nonce) = nonce else {
+        if ready.with_file_name("lifetime").exists() {
+            let mut tail = String::new();
+            input.read_to_string(&mut tail).unwrap();
+            assert_eq!(tail, "launcher");
+            return;
+        }
         assert_eq!(
             input.read(&mut [0]).unwrap(),
             0,
@@ -126,6 +132,40 @@ fn receive(host: &mut NativePlayHost) -> (String, u64, Value) {
         assert!(Instant::now() < deadline, "no message from the probe");
         thread::sleep(Duration::from_millis(5));
     }
+}
+
+#[test]
+fn browser_and_editor_keep_their_own_input_pipe_after_startup() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let cancel = AtomicBool::new(false);
+    fs::write(root.join("lifetime"), b"").unwrap();
+    let mut browser = RunningGeneration::prepare(artifact(root), &arguments(), &cancel).unwrap();
+    let mut pipe = browser.start_with_lifetime_pipe().unwrap();
+    assert_eq!(browser.start().unwrap_err().code, "process.started");
+    pipe.write_all(b"launcher").unwrap();
+    drop(pipe);
+    assert_eq!(browser.stop_with_timeout(TIMEOUT).unwrap().code, Some(0));
+
+    let mut host = NativePlayHost::with_mode(PlayMode::Headless);
+    let mut editor = RunningGeneration::prepare_with_channel(
+        artifact(root),
+        &arguments(),
+        &cancel,
+        host.accepted.clone(),
+        channel::OutputRelay::isolated(io::sink()),
+    )
+    .unwrap();
+    // Refusal must leave the barrier and the channel intact.
+    assert_eq!(
+        editor.start_with_lifetime_pipe().unwrap_err().code,
+        "process.start"
+    );
+    assert_eq!(host.activate(editor), PlayStatus::Running);
+    let id = host.send_play_message(PING_KIND, 23.into()).unwrap();
+    assert_eq!(receive(&mut host), (READY_KIND.into(), 0, Value::Null));
+    assert_eq!(receive(&mut host), (PING_KIND.into(), id, 23.into()));
+    host.stop().unwrap();
 }
 
 #[test]

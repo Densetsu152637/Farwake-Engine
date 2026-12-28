@@ -12,3 +12,4 @@
 | Id | Persona | Goal | Area | Status | Last walked revision |
 | --- | --- | --- | --- | --- | --- |
 | [player-01-text-selection](player/player-01-text-selection.md) | Screen reader user | Replace part of a name | player | written | not walked |
+| [player-02-browser-play](player/player-02-browser-play.md) | Game developer | Play and reload a local game in a browser | player | written | not walked |
