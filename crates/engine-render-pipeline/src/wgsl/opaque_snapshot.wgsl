@@ -1,3 +1,5 @@
+#import engine::lighting
+
 // Separate packed RGBA16F and Depth32F planes. No live attachment is sampled.
 @group(2) @binding(3) var<storage, read> engine_opaque_words: array<u32>;
 

@@ -228,7 +228,7 @@ fn underwater_pipeline(
     })
 }
 
-/// One of the three pipeline constructors above.
+/// A water, shadow or underwater pipeline constructor.
 type PipelineOf =
     fn(&wgpu::Device, &wgpu::PipelineLayout, &wgpu::ShaderModule) -> wgpu::RenderPipeline;
 
@@ -379,6 +379,7 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         bind_group_layouts: &[Some(&setup.layouts.view), Some(&fog_layout)],
         immediate_size: 0,
     });
+    let surface = |create: PipelineOf| (create, &water_layout, &water_module);
     let [
         water,
         separator,
@@ -388,22 +389,10 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         underwater,
     ] = setup.create_concurrently(
         [
-            (water_pipeline as PipelineOf, &water_layout, &water_module),
-            (
-                separator_pipeline as PipelineOf,
-                &water_layout,
-                &water_module,
-            ),
-            (
-                glass_separator_pipeline as PipelineOf,
-                &water_layout,
-                &water_module,
-            ),
-            (
-                uncut_depth_pipeline as PipelineOf,
-                &water_layout,
-                &water_module,
-            ),
+            surface(water_pipeline),
+            surface(separator_pipeline),
+            surface(glass_separator_pipeline),
+            surface(uncut_depth_pipeline),
             (
                 shadow_pipeline as PipelineOf,
                 &shadow_pipeline_layout,
