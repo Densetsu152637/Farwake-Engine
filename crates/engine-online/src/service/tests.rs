@@ -15,7 +15,9 @@ use engine_network::{
 };
 use std::{net::SocketAddr, sync::Mutex};
 
+mod flows;
 mod identity;
+mod versions;
 
 const UNIX: u64 = 1_800_000_000;
 
@@ -682,6 +684,9 @@ fn unknown_and_expired_join_codes_are_typed_and_guessing_is_rate_limited() {
 struct Stub {
     events: Vec<LinkEvent>,
     sent: Vec<(PeerId, Vec<u8>)>,
+    // The flow tests run real requests from peer 2 against a deterministic service.
+    online: Option<Box<Sim>>,
+    hold_replies: bool,
 }
 impl MessageEndpoint for Stub {
     fn transport(&self) -> TransportKind {
@@ -704,9 +709,32 @@ impl MessageEndpoint for Stub {
         payload: &[u8],
     ) -> engine_network::Result<()> {
         self.sent.push((peer, payload.to_vec()));
+        if let Some(sim) = &mut self.online {
+            sim.service.on_message(2, payload, sim.now);
+            for action in sim.service.drain_actions() {
+                match action {
+                    Action::Send { peer: 2, payload } => self.events.push(LinkEvent::Message {
+                        peer,
+                        lane: Lane::SESSION,
+                        delivery: Delivery::ReliableOrdered,
+                        payload,
+                    }),
+                    Action::Disconnect { peer: 2, reason } => {
+                        self.events.push(LinkEvent::Disconnected {
+                            peer,
+                            reason: reason.into(),
+                        })
+                    }
+                    _ => {}
+                }
+            }
+        }
         Ok(())
     }
     fn poll(&mut self, _: PollBudget) -> engine_network::Result<Vec<LinkEvent>> {
+        if self.hold_replies {
+            return Ok(Vec::new());
+        }
         Ok(std::mem::take(&mut self.events))
     }
     fn stats(&self, _: PeerId) -> Option<LinkStats> {
