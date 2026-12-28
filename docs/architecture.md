@@ -269,7 +269,8 @@ entity that does not move costs one change check per tick and no `WorldTransform
 Shader sources of `MeshMaterial`s are read or compiled once per runtime
 (`Runtime::reload_shader_asset` drops one). `Runtime::extract_scene_sprites` extracts only
 the sprite layer, which a presenter keeping a history of past frames needs for every tick;
-`extract_scene_frame` builds the full 3D frame once per presented frame. The
+`extract_scene_frame` builds the full 3D frame, which the desktop runner extracts for the
+ticks it records and reuses until the next one. The
 `runtime_entity_walk` test measures 200,000 such entities against `Runtime::tick` and
 `extract_scene_frame` (see [Testing](testing.md)).
 

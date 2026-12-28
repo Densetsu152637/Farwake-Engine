@@ -137,7 +137,8 @@ pub(super) fn draw(
             cast_shadows: false,
             receive_shadows: false,
             ..Default::default()
-        },
+        }
+        .into(),
         shader: None,
         lightmap: None,
     })

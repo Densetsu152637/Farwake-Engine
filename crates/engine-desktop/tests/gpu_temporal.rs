@@ -67,7 +67,8 @@ fn draw(id: &str, mesh: Arc<Mesh>, position: Vec3) -> MeshDraw3D {
         material: MeshMaterial {
             unlit: true,
             ..Default::default()
-        },
+        }
+        .into(),
         shader: None,
     }
 }

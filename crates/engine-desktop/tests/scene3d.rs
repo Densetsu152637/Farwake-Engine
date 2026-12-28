@@ -75,7 +75,8 @@ fn triangle(id: &str, z: f32, tint: [f32; 4]) -> MeshDraw3D {
             tint,
             unlit: true,
             ..Default::default()
-        },
+        }
+        .into(),
         shader: None,
     }
 }
@@ -229,7 +230,7 @@ fn gpu_scene_depth_lighting_and_custom_shader_produce_pixels() -> anyhow::Result
     s.materials2d.insert(
         "flat".into(),
         MaterialSnapshot {
-            material: draw.material,
+            material: (*draw.material).clone(),
             shader: draw.shader,
         },
     );
@@ -531,5 +532,31 @@ fn material_maps_leave_direct_light_and_emission_unoccluded() -> anyhow::Result<
     );
     s.meshes[0].emissive_texture = Some(texel([0, 0, 255, 0]));
     assert_eq!(sample(&s)?, [0, 0, 255, 255]);
+    Ok(())
+}
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn gpu_a_two_channel_normal_map_lights_like_one_with_its_z_stored() -> anyhow::Result<()> {
+    let mut renderer =
+        OffscreenSprites::wgpu(WgpuBackends::Primary, 64, 64, RenderLimits::default())?;
+    let mut s = scene();
+    s.lights = vec![sun([0.3, 0.0, 1.0], DirectionalLight::default())];
+    s.meshes.push(quad("surface", -3.0, 1.5));
+    s.meshes[0].material.roughness = 1.0;
+    // X is about 0.57; the unit Z that goes with it is about 0.82, stored as 232.
+    s.meshes[0].normal_texture = Some(texel([200, 128, 232, 255]));
+    renderer.render_scene(&s)?;
+    let stored = renderer.read_rgba()?;
+    // What sampling BC5 gives: the same X and Y with blue 0.
+    s.meshes[0].normal_texture = Some(texel([200, 128, 0, 255]));
+    renderer.render_scene(&s)?;
+    let rebuilt = renderer.read_rgba()?;
+    assert!(
+        stored
+            .iter()
+            .zip(&rebuilt)
+            .all(|(a, b)| a.abs_diff(*b) <= 2),
+        "a two-channel normal map must light like the three-channel one"
+    );
     Ok(())
 }

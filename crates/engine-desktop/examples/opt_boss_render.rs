@@ -82,7 +82,8 @@ fn draw(mesh: Arc<Mesh>) -> MeshDraw3D {
             unlit: true,
             cast_shadows: false,
             ..Default::default()
-        },
+        }
+        .into(),
         shader: None,
     }
 }

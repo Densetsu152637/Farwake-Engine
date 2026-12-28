@@ -105,8 +105,8 @@ impl Runtime {
     }
     /// The sprite layer of [`Self::extract_scene_frame`] and nothing else: the 2D draws with
     /// their material and lit textures, without the 3D meshes, lights and post-processing.
-    /// A presenter that keeps a history of past frames' sprites calls this for every tick
-    /// and extracts the full scene frame once per presented frame.
+    /// A presenter that keeps a history of past frames' sprites calls this for the ticks
+    /// whose full scene frame it does not need.
     ///
     /// # Errors
     ///

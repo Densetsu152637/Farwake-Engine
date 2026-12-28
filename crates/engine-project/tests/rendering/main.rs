@@ -1,5 +1,6 @@
 //! Authored rendering settings, imported content and frame extraction, one module per subject.
 
+mod block_textures;
 mod indirect_asset;
 mod lightmap_static;
 mod lights;

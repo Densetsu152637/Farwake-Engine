@@ -1,5 +1,7 @@
 //! The extracted 3D render frame handed to the renderer.
-use super::{Camera3D, FogVolumeInstance3D, MeshLightmap, MeshMaterial, StreamFrame};
+use super::{
+    Camera3D, DrawId, FogVolumeInstance3D, MeshLightmap, MeshMaterial, Shared, StreamFrame,
+};
 use crate::{
     content::{Mesh, Texture},
     runtime::RenderFrame,
@@ -19,7 +21,7 @@ pub struct CameraInstance3D {
 #[derive(Clone, Debug)]
 pub struct MeshDraw3D {
     /// Draw ID.
-    pub id: String,
+    pub id: DrawId,
     /// Mesh geometry.
     pub mesh: Arc<Mesh>,
     /// Base color texture.
@@ -35,7 +37,7 @@ pub struct MeshDraw3D {
     /// Model matrix.
     pub model: [[f32; 4]; 4],
     /// Material parameters.
-    pub material: MeshMaterial,
+    pub material: Shared<MeshMaterial>,
     /// An asset source snapshot, validated by the renderer before submission.
     /// None selects the built-in lit shader.
     pub shader: Option<Arc<str>>,
@@ -125,9 +127,9 @@ pub struct SceneRenderFrame {
     /// 3D mesh draws.
     pub meshes: Vec<MeshDraw3D>,
     /// Draw-ID-keyed options, absent for legacy level-zero direct draws.
-    pub mesh_options: BTreeMap<String, MeshDrawOptions3D>,
+    pub mesh_options: BTreeMap<DrawId, Shared<MeshDrawOptions3D>>,
     /// Opted-in opaque draws keyed by draw ID. Empty selects rigid motion.
-    pub mesh_motion: BTreeMap<String, MotionSnapshot>,
+    pub mesh_motion: BTreeMap<DrawId, MotionSnapshot>,
     /// Enabled light components in stable entity ID order.
     pub lights: Vec<crate::lights::LightInstance3D>,
     /// Enabled `FogVolume` components in stable entity ID order.

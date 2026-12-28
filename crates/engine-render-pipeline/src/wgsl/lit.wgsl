@@ -41,7 +41,12 @@ struct Output {
     let tx = uv_dx / uv_scale;
     let ty = uv_dy / uv_scale;
     let determinant = tx.x * ty.y - tx.y * ty.x;
-    let sampled_normal = textureSample(normal_map, image_sampler, input.uv).xyz * 2.0 - vec3<f32>(1.0);
+    var sampled_normal = textureSample(normal_map, image_sampler, input.uv).xyz * 2.0 - vec3<f32>(1.0);
+    // A two-channel (BC5) normal map samples blue as 0, which unpacks to -1. A tangent-space
+    // normal never points straight back, so Z is rebuilt from X and Y.
+    if sampled_normal.z <= -1.0 {
+        sampled_normal.z = sqrt(max(1.0 - dot(sampled_normal.xy, sampled_normal.xy), 0.0));
+    }
     // Interpolated UVs carry a few f32 rounding steps of error, which the division by uv_scale
     // magnifies close up. The error follows the vertex UVs, not the UV of the pixel, which can be
     // zero in the middle of a large triangle. The minimum covers the error of the interpolation
