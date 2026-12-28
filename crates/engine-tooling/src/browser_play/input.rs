@@ -1,11 +1,11 @@
-//! A complete focused device sample plus edges since the preceding request.
+//! Preserve physical edge order across browser polls and fixed simulation ticks.
 use super::{HEIGHT, WIDTH};
 use anyhow::{Result, ensure};
 use engine_desktop::SceneFraming;
 use engine_project::Runtime;
 use engine_project::input::{ActionFrame, ActionMapper, RawInput, binding_registry};
 use serde::Deserialize;
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, VecDeque};
 use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 
@@ -13,7 +13,48 @@ use std::time::{Duration, Instant};
 mod tests;
 
 const INPUT_TIMEOUT: Duration = Duration::from_millis(600);
+const MAX_BATCH: usize = 24;
+const MAX_PENDING: usize = 32;
 static TOKENS: LazyLock<BTreeSet<String>> = LazyLock::new(binding_registry);
+type Point = [f32; 2];
+
+#[derive(Deserialize)]
+#[serde(tag = "type", rename_all = "lowercase", deny_unknown_fields)]
+enum Event {
+    Down {
+        token: String,
+        pointer: Option<Point>,
+    },
+    Up {
+        token: String,
+        pointer: Option<Point>,
+    },
+    Wheel {
+        delta: Point,
+        pointer: Point,
+    },
+}
+
+fn valid_pointer([x, y]: Point) -> bool {
+    (0.0..=WIDTH as f32).contains(&x) && (0.0..=HEIGHT as f32).contains(&y)
+}
+
+impl Event {
+    fn valid(&self) -> bool {
+        match self {
+            Self::Down { token, pointer } | Self::Up { token, pointer } => {
+                let mouse = token.starts_with("Mouse:") && !token.starts_with("Mouse:Wheel");
+                (token.starts_with("Key:") || mouse)
+                    && TOKENS.contains(token)
+                    && pointer.is_none_or(valid_pointer)
+                    && (!mouse || pointer.is_some() || matches!(self, Self::Up { .. }))
+            }
+            Self::Wheel { delta, pointer } => {
+                valid_pointer(*pointer) && delta.iter().all(|value| value.abs() <= 32.0)
+            }
+        }
+    }
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -21,25 +62,16 @@ pub(super) struct Sample {
     pub epoch: u64,
     pub sequence: u64,
     focused: bool,
-    down: BTreeSet<String>,
-    pressed: BTreeSet<String>,
-    pointer: Option<[f32; 2]>,
-    wheel: [f32; 2],
+    pointer: Option<Point>,
+    events: Vec<Event>,
 }
 
 impl Sample {
     pub fn valid(&self) -> bool {
-        let mut keys = self.down.iter().chain(&self.pressed);
-        self.down.len() + self.pressed.len() <= 64
-            && keys.all(|key| {
-                (key.starts_with("Key:") || key.starts_with("Mouse:"))
-                    && !key.starts_with("Mouse:Wheel")
-                    && TOKENS.contains(key)
-            })
-            && self.pointer.is_none_or(|[x, y]| {
-                (0.0..=WIDTH as f32).contains(&x) && (0.0..=HEIGHT as f32).contains(&y)
-            })
-            && self.wheel.iter().all(|v| v.abs() <= 32.0)
+        self.events.len() <= MAX_BATCH
+            && (self.focused || self.events.is_empty())
+            && self.pointer.is_none_or(valid_pointer)
+            && self.events.iter().all(Event::valid)
     }
 }
 
@@ -48,68 +80,97 @@ pub(super) struct Devices {
     last: Option<Instant>,
     primed: bool,
     held: BTreeSet<String>,
-    blocked: BTreeSet<String>,
-    edges: BTreeSet<String>,
-    wheel: [f32; 2],
-    pub pointer: Option<[f32; 2]>,
+    pending: VecDeque<(Instant, Event)>,
+    hover: Option<Point>,
+    pub pointer: Option<Point>,
 }
 
 impl Devices {
     pub fn release(&mut self) {
-        self.blocked.append(&mut self.held);
         self.last = None;
         self.primed = false;
-        self.edges.clear();
-        self.wheel = [0.0; 2];
+        self.held.clear();
+        self.pending.clear();
+        self.hover = None;
         self.pointer = None;
     }
 
     fn expire(&mut self, now: Instant) {
-        if self
-            .last
-            .is_some_and(|last| now.duration_since(last) >= INPUT_TIMEOUT)
+        let stale = |time| now.duration_since(time) >= INPUT_TIMEOUT;
+        if self.last.is_some_and(stale)
+            || self.pending.front().is_some_and(|(time, _)| stale(*time))
         {
             self.release();
         }
     }
 
-    pub fn update(&mut self, sample: Sample, now: Instant) {
+    /// Accept the whole batch or none. An empty heartbeat never revives a stale hold.
+    pub fn update(&mut self, sample: Sample, now: Instant) -> bool {
         self.expire(now);
         if !sample.focused {
             self.release();
-            return;
+            return true;
         }
-        // A delayed heartbeat must not turn a key held through a timeout into a press.
-        self.blocked
-            .retain(|key| sample.down.contains(key) && !sample.pressed.contains(key));
+        if self.pending.len() + sample.events.len() > MAX_PENDING {
+            return false;
+        }
         self.last = Some(now);
-        self.held = sample.down;
-        self.held.retain(|key| !self.blocked.contains(key));
-        self.edges.extend(sample.pressed);
-        self.pointer = sample.pointer;
-        for (total, step) in self.wheel.iter_mut().zip(sample.wheel) {
-            *total = (*total + step).clamp(-32.0, 32.0);
-        }
+        self.hover = sample.pointer;
+        self.pending
+            .extend(sample.events.into_iter().map(|event| (now, event)));
+        true
     }
 
     fn take(&mut self, now: Instant) -> RawInput {
         self.expire(now);
         if self.last.is_some() && !self.primed {
-            // Both ActionMapper and the runtime's InputDevices quarantine held
-            // input on refocus. Give them one real, neutral simulation tick
-            // together. Retain the press edges and wheel for the next tick.
+            // Both ActionMapper and the runtime's InputDevices quarantine held input
+            // on refocus. One neutral scheduled tick lets both observe focus first.
             self.primed = true;
-            self.edges.extend(self.held.iter().cloned());
             return RawInput::default();
         }
-        let mut down = self.held.clone();
-        down.append(&mut self.edges);
-        RawInput {
-            down,
+        let mut raw = RawInput {
             focused: self.last.is_some(),
-            wheel: std::mem::take(&mut self.wheel),
             ..Default::default()
+        };
+        self.pointer = self.hover;
+        // A single ActionFrame cannot express both edges of the same button.
+        // Keep the edge's own position until its tick, even after movement or leave.
+        if let Some((_, event)) = self.pending.pop_front() {
+            match event {
+                Event::Down { token, pointer } => {
+                    self.pointer = pointer.or(self.hover);
+                    self.held.insert(token);
+                }
+                Event::Up { token, pointer } => {
+                    if token.starts_with("Mouse:") {
+                        self.pointer = pointer;
+                    }
+                    self.held.remove(&token);
+                }
+                Event::Wheel { delta, pointer } => {
+                    self.pointer = Some(pointer);
+                    raw.wheel = delta;
+                }
+            }
         }
+        raw.down.clone_from(&self.held);
+        raw
+    }
+
+    fn map_sample(
+        &mut self,
+        now: Instant,
+        camera: &engine_project::Camera2D,
+        mapper: &mut ActionMapper,
+    ) -> Result<(ActionFrame, RawInput)> {
+        let mut raw = self.take(now);
+        let (hud, scene) = SceneFraming::default().fit(camera, WIDTH, HEIGHT)?;
+        // No current pointer must not target a widget at the framebuffer origin.
+        raw.pointer = hud.logical_pointer(self.pointer.unwrap_or([-1.0, -1.0]));
+        let mut frame = mapper.sample(&raw);
+        frame.pointer_3d = self.pointer.and_then(|point| scene.viewport_pointer(point));
+        Ok((frame, raw))
     }
 
     pub fn sample(
@@ -117,9 +178,6 @@ impl Devices {
         runtime: &mut Runtime,
         mapper: &mut ActionMapper,
     ) -> Result<ActionFrame> {
-        let mut raw = self.take(Instant::now());
-        let (hud, scene) = SceneFraming::default().fit(&runtime.extract_camera(), WIDTH, HEIGHT)?;
-        raw.pointer = hud.logical_pointer(self.pointer.unwrap_or_default());
         if mapper.bindings() != runtime.bindings() {
             let validation = mapper.rebind(runtime.bindings().clone(), false);
             ensure!(
@@ -128,8 +186,7 @@ impl Devices {
                 validation.errors
             );
         }
-        let mut frame = mapper.sample(&raw);
-        frame.pointer_3d = self.pointer.and_then(|point| scene.viewport_pointer(point));
+        let (frame, raw) = self.map_sample(Instant::now(), &runtime.extract_camera(), mapper)?;
         runtime
             .app_mut()
             .world_mut()

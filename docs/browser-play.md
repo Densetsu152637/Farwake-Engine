@@ -64,7 +64,9 @@ For a complete walk-through see the [player journey](journeys/player/player-02-b
   precedes new presses. The companion discards stale input after
   600 ms without a sample. Without authenticated traffic the controller
   expires after three seconds, suspending simulation. The server exits after
-  five minutes. Choose End session for immediate shutdown.
+  five minutes. Choose End session for immediate shutdown. The browser
+  companion also watches a pipe from the launcher and shuts down when the
+  launcher exits, even if a tab is still polling.
 
 ## Local connection
 
@@ -75,6 +77,14 @@ exact host and origin, the bearer key and a per-tab client ID. Status claims
 the controller. An epoch identifies the current game and a sequence number
 orders its input samples. A frame request returns the latest RGBA image or
 an empty response if there is no newer frame ready.
+
+The browser submits the current hover position and ordered keyboard,
+button and wheel events. Each button or wheel event carries its own pointer
+position. A sample can contain up to 24 events. The host accepts the whole
+sample if it fits the queue of 32 events, otherwise it returns HTTP 429.
+One event reaches the simulation per tick. An empty heartbeat keeps
+existing holds active. Only a new press can start a hold after focus loss
+or timeout. The host discards events waiting longer than 600 ms.
 
 Requests use one connection each, up to eight at once, with 8 KiB for the
 request headers, 4 KiB for the body and a two-second socket deadline in

@@ -70,7 +70,7 @@ fn only_fresh_input_in_a_playing_epoch_is_acknowledged() {
     session.handle("alice", Api::Status);
     let input = |epoch, sequence| {
         Api::parse("/v1/input", format!(
-        r#"{{"epoch":{epoch},"sequence":{sequence},"focused":true,"down":[],"pressed":["Key:Right"],"pointer":null,"wheel":[0,0]}}"#
+        r#"{{"epoch":{epoch},"sequence":{sequence},"focused":true,"events":[{{"type":"down","token":"Key:Right"}}],"pointer":null}}"#
     ).as_bytes()).unwrap()
     };
     session.handle("alice", input(1, 5));

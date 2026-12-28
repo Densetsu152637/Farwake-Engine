@@ -14,25 +14,40 @@ function keyToken(code) {
 
 function devices(canvas, enabled) {
   const held = new Set();
-  const presses = new Set();
+  const events = [];
+  const maxBatch = 24;
+  const timeout = 600;
+  let oldest = 0;
   let pointer = null;
-  let wheel = [0, 0];
   let release = false;
   const focused = () => enabled() && document.activeElement === canvas && document.hasFocus() && !document.hidden;
   const clear = () => {
     release = true;
     held.clear();
-    presses.clear();
+    events.length = 0;
     pointer = null;
-    wheel = [0, 0];
   };
-  function setButton(token, down) {
-    if (!down) {
-      held.delete(token);
-    } else if (!held.has(token) && held.size < 32 && presses.size < 32) {
-      held.add(token);
-      presses.add(token);
+  function enqueue(event) {
+    const last = events.at(-1);
+    if (event.type === "wheel" && last?.type === "wheel"
+        && event.pointer.every((v, i) => v === last.pointer[i])
+        && event.delta.every((v, i) => Math.sign(last.delta[i]) === v)) {
+      // Coalesce trackpad bursts only at the same target and in the same direction.
+      last.delta = event.delta.map((v, i) => Math.max(-32, Math.min(32, last.delta[i] + v)));
+      return;
     }
+    if (events.length >= maxBatch) {
+      clear();
+      return;
+    }
+    if (!events.length) oldest = Date.now();
+    events.push(event);
+  }
+  function setButton(token, down) {
+    if (held.has(token) === down) return;
+    if (down) held.add(token);
+    else held.delete(token);
+    enqueue({ type: down ? "down" : "up", token, pointer });
   }
   function key(event) {
     if (!focused() || (event.metaKey && event.type === "keydown")) return;
@@ -42,7 +57,6 @@ function devices(canvas, enabled) {
     if (!event.repeat) setButton(token, event.type === "keydown");
   }
   function position(event) {
-    if (!focused() || !event.isPrimary) return;
     const box = canvas.getBoundingClientRect();
     const x = (event.clientX - box.left) * canvas.width / box.width;
     const y = (event.clientY - box.top) * canvas.height / box.height;
@@ -56,6 +70,7 @@ function devices(canvas, enabled) {
       canvas.setPointerCapture(event.pointerId);
     }
     position(event);
+    if (down && !pointer) return;
     const name = ["Left", "Middle", "Right", "4", "5"][event.button];
     if (name && focused()) setButton("Mouse:" + name, down);
   }
@@ -63,7 +78,9 @@ function devices(canvas, enabled) {
   canvas.addEventListener("keyup", key);
   canvas.addEventListener("pointerdown", button);
   canvas.addEventListener("pointerup", button);
-  canvas.addEventListener("pointermove", position);
+  canvas.addEventListener("pointermove", event => {
+    if (focused() && event.isPrimary) position(event);
+  });
   canvas.addEventListener("pointerleave", () => { pointer = null; });
   canvas.addEventListener("pointercancel", clear);
   canvas.addEventListener("lostpointercapture", () => {
@@ -74,7 +91,10 @@ function devices(canvas, enabled) {
   canvas.addEventListener("wheel", event => {
     if (!focused()) return;
     event.preventDefault();
-    wheel = [Math.sign(event.deltaX), -Math.sign(event.deltaY)];
+    position(event);
+    if (pointer) enqueue({
+      type: "wheel", pointer, delta: [Math.sign(event.deltaX), -Math.sign(event.deltaY)],
+    });
   }, { passive: false });
   canvas.addEventListener("blur", clear);
   window.addEventListener("blur", clear);
@@ -82,15 +102,12 @@ function devices(canvas, enabled) {
   return {
     clear,
     read() {
-      if (!focused()) clear();
+      if (!focused() || (events.length && Date.now() - oldest >= timeout)) clear();
       if (release) {
         release = false;
-        return { focused: false, down: [], pressed: [], pointer: null, wheel: [0, 0] };
+        return { focused: false, pointer: null, events: [] };
       }
-      const data = { focused: focused(), down: [...held], pressed: [...presses], pointer, wheel };
-      presses.clear();
-      wheel = [0, 0];
-      return data;
+      return { focused: true, pointer, events: events.splice(0) };
     },
   };
 }
@@ -230,7 +247,8 @@ function play() {
       for (const id of ["play", "stop", "reload", "end"]) element(id).disabled = true;
       element("state").textContent = "Disconnected";
       element("state").dataset.state = "error";
-      report(reply.error === 423 ? "Another tab is connected. Close it to take control."
+      report(reply.error === 429 ? "Input arrived too quickly. Release the controls while the game reconnects."
+        : reply.error === 423 ? "Another tab is connected. Close it to take control."
         : "Cannot reach the session. Retrying… Check the private link and terminal.");
       return 750;
     }

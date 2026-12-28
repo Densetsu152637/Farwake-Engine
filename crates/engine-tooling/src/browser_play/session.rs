@@ -296,10 +296,13 @@ impl Session {
                     && self.status.state == State::Playing
                     && sample.sequence > self.status.sequence =>
             {
-                self.status.sequence = sample.sequence;
-                if let Some(game) = &mut self.game {
-                    game.devices.update(sample, now);
+                let sequence = sample.sequence;
+                if let Some(game) = &mut self.game
+                    && !game.devices.update(sample, now)
+                {
+                    return Response::empty("429 Too Many Requests");
                 }
+                self.status.sequence = sequence;
                 Response::status(&self.status)
             }
             Api::Frame(frame) if frame.epoch == self.status.epoch => self.latest_frame(frame, now),

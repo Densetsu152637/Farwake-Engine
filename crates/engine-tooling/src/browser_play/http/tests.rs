@@ -28,7 +28,7 @@ fn both_read_and_control_require_exact_authority_origin_and_capability() {
         post("/v1/control", r#"{"epoch":1,"action":"stop"}"#),
         post(
             "/v1/input",
-            r#"{"epoch":1,"sequence":1,"focused":true,"down":["Key:Right"],"pressed":[],"pointer":[320,180],"wheel":[0,0]}"#,
+            r#"{"epoch":1,"sequence":1,"focused":true,"events":[{"type":"down","token":"Key:Right"}],"pointer":[320,180]}"#,
         ),
     ] {
         assert!(matches!(
@@ -106,6 +106,18 @@ fn unknown_actions_and_untyped_or_extra_data_never_reach_the_game() {
         ("/v1/frame", r#"{"epoch":1}"#),
         ("/v1/status", "[]"),
         ("/v1/input", r#"{"epoch":1,"action":"move_right"}"#),
+        (
+            "/v1/input",
+            r#"{"epoch":1,"sequence":1,"focused":true,"events":[{"type":"down","token":"move_right"}]}"#,
+        ),
+        (
+            "/v1/input",
+            r#"{"epoch":1,"sequence":1,"focused":true,"events":[{"type":"down","token":"Mouse:Left"}]}"#,
+        ),
+        (
+            "/v1/input",
+            r#"{"epoch":1,"sequence":1,"focused":true,"events":[{"type":"wheel","delta":[0,1],"pointer":[-1,0]}]}"#,
+        ),
         ("/v1/status?debug", "{}"),
     ] {
         assert!(matches!(

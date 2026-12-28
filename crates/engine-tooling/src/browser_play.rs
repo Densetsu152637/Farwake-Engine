@@ -4,13 +4,17 @@ mod http;
 mod input;
 mod session;
 
+#[cfg(test)]
+mod launcher_tests;
+
 use crate::runtime_entry::StopMonitor;
 use anyhow::{Result, anyhow};
 use engine_core::EngineApp;
 use serde_json::json;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::PathBuf;
-use std::sync::atomic::Ordering;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 const WIDTH: u32 = 640;
@@ -57,9 +61,13 @@ fn execute(configure: Configure, ready: &mut bool) -> Result<()> {
         configure,
     };
     let monitor = StopMonitor::new();
+    watch_launcher(Arc::clone(&monitor.shutdown))?;
     let (mut server, url) = http::Server::bind()?;
     let mut session = session::Session::open(source)?;
     let result = (|| -> Result<()> {
+        if monitor.shutdown.load(Ordering::Acquire) {
+            return Ok(());
+        }
         let result = json!({"url":url,"width":WIDTH,"height":HEIGHT,"engine_version":env!("CARGO_PKG_VERSION")});
         writeln!(
             std::io::stdout().lock(),
@@ -77,4 +85,17 @@ fn execute(configure: Configure, ready: &mut bool) -> Result<()> {
     })();
     let cleanup = session.close();
     result.and(cleanup)
+}
+
+/// The generated process exits immediately when `run` returns. On normal End
+/// the launcher still owns the writer while reaping us, so this process-lifetime
+/// reader cannot be joined here. EOF, error or unexpected input requests teardown.
+fn watch_launcher(shutdown: Arc<AtomicBool>) -> std::io::Result<()> {
+    std::thread::Builder::new()
+        .name("browser-launcher".into())
+        .spawn(move || {
+            let _ = std::io::stdin().read_exact(&mut [0]);
+            shutdown.store(true, Ordering::Release);
+        })?;
+    Ok(())
 }

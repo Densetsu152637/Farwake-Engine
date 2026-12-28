@@ -38,7 +38,7 @@ pub(super) fn launch(arguments: &[OsString]) -> Result<Outcome> {
     let args = [manifest.clone(), saves.into_os_string()];
     // Inherit stdout so readiness reaches the caller before the foreground game exits.
     let mut child = RunningGeneration::prepare(artifact, &args, &cancel)?;
-    child.start()?;
+    let _lifetime = child.start_with_lifetime_pipe()?;
     let exit = child.wait(&cancel)?;
     Ok(Outcome::Exit(exit.code.unwrap_or(3)))
 }
