@@ -174,7 +174,7 @@ fn another_active_camera_or_projection_kind_cuts() {
 }
 
 #[test]
-fn a_scene_transition_origin_change_or_pause_shows_the_current_3d_pose() {
+fn a_scene_transition_or_pause_shows_the_current_3d_pose() {
     let frames = || {
         [
             scene(pose(0.0, 0.0), &[("a", pose(0.0, 0.0))]),
