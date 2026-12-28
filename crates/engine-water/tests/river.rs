@@ -100,6 +100,31 @@ fn ribbon_spans_the_banks() {
 }
 
 #[test]
+fn river_end_sections_include_the_corners_and_stop_the_flow() {
+    for axis in [Vec2::Y, Vec2::new(0.6, 0.8)] {
+        let river = RiverSpline::new(&RiverSettings {
+            points: [-12.0, 12.0].map(|d| [d * axis.x, 0.0, d * axis.y]).into(),
+            widths: vec![12.0],
+            ..Default::default()
+        })
+        .unwrap();
+        for sign in [-1.0, 1.0] {
+            let outward = sign * axis;
+            for across in [-6.0, 0.0, 6.0] {
+                let edge = 12.0 * outward + across * axis.perp();
+                assert!(river.locate(edge).inside, "edge {edge}");
+                assert!(river.locate(edge - outward * 0.01).inside);
+                let beyond = river.locate(edge + outward * 0.01);
+                assert!(!beyond.inside, "outside {edge}");
+                assert_eq!(beyond.velocity, glam::Vec3::ZERO);
+            }
+            assert!(!river.locate(outward * 20.0).inside);
+            assert!(!river.locate(outward * 12.0 + 6.01 * axis.perp()).inside);
+        }
+    }
+}
+
+#[test]
 fn rejects_invalid_rivers() {
     let mut bad = river();
     bad.points.truncate(1);
