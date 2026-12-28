@@ -11,6 +11,7 @@ description = "Native app lifecycle, stages, time and run control for the engine
 bevy_ecs.workspace = true
 bevy_tasks.workspace = true
 engine-ecs.workspace = true
+same-file = "1.0.6"
 tracing.workspace = true
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", optional = true }

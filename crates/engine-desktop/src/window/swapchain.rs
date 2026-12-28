@@ -293,7 +293,7 @@ impl Swapchain {
             .and_then(|timing| Some((timing.gpu.take()?, timing.frame())));
         let result = self.present_with(renderer, owner, None, |renderer, view| {
             if let Some((timer, index)) = &mut gpu_timer {
-                timer.begin(&renderer.gpu, *index);
+                timer.begin(&renderer.gpu, *index, renderer.presentation_capture());
             }
             stats = Some(renderer.render_scene_without_generation(frame, view, world)?);
             if let Some((timer, _)) = &mut gpu_timer {

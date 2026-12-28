@@ -2,7 +2,7 @@
 //! recorded markers as a Chrome trace when the app shuts down. Paths come from the
 //! host (flags or the environment), never from project files.
 
-use super::{EngineApp, markers::Markers};
+use super::{EngineApp, loads::CaptureLoads, markers::Markers};
 use crate::{Error, ErrorKind, Result};
 use std::{
     fs::File,
@@ -12,6 +12,7 @@ use std::{
 };
 use tracing::warn;
 
+mod outputs;
 #[cfg(feature = "trace-export")]
 mod trace;
 
@@ -23,6 +24,8 @@ pub(super) struct Capture {
     csv: Option<Csv>,
     trace: Option<(PathBuf, File)>,
     cap: u64,
+    recording: Option<Markers>,
+    _loads: CaptureLoads,
 }
 
 struct Csv {
@@ -41,25 +44,47 @@ impl EngineApp {
     /// capture. The CSV gets one row per tick as the app runs; the trace is written
     /// by [`EngineApp::shutdown`]. Each file stops growing at
     /// 64 MiB. Both paths `None` does
-    /// nothing. Also turns on counters, load timing and, for a trace, markers.
+    /// nothing. Counters, load timing and trace events are enabled for the
+    /// lifetime of the capture independently of manual recording.
     ///
     /// # Errors
     ///
-    /// Returns an [`ErrorKind::InvalidInput`] error if a file cannot be created, or
+    /// Returns an [`ErrorKind::InvalidInput`] error if a file cannot be created,
+    /// if two destinations identify the same file, or
     /// if a trace path is given to a build without the `trace-export` feature, and
     /// the write error of an earlier capture.
     pub fn start_capture(&mut self, csv: Option<&Path>, trace: Option<&Path>) -> Result<()> {
-        self.start_capped_capture(csv, trace, CAPTURE_SIZE_CAP)
+        self.start_capture_with_host_output(csv, trace, None)
+            .map(drop)
+    }
+
+    /// Starts [`Self::start_capture`] together with an optional output for the
+    /// host (for example a window's frame timing report). Returns its opened
+    /// file for the host to write. Without a CSV or trace path an existing
+    /// capture stays active.
+    ///
+    /// # Errors
+    ///
+    /// Returns the errors of [`Self::start_capture`]. All destinations are
+    /// checked by open handle for aliases before any of them is truncated.
+    pub fn start_capture_with_host_output(
+        &mut self,
+        csv: Option<&Path>,
+        trace: Option<&Path>,
+        host: Option<&Path>,
+    ) -> Result<Option<File>> {
+        self.start_capped_capture(csv, trace, host, CAPTURE_SIZE_CAP)
     }
 
     fn start_capped_capture(
         &mut self,
         csv: Option<&Path>,
         trace: Option<&Path>,
+        host: Option<&Path>,
         cap: u64,
-    ) -> Result<()> {
+    ) -> Result<Option<File>> {
         if csv.is_none() && trace.is_none() {
-            return Ok(());
+            return outputs::host_only(host, self.capture.as_deref());
         }
         if trace.is_some() && !cfg!(feature = "trace-export") {
             return Err(Error::new(
@@ -68,36 +93,32 @@ impl EngineApp {
             ));
         }
         self.finish_capture()?;
-        let csv = csv.map(|path| {
-            Ok::<_, Error>(Csv {
-                writer: BufWriter::new(create(path)?),
-                path: path.to_owned(),
-                written: 0,
-                columns: None,
-                last_row: None,
-                rows_omitted: 0,
-                error: None,
-            })
+        let [csv, trace, host] = outputs::open([csv, trace, host])?;
+        let csv = csv.map(|(path, file)| Csv {
+            writer: BufWriter::new(file),
+            path,
+            written: 0,
+            columns: None,
+            last_row: None,
+            rows_omitted: 0,
+            error: None,
         });
-        let csv = csv.transpose()?;
-        let trace = trace
-            .map(|path| Ok::<_, Error>((path.to_owned(), create(path)?)))
-            .transpose()?;
-        if trace.is_some() {
-            self.markers.set_enabled(true);
-        } else {
-            self.markers.enable_counters();
-        }
-        Self::set_load_timing(true);
-        self.capture = Some(Box::new(Capture { csv, trace, cap }));
-        Ok(())
+        self.markers.begin_capture(csv.is_some(), trace.is_some());
+        self.capture = Some(Box::new(Capture {
+            csv,
+            trace,
+            cap,
+            recording: Some(self.markers.clone()),
+            _loads: CaptureLoads::start(),
+        }));
+        Ok(host.map(|(_, file)| file))
     }
 
     /// Flushes the CSV, writes the trace and closes both. Does nothing without a
     /// capture.
     pub(super) fn finish_capture(&mut self) -> Result<()> {
         match self.capture.take() {
-            Some(capture) => capture.finish(&self.markers),
+            Some(capture) => capture.finish(),
             None => Ok(()),
         }
     }
@@ -113,15 +134,6 @@ impl EngineApp {
     }
 }
 
-fn create(path: &Path) -> Result<File> {
-    File::create(path).map_err(|error| {
-        Error::new(
-            ErrorKind::InvalidInput,
-            format!("creating the capture file {}: {error}", path.display()),
-        )
-    })
-}
-
 fn write_error(path: &Path, error: &io::Error) -> Error {
     Error::new(
         ErrorKind::External,
@@ -129,10 +141,23 @@ fn write_error(path: &Path, error: &io::Error) -> Error {
     )
 }
 
+impl Drop for Capture {
+    fn drop(&mut self) {
+        if let Some(markers) = self.recording.take() {
+            markers.end_capture();
+        }
+    }
+}
+
 impl Capture {
-    fn finish(self, markers: &Markers) -> Result<()> {
+    fn finish(mut self) -> Result<()> {
+        let events = self
+            .recording
+            .take()
+            .map(|markers| markers.end_capture())
+            .unwrap_or_default();
         let mut result = Ok(());
-        if let Some(mut csv) = self.csv {
+        if let Some(mut csv) = self.csv.take() {
             if csv.rows_omitted > 0 {
                 warn!(rows = csv.rows_omitted, "CSV capture reached its size cap");
             }
@@ -141,16 +166,16 @@ impl Capture {
                 result = Err(write_error(&csv.path, &error));
             }
         }
-        if let Some((path, file)) = self.trace {
+        if let Some((path, file)) = self.trace.take() {
             #[cfg(feature = "trace-export")]
             {
-                let written = trace::write(BufWriter::new(file), &markers.take(), self.cap);
+                let written = trace::write(BufWriter::new(file), &events, self.cap);
                 if let Err(error) = written {
                     result = Err(write_error(&path, &error));
                 }
             }
             #[cfg(not(feature = "trace-export"))]
-            let _ = (path, file, markers);
+            let _ = (path, file, events);
         }
         result
     }

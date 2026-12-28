@@ -38,13 +38,9 @@ pub(super) fn run_windowed(
     options: RunOptions,
     backends: WgpuBackends,
     services: ServiceSet,
-    audio: AudioEngine,
-    mapper: ActionMapper,
+    (audio, mapper): (AudioEngine, ActionMapper),
+    timing: FrameTiming,
 ) -> Result<RunReport> {
-    let timing = match FrameTiming::from_environment() {
-        Ok(timing) => timing,
-        Err(error) => return Err(stop_after_error(&mut runtime, error)),
-    };
     let event_loop = match EventLoop::new() {
         Ok(event_loop) => event_loop,
         Err(error) => {

@@ -63,4 +63,26 @@ fn an_audio_clip_load_records_read_and_decode_time() {
         .unwrap();
     assert_eq!((record.kind, record.succeeded), ("audio", true));
     assert!(record.read_ns > 0 && record.decode_ns > 0, "{record:?}");
+
+    // Empty files are rejected by the source size check before the codec runs.
+    fs::write(&path, []).unwrap();
+    let rejected = || {
+        audio::load_clip(runtime.app().world(), "beep")
+            .err()
+            .unwrap()
+            .code
+    };
+    EngineApp::set_load_timing(false);
+    assert_eq!(rejected(), "audio.decode.file_limit");
+    assert_eq!(count(), before + 1);
+    EngineApp::set_load_timing(true);
+    assert_eq!(rejected(), "audio.decode.file_limit");
+    EngineApp::set_load_timing(false);
+    assert_eq!(count(), before + 2);
+    let record = EngineApp::load_timings()
+        .into_iter()
+        .rfind(|r| r.path == path)
+        .unwrap();
+    assert!(!record.succeeded);
+    assert_eq!(record.decode_ns, 0, "{record:?}");
 }

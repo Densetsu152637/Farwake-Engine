@@ -191,22 +191,40 @@ cannot be created fails the run before anything loads. Headless and windowed run
 | `ENGINE_PROFILE_CSV=<file>` | One CSV row per tick, streamed during the run |
 | `ENGINE_PROFILE_TRACE=<file>` | A Chrome trace (Trace Event Format, for `chrome://tracing` or Perfetto) of the markers, counters and thread names, written at shutdown. It needs the `trace-export` feature of `engine-core`; without it the run fails at start |
 
-A native host can call `EngineApp::start_capture` with its own paths instead.
+A native host can call `EngineApp::start_capture` with its own paths. Each output needs a
+distinct file, including the window's `ENGINE_FRAME_TIMING` report. The runner checks the
+opened files before truncating them, so two hard links to one file also fail at startup.
+Native hosts with a separate report can use `EngineApp::start_capture_with_host_output`
+to check and open all three files together.
+
+Replacing a capture finishes its files and starts a fresh interval. A CSV-only interval
+keeps counters without collecting trace events. Manual recording with `Markers::set_enabled`
+has its own event buffer, available through `Markers::take`. On a pipelined stop the CSV
+includes the final update even when the previous render job stops the app before extraction.
 
 Each file stops growing at 64 MiB. Rows or events past the cap are dropped; the CSV logs a
 warning with their number, and the trace records it in `otherData.omittedEvents`.
 
 The CSV starts with the columns `frame,frame_ms,cpu_ms,gpu_ms`: the tick number, the time since
-the previous row, the CPU time of the tick, and the GPU time of the latest frame that finished
-since the previous row. Then follows one column per counter known at the first row
+the previous row, the CPU time of the tick, and the GPU time of the newest submission whose
+result arrived since the previous row. Older results arriving late are discarded. Then follows
+one column per counter known at the first row
 (`EngineApp::markers`), and `other`, which holds counters that appeared later as
 `name=value` joined by `;`.
 
 `gpu_ms` is filled only in a windowed run on an adapter with the `TIMESTAMP_QUERY` and
 `TIMESTAMP_QUERY_INSIDE_ENCODERS` features, which a CSV capture requests by itself;
 `ENGINE_FRAME_TIMING` is not needed. It is empty in a row for which no new GPU time arrived, in
-a headless run and for frames drawn by frame generation.
+a headless run and for frames drawn by frame generation. With both reports enabled the CSV
+uses the window's existing timestamps. For a native host, call `Markers::begin_gpu_frame`
+at submission and `GpuFrame::finish` with the elapsed nanoseconds when they arrive.
+Results belong to the submitting app and expire when that capture ends.
 
 A capture also turns on load timing: `EngineApp::load_timings` then holds the file read and
 decode time of each mesh, texture, font, audio clip, animation clip, string table, navmesh,
-tileset, tilemap, terrain and foliage load.
+tileset, tilemap, terrain and foliage load. Load timing is process-wide. It stops when the
+last capture ends unless the host enabled it separately with `EngineApp::set_load_timing`.
+
+For a resident audio clip, read time covers the decoder's own file checks, open, handle
+clones, seeks and bounded reads. Decode time excludes those operations. A failed load
+that receives no payload bytes reports zero decode time. Enabling timing adds no file pass.

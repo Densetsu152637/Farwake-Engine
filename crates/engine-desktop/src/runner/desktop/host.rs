@@ -1,6 +1,7 @@
 //! Where frames are presented: in place on the main thread, or on the render thread.
 use crate::{
     PipelineFeatures, WindowSurface,
+    renderer::perf_markers::CaptureSource,
     runner::{
         render_thread::{
             FrameWorld, Limits, Packet, RenderThread, RenderThreadWindow, Returned,
@@ -116,6 +117,7 @@ impl PipelinedHost {
         window: Arc<Window>,
         parts: RendererParts,
         features: PipelineFeatures,
+        capture: CaptureSource,
     ) -> Result<Self> {
         let native = Native {
             instance: parts.instance().clone(),
@@ -124,7 +126,7 @@ impl PipelinedHost {
         let owner = RenderThreadWindow::new(&native.window);
         let size = native.window.inner_size();
         let thread = RenderThread::start(Limits::default(), move || {
-            SurfacePresenter::build(parts, features, owner)
+            SurfacePresenter::build(parts, features, owner, capture)
         })?;
         let mut host = Self::new(thread);
         host.native = Some(native);

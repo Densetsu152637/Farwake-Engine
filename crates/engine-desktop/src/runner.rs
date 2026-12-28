@@ -279,13 +279,20 @@ pub fn run_with_services(
         runtime.set_user_data_root(path.clone())?;
     }
     // Before anything loads, so that startup loads are timed.
-    perf_markers::attach(runtime.app_mut())?;
+    let timing = perf_markers::attach(runtime.app_mut(), options.headless)?;
     run_before_graphics(&mut services, &mut runtime)?;
     let (audio, mapper) = start_runtime(&mut runtime, &options)?;
     if options.headless {
         return run_headless(runtime, options, audio, services);
     }
-    run_windowed(runtime, options, backends, services, audio, mapper)
+    run_windowed(
+        runtime,
+        options,
+        backends,
+        services,
+        (audio, mapper),
+        timing,
+    )
 }
 
 /// Check the tick count, the scheduled events and the injected inputs of a run.

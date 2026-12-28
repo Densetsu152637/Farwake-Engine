@@ -78,6 +78,7 @@ struct Slot {
     readback: wgpu::Buffer,
     state: Arc<AtomicU8>,
     frame: u64,
+    capture: Option<engine_core::GpuFrame>,
 }
 
 /// Timestamps written around a frame's submissions. Both are written once the work
@@ -123,6 +124,7 @@ impl GpuTimer {
                 }),
                 state: Arc::new(AtomicU8::new(FREE)),
                 frame: 0,
+                capture: None,
             })
             .collect();
         Some(Self {
@@ -137,7 +139,12 @@ impl GpuTimer {
 
     /// Submit the begin timestamp of `frame`. Does nothing while the next slot still
     /// waits for the GPU, which leaves the frame without a GPU time.
-    pub(crate) fn begin(&mut self, gpu: &GpuContext, frame: u64) {
+    pub(crate) fn begin(
+        &mut self,
+        gpu: &GpuContext,
+        frame: u64,
+        capture: Option<engine_core::GpuFrame>,
+    ) {
         self.open = None;
         let index = self.next;
         let slot = &mut self.slots[index];
@@ -145,6 +152,7 @@ impl GpuTimer {
             return;
         }
         slot.frame = frame;
+        slot.capture = capture;
         let mut encoder = gpu.device.create_command_encoder(&Default::default());
         encoder.write_timestamp(&self.queries, first_query(index));
         gpu.queue.submit([encoder.finish()]);
@@ -179,7 +187,7 @@ impl GpuTimer {
     /// Hand every finished frame and its GPU time in nanoseconds to `each`, without
     /// waiting for the others.
     pub(crate) fn drain(&mut self, mut each: impl FnMut(u64, u64)) {
-        for slot in &self.slots {
+        for slot in &mut self.slots {
             if slot.state.load(Ordering::Acquire) != READY {
                 continue;
             }
@@ -191,8 +199,11 @@ impl GpuTimer {
                 .and_then(|view| elapsed_ns(&view, self.period));
             slot.readback.unmap();
             slot.state.store(FREE, Ordering::Release);
+            let capture = slot.capture.take();
             if let Some(elapsed) = elapsed {
-                engine_core::EngineApp::publish_gpu_frame_time(elapsed);
+                if let Some(frame) = capture {
+                    frame.finish(elapsed);
+                }
                 each(slot.frame, elapsed);
             }
         }
@@ -248,7 +259,7 @@ mod tests {
         let mut timer = GpuTimer::new(&gpu).unwrap();
         // More frames than slots, so every slot is reused.
         for frame in 0..u64::from(SLOTS) * 2 {
-            timer.begin(&gpu, frame);
+            timer.begin(&gpu, frame, None);
             timer.end(&gpu);
             gpu.wait_idle().unwrap();
             let mut finished = Vec::new();
@@ -273,9 +284,8 @@ mod tests {
         let mut app = engine_core::EngineApp::new();
         app.start_capture(Some(&path), None).unwrap();
         let mut timer = GpuTimer::new(&gpu).unwrap();
-        // Several rows: a capture test running beside this one may take one published time.
         for frame in 0..8 {
-            timer.begin(&gpu, frame);
+            timer.begin(&gpu, frame, app.markers().begin_gpu_frame());
             timer.end(&gpu);
             gpu.wait_idle().unwrap();
             timer.drain(|_, _| {});

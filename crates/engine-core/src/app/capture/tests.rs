@@ -7,6 +7,62 @@ fn lines(path: &Path) -> Vec<String> {
 }
 
 #[test]
+fn delayed_gpu_samples_follow_their_capture_and_submission_order() {
+    let dir = tempfile::tempdir().unwrap();
+    let first = dir.path().join("first.csv");
+    let second = dir.path().join("second.csv");
+    let other = dir.path().join("other.csv");
+    let mut app = EngineApp::new();
+    let mut headless = EngineApp::new();
+    let markers = app.markers();
+    app.start_capture(Some(&first), None).unwrap();
+    headless.start_capture(Some(&other), None).unwrap();
+    // A wrapped ring can return slot zero before slot seven, and an older
+    // submission can even finish after the next row consumes the newest one.
+    let late = markers.begin_gpu_frame().unwrap();
+    let seven = markers.begin_gpu_frame().unwrap();
+    let zero = markers.begin_gpu_frame().unwrap();
+    zero.finish(3_000_000);
+    seven.finish(2_000_000);
+    headless.tick(0.1).unwrap();
+    app.tick(0.1).unwrap();
+    late.finish(1_000_000);
+    app.tick(0.1).unwrap();
+    let stale = markers.begin_gpu_frame().unwrap();
+    markers.gpu_frame_time(4_000_000);
+    app.start_capture(Some(&second), None).unwrap();
+    stale.finish(5_000_000);
+    app.tick(0.1).unwrap();
+    app.shutdown().unwrap();
+    headless.shutdown().unwrap();
+    assert!(markers.begin_gpu_frame().is_none());
+    let gpu_times = |path: &Path| {
+        lines(path)
+            .iter()
+            .skip(1)
+            .map(|line| line.split(',').nth(3).unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(gpu_times(&first), ["3.000000", ""]);
+    assert_eq!(gpu_times(&other), [""]);
+    assert_eq!(gpu_times(&second), [""]);
+}
+
+#[test]
+fn a_failed_replacement_releases_automatic_recording() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = EngineApp::new();
+    let first = dir.path().join("first.csv");
+    app.start_capture(Some(&first), None).unwrap();
+    app.tick(0.1).unwrap();
+    let bad = dir.path().join("missing/run.csv");
+    let error = app.start_capture(Some(&bad), None).unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::InvalidInput);
+    assert!(!app.markers().enabled());
+    assert_eq!(lines(&first).len(), 2);
+}
+
+#[test]
 fn a_long_run_streams_one_csv_row_per_frame_with_bounded_memory() {
     const FRAMES: u64 = 20_000;
     let directory = tempfile::tempdir().unwrap();
@@ -72,7 +128,8 @@ fn a_csv_capture_stops_at_its_size_cap() {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("capped.csv");
     let mut app = EngineApp::new();
-    app.start_capped_capture(Some(&path), None, 200).unwrap();
+    app.start_capped_capture(Some(&path), None, None, 200)
+        .unwrap();
     for _ in 0..100 {
         app.tick(0.1).unwrap();
     }
@@ -129,6 +186,81 @@ mod trace_export {
     use serde_json::Value;
 
     #[test]
+    fn aliased_capture_destinations_are_rejected_before_truncation() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("existing");
+        let alias = directory.path().join("alias");
+        std::fs::write(&path, b"keep").unwrap();
+        std::fs::hard_link(&path, &alias).unwrap();
+        let mut app = EngineApp::new();
+        for trace in [&path, &alias] {
+            let error = app.start_capture(Some(&path), Some(trace)).unwrap_err();
+            assert_eq!(error.kind(), ErrorKind::InvalidInput);
+            assert!(error.to_string().contains("same file"), "{error}");
+            assert_eq!(std::fs::read(&path).unwrap(), b"keep");
+            assert!(!app.markers().enabled());
+        }
+    }
+
+    #[test]
+    fn each_trace_records_only_its_own_interval() {
+        let directory = tempfile::tempdir().unwrap();
+        let first = directory.path().join("first.json");
+        let second = directory.path().join("second.json");
+        let csv = directory.path().join("run.csv");
+        let mut app = EngineApp::new();
+        let markers = app.markers();
+        app.start_capture(None, Some(&first)).unwrap();
+        drop(markers.scope("first"));
+        let late = markers.scope("late");
+        app.start_capture(Some(&csv), None).unwrap();
+        drop(markers.scope("csv-only"));
+        app.tick(0.1).unwrap();
+        assert_eq!(markers.buffer_capacity(), 0);
+        app.start_capture(None, Some(&second)).unwrap();
+        drop(late);
+        drop(markers.scope("second"));
+        app.shutdown().unwrap();
+        assert!(!markers.enabled());
+        assert_eq!(lines(&csv).len(), 2);
+        for (path, expected) in [(first, "first"), (second, "second")] {
+            let trace: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+            let names: Vec<_> = trace["traceEvents"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(|event| event["name"].as_str())
+                .filter(|name| matches!(*name, "first" | "second" | "late" | "csv-only"))
+                .collect();
+            assert_eq!(names, [expected]);
+        }
+    }
+
+    #[test]
+    fn manual_recording_stays_independent_of_automatic_trace_export() {
+        let directory = tempfile::tempdir().unwrap();
+        let trace = directory.path().join("trace.json");
+        let csv = directory.path().join("trace.csv");
+        let mut app = EngineApp::new();
+        let markers = app.markers();
+        markers.set_enabled(true);
+        drop(markers.scope("before"));
+        app.start_capture(Some(&csv), Some(&trace)).unwrap();
+        drop(markers.scope("during"));
+        app.tick(0.1).unwrap();
+        app.shutdown().unwrap();
+        assert!(markers.enabled());
+        assert_eq!(lines(&csv).len(), 2);
+        let trace: Value = serde_json::from_slice(&std::fs::read(trace).unwrap()).unwrap();
+        let events = trace["traceEvents"].as_array().unwrap();
+        assert!(events.iter().any(|event| event["name"] == "during"));
+        assert!(!events.iter().any(|event| event["name"] == "before"));
+        let manual = markers.take();
+        assert!(manual.events.iter().any(|event| event.name == "before"));
+        assert!(manual.events.iter().any(|event| event.name == "during"));
+    }
+
+    #[test]
     fn the_trace_has_the_chrome_schema_with_nested_markers_counters_and_thread_names() {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("trace.json");
@@ -181,7 +313,8 @@ mod trace_export {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("capped.json");
         let mut app = EngineApp::new();
-        app.start_capped_capture(None, Some(&path), 1_024).unwrap();
+        app.start_capped_capture(None, Some(&path), None, 1_024)
+            .unwrap();
         for _ in 0..1_000 {
             app.markers().counter("enemies", 1.0);
         }
