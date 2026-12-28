@@ -819,3 +819,45 @@ fn a_registered_native_pose_node_evaluates_in_a_graph() {
         .insert("node".into(), json!("test_unregistered"));
     assert!(Graph::compile(&document).is_err());
 }
+#[test]
+fn restarting_a_nested_machine_exits_its_active_state_before_entering_the_initial_one() {
+    let clip_node = |id: &str| json!({"id":id,"node_type":"clip","params":{"clip":id}});
+    let document = doc(
+        json!([
+            clip_node("a"),
+            clip_node("b"),
+            clip_node("c"),
+            {"id":"inner","node_type":"state_machine","params":{"states":["first","second"],"initial":"first","state_events":true,"transitions":[
+                {"from":"first","to":"second","duration":0,"parameter":"advance","op":"eq","value":true}]}},
+            {"id":"outer","node_type":"state_machine","params":{"states":["rest","nested"],"initial":"nested","transitions":[
+                {"from":"nested","to":"rest","duration":0,"parameter":"leave","op":"eq","value":true},
+                {"from":"rest","to":"nested","duration":0,"restart":true,"parameter":"leave","op":"eq","value":false}]}},
+            {"id":"out","node_type":"output"}
+        ]),
+        json!([
+            edge("a", "inner", "states"),
+            edge("b", "inner", "states"),
+            edge("c", "outer", "states"),
+            edge("inner", "outer", "states"),
+            edge("outer", "out", "pose")
+        ]),
+        json!([{"name":"advance","type":"bool"},{"name":"leave","type":"bool"}]),
+    );
+    let mut player = new_player(&document);
+    set(&mut player, json!({"advance":true}));
+    player.update(0.1).unwrap();
+    set(&mut player, json!({"leave":true}));
+    player.update(0.1).unwrap();
+    set(&mut player, json!({}));
+    player.update(0.1).unwrap();
+    let changes: Vec<_> = player
+        .state_events()
+        .iter()
+        .filter(|event| event.phase != StatePhase::Update)
+        .map(|event| (event.phase, event.state.as_str()))
+        .collect();
+    assert_eq!(
+        changes,
+        [(StatePhase::Exit, "second"), (StatePhase::Enter, "first")]
+    );
+}

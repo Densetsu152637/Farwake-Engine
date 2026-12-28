@@ -164,3 +164,11 @@ fn mcp_bakes_the_scene_and_requires_exactly_one_source() {
         assert_eq!(write(dir.path(), "navigation_bake", args)["ok"], false);
     }
 }
+#[test]
+fn the_mcp_documentation_names_the_scene_bake_of_navigation_bake() {
+    let row = include_str!("../../../docs/mcp.md")
+        .lines()
+        .find(|line| line.starts_with("| `navigation_bake`"))
+        .unwrap();
+    assert!(row.contains("`scene: true`"), "{row}");
+}

@@ -364,9 +364,36 @@ fn world_matrix<'a>(
     }
     Err(invalid("Scene parents are nested too deeply"))
 }
+/// Whether `entity` or one of its parents moves or steers: a mover component, or a 3D body
+/// that is not fixed.
+fn moves(entities: &BTreeMap<&str, &SceneEntity>, entity: &SceneEntity) -> Result<bool> {
+    let mut current = Some(entity);
+    // The same depth bound as `world_matrix`, which reports broken parent chains.
+    for _ in 0..=256 {
+        let Some(e) = current else {
+            break;
+        };
+        let custom = &e.components.custom;
+        if MOVERS.iter().any(|name| custom.contains_key(*name)) {
+            return Ok(true);
+        }
+        if let Some(value) = custom.get("engine.PhysicsBody3D") {
+            let body: PhysicsBody3D = serde_json::from_value(value.data.clone())?;
+            if body.motion != Motion::Fixed {
+                return Ok(true);
+            }
+        }
+        current = e
+            .parent
+            .as_ref()
+            .and_then(|id| entities.get(id.as_str()).copied());
+    }
+    Ok(false)
+}
 /// Collects the static geometry of the startup scene into a navigation document: the
 /// colliders of `fixed` 3D bodies (sensors are ignored), and the meshes of `MeshRenderer`s
-/// without a body. Moving entities (other bodies, agents, obstacles) are left out. The
+/// without a body. Moving entities (other bodies, agents, obstacles) and their children are
+/// left out. The
 /// document is baked with `solid_walls`, so walls need no authored obstacle.
 ///
 /// # Errors
@@ -389,13 +416,12 @@ pub fn navigation_from_scene(
     let entities: BTreeMap<&str, &SceneEntity> =
         scene.entities.iter().map(|e| (e.id.as_str(), e)).collect();
     for entity in &scene.entities {
-        let custom = &entity.components.custom;
-        if MOVERS.iter().any(|name| custom.contains_key(*name)) {
+        if moves(&entities, entity)? {
             continue;
         }
-        if let Some(value) = custom.get("engine.PhysicsBody3D") {
+        if let Some(value) = entity.components.custom.get("engine.PhysicsBody3D") {
             let body: PhysicsBody3D = serde_json::from_value(value.data.clone())?;
-            if body.motion == Motion::Fixed && !body.material.sensor {
+            if !body.material.sensor {
                 add_body(&mut soup, world_matrix(&entities, entity)?, &body)?;
             }
         } else if let Some(renderer) = &entity.components.mesh_renderer {
@@ -442,4 +468,29 @@ pub fn load_navmesh_file(root: &std::path::Path, path: &std::path::Path) -> Resu
         || crate::schema::read_bounded(&path, 16 * 1024 * 1024),
         |bytes| serde_json::from_slice::<NavMeshDocument>(&bytes)?.bake(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use engine_core::EngineApp;
+
+    #[test]
+    fn a_navmesh_load_records_read_and_decode_time() {
+        EngineApp::set_load_timing(true);
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(
+            dir.path().join("nav.json"),
+            r#"{"version":1,"input":{"vertices":[[0,0,0],[20,0,0],[0,0,20]],"triangles":[[0,2,1]]}}"#,
+        )
+        .unwrap();
+        load_navmesh_file(dir.path(), std::path::Path::new("nav.json")).unwrap();
+
+        let path = crate::confined_file(dir.path(), std::path::Path::new("nav.json")).unwrap();
+        let records = EngineApp::load_timings();
+        let found: Vec<_> = records.iter().filter(|r| r.path == path).collect();
+        assert_eq!(found.len(), 1);
+        assert_eq!((found[0].kind, found[0].succeeded), ("navigation", true));
+        assert!(found[0].read_ns > 0 && found[0].decode_ns > 0);
+    }
 }

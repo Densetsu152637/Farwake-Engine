@@ -63,11 +63,15 @@ pub fn navigation_map(world: &mut World, mesh: &str) -> Result<NavigationMap> {
     if service.queried.len() > MAX_QUERIED {
         service.queried.pop_front();
     }
-    let result = service.sync(world).and_then(|()| {
-        service
-            .map(mesh)
-            .cloned()
-            .ok_or_else(|| invalid("Unknown navigation mesh"))
+    let result = service.sync(world).and_then(|()| match service.map(mesh) {
+        Some(map) => Ok(map.clone()),
+        // The sync dropped it; loading again names the reason.
+        None => service.load(world, mesh).and_then(|()| {
+            service
+                .map(mesh)
+                .cloned()
+                .ok_or_else(|| invalid("Unknown navigation mesh"))
+        }),
     });
     world.insert_resource(service);
     result
@@ -153,8 +157,15 @@ impl NavigationService {
             .collect();
         self.maps
             .retain(|id, _| used.contains(id) || self.queried.contains(id));
-        for id in used.iter().chain(&self.queried.clone()) {
+        for id in &used {
             self.load(world, id)?;
+        }
+        // A mesh only a query names is forgotten when it cannot load, so it fails that
+        // query alone and no later sync.
+        for id in self.queried.clone() {
+            if self.load(world, &id).is_err() {
+                self.queried.retain(|q| *q != id);
+            }
         }
         self.remove_gone(&obstacles, &links);
         self.sync_obstacles(world, &obstacles)?;
@@ -519,13 +530,18 @@ impl Navigation {
         }
         service.sync(world)?;
         let mut query_work = 0usize;
+        // New and edited agents plan first; replans then take what is left of the query
+        // budget, the longest waiting first, so none is starved by entity order.
+        let mut stale = Vec::new();
         for (entity, config) in configs {
             match self.followers.get(&entity) {
-                Some(f) if f.config == config => {
-                    self.replan(world, service, entity, &mut query_work)?;
-                }
+                Some(f) if f.config == config => stale.push((f.revision, entity)),
                 _ => self.follow(world, service, entity, config, &mut query_work)?,
             }
+        }
+        stale.sort_unstable();
+        for (_, entity) in stale {
+            self.replan(world, service, entity, &mut query_work)?;
         }
         Ok(())
     }
@@ -668,6 +684,10 @@ impl Navigation {
                     follower.agent.set_path(Vec::new()).map_err(mapped)?;
                     follower.links.clear();
                     follower.notified = true;
+                    // The stopped follower is not steered again, so stop its controller.
+                    if std::mem::take(&mut follower.motion.driving) {
+                        set_velocity(world, entity, Vec3::ZERO);
+                    }
                     emit(
                         world,
                         entity,

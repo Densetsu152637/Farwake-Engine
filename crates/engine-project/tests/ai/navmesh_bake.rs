@@ -275,6 +275,17 @@ fn authored_triangle_documents_bake_identically() {
         .unwrap();
     // 40 x 40 cells of 0.25, eroded by one cell at the rim and around the 8 x 16 obstacle.
     assert_eq!(baked.polygon_count(), 38 * 38 - 10 * 18);
+    // The cells themselves, in polygon order: rim cells 0 and 39 and the grown obstacle
+    // (x 15..=24, z 11..=28) are missing.
+    let cells = (1..39).flat_map(|x| (1..39).map(move |z| (x, z)));
+    let expected: Vec<[[f32; 3]; 4]> = cells
+        .filter(|(x, z)| !((15..=24).contains(x) && (11..=28).contains(z)))
+        .map(|(x, z)| {
+            let corner = |dx: i32, dz: i32| [(x + dx) as f32 * 0.25, 0., (z + dz) as f32 * 0.25];
+            [corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 1)]
+        })
+        .collect();
+    assert_eq!(baked.polygon_corners().collect::<Vec<_>>(), expected);
     assert!(baked.generated_links().is_empty());
     assert_eq!(
         baked
@@ -285,6 +296,42 @@ fn authored_triangle_documents_bake_identically() {
             polygons: 33
         }
     );
+    // Between the cells beside the obstacle there is one shortest corridor, under it.
+    assert_eq!(
+        baked
+            .find_path(
+                [3.625, 0., 2.875],
+                [6.375, 0., 2.875],
+                QuerySettings::default()
+            )
+            .unwrap(),
+        NavPath::Reached {
+            points: vec![
+                [3.625, 0., 2.875],
+                [3.75, 0., 2.75],
+                [6.25, 0., 2.75],
+                [6.375, 0., 2.875]
+            ],
+            polygons: 14
+        }
+    );
+}
+
+#[test]
+fn geometry_under_a_mover_or_a_moving_body_is_left_out_of_the_bake() {
+    let open = mesh(vec![floor()], settings());
+    for (name, component) in [
+        ("engine.NavigationAgent", json!({})),
+        ("engine.PhysicsBody3D", json!({"motion":"dynamic"})),
+    ] {
+        let mut custom = json!({});
+        custom[name] = json!({"version":1,"data":component});
+        let parent = entity("walker", [5., 0., 5.], json!({"custom":custom}));
+        let model = json!({"id":"model","name":"model","parent":"walker","components":{
+            "Transform":{"position":[0,0,0],"scale":[1,1,3]},"MeshRenderer":{"mesh":"wall"}}});
+        let baked = mesh(vec![floor(), parent, model], settings());
+        assert!(baked.polygon_corners().eq(open.polygon_corners()), "{name}");
+    }
 }
 
 #[derive(Resource, Default)]

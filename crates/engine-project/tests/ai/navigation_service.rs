@@ -123,9 +123,11 @@ fn plain(floors: &[([f32; 2], [f32; 2])], entities: Vec<Value>) -> tempfile::Tem
 }
 
 #[derive(Resource, Default)]
-struct Log(Vec<String>);
-fn record(world: &mut World, _: Entity, event: &EngineEvent) -> Result<()> {
-    world.resource_mut::<Log>().0.push(event.name.clone());
+struct Log(Vec<String>, Vec<(Entity, String)>);
+fn record(world: &mut World, entity: Entity, event: &EngineEvent) -> Result<()> {
+    let mut log = world.resource_mut::<Log>();
+    log.0.push(event.name.clone());
+    log.1.push((entity, event.name.clone()));
     Ok(())
 }
 fn start(dir: &tempfile::TempDir) -> Runtime {
@@ -495,4 +497,125 @@ fn smart_object_walking_uses_links_obstacles_and_avoidance() {
     assert!((w[0] - 10.).hypot(w[2] - 4.5) <= 0.8, "{w:?}");
     assert!(closest >= 0.8 - 1e-3, "{closest}");
     assert_eq!(count(&runtime, "navigation.link_entered"), 1);
+}
+
+#[test]
+fn a_query_mesh_that_cannot_load_does_not_stop_the_simulation() {
+    let dir = plain(
+        OPEN,
+        vec![agent("a", [1., 0., 5.], go([9., 0., 5.], json!({})))],
+    );
+    let mut runtime = start(&dir);
+    assert!(navigation_map(runtime.app_mut().world_mut(), "missing").is_err());
+    for _ in 0..10 {
+        tick(&mut runtime);
+    }
+    assert!(pos(&runtime, "a")[0] > 2., "{:?}", pos(&runtime, "a"));
+    assert!(navigation_map(runtime.app_mut().world_mut(), "nav").is_ok());
+}
+
+#[test]
+fn a_character_controller_stops_when_its_only_route_is_sealed() {
+    let custom = json!({
+        "engine.NavigationAgent":{"version":1,"data":go([8., 0., 5.], json!({"speed":3}))},
+        "engine.PhysicsBody3D":{"version":1,"data":{"motion":"kinematic","shape":"capsule","radius":0.3,"half_height":0.5}},
+        "engine.CharacterController3D":{"version":1,"data":{}}
+    });
+    let dir = plain(
+        OPEN,
+        vec![
+            one(
+                "physics",
+                [0.; 3],
+                "engine.PhysicsSettings",
+                json!({"gravity_3d":[0,0,0]}),
+            ),
+            entity("hero", [2., 1., 5.], custom),
+            one(
+                "wall",
+                [6.5, 0., 5.],
+                "engine.NavigationObstacle",
+                json!({"navmesh":"nav","half_extents":[0.25,1,6],"enabled":false}),
+            ),
+        ],
+    );
+    let mut runtime = start(&dir);
+    for _ in 0..5 {
+        tick(&mut runtime);
+    }
+    change::<NavigationObstacle>(&mut runtime, "wall", |o| o.enabled = true);
+    for _ in 0..3 {
+        tick(&mut runtime);
+    }
+    assert_eq!(count(&runtime, "navigation.failed"), 1);
+    let hero = runtime.entity("hero").unwrap();
+    let controller = runtime
+        .app()
+        .world()
+        .get::<engine_project::simulation::physics::CharacterController3D>(hero)
+        .unwrap();
+    assert_eq!(controller.desired_velocity, [0.; 3]);
+    let stopped = pos(&runtime, "hero");
+    for _ in 0..10 {
+        tick(&mut runtime);
+    }
+    let p = pos(&runtime, "hero");
+    assert!(at(p, [stopped[0], stopped[2]]), "{stopped:?} {p:?}");
+}
+
+#[test]
+fn every_walker_replans_within_the_shared_query_budget_and_new_targets_go_first() {
+    // Each plan reserves over 65536 of the 1000000 operations of a sync, so only about
+    // fifteen of the twenty walkers can plan in one.
+    let target = |i: usize| [9., 0., 0.5 + 0.4 * i as f32];
+    let slow = json!({"speed":0.1,"query":{"max_expansions":65536}});
+    let ids: Vec<String> = (0..20).map(|i| format!("w{i:02}")).collect();
+    let mut entities: Vec<Value> = ids
+        .iter()
+        .enumerate()
+        .map(|(i, id)| agent(id, [1., 0., target(i)[2]], slow.clone()))
+        .collect();
+    entities.push(one(
+        "crate",
+        [5., 0., 9.5],
+        "engine.NavigationObstacle",
+        json!({"navmesh":"nav","half_extents":[0.2,1,0.2]}),
+    ));
+    let dir = plain(OPEN, entities);
+    let mut runtime = start(&dir);
+    for batch in [0..10, 10..20] {
+        for i in batch {
+            change::<NavigationAgent>(&mut runtime, &ids[i], |a| {
+                a.navmesh = Some("nav".into());
+                a.target = Some(target(i));
+            });
+        }
+        tick(&mut runtime);
+    }
+    tick(&mut runtime);
+    assert_eq!(count(&runtime, "navigation.failed"), 0);
+    runtime
+        .app_mut()
+        .world_mut()
+        .resource_mut::<Log>()
+        .1
+        .clear();
+    for step in 0..8 {
+        let z = if step % 2 == 0 { 8.5 } else { 9.5 };
+        change::<Transform>(&mut runtime, "crate", |t| t.position[2] = z);
+        if step == 3 {
+            change::<NavigationAgent>(&mut runtime, "w19", |a| a.target = Some([9., 0., 1.]));
+        }
+        tick(&mut runtime);
+    }
+    assert_eq!(count(&runtime, "navigation.failed"), 0);
+    for id in &ids {
+        let walker = runtime.entity(id).unwrap();
+        let log = &runtime.app().world().resource::<Log>().1;
+        assert!(
+            log.iter()
+                .any(|(e, name)| *e == walker && name == "navigation.repathed"),
+            "{id} never replanned"
+        );
+    }
 }

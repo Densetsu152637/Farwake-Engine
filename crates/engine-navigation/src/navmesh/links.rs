@@ -1,5 +1,5 @@
 //! Jump and drop links generated at bake time from the open edges of the mesh.
-use super::bake::Walls;
+use super::bake::{Walls, spend};
 use super::{BakeSettings, NavMesh, Obstacle, Polygon};
 use crate::error::{Error, Result, ensure};
 use glam::{Vec2, Vec3};
@@ -103,15 +103,18 @@ impl Generator<'_> {
         from: usize,
         side: [i32; 2],
         options: &LinkGeneration,
-    ) -> Option<(LinkKind, usize, i32)> {
+        work: &mut usize,
+    ) -> Result<Option<(LinkKind, usize, i32)>> {
         let source = &self.mesh.polygons[from];
         let floor = self.center(source)[1];
         let max_step = self.settings().max_step + 0.0001;
         let reach = (options.max_jump_distance / self.settings().cell_size).floor() as i32;
         for d in 1..=reach {
             let cell = [source.cell[0] + side[0] * d, source.cell[1] + side[1] * d];
+            // The cell and each obstacle `solid` may test against it.
+            spend(work, 1 + self.obstacles.len())?;
             if self.solid(cell, floor) {
-                return None;
+                return Ok(None);
             }
             // The highest floor of the cell that is not overhead decides.
             let below = self
@@ -125,15 +128,15 @@ impl Generator<'_> {
             let Some((target, dh)) = below else {
                 continue;
             };
-            return if dh.abs() <= max_step {
+            return Ok(if dh.abs() <= max_step {
                 (d > 1).then_some((LinkKind::Jump, target, d))
             } else if dh < 0. && -dh <= options.max_drop_height {
                 Some((LinkKind::Drop, target, d))
             } else {
                 None
-            };
+            });
         }
-        None
+        Ok(None)
     }
 }
 /// Scans every open polygon edge of `mesh` for a landing.
@@ -142,6 +145,7 @@ pub(super) fn generate(
     options: &LinkGeneration,
     obstacles: &[Obstacle],
     walls: &Walls,
+    work: &mut usize,
 ) -> Result<Vec<GeneratedLink>> {
     let mut generator = Generator {
         mesh,
@@ -163,7 +167,7 @@ pub(super) fn generate(
             if !open {
                 continue;
             }
-            let Some((kind, to, distance)) = generator.landing(from, side, options) else {
+            let Some((kind, to, distance)) = generator.landing(from, side, options, work)? else {
                 continue;
             };
             let start = generator.center(polygon);

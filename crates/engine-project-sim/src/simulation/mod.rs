@@ -315,7 +315,9 @@ pub fn step(world: &mut World, dt: f32) -> Result<()> {
         services.navigation.sync(world, &mut maps)?;
         services.crowds.sync(world, &maps)?;
         services.animations.step(world, dt)?;
-        services.graph_animations.step(world, dt)?;
+        services
+            .graph_animations
+            .step(world, &services.physics, dt)?;
         services.navigation.step(world, &maps, dt)?;
         services.crowds.step(world, &maps, dt)?;
         services.physics.sync(world)?;

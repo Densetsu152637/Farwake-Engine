@@ -269,3 +269,47 @@ fn grounding_is_off_unless_the_node_enables_it() {
     assert_eq!(player.pose(), rig().rest_pose());
     assert!(!traced.get());
 }
+#[test]
+fn a_lock_already_set_at_load_is_captured_by_the_first_timed_update() {
+    let document = document(
+        json!({"definition":definition(),"grounding":{"left_lock":"plant"}}),
+        json!([{"name":"plant","type":"bool"}]),
+    );
+    let rig = rig();
+    let clips = BTreeMap::from([(
+        "rest".into(),
+        Arc::new(Clip::new(1., rig.joint_count(), vec![], vec![]).unwrap()),
+    )]);
+    let mut player = GraphPlayer::with_skeleton(
+        Arc::new(Graph::compile(&document).unwrap()),
+        rig,
+        clips,
+        &BTreeMap::from([("plant".into(), json!(true))]),
+    )
+    .unwrap();
+    // A host applies startup transitions at time zero before it knows the world.
+    player.update(0.).unwrap();
+    let ground = surface(|_| 0., Vec3::Y);
+    let world = Mat4::from_translation(Vec3::X * 100.);
+    player.update_in_world(0.1, world, Some(&ground)).unwrap();
+    close(
+        world.transform_point3(joint(&player, 3).0),
+        Vec3::new(99.8, 0.1, 0.),
+    );
+}
+#[test]
+fn a_foot_without_a_ground_hit_stays_put_when_the_pelvis_drops() {
+    let ground = |origin: Vec3, _: Vec3, _: f32| {
+        (origin.x > 0.).then(|| GroundHit {
+            position: Vec3::new(origin.x, -0.15, origin.z),
+            normal: Vec3::Y,
+        })
+    };
+    let mut player = grounded(0.3);
+    player
+        .update_in_world(0.1, Mat4::IDENTITY, Some(&ground))
+        .unwrap();
+    close(joint(&player, 0).0, Vec3::new(0., 0.85, 0.));
+    close(joint(&player, 6).0, Vec3::new(0.2, -0.05, 0.));
+    close(joint(&player, 3).0, Vec3::new(-0.2, 0.1, 0.));
+}

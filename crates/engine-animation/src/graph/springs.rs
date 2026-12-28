@@ -15,6 +15,8 @@ pub const MAX_SPRING_COLLIDERS: usize = 16;
 /// Longest simulated time of one update; a longer step is cut to it.
 const MAX_FRAME: f32 = 0.1;
 const MAX_SUBSTEP: f32 = 1. / 120.;
+/// Most passes over the colliders and the angle limit for one joint in one substep.
+const MAX_COLLIDER_PASSES: u32 = 16;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -253,11 +255,22 @@ impl FollowChain {
                 if let Motion::Spring { limit, radius, .. } = &self.motion {
                     direction = limited(direction, axis, *limit);
                     let mut point = parent + direction * length;
-                    for &(a, b, size) in &animated.colliders {
-                        // A capsule's closest point moves as the joint swings.
-                        for _ in 0..8 {
-                            let center = closest(a, b, point);
-                            point = swing_out(parent, point, length, center, size + radius);
+                    // Leaving one collider can move the joint into another or past the
+                    // angle limit, so repeat until nothing moves it. The colliders are
+                    // applied last and win when both cannot hold.
+                    for _ in 0..MAX_COLLIDER_PASSES {
+                        let toward = (point - parent).try_normalize().unwrap_or(axis);
+                        let clamped = parent + limited(toward, axis, *limit) * length;
+                        point = clamped;
+                        for &(a, b, size) in &animated.colliders {
+                            // A capsule's closest point moves as the joint swings.
+                            for _ in 0..8 {
+                                let center = closest(a, b, point);
+                                point = swing_out(parent, point, length, center, size + radius);
+                            }
+                        }
+                        if point.distance(clamped) <= 1e-5 {
+                            break;
                         }
                     }
                     memory.points[i] = point;

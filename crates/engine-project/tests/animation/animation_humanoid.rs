@@ -119,6 +119,24 @@ fn grounding_traces_physics_colliders_and_places_the_foot_on_them() {
     close(position(&runtime, "pelvis"), Vec3::new(0., 0.85, 0.));
     close(position(&runtime, "ankle"), Vec3::new(-0.2, -0.05, 0.));
 }
+#[test]
+fn grounding_hits_the_floor_in_the_first_update() {
+    let floor = json!({"id":"floor","name":"floor","components":{
+        "Transform":{"position":[0,-0.65,0]},
+        "custom":{"engine.PhysicsBody3D":{"version":1,"data":{
+            "motion":"fixed","half_extents":[5,0.5,5]}}}}});
+    let dir = fixture(
+        json!({"definition":{"pelvis":0,"left_foot":[4,5,6]},"grounding":{}}),
+        json!([]),
+        vec![floor, player_entity(json!({}))],
+    );
+    let mut runtime =
+        Runtime::new(Project::load(dir.path().join("project.json")).unwrap()).unwrap();
+    runtime.start().unwrap();
+    runtime.tick(0.02, InputSnapshot::default()).unwrap();
+    close(position(&runtime, "pelvis"), Vec3::new(0., 0.85, 0.));
+    close(position(&runtime, "ankle"), Vec3::new(-0.2, -0.05, 0.));
+}
 #[cfg(feature = "text-scripting")]
 #[test]
 fn a_text_script_sets_hand_foot_hint_and_gaze_goals_through_component_set() {

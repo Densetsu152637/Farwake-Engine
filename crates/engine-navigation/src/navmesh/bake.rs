@@ -92,7 +92,7 @@ fn intersection(mut polygon: Vec<DVec2>, boundary: &[DVec2]) -> Vec<DVec2> {
     }
     polygon
 }
-fn spend(work: &mut usize, amount: usize) -> Result<()> {
+pub(super) fn spend(work: &mut usize, amount: usize) -> Result<()> {
     *work += amount;
     ensure!(
         *work <= MAX_WORK,
@@ -173,6 +173,10 @@ pub fn bake(input: &BakeInput) -> Result<NavMesh> {
                 continue;
             }
             let plane = group[0].plane;
+            spend(
+                &mut work,
+                settings.exclude_volumes.len() + settings.area_volumes.len(),
+            )?;
             if excluded(plane, &square, settings)
                 || walled(plane, &square, walls.get(cell), settings)
             {
@@ -208,7 +212,7 @@ pub fn bake(input: &BakeInput) -> Result<NavMesh> {
         links: Vec::new(),
     };
     if let Some(options) = &settings.links {
-        mesh.links = links::generate(&mesh, options, &input.obstacles, &walls)?;
+        mesh.links = links::generate(&mesh, options, &input.obstacles, &walls, &mut work)?;
     }
     Ok(mesh)
 }
