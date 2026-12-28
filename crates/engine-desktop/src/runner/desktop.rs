@@ -86,6 +86,8 @@ struct DesktopRunner {
     pacer: FramePacer,
     /// The last two simulation frames, for presenting between them.
     history: FrameHistory,
+    /// Full scene extractions so far.
+    scene_extractions: u64,
     last_frame: Instant,
     ticks: u64,
     presented_frames: u64,
@@ -123,6 +125,7 @@ impl DesktopRunner {
             access: None,
             pacer: FramePacer::new(FIXED_DELTA),
             history: FrameHistory::default(),
+            scene_extractions: 0,
             last_frame: Instant::now(),
             ticks: 0,
             presented_frames: 0,
@@ -245,7 +248,7 @@ impl DesktopRunner {
         Ok(finished)
     }
 
-    /// Present the scene with the sprites `alpha` of the way from the previous tick to
+    /// Present the scene `alpha` of the way from the previous tick to
     /// the current one. Presents nothing while the window is occluded or not created.
     fn present_frame(&mut self, alpha: f64) -> Result<()> {
         let extracting = self.timing.clock();
@@ -278,9 +281,10 @@ impl DesktopRunner {
         Ok(())
     }
 
-    /// The scene with the sprites `alpha` of the way from the previous tick to the current
-    /// one, and whether the temporal history must be discarded before it is drawn. `None`
-    /// before the first tick was recorded.
+    /// The scene with the sprites, camera and meshes `alpha` of the way from the previous
+    /// tick to the current one, and whether the temporal history must be discarded before it
+    /// is drawn. `None` before the first tick was recorded. The scene is extracted here only
+    /// when the kept one no longer shows the runtime.
     fn compose_scene(&mut self, alpha: f64) -> Result<Option<(SceneRenderFrame, bool)>> {
         let revision = self.runtime.scene_revision();
         let world = self.runtime.app_mut().world_mut();
@@ -295,20 +299,20 @@ impl DesktopRunner {
         if cut {
             self.history.reset_motion();
         }
-        let Some(frame) = self.history.frame_at(alpha) else {
+        if self.history.current().is_none() {
+            return Ok(None);
+        }
+        if !self
+            .history
+            .scene_is_current(self.runtime.app().world(), revision)
+        {
+            let scene = self.extract_scene()?;
+            self.history
+                .replace_scene(scene, revision, self.runtime.app().world());
+        }
+        let Some((mut scene, camera_cut)) = self.history.compose(alpha) else {
             return Ok(None);
         };
-        let mut scene = self.runtime.extract_scene_frame()?;
-        let mut overlay = frame.into_owned();
-        if scene.camera3d.is_some() {
-            let meshes: BTreeSet<_> = scene
-                .meshes
-                .iter()
-                .map(|draw| format!("mesh:{}", draw.id))
-                .collect();
-            overlay.draws.retain(|draw| !meshes.contains(&draw.id));
-        }
-        scene.sprites = overlay;
         let render_world = if let Some(Host::Pipelined(host)) = &mut self.surface
             && let Some(job) = &mut host.job
         {
@@ -317,19 +321,28 @@ impl DesktopRunner {
             self.runtime.app_mut().render_world_mut()
         };
         self.history.present(&mut scene, alpha, render_world);
-        Ok(Some((scene, cut)))
+        Ok(Some((scene, cut || camera_cut)))
     }
 
-    /// Record sprite draws and any opted-in translation tracks. The runner
-    /// extracts meshes, lights and post-processing once per presented frame.
+    fn extract_scene(&mut self) -> Result<SceneRenderFrame> {
+        self.scene_extractions += 1;
+        Ok(self.runtime.extract_scene_frame()?)
+    }
+
+    /// Record the scene of the tick just run and any opted-in translation tracks. While the
+    /// window is occluded only the sprites are extracted.
     fn record_frame(&mut self) -> Result<()> {
         let started = self.timing.clock();
-        let frame = self.runtime.extract_scene_sprites()?;
-        self.history.record(
-            frame,
-            self.runtime.scene_revision(),
-            self.runtime.app().world(),
-        )?;
+        let revision = self.runtime.scene_revision();
+        if self.occluded {
+            let frame = self.runtime.extract_scene_sprites()?;
+            self.history
+                .record_sprites(frame, revision, self.runtime.app().world())?;
+        } else {
+            let scene = self.extract_scene()?;
+            self.history
+                .record_scene(scene, revision, self.runtime.app().world())?;
+        }
         self.timing.extracted(started);
         Ok(())
     }

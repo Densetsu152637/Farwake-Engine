@@ -81,7 +81,17 @@ impl FrameHistory {
         Ok(())
     }
 
+    /// Whether the tracked draw `id` has nothing to blend from: it spawned or its
+    /// discontinuity counter was bumped, so its whole pose stays at the current tick.
+    pub(super) fn snaps(&self, id: &str) -> bool {
+        self.tracks
+            .positions
+            .get(id)
+            .is_some_and(|position| position.previous.is_none())
+    }
+
     pub(crate) fn reset_motion(&mut self) {
+        self.scenes.drop_previous();
         for sample in Arc::make_mut(&mut self.tracks.positions).values_mut() {
             sample.previous = None;
         }
