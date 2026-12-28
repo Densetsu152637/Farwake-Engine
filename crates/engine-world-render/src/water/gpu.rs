@@ -1,7 +1,10 @@
 //! GPU state of the water features: pipelines, per-body uniforms, meshes and textures, and the
 //! per-view copies of scene colour and depth.
+mod medium;
 mod pipelines;
 mod upload;
+
+pub use medium::{camera_underwater, camera_underwater_with_effects};
 
 use crate::WorldRenderError;
 use bytemuck::{Pod, Zeroable};
@@ -10,10 +13,8 @@ use engine_project::world::water::{WaterEffectsSet, WaterRenderItem, WaterRender
 use engine_render_pipeline::{
     DEPTH_FORMAT, DrawStats, FeatureContext, FeatureSetup, GpuContext, GpuMesh, HDR_FORMAT,
 };
-use engine_water::{
-    InteractionFrame, MAX_EXCLUSION_VOLUMES, NoGround, Underwater, WaterEffects, WaterSurface,
-};
-use glam::{Mat4, Vec2, Vec3};
+use engine_water::{InteractionFrame, MAX_EXCLUSION_VOLUMES, WaterEffects};
+use glam::Mat4;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
@@ -101,6 +102,7 @@ struct Prepared {
     water: wgpu::RenderPipeline,
     separator: wgpu::RenderPipeline,
     glass_separator: wgpu::RenderPipeline,
+    uncut_depth: wgpu::RenderPipeline,
     shadow: wgpu::RenderPipeline,
     shadow_indices: wgpu::BindGroup,
     shadow_index_stride: u32,
@@ -232,42 +234,6 @@ fn draw_body(pass: &mut wgpu::RenderPass<'_>, group: &wgpu::BindGroup, mesh: &Gp
         }
         None => pass.draw(0..mesh.count, 0..1),
     }
-}
-
-/// The underwater state of a camera at world `camera`: the body whose surface is above it
-/// (the highest surface when several are), from the surfaces' CPU queries.
-#[must_use]
-pub fn camera_underwater(
-    set: &WaterRenderSet,
-    camera: Vec3,
-) -> Option<(String, Underwater, Arc<WaterSurface>)> {
-    underwater_body(set, None, camera)
-}
-
-/// [`camera_underwater`] against the surfaces as raised by their interaction grids.
-fn underwater_body(
-    set: &WaterRenderSet,
-    effects: Option<&WaterEffectsSet>,
-    camera: Vec3,
-) -> Option<(String, Underwater, Arc<WaterSurface>)> {
-    let mut best: Option<(f32, String, Underwater, Arc<WaterSurface>)> = None;
-    for item in &set.items {
-        let m = Mat4::from_cols_array_2d(&item.world_from_local);
-        let mut local = m.inverse().transform_point3(camera);
-        // A raised surface is the same as a lowered camera.
-        if let Some(field) = effects
-            .and_then(|e| e.bodies.get(&item.id))
-            .and_then(|e| e.interaction.as_ref())
-        {
-            local.y -= field.sample(Vec2::new(local.x, local.z)).height;
-        }
-        if let Some(under) = item.surface.underwater(local, &NoGround)
-            && best.as_ref().is_none_or(|b| under.depth > b.0)
-        {
-            best = Some((under.depth, item.id.clone(), under, item.surface.clone()));
-        }
-    }
-    best.map(|(_, id, under, surface)| (id, under, surface))
 }
 
 impl Shared {
@@ -520,105 +486,5 @@ impl Shared {
         }
         frame.bodies = groups.len();
         Ok((frame, stats))
-    }
-
-    /// Fogs the view when its camera is under a water surface (`world.water.underwater`);
-    /// returns the body id when it did.
-    pub(crate) fn draw_underwater(
-        &mut self,
-        ctx: &mut FeatureContext<'_>,
-    ) -> Result<Option<String>> {
-        self.prepared(crate::names::WATER_UNDERWATER)?;
-        let Some(set) = ctx.world.and_then(|w| w.get_resource::<WaterRenderSet>()) else {
-            return Ok(None);
-        };
-        let camera = ctx.view.camera_position();
-        let all = ctx.world.and_then(|w| w.get_resource::<WaterEffectsSet>());
-        let Some((id, _, surface)) = underwater_body(set, all, camera) else {
-            return Ok(None);
-        };
-        let Some(item) = set.items.iter().find(|i| i.id == id) else {
-            return Ok(None);
-        };
-        let effects = all
-            .and_then(|e| e.bodies.get(&id))
-            .cloned()
-            .unwrap_or_default();
-        // The pass also runs from inside a volume, which fogs only the water beyond it;
-        // the camera itself is then not under water.
-        let local = Mat4::from_cols_array_2d(&item.world_from_local)
-            .inverse()
-            .transform_point3(camera);
-        let under = (!effects.excludes(local)).then(|| id.clone());
-        let effects = effects_uniform(item, &effects);
-        let (color_view, depth_view) = self.copy_scene(ctx)?;
-        let prepared = self.prepared(crate::names::WATER_UNDERWATER)?;
-        let optics = &surface.optics;
-        let fog = FogUniform {
-            color_density: [
-                optics.fog_color[0],
-                optics.fog_color[1],
-                optics.fog_color[2],
-                optics.fog_density,
-            ],
-            absorption: [
-                optics.absorption[0],
-                optics.absorption[1],
-                optics.absorption[2],
-                0.0,
-            ],
-        };
-        ctx.gpu
-            .queue
-            .write_buffer(&prepared.fog_uniform, 0, bytemuck::bytes_of(&fog));
-        ctx.gpu
-            .queue
-            .write_buffer(&prepared.fog_effects, 0, bytemuck::bytes_of(&effects));
-        let group = ctx
-            .gpu
-            .device
-            .create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("world.water.underwater"),
-                layout: &prepared.fog_layout,
-                entries: &[
-                    wgpu::BindGroupEntry {
-                        binding: 0,
-                        resource: prepared.fog_uniform.as_entire_binding(),
-                    },
-                    wgpu::BindGroupEntry {
-                        binding: 1,
-                        resource: wgpu::BindingResource::TextureView(&color_view),
-                    },
-                    wgpu::BindGroupEntry {
-                        binding: 2,
-                        resource: wgpu::BindingResource::TextureView(&depth_view),
-                    },
-                    wgpu::BindGroupEntry {
-                        binding: 3,
-                        resource: prepared.fog_effects.as_entire_binding(),
-                    },
-                ],
-            });
-        let hdr = ctx.scene_color()?.view.clone();
-        let view_group = ctx.view_bind_group;
-        let mut pass = ctx.encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("world.water.underwater"),
-            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                view: &hdr,
-                depth_slice: None,
-                resolve_target: None,
-                ops: wgpu::Operations {
-                    load: wgpu::LoadOp::Load,
-                    store: wgpu::StoreOp::Store,
-                },
-            })],
-            ..Default::default()
-        });
-        pass.set_pipeline(&prepared.underwater);
-        pass.set_bind_group(0, view_group, &[]);
-        pass.set_bind_group(1, &group, &[]);
-        pass.draw(0..3, 0..1);
-        drop(pass);
-        Ok(under)
     }
 }

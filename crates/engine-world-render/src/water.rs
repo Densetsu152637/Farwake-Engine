@@ -25,7 +25,7 @@ mod extract;
 mod gpu;
 
 pub use extract::extract_water;
-pub use gpu::{GPU_WAVES, camera_underwater};
+pub use gpu::{GPU_WAVES, camera_underwater, camera_underwater_with_effects};
 
 use crate::{WorldRenderError, names};
 use engine_core::{EngineApp, Result};

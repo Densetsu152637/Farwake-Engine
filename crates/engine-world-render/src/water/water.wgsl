@@ -245,6 +245,11 @@ fn surface_depth(input: Output) -> f32 {
     return input.position.z;
 }
 
+// Reconstruct the actual water exit in the fog pass even in a dry opening.
+@fragment fn fs_uncut_depth(input: Output) -> @builtin(frag_depth) f32 {
+    return surface_depth(input);
+}
+
 struct Separator {
     @builtin(frag_depth) surface: f32,
     @location(0) depth: vec4<f32>,

@@ -5,7 +5,7 @@ use bevy_ecs::world::World;
 use engine_project::rendering3d::{
     FOG_FEATURE, Fog3D, FogVolumeInstance3D, FogVolumeShape3D, SceneRenderFrame,
 };
-use engine_project::world::water::WaterRenderSet;
+use engine_project::world::water::{WaterEffectsSet, WaterRenderSet};
 use engine_render_pipeline::ViewData;
 use engine_render_pipeline::fog::{
     FogControls, FogFrame, FogSettings, FogVolume, FogVolumeShape, FroxelSettings,
@@ -81,11 +81,15 @@ pub(super) fn submerged(view: &ViewData, world: Option<&World>) -> bool {
     {
         return false;
     }
-    world
-        .and_then(|world| world.get_resource::<WaterRenderSet>())
-        .is_some_and(|set| {
-            engine_world_render::water::camera_underwater(set, view.camera_position()).is_some()
-        })
+    let Some(world) = world else { return false };
+    world.get_resource::<WaterRenderSet>().is_some_and(|set| {
+        engine_world_render::water::camera_underwater_with_effects(
+            set,
+            world.get_resource::<WaterEffectsSet>(),
+            view.camera_position(),
+        )
+        .is_some()
+    })
 }
 
 /// Store (or clear) this view's fog and its volumes. The camera position is absolute:
@@ -331,7 +335,6 @@ mod tests {
 
     #[test]
     fn crests_troughs_and_hulls_select_the_same_medium_for_fog_and_clouds() {
-        use engine_project::world::water::WaterEffectsSet;
         use engine_render_pipeline::clouds::CloudControls;
         use engine_water::{
             Deformer, ExclusionBox, InteractionField, InteractionSettings, WaterEffects,
