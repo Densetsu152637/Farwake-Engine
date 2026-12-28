@@ -484,6 +484,38 @@ fn queued_explicit_noise_keeps_its_emission_frame_across_a_rebase() {
 }
 
 #[test]
+fn queued_explicit_noise_keeps_its_origin_when_a_prior_target_despawns() {
+    use engine_project::events::{delivered_with_origins, take_events};
+    use engine_project::world::coordinates::WorldOrigin;
+
+    // Change frames directly so no automatic shift event separates the two noises.
+    let mut world = World::new();
+    let gone = world.spawn_empty().id();
+    let live = world.spawn_empty().id();
+    let noise = |target| EngineEvent {
+        name: "perception.noise".into(),
+        source: None,
+        target: Some(target),
+        payload: json!({"position":[5,0,0]}),
+    };
+    world.insert_resource(WorldOrigin::default());
+    emit_event(&mut world, noise(gone)).unwrap();
+    world.insert_resource(WorldOrigin {
+        offset: [128., 0., 0.],
+    });
+    emit_event(&mut world, noise(live)).unwrap();
+    assert!(world.despawn(gone));
+    world.insert_resource(WorldOrigin {
+        offset: [256., 0., 0.],
+    });
+    assert_eq!(take_events(&mut world).len(), 1);
+    let delivered: Vec<_> = delivered_with_origins(&world)
+        .map(|(event, origin)| (event.target, origin.offset))
+        .collect();
+    assert_eq!(delivered, [(Some(live), [128., 0., 0.])]);
+}
+
+#[test]
 fn queued_explicit_damage_uses_the_emission_frame_for_its_fallback() {
     let dir = project(vec![guard(json!({"team":1,"damage":{"max_age":2},
         "blackboard":{"position":"last_pos","affiliations":["hostile","neutral"]}}))]);
