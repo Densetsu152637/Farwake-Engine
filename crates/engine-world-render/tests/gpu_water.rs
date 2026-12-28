@@ -23,6 +23,8 @@ mod cloudy;
 mod effects;
 #[path = "gpu_water/interaction.rs"]
 mod interaction;
+#[path = "gpu_water/refraction.rs"]
+mod refraction;
 
 const SIZE: [u32; 2] = [160, 120];
 

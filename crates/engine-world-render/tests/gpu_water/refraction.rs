@@ -1,0 +1,267 @@
+//! Measure positions and opacity in linear HDR. An orthographic view makes one metre
+//! exactly eight pixels. A 20° tilt moves submerged edges right by 2.74 pixels.
+use super::*;
+use engine_render_pipeline::{names as engine_names, particles::ParticleBudget};
+use engine_water::{ExclusionBox, WaterEffects};
+use glam::Vec4;
+
+const ROW: u32 = SIZE[1] / 2;
+const LEFT: u32 = SIZE[0] / 2 - 32;
+const RIGHT: u32 = SIZE[0] / 2 + 32;
+
+fn overhead() -> Result<ViewData> {
+    let camera = Mat4::from_translation(15.0 * Vec3::Y)
+        * Mat4::from_rotation_x(-std::f32::consts::FRAC_PI_2);
+    let clip = glam::camera::rh::proj::directx::orthographic(-10.0, 10.0, -7.5, 7.5, 0.1, 50.0);
+    Ok(ViewData::new(ViewId::MAIN, camera, clip, SIZE, SIZE)?)
+}
+
+fn tilted(strength: f32) -> World {
+    let mut water = surface(lake(20.0), Waves::Flat, 0.0);
+    water.optics.absorption = [0.0; 3];
+    water.optics.foam_intensity = 0.0;
+    water.optics.refraction = strength;
+    let mut world = world_with(water, 20.0, 32);
+    world.resource_mut::<WaterRenderSet>().items[0].world_from_local =
+        Mat4::from_rotation_z(20f32.to_radians()).to_cols_array_2d();
+    world
+}
+
+fn frame(
+    r: &mut Renderer,
+    v: &ViewData,
+    meshes: &[SceneMesh<'_>],
+    world: Option<&World>,
+) -> Result<HdrImage> {
+    r.render_with_lights(v, meshes, world, &LightList { lights: vec![] })?;
+    Ok(r.pipeline.read_scene_hdr(v.id)?)
+}
+
+// One-sided, so a 50% pane blends exactly once.
+fn pane(gpu: &GpuContext, y: f32) -> Result<SceneMesh<'static>> {
+    let vertices =
+        [(-4.0, 4.0), (4.0, 4.0), (4.0, -4.0), (-4.0, -4.0)].map(|(x, z)| EngineVertex {
+            position: [x, y, z],
+            uv: [0.0; 2],
+            color: [1.0; 4],
+            normal: [0.0, 1.0, 0.0],
+        });
+    let mesh = GpuMesh::from_engine_vertices(&gpu.device, "pane", &vertices, &[0, 1, 2, 0, 2, 3])?;
+    let mut draw = unlit("pane", &mesh, [1.0, 0.0, 0.0, 0.5]);
+    draw.params.transparent = true;
+    draw.params.cast_shadows = false;
+    Ok(draw)
+}
+
+fn particle(r: &mut Renderer, y: f32, blend: ParticleBlend, soft: f32) -> Result<()> {
+    let color = Vec4::new(1.0, 0.0, 0.0, 0.5);
+    r.pipeline.advance_particles(
+        ParticleTick {
+            id: 1,
+            dt: 0.25,
+            origin: [0.0; 3],
+        },
+        &[ParticleEmitter {
+            id: "drop".into(),
+            capacity: 4,
+            spawn_rate: 4.0,
+            position: y * Vec3::Y,
+            lifetime: [100.0; 2],
+            speed: [0.0; 2],
+            gravity: Vec3::ZERO,
+            size: [4.0; 2],
+            start_color: color,
+            end_color: color,
+            soft_distance: soft,
+            blend,
+            ..Default::default()
+        }],
+    )?;
+    Ok(())
+}
+
+#[track_caller]
+fn red(image: &HdrImage, column: u32, expected: f32) {
+    let actual = image.pixel(column, ROW);
+    assert!(
+        (actual[0] - expected).abs() < 0.02,
+        "x={column}: {actual:?}, expected red {expected}"
+    );
+}
+
+#[track_caller]
+fn footprint(image: &HdrImage) -> (u32, u32) {
+    let mut bright = (0..SIZE[0]).filter(|&x| image.pixel(x, ROW)[0] >= 0.25);
+    let first = bright.next().expect("missing red edge under clear water");
+    (first, bright.next_back().expect("only one red pixel") + 1)
+}
+
+#[track_caller]
+fn shift(straight: &HdrImage, bent: &HdrImage) {
+    let (a, b) = footprint(straight);
+    let (x, y) = footprint(bent);
+    eprintln!("red edges [{a},{b}) -> [{x},{y})");
+    assert_eq!((a, b), (LEFT, RIGHT));
+    assert!((a + 2..=a + 4).contains(&x) && (b + 2..=b + 4).contains(&y));
+    red(straight, 80, 0.49);
+    red(bent, 80, 0.49);
+    red(bent, LEFT, 0.0);
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn submerged_glass_refracts_and_keeps_its_transmission() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let v = overhead()?;
+    let mut glass = pane(&r.gpu, -4.0)?;
+    glass.params.unlit = false;
+    glass.params.emissive = [1.0, 0.0, 0.0];
+    glass.params.glass = Some(Glass {
+        transmission: 0.5,
+        ior: 1.0,
+        quality: GlassQuality::Refract,
+        ..Default::default()
+    });
+    let mut floor = pane(&r.gpu, -7.0)?;
+    floor.id = "floor";
+    floor.world_from_local = Mat4::from_scale(Vec3::new(3.0, 1.0, 3.0));
+    floor.params.transparent = false;
+    floor.params.tint = [0.0, 0.8, 0.0, 1.0];
+    let scene = [floor, glass];
+    let dry = frame(&mut r, &v, &scene, None)?;
+    let straight = frame(&mut r, &v, &scene, Some(&tilted(0.0)))?;
+    let bent = frame(&mut r, &v, &scene, Some(&tilted(1.0)))?;
+    shift(&straight, &bent);
+    // Green from behind the pane survives its own transmission and the water.
+    let green = dry.pixel(80, ROW)[1];
+    assert!((green - 0.6).abs() < 0.02, "{green}");
+    assert!((bent.pixel(80, ROW)[1] - 0.98 * green).abs() < 0.02);
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn submerged_billboard_refracts_without_advancing_simulation() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let v = overhead()?;
+    particle(&mut r, -4.0, ParticleBlend::Alpha, 0.0)?;
+    let before = r.pipeline.particle_report();
+    let straight = frame(&mut r, &v, &[], Some(&tilted(0.0)))?;
+    let bent = frame(&mut r, &v, &[], Some(&tilted(1.0)))?;
+    shift(&straight, &bent);
+    assert_eq!(r.pipeline.particle_report(), before);
+    assert_eq!(
+        r.pipeline
+            .particle_view_report(v.id)
+            .unwrap()
+            .emitters_drawn,
+        1
+    );
+    Ok(())
+}
+
+#[track_caller]
+fn crossing(straight: &HdrImage, bent: &HdrImage) {
+    assert_eq!(footprint(straight), (LEFT, RIGHT));
+    let (x, y) = footprint(bent);
+    assert_eq!(x, LEFT, "foreground moved");
+    assert!(
+        (RIGHT + 2..=RIGHT + 4).contains(&y),
+        "submerged edge at {y}"
+    );
+    for image in [straight, bent] {
+        red(image, 60, 0.50);
+        red(image, 100, 0.49);
+    }
+    // At the waterline the shifted lookup lands on the foreground. Drawing
+    // that part into the capture too would leave a ghost on the wet side.
+    red(bent, 81, 0.0);
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn crossing_mesh_and_particle_split_at_the_surface_per_fragment() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let v = overhead()?;
+    let scene = [pane(&r.gpu, 0.0)?];
+    let dry = frame(&mut r, &v, &scene, None)?;
+    let straight = frame(&mut r, &v, &scene, Some(&tilted(0.0)))?;
+    let bent = frame(&mut r, &v, &scene, Some(&tilted(1.0)))?;
+    crossing(&straight, &bent);
+    let mut off = v.clone();
+    off.features.set(names::WATER, false);
+    assert_eq!(frame(&mut r, &off, &scene, Some(&tilted(1.0)))?, dry);
+
+    particle(&mut r, 0.0, ParticleBlend::Additive, 0.0)?;
+    let straight = frame(&mut r, &v, &[], Some(&tilted(0.0)))?;
+    let bent = frame(&mut r, &v, &[], Some(&tilted(1.0)))?;
+    crossing(&straight, &bent);
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn opaque_occlusion_exclusions_and_view_switches_bound_the_capture() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let mut v = overhead()?;
+    let glass = pane(&r.gpu, -5.0)?;
+    particle(&mut r, -4.0, ParticleBlend::Alpha, 0.25)?;
+    let world = tilted(1.0);
+    let scene = [glass.clone()];
+    red(&frame(&mut r, &v, &scene, Some(&world))?, 80, 0.735);
+    // Both behind a submerged solid.
+    let mut wall = pane(&r.gpu, -2.0)?;
+    wall.id = "wall";
+    wall.params.transparent = false;
+    wall.params.tint = [0.0, 0.0, 1.0, 1.0];
+    let hidden = frame(&mut r, &v, &[glass, wall], Some(&world))?;
+    red(&hidden, 80, 0.0);
+    assert!(hidden.pixel(80, ROW)[2] > 0.95);
+    v.features.set(engine_names::TRANSPARENT, false);
+    red(&frame(&mut r, &v, &scene, Some(&world))?, 80, 0.49);
+    v.features.set(engine_names::PARTICLES, false);
+    red(&frame(&mut r, &v, &scene, Some(&world))?, 80, 0.0);
+    v.features.set(engine_names::TRANSPARENT, true);
+    red(&frame(&mut r, &v, &scene, Some(&world))?, 80, 0.49);
+    let cave = effects::with_effects(
+        world,
+        WaterEffects {
+            exclusions: vec![ExclusionBox {
+                box_from_water: Mat4::IDENTITY,
+                half_extent: Vec3::splat(10.0),
+            }],
+            ..Default::default()
+        },
+    );
+    let through = frame(&mut r, &v, &scene, Some(&cave))?;
+    assert_eq!(footprint(&through), (LEFT, RIGHT));
+    red(&through, 80, 0.5);
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn water_respects_the_particle_budget_and_soft_gap_behind_it() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let v = overhead()?;
+    let mut floor = pane(&r.gpu, -4.5)?;
+    floor.params.transparent = false;
+    floor.params.tint = [0.0, 0.0, 0.0, 1.0];
+    let scene = [floor];
+    particle(&mut r, -4.0, ParticleBlend::Alpha, 1.0)?;
+    let world = tilted(1.0);
+    r.pipeline
+        .set_half_resolution_particles(["drop".into()].into())?;
+    for (budget, expected) in [(0, 0.0), (u64::MAX, 0.245)] {
+        r.pipeline.set_particle_budget(Some(ParticleBudget {
+            batch: false,
+            pixels: budget,
+            cosmetics: [("drop".into(), 1)].into(),
+        }))?;
+        red(&frame(&mut r, &v, &scene, Some(&world))?, 80, expected);
+        let report = r.pipeline.particle_view_report(v.id).unwrap();
+        assert_eq!(report.skipped, usize::from(budget == 0));
+        assert_eq!(report.instances, u32::from(budget != 0));
+    }
+    Ok(())
+}

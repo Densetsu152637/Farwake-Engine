@@ -198,7 +198,10 @@ fn refraction_shifts_geometry_below_the_surface() -> Result<()> {
     eprintln!("floor edge column {straight} -> {refracted}");
     assert!(straight.abs_diff(SIZE[0] / 2) <= 2, "{straight}");
     // Column offset: sin(20 degrees) * refraction * 0.05 of the width, about 3 pixels.
-    assert!(refracted >= straight + 2, "{straight} -> {refracted}");
+    assert!(
+        (straight + 2..=straight + 4).contains(&refracted),
+        "{straight} -> {refracted}"
+    );
     Ok(())
 }
 
