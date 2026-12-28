@@ -5,9 +5,51 @@ use engine_render_pipeline::{
     BoxResult, Error, FeatureContext, FeatureDescriptor, FeatureRegistry, FeatureSetup, GpuContext,
     PipelineFeature, ScenePipeline, Stage,
 };
-use std::{collections::HashSet, sync::Mutex, thread};
+use std::{
+    collections::HashSet,
+    sync::{Condvar, Mutex},
+    thread,
+    time::Duration,
+};
 
 const MISSING_ENTRY: &str = "missing_pipeline_entry";
+
+#[derive(Default)]
+struct Arrivals {
+    slots: [bool; 3],
+    timed_out: bool,
+}
+
+/// One meeting per feature. Even the callback about to request a bad entry
+/// point must overlap both of its siblings before any can create a pipeline.
+#[derive(Default)]
+struct Meeting {
+    arrivals: Mutex<Arrivals>,
+    ready: Condvar,
+}
+
+impl Meeting {
+    fn meet(&self, slot: usize) {
+        let mut arrivals = self.arrivals.lock().unwrap();
+        if arrivals.timed_out {
+            return;
+        }
+        arrivals.slots[slot] = true;
+        self.ready.notify_all();
+        let (mut arrivals, _) = self
+            .ready
+            .wait_timeout_while(arrivals, Duration::from_secs(30), |state| {
+                !state.timed_out && state.slots != [true; 3]
+            })
+            .unwrap();
+        if arrivals.slots != [true; 3] {
+            // Freeze the first failure. Late callbacks cannot turn serial
+            // execution into a pass or force another timeout.
+            arrivals.timed_out = true;
+            self.ready.notify_all();
+        }
+    }
+}
 
 struct PipelineProbe {
     name: &'static str,
@@ -29,10 +71,12 @@ impl PipelineFeature for PipelineProbe {
                 source: wgpu::ShaderSource::Wgsl("@compute @workgroup_size(1) fn main() {}".into()),
             });
         let workers = Mutex::new(HashSet::new());
+        let meeting = Meeting::default();
         let [first, middle, last] = setup.create_concurrently(
             [(0, "main"), (1, self.middle_entry), (2, "main")],
             |device, (slot, entry)| {
                 workers.lock().unwrap().insert(thread::current().id());
+                meeting.meet(slot);
                 let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
                     label: Some(self.name),
                     layout: None,
@@ -47,6 +91,12 @@ impl PipelineFeature for PipelineProbe {
         let workers = workers.into_inner().unwrap();
         assert_eq!(workers.len(), 3, "{} used {workers:?}", self.name);
         assert!(!workers.contains(&thread::current().id()));
+        let arrived = meeting.arrivals.into_inner().unwrap();
+        assert_eq!(
+            arrived.slots, [true; 3],
+            "{} pipeline creation callbacks did not overlap",
+            self.name
+        );
         // Propagating a misplaced error here would still name the right feature.
         assert_eq!(first.expect("the first pipeline is valid").0, 0);
         assert_eq!(last.expect("the last pipeline is valid").0, 2);
