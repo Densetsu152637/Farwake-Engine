@@ -412,6 +412,23 @@ fn hearing_guard() -> Value {
 }
 
 #[test]
+fn queued_native_noise_keeps_its_range_and_local_event_position_after_rebase() {
+    let dir = project(vec![hearing_guard()]);
+    let mut runtime = started(&dir);
+    let world = runtime.app_mut().world_mut();
+    report_noise(world, None, [5., 0., 0.], 1., 10.).unwrap();
+    engine_project::world::coordinates::rebase_now(world, [128., 0., 0.]).unwrap();
+    tick(&mut runtime, 3, 0.1);
+    let events = log(&runtime);
+    let (_, heard) = events
+        .iter()
+        .find(|(name, _)| name == "perception.sensed")
+        .expect("the reported noise remains five metres from the guard");
+    assert_eq!(heard["sense"], "hearing");
+    assert_eq!(heard["position"], json!([-123., 0., 0.]));
+}
+
+#[test]
 fn noises_are_heard_within_range_through_events_natives_and_emitters() {
     // Event: perception.noise from a source entity.
     let dir = project(vec![hearing_guard(), target("walker", [0.0, 0.0, -8.0], 2)]);
