@@ -1,6 +1,7 @@
 use super::compile::{Node, valid_parameter};
+use super::filter::{Filter, FilterContext, Rig};
 use super::machine::{self, State, StateEvent};
-use super::{Graph, GraphRigs, PoseContext};
+use super::{Graph, GraphRigs, PoseContext, PoseNode};
 use crate::error::{Error, Result, ensure};
 use crate::{
     Clip, ClipEvent, LocalPose, Skeleton, Vec3, blend_poses, ik::TwoBone, retarget::RetargetMap,
@@ -163,18 +164,7 @@ impl GraphPlayer {
                 _ => Ok(None),
             })
             .collect::<Result<Vec<_>>>()?;
-        let states = graph
-            .nodes
-            .iter()
-            .map(|node| State {
-                active: if let Node::Machine { initial, .. } = node {
-                    *initial
-                } else {
-                    0
-                },
-                ..Default::default()
-            })
-            .collect();
+        let states = initial_states(&graph, Rig(skeleton.as_deref()), &rest)?;
         let mut player = Self {
             parameters: graph.parameters.clone(),
             pose: rest.clone(),
@@ -232,12 +222,17 @@ impl GraphPlayer {
             values.insert(name.clone(), value.clone());
         }
         for node in &self.graph.nodes {
-            if let Node::Ik { weight, .. } = node {
+            let weights = match node {
+                Node::Ik { weight, .. } => vec![weight.as_str()],
+                Node::Filter { filter, .. } => filter.weights(),
+                _ => Vec::new(),
+            };
+            for weight in weights {
                 ensure!(
                     values[weight]
                         .as_f64()
                         .is_some_and(|v| (0.0..=1.).contains(&v)),
-                    "IK weight must be in 0..1"
+                    "animation weight {weight} must be in 0..1"
                 );
             }
         }
@@ -428,20 +423,7 @@ impl GraphPlayer {
                 ..
             } => {
                 inputs.push((*input, 1.));
-                let solver = self.solvers[i]
-                    .as_ref()
-                    .ok_or_else(|| Error::Missing("bound IK solver".to_owned()))?;
-                let skeleton = self
-                    .skeleton
-                    .as_deref()
-                    .ok_or_else(|| Error::Missing("IK requires a Skeleton".to_owned()))?;
-                solver.solve(
-                    skeleton,
-                    &poses[*input],
-                    self.vector(target)?,
-                    self.vector(pole)?,
-                    self.number(weight)?,
-                )?
+                self.two_bone(i, &poses[*input], [target, pole, weight])?
             }
             Node::Machine {
                 inputs: samples, ..
@@ -450,33 +432,104 @@ impl GraphPlayer {
                 inputs.push((target, 1.));
                 machine::fade(state, &poses[target], frame.dt)?
             }
+            Node::Filter { input, filter } => {
+                inputs.push((*input, 1.));
+                self.filtered(filter.as_ref(), &poses[*input], state, frame.dt)?
+            }
             Node::Custom {
                 inputs: sources,
                 node,
             } => {
                 inputs.extend(sources.iter().map(|&input| (input, 1.)));
-                let sources: Vec<&[LocalPose]> = sources
-                    .iter()
-                    .map(|&input| poses[input].as_slice())
-                    .collect();
-                let pose = node.evaluate(&PoseContext {
-                    inputs: &sources,
-                    rest: &self.rest,
-                    skeleton: self.skeleton.as_deref(),
-                    parameters: &self.parameters,
-                    dt: frame.dt,
-                })?;
-                ensure!(
-                    pose.len() == self.rest.len(),
-                    "custom pose node returned the wrong joint count"
-                );
-                for joint in &pose {
-                    joint.validate()?;
-                }
-                pose
+                self.custom(node.as_ref(), sources, frame)?
             }
         })
     }
+    fn two_bone(
+        &self,
+        i: usize,
+        input: &[LocalPose],
+        [target, pole, weight]: [&String; 3],
+    ) -> Result<Vec<LocalPose>> {
+        let solver = self.solvers[i]
+            .as_ref()
+            .ok_or_else(|| Error::Missing("bound IK solver".to_owned()))?;
+        let skeleton = self
+            .skeleton
+            .as_deref()
+            .ok_or_else(|| Error::Missing("IK requires a Skeleton".to_owned()))?;
+        solver.solve(
+            skeleton,
+            input,
+            self.vector(target)?,
+            self.vector(pole)?,
+            self.number(weight)?,
+        )
+    }
+    fn filtered(
+        &self,
+        filter: &dyn Filter,
+        input: &[LocalPose],
+        state: &mut State,
+        dt: f32,
+    ) -> Result<Vec<LocalPose>> {
+        let mut pose = input.to_vec();
+        let context = FilterContext {
+            rig: Rig(self.skeleton.as_deref()),
+            rest: &self.rest,
+            parameters: &self.parameters,
+            dt,
+            world: glam::Mat4::IDENTITY,
+            ground: None,
+        };
+        filter.apply(&context, &mut pose, &mut state.memory)?;
+        for joint in &pose {
+            joint.validate()?;
+        }
+        Ok(pose)
+    }
+    fn custom(
+        &self,
+        node: &dyn PoseNode,
+        sources: &[usize],
+        frame: &Frame<'_>,
+    ) -> Result<Vec<LocalPose>> {
+        let sources: Vec<&[LocalPose]> = sources
+            .iter()
+            .map(|&input| frame.poses[input].as_slice())
+            .collect();
+        let pose = node.evaluate(&PoseContext {
+            inputs: &sources,
+            rest: &self.rest,
+            skeleton: self.skeleton.as_deref(),
+            parameters: &self.parameters,
+            dt: frame.dt,
+        })?;
+        ensure!(
+            pose.len() == self.rest.len(),
+            "custom pose node returned the wrong joint count"
+        );
+        for joint in &pose {
+            joint.validate()?;
+        }
+        Ok(pose)
+    }
+}
+/// Binds every filter to the rig and starts each machine in its initial state.
+fn initial_states(graph: &Graph, rig: Rig<'_>, rest: &[LocalPose]) -> Result<Vec<State>> {
+    graph
+        .nodes
+        .iter()
+        .map(|node| {
+            let mut state = State::default();
+            match node {
+                Node::Machine { initial, .. } => state.active = *initial,
+                Node::Filter { filter, .. } => filter.bind(rig, rest)?,
+                _ => {}
+            }
+            Ok(state)
+        })
+        .collect()
 }
 /// The poses evaluated so far in one update, with its time step.
 struct Frame<'a> {

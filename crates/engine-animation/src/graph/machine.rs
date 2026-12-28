@@ -1,5 +1,6 @@
 //! State machine stepping: transition choice, fades, inertialization and state events.
 use super::compile::Node;
+use super::filter::Memory;
 use super::transition::{Curve, Mode, Transition};
 use crate::error::Result;
 use crate::{LocalPose, Quat, blend_poses};
@@ -54,6 +55,7 @@ pub(super) struct State {
     pub entered: bool,
     pub fade: Option<Fade>,
     pub displayed: Vec<LocalPose>,
+    pub memory: Memory,
 }
 /// Outcome of the transition pass of one update.
 pub(super) struct Step {
@@ -150,6 +152,7 @@ fn restart(nodes: &[Node], root: usize, states: &mut [State], held: &mut [bool])
         }
         states[i].time = 0.;
         states[i].finished = false;
+        states[i].memory = Memory::default();
         if let Node::Machine { initial, .. } = &nodes[i] {
             states[i].active = *initial;
             states[i].elapsed = 0.;

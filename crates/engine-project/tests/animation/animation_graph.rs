@@ -579,3 +579,69 @@ fn animation_player_rest_pose_stays_authored_across_clip_switches() {
         assert_eq!(bone_x(&runtime, "bone"), 0.);
     }
 }
+
+/// Clip `b` (bone at x = 10) under one bone override of the skinned joint.
+fn override_graph(params: Value) -> Value {
+    json!({"version":1,"kind":"animation","nodes":[
+    {"id":"b","node_type":"clip","params":{"clip":"b"}},
+    {"id":"op","node_type":"bone_override","params":params},
+    {"id":"out","node_type":"output"}],"edges":[edge("b","op","input"),edge("op","out","pose")],
+    "variables":[{"name":"value","type":"vec3","default":[3,0,0]},{"name":"weight","type":"float","default":0}]})
+}
+/// Raises the override's weight at runtime and returns the skinned vertex before and after
+/// the next tick.
+fn override_skin(params: Value) -> (f32, f32) {
+    let dir = fixture();
+    write(dir.path().join("graph.json"), override_graph(params));
+    patch(&dir, "scene.json", |scene| {
+        scene["entities"][3]["components"]["custom"]["engine.AnimationGraphPlayer"]["data"]["parameters"] =
+            json!({});
+    });
+    let mut runtime = runtime(&dir);
+    let before = vertex(&runtime);
+    set_graph_parameter(&mut runtime, "weight", json!(1));
+    tick(&mut runtime, 0.02);
+    (before, vertex(&runtime))
+}
+#[test]
+fn a_bone_set_operation_reaches_the_skinned_mesh_in_the_same_tick() {
+    let params = json!({"joint":0,"operation":"set","translation":"value","weight":"weight"});
+    assert_eq!(override_skin(params), (10., 3.));
+}
+#[test]
+fn a_bone_offset_operation_reaches_the_skinned_mesh_in_the_same_tick() {
+    let params = json!({"joint":0,"operation":"offset","translation":"value","weight":"weight"});
+    assert_eq!(override_skin(params), (10., 13.));
+}
+#[test]
+fn a_bone_copy_operation_reaches_the_skinned_mesh_in_the_same_tick() {
+    let params = json!({"joint":0,"operation":"copy","source":1,"weight":"weight"});
+    assert_eq!(override_skin(params), (10., 0.));
+}
+#[test]
+fn a_graph_asset_stacks_constraints_with_runtime_weights_over_an_animation() {
+    let dir = fixture();
+    write(
+        dir.path().join("graph.json"),
+        json!({"version":1,"kind":"animation","nodes":[
+        {"id":"b","node_type":"clip","params":{"clip":"b"}},
+        {"id":"pull","node_type":"position_constraint","params":{"joint":0,"sources":[{"position":"at"}],"weight":"pull"}},
+        {"id":"push","node_type":"bone_override","params":{"joint":0,"operation":"offset","translation":"by","weight":"push"}},
+        {"id":"out","node_type":"output"}],
+        "edges":[edge("b","pull","input"),edge("pull","push","input"),edge("push","out","pose")],
+        "variables":[{"name":"at","type":"vec3","default":[2,0,0]},{"name":"by","type":"vec3","default":[1,0,0]},
+            {"name":"pull","type":"float","default":0},{"name":"push","type":"float","default":0}]}),
+    );
+    patch(&dir, "scene.json", |scene| {
+        scene["entities"][3]["components"]["custom"]["engine.AnimationGraphPlayer"]["data"]["parameters"] =
+            json!({});
+    });
+    let mut runtime = runtime(&dir);
+    assert_eq!(vertex(&runtime), 10.);
+    for (pull, push, expected) in [(1., 0., 2.), (1., 1., 3.), (0.5, 0., 6.), (0., 0., 10.)] {
+        set_graph_parameter(&mut runtime, "pull", json!(pull));
+        set_graph_parameter(&mut runtime, "push", json!(push));
+        tick(&mut runtime, 0.02);
+        assert!((vertex(&runtime) - expected).abs() < 1e-4, "{pull} {push}");
+    }
+}

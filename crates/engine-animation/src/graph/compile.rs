@@ -1,3 +1,4 @@
+use super::filter::{Authored, Filter};
 use super::transition::{LIMIT_CODE, Rejected, Transition, TransitionDocument};
 use super::{BlendSpace1D, BlendSpace2D, PoseNode, RetargetClip};
 use engine_graph::{GraphDiagnostic, GraphDocument, GraphNode, PortType, Strictness};
@@ -52,6 +53,10 @@ pub(super) enum Node {
         inputs: Vec<usize>,
         node: Arc<dyn PoseNode>,
     },
+    Filter {
+        input: usize,
+        filter: Arc<dyn Filter>,
+    },
 }
 impl Node {
     pub(super) fn playback(&self) -> Option<(&str, f32, bool)> {
@@ -64,7 +69,7 @@ impl Node {
     pub fn inputs(&self) -> Vec<usize> {
         match self {
             Self::Output(i) => vec![*i],
-            Self::Ik { input, .. } => vec![*input],
+            Self::Ik { input, .. } | Self::Filter { input, .. } => vec![*input],
             Self::Clip { .. } | Self::RetargetClip(_) => vec![],
             Self::Blend { a, b, .. } => vec![*a, *b],
             Self::One { inputs, .. }
@@ -103,9 +108,11 @@ impl Graph {
     /// Whether the graph has IK or retarget nodes and so needs a skeleton binding.
     #[must_use]
     pub fn requires_skeleton(&self) -> bool {
-        self.nodes
-            .iter()
-            .any(|node| matches!(node, Node::Ik { .. } | Node::RetargetClip(_)))
+        self.nodes.iter().any(|node| match node {
+            Node::Ik { .. } | Node::RetargetClip(_) => true,
+            Node::Filter { filter, .. } => filter.requires_skeleton(),
+            _ => false,
+        })
     }
     /// Sorted, deduplicated clip asset IDs the graph plays.
     pub fn clip_ids(&self) -> impl Iterator<Item = &str> {
@@ -287,7 +294,20 @@ impl Scope<'_> {
             "ik_two_bone" => self.ik()?,
             "state_machine" => self.state_machine()?,
             "custom_pose" => self.custom()?,
-            _ => return Err(self.problem("unknown animation node")),
+            other => self.filter(other)?,
+        })
+    }
+    fn filter(&self, node_type: &str) -> Result<Node, GraphDiagnostic> {
+        let authored = Authored {
+            params: &self.params,
+            variables: self.parameters,
+        };
+        let filter = super::constraints::compile(node_type, &authored)
+            .ok_or_else(|| self.problem("unknown animation node"))?
+            .map_err(|problem| problem.diagnostic(&self.path))?;
+        Ok(Node::Filter {
+            input: self.input("input")?,
+            filter,
         })
     }
     fn retarget_clip(&self, clips: &mut BTreeSet<String>) -> Result<Node, GraphDiagnostic> {

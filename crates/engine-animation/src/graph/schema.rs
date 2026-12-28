@@ -98,6 +98,7 @@ pub fn kind() -> GraphKind {
                 .param(param("node", ParamType::String).max_len(128))
                 .param(ParamDef::new("config", ParamType::Json).default_value(json!({}))),
         );
+    let registry = constraint_nodes(registry);
     GraphKind::new(
         "animation",
         "Validated pose graphs, blend spaces and two-bone IK",
@@ -110,6 +111,62 @@ pub fn kind() -> GraphKind {
     })
     .variable_types(&[PortType::Bool, PortType::Float, PortType::Vec3])
     .check(check)
+}
+/// A node that changes one input pose.
+fn filter(name: &str) -> NodeTypeDef {
+    source(name).port(PortDef::input("input", pose()).required())
+}
+fn joint(name: &str) -> ParamDef {
+    param(name, ParamType::Int).range(0., 4095.)
+}
+fn optional(name: &str, default: serde_json::Value) -> ParamDef {
+    ParamDef::new(name, ParamType::Json).default_value(default)
+}
+fn constraint_nodes(registry: NodeTypeRegistry) -> NodeTypeRegistry {
+    let constraint = |name: &str| {
+        filter(name)
+            .param(joint("joint"))
+            .param(param("sources", ParamType::Json))
+            .param(optional("weight", json!(1.)))
+    };
+    registry
+        .with(
+            filter("look_at")
+                .param(joint("joint"))
+                .param(param("targets", ParamType::Json))
+                .param(optional("axis", json!([0., 0., 1.])))
+                .param(optional("limit", json!(std::f32::consts::PI)))
+                .param(optional("weight", json!(1.))),
+        )
+        .with(
+            filter("chain_ik")
+                .param(param("joints", ParamType::Json))
+                .param(param("target", ParamType::Variable).variable_types(&[PortType::Vec3]))
+                .param(optional("solver", json!("fabrik")))
+                .param(optional("iterations", json!(16)))
+                .param(optional("tolerance", json!(0.001)))
+                .param(optional("weight", json!(1.))),
+        )
+        .with(
+            filter("twist")
+                .param(joint("source"))
+                .param(param("joints", ParamType::Json))
+                .param(optional("axis", json!([1., 0., 0.])))
+                .param(optional("weight", json!(1.))),
+        )
+        .with(constraint("position_constraint"))
+        .with(constraint("rotation_constraint"))
+        .with(constraint("parent_constraint"))
+        .with(
+            filter("bone_override")
+                .param(joint("joint"))
+                .param(param("operation", ParamType::String))
+                .param(optional("source", json!(null)))
+                .param(optional("translation", json!(null)))
+                .param(optional("rotation", json!(null)))
+                .param(optional("scale", json!(null)))
+                .param(optional("weight", json!(1.))),
+        )
 }
 fn check(document: &GraphDocument) -> Vec<GraphDiagnostic> {
     super::compile::compile_semantics(document)

@@ -118,6 +118,33 @@ This is CPU pose evaluation and skinning. Explicit [rotation retargeting](animat
 provides a source-clip leaf with optional local root translation. General root-motion
 extraction, morph targets and a timeline sequencer remain separate features.
 
+## Constraint, chain IK and bone nodes
+
+These nodes change one `input` pose. Positions and directions are in skeleton
+coordinates; without a `rig` every binding is its own root, so they are the
+entity's parent space. Rotations given as vec3 variables are XYZ Euler angles in
+radians. A `weight` is a number in 0–1 or the name of a float variable that stays
+in 0–1; weight zero keeps the input pose.
+
+| Node | Parameters |
+| --- | --- |
+| `look_at` | `joint`, `targets`, `axis` (local, default +Z), `limit` (0..PI from the input orientation), `weight` |
+| `chain_ik` | `joints` (2–32, parent to child), vec3 `target`, `solver` `fabrik` or `ccd`, `iterations` (1–64), `tolerance`, `weight`; needs a `rig` |
+| `twist` | `source` joint, `joints: [{"joint","fraction"}]` (at most 16), `axis` (default +X), `weight` |
+| `position_constraint`, `rotation_constraint`, `parent_constraint` | `joint`, `sources` (1–8), `weight` |
+| `bone_override` | `joint`, `operation` `set`, `offset` or `copy`; vec3 variables `translation`, `rotation`, `scale`, or `source` joint for `copy`; `weight` |
+
+A source or look-at target is either `{"joint": i}`, a joint of the bound rig, or
+vec3 variables: `position`, `rotation`, or both for `parent_constraint`. Each may
+give a `weight`, `offset` and `rotation_offset` (in the source's frame). Sources
+average by weight; a total below one reduces the node's influence by that factor.
+Graphs never name entities, so a despawned target cannot dangle: the host that
+drives the variables decides what they hold, and sets the source weight to zero
+to drop it. A look-at target that falls on the joint changes nothing. Caps report
+`animation.graph.limit`; bad chains and joint indices fail when the player binds
+the rig. These nodes require positive uniform scale on the joint and its
+ancestors (bone overrides and twist do not).
+
 ## Project integration
 
 Attach the built-in component to an entity with Transform:
