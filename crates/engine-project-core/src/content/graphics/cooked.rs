@@ -143,7 +143,7 @@ pub fn measure(project: &Project, id: &str) -> Result<Option<Measurement>> {
     let blocks = block::encode(format, [source.width, source.height], &source.pixels);
     let decoded = block::decode_base(format, &source, &blocks);
     let (mut squares, mut count, mut max_error) = (0_u64, 0_u64, 0_u8);
-    for (a, b) in source.pixels.chunks_exact(4).zip(decoded.chunks_exact(4)) {
+    for (a, b) in source.pixels.as_chunks::<4>().0.iter().zip(decoded.as_chunks::<4>().0) {
         for channel in 0..format.channels() {
             let error = a[channel].abs_diff(b[channel]);
             squares += u64::from(error) * u64::from(error);

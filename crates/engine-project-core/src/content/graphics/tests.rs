@@ -206,8 +206,8 @@ fn cooked_block_textures_report_memory_upload_bytes_and_bounded_image_error() {
         let channels = format.channels();
         let squares: u64 = source
             .pixels
-            .chunks_exact(4)
-            .zip(decoded.chunks_exact(4))
+            .as_chunks::<4>().0.iter()
+            .zip(decoded.as_chunks::<4>().0)
             .flat_map(|(a, b)| (0..channels).map(move |c| u64::from(a[c].abs_diff(b[c])).pow(2)))
             .sum();
         let rmse = (squares as f64 / (64 * 64 * channels) as f64).sqrt();

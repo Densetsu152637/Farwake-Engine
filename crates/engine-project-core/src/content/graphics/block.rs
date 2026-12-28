@@ -46,7 +46,7 @@ pub(super) fn encode(format: BlockFormat, size: [u32; 2], rgba8: &[u8]) -> Vec<u
             padded.extend_from_slice(&row[row.len() - 4..]);
         }
     }
-    let opaque = padded.chunks_exact(4).all(|texel| texel[3] == 255);
+    let opaque = padded.as_chunks::<4>().0.iter().all(|texel| texel[3] == 255);
     let variant = format.variant(opaque);
     let mut blocks = vec![0; variant.blocks_byte_size(full_width, full_height)];
     compress_rgba8(
