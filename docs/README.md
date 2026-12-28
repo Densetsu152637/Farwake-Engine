@@ -2,6 +2,8 @@
 
 ## Getting started
 
+- [Moving from Farwake 0.12 to 0.13](migrating-to-0.13.md) covers project upgrades and rollback.
+- [Browser Play](browser-play.md) runs a trusted game locally and sends frames to a browser.
 - [Repository README](../README.md): workspace layout, prerequisites, build and test.
 - [Using the engine](using-the-engine.md): the `engine` facade crate, tag-pinned git
   dependency, features, co-development with `[patch]`, why not submodules and the game
