@@ -8,8 +8,12 @@ use super::{
     host::{HearingHook, WorldPerceptionHost},
 };
 use crate::{
-    Error, Result, ai::BehaviorTrees, ai::state_tree::StateTrees, events::DeliveredEvents,
-    runtime::AuthoredId, world_transform,
+    Error, Result,
+    ai::BehaviorTrees,
+    ai::state_tree::StateTrees,
+    events::delivered_with_origins,
+    runtime::{AuthoredId, WorldOrigin},
+    world_transform,
 };
 use bevy_ecs::prelude::*;
 use engine_ai::{
@@ -297,8 +301,8 @@ fn number(payload: &Value, key: &str, default: f64) -> f64 {
     payload.get(key).and_then(Value::as_f64).unwrap_or(default)
 }
 
-fn vector(payload: &Value, key: &str) -> Option<[f32; 3]> {
-    let items = payload.get(key)?.as_array()?;
+fn event_position(payload: &Value, emitted: WorldOrigin, current: WorldOrigin) -> Option<[f32; 3]> {
+    let items = payload.get("position")?.as_array()?;
     if items.len() != 3 {
         return None;
     }
@@ -310,7 +314,11 @@ fn vector(payload: &Value, key: &str) -> Option<[f32; 3]> {
         }
         *slot = v;
     }
-    Some(out)
+    Some(if emitted == current {
+        out
+    } else {
+        current.local(emitted.absolute(out))
+    })
 }
 
 fn step_inner(world: &mut World, state: &mut Perceptions, dt: f32) -> Result<()> {
@@ -461,19 +469,11 @@ fn gather_noises(world: &mut World, state: &mut Perceptions, dt: f32, input: &mu
         });
     }
     // Engine events delivered this tick.
-    let delivered: Vec<(Option<Entity>, Option<Entity>, Value)> = world
-        .get_resource::<DeliveredEvents>()
-        .map(|d| {
-            d.0.iter()
-                .filter(|e| e.name == EVENT_NOISE)
-                .map(|e| (e.source, e.target, e.payload.clone()))
-                .collect()
-        })
-        .unwrap_or_default();
-    for (source, target, payload) in delivered {
-        let origin = source.or(target);
-        let position =
-            vector(&payload, "position").or_else(|| origin.and_then(|e| position_of(world, e)));
+    for (event, emitted) in delivered_with_origins(world).filter(|(e, _)| e.name == EVENT_NOISE) {
+        let payload = &event.payload;
+        let source = event.source.or(event.target);
+        let position = event_position(payload, emitted, state.memory_origin)
+            .or_else(|| source.and_then(|e| position_of(world, e)));
         let Some(position) = position else {
             state.dropped_stimuli += 1;
             continue;
@@ -483,20 +483,20 @@ fn gather_noises(world: &mut World, state: &mut Perceptions, dt: f32, input: &mu
             .and_then(Value::as_u64)
             .map(|t| t as u32)
             .or_else(|| {
-                origin
+                source
                     .and_then(|e| world.get::<PerceptionStimulus>(e))
                     .map(|s| s.team)
             })
             .unwrap_or(0);
-        let range = number(&payload, "range", 20.0) as f32;
+        let range = number(payload, "range", 20.0) as f32;
         if !(range > 0.0 && range.is_finite()) {
             state.dropped_stimuli += 1;
             continue;
         }
         pending.push(PendingNoise {
-            source: origin,
+            source,
             position,
-            loudness: (number(&payload, "loudness", 1.0) as f32).clamp(0.0, 1.0),
+            loudness: (number(payload, "loudness", 1.0) as f32).clamp(0.0, 1.0),
             range,
             team,
         });
@@ -519,25 +519,16 @@ fn gather_noises(world: &mut World, state: &mut Perceptions, dt: f32, input: &mu
 
 fn gather_damages(world: &mut World, state: &mut Perceptions, input: &mut UpdateInput) {
     let mut pending: Vec<PendingDamage> = std::mem::take(&mut state.pending_damages);
-    let delivered: Vec<(Option<Entity>, Option<Entity>, Value)> = world
-        .get_resource::<DeliveredEvents>()
-        .map(|d| {
-            d.0.iter()
-                .filter(|e| e.name == EVENT_DAMAGE)
-                .map(|e| (e.source, e.target, e.payload.clone()))
-                .collect()
-        })
-        .unwrap_or_default();
-    for (source, target, payload) in delivered {
-        let Some(victim) = target else {
+    for (event, emitted) in delivered_with_origins(world).filter(|(e, _)| e.name == EVENT_DAMAGE) {
+        let Some(victim) = event.target else {
             state.dropped_stimuli += 1;
             continue;
         };
         pending.push(PendingDamage {
             victim,
-            instigator: source,
-            position: vector(&payload, "position"),
-            amount: number(&payload, "amount", 1.0) as f32,
+            instigator: event.source,
+            position: event_position(&event.payload, emitted, state.memory_origin),
+            amount: number(&event.payload, "amount", 1.0) as f32,
         });
     }
     if pending.len() > MAX_STIMULI_PER_TICK {
