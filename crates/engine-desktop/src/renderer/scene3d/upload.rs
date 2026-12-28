@@ -313,7 +313,12 @@ mod tests {
     use engine_project::content::graphics::{attach, cook};
     use engine_project::content::load_texture;
 
-    fn read_level_zero(gpu: &GpuContext, texture: &wgpu::Texture, blocks: [u32; 2]) -> Vec<u8> {
+    fn read_level(
+        gpu: &GpuContext,
+        texture: &wgpu::Texture,
+        level: u32,
+        blocks: [u32; 2],
+    ) -> Vec<u8> {
         let pitch = (blocks[0] * 16).next_multiple_of(256);
         let buffer = gpu.device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("block readback"),
@@ -323,7 +328,10 @@ mod tests {
         });
         let mut encoder = gpu.device.create_command_encoder(&Default::default());
         encoder.copy_texture_to_buffer(
-            texture.as_image_copy(),
+            wgpu::TexelCopyTextureInfo {
+                mip_level: level,
+                ..texture.as_image_copy()
+            },
             wgpu::TexelCopyBufferInfo {
                 buffer: &buffer,
                 layout: wgpu::TexelCopyBufferLayout {
@@ -354,14 +362,25 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
         std::fs::write(
+            root.join("mesh.cgmesh"),
+            "CGMESH 1\nvertex -1 -1 0 0 0\nvertex 1 -1 0 1 0\nvertex 0 1 0 0 1\n",
+        )
+        .unwrap();
+        std::fs::write(
             root.join("scene.json"),
-            r#"{"schema":1,"scene_id":"scene","entities":[]}"#,
+            r#"{"schema":1,"scene_id":"scene","entities":[
+                {"id":"camera","name":"Camera","components":{
+                    "Transform":{"position":[0,0,4]},"Camera3D":{}}},
+                {"id":"mesh","name":"Mesh","components":{"Transform":{"position":[0,0,0]},
+                    "MeshRenderer":{"mesh":"mesh-asset"}}}
+            ]}"#,
         )
         .unwrap();
         std::fs::write(root.join("material.json"), r#"{"normal_texture":"normal"}"#).unwrap();
         std::fs::write(
             root.join("project.json"),
             r#"{"schema":1,"name":"blocks","startup_scene":"scene.json","assets":[
+                {"id":"mesh-asset","kind":"mesh","path":"mesh.cgmesh"},
                 {"id":"colour","path":"c.png","kind":"texture"},
                 {"id":"normal","path":"n.png","kind":"texture"}
             ]}"#,
@@ -490,7 +509,7 @@ mod tests {
         );
         assert_eq!(gpu_colour.texture.mip_level_count(), 6);
         assert_eq!(
-            read_level_zero(&gpu, &gpu_colour.texture, [8, 4]),
+            read_level(&gpu, &gpu_colour.texture, 0, [8, 4]),
             cooked(&colour).unwrap().levels[0]
         );
 
@@ -501,6 +520,154 @@ mod tests {
             upload(&normal).texture.format(),
             wgpu::TextureFormat::Rgba8UnormSrgb
         );
+    }
+
+    fn shared_normal_frame() -> (SceneRenderFrame, ViewData) {
+        let (_dir, project) = block_texture_project();
+        cook(&project, "normal").unwrap();
+        let normal = Arc::new(load_texture(&project.resolve_asset("normal").unwrap()).unwrap());
+        assert!(attach(&project, "normal", &normal));
+        assert_eq!(cooked(&normal).unwrap().format, BlockFormat::Bc5);
+        let runtime = engine_project::Runtime::new(project).unwrap();
+        let mut frame = runtime.extract_scene_frame().unwrap();
+        frame.meshes[0].normal_texture = Some(normal.clone());
+        let mut custom = frame.meshes[0].clone();
+        custom.id = "custom".into();
+        custom.shader = Some(Arc::from(crate::LIT_WGSL));
+        custom.texture = Some(normal.clone());
+        custom.metallic_roughness_texture = Some(normal);
+        let mut unlit = frame.meshes[0].clone();
+        unlit.id = "unlit".into();
+        unlit.material.unlit = true;
+        frame.meshes.extend([custom, unlit]);
+        let view = ViewData::new(
+            engine_render_pipeline::ViewId::MAIN,
+            Mat4::IDENTITY,
+            glam::camera::rh::proj::directx::perspective(
+                std::f32::consts::FRAC_PI_2,
+                1.0,
+                0.1,
+                100.0,
+            ),
+            [8, 8],
+            [8, 8],
+        )
+        .unwrap();
+        (frame, view)
+    }
+
+    #[test]
+    #[ignore = "needs a GPU with BC texture compression"]
+    fn attached_bc5_uploads_every_normal_mip_and_keeps_full_channel_bindings_separate() {
+        let gpu = GpuContext::headless_with_options(&WgpuOptions::default()).unwrap();
+        assert!(
+            gpu.device
+                .features()
+                .contains(wgpu::Features::TEXTURE_COMPRESSION_BC)
+        );
+        let (mut frame, view) = shared_normal_frame();
+        let source = frame.meshes[0].normal_texture.as_ref().unwrap().clone();
+        let blocks = cooked(&source).unwrap();
+        let mut uploads = SceneUploads::default();
+        let inputs = uploads.sync(&gpu, &frame, &view).unwrap();
+        let normal = inputs.meshes[0].normal_map.as_ref().unwrap();
+        assert_eq!(normal.texture.format(), wgpu::TextureFormat::Bc5RgUnorm);
+        assert_eq!(normal.texture.mip_level_count(), 6);
+        assert_eq!(blocks.levels.len(), 6);
+        for (level, bytes) in blocks.levels.iter().enumerate() {
+            let size = blocks.size.map(|side| (side >> level).max(1).div_ceil(4));
+            assert_eq!(
+                read_level(&gpu, &normal.texture, level as u32, size),
+                *bytes
+            );
+        }
+        let custom = &inputs.meshes[1];
+        let full = custom.normal_map.as_ref().unwrap();
+        assert_eq!(full.texture.format(), wgpu::TextureFormat::Rgba8UnormSrgb);
+        assert_eq!(custom.base_color.as_ref().unwrap().id(), full.id());
+        assert_eq!(custom.metallic_roughness.as_ref().unwrap().id(), full.id());
+        assert_eq!(
+            inputs.meshes[2].normal_map.as_ref().unwrap().id(),
+            full.id()
+        );
+        assert_eq!(
+            (inputs.stats.texture_uploads, inputs.stats.cached_textures),
+            (2, 2)
+        );
+        let (compressed_id, full_id) = (normal.id(), full.id());
+        frame.meshes.swap(0, 1);
+        let inputs = uploads.sync(&gpu, &frame, &view).unwrap();
+        assert_eq!(inputs.stats.texture_uploads, 0);
+        assert_eq!(inputs.meshes[0].normal_map.as_ref().unwrap().id(), full_id);
+        assert_eq!(
+            inputs.meshes[1].normal_map.as_ref().unwrap().id(),
+            compressed_id
+        );
+        frame.meshes.truncate(1);
+        let inputs = uploads.sync(&gpu, &frame, &view).unwrap();
+        assert_eq!(
+            (inputs.stats.texture_uploads, inputs.stats.cached_textures),
+            (0, 1)
+        );
+        frame.meshes[0].shader = None;
+        let inputs = uploads.sync(&gpu, &frame, &view).unwrap();
+        assert_eq!(
+            (inputs.stats.texture_uploads, inputs.stats.cached_textures),
+            (1, 2)
+        );
+        assert_eq!(
+            inputs.meshes[0]
+                .normal_map
+                .as_ref()
+                .unwrap()
+                .texture
+                .format(),
+            wgpu::TextureFormat::Bc5RgUnorm
+        );
+        assert_eq!(inputs.meshes[0].base_color.as_ref().unwrap().id(), full_id);
+        gpu.check_errors().unwrap();
+    }
+
+    #[test]
+    #[ignore = "needs a GPU adapter"]
+    fn attached_bc5_without_device_compression_preserves_rgba8_in_every_binding() {
+        let gpu = gpu_without_bc();
+        assert!(
+            !gpu.device
+                .features()
+                .contains(wgpu::Features::TEXTURE_COMPRESSION_BC)
+        );
+        let (frame, view) = shared_normal_frame();
+        let mut uploads = SceneUploads::default();
+        let inputs = uploads.sync(&gpu, &frame, &view).unwrap();
+        let source = frame.meshes[0].normal_texture.as_ref().unwrap();
+        let normal = inputs.meshes[0].normal_map.as_ref().unwrap();
+        assert_eq!(normal.texture.format(), wgpu::TextureFormat::Rgba8UnormSrgb);
+        assert_eq!(normal.texture.mip_level_count(), 1);
+        let bytes = engine_render_wgpu::read_texture_rgba(
+            &gpu,
+            &normal.texture,
+            source.width,
+            source.height,
+        )
+        .unwrap();
+        assert_eq!(bytes, source.pixels);
+        assert_eq!(
+            (inputs.stats.texture_uploads, inputs.stats.cached_textures),
+            (1, 1)
+        );
+        for mesh in &inputs.meshes {
+            assert_eq!(mesh.normal_map.as_ref().unwrap().id(), normal.id());
+        }
+        assert_eq!(
+            inputs.meshes[1].base_color.as_ref().unwrap().id(),
+            normal.id()
+        );
+        assert_eq!(
+            inputs.meshes[1].metallic_roughness.as_ref().unwrap().id(),
+            normal.id()
+        );
+        gpu.check_errors().unwrap();
     }
 
     #[test]
