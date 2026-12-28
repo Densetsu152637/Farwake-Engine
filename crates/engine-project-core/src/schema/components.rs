@@ -135,8 +135,10 @@ macro_rules! register_components {
             docs.into_iter().map(|(_, doc)| doc).collect()
         }
 
-        static CHECKS: LazyLock<[(u16, Check); COUNT]> = LazyLock::new(|| {
-            let mut checks: [(u16, Check); COUNT] = [
+        static CHECKS: LazyLock<[(u16, Check); COUNT + 1]> = LazyLock::new(|| {
+            let mut checks: [(u16, Check); COUNT + 1] = [
+                // The stable sort keeps the shared prerequisite ahead of all three 2D checks.
+                (SpriteRenderer::ORDER, transform::check_2d_requirement),
                 $($(#[$a])* (<$t as Authored>::ORDER, |scene, entity| {
                     check(entity.components.$f.as_ref(), scene, entity)
                 }),)*
@@ -240,6 +242,46 @@ mod tests {
         ];
         assert_eq!(COMPONENT_NAMES[..built_in.len()], built_in);
         assert!(docs().iter().map(|d| d.name).eq(COMPONENT_NAMES));
+    }
+
+    #[test]
+    fn flat_components_report_the_transform_then_sprite_camera_and_collider_errors() {
+        let missing_transform = "SpriteRenderer and Collider2D require Transform";
+        for (components, expected) in [
+            (
+                json!({"Collider2D": {"size": [1, 1]}, "Camera2D": {"version": 2}}),
+                missing_transform,
+            ),
+            (json!({"Collider2D": {"size": [1, 1]}}), missing_transform),
+            (
+                json!({"SpriteRenderer": {"texture": ""}}),
+                missing_transform,
+            ),
+            (
+                json!({"Transform": Transform::default(), "SpriteRenderer": {"texture": ""},
+                    "Camera2D": {"version": 2}, "Collider2D": {"size": [0, 1]}}),
+                "Invalid SpriteRenderer",
+            ),
+            (
+                json!({"Transform": Transform::default(), "Camera2D": {"version": 2},
+                    "Collider2D": {"size": [0, 1]}}),
+                "Invalid Camera2D",
+            ),
+            (
+                json!({"Transform": Transform::default(), "Camera2D": {},
+                    "Collider2D": {"size": [0, 1]}}),
+                "Invalid Collider2D",
+            ),
+        ] {
+            let scene: Scene = serde_json::from_value(json!({"schema": 1, "scene_id": "s",
+                "entities": [{"id": "e", "name": "E", "components": components}]}))
+            .unwrap();
+            let error = scene.validate().unwrap_err();
+            let diagnostic = &error.diagnostics[0];
+            assert_eq!(diagnostic.code, "scene.component.invalid");
+            assert_eq!(diagnostic.path, "e");
+            assert_eq!(diagnostic.message, expected, "{components}");
+        }
     }
 
     #[test]

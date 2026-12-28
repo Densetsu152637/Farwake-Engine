@@ -1,6 +1,7 @@
 //! `script_schema` and the project-aware `graph_validate` / `graph_edit` for script graphs.
 mod common;
 use common::*;
+use engine_project::scripting::probe;
 use serde_json::{Value, json};
 use std::{fs, path::Path};
 
@@ -29,6 +30,33 @@ fn chime_edits(function: &str) -> Value {
         {"op":"connect","from":{"node":"s","port":"then"},"to":{"node":"c","port":"exec"}},
         {"op":"connect","from":{"node":"k","port":"value"},"to":{"node":"c","port":"n"}}
     ])
+}
+
+#[test]
+fn script_schema_reports_grants_only_for_gated_builtins() {
+    let dir = fixture();
+    declare_functions(dir.path());
+    let _module = probe::declare(probe::builtins);
+    let schema = data(dir.path(), "script_schema", json!({}));
+    assert_eq!(schema["ok"], true, "{schema}");
+    let functions = schema["functions"].as_array().unwrap();
+    let find = |name: &str| functions.iter().find(|f| f["name"] == name).unwrap();
+    let gated = find("engine.probe_mark");
+    assert_eq!(gated["builtin"], true);
+    assert_eq!(gated["grant"], "probe");
+    assert_eq!(gated["params"][0]["type"], "int");
+    for name in ["engine.self", "engine.component_set", "game.chime"] {
+        assert!(find(name).get("grant").is_none(), "{name}");
+    }
+}
+
+#[test]
+fn script_schema_rejects_duplicate_builtin_declarations() {
+    let dir = fixture();
+    let _module = probe::declare(probe::builtins);
+    let _duplicate = probe::declare(probe::builtins);
+    let schema = data(dir.path(), "script_schema", json!({}));
+    assert_eq!(error_code(&schema), "script.function.duplicate");
 }
 
 #[test]

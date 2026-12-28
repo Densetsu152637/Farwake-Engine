@@ -68,11 +68,6 @@ impl Authored for Collider2D {
         }
     }
     fn check(&self, scene: &Scene, entity: &SceneEntity) -> Result<()> {
-        if entity.components.transform.is_none() {
-            return Err(
-                scene.component_error(entity, "SpriteRenderer and Collider2D require Transform")
-            );
-        }
         if self.version != 1
             || !finite(self.size)
             || self.size.iter().any(|n| *n <= 0.0 || *n > 1e6)
