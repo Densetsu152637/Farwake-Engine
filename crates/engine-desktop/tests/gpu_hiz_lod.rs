@@ -102,7 +102,8 @@ fn draw(id: &str, mesh: &Arc<Mesh>, position: Vec3, tint: [f32; 4]) -> MeshDraw3
             tint,
             unlit: true,
             ..Default::default()
-        },
+        }
+        .into(),
         shader: None,
     }
 }

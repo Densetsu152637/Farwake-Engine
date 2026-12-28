@@ -75,7 +75,8 @@ fn triangle(id: &str, z: f32, tint: [f32; 4]) -> MeshDraw3D {
             tint,
             unlit: true,
             ..Default::default()
-        },
+        }
+        .into(),
         shader: None,
     }
 }

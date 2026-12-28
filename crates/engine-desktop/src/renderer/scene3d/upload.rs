@@ -206,9 +206,9 @@ impl SceneUploads {
             };
             let level = match options.filter(|o| !o.levels.is_empty()) {
                 Some(options) => {
-                    let previous = previous.get(&draw.id).copied();
+                    let previous = previous.get(draw.id.as_str()).copied();
                     let level = self.select_draw_level(draw, options, view, previous);
-                    selected_levels.insert(draw.id.clone(), level);
+                    selected_levels.insert(draw.id.to_string(), level);
                     level
                 }
                 None => 0,

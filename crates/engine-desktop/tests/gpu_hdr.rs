@@ -97,7 +97,8 @@ fn frame_of(size: u32, scene_value: f32, generation: FrameGenerationSettings) ->
             tint: [1.0; 4],
             unlit: true,
             ..Default::default()
-        },
+        }
+        .into(),
         shader: None,
     });
     // Material colours are limited to 0..1, so radiance above paper white

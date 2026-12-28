@@ -357,7 +357,7 @@ mod tests {
             emissive_texture: None,
             occlusion_texture: None,
             model: glam::Mat4::IDENTITY.to_cols_array_2d(),
-            material: MeshMaterial::default(),
+            material: MeshMaterial::default().into(),
             shader: None,
             lightmap: None,
         };

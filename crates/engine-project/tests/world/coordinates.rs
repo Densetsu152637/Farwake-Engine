@@ -931,7 +931,7 @@ fn view_space(base: [f64; 3], rebasing: bool) -> Vec<(String, [[f32; 4]; 4])> {
         .iter()
         .map(|m| {
             (
-                m.id.clone(),
+                m.id.to_string(),
                 (view * Mat4::from_cols_array_2d(&m.model)).to_cols_array_2d(),
             )
         })
