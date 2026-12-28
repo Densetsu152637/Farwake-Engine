@@ -204,3 +204,45 @@ fn refused_requests_do_not_spend_numbers_and_exhaustion_never_reuses_the_event_i
     assert_eq!(receive(&mut host), (PING_KIND.into(), u64::MAX, 8.into()));
     host.stop().unwrap();
 }
+
+#[test]
+fn cleanup_failure_of_an_exited_game_blocks_replacement_until_cleanup_succeeds() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut host = NativePlayHost::with_mode(PlayMode::Headless);
+    activate(&mut host, temp.path());
+    host.send_play_message(PING_KIND, 1.into()).unwrap();
+    let old = host.active.as_mut().unwrap();
+    let old_id = old.id();
+    assert!(old.stop_with_timeout(TIMEOUT).unwrap().success);
+    old.fail_cleanup_once_for_test();
+    let candidate =
+        RunningGeneration::prepare(artifact(temp.path()), &arguments(), &AtomicBool::new(false))
+            .unwrap();
+    let new_id = candidate.id();
+    host.worker = Some(thread::spawn(move || Ok(candidate)));
+    let deadline = Instant::now() + TIMEOUT;
+    while !host.worker.as_ref().unwrap().is_finished() {
+        assert!(Instant::now() < deadline);
+        thread::yield_now();
+    }
+    let failure = host.poll().unwrap_err();
+    assert!(failure.to_string().contains("descendant cleanup failure"));
+    assert_eq!(host.active.as_ref().unwrap().id(), old_id);
+    assert_eq!(host.poll().unwrap(), PlayStatus::Running);
+    assert_eq!(host.active.as_ref().unwrap().id(), new_id);
+    assert!(host.ended.is_none());
+    host.stop().unwrap();
+}
+
+#[test]
+fn a_cooperative_stop_does_not_report_success_before_descendant_cleanup() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut host = NativePlayHost::with_mode(PlayMode::Headless);
+    activate(&mut host, temp.path());
+    host.send_play_message(PING_KIND, 1.into()).unwrap();
+    let running = host.active.as_mut().unwrap();
+    running.fail_cleanup_once_for_test();
+    let failure = running.stop_with_timeout(TIMEOUT).unwrap_err();
+    assert_eq!(failure.code, "process.cleanup");
+    host.stop().unwrap();
+}

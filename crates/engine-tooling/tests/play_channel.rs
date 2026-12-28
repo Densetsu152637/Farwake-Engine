@@ -263,3 +263,32 @@ fn an_event_of_a_game_that_exited_is_received_after_the_stop_was_polled() {
     }
     assert_eq!(expect_message(&mut host, "game.level_complete"), json!(7));
 }
+
+#[test]
+fn only_a_successful_project_change_discards_unread_events_of_the_ended_game() {
+    let _play = one_game_at_a_time();
+    let (_first, manifest) = game(EXIT_GAME);
+    let (_other, other) = game(GAME);
+    let host = NativePlayHost::with_mode(PlayMode::Headless).with_target_dir(shared_target());
+    let mut editor = engine_editor::EditorController::new(Box::new(host));
+    editor.open(&manifest, false).unwrap();
+    editor.listen_play_messages("game.level_complete").unwrap();
+    editor.play().unwrap();
+    let deadline = Instant::now() + Duration::from_secs(600);
+    while editor.is_playing() {
+        assert!(Instant::now() < deadline, "the first game did not exit");
+        editor.poll().unwrap();
+        thread::sleep(Duration::from_millis(10));
+    }
+    assert!(
+        editor
+            .open(manifest.with_extension("missing"), false)
+            .is_err()
+    );
+    assert_eq!(
+        editor.receive_play_message().unwrap().unwrap().0,
+        "engine.ready"
+    );
+    editor.open(&other, false).unwrap();
+    assert_eq!(editor.receive_play_message().unwrap(), None);
+}

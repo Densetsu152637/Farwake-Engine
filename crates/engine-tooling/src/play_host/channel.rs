@@ -385,6 +385,89 @@ mod tests {
         assert_eq!(queued, MAX_QUEUED_MESSAGES);
     }
 
+    #[test]
+    fn an_overloaded_editor_makes_progress_between_loss_reports() {
+        let nonce = Nonce::generate();
+        let (game, output) = mpsc::channel();
+        let mut link =
+            EditorLink::new(nonce, Accepted::default(), Feed(output), Sink::default()).unwrap();
+        for n in 0..MAX_QUEUED_MESSAGES {
+            game.send(event(nonce, READY_KIND, n as u64)).unwrap();
+        }
+        for round in 0..2 {
+            game.send(event(nonce, READY_KIND, 100)).unwrap();
+            let deadline = Instant::now() + Duration::from_secs(2);
+            while link.losses.dropped.load(Ordering::Relaxed) == 0 {
+                assert!(Instant::now() < deadline, "the queue did not fill");
+                thread::yield_now();
+            }
+            if round == 0 {
+                assert_eq!(link.receive(), Err(ChannelError::Overflow { dropped: 1 }));
+            }
+        }
+        assert_eq!(link.receive().unwrap().unwrap().body, 0);
+        assert_eq!(link.receive(), Err(ChannelError::Overflow { dropped: 1 }));
+        assert_eq!(link.receive().unwrap().unwrap().body, 1);
+    }
+
+    #[test]
+    fn rejected_requests_cannot_fill_the_event_subscription_table() {
+        let subscriptions = Accepted::default();
+        let (mut link, _) = read_all(Nonce::generate(), subscriptions.clone(), Vec::new());
+        let (release, blocked) = mpsc::channel();
+        link.attach_input(Stalled(blocked)).unwrap();
+        let large = "x".repeat(MAX_BODY_BYTES);
+        assert_eq!(
+            link.send(1, "oversized", large.into()),
+            Err(ChannelError::TooLarge)
+        );
+        assert!(!subscriptions.contains("oversized"));
+        for id in 1..=MAX_QUEUED_MESSAGES + 1 {
+            match link.send(id as u64, PING_KIND, Value::Null) {
+                Ok(()) | Err(ChannelError::Full) => {}
+                Err(error) => panic!("{error}"),
+            }
+        }
+        for n in 0..MAX_ACCEPTED_KINDS {
+            let kind = format!("failed.{n}");
+            if link.send(1000 + n as u64, &kind, Value::Null).is_err() {
+                assert!(!subscriptions.contains(&kind));
+            }
+        }
+        assert_eq!(subscriptions.insert("game.event"), Ok(()));
+        drop(release);
+    }
+
+    #[test]
+    fn stalled_launcher_output_does_not_hold_the_handshake_or_a_reply() {
+        let nonce = Nonce::generate();
+        let (release, blocked) = mpsc::channel();
+        let reply = Message {
+            kind: PING_KIND.into(),
+            id: 3,
+            body: 4.into(),
+        };
+        let output = [
+            b"ordinary text before readiness".to_vec(),
+            event(nonce, READY_KIND, 0),
+            encode(nonce, &reply).unwrap(),
+        ]
+        .concat();
+        let mut link = EditorLink::new(
+            nonce,
+            Accepted::default(),
+            Cursor::new(output),
+            Stalled(blocked),
+        )
+        .unwrap();
+        link.drain();
+        let finished = link.reader.is_finished();
+        drop(release);
+        assert!(finished, "a stalled sink blocked the decoder");
+        assert_eq!(link.receive().unwrap().unwrap().kind, READY_KIND);
+        assert_eq!(link.receive().unwrap(), Some(reply));
+    }
+
     /// Gives what the test sends, and ends when the test drops the other end.
     struct Feed(mpsc::Receiver<Vec<u8>>);
     impl Read for Feed {

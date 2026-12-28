@@ -62,6 +62,8 @@ pub struct RunningGeneration {
     ready_file: PathBuf,
     stop_file: PathBuf,
     started: bool,
+    #[cfg(test)]
+    fail_cleanup_once: bool,
 }
 
 /// How a generation process ended.
@@ -178,6 +180,8 @@ impl RunningGeneration {
             ready_file,
             stop_file,
             started: false,
+            #[cfg(test)]
+            fail_cleanup_once: false,
         };
         // Forward before readiness so a full pipe cannot block startup.
         if let Some((nonce, accepted, sink)) = channel {
@@ -259,6 +263,22 @@ impl RunningGeneration {
     pub(crate) fn take_start_pipe_for_test(&mut self) -> Option<ChildStdin> {
         self.stdin.take()
     }
+
+    #[cfg(test)]
+    pub(crate) fn fail_cleanup_once_for_test(&mut self) {
+        self.fail_cleanup_once = true;
+    }
+
+    fn release_descendants(&mut self) -> Result<(), BuildFailure> {
+        #[cfg(test)]
+        if std::mem::take(&mut self.fail_cleanup_once) {
+            return Err(failure(
+                "process.cleanup",
+                "injected descendant cleanup failure",
+            ));
+        }
+        terminate_tree(&mut self.child)
+    }
     /// The operating system process ID.
     pub fn id(&self) -> u32 {
         self.child.id()
@@ -297,7 +317,7 @@ impl RunningGeneration {
     pub fn stop_with_timeout(&mut self, timeout: Duration) -> Result<GenerationExit, BuildFailure> {
         if let Some(exit) = self.try_wait()? {
             // End descendants that outlived the leader; its status is known.
-            terminate_tree(&mut self.child)?;
+            self.release_descendants()?;
             return Ok(exit);
         }
         if self.started {

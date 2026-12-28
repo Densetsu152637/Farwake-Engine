@@ -66,6 +66,7 @@ impl PlayHost for Talking {
         Ok(())
     }
     fn reload(&mut self, _: Project) -> Result<()> {
+        self.heard.push("reload called".into());
         Ok(())
     }
     fn cancel_reload(&mut self) -> Result<()> {
@@ -113,16 +114,15 @@ impl EditorFeature for Pending {
     fn project_opened(&mut self) {
         self.0 = None;
     }
+    fn refuse_changes(&self) -> Result<()> {
+        if self.0.is_some() {
+            return Err(engine_core::Error::msg("pending request"));
+        }
+        Ok(())
+    }
 }
 
-#[test]
-fn an_external_feature_can_match_a_reply_and_clear_pending_requests_on_project_change() {
-    let mut editor = EditorController::new(Box::new(Talking::default()));
-    let id = editor.send_play_message("game.go", 1.into()).unwrap();
-    editor.feature_mut::<Pending>().0 = Some(id);
-    let reply: PlayMessage = editor.receive_play_message().unwrap().unwrap();
-    assert_eq!(editor.feature_mut::<Pending>().0, Some(reply.1));
-
+fn project() -> (tempfile::TempDir, std::path::PathBuf) {
     let temp = tempfile::tempdir().unwrap();
     let manifest = temp.path().join("project.json");
     std::fs::write(
@@ -135,8 +135,43 @@ fn an_external_feature_can_match_a_reply_and_clear_pending_requests_on_project_c
         r#"{"schema":1,"scene_id":"scene:main","entities":[]}"#,
     )
     .unwrap();
+    (temp, manifest)
+}
+
+#[test]
+fn an_external_feature_can_match_a_reply_and_clear_pending_requests_on_project_change() {
+    let mut editor = EditorController::new(Box::new(Talking::default()));
+    let id = editor.send_play_message("game.go", 1.into()).unwrap();
+    editor.feature_mut::<Pending>().0 = Some(id);
+    let reply: PlayMessage = editor.receive_play_message().unwrap().unwrap();
+    assert_eq!(editor.feature_mut::<Pending>().0, Some(reply.1));
+    let (_temp, manifest) = project();
     editor.open(&manifest, false).unwrap();
     assert_eq!(editor.feature_mut::<Pending>().0, None);
+}
+
+#[test]
+fn a_feature_can_veto_a_running_reload_before_the_host_is_called() {
+    let (_temp, manifest) = project();
+    let mut editor = EditorController::new(Box::new(Talking::default()));
+    editor.open(&manifest, false).unwrap();
+    editor.play().unwrap();
+    editor.poll().unwrap();
+    editor.feature_mut::<Pending>().0 = Some(1);
+    assert_eq!(
+        editor.reload_play().unwrap_err().to_string(),
+        "pending request"
+    );
+    assert_eq!(editor.receive_play_message().unwrap(), None);
+    assert!(editor.is_playing());
+    assert!(!editor.is_reloading_play());
+    editor.feature_mut::<Pending>().0 = None;
+    editor.reload_play().unwrap();
+    assert_eq!(
+        editor.receive_play_message().unwrap().unwrap().0,
+        "reload called"
+    );
+    editor.stop().unwrap();
 }
 
 #[test]

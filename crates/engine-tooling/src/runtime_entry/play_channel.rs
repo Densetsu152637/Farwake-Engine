@@ -392,11 +392,16 @@ impl Service {
         };
         match open(self.nonce, input, output) {
             Ok(open) => {
-                if self.publish {
-                    *EVENTS.lock().unwrap_or_else(PoisonError::into_inner) =
-                        Some(open.outbound.sender.clone());
+                let published = announce(&open.outbound.sender, |sender| {
+                    if self.publish {
+                        *EVENTS.lock().unwrap_or_else(PoisonError::into_inner) =
+                            Some(sender.clone());
+                    }
+                });
+                if let Err(error) = published {
+                    eprintln!("play channel disabled: {error}");
+                    return;
                 }
-                reply(&open.outbound.sender, READY_KIND, 0, Value::Null);
                 self.open = Some(open);
             }
             Err(error) => eprintln!("play channel disabled: {error}"),
@@ -426,6 +431,16 @@ impl Service {
         }
     }
 }
+
+fn announce(sender: &Sender, publish: impl FnOnce(&Sender)) -> Result<(), ChannelError> {
+    publish(sender);
+    sender.send(&Message {
+        kind: READY_KIND.into(),
+        id: 0,
+        body: Value::Null,
+    })
+}
+
 impl HostService for Service {
     fn name(&self) -> &str {
         "play-channel"
@@ -676,6 +691,44 @@ mod tests {
         assert!(service(nonce(), false).is_none());
         assert!(service(Some("start".into()), true).is_none());
         assert!(service(nonce(), true).is_some());
+    }
+
+    #[test]
+    fn ready_is_first_even_when_a_published_sender_is_used_immediately() {
+        let (output, written) = channel();
+        let outbound = Outbound::start(NONCE, Output(output)).unwrap();
+        let event = message("game.event", 0, 3.into());
+        announce(&outbound.sender, |published| {
+            published.send(&event).unwrap()
+        })
+        .unwrap();
+        outbound.close();
+        let first = written.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert_eq!(
+            first,
+            encode(NONCE, &message(READY_KIND, 0, Value::Null)).unwrap()
+        );
+        assert_eq!(
+            written.recv_timeout(Duration::from_secs(2)).unwrap(),
+            encode(NONCE, &event).unwrap()
+        );
+    }
+
+    #[test]
+    fn an_interrupted_frame_with_the_session_nonce_never_reaches_stdout() {
+        let event = message("game.event", 0, json!("private body"));
+        let frame = encode(NONCE, &event).unwrap();
+        for cut in MAGIC.len() + NONCE_BYTES..frame.len() {
+            let mut decoder = Decoder::new(NONCE);
+            assert!(decoder.push(&frame[..cut]).is_empty());
+            assert!(decoder.finish().is_empty(), "leaked {cut} frame bytes");
+        }
+        let foreign = encode(Nonce([0x44; NONCE_BYTES]), &event).unwrap();
+        for bytes in [&MAGIC[..3], &foreign[..HEADER_BYTES - 1]] {
+            let mut decoder = Decoder::new(NONCE);
+            assert!(decoder.push(bytes).is_empty());
+            assert_eq!(decoder.finish(), bytes);
+        }
     }
 
     #[test]
