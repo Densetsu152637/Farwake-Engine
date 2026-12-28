@@ -40,13 +40,22 @@ fn go(to: [f32; 3], extra: Value) -> Value {
     data
 }
 fn scout() -> [Value; 2] {
+    let goals = json!({"type":"circle","center":[9,0,5],"radius":0.1,"count":4});
+    // The gap at x = 6 splits the direct route into legs of length 5 and 3.
+    // Only one leg should need a detour at either obstacle position.
+    let gap = [6., 0., 5.];
     let queries = json!([
-        {"name":"short","navmesh":"nav",
-         "generator":{"type":"circle","center":[9,0,5],"radius":0.1,"count":4},
+        {"name":"short","navmesh":"nav","generator":goals,
          "tests":[{"type":"path_length","max":8.6,"score":"lower_better"}],
          "select":{"top_n":8}},
-        {"name":"reach","navmesh":"nav",
-         "generator":{"type":"circle","center":[9,0,5],"radius":0.1,"count":4},
+        {"name":"to_gap","navmesh":"nav",
+         "generator":{"type":"circle","center":gap,"radius":0.1,"count":4},
+         "tests":[{"type":"path_length","max":5.6}],
+         "select":{"top_n":8}},
+        {"name":"from_gap","navmesh":"nav","generator":goals,
+         "tests":[{"type":"path_length","from":gap,"max":3.6}],
+         "select":{"top_n":8}},
+        {"name":"reach","navmesh":"nav","generator":goals,
          "tests":[{"type":"reachable"}],
          "select":{"top_n":8}}
     ]);
@@ -260,15 +269,24 @@ fn move_to_and_path_queries_honour_an_obstacle_placed_and_moved_during_play() {
     for _ in 0..5 {
         tick(&mut runtime);
     }
+    let start = pos(&runtime, "a");
+    assert!(start[0] > 1. && (start[2] - 5.).abs() < 0.1, "{start:?}");
     assert_eq!(found(&mut runtime, "short"), 4);
     change::<NavigationObstacle>(&mut runtime, "block", |o| o.enabled = true);
-    for _ in 0..10 {
+    for _ in 0..40 {
         tick(&mut runtime);
         let p = pos(&runtime, "a");
         assert!(!inside(p, [4.5, 5.5], [3., 7.]), "{p:?}");
+        if p[0] >= 5. {
+            break;
+        }
     }
+    let first = pos(&runtime, "a");
+    assert!(first[0] >= 5. && (first[2] - 5.).abs() >= 2., "{first:?}");
     assert_eq!(found(&mut runtime, "short"), 0, "the query detours too");
     assert_eq!(found(&mut runtime, "reach"), 4);
+    assert_eq!(found(&mut runtime, "to_gap"), 0);
+    assert_eq!(found(&mut runtime, "from_gap"), 4);
     // Move it across the detour: only the strip below z = 2 stays open at x = 7.
     change::<Transform>(&mut runtime, "block", |t| t.position = [7., 0., 6.]);
     change::<NavigationObstacle>(&mut runtime, "block", |o| o.half_extents = [0.5, 1., 4.]);
@@ -283,6 +301,10 @@ fn move_to_and_path_queries_honour_an_obstacle_placed_and_moved_during_play() {
         }
     }
     assert!(crossed.unwrap() <= 2.001, "{crossed:?}");
+    assert_eq!(found(&mut runtime, "short"), 0);
+    assert_eq!(found(&mut runtime, "reach"), 4);
+    assert_eq!(found(&mut runtime, "to_gap"), 4);
+    assert_eq!(found(&mut runtime, "from_gap"), 0);
     assert!(at(pos(&runtime, "a"), [9., 5.]));
     assert_eq!(count(&runtime, "navigation.arrived"), 1);
 }
@@ -311,7 +333,9 @@ fn a_cost_obstacle_reroutes_move_to_and_path_queries_without_a_rebuild() {
         assert!(!inside(p, [4., 6.], [3., 7.]), "{p:?}");
     }
     assert!(at(pos(&runtime, "a"), [9., 5.]));
+    assert_eq!(count(&runtime, "navigation.arrived"), 1);
     assert_eq!(found(&mut runtime, "short"), 0);
+    assert_eq!(found(&mut runtime, "reach"), 4, "the detours remain usable");
     let after = navigation_map(runtime.app_mut().world_mut(), "nav").unwrap();
     assert!(Arc::ptr_eq(&before.mesh, &after.mesh), "no rebake");
     assert_eq!(after.overlay.blocked_polygons(), 0, "nothing is carved");
@@ -426,9 +450,11 @@ fn a_rejected_seventeenth_mesh_is_loaded_only_on_an_explicit_retry() {
     assert!(snapshot.mesh.polygon_count() > 0);
 }
 
+const CROSSING_RADIUS: f32 = 0.4;
+
 /// Smallest distance between the two agents crossing at (5, 5), and whether both arrived.
 fn crossing(avoidance: bool) -> (f32, bool) {
-    let extra = json!({"avoidance":avoidance,"radius":0.4});
+    let extra = json!({"avoidance":avoidance,"radius":CROSSING_RADIUS});
     let dir = move_project(
         OPEN,
         (vec![], vec![]),
@@ -442,7 +468,9 @@ fn crossing(avoidance: bool) -> (f32, bool) {
     for _ in 0..200 {
         tick(&mut runtime);
         let (a, b) = (pos(&runtime, "a"), pos(&runtime, "b"));
-        closest = closest.min((a[0] - b[0]).hypot(a[2] - b[2]));
+        let separation = (a[0] - b[0]).hypot(a[2] - b[2]);
+        assert!(separation.is_finite(), "{a:?} {b:?}");
+        closest = closest.min(separation);
     }
     let arrived = at(pos(&runtime, "a"), [9., 5.]) && at(pos(&runtime, "b"), [5., 9.]);
     (closest, arrived)
@@ -450,13 +478,19 @@ fn crossing(avoidance: bool) -> (f32, bool) {
 
 #[test]
 fn avoiding_move_to_agents_keep_their_separation_on_crossing_paths() {
+    let sum_of_radii = CROSSING_RADIUS + CROSSING_RADIUS;
     let (closest, arrived) = crossing(true);
-    assert!(closest >= 0.8 - 1e-3, "{closest}");
-    assert!(arrived);
     assert!(
-        crossing(false).0 < 0.8,
-        "the paths do cross without avoidance"
+        closest >= sum_of_radii,
+        "minimum separation {closest}, sum of radii {sum_of_radii}"
     );
+    assert!(arrived);
+    let (unassisted, arrived) = crossing(false);
+    assert!(
+        unassisted < sum_of_radii,
+        "expected overlap without avoidance, minimum separation {unassisted}"
+    );
+    assert!(arrived);
 }
 
 #[test]
@@ -555,20 +589,23 @@ fn origin_rebase_keeps_link_and_carving_in_absolute_mesh_space() {
 
 #[test]
 fn an_invalidated_path_that_exceeds_the_agent_budget_stops_and_reports_once() {
+    // The point budget also counts portal crossings. Start in adjacent half-unit
+    // cells, then carve the target's cell so it projects onto the far side.
+    let target = [1.875, 0., 5.25];
     for (avoidance, controlled) in [(false, false), (true, false), (false, true)] {
         let mut walker = agent(
             "walker",
-            [1., if controlled { 1. } else { 0. }, 5.],
+            [1., if controlled { 1. } else { 0. }, 5.25],
             go(
-                [9., 0., 5.],
+                target,
                 json!({"avoidance":avoidance,"query":{"max_points":2}}),
             ),
         );
         let mut entities = vec![one(
             "block",
-            [5., 0., 5.],
+            [1.65, 0., 5.25],
             "engine.NavigationObstacle",
-            json!({"navmesh":"nav","half_extents":[0.5,1,2],"enabled":false}),
+            json!({"navmesh":"nav","half_extents":[0.1,1,2],"enabled":false}),
         )];
         if controlled {
             let custom = &mut walker["components"]["custom"];
@@ -587,18 +624,28 @@ fn an_invalidated_path_that_exceeds_the_agent_budget_stops_and_reports_once() {
         let mut runtime = start(&dir);
         tick(&mut runtime);
         let before = pos(&runtime, "walker");
-        assert!(before[0] > 1.);
+        assert!(
+            before[0] > 1. && before[0] < 1.5,
+            "avoidance={avoidance}, controlled={controlled}, before={before:?}"
+        );
+        assert_eq!(count(&runtime, "navigation.failed"), 0);
         change::<NavigationObstacle>(&mut runtime, "block", |o| o.enabled = true);
         for _ in 0..20 {
             tick(&mut runtime);
+            assert_eq!(
+                pos(&runtime, "walker"),
+                before,
+                "avoidance={avoidance}, controlled={controlled}"
+            );
         }
-        assert_eq!(
-            pos(&runtime, "walker"),
-            before,
-            "avoidance={avoidance}, controlled={controlled}"
-        );
         assert_eq!(count(&runtime, "navigation.failed"), 1);
         assert_eq!(count(&runtime, "navigation.arrived"), 0);
+        let map = navigation_map(runtime.app_mut().world_mut(), "nav").unwrap();
+        let detour = map
+            .mesh
+            .find_route(before, target, QuerySettings::default(), Some(&map.overlay))
+            .unwrap();
+        assert!(matches!(detour.path, NavPath::Reached { points, .. } if points.len() > 2));
     }
 }
 
