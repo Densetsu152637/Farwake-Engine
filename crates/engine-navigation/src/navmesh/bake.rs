@@ -148,8 +148,10 @@ pub fn bake(input: &BakeInput) -> Result<NavMesh> {
             {
                 group.push(fragment);
             } else {
+                // Solid scene geometry (round colliders, terrain) may put many sloped planes
+                // in one cell; only the planes that become floors count as layers there.
                 ensure!(
-                    groups.len() < 8,
+                    groups.len() < 8 || settings.solid_walls,
                     Error::LimitExceeded("navigation layer capacity exceeded")
                 );
                 groups.push(vec![fragment]);
@@ -183,7 +185,12 @@ pub fn bake(input: &BakeInput) -> Result<NavMesh> {
                 polygons.len() < MAX_POLYGONS,
                 Error::LimitExceeded("navigation polygon capacity exceeded")
             );
-            cells.entry(*cell).or_default().push(polygons.len());
+            let layers = cells.entry(*cell).or_default();
+            ensure!(
+                layers.len() < 8,
+                Error::LimitExceeded("navigation layer capacity exceeded")
+            );
+            layers.push(polygons.len());
             polygons.push(Polygon {
                 cell: *cell,
                 plane,

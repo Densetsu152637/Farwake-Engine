@@ -217,7 +217,7 @@ instead of the `Transform`; it walks across links but does not jump, and ignores
 
 ## MCP authoring
 
-With write access, `navigation_bake` accepts `meshes` (asset IDs), `output`
+With write access, `navigation_bake` accepts `meshes` (asset IDs) or `scene: true`, `output`
 (new project-relative JSON file in an existing directory), optional `settings`
 and `obstacles` (`settings` may hold `areas` and `area_volumes`). It validates/bakes before publishing the file and never
 overwrites an existing path. It returns polygon count, content hash and a
