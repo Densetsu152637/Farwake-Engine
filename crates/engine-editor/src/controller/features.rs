@@ -57,8 +57,12 @@ impl EditorController {
     }
 
     fn all_features(&self) -> impl Iterator<Item = &dyn EditorFeature> {
-        std::iter::once(&self.lightmaps as &dyn EditorFeature)
-            .chain(self.features.0.iter().map(Box::as_ref))
+        std::iter::once(&self.lightmaps as &dyn EditorFeature).chain(
+            self.features
+                .0
+                .iter()
+                .map(|f| f.as_ref() as &dyn EditorFeature),
+        )
     }
 
     fn all_features_mut(&mut self) -> impl Iterator<Item = &mut dyn EditorFeature> {
