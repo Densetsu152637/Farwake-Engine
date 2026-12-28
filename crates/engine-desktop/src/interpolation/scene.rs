@@ -95,7 +95,7 @@ impl SceneHistory {
 /// The entity extraction draws from: the first active camera in stable authored-ID order.
 fn active_camera(world: &World) -> Option<Entity> {
     let mut query = world.try_query::<(Entity, &Camera3D)>()?;
-    query
+    let first = query
         .iter(world)
         .filter(|(_, camera)| camera.active)
         .map(|(entity, _)| {
@@ -104,8 +104,8 @@ fn active_camera(world: &World) -> Option<Entity> {
                 .map_or_else(|| entity.to_bits().to_string(), |id| id.id.clone());
             (key, entity)
         })
-        .min()
-        .map(|(_, entity)| entity)
+        .min();
+    first.map(|(_, entity)| entity)
 }
 
 /// The scale, rotation and translation of a matrix that can be blended; `None` for a
@@ -254,11 +254,7 @@ impl FrameHistory {
         if let Some(previous) = &self.scenes.previous
             && alpha < 1.0
         {
-            let alpha = if alpha.is_nan() {
-                1.0
-            } else {
-                alpha.max(0.0) as f32
-            };
+            let alpha = alpha.max(0.0) as f32;
             if let Some(camera) = &mut scene.camera3d
                 && let Some(old) = &previous.frame.camera3d
                 && !is_camera_cut(previous, current)

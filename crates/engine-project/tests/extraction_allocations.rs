@@ -16,7 +16,7 @@ fn meshes_of_the_3d_pass_skip_the_2d_material_lookup() {
         {"id":"camera","name":"Camera","components":{
             "Transform":{"position":[0,0,4]},"Camera3D":{}}},
         {"id":"mesh","name":"Mesh","components":{
-            "Transform":{},"MeshRenderer":{"mesh":"mesh-asset"},"MeshMaterial":{}}}
+            "Transform":{"position":[0,0,0]},"MeshRenderer":{"mesh":"mesh-asset"},"MeshMaterial":{}}}
     ]});
     fs::write(
         dir.path().join("scene.json"),
