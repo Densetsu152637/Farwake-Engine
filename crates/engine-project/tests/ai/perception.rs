@@ -450,6 +450,12 @@ fn queued_explicit_noise_keeps_its_emission_frame_across_a_rebase() {
     let world = runtime.app_mut().world_mut();
     emit_event(world, noise(first, json!({"range":10,"position":[5,0,0]}))).unwrap();
     emit_event(world, noise(implicit, json!({"range":10}))).unwrap();
+    // A filtered delivery must not pass its old frame to the next event.
+    let gone = world.spawn_empty().id();
+    let mut skipped = noise(first, json!({"range":10}));
+    skipped.target = Some(gone);
+    emit_event(world, skipped).unwrap();
+    assert!(world.despawn(gone));
     engine_project::world::coordinates::rebase_now(world, [128., 0., 0.]).unwrap();
     emit_event(
         world,
@@ -457,6 +463,16 @@ fn queued_explicit_noise_keeps_its_emission_frame_across_a_rebase() {
     )
     .unwrap();
     tick(&mut runtime, 1, 0.1);
+    let observed: Vec<_> = runtime
+        .delivered_events()
+        .iter()
+        .filter(|event| event.name == "perception.noise")
+        .map(|event| event.payload["position"].clone())
+        .collect();
+    assert_eq!(
+        observed,
+        [json!([5, 0, 0]), Value::Null, json!([-122, 0, 0])]
+    );
     let known = runtime.app().world().resource::<Perceptions>().known(guard);
     for (source, x) in [(implicit, -124.), (fresh, -122.), (first, -123.)] {
         let heard = known
