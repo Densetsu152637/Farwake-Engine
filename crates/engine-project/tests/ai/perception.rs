@@ -281,6 +281,28 @@ fn a_wall_blocks_sight_and_a_clear_line_lets_the_state_tree_chase() {
 }
 
 #[test]
+fn perception_writes_absolute_position_keys_for_live_and_lost_targets() {
+    use engine_project::world::coordinates::rebase_now;
+
+    let dir = project(vec![guard(sensor()), target("intruder", [0., 0., -6.], 2)]);
+    let mut runtime = started(&dir);
+    let guard = runtime.entity("guard").unwrap();
+    for (offset, visible) in [(128., true), (-64., false)] {
+        rebase_now(runtime.app_mut().world_mut(), [offset, 0., 0.]).unwrap();
+        if !visible {
+            move_to(&mut runtime, "intruder", [64., 0., 20.]);
+        }
+        tick(&mut runtime, 2, 0.1);
+        let trees = serde_json::to_value(runtime.try_snapshot().unwrap().state_trees).unwrap();
+        let board = &trees["agents"][0]["blackboard"];
+        assert_eq!(board["seen"], visible, "{board}");
+        assert_eq!(board["last_pos"], json!([0., 0., -6.]));
+        let known = runtime.app().world().resource::<Perceptions>().known(guard);
+        assert_eq!(known[0].position, [-offset as f32, 0., -6.]);
+    }
+}
+
+#[test]
 fn losing_sight_remembers_then_forgets_and_the_tree_calms_down() {
     let dir = project(vec![
         guard(sensor()),

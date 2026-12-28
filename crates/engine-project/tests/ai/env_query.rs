@@ -478,6 +478,70 @@ fn the_run_query_task_fails_when_nothing_qualifies_and_works_in_behavior_trees()
 }
 
 #[test]
+fn remembered_and_fresh_targets_keep_absolute_positions_across_rebases() {
+    use engine_project::world::coordinates::rebase_now;
+
+    let sensor = component(
+        "engine.PerceptionSensor",
+        json!({"team":1,"sight":{"range":20,"lose_range":24,"max_age":2},"forward":[1,0,0]}),
+    );
+    let stimulus = component("engine.PerceptionStimulus", json!({"team":2}));
+    let list = json!([{"name":"seen","generator":{"type":"actors","source":"perceived"},
+        "select":{"top_n":2}}]);
+    let dir = project(
+        &[],
+        vec![
+            queries(list),
+            guard(vec![sensor]),
+            entity("remembered", [4., 0., 1.], stimulus.clone()),
+            entity("fresh", [9., 0., 1.], stimulus),
+        ],
+    );
+    let mut runtime = started(&dir);
+    tick(&mut runtime, 2);
+    let guard = runtime.entity("guard").unwrap();
+    let remembered = runtime.entity("remembered").unwrap();
+    let fresh = runtime.entity("fresh").unwrap();
+    let check = |world: &mut World| {
+        let result = run_query(world, guard, "seen", None).unwrap();
+        assert_eq!(result.items.len(), 2);
+        for (subject, x) in [(remembered, 4.), (fresh, 9.)] {
+            let item = result
+                .items
+                .iter()
+                .find(|s| s.item.subject == Some(subject.to_bits()))
+                .unwrap();
+            assert_eq!(item.item.position, [x, 0., 1.]);
+        }
+    };
+    let world = runtime.app_mut().world_mut();
+    check(world);
+    world.get_mut::<Transform>(remembered).unwrap().position = [-6., 0., 1.];
+    tick(&mut runtime, 1);
+    for offset in [128., -64.] {
+        let world = runtime.app_mut().world_mut();
+        rebase_now(world, [offset, 0., 0.]).unwrap();
+        check(world);
+        tick(&mut runtime, 1);
+        let world = runtime.app_mut().world_mut();
+        let known = world
+            .resource::<engine_project::ai::Perceptions>()
+            .known(guard);
+        assert!(
+            known
+                .iter()
+                .any(|k| k.subject == remembered.to_bits() && !k.sensed)
+        );
+        assert!(
+            known
+                .iter()
+                .any(|k| k.subject == fresh.to_bits() && k.sensed)
+        );
+        check(world);
+    }
+}
+
+#[test]
 fn perceived_actors_are_a_generator() {
     let sensor = component(
         "engine.PerceptionSensor",
