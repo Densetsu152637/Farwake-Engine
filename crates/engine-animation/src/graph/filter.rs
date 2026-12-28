@@ -219,6 +219,13 @@ pub(super) struct Memory {
     pub velocities: Vec<Vec3>,
     pub locks: [Option<(Vec3, Quat)>; 2],
 }
+impl Memory {
+    pub fn world_points_mut(&mut self) -> impl Iterator<Item = &mut Vec3> {
+        self.points
+            .iter_mut()
+            .chain(self.locks.iter_mut().flatten().map(|(point, _)| point))
+    }
+}
 /// A node that changes one input pose.
 pub(super) trait Filter: fmt::Debug + Send + Sync {
     /// Checks the authored joints against the bound rig.

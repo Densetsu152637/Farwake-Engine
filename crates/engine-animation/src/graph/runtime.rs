@@ -183,6 +183,37 @@ impl GraphPlayer {
         player.evaluate(0., false, Mat4::IDENTITY, None)?;
         Ok(player)
     }
+    /// Re-express planted feet and chain points after the world origin moves by
+    /// `delta` (new origin minus old). Local poses, rotations and velocities stay unchanged.
+    ///
+    /// # Errors
+    /// Returns [`Error::Invalid`] without modifying the player if the shift or any
+    /// resulting point is non-finite.
+    pub fn shift_world_origin(&mut self, delta: [f64; 3]) -> Result<()> {
+        let shift = |point: Vec3| {
+            Vec3::from_array(std::array::from_fn(|i| {
+                (f64::from(point[i]) - delta[i]) as f32
+            }))
+        };
+        ensure!(
+            delta.iter().all(|x| x.is_finite())
+                && self
+                    .states
+                    .iter_mut()
+                    .flat_map(|s| s.memory.world_points_mut())
+                    .all(|p| shift(*p).is_finite()),
+            "invalid animation origin shift"
+        );
+        for point in self
+            .states
+            .iter_mut()
+            .flat_map(|s| s.memory.world_points_mut())
+        {
+            *point = shift(*point);
+        }
+        Ok(())
+    }
+
     /// Local poses supplied when the player was bound, before sampling any clip.
     #[must_use]
     pub fn rest_pose(&self) -> &[LocalPose] {

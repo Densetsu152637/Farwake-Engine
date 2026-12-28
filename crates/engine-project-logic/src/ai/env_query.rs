@@ -11,7 +11,7 @@ use super::{
 };
 use crate::{
     Error, Result,
-    runtime::AuthoredId,
+    runtime::{AuthoredId, WorldOrigin},
     simulation::{
         NavFilter, NavigationAgent, NavigationMap, navigation_map,
         physics::{Dimension, QueryFilter, SensorFilter, ray_cast},
@@ -144,10 +144,22 @@ pub fn find_template(world: &mut World, name: &str) -> Option<Arc<QueryTemplate>
         .map(|t| Arc::new(t.clone()))
 }
 
+fn origin(world: &World) -> WorldOrigin {
+    world
+        .get_resource::<WorldOrigin>()
+        .copied()
+        .unwrap_or_default()
+}
+
+/// Query contexts and results use the same absolute frame as navigation targets.
+fn absolute(world: &World, position: [f32; 3]) -> [f32; 3] {
+    origin(world).absolute(position).map(|x| x as f32)
+}
+
 fn position_of(world: &World, entity: Entity) -> Option<[f32; 3]> {
     crate::world_transform(world, entity)
         .ok()
-        .map(|t| t.position())
+        .map(|t| absolute(world, t.position()))
 }
 
 fn forward_of(world: &World, entity: Entity) -> [f32; 3] {
@@ -236,8 +248,9 @@ impl QueryHost for WorldQueryHost<'_> {
     }
 
     fn line_of_sight(&mut self, from: [f32; 3], to: [f32; 3]) -> bool {
-        let origin = Vec3::from(from);
-        let delta = Vec3::from(to) - origin;
+        // Physics follows the current floating origin, even mid-query.
+        let delta = Vec3::from(to) - Vec3::from(from);
+        let origin = Vec3::from(origin(self.world).local(from.map(f64::from)));
         let distance = delta.length();
         if distance < 1e-3 {
             return true;
@@ -282,7 +295,7 @@ impl QueryHost for WorldQueryHost<'_> {
                 }
                 best.into_values()
                     .map(|k| Item {
-                        position: k.position,
+                        position: absolute(self.world, k.position),
                         subject: Some(k.subject),
                         slot: None,
                     })
@@ -323,7 +336,7 @@ impl QueryHost for WorldQueryHost<'_> {
             .into_iter()
             .take(max)
             .map(|s| Item {
-                position: s.position,
+                position: absolute(self.world, s.position),
                 subject: Some(s.entity.to_bits()),
                 slot: Some(s.slot.slot),
             })

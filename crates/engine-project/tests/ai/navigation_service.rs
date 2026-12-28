@@ -864,3 +864,123 @@ fn every_walker_replans_within_the_shared_query_budget_and_new_targets_go_first(
         );
     }
 }
+
+#[test]
+fn controller_and_avoidance_brake_through_a_short_final_approach() {
+    use engine_project::simulation::physics::CharacterController3D;
+    for controlled in [true, false] {
+        let mut walker = agent(
+            "walker",
+            [2., if controlled { 1. } else { 0. }, 5.],
+            go(
+                [2.08, 0., 5.],
+                json!({"avoidance": !controlled, "deceleration":4}),
+            ),
+        );
+        let mut entities = Vec::new();
+        if controlled {
+            let custom = &mut walker["components"]["custom"];
+            custom["engine.CharacterController3D"] = json!({"version":1,"data":{}});
+            custom["engine.PhysicsBody3D"] = json!({"version":1,"data":{
+                "motion":"kinematic","shape":"capsule","radius":0.3,"half_height":0.5}});
+            entities.push(one(
+                "physics",
+                [0.; 3],
+                "engine.PhysicsSettings",
+                json!({"gravity_3d":[0,0,0]}),
+            ));
+        }
+        entities.push(walker);
+        let dir = plain(OPEN, entities);
+        let mut runtime = start(&dir);
+        let walker = runtime.entity("walker").unwrap();
+        let mut speed = 0.;
+        for _ in 0..12 {
+            let before = pos(&runtime, "walker");
+            tick(&mut runtime);
+            let p = pos(&runtime, "walker");
+            let next = if controlled {
+                let v = runtime
+                    .app()
+                    .world()
+                    .get::<CharacterController3D>(walker)
+                    .unwrap()
+                    .desired_velocity;
+                v[0].hypot(v[2])
+            } else {
+                (p[0] - before[0]).hypot(p[2] - before[2]) / 0.1
+            };
+            assert!(
+                speed - next <= 0.401,
+                "controlled={controlled}, {speed} to {next}"
+            );
+            speed = next;
+        }
+        let p = pos(&runtime, "walker");
+        assert!(
+            p[0] > 2. && (p[0] - 2.08).hypot(p[2] - 5.) <= 0.0501,
+            "{p:?}"
+        );
+        assert!(speed < 1e-4);
+        assert_eq!(count(&runtime, "navigation.arrived"), 1);
+    }
+}
+
+#[test]
+fn a_deferred_walker_on_an_older_mesh_gets_the_next_available_sync() {
+    let slow = json!({"speed":0.1,"query":{"max_expansions":65536}});
+    let mut entities: Vec<_> = (0..15)
+        .map(|i| {
+            agent(
+                &format!("new{i}"),
+                [1., 0., 3.],
+                go([9., 0., 3.], slow.clone()),
+            )
+        })
+        .collect();
+    entities.push(agent("veteran", [1., 0., 5.], slow));
+    for (id, mesh) in [("a", "old"), ("b", "nav")] {
+        entities.push(one(
+            id,
+            [5., 0., 9.5],
+            "engine.NavigationObstacle",
+            json!({"navmesh":mesh,"half_extents":[0.2,1,0.2]}),
+        ));
+    }
+    let dir = plain(OPEN, entities);
+    let path = dir.path().join("project.json");
+    let mut manifest: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    fs::copy(
+        dir.path().join("navigation.json"),
+        dir.path().join("old.json"),
+    )
+    .unwrap();
+    manifest["assets"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"id":"old","kind":"navigation","path":"old.json"}));
+    fs::write(path, manifest.to_string()).unwrap();
+    let mut runtime = start(&dir);
+    for i in 0..8 {
+        change::<Transform>(&mut runtime, "a", |t| t.position[2] = 8. + i as f32 * 0.1);
+        tick(&mut runtime);
+    }
+    change::<NavigationAgent>(&mut runtime, "veteran", |a| {
+        a.navmesh = Some("old".into());
+        a.target = Some([9., 0., 5.]);
+    });
+    tick(&mut runtime);
+    let before = pos(&runtime, "veteran");
+    assert!(before[0] > 1.);
+    // Fifteen plans fit. The sixteenth must run ahead of newly invalidated routes.
+    change::<Transform>(&mut runtime, "a", |t| t.position[2] = 9.);
+    for z in [8., 9.] {
+        change::<Transform>(&mut runtime, "b", |t| t.position[2] = z);
+        tick(&mut runtime);
+    }
+    assert!(
+        pos(&runtime, "veteran")[0] > before[0],
+        "deferred behind a lower mesh revision"
+    );
+    assert_eq!(count(&runtime, "navigation.failed"), 0);
+}

@@ -81,6 +81,10 @@ All use `{"version":1,"data":{...}}` in `components.custom`, require `Transform`
 NavMesh asset in `navmesh`. Agents, obstacles, links and formations that share a `navmesh` share
 one carving overlay and one crowd.
 
+The crowd simulates in the mesh's absolute frame. Goals use absolute coordinates.
+The service converts agent and fixed formation transforms into that frame, then
+writes transforms and arrival positions relative to the current floating origin.
+
 - `engine.CrowdAgent`: `{"navmesh":"nav","target":[x,y,z],"radius":0.4,"max_speed":2,"arrival_radius":0.1,"formation":"<entity id>","repath":0}`.
   Bump `repath` to force a new route. `formation` overrides `target`. Exclusive with
   `engine.NavigationAgent`, character controllers and non-kinematic bodies.

@@ -633,3 +633,45 @@ fn the_component_is_listed_with_a_schema_and_defaults() {
     assert!(snapshot.get("env_queries").is_none());
     assert!(snapshot.get("smart_objects").is_none());
 }
+
+#[test]
+fn projected_queries_keep_absolute_positions_and_local_sight_lines_across_rebases() {
+    use engine_project::world::coordinates::rebase_now;
+    let list = json!([
+        {"name":"paths","navmesh":"nav","project_to_navmesh":true,"snap_distance":0.5,
+            "generator":{"type":"circle","center":[2,0.2,2],"radius":0.2,"count":64},
+            "tests":[{"type":"reachable"},{"type":"distance","score":"lower_better"}],
+            "select":{"top_n":16}},
+        {"name":"east","generator":{"type":"circle","center":[8,0,2],"radius":0.5,"count":4},
+            "tests":[{"type":"line_of_sight","from_height":0.5,"to_height":0.5}],"select":{"top_n":16}}
+    ]);
+    let dir = project(&[], vec![physics(), wall(), queries(list), guard(vec![])]);
+    let mut runtime = started(&dir);
+    tick(&mut runtime, 1);
+    let guard = runtime.entity("guard").unwrap();
+    let world = runtime.app_mut().world_mut();
+    let original = run_query(world, guard, "paths", None).unwrap();
+    assert_eq!((original.generated, original.rejected), (64, 0));
+    assert!(
+        run_query(world, guard, "east", None)
+            .unwrap()
+            .items
+            .is_empty()
+    );
+    rebase_now(world, [128., 0., 0.]).unwrap();
+    let handle = submit_query(world, guard, "paths", None).unwrap();
+    assert_eq!(take_query(world, handle), Poll::Pending);
+    rebase_now(world, [-64., 0., 0.]).unwrap();
+    engine_project::ai::env_query::step(world).unwrap();
+    let Poll::Ready(result) = take_query(world, handle) else {
+        panic!("incomplete query")
+    };
+    assert_eq!(result.rejected, original.rejected);
+    assert_eq!(result.items, original.items);
+    assert!(
+        run_query(world, guard, "east", None)
+            .unwrap()
+            .items
+            .is_empty()
+    );
+}

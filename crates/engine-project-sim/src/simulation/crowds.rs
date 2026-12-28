@@ -3,7 +3,7 @@
 //!
 //! One crowd exists per navmesh asset id, so agents on the same mesh avoid each other; the mesh
 //! and its overlay come from the shared navigation service. Everything is keyed by `BTreeMap`, so output order is deterministic.
-use super::navigation::{NavigationMap, NavigationService};
+use super::navigation::{NavigationMap, NavigationService, origin, reframe};
 use super::*;
 use engine_navigation::{
     AgentDesc, AgentId, Crowd, CrowdEvent, CrowdSettings, FormationAnchor, FormationDesc,
@@ -108,7 +108,11 @@ impl Crowds {
         // Agents.
         for (e, c) in &agents {
             let Some(mesh) = &c.navmesh else { continue };
-            let position = world_pose(world, *e)?.2;
+            let position = Vec3::from(reframe(
+                world_pose(world, *e)?.2.to_array(),
+                origin(world),
+                [0.; 3],
+            ));
             if !self.agents.contains_key(e) {
                 self.add_agent(*e, c, mesh, position)?;
             }
@@ -283,7 +287,11 @@ impl Crowds {
             let Some(own_id) = authored(world, *e) else {
                 continue;
             };
-            let position = world_pose(world, *e)?.2;
+            let position = Vec3::from(reframe(
+                world_pose(world, *e)?.2.to_array(),
+                origin(world),
+                [0.; 3],
+            ));
             let members: Vec<(Entity, AgentId)> = agents
                 .iter()
                 .filter(|(_, a)| {
@@ -351,6 +359,7 @@ impl Crowds {
     #[allow(clippy::expect_used)] // Invariant: `mesh` is a key of `groups`, which the loop keeps.
     pub fn step(&mut self, world: &mut World, service: &NavigationService, dt: f32) -> Result<()> {
         let dt = dt.clamp(1e-4, 1.);
+        let frame = origin(world);
         let ids: Vec<String> = self.groups.keys().cloned().collect();
         for mesh in ids {
             let reverse: BTreeMap<AgentId, Entity> = self
@@ -375,7 +384,9 @@ impl Crowds {
             for event in events {
                 let (agent, name, payload) = match event {
                     CrowdEvent::Arrived { agent } => {
-                        let p = crowd.agent(agent).map(|a| a.position.to_array());
+                        let p = crowd
+                            .agent(agent)
+                            .map(|a| reframe(a.position.to_array(), [0.; 3], frame));
                         (
                             agent,
                             "navigation.arrived",
@@ -412,7 +423,8 @@ impl Crowds {
             }
             for (agent, position) in crowd.positions() {
                 if let Some(entity) = reverse.get(&agent) {
-                    crate::transforms::set_world_position(world, *entity, position.to_array())?;
+                    let local = reframe(position.to_array(), [0.; 3], frame);
+                    crate::transforms::set_world_position(world, *entity, local)?;
                 }
             }
         }

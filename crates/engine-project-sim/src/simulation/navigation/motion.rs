@@ -69,7 +69,7 @@ impl Follower {
         length
     }
     /// The speed after `dt` under the acceleration and braking limits.
-    pub(super) fn profile(&self, remaining: f32, dt: f32) -> f32 {
+    pub(super) fn profile(&self, remaining: f32, dt: f32, tolerance: f32) -> f32 {
         let mut target = self.config.speed;
         if let Some(d) = self.config.deceleration.filter(|_| dt > 0.) {
             // For n moving ticks the shortest legal stop from v takes
@@ -77,11 +77,18 @@ impl Follower {
             // even the step into the final position can brake to zero.
             let h = f64::from(dt);
             let drop = f64::from(d) * h;
-            let travel = f64::from(remaining) / h;
+            // A driver can return zero as soon as it reaches its arrival radius.
+            let travel = f64::from((remaining - tolerance).max(0.)) / h;
             let n = (((1. + 8. * travel / drop).sqrt() - 1.) * 0.5)
                 .ceil()
                 .max(1.);
-            let limit = travel / n + drop * (n - 1.) * 0.5;
+            let limit = if n == 1. {
+                // Enter the radius at a speed that can stop on the next update.
+                // Aim inside it to avoid approaching the boundary asymptotically.
+                drop.min(f64::from(remaining) / h)
+            } else {
+                travel / n + drop * (n - 1.) * 0.5
+            };
             target = target.min(limit as f32);
         }
         let v = self.motion.speed;
@@ -144,7 +151,7 @@ impl Follower {
         } else {
             self.remaining(position, false)
         };
-        self.motion.speed = self.profile(remaining, dt);
+        self.motion.speed = self.profile(remaining, dt, 0.);
         let step = (self.motion.speed * dt).min(remaining);
         // One second at `step` units per second moves exactly `step` along the path.
         self.agent.advance(1., step).map_err(mapped)?;
@@ -153,17 +160,21 @@ impl Follower {
     /// Steers a character controller along the path: returns its `desired_velocity`.
     pub(super) fn steer(&mut self, position: Vec3, dt: f32) -> Result<Vec3> {
         self.agent.set_position(position).map_err(mapped)?;
+        let brake_turns = self.config.turn_rate.is_some() && self.config.deceleration.is_some();
         let passing = CONTROLLER_TOLERANCE.max(self.motion.speed * dt);
         while let Some(t) = self.agent.target() {
             // Intermediate waypoints may be rounded off; the goal is approached closely.
             let last = self.agent.next_index() + 1 == self.agent.path().len();
-            let reach = if last { CONTROLLER_TOLERANCE } else { passing };
+            let reach = if last || brake_turns {
+                CONTROLLER_TOLERANCE
+            } else {
+                passing
+            };
             if (t.x - position.x).hypot(t.z - position.z) > reach {
                 break;
             }
             self.agent.skip_waypoint();
         }
-        let remaining = self.remaining(position, true);
         let Some(target) = self.agent.target() else {
             self.motion.speed = 0.;
             return Ok(Vec3::ZERO);
@@ -173,7 +184,12 @@ impl Follower {
             self.motion.speed = 0.;
             return Ok(Vec3::ZERO);
         }
-        self.motion.speed = self.profile(remaining, dt);
+        let remaining = if brake_turns {
+            delta.length()
+        } else {
+            self.remaining(position, true)
+        };
+        self.motion.speed = self.profile(remaining, dt, CONTROLLER_TOLERANCE);
         let speed = self.motion.speed.min(delta.length() / dt.max(1e-4));
         Ok(delta.normalize_or_zero() * speed)
     }
