@@ -651,6 +651,7 @@ impl Runtime {
                     MeshLods::policy,
                 ),
                 occluder: marked,
+                shadow_bias: authored_lods.map_or(0, |lods| lods.shadow_bias),
             }));
         }
         Ok(None)

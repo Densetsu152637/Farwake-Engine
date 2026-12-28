@@ -31,8 +31,10 @@ instances with the same shadow mesh and material share one draw in every shadow
 view. One differing caster adds its own run and leaves the others instanced.
 This holds with shadow culling on or off.
 
-No authored shadow detail bias exists yet: hosts set
-`MeshVisibility::shadow_mesh`, and the desktop host casts level zero.
+`MeshLods.shadow_bias` (default 0, at most 7) authors how many levels coarser
+than level zero a shadow caster may be, and reaches
+`MeshDrawOptions3D::shadow_bias`. The desktop host does not read it yet: hosts
+set `MeshVisibility::shadow_mesh`, and the desktop host casts level zero.
 
 ## Reproduce the comparison
 

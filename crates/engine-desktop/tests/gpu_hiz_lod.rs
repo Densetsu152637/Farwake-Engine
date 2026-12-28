@@ -146,6 +146,7 @@ fn authored_lod_levels_switch_with_hysteresis_in_the_rendered_image() -> anyhow:
             levels: vec![coarse],
             policy: policy([0.5, 0.2]),
             occluder: false,
+            shadow_bias: 0,
         },
     );
     scene.meshes = vec![draw("lod", &fine, Vec3::ZERO, [1.0; 4])];
@@ -207,6 +208,7 @@ fn occlusion_scene(thresholds: [f32; 2]) -> SceneRenderFrame {
             levels: vec![coarse],
             policy: policy(thresholds),
             occluder: true,
+            shadow_bias: 0,
         },
     );
     scene.meshes = vec![

@@ -95,6 +95,73 @@ fn authored_levels_policy_and_occluder_marks_reach_the_render_frame() {
     assert!(entity.components.hiz_occluder.as_ref().unwrap().enabled);
 }
 
+/// Rewrites the fixture scene with `shadow_bias` on the `lod` entity's chain.
+fn set_shadow_bias(dir: &tempfile::TempDir, bias: u32) {
+    let path = dir.path().join("scene.json");
+    let mut scene: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    let entity = scene["entities"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|entity| entity["id"] == "lod")
+        .unwrap();
+    entity["components"]["MeshLods"]["shadow_bias"] = json!(bias);
+    fs::write(&path, serde_json::to_vec(&scene).unwrap()).unwrap();
+}
+
+#[test]
+fn authored_shadow_bias_reaches_the_draw_options() {
+    let dir = fixture();
+    set_shadow_bias(&dir, 2);
+    let runtime = Runtime::new(load(&dir)).unwrap();
+    let frame = runtime.extract_scene_frame().unwrap();
+    assert_eq!(frame.mesh_options["lod"].shadow_bias, 2);
+    assert_eq!(
+        frame.mesh_options["marked"].shadow_bias, 0,
+        "a marker without a chain keeps level zero"
+    );
+    let snapshot = runtime.try_snapshot().unwrap();
+    let lods = snapshot
+        .scene
+        .entities
+        .iter()
+        .find(|e| e.id == "lod")
+        .and_then(|e| e.components.mesh_lods.as_ref())
+        .unwrap();
+    assert_eq!(lods.shadow_bias, 2);
+
+    // The default is zero and is not written out.
+    let plain = fixture();
+    let runtime = Runtime::new(load(&plain)).unwrap();
+    let frame = runtime.extract_scene_frame().unwrap();
+    assert_eq!(frame.mesh_options["lod"].shadow_bias, 0);
+    let snapshot = runtime.try_snapshot().unwrap();
+    let lods = snapshot
+        .scene
+        .entities
+        .iter()
+        .find(|e| e.id == "lod")
+        .and_then(|e| e.components.mesh_lods.as_ref())
+        .unwrap();
+    assert!(
+        serde_json::to_value(lods)
+            .unwrap()
+            .get("shadow_bias")
+            .is_none()
+    );
+
+    // More levels than a chain can hold are refused.
+    let message = invalid(|p| {
+        lod_entity(p)
+            .components
+            .mesh_lods
+            .as_mut()
+            .unwrap()
+            .shadow_bias = 8;
+    });
+    assert!(message.contains("shadow bias"), "{message}");
+}
+
 #[test]
 fn runtime_geometry_overrides_are_level_zero_and_never_certified() {
     let dir = fixture();
