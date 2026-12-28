@@ -166,6 +166,34 @@ fn check_pending_motion(live: physics::Motion, pending: physics::Motion) {
         report.bodies,
         if live == physics::Motion::Fixed { 0 } else { 2 }
     );
+    // A fixed wall retains its live pose until sync, even though the root
+    // already has an exact absolute placement waiting for the next frame.
+    engine_project::world::coordinates::rebase_now(world, [0.; 3]).unwrap();
+    for (wall, state) in [two, three].into_iter().zip(before) {
+        let hit = physics::ray_cast(
+            world,
+            state.dimension,
+            Vec3::X,
+            Vec3::X,
+            7.,
+            &QueryFilter::default(),
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(hit.entity, wall);
+        let distance = if live == physics::Motion::Fixed {
+            3.
+        } else {
+            6.
+        };
+        assert!((hit.distance - distance).abs() < TOL, "{live:?}, {hit:?}");
+        let staged = world.get::<Transform>(wall).unwrap().position;
+        assert_eq!(staged, [8., 0., 0.]);
+        let actual = physics::body_state(world, wall).unwrap();
+        close(actual.position, Vec3::X * (distance + 2.), TOL);
+        assert_eq!(actual.linear_velocity, state.linear_velocity);
+        assert_eq!(actual.angular_velocity, state.angular_velocity);
+    }
 }
 
 fn check_pending_wall(
