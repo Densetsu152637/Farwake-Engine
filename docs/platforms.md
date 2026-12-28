@@ -19,9 +19,14 @@ cross-compilation target or enable a missing host. Names are `windows`, `linux`,
 | Windows | Native window/GPU, audio, gamepad, directory packaging, CPU profiling | Windows CI; real devices require separate tests |
 | Linux | Native window/GPU, ALSA audio, gamepad, directory packaging, CPU profiling | Linux CI (build, workspace tests, AppImage smoke test); system development packages required; interactive hardware is not verified |
 | macOS | Native window/GPU, audio, gamepad, directory and `.app` bundle packaging, CPU profiling | Native macOS CI (build, workspace tests, `.app` bundle smoke test); interactive hardware is not verified; Developer ID signing and notarisation are not done |
-| WebAssembly | Compile check of core, ECS, backend-neutral render and platform libraries | No browser game host, browser input/audio bridge, or web package |
+| WebAssembly | Compile check of core, ECS, backend-neutral render and platform libraries | No standalone WebAssembly game host, audio bridge or web package |
 | Android / iOS | No complete application host | Lifecycle, device services, platform SDK build and store packaging missing |
 | Console / other | No implemented host | Requires platform access/SDK and host integration; no console support claim |
+
+[Browser Play](browser-play.md) runs a trusted desktop project through a
+local companion. The browser displays the rendered frames and sends input.
+Rust gameplay and wgpu run on the host computer. The command leaves the
+`web` target report and the editor and MCP workflows unchanged.
 
 `engine-platform::HostPlatform::current()` is selected by Rust target cfg.
 `capabilities()` reports implemented code paths and limitations, not detected
@@ -178,7 +183,7 @@ rustup target add wasm32-unknown-unknown
 cargo check --locked --target wasm32-unknown-unknown -p engine-core -p engine-ecs -p engine-render -p engine-platform
 ```
 
-Compilation does not establish a runnable browser host. Rust's minimal
+Compilation does not establish a standalone WebAssembly game host. Rust's minimal
 [WebAssembly target](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html)
 does not provide ordinary OS filesystem/thread services. GPU, audio device and
 interactive window tests remain explicitly ignored in ordinary CI; see

@@ -1,0 +1,133 @@
+/* Farwake's dark preview surface keeps the native game colours independent. */
+:root {
+  color-scheme: dark;
+  --page: #0a1019;
+  --panel: #131e2c;
+  --raised: #182638;
+  --text: #f1f6ff;
+  --muted: #afc0d7;
+  --line: #324359;
+  --edge: #7d91a8;
+  --accent: #78e8cd;
+  --highlight: #213a51;
+  --danger: #ffb2ad;
+  --screen: #02060b;
+  --step: .5rem;
+  --gap: 1rem;
+  --space: 1.5rem;
+  --radius: .75rem;
+  --small: .875rem;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--page);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+main { margin-inline: auto; max-width: 84rem; padding: var(--gap); }
+header, .toolbar, .controls, .title, .brand, .dialog-actions, footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--step);
+}
+header, .toolbar, .title, footer { flex-wrap: wrap; }
+header { margin-bottom: var(--gap); }
+h1, h2, p, dd, dl { margin: 0; }
+h1, h2 { font-size: var(--space); letter-spacing: -.03em; overflow-wrap: anywhere; }
+.brand { font-size: 1.125rem; font-weight: 650; letter-spacing: -.025em; }
+.brand svg { width: 2rem; color: var(--accent); }
+.product {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 500;
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: var(--gap);
+  margin-inline-start: var(--step);
+}
+section, dialog {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+}
+.toolbar, footer, #error, dialog { padding: var(--gap); }
+.title { justify-content: flex-start; gap: var(--gap); min-width: 0; }
+strong {
+  color: var(--muted);
+  font-size: var(--small);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--step);
+}
+strong::before {
+  content: "";
+  width: var(--step);
+  height: var(--step);
+  background: currentColor;
+  border-radius: 50%;
+}
+[data-state="playing"], [data-state="ready"] { color: var(--accent); }
+[data-state="error"], #error { color: var(--danger); }
+button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--step);
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  padding: var(--step) var(--gap);
+  min-height: 2.75rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--step);
+  background: var(--raised);
+  cursor: pointer;
+}
+button svg { width: 1rem; }
+button:hover:enabled { background: var(--highlight); border-color: var(--accent); }
+button:active:enabled { border-color: var(--text); }
+button:disabled { color: var(--muted); background: var(--panel); cursor: default; }
+#end { font-size: var(--small); }
+#play:enabled { background: var(--accent); color: var(--page); }
+#play:hover:enabled { background: var(--text); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.workspace {
+  display: grid;
+  align-items: center;
+  background: var(--screen);
+  border-block: 1px solid var(--line);
+}
+canvas { display: block; width: 100%; height: auto; min-width: 0; touch-action: none; }
+canvas:focus { outline: 3px solid var(--accent); outline-offset: -3px; }
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: var(--gap);
+  padding: var(--gap);
+  background: var(--panel);
+  align-self: stretch;
+}
+dt, footer { color: var(--muted); font-size: var(--small); }
+dd { overflow-wrap: anywhere; font: 1rem/1.5 ui-monospace, monospace; }
+#error { padding-bottom: 0; }
+#error:empty { display: none; }
+dialog { max-width: min(26rem, 95%); }
+dialog p { margin-block: var(--gap); }
+dialog::backdrop { background: var(--page); }
+@media (min-width: 58rem) {
+  main { max-width: clamp(58rem, calc(177svh - 12rem), 84rem); }
+  .workspace { grid-template-columns: minmax(0, 1fr) 14rem; }
+  dl { grid-template-columns: 1fr; align-content: start; padding: var(--space); border-inline-start: 1px solid var(--line); }
+  dl div + div { padding-top: var(--step); border-top: 1px solid var(--line); }
+}
+@media (max-width: 34rem) {
+  .controls { display: grid; width: 100%; grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr)); }
+  button { padding-inline: var(--step); }
+  button svg { display: none; }
+}
+@media (forced-colors: active) {
+  :focus-visible, canvas:focus { outline-color: Highlight; }
+}

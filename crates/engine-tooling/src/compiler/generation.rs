@@ -170,6 +170,12 @@ impl RunningGeneration {
     /// Returns `process.started` when already started, `process.start` when the control
     /// pipe is closed, or `compiler.io` when writing to it fails.
     pub fn start(&mut self) -> Result<(), BuildFailure> {
+        self.start_with_lifetime_pipe().map(drop)
+    }
+
+    /// Release the normal startup barrier but keep the pipe open. Browser Play
+    /// treats its EOF as loss of the launcher, including a Unix foreground interrupt.
+    pub(crate) fn start_with_lifetime_pipe(&mut self) -> Result<ChildStdin, BuildFailure> {
         if self.started {
             return Err(failure("process.started", "Generation has already started"));
         }
@@ -182,7 +188,7 @@ impl RunningGeneration {
             .and_then(|()| stdin.flush())
             .map_err(io_error)?;
         self.started = true;
-        Ok(())
+        Ok(stdin)
     }
     /// The piped standard output of a [`GenerationRole::SingleRun`] generation, once.
     pub fn take_stdout(&mut self) -> Option<ChildStdout> {

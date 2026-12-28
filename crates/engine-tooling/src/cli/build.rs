@@ -64,6 +64,14 @@ pub fn compile_request_with(
     project: &Project,
     target_dir: Option<PathBuf>,
 ) -> Result<(NativeCompiler, CompileRequest)> {
+    compile_in(project, target_dir, Path::new(".derived/native"))
+}
+
+pub(super) fn compile_in(
+    project: &Project,
+    target_dir: Option<PathBuf>,
+    cache: &Path,
+) -> Result<(NativeCompiler, CompileRequest)> {
     let engine_root = locate_engine()?;
     let cargo = std::env::var_os("ENGINE_CARGO")
         .map(PathBuf::from)
@@ -79,10 +87,7 @@ pub fn compile_request_with(
     let request = CompileRequest {
         engine_root,
         project_manifest: project.rust_manifest()?,
-        cache_root: artifacts::confined_output_directory(
-            &project.root,
-            Path::new(".derived/native"),
-        )?,
+        cache_root: artifacts::confined_output_directory(&project.root, cache)?,
         main_source: NATIVE_MAIN.into(),
         features: vec![],
         target: None,

@@ -18,7 +18,7 @@ use std::sync::{
 use std::thread;
 use std::time::Duration;
 
-mod screenshot;
+pub(crate) mod screenshot;
 
 /// Runs a native game generation from the process arguments and returns its exit code.
 /// `configure` registers the gameplay on the loaded project's app. The result is
@@ -218,13 +218,13 @@ pub fn apply_scene_override(project: &mut Project, file: &Path) -> Result<()> {
     Ok(())
 }
 
-struct StopMonitor {
-    shutdown: Arc<AtomicBool>,
+pub(crate) struct StopMonitor {
+    pub(crate) shutdown: Arc<AtomicBool>,
     finished: Arc<AtomicBool>,
     worker: Option<thread::JoinHandle<()>>,
 }
 impl StopMonitor {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         let shutdown = Arc::new(AtomicBool::new(false));
         let finished = Arc::new(AtomicBool::new(false));
         let worker = std::env::var_os("ENGINE_GENERATION_STOP_FILE").map(|file| {

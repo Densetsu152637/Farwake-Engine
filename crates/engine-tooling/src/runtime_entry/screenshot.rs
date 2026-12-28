@@ -131,13 +131,13 @@ fn simulate(
 }
 
 /// The offscreen renderer and target, plus the adapter it runs on.
-struct Offscreen {
-    renderer: GpuRenderer,
-    target: OffscreenTarget,
+pub(crate) struct Offscreen {
+    pub(crate) renderer: GpuRenderer,
+    pub(crate) target: OffscreenTarget,
     adapter: Value,
 }
 
-fn open_offscreen(
+pub(crate) fn open_offscreen(
     runtime: &mut Runtime,
     [width, height]: [u32; 2],
     backends: engine_desktop::WgpuBackends,
@@ -240,7 +240,7 @@ fn render(
 }
 
 /// Copies what the renderer did into the world's control resources.
-fn publish_status(world: &mut World, renderer: &GpuRenderer) {
+pub(crate) fn publish_status(world: &mut World, renderer: &GpuRenderer) {
     if let Some(mut control) = world.get_resource_mut::<UpscalerControl>() {
         control.status = renderer.upscaler_status().clone();
     }
