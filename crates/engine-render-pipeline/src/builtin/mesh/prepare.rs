@@ -12,6 +12,7 @@ use crate::context::PipelineLayouts;
 use crate::error::{Context, Result, ensure};
 use crate::indirect::{
     INDIRECT_UNIFORM_BYTES, IndirectScene, LightmapBinding, MAX_INDIRECT_MATERIALS, MaterialArena,
+    instance_probe_word,
 };
 use crate::instance_upload::mesh_groups;
 use crate::instancing::Grouping;
@@ -37,6 +38,8 @@ struct MaterialTable {
     indirect_sources: HashMap<TextureKey, [Option<usize>; 2]>,
     /// One key per entry of the draw order.
     keys: Vec<DrawKey>,
+    /// Local probe weight of every mesh, by mesh index.
+    local_weights: Vec<f32>,
 }
 
 /// Inputs of [`MeshRenderer::material_table`].
@@ -55,6 +58,7 @@ struct BatchInputs<'a, 'm> {
     meshes: &'a [SceneMesh<'m>],
     order: &'a [usize],
     keys: &'a [DrawKey],
+    local_weights: &'a [f32],
     batching: bool,
     guides: bool,
     programs: &'a [u64],
@@ -124,6 +128,7 @@ impl MeshRenderer {
             bytes: material_bytes,
             indirect_sources,
             keys,
+            local_weights,
         } = self.material_table(MaterialInputs {
             gpu,
             meshes,
@@ -139,6 +144,7 @@ impl MeshRenderer {
                 meshes,
                 order: &order,
                 keys: &keys,
+                local_weights: &local_weights,
                 batching: self.batching,
                 guides,
                 programs: &programs,
@@ -263,11 +269,20 @@ impl MeshRenderer {
         let mut material_bytes: Vec<u8> = Vec::new();
         let mut indirect_sources: HashMap<TextureKey, [Option<usize>; 2]> = HashMap::new();
         let mut keys = Vec::with_capacity(meshes.len());
+        let mut local_weights = vec![0.0; meshes.len()];
         for &i in order {
             let mesh = &meshes[i];
-            let resolved = indirect
+            let mut resolved = indirect
                 .map(|scene| scene.resolve(mesh.world_from_local.w_axis.truncate(), ambient))
                 .transpose()?;
+            if let Some(value) = &mut resolved {
+                local_weights[i] = value.uniform.local_weight();
+                // Custom shaders have no instance index in the indirect
+                // helpers: their weights stay per material.
+                if mesh.shader.is_none() {
+                    value.uniform.clear_probe_weights();
+                }
+            }
             let lightmap_id = match (&mesh.lightmap, indirect) {
                 (Some(binding), Some(scene)) => scene.lightmap(binding)?.id(),
                 _ => 0,
@@ -341,6 +356,7 @@ impl MeshRenderer {
             bytes: material_bytes,
             indirect_sources,
             keys,
+            local_weights,
         })
     }
 }
@@ -521,6 +537,7 @@ fn build_batches(
         meshes,
         order,
         keys,
+        local_weights,
         batching,
         guides,
         programs,
@@ -573,7 +590,7 @@ fn build_batches(
                 let model = mesh.world_from_local;
                 let previous = previous_model(state, mesh, instances.len() as u32, reset_history);
                 state.models.record(mesh.id, model);
-                instances.push(instance(mesh, model, previous));
+                instances.push(instance(mesh, model, previous, local_weights[source]));
                 if !transparent {
                     let instance_index = instances.len() as u32 - 1;
                     opaque_sources.push(source);
@@ -627,7 +644,12 @@ fn build_batches(
 }
 
 /// The `EngineInstance` of one mesh draw.
-fn instance(mesh: &SceneMesh<'_>, model: Mat4, previous: Mat4) -> GpuInstance {
+fn instance(
+    mesh: &SceneMesh<'_>,
+    model: Mat4,
+    previous: Mat4,
+    local_weight: f32,
+) -> GpuInstance {
     let [lightmap_flags, lightmap_scale, lightmap_offset] = mesh
         .lightmap
         .as_ref()
@@ -638,7 +660,7 @@ fn instance(mesh: &SceneMesh<'_>, model: Mat4, previous: Mat4) -> GpuInstance {
         previous_world_from_local: previous.to_cols_array_2d(),
         params: [
             id_hash(mesh.id),
-            lightmap_flags,
+            instance_probe_word(lightmap_flags, local_weight),
             lightmap_scale,
             lightmap_offset,
         ],

@@ -259,7 +259,9 @@ pub struct GpuInstance {
     pub normal_from_local: [[f32; 4]; 4],
     /// Last frame's model transform, for motion vectors.
     pub previous_world_from_local: [[f32; 4]; 4],
-    /// Per-instance values; `x` is the picking id ([`id_hash`]).
+    /// Per-instance values; `x` is the picking id ([`id_hash`]), `y` the
+    /// lightmap flags (low 16 bits) and the weight of the local probe
+    /// environment (high 16 bits, unorm), `zw` the lightmap atlas region.
     pub params: [u32; 4],
 }
 
