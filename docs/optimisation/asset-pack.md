@@ -128,6 +128,39 @@ header and digest table. Opening checks exact length and the index. Payload
 integrity is checked on demand, including padding. These checks detect
 accidental corruption. They do not authenticate an untrusted package author.
 
+## Measure a rendered texture
+
+Run this ignored test from the workspace root on a BC-capable adapter. Check
+that exactly one test runs and prints the adapter, both formats and image error.
+An unavailable adapter or missing BC support fails the test.
+
+```text
+cargo test --locked -p engine-desktop --lib renderer::scene3d::upload::tests::measurement::bc7_scene_payload_and_image_error -- --ignored --exact --nocapture
+```
+
+The desktop renderer draws the `blocks` fixture's unlit triangle at 128×128
+with the 32×16 `colour` gradient. Dropping its cooked attachment selects the
+RGBA8 fallback on the same device with the same frame. The declared normal
+map stays unused. The test checks the following expected payloads.
+
+| Resource format | Resident mip bytes, largest first | First upload | Cached draw |
+| --- | --- | ---: | ---: |
+| `Bc7RgbaUnorm` | 512, 128, 32, 16, 16, 16 | 720 bytes | 0 bytes |
+| `Rgba8UnormSrgb` | 2,048 | 2,048 bytes | 0 bytes |
+
+The test counts the slices passed to successful material uploads, then reads
+every mip back and compares the unpadded bytes to the input. Resident bytes
+describe logical texel or block storage. Counts exclude pack and staging
+padding, other GPU resources, bus traffic and physical allocator overhead.
+
+Image error uses the final sRGB readbacks. The test compares RGB wherever
+the RGBA8 frame differs from a draw without the texture (at least 1,024
+pixels). It reports the maximum channel error and requires a nonzero RGB
+root mean square error at most 8 in 8-bit steps for this lossy gradient.
+The untextured control must exceed that bound. The remaining pixels must
+match, and each cached draw must reproduce the first image. This checks one
+BC7 material, with no streaming or BC5 bindings.
+
 ## Hosted checks
 
 Pending execution on CI. Run `cargo test --locked -p engine-project-core content::graphics`.
