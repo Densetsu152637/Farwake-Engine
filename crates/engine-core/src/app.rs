@@ -3,6 +3,12 @@ mod loads;
 mod markers;
 mod tick;
 
+pub use capture::CAPTURE_SIZE_CAP;
+pub use loads::{LoadTiming, MAX_LOAD_TIMINGS};
+pub use markers::{
+    MAX_COUNTERS, MAX_MARKER_EVENTS, MarkerCapture, MarkerEvent, MarkerKind, MarkerScope, Markers,
+};
+
 use std::{
     any::TypeId,
     collections::HashSet,
@@ -23,7 +29,6 @@ use engine_ecs::{
     },
     cleanup_extracted_entities, extract_component,
 };
-use markers::Markers;
 use tracing::{debug, error, info};
 
 /// Reported by [`EngineApp::finish_render`] for systems added to the placeholder

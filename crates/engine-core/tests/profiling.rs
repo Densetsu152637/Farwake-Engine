@@ -1,5 +1,8 @@
-use engine_core::{MAX_PROFILE_CAPACITY, prelude::*};
-use std::time::Duration;
+use engine_core::{
+    CAPTURE_SIZE_CAP, LoadTiming, MAX_COUNTERS, MAX_LOAD_TIMINGS, MAX_MARKER_EVENTS,
+    MAX_PROFILE_CAPACITY, MarkerCapture, MarkerEvent, MarkerKind, MarkerScope, Markers, prelude::*,
+};
+use std::{path::Path, time::Duration};
 
 #[derive(Component, Clone)]
 struct Visible;
@@ -170,4 +173,40 @@ fn stop_during_update_records_only_executed_stages_and_shutdown() {
     assert!(snapshot.frames[0].succeeded);
     app.shutdown().unwrap();
     assert_eq!(app.profile().stages.last().unwrap().calls, 1);
+}
+
+#[test]
+fn marker_load_timing_and_capture_items_are_named_from_the_crate_root() {
+    let app = EngineApp::new();
+    let markers: Markers = app.markers();
+    markers.set_enabled(true);
+    {
+        let _scope: MarkerScope = markers.scope("public");
+        markers.counter("public", 1.0);
+    }
+    let capture: MarkerCapture = markers.take();
+    let events: &[MarkerEvent] = &capture.events;
+    assert_eq!(events.len(), 2);
+    assert_eq!(events[0].kind, MarkerKind::Counter { value: 1.0 });
+    assert!(matches!(events[1].kind, MarkerKind::Scope { depth: 0, .. }));
+
+    EngineApp::set_load_timing(true);
+    let loaded = EngineApp::timed_load(
+        "public-reexport",
+        Path::new("asset"),
+        || Ok::<_, ()>(()),
+        |()| Ok(()),
+    );
+    let timing: Option<LoadTiming> = EngineApp::load_timings()
+        .into_iter()
+        .find(|timing| timing.kind == "public-reexport");
+    EngineApp::set_load_timing(false);
+    assert_eq!(loaded, Ok(()));
+    assert!(timing.is_some_and(|timing| timing.succeeded));
+
+    assert_eq!(
+        (MAX_COUNTERS, MAX_MARKER_EVENTS, MAX_LOAD_TIMINGS),
+        (64, 262_144, 4_096)
+    );
+    assert_eq!(CAPTURE_SIZE_CAP, 64 * 1024 * 1024);
 }
