@@ -228,9 +228,11 @@ fn a_joint_wedged_between_two_overlapping_colliders_stays_outside_both() {
     let spheres = [-0.5, 0.5].map(|z| Vec3::new(0.5, -1.198, z));
     let radius = 0.6;
     let mut wedged = player(
-        spring(json!({"stiffness":0,"damping":0.05,"gravity":[0,-40,0],"colliders":[
+        spring(
+            json!({"stiffness":0,"damping":0.05,"gravity":[0,-40,0],"colliders":[
             {"center":spheres[0].to_array(),"radius":radius},
-            {"center":spheres[1].to_array(),"radius":radius}]})),
+            {"center":spheres[1].to_array(),"radius":radius}]}),
+        ),
         &level,
     )
     .unwrap();

@@ -1,5 +1,5 @@
 //! Authored pose graphs evaluated in the animation stage before physics and skinning.
-use super::physics::foot_ik::{GroundTraces, PlayerTraces, Trace};
+use super::physics::Physics;
 use super::*;
 use engine_animation::{
     LocalPose, Skeleton,
@@ -180,39 +180,36 @@ fn skeleton_space(world: &World, targets: &[Entity]) -> Result<(Mat4, Option<Ent
     }
     Ok((Mat4::IDENTITY, None))
 }
-/// Advances one player in its world, answering foot traces with the hits of the previous
-/// physics synchronization and queueing this update's rays.
+/// Advances one player in its world, casting its foot traces against the physics colliders.
 fn update_grounded(
     world: &World,
     owner: Entity,
     player: &mut Player,
+    physics: &Physics,
     dt: f32,
 ) -> Result<Vec<engine_animation::graph::GraphEvent>> {
     let (space, anchor) = skeleton_space(world, &player.targets)?;
     let inverse = space.inverse();
-    let traces = world.get_resource::<GroundTraces>();
-    let previous: Vec<Trace> = traces.map_or_else(Vec::new, |resource| {
-        let players = resource
-            .0
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        players
-            .get(&owner)
-            .map_or_else(Vec::new, |p| p.traces.clone())
-    });
-    let requested = RefCell::new(Vec::new());
+    // The traces pass through the player's own entities.
+    let mut exclude = player.targets.clone();
+    exclude.push(owner);
+    exclude.extend(anchor);
+    let failed = RefCell::new(None);
     let probe = |origin: Vec3, direction: Vec3, length: f32| {
-        let mut requested = requested.borrow_mut();
-        let index = requested.len();
         let ray = space.transform_vector3(direction);
         // Uniform scale carries lengths from skeleton space to world space.
-        requested.push(Trace {
-            origin: space.transform_point3(origin),
-            direction: ray.normalize_or_zero(),
-            length: length * ray.length(),
-            hit: None,
-        });
-        let (position, normal) = previous.get(index)?.hit?;
+        let hit = physics
+            .ground_ray(
+                space.transform_point3(origin),
+                ray.normalize_or_zero(),
+                length * ray.length(),
+                &exclude,
+            )
+            .unwrap_or_else(|error| {
+                failed.borrow_mut().get_or_insert(error);
+                None
+            });
+        let (position, normal) = hit?;
         Some(GroundHit {
             position: inverse.transform_point3(position),
             normal: space
@@ -225,28 +222,10 @@ fn update_grounded(
         .player
         .update_in_world(dt, space, Some(&probe))
         .map_err(mapped)?;
-    let requested = requested.into_inner();
-    if let Some(resource) = world.get_resource::<GroundTraces>() {
-        let mut players = resource
-            .0
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        if requested.is_empty() {
-            players.remove(&owner);
-        } else {
-            let mut exclude = player.targets.clone();
-            exclude.push(owner);
-            exclude.extend(anchor);
-            players.insert(
-                owner,
-                PlayerTraces {
-                    exclude,
-                    traces: requested,
-                },
-            );
-        }
+    match failed.into_inner() {
+        Some(error) => Err(error),
+        None => Ok(events),
     }
-    Ok(events)
 }
 fn emit_state(world: &mut World, owner: Entity, graph: &str, event: &StateEvent) -> Result<()> {
     let name = match event.phase {
@@ -309,17 +288,9 @@ impl GraphAnimations {
         }
         Ok(())
     }
-    pub fn step(&mut self, world: &mut World, dt: f32) -> Result<()> {
-        world.init_resource::<GroundTraces>();
-        if let Some(resource) = world.get_resource::<GroundTraces>() {
-            resource
-                .0
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .retain(|owner, _| self.players.contains_key(owner));
-        }
+    pub fn step(&mut self, world: &mut World, physics: &Physics, dt: f32) -> Result<()> {
         for (owner, player) in &mut self.players {
-            let events = update_grounded(world, *owner, player, dt)?;
+            let events = update_grounded(world, *owner, player, physics, dt)?;
             write_pose(world, &player.targets, player.player.pose())?;
             consume_triggers(world, *owner, player);
             for event in events {

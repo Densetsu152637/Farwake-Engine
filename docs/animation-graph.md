@@ -171,7 +171,8 @@ explicit foot goal replaces grounding for that foot.
 
 A project graph player traces 3D colliders (sensors, its own entity, its bound
 joints and their common parent are skipped). The animation stage runs before
-physics, so a trace is cast in the same update and read in the next one. The
+physics, so a trace hits the colliders as the physics stage of the previous update
+left them. The
 common parent of the bound joints places the skeleton in the world. A native host
 of `GraphPlayer` passes both through `update_in_world`.
 

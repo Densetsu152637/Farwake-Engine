@@ -31,7 +31,7 @@ mod contacts;
 mod debug_view;
 mod deformables;
 mod destruction;
-pub(in crate::simulation) mod foot_ik;
+mod foot_ik;
 mod joints;
 mod pressure;
 mod queries;
@@ -98,7 +98,6 @@ fn features() -> Vec<Box<dyn Feature>> {
         Box::new(vehicles::Vehicles::new()),
         Box::new(ragdoll::Ragdolls::new()),
         Box::new(deformables::Deformables::new()),
-        Box::new(foot_ik::FootTraces),
     ]
 }
 
