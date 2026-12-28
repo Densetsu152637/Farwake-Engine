@@ -2094,6 +2094,7 @@ dependencies = [
 name = "engine-project"
 version = "0.12.0-experimental.1"
 dependencies = [
+ "allocation-counter",
  "bevy_ecs",
  "blake3",
  "divan",
