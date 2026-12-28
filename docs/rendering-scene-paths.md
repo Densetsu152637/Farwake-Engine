@@ -1,5 +1,13 @@
 # Progressive scene paths
 
+**Experimental camera.** The desktop window and screenshot use the same
+primary rays. They start at the eye and travel up to 1,000,000 world units.
+The perspective camera's near and far planes do not clip these rays yet.
+For example, with planes at 1 and 10, a surface straight ahead at depth
+0.5 or 12 can appear in the traced image. A successful sample count does
+not indicate that clipping was applied. Omit `path_tracing` to use the
+raster camera when the scene relies on its clip planes.
+
 ## Author a desktop camera
 
 Set `Camera3D.path_tracing` on the startup camera. Omit it for ordinary raster
