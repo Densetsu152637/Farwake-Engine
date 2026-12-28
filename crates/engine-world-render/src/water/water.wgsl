@@ -272,12 +272,17 @@ fn mark_surface(input: Output, front: bool) -> Separator {
     let word = bitcast<u32>(depth) + 1u;
     // From below the surface the transmitted layer is in air. The underwater
     // pass handles the path from the camera to the interface.
-    let sigma = select(vec3<f32>(0.0), min(water.absorption.rgb, vec3<f32>(65504.0)), front);
+    let sigma = min(water.absorption.rgb, vec3<f32>(65504.0));
+    // High half of the blue plane: four count bits, twelve offset bits.
+    // A back face carries the air marker even when absorption is zero.
+    let boxes = (u32(effects.flags.w) << 4u) | u32(effects.flags.x);
+    let tag = select(0xffffu, boxes, front);
+    let blue = pack2x16float(vec2<f32>(sigma.b, 0.0)) | (tag << 16u);
     return Separator(
         depth,
         unpack4x8unorm(word),
         unpack4x8unorm(pack2x16float(sigma.rg)),
-        unpack4x8unorm(pack2x16float(vec2<f32>(sigma.b, 0.0)))
+        unpack4x8unorm(blue)
     );
 }
 
@@ -374,9 +379,14 @@ fn refracted_scene(input: Output, n: vec3<f32>, v: vec3<f32>, front: bool) -> Re
     let behind = world_at(suv, depth);
     var scene = textureSampleLevel(scene_color, linear_clamp, suv, 0.0).rgb;
     let sky = depth >= 1.0;
-    var thickness = select(distance(behind, input.world), 1000.0, sky);
-    if !sky {
-        thickness = max(thickness - excluded_length(input.world, behind), 0.0);
+    // A back face looks out into air. Only the later underwater pass
+    // attenuates the wet segment between this surface and the camera.
+    var thickness = 0.0;
+    if front {
+        thickness = 1000.0;
+        if !sky {
+            thickness = max(distance(behind, input.world) - excluded_length(input.world, behind), 0.0);
+        }
     }
     let fog = engine_media_in_front_of(input.world, input.position.xy);
     if engine_fog_reaches_camera() || engine_clouds_exist() {
@@ -384,9 +394,10 @@ fn refracted_scene(input: Output, n: vec3<f32>, v: vec3<f32>, front: bool) -> Re
     } else if !front && engine_fog_is_beyond_water() {
         var beyond = -v;
         var reach = engine_fog_sky_reach();
-        if !sky && thickness > 0.0 {
-            beyond = (behind - input.world) / thickness;
-            reach = vec2<f32>(thickness);
+        if !sky {
+            let air_distance = distance(behind, input.world);
+            beyond = (behind - input.world) / max(air_distance, 1e-8);
+            reach = vec2<f32>(air_distance);
         }
         let air = engine_fog_path(input.world, beyond, reach);
         scene = scene * air.a + air.rgb;
@@ -533,7 +544,7 @@ struct WaterPixel {
         color = body;
     }
     // Shoreline foam where the ground is close below the surface, plus vertex foam.
-    let ground_depth = select(input.world.y - behind.y, 1000.0, sky);
+    let ground_depth = select(input.world.y - behind.y, 1000.0, sky || !front);
     let shore = 1.0 - smoothstep(0.0, max(water.shore.x, 0.001), ground_depth);
     var surface_foam = max(input.foam, shore);
     if effects.field_info.x > 0.0 {

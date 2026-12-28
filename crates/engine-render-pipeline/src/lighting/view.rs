@@ -8,8 +8,8 @@ use super::resources::{
 };
 use super::sky::{CloudShadowLookup, SkyInputs, ViewSky};
 use super::{
-    CLUSTER_COUNT, CLUSTER_DIMS, CLUSTER_HEADER_BYTES, ClusterStats, LightingFrame, LightingReport,
-    MAX_LIGHTS_PER_CLUSTER, READBACK_BYTES, plan_lights,
+    CLUSTER_COUNT, CLUSTER_DIMS, CLUSTER_GRID_BYTES, CLUSTER_HEADER_BYTES, ClusterStats,
+    LightingFrame, LightingReport, MAX_LIGHTS_PER_CLUSTER, READBACK_BYTES, plan_lights,
 };
 use crate::context::PipelineLayouts;
 use crate::error::Result;
@@ -78,8 +78,8 @@ impl ViewLighting {
         let storage = wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST;
         let grid = buffer(
             "engine cluster grid",
-            CLUSTER_HEADER_BYTES + 4 * u64::from(CLUSTER_COUNT),
-            storage,
+            CLUSTER_GRID_BYTES,
+            storage | wgpu::BufferUsages::COPY_SRC,
         );
         let lists = buffer(
             "engine cluster lights",
@@ -167,17 +167,31 @@ impl ViewLighting {
         &self.bind_group
     }
 
-    /// The private replay uses the opaque-only decal slot for the separator.
-    /// Ordinary draws keep the original view group and decal texture.
+    /// Preserve the completed cluster header and counts at their original offsets.
+    /// The replay owns the extra bytes, leaving live cluster state untouched.
+    pub(crate) fn copy_refraction_grid(
+        &self,
+        encoder: &mut wgpu::CommandEncoder,
+        to: &wgpu::Buffer,
+    ) {
+        encoder.copy_buffer_to_buffer(&self.grid, 0, to, 0, CLUSTER_GRID_BYTES);
+    }
+
+    /// The private replay replaces the opaque-only decal slot and, when dry
+    /// boxes are present, the cluster grid. Other passes keep the original group.
     pub(crate) fn refraction_group(
         &self,
         device: &wgpu::Device,
         layouts: &PipelineLayouts,
         renderer: &LightingRenderer,
         surface: &wgpu::TextureView,
+        grid: Option<&wgpu::Buffer>,
     ) -> wgpu::BindGroup {
         let mut parts = self.parts(renderer);
         parts.decals = surface;
+        if let Some(buffer) = grid {
+            parts.grid = buffer;
+        }
         let maps = Maps {
             atlas: &self.atlas,
             sky: self.sky_volume().unwrap_or(&renderer.sky_default),

@@ -3,7 +3,7 @@
 #import engine::mesh
 #import engine::lighting
 #import engine::sun_contact
-#import engine::fog
+#import engine::submerged
 
 struct EngineMaterial {
     tint: vec4<f32>,

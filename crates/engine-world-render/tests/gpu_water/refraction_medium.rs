@@ -114,6 +114,70 @@ fn dry_intervals_clip_opaque_panes_and_particles_at_each_fragment() -> Result<()
 
 #[test]
 #[ignore = "requires a native GPU adapter"]
+fn the_last_dry_box_uses_its_own_water_and_preserves_clustered_light() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let mut v = overhead()?;
+    v.features.set(engine_names::CLUSTERS, true);
+    let mut lit = pane(&r.gpu, -4.0)?;
+    lit.params.unlit = false;
+    let scene = [lit];
+    let lights = LightList {
+        lights: vec![Light::point(Vec3::ZERO, Vec3::ONE, 80.0, 10.0)],
+    };
+    let mut render = |world: &World| -> Result<f32> {
+        let (_, report) = r.render_with_lights(&v, &scene, Some(world), &lights)?;
+        assert_eq!(report.lighting.clustered, 1);
+        Ok(r.pipeline.read_scene_hdr(v.id)?.pixel(80, ROW)[0])
+    };
+    let baseline = render(&pond(vec![]))?;
+    assert!(
+        baseline > 0.03,
+        "the pane needs its local light: {baseline}"
+    );
+    let far = dry(10.0, -2.0, 1.0);
+    let off_ray = render(&pond(vec![far]))?;
+    assert!(
+        (off_ray - baseline).abs() < 0.002,
+        "{off_ray} vs {baseline}"
+    );
+
+    // Fill all 64 body slots. Only the last of 512 boxes intersects the ray.
+    let mut boxes = vec![far; 7];
+    boxes.push(dry(0.0, -2.0, 1.0));
+    let mut world = pond(boxes);
+    for index in 0..63 {
+        let mut other = world
+            .resource::<WaterRenderSet>()
+            .items
+            .last()
+            .unwrap()
+            .clone();
+        other.id = format!("far-{index}");
+        other.world_from_local = Mat4::from_translation(Vec3::X * 150.0).to_cols_array_2d();
+        world.resource_mut::<WaterEffectsSet>().bodies.insert(
+            other.id.clone(),
+            Arc::new(WaterEffects {
+                exclusions: vec![far; 8],
+                ..Default::default()
+            }),
+        );
+        world
+            .resource_mut::<WaterRenderSet>()
+            .items
+            .insert(0, other);
+    }
+    let expected = baseline * 0.4f32.exp();
+    let shortened = render(&world)?;
+    assert!(
+        (shortened - expected).abs() < 0.004,
+        "{shortened} vs {expected}"
+    );
+    assert_eq!(render(&pond(vec![]))?, baseline);
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
 fn dry_box_storage_obeys_the_view_budget_and_releases_the_cluster_copy() -> Result<()> {
     let mut r = Renderer::new()?;
     let v = overhead()?;
