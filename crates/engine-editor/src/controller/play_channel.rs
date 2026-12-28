@@ -41,7 +41,7 @@ impl EditorController {
     ///
     /// # Errors
     ///
-    /// Returns once that messages were lost because they were not received in time.
+    /// Reports messages or ordinary game output lost to queue overflow.
     pub fn receive_play_message(&mut self) -> Result<Option<PlayMessage>> {
         self.host.receive_play_message()
     }

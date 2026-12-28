@@ -130,7 +130,7 @@ impl NativePlayHost {
                 &arguments,
                 &cancel,
                 accepted,
-                channel::GameOutput::stdout(),
+                channel::OutputRelay::stdout()?,
             )
             .map_err(Into::into)
         }));
@@ -156,6 +156,28 @@ impl NativePlayHost {
         let status = PlayStatus::Stopped { success, message };
         self.terminal = Some(status.clone());
         status
+    }
+
+    fn stop_active(&mut self) -> Result<()> {
+        let Some(running) = self.active.as_mut() else {
+            return Ok(());
+        };
+        // Keep ownership when process cleanup fails, so Stop can retry it.
+        let exit = running.stop()?;
+        self.ended = running.take_channel();
+        self.active = None;
+        if exit.forced {
+            return Err(Error::msg(
+                "Editor play exceeded its graceful shutdown deadline",
+            ));
+        }
+        if !exit.success {
+            return Err(Error::msg(format!(
+                "Editor play shutdown failed with {:?}",
+                exit.code
+            )));
+        }
+        Ok(())
     }
 
     fn candidate_failed(&mut self, error: anyhow::Error) -> PlayStatus {
@@ -219,6 +241,7 @@ impl NativePlayHost {
             );
         }
         self.active = Some(candidate);
+        self.ended = None;
         self.terminal = None;
         PlayStatus::Running
     }
@@ -283,29 +306,7 @@ impl PlayHost for NativePlayHost {
         // Always release active even if joining the candidate reports a panic.
         let candidate_result = self.discard_candidate();
         let had_active = self.active.is_some();
-        let active_result = if let Some(mut running) = self.active.take() {
-            let result = running
-                .stop()
-                .map_err(Into::into)
-                .and_then(|exit| -> Result<()> {
-                    if exit.forced {
-                        Err(Error::msg(
-                            "Editor play exceeded its graceful shutdown deadline",
-                        ))?;
-                    }
-                    if !exit.success {
-                        Err(Error::msg(format!(
-                            "Editor play shutdown failed with {:?}",
-                            exit.code
-                        )))?;
-                    }
-                    Ok(())
-                });
-            self.ended = running.take_channel();
-            result
-        } else {
-            Ok(())
-        };
+        let active_result = self.stop_active();
         let result = candidate_result.and(active_result);
         if let Err(error) = &result {
             self.stopped(false, format!("{error:#}"));
@@ -321,12 +322,11 @@ impl PlayHost for NativePlayHost {
         if let Some(running) = self.active.as_mut()
             && let Some(exit) = running.try_wait()?
         {
-            if let Some(mut ended) = self.active.take() {
-                // Ends what the game left running, so that its output ends too. Dropping the
-                // generation stops it again if this fails.
-                let _ = ended.stop();
-                self.ended = ended.take_channel();
-            }
+            // Keep ownership and the candidate's startup barrier intact on
+            // failure. A later poll or Stop can retry descendant cleanup.
+            running.stop()?;
+            self.ended = running.take_channel();
+            self.active = None;
             self.stopped(
                 exit.success,
                 format!("Native game exited with {:?}", exit.code),
@@ -383,6 +383,10 @@ impl PlayHost for NativePlayHost {
     }
     fn listen_play_messages(&mut self, kind: &str) -> Result<()> {
         Ok(self.accepted.insert(kind)?)
+    }
+    fn discard_play_messages(&mut self) {
+        self.ended = None;
+        self.accepted = channel::Accepted::default();
     }
     fn receive_play_message(&mut self) -> Result<Option<PlayMessage>> {
         let active = self

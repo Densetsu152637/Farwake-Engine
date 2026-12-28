@@ -61,6 +61,14 @@ pub enum ChannelError {
         /// How many were discarded.
         dropped: u64,
     },
+    /// The launcher could not keep up with the game's ordinary output.
+    #[error("the launcher lost {dropped_bytes} output bytes and {dropped} play messages")]
+    OutputOverflow {
+        /// Bytes of ordinary output that could not be queued.
+        dropped_bytes: u64,
+        /// Messages that also overflowed since the previous report.
+        dropped: u64,
+    },
     /// The body is larger than [`MAX_BODY_BYTES`].
     #[error("the play channel message is too large")]
     TooLarge,
@@ -230,8 +238,16 @@ impl Decoder {
         true
     }
 
-    /// What is left when the stream ends.
+    /// Keep ambiguous and foreign bytes, but never forward an interrupted
+    /// frame once the complete session nonce identifies it as ours.
     pub(crate) fn finish(&mut self) -> Vec<u8> {
+        if self
+            .buffer
+            .strip_prefix(&MAGIC)
+            .is_some_and(|rest| rest.starts_with(&self.nonce.0))
+        {
+            self.buffer.clear();
+        }
         std::mem::take(&mut self.buffer)
     }
 }
@@ -247,12 +263,14 @@ pub(crate) struct Sender {
 impl Sender {
     /// Queues a message without waiting.
     pub(crate) fn send(&self, message: &Message) -> Result<(), ChannelError> {
-        self.queue
-            .try_send(encode(self.nonce, message)?)
-            .map_err(|error| match error {
-                TrySendError::Full(_) => ChannelError::Full,
-                TrySendError::Disconnected(_) => ChannelError::NotRunning,
-            })
+        self.enqueue(encode(self.nonce, message)?)
+    }
+
+    pub(crate) fn enqueue(&self, frame: Vec<u8>) -> Result<(), ChannelError> {
+        self.queue.try_send(frame).map_err(|error| match error {
+            TrySendError::Full(_) => ChannelError::Full,
+            TrySendError::Disconnected(_) => ChannelError::NotRunning,
+        })
     }
 }
 
@@ -392,11 +410,16 @@ impl Service {
         };
         match open(self.nonce, input, output) {
             Ok(open) => {
-                if self.publish {
-                    *EVENTS.lock().unwrap_or_else(PoisonError::into_inner) =
-                        Some(open.outbound.sender.clone());
+                let published = announce(&open.outbound.sender, |sender| {
+                    if self.publish {
+                        *EVENTS.lock().unwrap_or_else(PoisonError::into_inner) =
+                            Some(sender.clone());
+                    }
+                });
+                if let Err(error) = published {
+                    eprintln!("play channel disabled: {error}");
+                    return;
                 }
-                reply(&open.outbound.sender, READY_KIND, 0, Value::Null);
                 self.open = Some(open);
             }
             Err(error) => eprintln!("play channel disabled: {error}"),
@@ -426,6 +449,18 @@ impl Service {
         }
     }
 }
+
+fn announce(sender: &Sender, publish: impl FnOnce(&Sender)) -> Result<(), ChannelError> {
+    // Once published, a concurrent emitter can fill the queue immediately.
+    sender.send(&Message {
+        kind: READY_KIND.into(),
+        id: 0,
+        body: Value::Null,
+    })?;
+    publish(sender);
+    Ok(())
+}
+
 impl HostService for Service {
     fn name(&self) -> &str {
         "play-channel"
@@ -679,6 +714,44 @@ mod tests {
     }
 
     #[test]
+    fn ready_is_first_even_when_a_published_sender_is_used_immediately() {
+        let (output, written) = channel();
+        let outbound = Outbound::start(NONCE, Output(output)).unwrap();
+        let event = message("game.event", 0, 3.into());
+        announce(&outbound.sender, |published| {
+            published.send(&event).unwrap()
+        })
+        .unwrap();
+        outbound.close();
+        let first = written.recv_timeout(Duration::from_secs(2)).unwrap();
+        assert_eq!(
+            first,
+            encode(NONCE, &message(READY_KIND, 0, Value::Null)).unwrap()
+        );
+        assert_eq!(
+            written.recv_timeout(Duration::from_secs(2)).unwrap(),
+            encode(NONCE, &event).unwrap()
+        );
+    }
+
+    #[test]
+    fn an_interrupted_frame_with_the_session_nonce_never_reaches_stdout() {
+        let event = message("game.event", 0, json!("private body"));
+        let frame = encode(NONCE, &event).unwrap();
+        for cut in MAGIC.len() + NONCE_BYTES..frame.len() {
+            let mut decoder = Decoder::new(NONCE);
+            assert!(decoder.push(&frame[..cut]).is_empty());
+            assert!(decoder.finish().is_empty(), "leaked {cut} frame bytes");
+        }
+        let foreign = encode(Nonce([0x44; NONCE_BYTES]), &event).unwrap();
+        for bytes in [&MAGIC[..3], &foreign[..HEADER_BYTES - 1]] {
+            let mut decoder = Decoder::new(NONCE);
+            assert!(decoder.push(bytes).is_empty());
+            assert_eq!(decoder.finish(), bytes);
+        }
+    }
+
+    #[test]
     fn the_play_channel_uses_only_the_inherited_standard_streams() {
         for source in [
             include_str!("play_channel.rs"),
@@ -686,6 +759,7 @@ mod tests {
             include_str!("../play_host.rs"),
             include_str!("../play_host/channel.rs"),
             include_str!("../play_host/channel/output.rs"),
+            include_str!("../play_host/channel/relay.rs"),
         ] {
             // Split so that this list does not find itself.
             for endpoint in [

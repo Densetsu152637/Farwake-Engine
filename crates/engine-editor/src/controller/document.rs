@@ -47,7 +47,9 @@ impl EditorController {
             if self.is_playing() {
                 self.stop()?;
             }
-            self.document = Some(candidate);
+            if self.document.replace(candidate).is_some() {
+                self.host.discard_play_messages();
+            }
             self.manifest = Some(manifest.as_ref().to_path_buf());
             self.features_project_opened();
             self.selection.0 = self
