@@ -364,6 +364,119 @@ fn set_graph_parameter(runtime: &mut Runtime, name: &str, value: Value) {
 fn tick(runtime: &mut Runtime, dt: f32) {
     runtime.tick(dt, InputSnapshot::default()).unwrap();
 }
+
+fn two_reporting_players() -> (tempfile::TempDir, Runtime) {
+    let dir = fixture();
+    write(
+        dir.path().join("graph.json"),
+        switching_graph(
+            true,
+            json!([{"from":"idle","to":"walk","duration":0,"parameter":"go","op":"eq","value":true}]),
+            "go",
+        ),
+    );
+    patch(&dir, "scene.json", |scene| {
+        let entities = scene["entities"].as_array_mut().unwrap();
+        entities[3]["components"]["custom"]["engine.AnimationGraphPlayer"]["data"]["parameters"] =
+            json!({});
+        for name in ["bone2", "mesh2", "walker"] {
+            entities.push(
+                json!({"id":name,"name":name,"components":{"Transform":{"position":[0,0,0]}}}),
+            );
+        }
+        entities.push(json!({"id":"other","name":"other","components":{"Transform":{"position":[0,0,0]},"custom":{"engine.AnimationGraphPlayer":{"version":1,"data":{"graph":"graph","bindings":["bone2","mesh2"]}}}}}));
+    });
+    let runtime = runtime(&dir);
+    (dir, runtime)
+}
+
+#[test]
+fn state_update_pressure_preserves_transitions_navigation_and_skinning() {
+    let (_dir, mut runtime) = two_reporting_players();
+    runtime.app_mut().world_mut().insert_resource(EventLimits {
+        queued: 2,
+        ..Default::default()
+    });
+    tick(&mut runtime, 0.1);
+    set_graph_parameter(&mut runtime, "go", json!(true));
+    tick(&mut runtime, 0.1);
+    let entered = runtime.delivered_events();
+    assert_eq!(entered.len(), 2);
+    assert!(entered.iter().all(|e| e.name == "animation.state.enter"));
+    assert_ne!(entered[0].target, entered[1].target);
+    assert!((vertex(&runtime) - 10.).abs() < 1e-4);
+
+    let walker = runtime.entity("walker").unwrap();
+    let world = runtime.app_mut().world_mut();
+    world.resource_mut::<EventLimits>().queued = 1;
+    world
+        .entity_mut(walker)
+        .insert(simulation::NavigationAgent {
+            waypoints: vec![[0.05, 0., 0.]],
+            ..Default::default()
+        });
+    tick(&mut runtime, 0.1);
+    let changed = runtime.delivered_events();
+    assert_eq!(changed.len(), 2);
+    assert_eq!(changed[0].name, "animation.state.exit");
+    assert_eq!(changed[0].payload["state"], "idle");
+    assert_eq!(changed[1].name, "animation.state.enter");
+    assert_eq!(changed[1].payload["state"], "walk");
+    tick(&mut runtime, 0.1);
+    let arrived = runtime.delivered_events();
+    assert_eq!(arrived.len(), 1);
+    assert_eq!(arrived[0].name, "navigation.arrived");
+    assert_eq!(arrived[0].target.as_deref(), Some("walker"));
+    tick(&mut runtime, 0.1);
+    let remaining = runtime.delivered_events();
+    assert_eq!(remaining.len(), 1);
+    assert_eq!(remaining[0].name, "animation.state.update");
+    // Three ticks with no spare slots, then two ticks with one slot for two updates.
+    assert_eq!(
+        simulation::dropped_animation_state_updates(runtime.app().world()),
+        8
+    );
+}
+
+#[test]
+fn state_update_pressure_counts_a_full_queue_and_resets_with_the_scene() {
+    let (_dir, mut runtime) = two_reporting_players();
+    tick(&mut runtime, 0.1);
+    let world = runtime.app_mut().world_mut();
+    assert_eq!(simulation::dropped_animation_state_updates(world), 0);
+    world.insert_resource(EventLimits {
+        queued: 0,
+        ..Default::default()
+    });
+    tick(&mut runtime, 0.1);
+    tick(&mut runtime, 0.1);
+    assert!(runtime.delivered_events().is_empty());
+    let world = runtime.app_mut().world_mut();
+    assert_eq!(simulation::dropped_animation_state_updates(world), 4);
+    simulation::reset(world).unwrap();
+    assert_eq!(simulation::dropped_animation_state_updates(world), 0);
+}
+
+#[test]
+fn state_update_pressure_does_not_hide_required_event_or_payload_errors() {
+    let (_dir, mut runtime) = two_reporting_players();
+    runtime.app_mut().world_mut().insert_resource(EventLimits {
+        queued: 1,
+        ..Default::default()
+    });
+    let error = simulation::step(runtime.app_mut().world_mut(), 0.1).unwrap_err();
+    assert_eq!(error.diagnostics[0].code, "event.capacity");
+
+    let (_dir, mut runtime) = two_reporting_players();
+    tick(&mut runtime, 0.1);
+    runtime.app_mut().world_mut().insert_resource(EventLimits {
+        payload_bytes: 1,
+        ..Default::default()
+    });
+    let error = simulation::step(runtime.app_mut().world_mut(), 0.1).unwrap_err();
+    assert_eq!(error.diagnostics[0].code, "event.invalid");
+}
+
 #[cfg(feature = "text-scripting")]
 #[derive(Resource, Default)]
 struct Seen(Vec<(String, String)>);

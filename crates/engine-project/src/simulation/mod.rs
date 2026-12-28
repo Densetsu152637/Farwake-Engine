@@ -12,8 +12,9 @@ pub use engine_project_sim::simulation::{
     NavLocation, NavMesh, NavMeshDocument, NavOverlay, NavPath, NavigationAgent, NavigationMap,
     NavigationObstacle, NavigationService, Obstacle, ObstacleShape, OffMeshLink, PhysicsBody2D,
     PhysicsBody3D, PhysicsSettings, QuerySettings, RotationChannel, Sampling, Shape,
-    SimulationConfig, SkinBinding, VectorChannel, component_descriptors, imported_clip,
-    imported_skeleton, install, load_clip, load_navmesh, load_navmesh_file, navigation_from_meshes,
-    navigation_from_scene, navigation_map, prepare, refresh_deformation, register_components,
-    remap_animation_bindings, reset, skin_palette, step,
+    SimulationConfig, SkinBinding, VectorChannel, component_descriptors,
+    dropped_animation_state_updates, imported_clip, imported_skeleton, install, load_clip,
+    load_navmesh, load_navmesh_file, navigation_from_meshes, navigation_from_scene, navigation_map,
+    prepare, refresh_deformation, register_components, remap_animation_bindings, reset,
+    skin_palette, step,
 };

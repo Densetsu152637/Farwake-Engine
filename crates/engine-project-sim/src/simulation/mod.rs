@@ -5,6 +5,7 @@ use glam::{Mat4, Quat, Vec3};
 use std::collections::{BTreeMap, BTreeSet};
 mod animation;
 mod animation_graph;
+pub use animation_graph::dropped_animation_state_updates;
 mod crowds;
 mod morph;
 mod navigation;
@@ -293,7 +294,8 @@ pub fn refresh_deformation(world: &mut World) -> Result<()> {
     result
 }
 /// Advances every simulation service by `dt` seconds. Does nothing after validation when
-/// the services are disabled.
+/// the services are disabled. State updates use the space left in the event queue
+/// after other simulation events. See [`dropped_animation_state_updates`].
 ///
 /// # Errors
 /// Returns an error for invalid authored data or an invalid `dt`, when a budget is exceeded,
@@ -315,7 +317,7 @@ pub fn step(world: &mut World, dt: f32) -> Result<()> {
         services.navigation.sync(world, &mut maps)?;
         services.crowds.sync(world, &maps)?;
         services.animations.step(world, dt)?;
-        services
+        let updates = services
             .graph_animations
             .step(world, &services.physics, dt)?;
         services.navigation.step(world, &maps, dt)?;
@@ -324,7 +326,8 @@ pub fn step(world: &mut World, dt: f32) -> Result<()> {
         services.physics.step(world, dt)?;
         morph::step(world, dt)?;
         services.skins.sync(world)?;
-        services.skins.evaluate(world)
+        services.skins.evaluate(world)?;
+        services.graph_animations.emit_updates(world, updates)
     })();
     world.insert_resource(services);
     world.insert_resource(maps);

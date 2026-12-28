@@ -63,9 +63,16 @@ decays (its clip clocks still advance), unless another node also reads it.
 
 A machine with `state_events` reports `enter`, `update` (once per update) and
 `exit` for its active state through `GraphPlayer::state_events`. A project graph
-player delivers them to its owner as `animation.state.enter`,
+player targets its owner for next-tick delivery as `animation.state.enter`,
 `animation.state.update` and `animation.state.exit` with the payload
 `{"graph","machine","state"}`.
+
+The simulation queues clip events and state changes in player order. After
+navigation, physics and skinning, it queues `animation.state.update` events in
+player and machine order until the queue is full. It skips any remaining updates
+for that tick. Use `simulation::dropped_animation_state_updates(world)` to read
+the total skipped since the last simulation install or reset. Clip, enter and
+exit events still report `event.capacity` if they cannot fit.
 
 ## Custom pose nodes
 
