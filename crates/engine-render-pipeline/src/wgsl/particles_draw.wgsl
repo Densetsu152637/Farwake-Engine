@@ -3,7 +3,7 @@
 // `vs` / `fs` draw plain discs; `vs_shaded` / `fs_shaded` add the soft fade, the
 // texture and the lighting of group 2.
 #import engine::view
-#import engine::lighting
+#import engine::submerged
 
 struct Emitter {
     origin: vec4<f32>,
@@ -117,7 +117,7 @@ fn fs(in: Out) -> @location(0) vec4<f32> {
         discard;
     }
     let color = vec4<f32>(in.color.rgb * in.color.a, in.color.a);
-    return engine_submerged(color, in.position.xyz);
+    return engine_replay_color(color, in.position.xyz, color.a);
 }
 
 // 0 where the scene surface behind the fragment touches the billboard, 1 from the
@@ -177,7 +177,8 @@ fn shade_billboard(in: ShadedOut) -> vec4<f32> {
 
 @fragment
 fn fs_shaded(in: ShadedOut) -> @location(0) vec4<f32> {
-    return engine_submerged(shade_billboard(in), in.position.xyz);
+    let color = shade_billboard(in);
+    return engine_replay_color(color, in.position.xyz, color.a);
 }
 
 // No depth attachment at half resolution. Match the full-resolution LessEqual

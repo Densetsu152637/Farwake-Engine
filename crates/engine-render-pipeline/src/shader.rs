@@ -140,6 +140,14 @@ impl ShaderComposer {
         modules.insert("engine::lighting".to_owned(), LIGHTING_WGSL.to_owned());
         modules.insert("engine::scatter".to_owned(), SCATTER_WGSL.to_owned());
         modules.insert("engine::fog".to_owned(), crate::fog::module_source());
+        modules.insert(
+            "engine::water_box".to_owned(),
+            include_str!("wgsl/water_box.wgsl").to_owned(),
+        );
+        modules.insert(
+            "engine::submerged".to_owned(),
+            include_str!("wgsl/submerged.wgsl").to_owned(),
+        );
         modules.insert("engine::fullscreen".to_owned(), FULLSCREEN_WGSL.to_owned());
         modules.insert("engine::tonemap".to_owned(), TONEMAP_WGSL.to_owned());
         // PQ / scRGB encoding, Rec.709 to Rec.2020 and the roll-off to the display

@@ -14,7 +14,7 @@
 
 struct WaterUniform {
     world_from_local: mat4x4<f32>,
-    // x, y: half extent; z: grid cells per side; w: mode (0 flat, 1 Gerstner, 2 ocean, 3 river).
+    // xy half extent, z grid cells per side, w wave model (0 flat, 1 Gerstner, 2 ocean).
     params: vec4<f32>,
     // x: wave time; y: Gerstner wave count; z: ocean patch length; w: ocean grid side.
     params2: vec4<f32>,
@@ -28,7 +28,7 @@ struct WaterUniform {
     foam: vec4<f32>,
     // rgb fog colour, w fog density.
     fog: vec4<f32>,
-    // x: shore foam depth; y: 1 with a per-vertex shore texture.
+    // x shore foam depth, y per-vertex shore texture, z river ribbon.
     shore: vec4<f32>,
     // Gerstner: [dir.x, dir.z, k, omega] and [amplitude, chop, phase, 0].
     waves_a: array<vec4<f32>, 16>,
@@ -158,14 +158,15 @@ fn field_sample(p: vec2<f32>) -> vec4<f32> {
 // `follow`: draw the camera-centred level-of-detail grid when the body has one.
 fn water_output(position: vec3<f32>, follow: bool) -> Output {
     let mode = u32(water.params.w);
+    // A ribbon supplies the river's reference surface height and rest XZ directly.
+    // Its wave model is independent of the choice of mesh.
     var local = position;
-    var normal = vec3<f32>(0.0, 1.0, 0.0);
-    var foam = 0.0;
-    if mode != 3u {
+    var x0 = position.xz;
+    var scale = 1.0;
+    var shore_foam = 0.0;
+    if water.shore.z < 0.5 {
         let half = water.params.xy;
-        var x0 = -half + 2.0 * half * position.xz;
-        var scale = 1.0;
-        var shore_foam = 0.0;
+        x0 = -half + 2.0 * half * position.xz;
         let lod = follow && effects.lod.y > 0.0;
         if lod {
             let camera = (effects.local_from_world * vec4<f32>(engine_camera_position(), 1.0)).xz;
@@ -179,23 +180,24 @@ fn water_output(position: vec3<f32>, follow: bool) -> Output {
             scale = s.x;
             shore_foam = s.y;
         }
-        var d: Displaced;
-        d.offset = vec3<f32>(0.0);
-        d.normal = vec3<f32>(0.0, 1.0, 0.0);
-        d.det = 1.0;
-        if mode == 1u {
-            d = gerstner(x0, scale);
-        } else if mode == 2u {
-            let t = ocean_sample(ocean_displacement, x0);
-            d.offset = t.xyz * scale;
-            d.det = 1.0 + (t.w - 1.0) * scale;
-            let n = ocean_sample(ocean_normal, x0).xyz;
-            d.normal = normalize(mix(vec3<f32>(0.0, 1.0, 0.0), n, scale));
-        }
-        local = vec3<f32>(x0.x + d.offset.x, d.offset.y, x0.y + d.offset.z);
-        normal = d.normal;
-        foam = max(crest_foam(d.det), shore_foam);
+        local = vec3<f32>(x0.x, 0.0, x0.y);
     }
+    var d: Displaced;
+    d.offset = vec3<f32>(0.0);
+    d.normal = vec3<f32>(0.0, 1.0, 0.0);
+    d.det = 1.0;
+    if mode == 1u {
+        d = gerstner(x0, scale);
+    } else if mode == 2u {
+        let t = ocean_sample(ocean_displacement, x0);
+        d.offset = t.xyz * scale;
+        d.det = 1.0 + (t.w - 1.0) * scale;
+        let n = ocean_sample(ocean_normal, x0).xyz;
+        d.normal = normalize(mix(vec3<f32>(0.0, 1.0, 0.0), n, scale));
+    }
+    local += d.offset;
+    var normal = d.normal;
+    let foam = max(crest_foam(d.det), shore_foam);
     if effects.field_info.x > 0.0 {
         // Ripples, wakes and deformers raise the surface and tilt its normal.
         let at = local.xz;
@@ -270,12 +272,17 @@ fn mark_surface(input: Output, front: bool) -> Separator {
     let word = bitcast<u32>(depth) + 1u;
     // From below the surface the transmitted layer is in air. The underwater
     // pass handles the path from the camera to the interface.
-    let sigma = select(vec3<f32>(0.0), min(water.absorption.rgb, vec3<f32>(65504.0)), front);
+    let sigma = min(water.absorption.rgb, vec3<f32>(65504.0));
+    // High half of the blue plane: four count bits, twelve offset bits.
+    // A back face carries the air marker even when absorption is zero.
+    let boxes = (u32(effects.flags.w) << 4u) | u32(effects.flags.x);
+    let tag = select(0xffffu, boxes, front);
+    let blue = pack2x16float(vec2<f32>(sigma.b, 0.0)) | (tag << 16u);
     return Separator(
         depth,
         unpack4x8unorm(word),
         unpack4x8unorm(pack2x16float(sigma.rg)),
-        unpack4x8unorm(pack2x16float(vec2<f32>(sigma.b, 0.0)))
+        unpack4x8unorm(blue)
     );
 }
 
@@ -372,9 +379,14 @@ fn refracted_scene(input: Output, n: vec3<f32>, v: vec3<f32>, front: bool) -> Re
     let behind = world_at(suv, depth);
     var scene = textureSampleLevel(scene_color, linear_clamp, suv, 0.0).rgb;
     let sky = depth >= 1.0;
-    var thickness = select(distance(behind, input.world), 1000.0, sky);
-    if !sky {
-        thickness = max(thickness - excluded_length(input.world, behind), 0.0);
+    // A back face looks out into air. Only the later underwater pass
+    // attenuates the wet segment between this surface and the camera.
+    var thickness = 0.0;
+    if front {
+        thickness = 1000.0;
+        if !sky {
+            thickness = max(distance(behind, input.world) - excluded_length(input.world, behind), 0.0);
+        }
     }
     let fog = engine_media_in_front_of(input.world, input.position.xy);
     if engine_fog_reaches_camera() || engine_clouds_exist() {
@@ -382,9 +394,10 @@ fn refracted_scene(input: Output, n: vec3<f32>, v: vec3<f32>, front: bool) -> Re
     } else if !front && engine_fog_is_beyond_water() {
         var beyond = -v;
         var reach = engine_fog_sky_reach();
-        if !sky && thickness > 0.0 {
-            beyond = (behind - input.world) / thickness;
-            reach = vec2<f32>(thickness);
+        if !sky {
+            let air_distance = distance(behind, input.world);
+            beyond = (behind - input.world) / max(air_distance, 1e-8);
+            reach = vec2<f32>(air_distance);
         }
         let air = engine_fog_path(input.world, beyond, reach);
         scene = scene * air.a + air.rgb;
@@ -531,7 +544,7 @@ struct WaterPixel {
         color = body;
     }
     // Shoreline foam where the ground is close below the surface, plus vertex foam.
-    let ground_depth = select(input.world.y - behind.y, 1000.0, sky);
+    let ground_depth = select(input.world.y - behind.y, 1000.0, sky || !front);
     let shore = 1.0 - smoothstep(0.0, max(water.shore.x, 0.001), ground_depth);
     var surface_foam = max(input.foam, shore);
     if effects.field_info.x > 0.0 {

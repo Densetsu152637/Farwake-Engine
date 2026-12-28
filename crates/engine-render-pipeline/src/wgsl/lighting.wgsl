@@ -422,26 +422,7 @@ fn engine_surface_word(texel: vec2<i32>, layer: i32) -> u32 {
 // already includes the water path from the floor to the surface.
 var<private> engine_water_transmission: vec3<f32>;
 
-// Called after derivatives and implicit texture samples. The hardware tests
-// the far bound against the opaque copy. Equality at the near bound belongs
-// to the ordinary LessEqual foreground draw, including crossing triangles.
-fn engine_submerged(color: vec4<f32>, frag: vec3<f32>) -> vec4<f32> {
-    if !engine_refracting() { return color; }
-    let texel = vec2<i32>(frag.xy);
-    let word = engine_surface_word(texel, 0);
-    let surface = bitcast<f32>(word - 1u);
-    if word == 0u || frag.z <= surface { discard; }
-    let sigma = vec3<f32>(
-        unpack2x16float(engine_surface_word(texel, 1)),
-        unpack2x16float(engine_surface_word(texel, 2)).x
-    );
-    let ndc = (frag.xy * engine_view.render_size.zw) * vec2<f32>(2.0, -2.0) + vec2<f32>(-1.0, 1.0);
-    let a = engine_view.view_from_clip * vec4<f32>(ndc, surface, 1.0);
-    let b = engine_view.view_from_clip * vec4<f32>(ndc, frag.z, 1.0);
-    let path = distance(a.xyz / max(abs(a.w), 1e-8), b.xyz / max(abs(b.w), 1e-8));
-    // A billboard over the sky travels only its own distance in water.
-    return vec4<f32>(color.rgb * exp(-sigma * path) + engine_water_transmission, color.a);
-}
+var<private> engine_water_through: vec3<f32>;
 
 // `surface` with the normal and roughness of the decals on render pixel `frag`,
 // unchanged where there are none. For opaque surfaces: the texel belongs to the

@@ -254,11 +254,10 @@ fn sync_shore(gpu: &GpuContext, body: &mut GpuBody, item: &WaterRenderItem) -> u
 /// The uniform of `item` (`shore`: whether the body has a shore texture).
 fn water_uniform(item: &WaterRenderItem, shore: bool) -> WaterUniform {
     let optics = &item.surface.optics;
-    let (mode, waves, patch, ocean_n) = match (&item.surface.shape, &item.surface.waves) {
-        (WaterShape::River(_), _) => (3.0, Vec::new(), 1.0, 1.0),
-        (_, Waves::Flat) => (0.0, Vec::new(), 1.0, 1.0),
-        (_, Waves::Gerstner(set)) => (1.0, set.gpu_params(), 1.0, 1.0),
-        (_, Waves::Ocean(frame)) => (
+    let (mode, waves, patch, ocean_n) = match &item.surface.waves {
+        Waves::Flat => (0.0, Vec::new(), 1.0, 1.0),
+        Waves::Gerstner(set) => (1.0, set.gpu_params(), 1.0, 1.0),
+        Waves::Ocean(frame) => (
             2.0,
             Vec::new(),
             frame.patch_length(),
@@ -292,7 +291,7 @@ fn water_uniform(item: &WaterRenderItem, shore: bool) -> WaterUniform {
                 0.0
             },
             f32::from(u8::from(shore)),
-            0.0,
+            f32::from(u8::from(matches!(item.surface.shape, WaterShape::River(_)))),
             0.0,
         ],
         waves_a: [[0.0; 4]; GPU_WAVES],

@@ -80,6 +80,7 @@ pub use builtin::mesh::{
     Subsurface, SubsurfaceQuality, id_hash, validate_params,
 };
 pub use builtin::passes::{DepthExport, HdrOutputJob, HdrOutputPass};
+pub use context::refraction::RefractionBox;
 pub use context::{
     CompositeIo, FeatureContext, FeatureSetup, OutputTarget, PipelineLayouts, PresentationInput,
 };

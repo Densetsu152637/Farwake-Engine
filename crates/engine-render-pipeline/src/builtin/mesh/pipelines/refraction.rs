@@ -31,7 +31,7 @@ impl MeshRenderer {
             // all go through this same filter at the final fragment depth.
             let source = mesh
                 .shader
-                .map(|s| format!("{s}\n#import engine::lighting\n"));
+                .map(|s| format!("{s}\n#import engine::submerged\n"));
             let composed = program_source(
                 device,
                 source.as_deref(),

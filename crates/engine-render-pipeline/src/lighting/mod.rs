@@ -35,6 +35,9 @@ pub const MAX_LIGHTING_REASONS: usize = 4;
 
 const CLUSTER_COUNT: u32 = CLUSTER_DIMS[0] * CLUSTER_DIMS[1] * CLUSTER_DIMS[2];
 const CLUSTER_HEADER_BYTES: u64 = 64;
+/// Binding 4 starts with the header followed by one u32 count per cluster.
+/// Only a private refraction copy may carry dry boxes after these bytes.
+pub(crate) const CLUSTER_GRID_BYTES: u64 = CLUSTER_HEADER_BYTES + 4 * CLUSTER_COUNT as u64;
 const READBACK_BYTES: u64 = 32;
 
 /// How local lights reach the lighting shader in a view.

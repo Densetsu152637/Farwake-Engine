@@ -12,6 +12,7 @@ use engine_core::Result;
 use engine_project::world::water::{WaterEffectsSet, WaterRenderItem, WaterRenderSet};
 use engine_render_pipeline::{
     DEPTH_FORMAT, DrawStats, FeatureContext, FeatureSetup, GpuContext, GpuMesh, HDR_FORMAT,
+    RefractionBox,
 };
 use engine_water::{InteractionFrame, MAX_EXCLUSION_VOLUMES, WaterEffects};
 use glam::Mat4;
@@ -60,14 +61,27 @@ struct EffectsUniform {
     field_info: [f32; 4],
 }
 
+fn dry_boxes(
+    local_from_world: Mat4,
+    effects: &WaterEffects,
+) -> impl Iterator<Item = RefractionBox> + '_ {
+    effects
+        .exclusions
+        .iter()
+        .take(MAX_EXCLUSION_VOLUMES)
+        .map(move |volume| RefractionBox {
+            box_from_world: (volume.box_from_water * local_from_world).to_cols_array_2d(),
+            half_extent: volume.half_extent.extend(0.0).to_array(),
+        })
+}
+
 fn effects_uniform(item: &WaterRenderItem, effects: &WaterEffects) -> EffectsUniform {
     let local_from_world = Mat4::from_cols_array_2d(&item.world_from_local).inverse();
     let mut u = EffectsUniform::zeroed();
     u.local_from_world = local_from_world.to_cols_array_2d();
-    let boxes = effects.exclusions.iter().take(MAX_EXCLUSION_VOLUMES);
-    for (i, volume) in boxes.enumerate() {
-        u.box_from_world[i] = (volume.box_from_water * local_from_world).to_cols_array_2d();
-        u.half_extent[i] = volume.half_extent.extend(0.0).to_array();
+    for (i, volume) in dry_boxes(local_from_world, effects).enumerate() {
+        u.box_from_world[i] = volume.box_from_world;
+        u.half_extent[i] = volume.half_extent;
     }
     u.flags = [
         effects.exclusions.len().min(MAX_EXCLUSION_VOLUMES) as f32,
@@ -255,19 +269,26 @@ impl Shared {
             .ok_or(WorldRenderError::not_prepared(feature))
     }
 
-    /// Syncs every body of `items` (dropping bodies no longer in `set`); returns the ids of
-    /// the bodies that synced and notes the others in `frame`.
+    // Surface, shadow and underwater features can each run alone. Prune before
+    // any early return, including an empty world or a camera in air.
+    fn live_set<'a>(&mut self, ctx: &FeatureContext<'a>) -> Option<&'a WaterRenderSet> {
+        let set = ctx.world.and_then(|w| w.get_resource::<WaterRenderSet>());
+        self.bodies
+            .retain(|id, _| set.is_some_and(|live| live.items.iter().any(|item| item.id == *id)));
+        set
+    }
+
+    /// Keep successful bodies in marker order. Each marker points to its
+    /// range in the compact box table built only when replay is requested.
     fn sync_bodies<'a>(
         &mut self,
         gpu: &GpuContext,
-        set: &WaterRenderSet,
         items: impl Iterator<Item = &'a WaterRenderItem>,
         effects: Option<&WaterEffectsSet>,
         frame: &mut FrameDraw,
-    ) -> Vec<String> {
-        let live: Vec<&str> = set.items.iter().map(|i| i.id.as_str()).collect();
-        self.bodies.retain(|id, _| live.contains(&id.as_str()));
+    ) -> Vec<&'a WaterRenderItem> {
         let mut drawn = Vec::new();
+        let mut first_box = 0;
         for item in items {
             match self.sync_body(gpu, item) {
                 Ok(n) => {
@@ -275,13 +296,15 @@ impl Shared {
                         let none = WaterEffects::default();
                         let own = effects.and_then(|e| e.bodies.get(&item.id));
                         let own = own.map_or(&none, |e| e.as_ref());
-                        let uniform = effects_uniform(item, own);
+                        let mut uniform = effects_uniform(item, own);
+                        uniform.flags[3] = first_box as f32;
+                        first_box += own.exclusions.len().min(MAX_EXCLUSION_VOLUMES);
                         gpu.queue
                             .write_buffer(&body.effects, 0, bytemuck::bytes_of(&uniform));
                         frame.uploads += upload::sync_interaction(gpu, body, own);
                     }
                     frame.uploads += n;
-                    drawn.push(item.id.clone());
+                    drawn.push(item);
                 }
                 Err(error) => frame.notes.push(format!("{}: {error}", item.id)),
             }
@@ -362,13 +385,14 @@ impl Shared {
     pub(crate) fn draw_water(&mut self, ctx: &mut FeatureContext<'_>) -> Result<FrameDraw> {
         self.prepared(crate::names::WATER)?;
         let mut frame = FrameDraw::default();
+        let live = self.live_set(ctx);
         let Some(world) = ctx.world else {
             frame
                 .notes
                 .push("the host supplied no extracted world".into());
             return Ok(frame);
         };
-        let Some(set) = world.get_resource::<WaterRenderSet>() else {
+        let Some(set) = live else {
             frame.notes.push(
                 "no WaterRenderSet in the extracted world (call engine_world_render::install)"
                     .into(),
@@ -380,7 +404,7 @@ impl Shared {
             .get_resource::<super::WaterRefractionBudget>()
             .copied()
             .unwrap_or_default();
-        let drawn = self.sync_bodies(ctx.gpu, set, set.items.iter(), effects, &mut frame);
+        let drawn = self.sync_bodies(ctx.gpu, set.items.iter(), effects, &mut frame);
         if drawn.is_empty() {
             return Ok(frame);
         }
@@ -394,27 +418,41 @@ impl Shared {
         };
         let gpu = ctx.gpu;
         let view_group = ctx.view_bind_group;
-        let submerged = ctx.capture_transparency(&depth_view, budget.bytes, |pass, glass| {
-            pass.set_pipeline(if glass {
-                &prepared.glass_separator
-            } else {
-                &prepared.separator
+        let exclusions = drawn
+            .iter()
+            .filter_map(|item| {
+                let own = effects?.bodies.get(&item.id)?;
+                (!own.exclusions.is_empty()).then_some((item, own))
+            })
+            .flat_map(|(item, own)| {
+                dry_boxes(
+                    Mat4::from_cols_array_2d(&item.world_from_local).inverse(),
+                    own,
+                )
             });
-            pass.set_bind_group(0, view_group, &[]);
-            for id in &drawn {
-                let body = &self.bodies[id];
-                let group = body_bind_group(gpu, prepared, body, &scene, "world.water separator");
-                draw_body(pass, &group, &body.mesh);
-            }
-        })?;
+        let submerged =
+            ctx.capture_transparency(&depth_view, budget.bytes, exclusions, |pass, glass| {
+                pass.set_pipeline(if glass {
+                    &prepared.glass_separator
+                } else {
+                    &prepared.separator
+                });
+                pass.set_bind_group(0, view_group, &[]);
+                for item in &drawn {
+                    let body = &self.bodies[&item.id];
+                    let group =
+                        body_bind_group(gpu, prepared, body, &scene, "world.water separator");
+                    draw_body(pass, &group, &body.mesh);
+                }
+            })?;
         if let Some(layer) = &submerged {
             scene.submerged = layer;
             frame.draw_calls += drawn.len();
         }
         let groups: Vec<_> = drawn
             .iter()
-            .map(|id| {
-                let body = &self.bodies[id];
+            .map(|item| {
+                let body = &self.bodies[&item.id];
                 let group = body_bind_group(ctx.gpu, prepared, body, &scene, "world.water");
                 (group, body.mesh.clone())
             })
@@ -438,16 +476,16 @@ impl Shared {
     ) -> Result<(FrameDraw, DrawStats)> {
         self.prepared(crate::names::WATER)?;
         let mut frame = FrameDraw::default();
+        let Some(set) = self.live_set(ctx) else {
+            return Ok((frame, Default::default()));
+        };
         let views = ctx.shadow_views()?.to_vec();
         if views.is_empty() {
             return Ok((frame, Default::default()));
         }
-        let Some(set) = ctx.world.and_then(|w| w.get_resource::<WaterRenderSet>()) else {
-            return Ok((frame, Default::default()));
-        };
         let casters = set.items.iter().filter(|i| i.cast_shadows);
         let effects = ctx.world.and_then(|w| w.get_resource::<WaterEffectsSet>());
-        let drawn = self.sync_bodies(ctx.gpu, set, casters, effects, &mut frame);
+        let drawn = self.sync_bodies(ctx.gpu, casters, effects, &mut frame);
         if drawn.is_empty() {
             return Ok((frame, Default::default()));
         }
@@ -461,8 +499,8 @@ impl Shared {
         };
         let groups: Vec<_> = drawn
             .iter()
-            .map(|id| {
-                let body = &self.bodies[id];
+            .map(|item| {
+                let body = &self.bodies[&item.id];
                 let group = body_bind_group(ctx.gpu, prepared, body, &scene, "world.water.shadow");
                 (group, body.mesh.clone())
             })
