@@ -52,6 +52,9 @@ pub enum ChannelError {
     /// The queue holds [`MAX_QUEUED_MESSAGES`] messages because the other side does not read.
     #[error("the play channel queue is full")]
     Full,
+    /// The editor host has issued every nonzero request number.
+    #[error("the play host has exhausted its request numbers")]
+    RequestIdsExhausted,
     /// Messages arrived while the queue was full and were discarded.
     #[error("{dropped} play channel messages were lost because they were not received in time")]
     Overflow {
@@ -679,7 +682,10 @@ mod tests {
     fn the_play_channel_uses_only_the_inherited_standard_streams() {
         for source in [
             include_str!("play_channel.rs"),
+            include_str!("../compiler/generation.rs"),
+            include_str!("../play_host.rs"),
             include_str!("../play_host/channel.rs"),
+            include_str!("../play_host/channel/output.rs"),
         ] {
             // Split so that this list does not find itself.
             for endpoint in [

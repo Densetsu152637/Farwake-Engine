@@ -179,3 +179,28 @@ fn a_reply_after_reload_cannot_match_an_unanswered_request_from_the_old_game() {
         "a new generation reused the previous request number"
     );
 }
+
+#[test]
+fn refused_requests_do_not_spend_numbers_and_exhaustion_never_reuses_the_event_id() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut host = NativePlayHost::with_mode(PlayMode::Headless);
+    host.last_request = u64::MAX - 1;
+    activate(&mut host, temp.path());
+    let invalid = host.send_play_message("", Value::Null).unwrap_err();
+    assert_eq!(
+        invalid.downcast_ref::<ChannelError>(),
+        Some(&ChannelError::InvalidKind)
+    );
+    assert_eq!(
+        host.send_play_message(PING_KIND, 8.into()).unwrap(),
+        u64::MAX
+    );
+    let exhausted = host.send_play_message(PING_KIND, 9.into()).unwrap_err();
+    assert_eq!(
+        exhausted.downcast_ref::<ChannelError>(),
+        Some(&ChannelError::RequestIdsExhausted)
+    );
+    assert_eq!(receive(&mut host), (READY_KIND.into(), 0, Value::Null));
+    assert_eq!(receive(&mut host), (PING_KIND.into(), u64::MAX, 8.into()));
+    host.stop().unwrap();
+}

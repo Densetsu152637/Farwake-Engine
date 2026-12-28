@@ -8,7 +8,7 @@ use crate::{
 };
 use anyhow::anyhow;
 use engine_core::{Error, Result};
-use engine_editor::{PlayHost, PlayStatus};
+use engine_editor::{PlayHost, PlayMessage, PlayRequestId, PlayStatus};
 use engine_project::Project;
 use std::path::PathBuf;
 use std::sync::{
@@ -46,6 +46,8 @@ pub struct NativePlayHost {
     reloading: bool,
     terminal: Option<PlayStatus>,
     accepted: channel::Accepted,
+    /// A caller can still be waiting for a reply when the game is replaced.
+    last_request: PlayRequestId,
     /// The channel of the game that ended last, until the next start.
     ended: Option<channel::EditorLink>,
     #[cfg(feature = "lightmap")]
@@ -78,6 +80,7 @@ impl NativePlayHost {
             reloading: false,
             terminal: None,
             accepted: channel::Accepted::default(),
+            last_request: 0,
             ended: None,
             #[cfg(feature = "lightmap")]
             lightmaps: lightmap::LightmapTask::default(),
@@ -127,7 +130,7 @@ impl NativePlayHost {
                 &arguments,
                 &cancel,
                 accepted,
-                std::io::stdout(),
+                channel::GameOutput::stdout(),
             )
             .map_err(Into::into)
         }));
@@ -364,17 +367,24 @@ impl PlayHost for NativePlayHost {
     fn offers_play_channel(&self) -> bool {
         true
     }
-    fn send_play_message(&mut self, kind: &str, body: Value) -> Result<u64> {
+    fn send_play_message(&mut self, kind: &str, body: Value) -> Result<PlayRequestId> {
         let link = self
             .active
             .as_mut()
-            .and_then(RunningGeneration::channel_mut);
-        Ok(link.ok_or(ChannelError::NotRunning)?.send(kind, body)?)
+            .and_then(RunningGeneration::channel_mut)
+            .ok_or(ChannelError::NotRunning)?;
+        let id = self
+            .last_request
+            .checked_add(1)
+            .ok_or(ChannelError::RequestIdsExhausted)?;
+        link.send(id, kind, body)?;
+        self.last_request = id;
+        Ok(id)
     }
     fn listen_play_messages(&mut self, kind: &str) -> Result<()> {
         Ok(self.accepted.insert(kind)?)
     }
-    fn receive_play_message(&mut self) -> Result<Option<(String, u64, Value)>> {
+    fn receive_play_message(&mut self) -> Result<Option<PlayMessage>> {
         let active = self
             .active
             .as_mut()

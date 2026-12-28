@@ -6,9 +6,10 @@ use super::EditorController;
 use engine_core::Result;
 use std::any::Any;
 
-/// The state of one feature, and what it has to hear about the document. Every method has a default
-/// that does nothing.
-pub(crate) trait EditorFeature: Any {
+/// Per-controller state registered on first use with [EditorController::feature_mut].
+/// The controller calls these hooks for subsequent document changes. Override
+/// only the notifications and checks the feature needs.
+pub trait EditorFeature: Any {
     /// Another project was opened: drop what belongs to the former one.
     fn project_opened(&mut self) {}
     /// The scene was written to disk.
@@ -36,11 +37,9 @@ pub(crate) trait EditorFeature: Any {
 pub(super) struct Features(Vec<Box<dyn EditorFeature>>);
 
 impl EditorController {
-    /// The state of the feature `F`, created with its default on first use. From then on the
-    /// controller calls its hooks.
-    // For the modules of later features; only the tests use it so far.
-    #[cfg_attr(not(test), allow(dead_code))]
-    pub(crate) fn feature_mut<F: EditorFeature + Default>(&mut self) -> &mut F {
+    /// Returns this controller's state for feature type F, creating it with
+    /// its default on first use. The state persists across project changes.
+    pub fn feature_mut<F: EditorFeature + Default>(&mut self) -> &mut F {
         let found = self.features.0.iter().position(|feature| {
             let feature: &dyn Any = feature.as_ref();
             feature.is::<F>()
