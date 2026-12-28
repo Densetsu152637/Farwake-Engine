@@ -47,6 +47,7 @@ struct Player {
     player: GraphPlayer,
     rig: Option<RigBinding>,
     uses_world_space: bool,
+    origin: [f64; 3],
     /// State events of the binding evaluation, delivered with the next step.
     pending: Vec<StateEvent>,
 }
@@ -153,6 +154,7 @@ fn load_player(
         player,
         rig,
         uses_world_space,
+        origin: super::navigation::origin(world),
         pending,
     })
 }
@@ -204,6 +206,12 @@ fn update_grounded(
         return player.player.update(dt).map_err(mapped);
     }
     let (space, anchor) = skeleton_space(world, &player.targets)?;
+    let current = super::navigation::origin(world);
+    if current != player.origin {
+        let delta = std::array::from_fn(|i| current[i] - player.origin[i]);
+        player.player.shift_world_origin(delta).map_err(mapped)?;
+        player.origin = current;
+    }
     let inverse = space.inverse();
     // The traces pass through the player's own entities.
     let mut exclude = player.targets.clone();

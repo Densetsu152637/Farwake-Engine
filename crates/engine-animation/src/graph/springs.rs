@@ -172,6 +172,62 @@ struct Animated {
     /// Collider segments and radii in world space.
     colliders: Vec<(Vec3, Vec3, f32)>,
 }
+impl Animated {
+    /// The most deeply penetrating contact and the closest point on its collider.
+    fn contact(&self, point: Vec3, radius: f32) -> Option<(f32, Vec3)> {
+        self.colliders
+            .iter()
+            .filter_map(|&(a, b, size)| {
+                let center = closest(a, b, point);
+                let depth = size + radius - point.distance(center);
+                (depth > 1e-5).then_some((depth, center))
+            })
+            .max_by(|a, b| a.0.total_cmp(&b.0))
+    }
+
+    /// Opposing corrections can cancel in their shared plane. Check every contact,
+    /// then try both sides of an orthogonal plane at bounded angular increments.
+    fn escape_overlap(
+        &self,
+        point: Vec3,
+        parent: Vec3,
+        axis: Vec3,
+        length: f32,
+        limit: f32,
+        radius: f32,
+    ) -> Vec3 {
+        let Some((mut depth, center)) = self.contact(point, radius) else {
+            return point;
+        };
+        let tangent = axis
+            .cross(center - parent)
+            .try_normalize()
+            .unwrap_or_else(|| axis.any_orthonormal_vector());
+        let mut best = point;
+        // Test the authored cone first. Outside it, clearance still wins.
+        for (start, end) in [(0., limit), (limit, std::f32::consts::PI)] {
+            if end <= start {
+                continue;
+            }
+            for step in 1..=MAX_COLLIDER_PASSES {
+                let angle = start + (end - start) * step as f32 / MAX_COLLIDER_PASSES as f32;
+                let (sin, cos) = angle.sin_cos();
+                for side in [sin, -sin] {
+                    let candidate = parent + (axis * cos + tangent * side) * length;
+                    let Some((overlap, _)) = self.contact(candidate, radius) else {
+                        return candidate;
+                    };
+                    if overlap + 1e-5 < depth {
+                        best = candidate;
+                        depth = overlap;
+                    }
+                }
+            }
+        }
+        // An infeasible set still gets a deterministic, length-preserving pose.
+        best
+    }
+}
 impl FollowChain {
     fn animated(&self, context: &FilterContext<'_>, pose: &[LocalPose]) -> Result<Animated> {
         let points = self
@@ -230,13 +286,18 @@ impl FollowChain {
                     // A capsule's closest point moves as the joint swings.
                     for _ in 0..8 {
                         let center = closest(a, b, point);
-                        point = swing_out(parent, point, length, center, size + radius);
+                        let next = swing_out(parent, point, length, center, size + radius);
+                        if next == point {
+                            break;
+                        }
+                        point = next;
                     }
                 }
                 if point.distance(clamped) <= 1e-5 {
                     break;
                 }
             }
+            return animated.escape_overlap(point, parent, axis, length, *limit, *radius);
         }
         point
     }

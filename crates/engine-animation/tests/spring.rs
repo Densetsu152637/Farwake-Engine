@@ -316,3 +316,20 @@ fn two_opposing_contacts_escape_their_plane_after_blending_and_teleporting() {
         }
     }
 }
+
+#[test]
+fn invalid_origin_shifts_leave_follow_chain_memory_intact() {
+    let rig = rig(Vec3::X);
+    let mut control = player(spring(json!({})), &rig).unwrap();
+    let mut subject = player(spring(json!({})), &rig).unwrap();
+    for _ in 0..4 {
+        control.update(0.02).unwrap();
+        subject.update(0.02).unwrap();
+    }
+    for invalid in [f64::NAN, f64::INFINITY, f64::MAX] {
+        assert!(subject.shift_world_origin([0., invalid, 0.]).is_err());
+    }
+    control.update(0.02).unwrap();
+    subject.update(0.02).unwrap();
+    assert_eq!(subject.pose(), control.pose());
+}

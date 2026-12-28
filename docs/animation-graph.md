@@ -189,6 +189,11 @@ of `GraphPlayer` passes both through `update_in_world`. `Graph::uses_world_space
 identifies graphs that need the owner transform. Clip-only graphs evaluate in
 local space even when they have a rig.
 
+The project moves remembered foot locks and chain points into the new local
+frame on a floating-origin shift. Velocities survive a rebase. Native hosts
+call `GraphPlayer::shift_world_origin(new_origin_minus_old)` before the next
+world-space update. Real movement and teleports still use the owner transform.
+
 ## Spring and trail chains
 
 `spring_chain` and `trail` follow through on a chain of 2–32 `joints` (parent to
@@ -203,8 +208,10 @@ bone lengths hold.
 
 A collider is `{"center": [x,y,z], "radius": r}`, a capsule when it also has
 `end`, in the frame of `joint` when given and else in skeleton space. Colliders
-keep joints out, not the bone between two joints, and win over `angle_limit` when
-both cannot hold. An update simulates at most 0.1 s in steps of at most 1/120 s.
+test joint positions. After a stalled correction the solver checks both sides
+of a perpendicular plane, first within `angle_limit` and then beyond it.
+If no sample clears every collider, it keeps the tested pose with the smallest
+maximum penetration. An update simulates at most 0.1 s in steps of at most 1/120 s.
 Each step carries velocity into the next. A chain root that moves further than
 twice the chain length in one update restarts at the animated shape. Constraints
 apply on the first timed step, after a restart and after blending at positive
