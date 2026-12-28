@@ -302,7 +302,7 @@ impl FollowChain {
         point
     }
 
-    fn simulate(&self, animated: &Animated, memory: &mut Memory, dt: f32) {
+    fn simulate(&self, animated: &Animated, memory: &mut Memory, dt: f32, reach: f32) {
         let frame = dt.min(MAX_FRAME);
         let steps = (frame / MAX_SUBSTEP).ceil().max(1.);
         let h = frame / steps;
@@ -310,11 +310,14 @@ impl FollowChain {
         let root_from = memory.points[0];
         for step in 1..=steps as u32 {
             // The root travels evenly over the update, so the result does not jump with it.
+            let previous_root = memory.points[0];
             memory.points[0] = root_from.lerp(animated.points[0], step as f32 / steps);
+            let root_step = memory.points[0] - previous_root;
+            let mut parent_step = root_step;
             for i in 1..count {
                 let parent = memory.points[i - 1];
                 let rest = animated.points[i] - animated.points[i - 1];
-                let current = memory.points[i];
+                let mut current = memory.points[i];
                 let next = match &self.motion {
                     Motion::Spring {
                         stiffness,
@@ -322,6 +325,11 @@ impl FollowChain {
                         gravity,
                         ..
                     } => {
+                        // Carry the parent's simulated motion without feeding it
+                        // back into this spring. Divide the root's displacement
+                        // across the bones so the tip experiences it once.
+                        let share = animated.lengths[i - 1] / reach.max(f32::MIN_POSITIVE);
+                        current += parent_step - root_step * share;
                         let kept = (1. - damping).powf(h * 60.);
                         let velocity = memory.velocities[i] * kept
                             + ((parent + rest - current) * *stiffness + *gravity) * h;
@@ -337,10 +345,11 @@ impl FollowChain {
                     }
                 };
                 let point = self.constrain(animated, i, parent, next);
-                // Carry velocity in units per second across changing substep sizes.
+                // Only motion relative to the carried start becomes velocity.
                 if h > f32::EPSILON {
                     memory.velocities[i] = (point - current) / h;
                 }
+                parent_step = point - memory.points[i];
                 memory.points[i] = point;
             }
         }
@@ -394,7 +403,7 @@ impl Filter for FollowChain {
                     self.constrain(&animated, i, memory.points[i - 1], animated.points[i]);
             }
         } else if context.dt > 0. {
-            self.simulate(&animated, memory, context.dt);
+            self.simulate(&animated, memory, context.dt, reach);
         }
         let inverse = context.world.inverse();
         for i in 0..self.joints.len() - 1 {
