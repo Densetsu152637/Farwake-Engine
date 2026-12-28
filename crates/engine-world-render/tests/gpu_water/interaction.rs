@@ -30,15 +30,23 @@ fn top() -> Result<ViewData> {
     view(Vec3::new(0.0, 22.0, 12.0), Vec3::ZERO)
 }
 
-/// Pixels within 12 around the water point `(x, z)` that differ between the images.
-fn changed_near(v: &ViewData, a: &[u8], b: &[u8], x: f32, z: f32) -> usize {
+fn pixel_pairs_near<'a>(
+    v: &ViewData,
+    a: &'a [u8],
+    b: &'a [u8],
+    x: f32,
+    z: f32,
+) -> impl Iterator<Item = ([u8; 4], [u8; 4])> + 'a {
     let (px, py) = pixel_of(v, Vec3::new(x, 0.0, z));
     (py.saturating_sub(12)..(py + 12).min(SIZE[1]))
-        .flat_map(|y| (px.saturating_sub(12)..(px + 12).min(SIZE[0])).map(move |x| (x, y)))
-        .filter(|&(x, y)| {
-            let (p, q) = (pixel(a, x, y), pixel(b, x, y));
-            p.iter().zip(q).any(|(p, q)| p.abs_diff(q) > 2)
-        })
+        .flat_map(move |y| (px.saturating_sub(12)..(px + 12).min(SIZE[0])).map(move |x| (x, y)))
+        .map(move |(x, y)| (pixel(a, x, y), pixel(b, x, y)))
+}
+
+/// Pixels within 12 around the water point `(x, z)` that differ between the images.
+fn changed_near(v: &ViewData, a: &[u8], b: &[u8], x: f32, z: f32) -> usize {
+    pixel_pairs_near(v, a, b, x, z)
+        .filter(|&(p, q)| p.iter().zip(q).any(|(p, q)| p.abs_diff(q) > 2))
         .count()
 }
 
@@ -130,7 +138,9 @@ fn ripples_and_wakes_show_on_the_rendered_water() -> Result<()> {
     let mut r = Renderer::new()?;
     let v = top()?;
     let off = render(&mut r, None)?;
+    let off_uploads = r.status.get().uploads;
     let calm = render(&mut r, Some(field(settings())))?;
+    let calm_uploads = r.status.get().uploads;
     assert_eq!(changed_near(&v, &off, &calm, 0.0, 0.0), 0);
     let mut ripples = field(settings());
     ripples.disturb(Vec2::new(-6.0, 0.0), 2.0, 0.8);
@@ -138,6 +148,7 @@ fn ripples_and_wakes_show_on_the_rendered_water() -> Result<()> {
         ripples.step(1.0 / 30.0, |_| 0.0);
     }
     let rippled = render(&mut r, Some(ripples))?;
+    let ripple_uploads = r.status.get().uploads;
     assert!(changed_near(&v, &calm, &rippled, -6.0, 0.0) > 20);
     let mut wake = field(settings());
     for i in 0..60 {
@@ -145,8 +156,25 @@ fn ripples_and_wakes_show_on_the_rendered_water() -> Result<()> {
         wake.move_body(at, Vec2::new(6.0, 0.0), 1.0, 1.0 / 30.0);
         wake.step(1.0 / 30.0, |_| 0.0);
     }
+    let height = wake.sample(Vec2::new(0.0, 4.0)).height;
+    let peak = (-4..=4)
+        .flat_map(|x| (4..=12).map(move |z| Vec2::new(x as f32, z as f32) * 0.5))
+        .map(|p| wake.sample(p).height.abs())
+        .fold(0.0, f32::max);
     let waked = render(&mut r, Some(wake))?;
-    assert!(changed_near(&v, &calm, &waked, 0.0, 4.0) > 20);
+    let wake_uploads = r.status.get().uploads;
+    let changed = changed_near(&v, &calm, &waked, 0.0, 4.0);
+    let max_delta = pixel_pairs_near(&v, &calm, &waked, 0.0, 4.0)
+        .flat_map(|(p, q)| p.into_iter().zip(q))
+        .map(|(p, q)| p.abs_diff(q))
+        .max()
+        .unwrap();
+    assert!(
+        changed > 20,
+        "wake at (0,4): {changed} changed pixels, max byte delta {max_delta}, height {height} m, \
+         peak within ±2 m {peak} m, uploads off/calm/ripple/wake \
+         {off_uploads}/{calm_uploads}/{ripple_uploads}/{wake_uploads}"
+    );
     Ok(())
 }
 
