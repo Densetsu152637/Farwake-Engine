@@ -4,6 +4,7 @@
 //! session that filled up (or vanished) between the list and the join is skipped, as is one
 //! whose host removed this player. Private
 //! sessions are never listed and cannot be joined by id, so quick join cannot choose one.
+use crate::limits::OnlineLimits;
 use crate::protocol::{
     Blob, ClientBody, ErrorCode, JoinTarget, ServerBody, SessionFilter, SessionId, SessionView,
 };
@@ -42,6 +43,7 @@ pub enum QuickJoinStep {
 /// The state of one quick join.
 pub struct QuickJoin {
     filter: SessionFilter,
+    page: u16,
     queue: VecDeque<SessionId>,
     next_page: Option<SessionId>,
     rounds: u32,
@@ -49,12 +51,18 @@ pub struct QuickJoin {
     joining: bool,
 }
 impl QuickJoin {
-    /// Looks for sessions matching `filter` that have space.
+    /// Looks for sessions with space using the default limits.
     #[must_use]
-    pub fn new(mut filter: SessionFilter) -> Self {
+    pub fn new(filter: SessionFilter) -> Self {
+        Self::with_limits(filter, &OnlineLimits::default())
+    }
+    /// Uses the server's configured page cap for every list request and retry.
+    #[must_use]
+    pub fn with_limits(mut filter: SessionFilter, limits: &OnlineLimits) -> Self {
         filter.has_space = true;
         Self {
             filter,
+            page: limits.max_list_page.clamp(1, usize::from(PAGE)) as u16,
             queue: VecDeque::new(),
             next_page: None,
             rounds: ROUNDS,
@@ -69,7 +77,7 @@ impl QuickJoin {
         ClientBody::ListSessions {
             filter: self.filter.clone(),
             after,
-            limit: PAGE,
+            limit: self.page,
         }
     }
     fn advance(&mut self) -> QuickJoinStep {

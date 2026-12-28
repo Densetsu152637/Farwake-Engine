@@ -28,6 +28,8 @@ use std::{
     time::Duration,
 };
 
+mod identity;
+
 /// Transport the reference server listens on.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -229,6 +231,9 @@ impl ServerFileConfig {
     fn validate(&self) -> Result<(), OnlineError> {
         self.listen_addr()?;
         self.limits.validate()?;
+        if let Some(identity) = &self.identity {
+            identity.validate()?;
+        }
         if self.max_connections == 0 || self.max_connections > 4096 {
             return Err(OnlineError::Config(
                 "max_connections must be 1..=4096".into(),
@@ -394,6 +399,7 @@ fn provider_key(settings: &KeySettings) -> Result<(Option<String>, ProviderKey),
 }
 
 fn open_accounts(settings: &IdentitySettings) -> Result<Accounts, OnlineError> {
+    settings.validate()?;
     let providers = settings
         .providers
         .iter()

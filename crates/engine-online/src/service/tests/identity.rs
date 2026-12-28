@@ -30,7 +30,13 @@ fn failed_deletion_keeps_the_account_and_player_data_for_a_retry() {
     let saved = dir.file("before.json");
     fs::rename(&path, &saved).unwrap();
     fs::create_dir(&path).unwrap();
+    let unrelated = dir.file(&format!("identities.json.{}.tmp", std::process::id()));
+    fs::write(&unrelated, b"untouched").unwrap();
+    let count = || fs::read_dir(path.parent().unwrap()).unwrap().count();
+    let before = count();
     let failed = sim.request(1, request.clone());
+    assert_eq!(count(), before);
+    assert_eq!(fs::read(&unrelated).unwrap(), b"untouched");
     fs::remove_dir(&path).unwrap();
     fs::rename(&saved, &path).unwrap();
     assert_eq!(error_of(&failed).0, ErrorCode::Internal);
@@ -164,4 +170,126 @@ fn a_refused_hello_does_not_extend_guest_retention_on_tick() {
     sim.now.mono_ms += 60_000;
     sim.service.tick(sim.now);
     assert!(sim.service.accounts().unwrap().is_empty());
+}
+
+#[test]
+fn a_directory_without_deletion_support_keeps_the_identity() {
+    struct ReadOnly;
+    impl PlayerDirectory for ReadOnly {
+        fn rating(&self, _: &str) -> Option<i32> {
+            Some(1200)
+        }
+        fn is_banned(&self, _: &str) -> bool {
+            false
+        }
+    }
+    let dir = Dir::new("read-only");
+    let mut sim = Sim::open(&key(), &dir, guests());
+    sim.service = sim.service.with_directory(Box::new(ReadOnly));
+    let subject = sim.login(1, guest(1));
+    let answer = sim.request(
+        1,
+        ClientBody::DeleteAccount {
+            subject: subject.clone(),
+            credential: guest(1),
+        },
+    );
+    assert_eq!(error_of(&answer).0, ErrorCode::Unsupported);
+    assert!(sim.service.accounts().unwrap().contains(&subject));
+    assert!(!sim.disconnected.contains(&1));
+}
+
+#[test]
+fn a_full_address_table_preserves_live_sign_in_windows() {
+    let policy = SignInPolicy {
+        attempts_per_address: 1,
+        ..guests()
+    };
+    let mut accounts = Accounts::open(policy, None, SanctionStore::in_memory()).unwrap();
+    let address = |index: u16| {
+        Some(std::net::IpAddr::from([
+            10,
+            0,
+            (index >> 8) as u8,
+            index as u8,
+        ]))
+    };
+    for index in 0..4096 {
+        assert!(accounts.allow_attempt(address(index), 0));
+    }
+    assert!(!accounts.allow_attempt(address(4096), 59_999));
+    assert!(!accounts.allow_attempt(address(0), 59_999));
+    assert!(accounts.allow_attempt(address(4096), 60_000));
+    assert!(accounts.allow_attempt(address(0), 60_000));
+}
+
+#[test]
+fn empty_sanctions_files_are_invalid_and_a_failed_refresh_preserves_bans() {
+    let dir = Dir::new("empty-sanctions");
+    let path = dir.file("sanctions.json");
+    let mut empty = SanctionStore::open(&path).unwrap();
+    fs::write(&path, []).unwrap();
+    assert_eq!(
+        empty.refresh().unwrap_err().kind(),
+        std::io::ErrorKind::InvalidData
+    );
+    assert!(
+        matches!(SanctionStore::open(&path), Err(error) if error.kind() == std::io::ErrorKind::InvalidData)
+    );
+    fs::remove_file(&path).unwrap();
+    sanction(&dir, "player", SanctionKind::Ban, None);
+    let mut banned = SanctionStore::open(&path).unwrap();
+    fs::write(&path, []).unwrap();
+    assert_eq!(
+        banned.refresh().unwrap_err().kind(),
+        std::io::ErrorKind::InvalidData
+    );
+    assert!(banned.active("player", SanctionKind::Ban, UNIX).is_some());
+}
+
+#[test]
+fn duplicate_provider_names_are_refused_by_the_policy() {
+    let policy = SignInPolicy {
+        providers: vec![custom(), custom()],
+        ..guests()
+    };
+    assert!(matches!(
+        Accounts::open(policy, None, SanctionStore::in_memory()),
+        Err(error) if error.kind() == std::io::ErrorKind::InvalidInput
+    ));
+}
+
+#[test]
+fn a_transport_batch_uses_one_sanction_snapshot_and_bounds_durable_deletions() {
+    let dir = Dir::new("batch");
+    let mut sim = Sim::open(&key(), &dir, guests());
+    fs::write(dir.file("sanctions.json"), b"invalid").unwrap();
+    sim.service.begin_poll();
+    let first = sim.login(1, guest(1));
+    let second = sim.login(2, guest(2));
+    sim.service.tick(sim.now);
+    assert_eq!(sim.service.stats().store_failures, 1);
+    let delete = |subject: &str, who| ClientBody::DeleteAccount {
+        subject: subject.into(),
+        credential: guest(who),
+    };
+    assert!(matches!(
+        sim.request(1, delete(&first, 1)),
+        ServerBody::AccountDeleted { .. }
+    ));
+    assert_eq!(
+        error_of(&sim.request(2, delete(&second, 2))).0,
+        ErrorCode::RateLimited
+    );
+    assert!(sim.service.accounts().unwrap().contains(&second));
+    sim.service.end_poll();
+    fs::write(dir.file("sanctions.json"), br#"{"sanctions":[]}"#).unwrap();
+    sim.service.begin_poll();
+    assert!(matches!(
+        sim.request(2, delete(&second, 2)),
+        ServerBody::AccountDeleted { .. }
+    ));
+    sim.login(3, guest(3));
+    sim.service.end_poll();
+    assert_eq!(sim.service.stats().store_failures, 1);
 }

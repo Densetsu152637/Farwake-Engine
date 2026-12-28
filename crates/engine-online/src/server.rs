@@ -1,10 +1,11 @@
 //! Thin driver that pumps a [`MessageEndpoint`] through an [`OnlineService`].
 //!
-//! `poll` is nonblocking: it reads transport events, feeds `Lane::SESSION` payloads to the
+//! `poll` reads transport events without waiting, feeds `Lane::SESSION` payloads to the
 //! service, runs its timers, then sends the service's replies. Disconnects requested by the
 //! service are applied after a short grace period so the peer can read the farewell error
 //! (QUIC discards unread stream data when a CONNECTION_CLOSE arrives). The service has already
 //! forgotten such a peer, so it receives no service during the grace period.
+//! Configured file stores and directory callbacks run synchronously on the polling thread.
 use crate::{
     CertificateBinding, OnlineError,
     gate::Now,
@@ -111,6 +112,7 @@ impl<E: MessageEndpoint> OnlineServer<E> {
         }
         self.pending_disconnects = waiting;
         let handled = events.len();
+        self.service.begin_poll();
         for event in events {
             match event {
                 LinkEvent::Authenticated(_) => {}
@@ -140,6 +142,7 @@ impl<E: MessageEndpoint> OnlineServer<E> {
             }
         }
         self.service.tick(now);
+        self.service.end_poll();
         if now.mono_ms >= self.next_rtt_ms {
             self.next_rtt_ms = now.mono_ms.saturating_add(RTT_REFRESH_MS);
             for peer in self.service.authenticated_peer_ids() {

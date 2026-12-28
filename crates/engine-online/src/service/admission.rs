@@ -3,13 +3,60 @@ use super::{OnlineService, PeerState};
 use crate::{
     gate::Now,
     limiter::TokenBucket,
-    protocol::{Blob, ErrorCode, ProtocolError, ServerBody},
+    protocol::{
+        Blob, ClientBody, ClientEnvelope, ErrorCode, LEGACY_VERSION, PROTOCOL_VERSION,
+        ProtocolError, ServerBody,
+    },
     token::Scope,
 };
 use engine_network::PeerId;
 
 impl OnlineService {
-    pub(super) fn rate_allows(&mut self, peer: PeerId, now: Now) -> bool {
+    pub(super) fn admit_request(
+        &mut self,
+        peer: PeerId,
+        payload: &[u8],
+        admitted: bool,
+        now: Now,
+    ) -> Option<ClientEnvelope> {
+        let parsed = ClientEnvelope::parse(payload, &self.cfg.limits);
+        let id = parsed.as_ref().map_or(0, |request| request.id);
+        // A successful join reserves exactly one rollback even if its request exhausted the
+        // normal budget. Every other request, including malformed input, is still charged.
+        let rollback = matches!(&parsed,
+            Ok(ClientEnvelope { v: PROTOCOL_VERSION, body: ClientBody::CancelJoin { request_id }, .. })
+            if self.peers.get(&peer).and_then(|p| p.last_join).is_some_and(|(id, _)| id == *request_id)
+        );
+        if admitted && !rollback && !self.rate_allows(peer, id, now) {
+            return None;
+        }
+        let request = match parsed {
+            Ok(request) => request,
+            Err(error) => {
+                self.on_bad_message(peer, id, error, admitted, now);
+                return None;
+            }
+        };
+        if matches!(request.v, LEGACY_VERSION | PROTOCOL_VERSION)
+            && *self.versions.entry(peer).or_insert(request.v) != request.v
+        {
+            self.reject(
+                peer,
+                id,
+                ErrorCode::Unsupported,
+                "protocol version changed",
+                now,
+            );
+            return None;
+        }
+        if let Err(error) = request.validate(&self.cfg.limits) {
+            self.on_bad_message(peer, id, error, admitted, now);
+            return None;
+        }
+        Some(request)
+    }
+
+    fn rate_allows(&mut self, peer: PeerId, id: u32, now: Now) -> bool {
         let limit = self.cfg.limits.max_rate_violations;
         let Some(state) = self.peers.get_mut(&peer) else {
             return false;
@@ -23,13 +70,13 @@ impl OnlineService {
         if over {
             self.reject(
                 peer,
-                0,
+                id,
                 ErrorCode::RateLimited,
                 "request rate exceeded",
                 now,
             );
         } else {
-            self.error(peer, 0, ErrorCode::RateLimited, "slow down");
+            self.error(peer, id, ErrorCode::RateLimited, "slow down");
         }
         false
     }
@@ -144,6 +191,7 @@ impl OnlineService {
                 now.mono_ms,
             ),
             muted: std::collections::BTreeSet::new(),
+            last_join: None,
         });
         self.stats.auth_success = self.stats.auth_success.saturating_add(1);
         self.push_send(

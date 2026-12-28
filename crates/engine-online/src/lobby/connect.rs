@@ -10,7 +10,8 @@ use crate::{
     OnlineError,
     client::{ClientEvent, OnlineClient},
     protocol::{
-        Blob, ClientBody, ErrorCode, JoinTarget, ServerBody, SessionFilter, SessionView, TokenKind,
+        Blob, ClientBody, ErrorCode, JoinTarget, ServerBody, SessionFilter, SessionId, SessionView,
+        TokenKind,
     },
 };
 use engine_net_nat::{
@@ -55,6 +56,18 @@ pub enum ConnectError {
     Relay(RelayFailure),
     /// A transport or setup failure.
     Failed(OnlineError),
+    /// The join failed and the cancellation could not be queued. Retry `CancelJoin` on this
+    /// connection before joining again, or disconnect to release its memberships.
+    CleanupRequired {
+        /// The original JoinSession request.
+        request_id: u32,
+        /// The affected session, if its reply arrived.
+        session_id: Option<SessionId>,
+        /// Original failure.
+        cause: Box<ConnectError>,
+        /// Failure queuing the cancellation.
+        cleanup: OnlineError,
+    },
 }
 impl fmt::Display for ConnectError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -67,6 +80,15 @@ impl fmt::Display for ConnectError {
             Self::NoSecurity => f.write_str("no TLS configuration for the host"),
             Self::Relay(failure) => write!(f, "relay: {failure:?}"),
             Self::Failed(error) => write!(f, "{error}"),
+            Self::CleanupRequired {
+                request_id,
+                cause,
+                cleanup,
+                ..
+            } => write!(
+                f,
+                "{cause}. Could not cancel join request {request_id}: {cleanup}"
+            ),
         }
     }
 }
@@ -86,9 +108,38 @@ struct Flow<'a, E: MessageEndpoint> {
     client: &'a mut OnlineClient<E>,
     idle: &'a mut dyn FnMut(),
     deadline: Instant,
-    notifications: Vec<ServerBody>,
+    first_event: usize,
+    joining: Option<(u32, Option<SessionId>)>,
+    online_closed: bool,
 }
-impl<E: MessageEndpoint> Flow<'_, E> {
+impl<'a, E: MessageEndpoint> Flow<'a, E> {
+    fn new(client: &'a mut OnlineClient<E>, idle: &'a mut dyn FnMut(), timeout: Duration) -> Self {
+        Self {
+            first_event: client.deferred_len(),
+            client,
+            idle,
+            deadline: Instant::now() + timeout,
+            joining: None,
+            online_closed: false,
+        }
+    }
+
+    fn finish<T>(&mut self, outcome: Result<T, ConnectError>) -> Result<T, ConnectError> {
+        let Err(cause) = outcome else { return outcome };
+        if let Some((request_id, session_id)) = self.joining
+            && !self.online_closed
+            && let Err(cleanup) = self.client.cancel_join(request_id)
+        {
+            return Err(ConnectError::CleanupRequired {
+                request_id,
+                session_id,
+                cause: Box::new(cause),
+                cleanup,
+            });
+        }
+        Err(cause)
+    }
+
     fn pause(&mut self) -> Result<(), ConnectError> {
         if Instant::now() >= self.deadline {
             return Err(ConnectError::Timeout);
@@ -98,24 +149,47 @@ impl<E: MessageEndpoint> Flow<'_, E> {
     }
     /// Sends `body` and waits for its answer; an error answer is `Ok`.
     fn exchange(&mut self, body: ClientBody) -> Result<ServerBody, ConnectError> {
+        let joining = matches!(body, ClientBody::JoinSession { .. });
         let id = self.client.request(body)?;
+        if joining {
+            self.joining = Some((id, None));
+        }
         loop {
-            let mut answer = None;
-            for event in self.client.poll()? {
-                match event {
-                    ClientEvent::Response { id: of, body } if of == id => answer = Some(body),
-                    ClientEvent::Notification(body) => self.notifications.push(body),
-                    ClientEvent::Disconnected(why) => {
-                        return Err(ConnectError::Disconnected(why));
+            if let Some(answer) = self.read_online(Some(id))? {
+                if joining {
+                    match &answer {
+                        ServerBody::Joined { session, .. } => {
+                            self.joining = Some((id, Some(session.id)))
+                        }
+                        ServerBody::Error { code, .. } if *code != ErrorCode::Internal => {
+                            self.joining = None
+                        }
+                        _ => {}
                     }
-                    _ => {}
                 }
-            }
-            if let Some(answer) = answer {
                 return Ok(answer);
             }
             self.pause()?;
         }
+    }
+
+    fn read_online(&mut self, wanted: Option<u32>) -> Result<Option<ServerBody>, ConnectError> {
+        let mut answer = None;
+        let mut closed = None;
+        for event in self.client.poll_flow()? {
+            if let ClientEvent::Disconnected(reason) = &event {
+                closed = Some(reason.clone());
+            }
+            match event {
+                ClientEvent::Response { id, body } if Some(id) == wanted => answer = Some(body),
+                other => self.client.defer(other),
+            }
+        }
+        if let Some(reason) = closed {
+            self.online_closed = true;
+            return Err(ConnectError::Disconnected(reason));
+        }
+        Ok(answer)
     }
     /// Waits until the host has allocated its side of the channel.
     fn counterpart(
@@ -124,6 +198,7 @@ impl<E: MessageEndpoint> Flow<'_, E> {
         allocation: AllocationId,
     ) -> Result<SocketAddr, ConnectError> {
         loop {
+            self.read_online(None)?;
             socket
                 .poll_control()
                 .map_err(|e| ConnectError::Failed(e.into()))?;
@@ -136,21 +211,23 @@ impl<E: MessageEndpoint> Flow<'_, E> {
             }
         }
     }
-    fn connect(&mut self, quic: &mut QuicClient) -> Result<(), ConnectError> {
+    fn connect(&mut self, quic: &mut impl MessageEndpoint) -> Result<Vec<LinkEvent>, ConnectError> {
+        let mut initial = Vec::new();
         loop {
+            self.read_online(None)?;
+            let mut connected = false;
             for event in quic.poll(PollBudget::default())? {
                 match event {
-                    LinkEvent::Connected(_) => return Ok(()),
+                    LinkEvent::Connected(_) => connected = true,
                     LinkEvent::Disconnected { reason, .. } => {
                         return Err(ConnectError::Disconnected(reason));
                     }
-                    _ => {}
+                    LinkEvent::Authenticated(_) => {}
+                    message @ LinkEvent::Message { .. } => initial.push(message),
                 }
             }
-            for event in self.client.poll()? {
-                if let ClientEvent::Notification(body) = event {
-                    self.notifications.push(body);
-                }
+            if connected {
+                return Ok(initial);
             }
             self.pause()?;
         }
@@ -213,6 +290,8 @@ pub struct RelayedSession {
     pub region: String,
     /// Notifications that arrived during the call.
     pub notifications: Vec<ServerBody>,
+    /// Game messages received with the successful handshake, before subsequent QUIC polls.
+    pub initial_game_events: Vec<LinkEvent>,
 }
 
 fn relay_for<'a>(
@@ -232,7 +311,8 @@ fn relay_for<'a>(
 /// `SessionView::host_fingerprint`. The host must allocate its side of the relay channel when
 /// the member joins (see [`relay_socket`]). With more than one relay the session must carry the
 /// [`REGION_ATTRIBUTE`] attribute, set by the host (or the server), naming the relay the host
-/// allocates on; without it the call fails with [`ConnectError::NoRelay`].
+/// allocates on. Without it the call fails with [`ConnectError::NoRelay`]. On failure the
+/// client queues a cancellation for this join only, even when its reply is still in flight.
 ///
 /// # Errors
 ///
@@ -244,12 +324,16 @@ pub fn join_by_code<E: MessageEndpoint>(
     security: impl FnOnce(&SessionView) -> Option<QuicClientSecurity>,
     idle: &mut dyn FnMut(),
 ) -> Result<RelayedSession, ConnectError> {
-    let mut flow = Flow {
-        client,
-        idle,
-        deadline: Instant::now() + options.timeout,
-        notifications: Vec::new(),
-    };
+    let mut flow = Flow::new(client, idle, options.timeout);
+    let result = open_relayed_session(&mut flow, options, security);
+    flow.finish(result)
+}
+
+fn open_relayed_session<E: MessageEndpoint>(
+    flow: &mut Flow<'_, E>,
+    options: JoinOptions<'_>,
+    security: impl FnOnce(&SessionView) -> Option<QuicClientSecurity>,
+) -> Result<RelayedSession, ConnectError> {
     let ServerBody::Joined {
         session,
         join_token,
@@ -266,8 +350,9 @@ pub fn join_by_code<E: MessageEndpoint>(
     let region = relay_for(&session, &options)?;
     let ServerBody::Token {
         kind: TokenKind::Relay,
+        session_id,
+        epoch,
         token,
-        ..
     } = flow.call(ClientBody::RequestRelayToken {
         session_id: session.id,
         peer: host,
@@ -275,17 +360,24 @@ pub fn join_by_code<E: MessageEndpoint>(
     else {
         return Err(unexpected());
     };
+    if session_id != session.id || epoch != session.epoch {
+        return Err(ConnectError::Refused {
+            code: ErrorCode::StaleEpoch,
+            message: "relay token does not match the joined session".into(),
+        });
+    }
     let security = security(&session).ok_or(ConnectError::NoSecurity)?;
     let (mut socket, allocation) = relay_socket(region.relay, &token.0)?;
     let peer = flow.counterpart(&mut socket, allocation)?;
     let mut quic = QuicClient::with_socket(socket, peer, options.quic.clone(), security)?;
-    flow.connect(&mut quic)?;
+    let initial_game_events = flow.connect(&mut quic)?;
     Ok(RelayedSession {
         quic,
         region: region.name.clone(),
         session,
         join_token,
-        notifications: flow.notifications,
+        notifications: flow.client.take_notifications(flow.first_event),
+        initial_game_events,
     })
 }
 
@@ -300,13 +392,16 @@ pub fn quick_join<E: MessageEndpoint>(
     timeout: Duration,
     idle: &mut dyn FnMut(),
 ) -> Result<Option<(SessionView, Blob)>, ConnectError> {
-    let mut flow = Flow {
-        client,
-        idle,
-        deadline: Instant::now() + timeout,
-        notifications: Vec::new(),
-    };
-    let mut quick = QuickJoin::new(filter);
+    let mut quick = QuickJoin::with_limits(filter, client.limits());
+    let mut flow = Flow::new(client, idle, timeout);
+    let result = seek_session(&mut flow, &mut quick);
+    flow.finish(result)
+}
+
+fn seek_session<E: MessageEndpoint>(
+    flow: &mut Flow<'_, E>,
+    quick: &mut QuickJoin,
+) -> Result<Option<(SessionView, Blob)>, ConnectError> {
     let mut body = quick.start();
     loop {
         match quick.on_response(flow.exchange(body)?) {
@@ -342,6 +437,40 @@ mod tests {
     use engine_network::{CertificateDer, Lane, PrivateKeyDer, SERVER_PEER};
     use rcgen::{CertifiedKey, KeyPair, generate_simple_self_signed};
     use std::{sync::Arc, time::SystemTime};
+
+    #[test]
+    fn handshake_preserves_initial_game_messages_and_observes_both_disconnects() {
+        use crate::service::tests::Stub;
+        let mut client = OnlineClient::new(Stub::default(), OnlineLimits::default()).unwrap();
+        let mut game = Stub::default();
+        let first = LinkEvent::Message {
+            peer: SERVER_PEER,
+            lane: Lane::SESSION,
+            delivery: engine_network::Delivery::ReliableOrdered,
+            payload: vec![1, 2, 3],
+        };
+        let closed = |why: &str| LinkEvent::Disconnected {
+            peer: SERVER_PEER,
+            reason: why.into(),
+        };
+        let mut idle = || {};
+        let mut flow = Flow::new(&mut client, &mut idle, Duration::ZERO);
+        game.events = vec![LinkEvent::Connected(SERVER_PEER), first.clone()];
+        assert_eq!(flow.connect(&mut game).unwrap(), vec![first]);
+        game.events = vec![LinkEvent::Connected(SERVER_PEER), closed("game")];
+        assert!(
+            matches!(flow.connect(&mut game), Err(ConnectError::Disconnected(why)) if why == "game")
+        );
+        game.events = vec![LinkEvent::Connected(SERVER_PEER)];
+        flow.client.endpoint_mut().events = vec![closed("online")];
+        assert!(
+            matches!(flow.connect(&mut game), Err(ConnectError::Disconnected(why)) if why == "online")
+        );
+        assert_eq!(
+            client.poll().unwrap(),
+            vec![ClientEvent::Disconnected("online".into())]
+        );
+    }
 
     struct Identity {
         cert: CertificateDer<'static>,

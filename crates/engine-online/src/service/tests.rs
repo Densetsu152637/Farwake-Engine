@@ -1,8 +1,11 @@
-//! Sign-in, sanctions, deletion, limits and chat through the whole sans-IO service.
+//! Sign-in, sanctions, deletion, limits and chat through the service with an explicit clock.
 use super::*;
 use crate::{CertificateBinding, OnlineServer};
 use crate::{
-    protocol::{Blob, ChatTarget, CreateSession, Credential, JoinTarget, SessionView, TicketSpec},
+    protocol::{
+        Blob, ChatTarget, ClientEnvelope, CreateSession, Credential, JoinTarget, SessionView,
+        TicketSpec,
+    },
     test_dir::Dir,
     token::{
         VerifierConfig,
@@ -15,7 +18,9 @@ use engine_network::{
 };
 use std::{net::SocketAddr, sync::Mutex};
 
+mod flows;
 mod identity;
+mod versions;
 
 const UNIX: u64 = 1_800_000_000;
 
@@ -321,7 +326,7 @@ fn no_client_request_reaches_a_sanction_operation() {
     let subject = sim.login(1, guest(1));
     for kind in ["ban", "restrict", "lift", "sanctions"] {
         let raw = format!(
-            r#"{{"v":1,"id":99,"body":{{"type":"{kind}","subject":"{subject}","reason":"x"}}}}"#
+            r#"{{"v":2,"id":99,"body":{{"type":"{kind}","subject":"{subject}","reason":"x"}}}}"#
         );
         sim.service.on_message(1, raw.as_bytes(), sim.now);
         sim.drain();
@@ -369,6 +374,9 @@ impl PlayerDirectory for SharedDirectory {
     }
     fn is_banned(&self, subject: &str) -> bool {
         self.0.lock().unwrap().is_banned(subject)
+    }
+    fn supports_deletion(&self) -> bool {
+        true
     }
     fn forget(&mut self, subject: &str) {
         self.0.lock().unwrap().forget(subject);
@@ -594,7 +602,7 @@ fn chat_refuses_spoofed_malformed_oversized_and_too_frequent_messages() {
         session_id: session,
     };
     let spoofed = format!(
-        r#"{{"v":1,"id":50,"body":{{"type":"chat","from":"{two}","target":{{"to":"lobby","session_id":{session}}},"text":"x"}}}}"#
+        r#"{{"v":2,"id":50,"body":{{"type":"chat","from":"{two}","target":{{"to":"lobby","session_id":{session}}},"text":"x"}}}}"#
     );
     sim.service.on_message(1, spoofed.as_bytes(), sim.now);
     sim.drain();
@@ -679,9 +687,13 @@ fn unknown_and_expired_join_codes_are_typed_and_guessing_is_rate_limited() {
 
 /// A transport that hands the driver scripted events and names each peer's address.
 #[derive(Default)]
-struct Stub {
-    events: Vec<LinkEvent>,
+pub(crate) struct Stub {
+    pub(crate) events: Vec<LinkEvent>,
     sent: Vec<(PeerId, Vec<u8>)>,
+    // The flow tests run real requests from peer 2 against a deterministic service.
+    online: Option<Box<Sim>>,
+    hold_replies: bool,
+    max_sends: Option<usize>,
 }
 impl MessageEndpoint for Stub {
     fn transport(&self) -> TransportKind {
@@ -703,10 +715,36 @@ impl MessageEndpoint for Stub {
         _: Delivery,
         payload: &[u8],
     ) -> engine_network::Result<()> {
+        if self.max_sends.is_some_and(|max| self.sent.len() >= max) {
+            return Err(engine_network::Error::QueueFull);
+        }
         self.sent.push((peer, payload.to_vec()));
+        if let Some(sim) = &mut self.online {
+            sim.service.on_message(2, payload, sim.now);
+            for action in sim.service.drain_actions() {
+                match action {
+                    Action::Send { peer: 2, payload } => self.events.push(LinkEvent::Message {
+                        peer,
+                        lane: Lane::SESSION,
+                        delivery: Delivery::ReliableOrdered,
+                        payload,
+                    }),
+                    Action::Disconnect { peer: 2, reason } => {
+                        self.events.push(LinkEvent::Disconnected {
+                            peer,
+                            reason: reason.into(),
+                        })
+                    }
+                    _ => {}
+                }
+            }
+        }
         Ok(())
     }
     fn poll(&mut self, _: PollBudget) -> engine_network::Result<Vec<LinkEvent>> {
+        if self.hold_replies {
+            return Ok(Vec::new());
+        }
         Ok(std::mem::take(&mut self.events))
     }
     fn stats(&self, _: PeerId) -> Option<LinkStats> {

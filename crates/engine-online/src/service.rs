@@ -1,9 +1,9 @@
-//! The sans-IO online service: admission gate + lobby + matchmaking + token issuance.
+//! The transport-independent online service: admission gate + lobby + matchmaking + token issuance.
 //!
 //! Feed it transport events (`on_connected`, `on_message`, `on_disconnected`, `tick`) with explicit
 //! time and drain [`Action`]s to send or disconnect. It never touches a socket or a clock, so the
-//! whole control plane is deterministic under test; [`crate::OnlineServer`] drives it over any
-//! [`engine_network::MessageEndpoint`].
+//! control plane can use a manual clock. File-backed accounts perform bounded synchronous I/O.
+//! [`crate::OnlineServer`] drives the service over any [`engine_network::MessageEndpoint`].
 mod accounts;
 mod admission;
 mod chat;
@@ -15,7 +15,7 @@ mod queue;
 mod sanctions;
 mod storage;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 mod tokens;
 
 pub use accounts::{AccountError, Accounts, DEVICE_SECRET_BYTES, Proven, SignInPolicy};
@@ -30,10 +30,7 @@ use crate::{
     lobby::{Lobby, LobbyError},
     matchmaking::{Matchmaker, ModeRules},
     migration::{InMemoryMigrationState, MigrationState},
-    protocol::{
-        ClientBody, ClientEnvelope, ErrorCode, PROTOCOL_VERSION, ServerBody, ServerEnvelope,
-        SessionId,
-    },
+    protocol::{ClientBody, ErrorCode, PROTOCOL_VERSION, ServerBody, ServerEnvelope, SessionId},
     token::{CertFingerprint, Scope, TokenIssuer, TokenVerifier},
 };
 use engine_network::PeerId;
@@ -125,8 +122,14 @@ pub struct ServiceStats {
     pub tickets_expired: u64,
     /// Disconnects the service asked for.
     pub forced_disconnects: u64,
-    /// Failed writes of the identity file.
+    /// Failed identity writes and sanctions refreshes.
     pub store_failures: u64,
+}
+
+#[derive(Default)]
+struct PollIo {
+    sanctions_checked: bool,
+    deletion_attempted: bool,
 }
 
 struct PeerState {
@@ -139,9 +142,11 @@ struct PeerState {
     chat_bucket: TokenBucket,
     /// Subjects whose chat this peer does not want to receive.
     muted: BTreeSet<String>,
+    /// Only the most recent successful join by this connection can be cancelled.
+    last_join: Option<(u32, SessionId)>,
 }
 
-/// The sans-IO control plane; see the crate example.
+/// The control plane accepts explicit time and performs any configured account I/O synchronously.
 pub struct OnlineService {
     cfg: ServiceConfig,
     gate: SessionGate,
@@ -150,6 +155,8 @@ pub struct OnlineService {
     matchmaker: Matchmaker,
     directory: Box<dyn PlayerDirectory>,
     peers: BTreeMap<PeerId, PeerState>,
+    /// Includes pending peers so pre-authentication replies have the negotiated version.
+    versions: BTreeMap<PeerId, u16>,
     by_subject: BTreeMap<String, PeerId>,
     /// Failed join-code guesses per authenticated subject. Survives reconnects, so dropping and
     /// re-establishing the connection does not reset the allowance. Bounded.
@@ -158,6 +165,7 @@ pub struct OnlineService {
     global_code_failures: FailureWindow,
     next_match_ms: u64,
     accounts: Option<Box<Accounts>>,
+    poll_io: Option<PollIo>,
     addresses: BTreeMap<PeerId, IpAddr>,
     next_accounts_ms: u64,
     actions: Vec<Action>,
@@ -213,10 +221,12 @@ impl OnlineService {
             cfg,
             issuer,
             peers: BTreeMap::new(),
+            versions: BTreeMap::new(),
             by_subject: BTreeMap::new(),
             guessers: BTreeMap::new(),
             next_match_ms: 0,
             accounts: None,
+            poll_io: None,
             addresses: BTreeMap::new(),
             next_accounts_ms: 0,
             actions: Vec::new(),
@@ -303,12 +313,8 @@ impl OnlineService {
             // Already disconnected or never admitted: nothing to answer.
             return;
         }
-        if admitted && !self.rate_allows(peer, now) {
+        let Some(envelope) = self.admit_request(peer, payload, admitted, now) else {
             return;
-        }
-        let envelope = match ClientEnvelope::decode_keeping_id(payload, &self.cfg.limits) {
-            Ok(envelope) => envelope,
-            Err((error, id)) => return self.on_bad_message(peer, id, error, admitted, now),
         };
         self.stats.requests = self.stats.requests.saturating_add(1);
         let id = envelope.id;
@@ -377,18 +383,22 @@ impl OnlineService {
     // ----- plumbing ---------------------------------------------------------------------
 
     fn push_send(&mut self, peer: PeerId, id: u32, body: ServerBody) {
-        let envelope = ServerEnvelope {
-            v: PROTOCOL_VERSION,
-            id,
-            body,
+        let v = self
+            .versions
+            .get(&peer)
+            .copied()
+            .unwrap_or(PROTOCOL_VERSION);
+        let Some(body) = body.for_version(v) else {
+            return;
         };
+        let envelope = ServerEnvelope { v, id, body };
         match envelope.encode(&self.cfg.limits) {
             Ok(payload) => self.actions.push(Action::Send { peer, payload }),
             Err(_) => {
                 // A response that cannot be encoded within the limits is an internal fault; the
                 // request still gets a definite answer.
                 let fallback = ServerEnvelope {
-                    v: PROTOCOL_VERSION,
+                    v,
                     id,
                     body: ServerBody::Error {
                         code: ErrorCode::Internal,
@@ -432,6 +442,7 @@ impl OnlineService {
 
     fn drop_peer(&mut self, peer: PeerId, now: Now) {
         self.gate.peer_gone(peer);
+        self.versions.remove(&peer);
         self.addresses.remove(&peer);
         if let Some(state) = self.peers.remove(&peer)
             && self.by_subject.get(&state.subject) == Some(&peer)

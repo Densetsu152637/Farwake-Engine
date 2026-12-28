@@ -3,8 +3,8 @@
 //! `Lane::SESSION` of any [`engine_network::MessageEndpoint`].
 //!
 //! Layering (see `docs/online-services.md`):
-//! - sans-IO cores: [`token`], [`gate`], [`lobby`], [`matchmaking`], [`migration`] and the
-//!   combined [`service::OnlineService`] take explicit time and return data;
+//! - [`token`], [`gate`], [`lobby`], [`matchmaking`] and [`migration`] provide the core logic.
+//!   [`service::OnlineService`] takes explicit time and can perform synchronous account I/O.
 //! - [`relay`] derives pair-scoped relay credentials and adapts them to an `engine-net-nat`
 //!   relay; [`pin`] pins a session host's game-server certificate;
 //! - thin drivers: [`server::OnlineServer`] and [`client::OnlineClient`] pump an endpoint;
@@ -86,6 +86,7 @@ pub mod matchmaking;
 pub mod migration;
 pub mod pem;
 pub mod pin;
+mod private_file;
 pub mod protocol;
 pub mod relay;
 pub mod server;

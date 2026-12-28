@@ -20,6 +20,9 @@ const MAX_TRACKED_ADDRESSES: usize = 4096;
 const SAVE_INTERVAL_MS: u64 = 1_000;
 const PRUNE_INTERVAL_SECS: u64 = 60;
 const GUEST: &str = "guest";
+// Reserve room for punctuation, both bounded identifiers, the hash, timestamps and flags
+// before promising a durable identity. The serializer independently enforces the byte ceiling.
+const MAX_FILE_IDENTITIES: usize = (storage::MAX_STORE_BYTES - 1024) / 384;
 
 /// What sign-in allows. Everything is off by default.
 #[derive(Debug)]
@@ -120,6 +123,17 @@ impl Accounts {
         path: Option<PathBuf>,
         sanctions: SanctionStore,
     ) -> std::io::Result<Self> {
+        let mut names = BTreeSet::new();
+        if policy
+            .providers
+            .iter()
+            .any(|provider| !names.insert(provider.name()))
+        {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "duplicate provider name",
+            ));
+        }
         let mut file = IdentityFile::default();
         if let Some(path) = &path
             && let Some(bytes) = storage::read(path)?
@@ -149,6 +163,9 @@ impl Accounts {
     /// The sign-in policy.
     pub fn policy(&self) -> &SignInPolicy {
         &self.policy
+    }
+    pub(super) fn file_backed(&self) -> bool {
+        self.path.is_some()
     }
     /// The sanctions in force.
     pub fn sanctions(&self) -> &SanctionStore {
@@ -183,14 +200,8 @@ impl Accounts {
         };
         if !self.attempts.contains_key(&key) && self.attempts.len() >= MAX_TRACKED_ADDRESSES {
             self.attempts.retain(|_, w| !w.is_stale(now_ms));
-            if self.attempts.len() >= MAX_TRACKED_ADDRESSES
-                && let Some(oldest) = self
-                    .attempts
-                    .iter()
-                    .min_by_key(|(_, w)| w.started_ms())
-                    .map(|(k, _)| *k)
-            {
-                self.attempts.remove(&oldest);
+            if self.attempts.len() >= MAX_TRACKED_ADDRESSES {
+                return false;
             }
         }
         let (max, window) = (
@@ -276,10 +287,15 @@ impl Accounts {
         if let Some(record) = self.file.identities.get_mut(&proven.subject) {
             record.last_seen = now_unix;
         } else {
-            if self.file.identities.len() >= self.policy.max_identities {
+            let capacity = if self.path.is_some() {
+                self.policy.max_identities.min(MAX_FILE_IDENTITIES)
+            } else {
+                self.policy.max_identities
+            };
+            if self.file.identities.len() >= capacity {
                 self.expire_idle_guests(now_unix, connected);
             }
-            if self.file.identities.len() >= self.policy.max_identities {
+            if self.file.identities.len() >= capacity {
                 return Err(AccountError::Full);
             }
             self.file.identities.insert(

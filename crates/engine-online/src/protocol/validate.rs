@@ -45,6 +45,11 @@ impl ClientBody {
                     return Err("candidates size");
                 }
             }
+            Self::CancelJoin { request_id } => {
+                if *request_id == 0 {
+                    return Err("join request id");
+                }
+            }
             Self::LeaveSession { .. }
             | Self::SetReady { .. }
             | Self::RequestJoinToken { .. }

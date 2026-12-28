@@ -546,7 +546,7 @@ fn request_rate_limit_throttles_then_disconnects() {
         c.limits.max_rate_violations = 10;
     });
     sim.login(1, "flood");
-    let list = br#"{"v":1,"id":1,"body":{"type":"list_sessions","limit":5}}"#;
+    let list = br#"{"v":2,"id":1,"body":{"type":"list_sessions","limit":5}}"#;
     for _ in 0..5 {
         sim.send_raw(1, list);
     }
@@ -593,8 +593,8 @@ fn malformed_and_oversized_messages_after_login_are_answered_then_fatal() {
     let (session, _) = create(&mut sim, 1, "room", false, 2);
     for junk in [
         &b"{"[..],
-        br#"{"v":1,"id":1,"body":{"type":"create_session","name":"x","mode":"duel","capacity":2,"zzz":true}}"#,
-        br#"{"v":1,"id":1,"body":{"type":"kick","session_id":1,"epoch":1,"player":"a\u0000b"}}"#,
+        br#"{"v":2,"id":1,"body":{"type":"create_session","name":"x","mode":"duel","capacity":2,"zzz":true}}"#,
+        br#"{"v":2,"id":1,"body":{"type":"kick","session_id":1,"epoch":1,"player":"a\u0000b"}}"#,
     ] {
         sim.send_raw(1, junk);
         assert!(!sim.disconnected.contains(&1));
@@ -1093,7 +1093,7 @@ fn the_hosts_game_certificate_fingerprint_reaches_joiners_and_follows_migration(
         ErrorCode::NotFound
     );
     let payload = format!(
-        r#"{{"v":1,"id":9,"body":{{"type":"set_game_identity","session_id":{},"cert_sha256":"AAAA"}}}}"#,
+        r#"{{"v":2,"id":9,"body":{{"type":"set_game_identity","session_id":{},"cert_sha256":"AAAA"}}}}"#,
         session.id
     );
     sim.send_raw(1, payload.as_bytes());
@@ -1738,7 +1738,7 @@ fn expired_identity_cannot_request_or_refresh_before_the_next_tick() {
                 candidates: None,
             })
         };
-        let payload = engine_online::ClientEnvelope { v: 1, id: 2, body }
+        let payload = engine_online::ClientEnvelope { v: 2, id: 2, body }
             .encode(&sim.limits)
             .unwrap();
         sim.send_raw(1, &payload);

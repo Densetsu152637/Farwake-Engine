@@ -99,3 +99,34 @@ fn hs256_removes_only_one_lf_or_crlf_and_checks_the_remaining_length() {
         Err(OnlineError::Config(_))
     ));
 }
+
+#[test]
+fn config_rejects_store_aliases_and_duplicate_providers_before_opening() {
+    let dir = Dir::new("config-overlap");
+    let mut config = serde_json::json!({
+        "tls": {"server_chain": "chain.pem", "server_key": "key.pem", "client_roots": "roots.pem"},
+        "tokens": {"signing_key": "sign.pem", "key_id": "k1", "issuer": "dev"},
+        "identity": {"identity_file": "db.json", "sanctions_file": "./db.json"}
+    });
+    let path = dir.file("config.json");
+    let load = |config: &serde_json::Value| {
+        fs::write(&path, config.to_string()).unwrap();
+        ServerFileConfig::load(&path)
+    };
+    assert!(matches!(load(&config), Err(OnlineError::Config(message)) if
+        message.contains("identity_file") && message.contains("sanctions_file")));
+    assert!(!dir.file("db.json").exists());
+    fs::write(dir.file("db.json"), b"{}").unwrap();
+    fs::hard_link(dir.file("db.json"), dir.file("alias.json")).unwrap();
+    config["identity"]["sanctions_file"] = "alias.json".into();
+    assert!(matches!(load(&config), Err(OnlineError::Config(_))));
+    config["identity"]["sanctions_file"] = "different.json".into();
+    let provider = serde_json::json!({
+        "name": "repeated", "kind": "custom", "issuer": "studio", "audience": "game",
+        "keys": [{"alg": "HS256", "secret_file": "unused.key"}]
+    });
+    config["identity"]["providers"] = serde_json::json!([provider, provider]);
+    assert!(
+        matches!(load(&config), Err(OnlineError::Config(message)) if message.contains("provider"))
+    );
+}

@@ -1,6 +1,6 @@
 //! Region probes: the round trip to each region's relay, as the latency list a matchmaking
 //! ticket carries, and the choice of the lowest-latency acceptable region.
-use crate::OnlineError;
+use crate::{OnlineError, protocol::MAX_IDENT_BYTES, text::valid_ident};
 use engine_net_nat::{ControlAgent, ReflexiveClient, ReflexiveConfig, ReflexiveOutcome};
 use std::{
     collections::BTreeMap,
@@ -25,6 +25,19 @@ struct Probe {
     agent: ReflexiveClient,
     sent: Option<Instant>,
 }
+impl Probe {
+    fn due(&mut self, now: Instant) -> Option<engine_net_nat::Transmit> {
+        let packet = self.agent.poll_transmit(now)?;
+        // Retries share the transaction ID. A reply can still be for the first datagram.
+        self.sent.get_or_insert(now);
+        Some(packet)
+    }
+
+    fn latency(&self, now: Instant) -> Option<u16> {
+        let elapsed = now.saturating_duration_since(self.sent?).as_millis();
+        Some(u16::try_from(elapsed).unwrap_or(u16::MAX))
+    }
+}
 
 /// Probes running over one nonblocking UDP socket.
 pub struct RegionProbe {
@@ -37,18 +50,25 @@ impl RegionProbe {
     ///
     /// # Errors
     ///
-    /// [`OnlineError::Invalid`] for no region, more than [`MAX_REGIONS`] or an unusable address;
+    /// [`OnlineError::Invalid`] for no region, more than [`MAX_REGIONS`], duplicate or invalid
+    /// names, mixed address families or an unusable relay address.
     /// [`OnlineError::Io`] if the socket cannot be set up.
     pub fn new(regions: &[Region]) -> Result<Self, OnlineError> {
         let first = regions.first().ok_or(OnlineError::Invalid("no region"))?;
         if regions.len() > MAX_REGIONS {
             return Err(OnlineError::Invalid("too many regions"));
         }
-        let socket = udp_for(first.relay)?;
         let now = Instant::now();
+        let mut names = std::collections::BTreeSet::new();
         let pending = regions
             .iter()
             .map(|region| {
+                if !valid_ident(&region.name, MAX_IDENT_BYTES) || !names.insert(&region.name) {
+                    return Err(OnlineError::Invalid("invalid or duplicate region name"));
+                }
+                if region.relay.is_ipv4() != first.relay.is_ipv4() {
+                    return Err(OnlineError::Invalid("mixed relay address families"));
+                }
                 Ok(Probe {
                     name: region.name.clone(),
                     agent: ReflexiveClient::new(now, region.relay, ReflexiveConfig::default())
@@ -58,22 +78,14 @@ impl RegionProbe {
             })
             .collect::<Result<_, OnlineError>>()?;
         Ok(Self {
-            socket,
+            socket: udp_for(first.relay)?,
             pending,
             latencies: BTreeMap::new(),
         })
     }
     /// One nonblocking pass; true once every region answered or gave up.
     pub fn poll(&mut self) -> bool {
-        let now = Instant::now();
-        for probe in &mut self.pending {
-            while let Some(transmit) = probe.agent.poll_transmit(now) {
-                // A retransmission restarts the clock: the earlier datagram was likely lost.
-                probe.sent = Some(Instant::now());
-                // A failed send is packet loss.
-                let _ = self.socket.send_to(&transmit.payload, transmit.destination);
-            }
-        }
+        // Process queued replies before the retry timer can declare a transaction timed out.
         let mut buffer = [0; 2048];
         for _ in 0..64 {
             match self.socket.recv_from(&mut buffer) {
@@ -90,12 +102,20 @@ impl RegionProbe {
                 Err(_) => {}
             }
         }
+        let now = Instant::now();
+        for probe in &mut self.pending {
+            while let Some(transmit) = probe.due(now) {
+                // A failed send is packet loss.
+                let _ = self.socket.send_to(&transmit.payload, transmit.destination);
+            }
+        }
         let latencies = &mut self.latencies;
         self.pending.retain(|probe| match probe.agent.outcome() {
             ReflexiveOutcome::Pending => true,
             ReflexiveOutcome::Discovered(_) => {
-                let ms = probe.sent.map_or(0, |sent| sent.elapsed().as_millis());
-                latencies.insert(probe.name.clone(), u16::try_from(ms).unwrap_or(u16::MAX));
+                if let Some(ms) = probe.latency(now) {
+                    latencies.insert(probe.name.clone(), ms);
+                }
                 false
             }
             _ => false,
@@ -145,6 +165,54 @@ mod tests {
     };
     use engine_net_nat::{RelayLimits, RelayServer, RelayService};
     use std::time::Duration;
+
+    #[test]
+    fn a_retry_cannot_make_a_late_reply_the_fastest_region() {
+        let start = Instant::now();
+        let far = Region {
+            name: "far".into(),
+            relay: "127.0.0.1:4001".parse().unwrap(),
+        };
+        let near = Region {
+            name: "near".into(),
+            relay: "127.0.0.1:4002".parse().unwrap(),
+        };
+        let mut probe = Probe {
+            name: far.name.clone(),
+            agent: ReflexiveClient::new(start, far.relay, ReflexiveConfig::default()).unwrap(),
+            sent: None,
+        };
+        assert!(probe.due(start).is_some());
+        assert!(probe.due(start + Duration::from_millis(200)).is_some());
+        let ms = probe.latency(start + Duration::from_millis(220)).unwrap();
+        assert_eq!(ms, 220);
+        let latencies = BTreeMap::from([(far.name.clone(), ms), (near.name.clone(), 80)]);
+        let regions = [far, near];
+        assert_eq!(select_region(&regions, &latencies, 100), Some(&regions[1]));
+        assert_eq!(select_region(&regions[..1], &latencies, 100), None);
+    }
+
+    #[test]
+    fn region_names_and_address_families_are_checked_before_socket_setup() {
+        let first = Region {
+            name: "a".into(),
+            relay: "127.0.0.1:4001".parse().unwrap(),
+        };
+        for (name, address) in [
+            ("a", "127.0.0.1:4002"),
+            ("b", "[::1]:4002"),
+            ("bad name", "127.0.0.1:4002"),
+        ] {
+            let second = Region {
+                name: name.into(),
+                relay: address.parse().unwrap(),
+            };
+            assert!(matches!(
+                RegionProbe::new(&[first.clone(), second]),
+                Err(OnlineError::Invalid(_))
+            ));
+        }
+    }
 
     fn relay() -> RelayService<UdpSocket> {
         let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
