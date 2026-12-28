@@ -8,7 +8,12 @@
     {
       "done": false,
       "origin": "prf-block-textures",
-      "text": "Memory, upload bytes and image error are measured on one scene."
+      "text": "manual: Memory, upload bytes and image error are measured on one scene."
+    },
+    {
+      "done": false,
+      "origin": "prf-block-textures",
+      "text": "Does a test report the memory, the upload bytes and the image error of one cooked texture against its RGBA8 form, with the image error under a stated bound?"
     }
   ],
   "aliases": [],

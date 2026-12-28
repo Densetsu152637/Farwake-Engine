@@ -8,7 +8,7 @@
     {
       "done": false,
       "origin": "plt-build-configs",
-      "text": "Does a CI job package a Linux build on Windows with a documented downloadable toolchain, and a Linux CI job start that package headless?"
+      "text": "remote: Does a CI job package a Linux build on Windows with a documented downloadable toolchain, and a Linux CI job start that package headless?"
     },
     {
       "done": false,

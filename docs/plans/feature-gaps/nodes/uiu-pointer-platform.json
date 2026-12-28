@@ -28,7 +28,12 @@
     {
       "done": false,
       "origin": "uiu-pointer-platform",
-      "text": "Does a recorded manual check on Windows show the real reader picking up changed OS settings, and do the Linux and macOS builds compile their real OS readers?"
+      "text": "manual: Does a recorded manual check on Windows show the real reader picking up changed OS settings?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-pointer-platform",
+      "text": "remote: Do the Linux and macOS builds compile their real OS readers?"
     },
     {
       "done": false,

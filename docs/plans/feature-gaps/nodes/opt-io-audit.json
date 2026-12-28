@@ -8,12 +8,17 @@
     {
       "done": false,
       "origin": "opt-io-audit",
-      "text": "Run a hosted contention replay with real concurrent reads and writes, stalled I/O workers, forced loading, audio and CPU tasks. Check progress, bounded memory, recovery and shutdown. Report queue delay, throughput and CPU latency distributions with a baseline."
+      "text": "remote: Run a hosted contention replay with real concurrent reads and writes, stalled I/O workers, forced loading, audio and CPU tasks. Check progress, bounded memory, recovery and shutdown. Report queue delay, throughput and CPU latency distributions with a baseline."
     },
     {
       "done": false,
       "origin": "opt-io-audit",
       "text": "Verify there are no new file wrappers or disk schedulers. Check priority and byte admission before direct submission to the existing executor."
+    },
+    {
+      "done": false,
+      "origin": "opt-io-audit",
+      "text": "Does a short local run of the same replay command pass stated bounds for progress, memory, recovery and shutdown with stalled I/O workers?"
     }
   ],
   "aliases": [],

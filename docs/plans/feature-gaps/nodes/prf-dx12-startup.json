@@ -3,7 +3,7 @@
     {
       "done": false,
       "origin": "prf-dx12-startup",
-      "text": "The first lit frame is measured with DXC and FXC before and after."
+      "text": "manual: The first lit frame is measured with DXC and FXC before and after."
     },
     {
       "done": false,
@@ -14,6 +14,11 @@
       "done": false,
       "origin": "prf-dx12-startup",
       "text": "DirectX 12 pipelines of the built-in features are created on more than one thread at start, shown by a test, and a rejected shader is still reported against its own feature."
+    },
+    {
+      "done": false,
+      "origin": "prf-dx12-startup",
+      "text": "Does a graphics test run the documented first-lit-frame measurement once and get a time that names the shader compiler in use?"
     }
   ],
   "aliases": [],

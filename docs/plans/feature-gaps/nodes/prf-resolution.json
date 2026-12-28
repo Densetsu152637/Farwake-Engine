@@ -3,12 +3,17 @@
     {
       "done": false,
       "origin": "prf-resolution",
-      "text": "Frame time and image difference are measured for each upscaler quality at 3840 by 2160."
+      "text": "manual: Frame time and image difference are measured for each upscaler quality at 3840 by 2160."
     },
     {
       "done": false,
       "origin": "prf-resolution",
-      "text": "A frame-time target lowers and restores the render scale without visible oscillation. The default choice is recorded with the owner."
+      "text": "A frame-time target lowers and restores the render scale without visible oscillation."
+    },
+    {
+      "done": false,
+      "origin": "prf-resolution",
+      "text": "manual: The default choice is recorded with the owner."
     },
     {
       "done": false,

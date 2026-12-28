@@ -5504,8 +5504,9 @@ Acceptance:
 
 Acceptance:
 - [ ] Audit engine-owned disk access across production crates and templates, including platform startup, compiler, packaging, diagnostics and metadata. Fix remaining blocking work on responsive threads. Verify ordinary OS operations stay direct inside isolated jobs.
-- [ ] Run a hosted contention replay with real concurrent reads and writes, stalled I/O workers, forced loading, audio and CPU tasks. Check progress, bounded memory, recovery and shutdown. Report queue delay, throughput and CPU latency distributions with a baseline.
+- [ ] remote: Run a hosted contention replay with real concurrent reads and writes, stalled I/O workers, forced loading, audio and CPU tasks. Check progress, bounded memory, recovery and shutdown. Report queue delay, throughput and CPU latency distributions with a baseline.
 - [ ] Verify there are no new file wrappers or disk schedulers. Check priority and byte admission before direct submission to the existing executor.
+- [ ] Does a short local run of the same replay command pass stated bounds for progress, memory, recovery and shutdown with stalled I/O workers?
 
 ### opt-runtime-io: Move remaining gameplay disk access to persistent workers
 
@@ -5568,7 +5569,8 @@ Acceptance:
 
 Acceptance:
 - [ ] Parallelize mesh preparation, visibility and compatible draw packet construction. Keep device submission on the render owner with explicit upload limits, back pressure and a serial fallback.
-- [ ] Measure cold and warm flight across edited ordinary meshes, including origin shifts, camera reversal and teleport. Compare one and many workers for output parity, p99 stalls, draw calls, memory and cache hits.
+- [ ] manual: Measure cold and warm flight across edited ordinary meshes, including origin shifts, camera reversal and teleport. Compare one and many workers for output parity, p99 stalls, draw calls, memory and cache hits.
+- [ ] Does a test show one and many workers producing the same output across origin shifts, camera reversal and teleport?
 
 ### phy-2d-collision: Add 2D edge shapes, tilemap rigid-body collision, extra joints, one-way platforms and conveyors
 
@@ -5882,7 +5884,7 @@ Acceptance:
 
 Acceptance:
 - [ ] Does a CLI test run `project package` with two named per-platform configurations from one project, each applying its profile, format, target and identifiers, with command-line flags overriding them and unknown names rejected?
-- [ ] Does a CI job package a Linux build on Windows with a documented downloadable toolchain, and a Linux CI job start that package headless?
+- [ ] remote: Does a CI job package a Linux build on Windows with a documented downloadable toolchain, and a Linux CI job start that package headless?
 - [ ] Does a CLI test with the cross toolchain absent show a structured diagnostic naming what to install?
 - [ ] Do the existing packaging tests pass, showing packaging without a configuration or target unchanged and host-native?
 
@@ -6141,7 +6143,8 @@ Acceptance:
 
 Acceptance:
 - [ ] Imported textures get mips and BC7 or BC5 data with an RGBA8 fallback.
-- [ ] Memory, upload bytes and image error are measured on one scene.
+- [ ] manual: Memory, upload bytes and image error are measured on one scene.
+- [ ] Does a test report the memory, the upload bytes and the image error of one cooked texture against its RGBA8 form, with the image error under a stated bound?
 
 ### prf-cloud-quality: Choose the cloud resolution from measurements
 
@@ -6160,7 +6163,8 @@ Acceptance:
 > CloudSettings in engine-project-core/src/rendering3d/volumetrics.rs has downscale (1, 2 or 4 per axis, default 1) and temporal fill; the reduced temporal path is implemented in engine-render-pipeline/src/clouds/temporal.rs and mapped by engine-desktop/src/renderer/clouds.rs. Nothing needs to be built in the renderer. Add an example that renders fixed cloud scenes at 3840 by 2160 with each downscale, records cloud pass GPU time and an image difference against full resolution, still and moving camera. The builder supplies the command; root runs it on the graphics card. The default changes only after those numbers are recorded in docs/rendering-clouds.md; otherwise leave it. Moved from plan performance, node cloud-quality.
 
 Acceptance:
-- [ ] Cloud pass time and image difference are measured at full, half and quarter resolution at 3840 by 2160 before a default changes.
+- [ ] manual: Cloud pass time and image difference are measured at full, half and quarter resolution at 3840 by 2160 before a default changes.
+- [ ] Does a graphics test at a small size run the documented measurement command for full, half and quarter cloud resolution and get a pass time and an image difference for each, with the default resolution unchanged?
 
 ### prf-denoiser-memory: Size denoiser targets to their signals
 
@@ -6200,9 +6204,10 @@ Acceptance:
 > Merged already (docs/decisions/dx12-shader-compiler.md): packaged games load dxcompiler.dll only from beside the executable, with FXC fallback, and GpuContext logs and returns the compiler. Features are prepared one after another in engine-render-pipeline/src/pipeline.rs, each inside an error scope. Create pipelines concurrently, checking that wgpu error scopes still attribute failures. The decision forbids searching PATH and the working directory: give development runs an explicit absolute-path opt-in or a copy step, never a search. First lit frame needs a Windows DX12 machine: the builder supplies the example and command, root runs it. Moved from plan performance, node dx12-startup.
 
 Acceptance:
-- [ ] The first lit frame is measured with DXC and FXC before and after.
+- [ ] manual: The first lit frame is measured with DXC and FXC before and after.
 - [ ] Development runs use DXC when it is available and report the compiler in use.
 - [ ] DirectX 12 pipelines of the built-in features are created on more than one thread at start, shown by a test, and a rejected shader is still reported against its own feature.
+- [ ] Does a graphics test run the documented first-lit-frame measurement once and get a time that names the shader compiler in use?
 
 ### prf-extraction-copies: Share draw records instead of copying them
 
@@ -6342,8 +6347,9 @@ Acceptance:
 > UpscalerQuality and native_render_scale (rendering3d/upscaling.rs) exist, the default UpscalerMode is None and there is no frame-time controller. ren-resolution-scale supplies the free render scale; plt-scalability owns the quality preset type and creates the scalability.rs files. Register a 4K preset there and drive that node's render scale from a frame-time target with hysteresis and bounds, off by default. Make the controller a pure function fed with frame times so oscillation is testable hosted. Record DLSS as unavailable where it is. The builder supplies the per-quality measurement command; root runs it, and the owner's default choice is recorded by root. Moved from plan performance, node resolution. The last sentence of item 2 (the default choice is recorded with the owner) is manual: keep the current default, record the measured options and hand the choice over to root.
 
 Acceptance:
-- [ ] Frame time and image difference are measured for each upscaler quality at 3840 by 2160.
-- [ ] A frame-time target lowers and restores the render scale without visible oscillation. The default choice is recorded with the owner.
+- [ ] manual: Frame time and image difference are measured for each upscaler quality at 3840 by 2160.
+- [ ] A frame-time target lowers and restores the render scale without visible oscillation.
+- [ ] manual: The default choice is recorded with the owner.
 - [ ] Does a test in which a constant load above and then below the target settles the scale within a stated number of frames show no further direction reversals?
 - [ ] Does a test list the registered 4K quality preset and show the upscaler quality, render scale and frame-time target it sets at 3840 by 2160?
 
@@ -6979,7 +6985,8 @@ Acceptance:
 - [ ] With a fake host, does focusing a text input with a gamepad send one platform-keyboard request, and fall back to the gam-input-devices keyboard when the host refuses?
 - [ ] Do tests show injected OS text scale, bold text, contrast, motion and caption preferences each reaching the accessibility settings and taking effect, only when the project opts in?
 - [ ] Do tests feed raw Windows, Linux and macOS setting values through each platform's reader and see them mapped to those preferences, with unavailable ones reported as unknown?
-- [ ] Does a recorded manual check on Windows show the real reader picking up changed OS settings, and do the Linux and macOS builds compile their real OS readers?
+- [ ] manual: Does a recorded manual check on Windows show the real reader picking up changed OS settings?
+- [ ] remote: Do the Linux and macOS builds compile their real OS readers?
 - [ ] Does a test show a project that opts into nothing keeping its accessibility settings and UI output unchanged?
 - [ ] Do `cargo test -p engine-desktop cursor_image_limits` and `cargo test -p engine-project-ui platform_keyboard_limits` show a malformed cursor image, one over 256x256 pixels or 1 MiB, and returned keyboard text over 4096 bytes each rejected with a named error, keeping the system cursor and the field text?
 

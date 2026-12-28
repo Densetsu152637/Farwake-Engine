@@ -3,7 +3,12 @@
     {
       "done": false,
       "origin": "prf-cloud-quality",
-      "text": "Cloud pass time and image difference are measured at full, half and quarter resolution at 3840 by 2160 before a default changes."
+      "text": "manual: Cloud pass time and image difference are measured at full, half and quarter resolution at 3840 by 2160 before a default changes."
+    },
+    {
+      "done": false,
+      "origin": "prf-cloud-quality",
+      "text": "Does a graphics test at a small size run the documented measurement command for full, half and quarter cloud resolution and get a pass time and an image difference for each, with the default resolution unchanged?"
     }
   ],
   "aliases": [],
