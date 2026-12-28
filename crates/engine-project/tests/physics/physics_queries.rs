@@ -111,6 +111,98 @@ fn fixed_queries_see_each_origin_shift_before_another_physics_step() {
         }
     }
 }
+#[test]
+fn pending_motion_fixed_to_dynamic_keeps_the_fixed_wall_queryable() {
+    check_pending_motion(physics::Motion::Fixed, physics::Motion::Dynamic);
+}
+
+#[test]
+fn pending_motion_dynamic_to_fixed_keeps_the_moving_wall_queryable() {
+    check_pending_motion(physics::Motion::Dynamic, physics::Motion::Fixed);
+}
+
+fn check_pending_motion(live: physics::Motion, pending: physics::Motion) {
+    let (_dir, mut runtime) = started(vec![
+        settings(json!({"gravity_2d":[0.,0.],"gravity_3d":[0.,0.,0.]})),
+        entity(
+            "wall2",
+            [5., 0., 0.],
+            body2(json!({"motion":live,"half_extents":[1.,1.]})),
+        ),
+        entity(
+            "wall3",
+            [5., 0., 0.],
+            body3(json!({"motion":live,"half_extents":[1.,1.,1.]})),
+        ),
+    ]);
+    tick(&mut runtime, 0.02);
+    let two = ent(&runtime, "wall2");
+    let three = ent(&runtime, "wall3");
+    let world = runtime.app_mut().world_mut();
+    if live == physics::Motion::Dynamic {
+        for wall in [two, three] {
+            let state = physics::body_state(world, wall).unwrap();
+            physics::set_body_pose(
+                world,
+                wall,
+                state.position,
+                state.rotation,
+                Some((Vec3::X, Vec3::Z)),
+            )
+            .unwrap();
+        }
+    }
+    let before = [two, three].map(|wall| physics::body_state(world, wall).unwrap());
+    world.get_mut::<physics::PhysicsBody2D>(two).unwrap().motion = pending;
+    world
+        .get_mut::<physics::PhysicsBody3D>(three)
+        .unwrap()
+        .motion = pending;
+    let report = engine_project::world::coordinates::rebase_now(world, [-64., 0., 0.]).unwrap();
+    for (wall, state) in [two, three].into_iter().zip(before) {
+        check_pending_wall(world, wall, state, live);
+    }
+    assert_eq!(
+        report.bodies,
+        if live == physics::Motion::Fixed { 0 } else { 2 }
+    );
+}
+
+fn check_pending_wall(
+    world: &mut World,
+    wall: Entity,
+    before: physics::BodyState,
+    live: physics::Motion,
+) {
+    let hit = physics::ray_cast(
+        world,
+        before.dimension,
+        Vec3::X * 65.,
+        Vec3::X,
+        7.,
+        &QueryFilter::default(),
+    )
+    .unwrap()
+    .unwrap_or_else(|| panic!("missed live {live:?} wall in {:?}", before.dimension));
+    assert_eq!(hit.entity, wall);
+    assert!((hit.distance - 3.).abs() < TOL, "{hit:?}");
+    let after = physics::body_state(world, wall).unwrap();
+    close(after.position, before.position + Vec3::X * 64., TOL);
+    assert_eq!(after.rotation, before.rotation);
+    assert_eq!(after.linear_velocity, before.linear_velocity);
+    assert_eq!(after.angular_velocity, before.angular_velocity);
+
+    // Absolute placement must also use the synced kind until the next physics sync.
+    engine_project::world::coordinates::set_absolute_position(world, wall, [8., 0., 0.]).unwrap();
+    let placed = physics::body_state(world, wall).unwrap();
+    let expected = if live == physics::Motion::Fixed {
+        69.
+    } else {
+        72.
+    };
+    close(placed.position, Vec3::X * expected, TOL);
+}
+
 /// Fixed ground slab (top at y = 0), a fixed box, a fixed ball and a sensor ball.
 fn arena() -> Vec<Value> {
     vec![
