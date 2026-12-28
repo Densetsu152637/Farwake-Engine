@@ -20,6 +20,10 @@ New clients use [lobby protocol v2](online-services.md). Updated servers also ac
 - Set the session’s `region` when configuring multiple relays. Codes expire after 24 hours by default. If joining returns `ConnectError::CleanupRequired`, poll the client and retry `CancelJoin` with the original request ID or disconnect before trying again.
 - After a successful relayed join, consume `RelayedSession::initial_game_events` before polling the game link. Read pending online notifications from `RelayedSession::notifications`.
 
+## Update Rust struct literals
+
+Rust requires a value for each new field, even when the corresponding JSON field has a default. Keep the values from your game and put `..Default::default()` last in explicit literals for `AnimationPlayer`, `AnimationGraphPlayer`, `NavigationAgent`, `NavigationObstacle`, the navigation mesh `BakeSettings`, `WaterBodyComponent` and `OnlineLimits`. For a token-only server, add `identity: None` to `ServerFileConfig`.
+
 ## Update Rust frame construction
 
 Import `DrawId` and `Shared` from `engine::project::rendering3d`. Set `MeshLods.shadow_bias` and `MeshDrawOptions3D.shadow_bias` in explicit literals. Zero preserves the finest shadow mesh. Values up to seven allow coarser geometry within the camera’s selected detail level.
@@ -69,7 +73,7 @@ Three scenes now have [recorded work counts](profiling.md). Every measured frame
 
 Use absolute world coordinates for [navigation goals](navigation.md), links, crowd targets and environment query results. An MCP route can report `reached` while `partial` is true. A navigation agent using `CharacterController3D` walks across links without jumping and ignores agent avoidance.
 
-Crowd targets stay absolute when a request projects onto the nearest walkable point. `navigation.repathed` preserves the requested target. The crowd agent’s `navigation.arrived.position` reports its actual local position. Add the current origin before comparing it with the absolute endpoint.
+When a crowd agent accepts an explicit goal, `navigation.repathed.target` holds the requested absolute point, even if the path ends at a nearby walkable point. An automatic reroute sends only `reason: "invalidated"`. Retain the last requested goal or read `CrowdAgent.target` when you need it. The crowd agent’s `navigation.arrived.position` is local. Add the current origin before comparing it with the absolute endpoint.
 
 Use a perceived actor’s last known blackboard position and a smart object’s `position_key` directly as absolute goals. An origin shift preserves the last observation even before the next perception update. Native perception records and events use the local frame of their update. Report noise and damage positions in the local frame at emission. If the origin changes before delivery, perception converts those positions to the new frame. Other event consumers receive the original payload.
 
