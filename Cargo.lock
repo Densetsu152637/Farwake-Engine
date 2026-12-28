@@ -1700,6 +1700,7 @@ dependencies = [
  "engine-ecs",
  "engine-log",
  "engine-replay",
+ "same-file",
  "serde",
  "serde_json",
  "tempfile",
