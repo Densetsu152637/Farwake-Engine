@@ -436,6 +436,8 @@ fn draw_mesh(
         base_color: Some(image),
         metallic_roughness: None,
         normal_map: None,
+        emissive_map: None,
+        occlusion_map: None,
         lightmap: None,
     };
     let lights = LightList {

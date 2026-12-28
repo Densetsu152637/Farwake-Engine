@@ -1,0 +1,84 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-particle-shading",
+      "text": "Do `cargo test -p engine-render-pipeline particle_surface_maps` GPU readback tests show normal-mapped particles, lit through the lit-translucent-particles lighting, changing with light direction, and roughness and metallic surface parameters changing the result?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-particle-shading",
+      "text": "Does a GPU readback test show six-way lit smoke flipbooks, using six baked lightmaps, changing correctly as the light moves through all six directions?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-particle-shading",
+      "text": "Does a readback test show near-camera fade reducing particle alpha?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-particle-shading",
+      "text": "Do readback tests show two alpha emitters and a transparent mesh composited correctly by view depth and by camera distance?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-particle-shading",
+      "text": "Does a readback test show an authored custom sort key overriding depth order between emitters and against a transparent mesh?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-particle-shading",
+      "text": "Does a readback test show distortion particles offsetting the background without sampling nearer geometry?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-particle-shading",
+      "text": "Does a named GPU test show opted-in moving particles writing motion vectors that match their screen displacement within a stated tolerance, into the target read by temporal anti-aliasing, upscaling and motion blur?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-particle-shading",
+      "text": "Is output unchanged when none of these settings is enabled, shown by a named readback test?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "lit-translucent-particles",
+    "mat-render-state",
+    "vfx-effect-shaders",
+    "vfx-particle-appearance"
+  ],
+  "forest": "F-phy-fields-wind",
+  "group": "vfx",
+  "id": "vfx-particle-shading",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes vfx-047, vfx-048, vfx-050, vfx-052, vfx-053, vfx-117. Expects: opaque colour snapshot for distortion; motion vector target from the temporal path. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/particles.rs, crates/engine-render-pipeline/src/builtin/passes.rs; these are not path conflicts. Particles currently run after the whole transparent mesh stage: ordering against a transparent mesh needs mesh transparent draws interleaved with particle draws. Registration lines allowed in: crates/engine-render-pipeline/tests/gpu_particles.rs (mod line), crates/engine-project-core/src/schema/project.rs (map reference validation), crates/engine-mcp/src/tools/assets.rs (asset references). lit-translucent-particles owns particle direct and indirect lighting and shadow casting and receiving; this node adds only surface maps and six-way lightmaps evaluated in that lighting.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/particles.rs",
+    "crates/engine-project-core/src/particles/particle_shading.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/draw.rs",
+    "crates/engine-render-pipeline/src/particles",
+    "crates/engine-render-pipeline/src/particles.rs",
+    "crates/engine-render-pipeline/src/particles/particle_shading.rs",
+    "crates/engine-render-pipeline/src/wgsl/motion.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/particles_composite.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/particles_order.wgsl",
+    "crates/engine-render-pipeline/tests/gpu_particles",
+    "docs/particles-particle-shading.md",
+    "docs/rendering-temporal.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Improve particle lighting, fading, sorting, distortion and motion vectors",
+  "tree": "vfx-particle-shading"
+}

@@ -39,6 +39,8 @@ fn unlit<'a>(id: &'a str, mesh: &Arc<GpuMesh>, world: Mat4, tint: [f32; 3]) -> S
         base_color: None,
         metallic_roughness: None,
         normal_map: None,
+        emissive_map: None,
+        occlusion_map: None,
         lightmap: None,
     }
 }

@@ -26,6 +26,7 @@
   "depends": [
     "transport"
   ],
+  "forest": "F-camera",
   "group": "renderer",
   "id": "camera",
   "issues": [],
@@ -41,6 +42,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
-  "title": "Present accumulated radiance for a game camera"
+  "status": "in progress",
+  "title": "Present accumulated radiance for a game camera",
+  "tree": "camera"
 }

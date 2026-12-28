@@ -1,0 +1,67 @@
+{
+  "acceptance": [
+    {
+      "text": "Do CPU reference tests show deterministic random size, colour, rotation and angular velocity per particle from the seed?",
+      "done": false,
+      "origin": "vfx-particle-appearance"
+    },
+    {
+      "text": "Do tests show size, colour, rotation and velocity curves, and colour gradients, evaluated at given ages?",
+      "done": false,
+      "origin": "vfx-particle-appearance"
+    },
+    {
+      "text": "Do GPU readback tests in `cargo test -p engine-render-pipeline --test gpu_particles --locked -- --include-ignored --test-threads=1` show camera-facing, velocity-aligned, axis-aligned, rotated and stretched billboards?",
+      "done": false,
+      "origin": "vfx-particle-appearance"
+    },
+    {
+      "text": "Do the same GPU readback tests show the expected flipbook frame across particle life, and instanced mesh particles each with its own position, rotation and scale?",
+      "done": false,
+      "origin": "vfx-particle-appearance"
+    },
+    {
+      "text": "Do the CPU reference and GPU pool agree for random attributes and for size, colour, rotation and velocity curves in the gpu_particles tests?",
+      "done": false,
+      "origin": "vfx-particle-appearance"
+    },
+    {
+      "text": "Do existing linear size and colour documents render unchanged, shown by a named test?",
+      "done": false,
+      "origin": "vfx-particle-appearance"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract",
+    "vfx-emission-timing"
+  ],
+  "forest": "F-lit-translucent-particles",
+  "group": "vfx",
+  "id": "vfx-particle-appearance",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes vfx-113, vfx-026, vfx-028, vfx-039, vfx-040. Expects: mesh assets and their GPU buffers from the renderer. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/particles.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-render-pipeline/src/builtin/mesh.rs; these are not path conflicts. Mesh particles, flipbooks and alignment need new draw pipelines, indirect arguments, bindings and per-particle state in the particle pool. Registration lines allowed in: crates/engine-render-pipeline/tests/gpu_particles.rs (mod line), crates/engine-project-core/src/schema/project.rs (mesh and texture reference validation), crates/engine-mcp/src/tools/assets.rs (asset references).",
+  "paths": [
+    "crates/engine-desktop/src/renderer/particles.rs",
+    "crates/engine-project-core/src/particles/particle_appearance.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
+    "crates/engine-render-pipeline/src/particles",
+    "crates/engine-render-pipeline/src/particles.rs",
+    "crates/engine-render-pipeline/src/particles/particle_appearance.rs",
+    "crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",
+    "crates/engine-render-pipeline/tests/gpu_particles",
+    "docs/particles-particle-appearance.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add per-particle variation, lifetime curves, alignment, flipbooks and mesh particles",
+  "tree": "vfx-emission-shapes"
+}

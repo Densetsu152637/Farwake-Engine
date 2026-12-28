@@ -1,0 +1,86 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a readback test show a project-authored full-screen material sampling scene colour and depth at each injection stage: before transparent geometry, in HDR post-processing before tonemapping, and on display colour after tonemapping?",
+      "done": false,
+      "origin": "vfx-screen-effects"
+    },
+    {
+      "text": "Does a readback test show a pass reading each camera's last-frame colour and depth, with history reset on a camera cut and on a resize, and no history copy when nothing requests it?",
+      "done": false,
+      "origin": "vfx-screen-effects"
+    },
+    {
+      "text": "Does a readback test show a see-through highlight only on tagged objects, including a tagged object hidden behind an occluder?",
+      "done": false,
+      "origin": "vfx-screen-effects"
+    },
+    {
+      "text": "Do named tests show a script both fading and flashing the screen to a colour over a given duration?",
+      "done": false,
+      "origin": "vfx-screen-effects"
+    },
+    {
+      "text": "Does a named test show a sequencer timeline both fading and flashing the screen at authored times, with the existing sequence fade track test still passing?",
+      "done": false,
+      "origin": "vfx-screen-effects"
+    },
+    {
+      "text": "Does a named readback test show an invalid screen material rejected with a named diagnostic while the frame still renders?",
+      "done": false,
+      "origin": "vfx-screen-effects"
+    },
+    {
+      "text": "Is the frame byte-identical when nothing is enabled, shown by a readback test?",
+      "done": false,
+      "origin": "vfx-screen-effects"
+    },
+    {
+      "text": "Does a named test show stated caps on screen passes per view, material source size and history targets, with over-cap input rejected by a named diagnostic before any GPU allocation while the frame still renders?",
+      "done": false,
+      "origin": "vfx-screen-effects"
+    },
+    {
+      "text": "Does a named test show a script fade or flash with a non-finite or out-of-range colour or duration rejected with a named error?",
+      "done": false,
+      "origin": "vfx-screen-effects"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-script-builtins",
+    "mat-scene-inputs",
+    "ren-view-layers",
+    "wld-sequence-tracks"
+  ],
+  "forest": "F-mat-scene-inputs",
+  "group": "vfx",
+  "id": "vfx-screen-effects",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes vfx-089, vfx-091, vfx-120, ren-022, ren-025. Expects: material graph compilation; a sequencer fade track hook. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-logic/src/scripting/mod.rs, crates/engine-project/src/runtime/render3d/mesh.rs, crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-render-pipeline/src/shader.rs; these are not path conflicts. Outlines named by vfx-091 are delivered and tested by ren-view-layers; this node adds the see-through highlight.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/post.rs",
+    "crates/engine-project-core/src/post",
+    "crates/engine-project-core/src/post.rs",
+    "crates/engine-project-core/src/schema/post_docs.rs",
+    "crates/engine-project-logic/src/scripting/screen_effects.rs",
+    "crates/engine-render-pipeline/src/builtin/screen_effects.rs",
+    "crates/engine-render-pipeline/src/context.rs",
+    "crates/engine-render-pipeline/src/feature.rs",
+    "crates/engine-render-pipeline/src/pipeline",
+    "crates/engine-render-pipeline/src/pipeline/view_targets.rs",
+    "crates/engine-render-pipeline/src/post",
+    "crates/engine-render-pipeline/src/wgsl/screen_effects.wgsl",
+    "docs/rendering-post.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Loads project-authored full-screen shader materials that run on the GPU and need validation and resource limits, and takes fade and flash requests from scripts.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add staged full-screen passes with frame history, see-through highlight and screen fade or flash",
+  "tree": "mat-scene-inputs"
+}

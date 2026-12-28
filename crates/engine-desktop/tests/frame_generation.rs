@@ -46,6 +46,8 @@ fn draw(id: &str, mesh: Arc<Mesh>, model: Mat4, tint: [f32; 4]) -> MeshDraw3D {
         texture: None,
         metallic_roughness_texture: None,
         normal_texture: None,
+        emissive_texture: None,
+        occlusion_texture: None,
         model: model.to_cols_array_2d(),
         material: MeshMaterial {
             tint,
@@ -79,6 +81,7 @@ fn scene(x: f32, camera_x: f32, generation: FrameGenerationSettings) -> SceneRen
         vec![0, 1, 2, 0, 2, 3],
     );
     SceneRenderFrame {
+        particle_emitters: false,
         indirect: None,
         applied_origin: [0.0; 3],
         scene_time: 0.0,

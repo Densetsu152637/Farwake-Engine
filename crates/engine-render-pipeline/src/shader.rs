@@ -118,6 +118,14 @@ impl ShaderComposer {
         let mut modules = BTreeMap::new();
         modules.insert("engine::view".to_owned(), VIEW_WGSL.to_owned());
         modules.insert("engine::mesh".to_owned(), MESH_WGSL.to_owned());
+        modules.insert(
+            "engine::cutout".to_owned(),
+            include_str!("wgsl/cutout.wgsl").to_owned(),
+        );
+        modules.insert(
+            "engine::mesh_maps".to_owned(),
+            include_str!("wgsl/mesh_maps.wgsl").to_owned(),
+        );
         modules.insert("engine::brdf".to_owned(), BRDF_WGSL.to_owned());
         modules.insert("engine::lighting".to_owned(), LIGHTING_WGSL.to_owned());
         modules.insert("engine::scatter".to_owned(), SCATTER_WGSL.to_owned());
@@ -133,6 +141,14 @@ impl ShaderComposer {
             MaterialTarget::SpriteLit => crate::sprite_lighting::MATERIAL_WGSL,
         };
         modules.insert("engine::material".to_owned(), material.to_owned());
+        modules.insert(
+            "engine::glass".to_owned(),
+            include_str!("wgsl/glass.wgsl").to_owned(),
+        );
+        modules.insert(
+            "engine::opaque_snapshot".to_owned(),
+            include_str!("wgsl/opaque_snapshot.wgsl").to_owned(),
+        );
         modules.insert(
             "engine::material_bindings".to_owned(),
             include_str!("wgsl/material_bindings.wgsl").to_owned(),
@@ -301,8 +317,11 @@ pub fn material_bindings(target: MaterialTarget) -> &'static [(u32, u32)] {
             (1, 1),
             (1, 2),
             (1, 3),
+            (1, 9),
+            (1, 10),
             (2, 0),
             (2, 2),
+            (2, 3),
             (3, 0),
         ],
         MaterialTarget::Sprite => &[(0, 0), (1, 0), (1, 1), (1, 2), (1, 3), (2, 0), (2, 2)],
@@ -330,11 +349,22 @@ pub fn material_bindings(target: MaterialTarget) -> &'static [(u32, u32)] {
 /// [`Error::Invalid`] for a missing entry point or an unsupported or repeated
 /// binding.
 pub fn compose_material(source: &str, target: MaterialTarget) -> Result<String> {
-    compose_material_mode(source, target, false)
+    compose_material_mode(source, target, false, true, true)
 }
 
-pub(crate) fn compose_mesh_material(source: &str, indirect: bool) -> Result<String> {
-    compose_material_mode(source, MaterialTarget::Mesh, indirect)
+#[cfg(test)]
+fn compose_mesh_material(source: &str, indirect: bool) -> Result<String> {
+    compose_material_mode(source, MaterialTarget::Mesh, indirect, true, true)
+}
+
+pub(crate) fn mesh_program(device: &wgpu::Device, source: &str, indirect: bool) -> Result<String> {
+    compose_material_mode(
+        source,
+        MaterialTarget::Mesh,
+        indirect,
+        crate::resources::map_support(&device.limits()),
+        crate::builtin::mesh::glass::supported(&device.limits()),
+    )
 }
 
 /// Anchors of [`LIT_WGSL`] the lightmapped variant extends; each occurs once.
@@ -383,6 +413,38 @@ pub(crate) fn lit_lightmap_source() -> Result<String> {
             LIGHTMAP_ANCHORS[3],
             "let ambient = engine_material_indirect_lighting_lightmap(surface, v, input.position.xy, input.lightmap_uv, input.lightmap_flags);",
         ))
+}
+
+/// Read baked object-space distances instead of lightmap UVs. Keep the base
+/// material and the guide pipelines unchanged for every other program.
+pub(crate) fn lit_geometry_source() -> Result<String> {
+    const DIRECT: &str = "engine_lit_direct(surface, input.world, v, input.position.xy, sun, mr.r)";
+    let lit = LIT_WGSL.replace("\r\n", "\n");
+    for anchor in [
+        LIGHTMAP_ANCHORS[0],
+        LIGHTMAP_ANCHORS[1],
+        LIGHTMAP_ANCHORS[2],
+        DIRECT,
+    ] {
+        ensure!(
+            lit.matches(anchor).count() == 1,
+            "geometry diffusion anchor missing: {anchor}"
+        );
+    }
+    let source = lit
+        .replace(LIGHTMAP_ANCHORS[0], "    @location(3) normal: vec3<f32>,
+    @location(4) distances: vec2<f32>,
+    @location(5) @interpolate(flat) object: u32,
+}")
+        .replace(LIGHTMAP_ANCHORS[1], "@vertex fn vs_main(vertex: EngineVertex, @location(4) distances: vec2<f32>, @builtin(instance_index) instance: u32) -> Output {")
+        .replace(LIGHTMAP_ANCHORS[2], "    out.normal = (engine_normal_from_local(instance) * vec4<f32>(vertex.normal, 0.0)).xyz;
+    out.distances = distances;
+    out.object = instance;")
+        .replace(DIRECT, "engine_geometry_direct(surface, input, v, sun, derivative_normal)");
+    Ok(format!(
+        "{source}\n{}",
+        include_str!("wgsl/subsurface_geometry.wgsl")
+    ))
 }
 
 /// Opening of the fragment entry point and the lighting tail of [`LIT_WGSL`]
@@ -446,7 +508,7 @@ pub(crate) fn lit_surface_source(lit: &str, output: SurfaceOutput) -> Result<Str
     );
     out.push_str(match output {
         SurfaceOutput::Specular => {
-            "    out.color = vec4<f32>(engine_material_indirect_specular(surface, v), 1.0);"
+            "    out.color = vec4<f32>(engine_material_indirect_specular(surface, v) * engine_occlusion(input.uv), 1.0);"
         }
         SurfaceOutput::Diffuse => {
             "    if material.options.x > 0.5 { return EngineSurfaceMaterialOut(); }
@@ -458,8 +520,27 @@ pub(crate) fn lit_surface_source(lit: &str, output: SurfaceOutput) -> Result<Str
     Ok(out)
 }
 
-fn compose_material_mode(source: &str, target: MaterialTarget, indirect: bool) -> Result<String> {
+fn compose_material_mode(
+    source: &str,
+    target: MaterialTarget,
+    indirect: bool,
+    mapped: bool,
+    snapshot: bool,
+) -> Result<String> {
     let mut composer = ShaderComposer::for_target(target);
+    if !snapshot {
+        composer.modules.insert("engine::opaque_snapshot".to_owned(), "
+fn engine_opaque_snapshot(frag: vec3<f32>, exit_world: vec3<f32>) -> vec4<f32> { return vec4<f32>(0.0); }".to_owned());
+    }
+    if !mapped {
+        composer.modules.insert(
+            "engine::mesh_maps".to_owned(),
+            "
+fn engine_emission(uv: vec2<f32>) -> vec3<f32> { return material.emission.rgb; }
+fn engine_occlusion(uv: vec2<f32>) -> f32 { return 1.0; }"
+                .to_owned(),
+        );
+    }
     if indirect {
         composer.modules.insert(
             "engine::material".to_owned(),
@@ -512,6 +593,152 @@ fn compose_material_mode(source: &str, target: MaterialTarget, indirect: bool) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Calls of the function `name` once everything `function` calls is inlined:
+    /// a function called twice counts its own calls twice.
+    fn call_sites(module: &naga::Module, function: &naga::Function, name: &str) -> usize {
+        fn walk(
+            module: &naga::Module,
+            block: &naga::Block,
+            calls: &mut Vec<naga::Handle<naga::Function>>,
+        ) {
+            use naga::Statement as S;
+            for statement in block {
+                match statement {
+                    S::Block(b) => walk(module, b, calls),
+                    S::If { accept, reject, .. } => {
+                        walk(module, accept, calls);
+                        walk(module, reject, calls);
+                    }
+                    S::Switch { cases, .. } => {
+                        for case in cases {
+                            walk(module, &case.body, calls);
+                        }
+                    }
+                    S::Loop {
+                        body, continuing, ..
+                    } => {
+                        walk(module, body, calls);
+                        walk(module, continuing, calls);
+                    }
+                    S::Call { function, .. } => {
+                        calls.push(*function);
+                        walk(module, &module.functions[*function].body, calls);
+                    }
+                    _ => {}
+                }
+            }
+        }
+        let mut calls = Vec::new();
+        walk(module, &function.body, &mut calls);
+        calls
+            .iter()
+            .filter(|&&f| module.functions[f].name.as_deref() == Some(name))
+            .count()
+    }
+
+    #[test]
+    fn call_sites_count_every_inlined_copy() {
+        let module = validate_wgsl(
+            "fn leaf() {}
+            fn helper() { leaf(); }
+            @compute @workgroup_size(1) fn cs_main() { helper(); helper(); }",
+        )
+        .unwrap();
+        assert_eq!(
+            call_sites(&module, &module.entry_points[0].function, "leaf"),
+            2
+        );
+    }
+
+    /// Each call of the per-light path inlines every shadow filter; keep one (see
+    /// `engine_direct_at`).
+    #[test]
+    fn lit_shaders_reach_the_per_light_path_from_one_call_site() {
+        let plain = LIT_WGSL.to_owned();
+        let lightmapped = lit_lightmap_source().unwrap();
+        let geometry = lit_geometry_source().unwrap();
+        for (source, indirect) in [
+            (&plain, false),
+            (&plain, true),
+            (&lightmapped, true),
+            (&geometry, false),
+            (&geometry, true),
+        ] {
+            let composed = compose_mesh_material(source, indirect).unwrap();
+            let module = validate_wgsl(&composed).unwrap();
+            let fragment = module
+                .entry_points
+                .iter()
+                .find(|e| e.name == "fs_main")
+                .unwrap();
+            for (name, sites) in [
+                ("engine_direct_at", 1),
+                ("engine_light_at", 1),
+                ("engine_diffuse_irradiance", 1),
+                // The diffusion samples and the slab behind the surface.
+                ("engine_entry_light", 2),
+            ] {
+                assert_eq!(
+                    call_sites(&module, &fragment.function, name),
+                    sites,
+                    "{name}, indirect {indirect}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn geometry_diffusion_composes_without_new_bindings() {
+        let source = lit_geometry_source().unwrap();
+        for indirect in [false, true] {
+            let baked = compose_mesh_material(&source, indirect).unwrap();
+            let plain = compose_mesh_material(LIT_WGSL, indirect).unwrap();
+            assert!(!plain.contains("engine_geometry_direct"));
+            assert_eq!(
+                baked.matches("@binding(").count(),
+                plain.matches("@binding(").count()
+            );
+            assert_eq!(
+                baked.matches("textureSample").count(),
+                plain.matches("textureSample").count()
+            );
+        }
+    }
+
+    #[test]
+    fn surface_layers_use_arithmetic_only() {
+        let brdf = validate_wgsl(BRDF_WGSL).unwrap();
+        assert!(
+            brdf.functions
+                .iter()
+                .any(|(_, f)| f.name.as_deref() == Some("engine_layered_light"))
+        );
+        assert!(brdf.global_variables.is_empty());
+        assert!(
+            !brdf
+                .types
+                .iter()
+                .any(|(_, ty)| matches!(ty.inner, naga::TypeInner::Image { .. }))
+        );
+    }
+
+    #[test]
+    fn restricted_mesh_layout_keeps_constant_emission_without_map_bindings() {
+        let mut limits = wgpu::Limits::default();
+        assert!(crate::resources::map_support(&limits));
+        limits.max_storage_buffers_per_shader_stage = 6;
+        assert!(!crate::resources::map_support(&limits));
+        for indirect in [false, true] {
+            let source =
+                compose_material_mode(LIT_WGSL, MaterialTarget::Mesh, indirect, false, false)
+                    .unwrap();
+            assert!(source.contains("return material.emission.rgb;"));
+            assert!(!source.contains("engine_emissive_map"));
+            assert!(!source.contains("engine_occlusion_map"));
+            assert!(!source.contains("engine_opaque_words"));
+        }
+    }
 
     #[test]
     fn native_indirect_and_legacy_material_contracts_compose_without_extra_groups() {

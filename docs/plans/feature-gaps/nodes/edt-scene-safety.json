@@ -1,0 +1,69 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a test show unsaved edits autosaved at a stated default interval and, after a killed editor process, reopening offering to restore them without overwriting the authored file unless the user consents?",
+      "done": false,
+      "origin": "edt-scene-safety"
+    },
+    {
+      "text": "Does a test show the opt-in one-file-per-object layout round-tripping to the same Scene, with the single document staying the default?",
+      "done": false,
+      "origin": "edt-scene-safety"
+    },
+    {
+      "text": "Does a test show that editing, adding and deleting one object each changes only that object's file?",
+      "done": false,
+      "origin": "edt-scene-safety"
+    },
+    {
+      "text": "Does a test run the editor merge action through the ast-project-versioning merge on scene files and prefab files, combining non-overlapping edits and showing each conflicting field without overwriting an input?",
+      "done": false,
+      "origin": "edt-scene-safety"
+    },
+    {
+      "text": "Do tests against a temporary git repository and a local bare remote show the editor actions status, diff, add, delete, commit, revert, fetch, pull and push working, with a clear message when git is absent and when there is no repository?",
+      "done": false,
+      "origin": "edt-scene-safety"
+    },
+    {
+      "text": "Do tests show per-object file names derived safely from IDs and confined to the scene directory, with caps on file count and total bytes and traversal and case-colliding IDs rejected?",
+      "done": false,
+      "origin": "edt-scene-safety"
+    },
+    {
+      "text": "Does a test with a repository configuring fsmonitor, hooks, external diff, textconv, filter, merge driver, ssh command, credential helper, signing program and ext remote commands show that status, diff, add, delete, commit, revert, fetch, pull and push run none of them without explicit per-user trust?",
+      "done": false,
+      "origin": "edt-scene-safety"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ast-project-versioning",
+    "edt-shell-registries",
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-edt-inspector",
+  "group": "edt",
+  "id": "edt-scene-safety",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-115, edt-064, edt-117, edt-061, wld-015. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs; these are not path conflicts. Run git without a shell and with repository-configured programs disabled; any trust is per user and never read from the project. Registration lines allowed in: crates/engine-editor/src/portable/mod.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project/src/lib.rs, crates/engine-tooling/src/cli.rs (match arm and USAGE line), crates/engine-project-core/src/graphs.rs (a new Project or Scene field in its struct literal). Call the ast-project-versioning merge; add no second one. Submit maps to commit and push, sync to fetch and pull. Remote actions run only on an explicit user action.",
+  "paths": [
+    "crates/engine-editor/src/controller/scene_safety.rs",
+    "crates/engine-editor/src/portable/disk.rs",
+    "crates/engine-editor/src/portable/panels/scene_safety.rs",
+    "crates/engine-project-core/src/schema/files.rs",
+    "crates/engine-project-core/src/schema/model.rs",
+    "crates/engine-project/src/document.rs",
+    "crates/engine-tooling/src/cli/scene.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses recovery and merge inputs that may come from other people, runs git inside projects whose repository configuration can name programs to execute, and contacts remotes named by that configuration.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add autosave and recovery, per-object scene files, structural merge and editor version control actions",
+  "tree": "edt-scene-safety"
+}

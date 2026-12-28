@@ -1,0 +1,77 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-effect-scalability",
+      "text": "Do tests show project-authored distance, instance-count and quality-tier limits each culling and throttling effects by significance against a shared budget, without dropping ones marked as gameplay cues?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-scalability",
+      "text": "Do tests using authored bounds and recorded bounds show offscreen emitters skipped from drawing and paused in simulation, resuming by the authored rule?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-scalability",
+      "text": "Does a test show that an emitter whose bounds intersect the view, including one whose origin is off screen, is never skipped or paused?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-scalability",
+      "text": "Does `cargo test -p engine-tooling effect_scalability_panel` show the editor debug panel listing, for a running game over fnd-play-channel, per-effect alive count, pool memory, pass time where timestamps exist (marked unavailable otherwise) and cull reason?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-scalability",
+      "text": "With no budget data set, are the simulated emitters and output unchanged, shown by a named test?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-scalability",
+      "text": "Does a test show a preset change altering which effect tier limits apply?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-scalability",
+      "text": "Does `cargo test -p engine-editor effect_stats_reject` show a malformed statistics message and one with more than 4096 effect rows each refused with an error, without ending the editor or the play session?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "fnd-play-channel",
+    "fnd-scene-extract",
+    "plt-scalability",
+    "vfx-effect-instances",
+    "vfx-emission-timing"
+  ],
+  "forest": "F-lit-translucent-particles",
+  "group": "vfx",
+  "id": "vfx-effect-scalability",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes vfx-103, vfx-104, vfx-108. Expects: batched emitter work from optimisation-0.12 vfx-budget. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/panels.rs, crates/engine-project-core/src/particles.rs, crates/engine-project/src/runtime/render3d.rs; these are not path conflicts. Budgets apply to effect instances; the gameplay-cue flag is per effect. Tier selection reads the plt-scalability effect-density value; add no second preset setting. Extend the existing ParticleBudget (unlisted ids stay protected) rather than adding a second budget. Registration lines allowed in: crates/engine-desktop/src/renderer/mod.rs. The panel reads a running game through its own fnd-play-channel message kind; the desktop particle driver publishes counts and timings to the runtime world. Registration lines also allowed in: crates/engine-project/src/runtime/mod.rs, crates/engine-tooling/src/runtime_entry.rs.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/particles.rs",
+    "crates/engine-editor/src/portable/panels/effect_scalability.rs",
+    "crates/engine-project-core/src/particles/effect_instances.rs",
+    "crates/engine-project-core/src/particles/effect_scalability.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-project-core/src/schema/project.rs",
+    "crates/engine-project/src/runtime/effect_scalability.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
+    "crates/engine-render-pipeline/src/particles",
+    "crates/engine-render-pipeline/src/particles.rs",
+    "crates/engine-render-pipeline/src/particles/budget.rs",
+    "docs/particles-effect-scalability.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses effect statistics sent by the running game process to the editor.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add project-driven effect budgets, significance culling, bounds and debug reports",
+  "tree": "vfx-effect-scalability"
+}

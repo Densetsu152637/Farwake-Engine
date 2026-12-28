@@ -1,0 +1,71 @@
+{
+  "acceptance": [
+    {
+      "text": "Do new tests in `cargo test -p engine-physics --locked` show mass, centre of mass and inertia overrides, linear and angular damping, translation and rotation locks and gravity scale (including zero) each changing motion as specified, in both 2D and 3D?",
+      "done": false,
+      "origin": "phy-body-properties"
+    },
+    {
+      "text": "Do the same tests show linear and angular velocity caps (each per body and project-wide) and a project-wide depenetration velocity cap holding when exceeded, in both 2D and 3D?",
+      "done": false,
+      "origin": "phy-body-properties"
+    },
+    {
+      "text": "Does a test show soft CCD, when enabled, stopping a fast linearly moving body at a thin wall that it passes through when disabled, in both 2D and 3D?",
+      "done": false,
+      "origin": "phy-body-properties"
+    },
+    {
+      "text": "Does an engine-project `physics_*` test load a scene with non-default authored values of every new per-body and project field and show each one changing the running simulation in 2D and 3D?",
+      "done": false,
+      "origin": "phy-body-properties"
+    },
+    {
+      "text": "Do existing `physics_*` tests in engine-project pass unchanged, with a serialisation test showing a scene that omits the new fields saving and simulating as before?",
+      "done": false,
+      "origin": "phy-body-properties"
+    },
+    {
+      "text": "Does a docs check of docs/physics.md by review show each new field listed with its default and range, and the limits that depenetration caps are project-wide only and soft CCD follows linear velocity only?",
+      "done": false,
+      "origin": "phy-body-properties"
+    },
+    {
+      "text": "Is engine-physics/src/world.rs split into stepping, bodies, contacts and settings modules with an unchanged public API, shown by existing tests passing without edits?",
+      "done": false,
+      "origin": "phy-body-properties"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-phy",
+  "group": "phy",
+  "id": "phy-body-properties",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes phy-004, phy-005, phy-006, phy-013, phy-117, phy-043. No later node in this plan registers a new module in this node's files. Rapier 0.36.1 has no per-body depenetration cap, so that cap is project-wide only (IntegrationParameters).",
+  "paths": [
+    "crates/engine-physics/src",
+    "crates/engine-physics/src/dim2.rs",
+    "crates/engine-physics/src/dim3.rs",
+    "crates/engine-physics/src/world.rs",
+    "crates/engine-physics/tests",
+    "crates/engine-project-core/src/simulation/physics/descriptors.rs",
+    "crates/engine-project-core/src/simulation/physics/settings.rs",
+    "crates/engine-project-core/src/simulation/physics/types.rs",
+    "crates/engine-project-sim/src/simulation/physics/bodies.rs",
+    "docs/physics.md",
+    "crates/engine-project-sim/src/simulation/physics/ragdoll/bodies.rs",
+    "crates/engine-project-sim/src/simulation/physics/mod.rs",
+    "crates/engine-project/tests/physics"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add per-body mass, damping, axis lock, gravity scale and velocity limit settings",
+  "tree": "phy-body-properties"
+}

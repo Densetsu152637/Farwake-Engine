@@ -340,7 +340,7 @@ fn engine_shadow_map_visibility(light: EngineLight, world: vec3<f32>, n: vec3<f3
 // (x visibility, y 1 = replace the shadow-map visibility, 0 = multiply it).
 fn engine_light_contribution_screen(light: EngineLight, surface: EngineSurface, world: vec3<f32>, v: vec3<f32>, receive_shadows: bool, screen: vec2<f32>) -> vec3<f32> {
     var local: EngineDiffusion;
-    return engine_light_at(light, EngineLightPoint(surface, world, v, receive_shadows, local), screen);
+    return engine_light_at(light, EngineLightPoint(surface, world, v, receive_shadows, local, EngineLayers()), screen);
 }
 
 fn engine_light_at(light: EngineLight, point: EngineLightPoint, screen: vec2<f32>) -> vec3<f32> {
@@ -363,19 +363,26 @@ fn engine_light_at(light: EngineLight, point: EngineLightPoint, screen: vec2<f32
     }
     let brdf = engine_brdf(surface, v, incident.l);
     var specular = brdf.specular;
+    var extent = 0.0;
     if light.kind == ENGINE_LIGHT_AREA {
         // Representative-point energy normalisation (widened lobe).
         let alpha = max(surface.roughness, 0.045) * max(surface.roughness, 0.045);
         let radius = sqrt(4.0 * light.params.x * light.params.y / ENGINE_PI);
-        let wide = clamp(alpha + radius / (2.0 * max(length(light.position - world), 0.0001)), 0.0, 1.0);
+        extent = radius / (2.0 * max(length(light.position - world), 0.0001));
+        let wide = clamp(alpha + extent, 0.0, 1.0);
         specular *= (alpha / wide) * (alpha / wide);
     }
+    var substrate: vec3<f32>;
     if point.profile.samples > 0u {
         let diffuse = engine_diffuse_irradiance(light, point, incident.irradiance * visibility, screen);
-        return brdf.diffuse * diffuse + specular * incident.irradiance * visibility
+        substrate = brdf.diffuse * diffuse + specular * incident.irradiance * visibility
             + engine_slab_radiance(light, point, screen);
+    } else {
+        substrate = (brdf.diffuse + specular) * incident.irradiance * visibility;
     }
-    return (brdf.diffuse + specular) * incident.irradiance * visibility;
+    if point.layers.coat.x == 0.0 && point.layers.sheen.w == 0.0 { return substrate; }
+    return engine_layered_light(point.layers, surface.normal, v, incident.l, extent,
+                                incident.irradiance * visibility, substrate);
 }
 
 // --------------------------------------------------------- clustering
@@ -431,34 +438,38 @@ fn engine_direct_lighting(surface: EngineSurface, world: vec3<f32>, v: vec3<f32>
 // screen visibility replaces it. The other lights are unchanged.
 fn engine_direct_lighting_with_sun(surface: EngineSurface, world: vec3<f32>, v: vec3<f32>, frag: vec2<f32>, receive_shadows: bool, sun: f32) -> vec3<f32> {
     var local: EngineDiffusion;
-    return engine_direct_at(EngineLightPoint(surface, world, v, receive_shadows, local), frag, sun);
+    return engine_direct_at(EngineLightPoint(surface, world, v, receive_shadows, local, EngineLayers()), frag, sun);
 }
 
+// One loop over the directional and then the local lights, with a single call of
+// engine_light_at. With four call sites, one per light list, NVIDIA driver 621.47
+// lost the device (RTX 5080, Vulkan); with one it did not. The amount of inlined
+// code (every shadow filter at each call) is suspected. Keep it the only one.
 fn engine_direct_at(point: EngineLightPoint, frag: vec2<f32>, sun: f32) -> vec3<f32> {
-    var sum = vec3<f32>(0.0);
-    let unmasked = vec2<f32>(1.0, 0.0);
     let directional = engine_lights.counts.y;
+    // Every local light, or those of the fragment's cluster.
+    let every = engine_clusters.params.x == 1u;
+    var first = 0u;
+    var local = engine_lights.counts.x - directional;
+    if !every {
+        let cluster = engine_cluster_index(frag, engine_view_depth(point.world));
+        first = cluster * engine_clusters.dims.w;
+        local = engine_clusters.counts[cluster];
+    }
+    // The first directional light (the sun) takes the screen visibility.
+    var masked = vec2<f32>(1.0, 0.0);
     if directional > 0u {
-        // The first directional light (the sun) takes the screen visibility.
-        var screen = engine_screen_shadow_at(frag).xy;
-        screen.x *= select(sun, 1.0, screen.y > 0.5);
-        sum += engine_light_at(engine_lights.lights[0], point, screen);
+        masked = engine_screen_shadow_at(frag).xy;
+        masked.x *= select(sun, 1.0, masked.y > 0.5);
     }
-    for (var i = 1u; i < directional; i++) {
-        sum += engine_light_at(engine_lights.lights[i], point, unmasked);
-    }
-    if engine_clusters.params.x == 1u {
-        for (var i = directional; i < engine_lights.counts.x; i++) {
-            sum += engine_light_at(engine_lights.lights[i], point, unmasked);
+    var sum = vec3<f32>(0.0);
+    for (var i = 0u; i < directional + local; i++) {
+        var index = i;
+        if i >= directional && !every {
+            index = engine_cluster_lights[first + i - directional];
         }
-        return sum;
-    }
-    let cluster = engine_cluster_index(frag, engine_view_depth(point.world));
-    let count = engine_clusters.counts[cluster];
-    let first = cluster * engine_clusters.dims.w;
-    for (var i = 0u; i < count; i++) {
-        let light = engine_lights.lights[engine_cluster_lights[first + i]];
-        sum += engine_light_at(light, point, unmasked);
+        let screen = select(vec2<f32>(1.0, 0.0), masked, i == 0u && directional > 0u);
+        sum += engine_light_at(engine_lights.lights[index], point, screen);
     }
     return sum;
 }

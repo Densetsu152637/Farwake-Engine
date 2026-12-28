@@ -1,0 +1,67 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a CLI test build partition cells and proxies with output matching the MCP tools?",
+      "done": false,
+      "origin": "wld-world-build"
+    },
+    {
+      "text": "Does a CLI test write a deterministic top-down minimap image for a partitioned scene?",
+      "done": false,
+      "origin": "wld-world-build"
+    },
+    {
+      "text": "Does a CLI test build a proxy with the geo-proxy-bake baked textures when enabled, with geometry-only proxies still the default?",
+      "done": false,
+      "origin": "wld-world-build"
+    },
+    {
+      "text": "Does a test build several coarser proxy levels of strictly increasing error into HlodProxy.levels and show the streaming runtime drawing them in place of unloaded cells by distance, with a single level still the default?",
+      "done": false,
+      "origin": "wld-world-build"
+    },
+    {
+      "text": "Do tests show a corrupt proxy input and a stale proxy input each producing a diagnostic without replacing the previous output?",
+      "done": false,
+      "origin": "wld-world-build"
+    },
+    {
+      "text": "Do tests show more than the manifest's eight extra levels, and output paths outside the project, each rejected before anything is written?",
+      "done": false,
+      "origin": "wld-world-build"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "geo-proxy-bake"
+  ],
+  "forest": "F-geo-foliage-rendering",
+  "group": "wld",
+  "id": "wld-world-build",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes wld-022, wld-023. Expects: Rendering: textured proxy materials drawn like ordinary meshes.. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-world/src/world/streaming/partition/proxy.rs, crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts. Use the geo-proxy-bake baker and its HlodProxy texture fields; add no second baker or field. Export the shared build functions from engine-mcp; the CLI and MCP tools call the same code. Registration lines allowed in: crates/engine-mcp/src/tools/mod.rs. Multi-level proxy selection already exists (HlodProxy.levels in crates/engine-streaming/src/manifest.rs); this node builds the levels and adds no second selector.",
+  "paths": [
+    "crates/engine-mcp/src/lib.rs",
+    "crates/engine-mcp/src/tools/streaming",
+    "crates/engine-mcp/src/tools/streaming.rs",
+    "crates/engine-mesh-lod/src/hlod.rs",
+    "crates/engine-project-world/examples/opt_world_cache.rs",
+    "crates/engine-project-world/src/world/streaming/partition/proxy",
+    "crates/engine-project-world/src/world/streaming/partition/proxy.rs",
+    "crates/engine-streaming/examples/opt_world_lods.rs",
+    "crates/engine-streaming/src/manifest.rs",
+    "crates/engine-tooling/src/cli.rs",
+    "crates/engine-tooling/src/cli/world_build.rs",
+    "docs/streaming.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds CLI and MCP build entry points that read possibly corrupt project manifests and proxy files and replace output files.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add batch world builds with a minimap and material-baked proxies",
+  "tree": "geo-proxy-bake"
+}

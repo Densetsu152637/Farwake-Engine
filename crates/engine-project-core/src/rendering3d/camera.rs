@@ -50,6 +50,9 @@ impl Default for Projection3D {
 pub struct Camera3D {
     /// Format version.
     pub version: u32,
+    /// Optional progressive hardware path tracing. Absent selects raster.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub path_tracing: Option<super::PathTracing3D>,
     /// Projection.
     pub projection: Projection3D,
     /// Whether this is the camera in use.
@@ -111,6 +114,7 @@ impl Default for Camera3D {
         Self {
             version: 1,
             projection: Projection3D::default(),
+            path_tracing: None,
             active: true,
             lighting: SceneLighting::default(),
             upscaler: UpscalerSettings::default(),
@@ -176,6 +180,9 @@ impl Camera3D {
     /// `camera3d.render_features.invalid`, or the error of the failing setting group,
     /// decal, lighting or frame generation.
     pub fn validate(&self) -> Result<()> {
+        if let Some(paths) = self.path_tracing {
+            paths.validate()?;
+        }
         if let Some(settings) = self.depth_of_field {
             settings.validate()?;
         }

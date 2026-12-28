@@ -185,7 +185,7 @@ impl ShadowMaskKernel {
             &[&core.scene_layout, &layout],
             wgsl::shadow_mask_source(format.wgsl()),
             "shadow_mask",
-        );
+        )?;
         Ok(Self {
             core,
             format,

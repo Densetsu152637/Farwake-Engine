@@ -306,3 +306,19 @@ fn emitter_budgets_are_enforced_at_extraction() {
         "total capacity budget"
     );
 }
+
+#[test]
+fn the_first_scene_frame_already_reports_enabled_emitters() {
+    for (enabled, expected) in [(true, true), (false, false)] {
+        let dir = fixture(json!([
+            {"id":"camera","name":"camera","components":{"Transform":{"position":[0,0,3]},"Camera3D":{}}},
+            emitter_entity("fountain", [0.0; 3], json!({"enabled": enabled}))
+        ]));
+        let project = Project::load(dir.path().join("project.json")).unwrap();
+        let frame = Runtime::new(project)
+            .unwrap()
+            .extract_scene_frame()
+            .unwrap();
+        assert_eq!(frame.particle_emitters, expected);
+    }
+}

@@ -108,6 +108,8 @@ impl Harness {
             base_color: None,
             metallic_roughness: None,
             normal_map: None,
+            emissive_map: None,
+            occlusion_map: None,
             lightmap: None,
         }
     }
@@ -581,5 +583,59 @@ fn diffuse_rotation_and_legacy_custom_material_remain_explicit() -> Result<()> {
     let mesh = h.mesh("empty", 0.0, 0.0, 1.0);
     let image = h.draw(ViewId::MAIN, &[mesh], [64; 2], Vec3::splat(0.2))?;
     close(at(&image, 0.0), [0.2; 3], 0.001);
+    Ok(h.gpu.check_errors()?)
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn material_maps_preserve_hdr_emission_and_attenuate_only_indirect_light() -> Result<()> {
+    let mut h = Harness::new()?;
+    let mut mesh = h.mesh("mapped", 0.0, 0.0, 1.0);
+    let upload = |size, bytes: &[u8]| GpuMaterialMap::rgba8(&h.gpu.device, size, bytes);
+    assert!(upload([1, 1], &[0; 3]).is_err());
+    assert!(upload([0, 1], &[]).is_err());
+    mesh.params.emissive = [2.0, 0.5, 1.0];
+    mesh.emissive_map = Some(upload([1, 1], &[255, 128, 10, 0])?);
+    mesh.occlusion_map = Some(upload([2, 1], &[0, 0, 0, 0, 128, 255, 0, 0])?);
+    mesh.params.occlusion_strength = 0.5;
+    let emission = [2.0, 0.10793, 0.003035];
+    let render = |h: &mut Harness, mesh: &SceneMesh<'_>, ambient| -> Result<[f32; 4]> {
+        let image = h.draw(ViewId::MAIN, std::slice::from_ref(mesh), [64; 2], ambient)?;
+        Ok(at(&image, 0.0))
+    };
+    close(render(&mut h, &mesh, Vec3::ZERO)?, emission, 0.002);
+    let ao = 0.5 + 0.5 * 128.0 / 255.0;
+    close(
+        render(&mut h, &mesh, Vec3::ONE)?,
+        emission.map(|v| v + ao),
+        0.003,
+    );
+    let resources = h.resources(&[environment([1.0; 3], |_, _| [0.0; 3])])?;
+    h.pipeline.set_indirect(
+        ViewId::MAIN,
+        Some(Arc::new(IndirectScene::new(
+            resources,
+            Some(lighting(0)),
+            vec![],
+        )?)),
+    )?;
+    close(
+        render(&mut h, &mesh, Vec3::ZERO)?,
+        emission.map(|v| v + 0.96 * ao),
+        0.003,
+    );
+    mesh.params.occlusion_strength = 0.0;
+    close(
+        render(&mut h, &mesh, Vec3::ZERO)?,
+        emission.map(|v| v + 0.96),
+        0.003,
+    );
+    mesh.params.occlusion_strength = 1.0;
+    mesh.occlusion_map = Some(GpuMaterialMap::rgba8(
+        &h.gpu.device,
+        [1, 1],
+        &[0, 255, 255, 255],
+    )?);
+    close(render(&mut h, &mesh, Vec3::ZERO)?, emission, 0.002);
     Ok(h.gpu.check_errors()?)
 }

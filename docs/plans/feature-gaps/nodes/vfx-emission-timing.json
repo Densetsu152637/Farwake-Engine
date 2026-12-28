@@ -1,0 +1,74 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-emission-timing",
+      "text": "Do tests in `cargo test -p engine-render-pipeline --locked` show that start delay, duration, run-once, loop, prewarm, single, timed and repeating bursts and per-metre spawning give the expected spawn counts at fixed ticks?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-timing",
+      "text": "Does a test show that local-space particles follow a moved and rotated emitter, world-space particles stay in the world, and velocity inheritance adds the configured fraction of emitter velocity, including motion inherited from a moving parent?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-timing",
+      "text": "Does a test show lifetime scaling from the moving emitter, including motion inherited from a moving parent, giving the configured particle lifetimes?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-timing",
+      "text": "Do the CPU reference and GPU pool agree for the new modes in `cargo test -p engine-render-pipeline --test gpu_particles --locked -- --include-ignored --test-threads=1`?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-timing",
+      "text": "Does an emitter document without the new fields round-trip unchanged and produce the same spawn plan as before, shown by a named test?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-timing",
+      "text": "Are the pipeline particle sources split into particles/spawn.rs, particles/motion.rs and particles/draw.rs (pool and pass code in gpu.rs calling them), with existing particle tests passing unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-timing",
+      "text": "Is engine-project-core/src/particles.rs split by feature into modules under particles/, so a later particle feature adds its own file, with existing particle tests passing unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-components-split",
+    "fnd-scene-extract"
+  ],
+  "forest": "F-base-vfx",
+  "group": "vfx",
+  "id": "vfx-emission-timing",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes vfx-009, vfx-010, vfx-115, vfx-114, vfx-024. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-core/src/particles.rs, crates/engine-project/src/runtime/render3d/particles.rs, crates/engine-render-pipeline/src/particles.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project/src/runtime/render3d.rs; these are not path conflicts. Authored emitter fields reach the renderer only through native() in the desktop renderer/particles.rs: carry every new field. Later nodes may add additive hook lines only in crates/engine-render-pipeline/src/particles/{spawn,motion,draw,gpu}.rs. Registration lines allowed in: struct field defaults in emitter literals under crates/engine-render-pipeline/examples.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/particles.rs",
+    "crates/engine-project-core/src/particles",
+    "crates/engine-project-core/src/particles.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
+    "crates/engine-render-pipeline/src/particles",
+    "crates/engine-render-pipeline/src/particles.rs",
+    "crates/engine-render-pipeline/src/particles/emission_timing.rs",
+    "crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",
+    "crates/engine-render-pipeline/tests/gpu_particles",
+    "crates/engine-render-pipeline/tests/gpu_particles.rs",
+    "docs/rendering-particles.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add emitter timing, bursts, distance spawn, local space and velocity inheritance",
+  "tree": "vfx-effect-instances"
+}

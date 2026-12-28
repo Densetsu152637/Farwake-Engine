@@ -1,0 +1,82 @@
+{
+  "acceptance": [
+    {
+      "text": "Do 2D and 3D tests show force, torque, acceleration, velocity-change, impulse and impulse-at-point modes each working from Rust, a text script and a graph?",
+      "done": false,
+      "origin": "phy-forces-motion"
+    },
+    {
+      "text": "Does a test show every new built-in declaring a capability and refused without it, and non-finite values rejected with an error that changes no body?",
+      "done": false,
+      "origin": "phy-forces-motion"
+    },
+    {
+      "text": "Do 2D and 3D tests show constant-force components applying continuous force and continuous torque to their own body?",
+      "done": false,
+      "origin": "phy-forces-motion"
+    },
+    {
+      "text": "Do 2D and 3D tests show continuous radial force and one-shot explosion impulse moving only in-range, layer-matched bodies with the authored falloff?",
+      "done": false,
+      "origin": "phy-forces-motion"
+    },
+    {
+      "text": "Does a 3D test show a radial impulse damaging and breaking destructible objects in range?",
+      "done": false,
+      "origin": "phy-forces-motion"
+    },
+    {
+      "text": "Do 2D and 3D tests show a grab handle picking up, dragging and releasing a body that keeps simulating?",
+      "done": false,
+      "origin": "phy-forces-motion"
+    },
+    {
+      "text": "Do 2D and 3D tests show a projectile falling under its authored gravity, bouncing and homing without tunnelling?",
+      "done": false,
+      "origin": "phy-forces-motion"
+    },
+    {
+      "text": "Do 2D and 3D tests show a registered Rust substep callback running once per physics substep, reading state and applying forces, with identical results when none is registered?",
+      "done": false,
+      "origin": "phy-forces-motion"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-script-builtins",
+    "phy-body-properties"
+  ],
+  "forest": "F-phy-2d-collision",
+  "group": "phy",
+  "id": "phy-forces-motion",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes phy-009, phy-010, phy-011, phy-077, phy-118, phy-120. New force, grab and projectile runtime code goes in crates/engine-project-sim/src/simulation/physics/forces.rs. Registration lines allowed in: crates/engine-project-core/src/scripting/mod.rs, crates/engine-project-core/src/scripting/functions.rs, crates/engine-project-logic/src/scripting/mod.rs, crates/engine-project/src/script_builtins.rs.",
+  "paths": [
+    "crates/engine-physics/src/features",
+    "crates/engine-physics/src/world.rs",
+    "crates/engine-project-core/src/simulation/physics",
+    "crates/engine-project-logic/src/scripting/builtins.rs",
+    "crates/engine-project-sim/src/simulation/physics/api.rs",
+    "crates/engine-project-sim/src/simulation/physics/mod.rs",
+    "crates/engine-project-sim/src/simulation/physics/stepping.rs",
+    "crates/engine-project/src/simulation/physics.rs",
+    "docs/physics.md",
+    "docs/scripting.md",
+    "crates/engine-physics/src/world",
+    "crates/engine-physics/src/dim2.rs",
+    "crates/engine-physics/src/dim3.rs",
+    "crates/engine-project-sim/src/simulation/physics/forces.rs",
+    "crates/engine-project-sim/src/simulation/physics/destruction",
+    "crates/engine-project-sim/src/simulation/physics/destruction.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds script and graph built-ins that change physics state, a capability boundary for untrusted project scripts.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add force and torque APIs, constant and radial force components, grab handle, projectiles and substep hooks",
+  "tree": "phy-forces-motion"
+}

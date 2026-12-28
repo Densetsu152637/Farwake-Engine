@@ -16,7 +16,7 @@ impl<B: RenderBackend> SpriteRenderer<B> {
     /// Check a whole scene frame (limits, mesh/texture data, 3D materials and
     /// shaders, 2D materials) before any cache or GPU state changes.
     pub(crate) fn validate_scene(
-        &self,
+        &mut self,
         frame: &engine_project::rendering3d::SceneRenderFrame,
         size: (u32, u32),
     ) -> Result<CameraView> {
@@ -67,7 +67,14 @@ impl<B: RenderBackend> SpriteRenderer<B> {
         let extra: Vec<_> = frame
             .meshes
             .iter()
-            .flat_map(|d| [&d.metallic_roughness_texture, &d.normal_texture])
+            .flat_map(|d| {
+                [
+                    &d.metallic_roughness_texture,
+                    &d.normal_texture,
+                    &d.emissive_texture,
+                    &d.occlusion_texture,
+                ]
+            })
             .flatten()
             .cloned()
             .chain(
@@ -81,17 +88,18 @@ impl<B: RenderBackend> SpriteRenderer<B> {
             )
             .collect();
         self.validate(&proxies, &camera, &extra)?;
-        scene3d::validate_meshes(frame)?;
+        self.checks.begin_frame();
+        scene3d::validate_meshes(frame, &mut self.checks.mesh)?;
         // Failed authoring edits must not create resources for earlier valid draws.
         for draw in &frame.sprites.draws {
             if let Some(material) = frame.materials2d.get(&draw.id) {
-                material2d::validate(&draw.id, material)?;
+                material2d::validate(&mut self.checks.sprite, &draw.id, material)?;
             }
         }
         if let Some(lighting) = &frame.lighting2d {
             self.prepare_lighting(&frame.sprites, lighting)?;
             for (id, material) in &lighting.materials {
-                material2d::Materials2d::validate_lit(id, material)?;
+                material2d::validate_lit(&mut self.checks.sprite_lit, id, material)?;
             }
         }
         Ok(camera)

@@ -28,6 +28,10 @@ pub struct MeshDraw3D {
     pub metallic_roughness_texture: Option<Arc<Texture>>,
     /// Normal map.
     pub normal_texture: Option<Arc<Texture>>,
+    /// sRGB emission map.
+    pub emissive_texture: Option<Arc<Texture>>,
+    /// Linear red-channel ambient occlusion map.
+    pub occlusion_texture: Option<Arc<Texture>>,
     /// Model matrix.
     pub model: [[f32; 4]; 4],
     /// Material parameters.
@@ -114,6 +118,10 @@ pub struct SceneRenderFrame {
     /// Simulated seconds since the runtime started: the scene clock that
     /// time-driven effects (fog wind) read instead of wall time.
     pub scene_time: f64,
+    /// Whether the scene has an enabled `ParticleEmitter`. Particles are drawn
+    /// from the separate [`ParticleFrame`](crate::particles::ParticleFrame), so
+    /// this tells the renderer about them before the first particle tick.
+    pub particle_emitters: bool,
     /// 3D mesh draws.
     pub meshes: Vec<MeshDraw3D>,
     /// Draw-ID-keyed options, absent for legacy level-zero direct draws.
@@ -172,6 +180,7 @@ impl From<RenderFrame> for SceneRenderFrame {
             indirect: None,
             applied_origin: [0.0; 3],
             scene_time: 0.0,
+            particle_emitters: false,
             meshes: vec![],
             mesh_options: BTreeMap::new(),
             mesh_motion: BTreeMap::new(),

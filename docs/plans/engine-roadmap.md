@@ -74,10 +74,11 @@ Each goal is true or false; the named check decides it.
 
 ## Assumptions
 
-- Node rule (doctrine 0.12): a node is one pull request (one branch, one implementer,
-  one critic gate, one PR), typically a few hundred to about 1,500 changed lines, with
-  boolean acceptance checks verifiable in that PR's CI. Sub-steps are a checklist in the
-  node body. Hardware-only checks (RTX 5080, macOS present, devices) are recorded in the
+- Forest rule: a forest is one pull request (one branch, one implementer, one critic
+  gate) and holds one or more nodes with boolean acceptance checks verifiable in that
+  PR's CI. `plan.mjs forest list` and `plan.mjs ready --forests` show them. Nodes that
+  were done before the forest layout keep their own pull requests. Sub-steps are a
+  checklist in the node body. Hardware-only checks (RTX 5080, macOS present, devices) are recorded in the
   PR from a local run with the user present, like `hw-verification`.
 - Size counting (estimates in node bodies): a node's size is its added plus deleted
   lines (`git diff --shortstat origin/main...HEAD`), so moved code counts twice (deleted

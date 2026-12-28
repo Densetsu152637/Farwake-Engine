@@ -327,6 +327,8 @@ impl Bench {
                 base_color: None,
                 metallic_roughness: None,
                 normal_map: None,
+                emissive_map: None,
+                occlusion_map: None,
                 lightmap: None,
             })
             .collect();
@@ -955,6 +957,8 @@ fn cards_with_normals_pointing_up_keep_their_sun() -> Result<()> {
                     base_color: None,
                     metallic_roughness: None,
                     normal_map: None,
+                    emissive_map: None,
+                    occlusion_map: None,
                     lightmap: None,
                 };
                 let image = draw(&mut bench.pipeline, &view, &[mesh], &[light])?;

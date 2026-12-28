@@ -1,4 +1,14 @@
 {
+  "forestBase": 1,
+  "forests": [
+    {
+      "branch": "feat/01a2b069-maps",
+      "id": "F-geometry",
+      "pinned": false,
+      "repo": "",
+      "title": "Derive thickness and constrain scattering near folds"
+    }
+  ],
   "gates": [],
   "groups": [
     {
@@ -29,8 +39,20 @@
       "note": "plan created",
       "op": "init",
       "rev": 1
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-geometry with geometry",
+      "op": "forest-add",
+      "rev": 2
+    },
+    {
+      "date": "2026-12-27",
+      "note": "set branch of forest F-geometry",
+      "op": "forest-set",
+      "rev": 3
     }
   ],
-  "schema": 1,
+  "schema": 3,
   "title": "Material lighting and visibility"
 }

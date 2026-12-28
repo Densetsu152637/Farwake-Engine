@@ -1,0 +1,81 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-cpu-particles-events",
+      "text": "Can a named test read and modify the particles of a CPU-mode emitter from game code and see the change in the next extracted frame?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-cpu-particles-events",
+      "text": "Do named tests show particle birth, collision and death each spawning child-emitter particles that inherit the parent particle's position, velocity and colour?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-cpu-particles-events",
+      "text": "Do named tests show a script receiving spawn, collision and death events with position and velocity, and, for a collision with an entity's collider, the hit entity?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-cpu-particles-events",
+      "text": "Does a test show events and child spawns held to a stated per-tick cap with a reported drop count?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-cpu-particles-events",
+      "text": "Does a test show CPU particles producing lights that take each particle's position, colour and radius, held to a stated light cap?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-cpu-particles-events",
+      "text": "Does a test show CPU particles spawning decals projected onto the surface at the particle's contact point and normal, held within the camera decal cap?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-cpu-particles-events",
+      "text": "Do existing GPU emitters run unchanged, with identical output for identical seeds, shown by a named test?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-cpu-particles-events",
+      "text": "Does `cargo test -p engine-project-logic cpu_particles_events_reject` show every particle built-in refused without its declared capability, and non-finite values, unknown emitters and out-of-range particle indexes rejected with a typed error and nothing changed?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract",
+    "fnd-script-builtins",
+    "vfx-particle-appearance",
+    "vfx-particle-motion"
+  ],
+  "forest": "F-vfx-cpu-particles-events",
+  "group": "vfx",
+  "id": "vfx-cpu-particles-events",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes vfx-002, vfx-035, vfx-036, vfx-042, vfx-043. Expects: dynamic light list and decal submission from the renderer. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/particles.rs, crates/engine-project-core/src/particles.rs, crates/engine-project-logic/src/scripting/mod.rs, crates/engine-project/src/runtime/render3d.rs; these are not path conflicts. Step the CPU simulation each runtime tick from runtime/cpu_particles_events.rs; extraction takes &self and only reads it. CPU particles are uploaded and drawn by the particle feature pools. Particle decals join the extracted camera decal list within its existing cap. Registration lines allowed in: crates/engine-project/src/runtime/lifecycle.rs, crates/engine-project/src/runtime/mod.rs.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/particles.rs",
+    "crates/engine-project-core/src/events.rs",
+    "crates/engine-project-core/src/particles/cpu_particles_events.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-project-logic/src/scripting/cpu_particles_events.rs",
+    "crates/engine-project/src/runtime/cpu_particles_events.rs",
+    "crates/engine-project/src/runtime/render3d/camera.rs",
+    "crates/engine-project/src/runtime/render3d/light.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
+    "crates/engine-render-pipeline/src/particles",
+    "crates/engine-render-pipeline/src/particles.rs",
+    "crates/engine-render-pipeline/src/particles/cpu_particles_events.rs",
+    "docs/particles-cpu-particles-events.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Extends the capability-checked script boundary with particle built-ins and event payloads.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a CPU particle mode with game access, events, sub-emitters, lights and decals",
+  "tree": "vfx-cpu-particles-events"
+}

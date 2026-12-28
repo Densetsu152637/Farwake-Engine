@@ -1,0 +1,71 @@
+{
+  "acceptance": [
+    {
+      "text": "Do tests upload a score and query global and friend leaderboard entries with the same store-neutral calls on the fake Steam backend and on the engine-online service?",
+      "done": false,
+      "origin": "plt-store-services"
+    },
+    {
+      "text": "Do tests on both backends list friends and blocked users, read presence and set rich presence at runtime through that interface, and on the engine-online service also request, accept, block and unblock?",
+      "done": false,
+      "origin": "plt-store-services"
+    },
+    {
+      "text": "Do fake-Steam tests unlock and query an achievement and read the local user identity through the interface, with identity also read from the engine-online service?",
+      "done": false,
+      "origin": "plt-store-services"
+    },
+    {
+      "text": "Do fake-Steam tests open the overlay friends, profile and store pages and request gamepad text input?",
+      "done": false,
+      "origin": "plt-store-services"
+    },
+    {
+      "text": "Do tests show the null backend, and each backend for a call it does not support, answering with a structured unavailable result?",
+      "done": false,
+      "origin": "plt-store-services"
+    },
+    {
+      "text": "Do tests show over-length, control-character and over-count names, presence strings and leaderboard responses from a backend rejected or bounded with a typed error?",
+      "done": false,
+      "origin": "plt-store-services"
+    },
+    {
+      "text": "Does `cargo tree` show default builds with no steamworks dependency, and does a wasm32 `cargo check` of engine still pass?",
+      "done": false,
+      "origin": "plt-store-services"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-backend-services",
+    "net-social",
+    "uiu-pointer-platform"
+  ],
+  "forest": "F-plt-store-services",
+  "group": "plt",
+  "id": "plt-store-services",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes plt-084, plt-087, plt-089, plt-095, plt-122. engine must depend on engine-online and enable engine-steam's `online` feature (or the adapter stops being feature gated). Keep the wasm32 build of engine unchanged (target-gate the dependency if needed), and keep default builds free of steamworks. Gamepad text input reuses the platform-keyboard request and Steam backend call of uiu-pointer-platform; only expose it through the store-neutral interface. The interface has two real backends: Steam and the engine-online service built by net-backend-services and net-social. The adapter calls their existing requests; where those nodes leave a call this node's checks name (such as unblock or setting rich presence) without a request, this node adds that request in crates/engine-online/src.",
+  "paths": [
+    "crates/engine-online/Cargo.toml",
+    "crates/engine-online/src",
+    "crates/engine-online/src/lib.rs",
+    "crates/engine-steam/Cargo.toml",
+    "crates/engine-steam/src",
+    "crates/engine/Cargo.toml",
+    "crates/engine/src/lib.rs",
+    "docs/online-services.md",
+    "docs/steam.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Handles account identity, friend data and untrusted strings returned by the platform.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add one game-side online services interface with Steam leaderboards, friends, presence and overlay",
+  "tree": "plt-store-services"
+}

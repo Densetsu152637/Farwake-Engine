@@ -45,6 +45,7 @@ fn camera(hiz: bool) -> CameraInstance3D {
 
 fn frame(hiz: bool) -> SceneRenderFrame {
     SceneRenderFrame {
+        particle_emitters: false,
         indirect: None,
         applied_origin: [0.0; 3],
         scene_time: 0.0,
@@ -94,6 +95,8 @@ fn draw(id: &str, mesh: &Arc<Mesh>, position: Vec3, tint: [f32; 4]) -> MeshDraw3
         texture: None,
         metallic_roughness_texture: None,
         normal_texture: None,
+        emissive_texture: None,
+        occlusion_texture: None,
         model: Mat4::from_translation(position).to_cols_array_2d(),
         material: MeshMaterial {
             tint,

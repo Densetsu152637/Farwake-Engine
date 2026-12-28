@@ -51,6 +51,10 @@ pub enum Error {
     /// A GPU error scope captured a validation error.
     #[error("GPU validation: {0}")]
     Validation(String),
+    /// A GPU error scope captured an internal error, such as the driver's shader
+    /// compiler rejecting a shader that wgpu accepted.
+    #[error("GPU fault: {0}")]
+    Fault(String),
     /// Reading a mapped GPU readback buffer failed.
     #[error("reading {what}: {error:?}")]
     Readback {
@@ -78,6 +82,65 @@ impl Error {
     /// without adding a message.
     pub fn external(error: impl Into<BoxError>) -> Self {
         Self::External(ExternalError(error.into()))
+    }
+}
+
+/// A source of a replayed error that is not this crate's [`Error`]: its message
+/// and the messages below it.
+#[derive(Debug)]
+struct Replayed {
+    message: String,
+    source: Option<BoxError>,
+}
+
+impl fmt::Display for Replayed {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl StdError for Replayed {
+    fn source(&self) -> Option<&(dyn StdError + 'static)> {
+        self.source.as_ref().map(|source| {
+            let source: &(dyn StdError + 'static) = source.as_ref();
+            source
+        })
+    }
+}
+
+impl Error {
+    /// A copy of a remembered failure: the same variant and messages.
+    #[doc(hidden)]
+    #[must_use]
+    pub fn replay(&self) -> Self {
+        match self {
+            Self::Invalid(m) => Self::Invalid(m.clone()),
+            Self::Missing(m) => Self::Missing(m.clone()),
+            Self::Overflow(what) => Self::Overflow(what),
+            Self::Poisoned(what) => Self::Poisoned(what),
+            Self::Wgsl(m) => Self::Wgsl(m.clone()),
+            Self::Validation(m) => Self::Validation(m.clone()),
+            Self::Fault(m) => Self::Fault(m.clone()),
+            Self::Context { message, source } => Self::Context {
+                message: message.clone(),
+                source: Self::replay_source(source.as_ref()),
+            },
+            Self::External(inner) => Self::external(Self::replay_source(inner.get_ref())),
+            Self::Readback { .. } => Self::Invalid(self.to_string()),
+        }
+    }
+
+    /// [`Self::replay`] for the source of an error.
+    #[doc(hidden)]
+    #[must_use]
+    pub fn replay_source(source: &(dyn StdError + 'static)) -> BoxError {
+        match source.downcast_ref::<Self>() {
+            Some(error) => Box::new(error.replay()),
+            None => Box::new(Replayed {
+                message: source.to_string(),
+                source: source.source().map(Self::replay_source),
+            }),
+        }
     }
 }
 
@@ -262,5 +325,20 @@ mod tests {
         let error = boxed(true).unwrap_err();
         assert_eq!(error.to_string(), "failed 1");
         assert!(error.downcast_ref::<Error>().is_some());
+    }
+}
+#[cfg(test)]
+mod replay_tests {
+    use super::*;
+
+    #[test]
+    fn a_replayed_error_keeps_variant_and_messages() {
+        let parse = Error::Wgsl("bad token".into());
+        let inner: std::result::Result<(), Error> = Err(parse);
+        let error = inner.context("<shader>:1").unwrap_err();
+        let copy = error.replay();
+        assert!(matches!(copy, Error::Context { .. }));
+        assert_eq!(format!("{copy:#}"), format!("{error:#}"));
+        assert_eq!(format!("{copy:#}"), "<shader>:1: invalid WGSL: bad token");
     }
 }

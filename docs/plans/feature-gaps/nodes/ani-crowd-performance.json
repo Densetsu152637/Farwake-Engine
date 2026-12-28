@@ -1,0 +1,74 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a test show offscreen characters skipped when configured to skip and throttled when configured to throttle, with events and clocks staying correct in both cases?",
+      "done": false,
+      "origin": "ani-crowd-performance"
+    },
+    {
+      "text": "Does a test show distant characters evaluating at the configured reduced rate, with events and clocks staying correct?",
+      "done": false,
+      "origin": "ani-crowd-performance"
+    },
+    {
+      "text": "Does a test show parallel graph, pose and skin evaluation (including a registered native pose node) giving bitwise identical poses, skinned vertices and event order to serial evaluation?",
+      "done": false,
+      "origin": "ani-crowd-performance"
+    },
+    {
+      "text": "Does a test show a follower group evaluating one shared pose?",
+      "done": false,
+      "origin": "ani-crowd-performance"
+    },
+    {
+      "text": "Does a test show an authored skeletal LOD chain reducing both bone count and influences per vertex at far levels, with full detail restored near?",
+      "done": false,
+      "origin": "ani-crowd-performance"
+    },
+    {
+      "text": "Does a test show culling, reduced rate, parallel evaluation, pose sharing and bone LOD all off by default?",
+      "done": false,
+      "origin": "ani-crowd-performance"
+    },
+    {
+      "text": "Does the headless example `animation_crowd` run and record timings with each option off and on?",
+      "done": false,
+      "origin": "ani-crowd-performance"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ani-graph-core",
+    "ani-import-fidelity",
+    "ani-skeleton-modular",
+    "plt-game-cpu"
+  ],
+  "forest": "F-ais-anim-coupling",
+  "group": "ani",
+  "id": "ani-crowd-performance",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ani-093, ani-094, ani-096, ani-111. Expects: Visibility and camera distance supplied by the runtime (crates/engine-project/src/runtime/cull.rs); engine-cpu worker pool. The headless crowd example is crates/engine-project/examples/animation_crowd.rs. Visibility and camera distance are passed from engine-project into engine-project-sim, which cannot depend on engine-project. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. Offscreen and distance reduced-rate evaluation feeds the plt-game-cpu significance and budget scheduler; add no second update-rate mechanism. Build follower groups on the leader-pose mechanism of ani-skeleton-modular; add no second follow component.",
+  "paths": [
+    "crates/engine-project-core/src/simulation/descriptors.rs",
+    "crates/engine-project-core/src/simulation/types.rs",
+    "crates/engine-project-sim/Cargo.toml",
+    "crates/engine-project-sim/src/simulation/animation.rs",
+    "crates/engine-project-sim/src/simulation/animation_graph.rs",
+    "crates/engine-project-sim/src/simulation/mod.rs",
+    "crates/engine-project-sim/src/simulation/region_lod.rs",
+    "crates/engine-project-sim/src/simulation/skinning.rs",
+    "crates/engine-project/examples/animation_crowd.rs",
+    "crates/engine-project/src/runtime/cull.rs",
+    "crates/engine-project/src/runtime/lifecycle.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Cull, throttle, parallelise and share animation evaluation and add bone LOD",
+  "tree": "ani-crowd-performance"
+}

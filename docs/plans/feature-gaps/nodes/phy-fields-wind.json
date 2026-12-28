@@ -1,0 +1,76 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "phy-fields-wind",
+      "text": "Do `cargo test -p engine-project-sim fields_wind_regions` and `cargo test -p engine-project fields_particle_volumes` show box and sphere fields applying force only inside their region to 2D and 3D rigid bodies, characters and cloth, and reaching particles as vfx-particle-motion force-volume data?"
+    },
+    {
+      "done": false,
+      "origin": "phy-fields-wind",
+      "text": "Do tests show fields applying strain and anchoring to destructibles, and disabling bodies, only inside their region?"
+    },
+    {
+      "done": false,
+      "origin": "phy-fields-wind",
+      "text": "Does a test show a lit-shared-wind source accelerating a 3D rigid body along the wind direction by the stated magnitude, and a body outside the source unaffected?"
+    },
+    {
+      "done": false,
+      "origin": "phy-fields-wind",
+      "text": "Do tests show both a field and a physics volume, each set to react to the shared wind, changing its effect when the wind source changes?"
+    },
+    {
+      "done": false,
+      "origin": "phy-fields-wind",
+      "text": "Does a test show a physics volume's drag (fluid friction) override changing the motion of both a body and a character inside it, in 2D and 3D?"
+    },
+    {
+      "done": false,
+      "origin": "phy-fields-wind",
+      "text": "Does a test show a physics volume's terminal-velocity override limiting both a falling body and a falling character inside it, in 2D and 3D?"
+    },
+    {
+      "done": false,
+      "origin": "phy-fields-wind",
+      "text": "Do existing `physics_*` and particle tests pass unchanged for scenes without these components?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "lit-shared-wind",
+    "phy-character-modes",
+    "phy-destruction-structure",
+    "phy-forces-motion",
+    "vfx-particle-motion"
+  ],
+  "forest": "F-phy-fields-wind",
+  "group": "phy",
+  "id": "phy-fields-wind",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes phy-012, phy-116. Expects: Rendering area: particle simulation accepts a wind input; The scene wind component from lit-shared-wind; this node adds no wind source. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/particles.rs, crates/engine-project-sim/src/simulation/physics/mod.rs, crates/engine-project/src/runtime/render3d/particles.rs, crates/engine-render-pipeline/src/particles.rs; these are not path conflicts. Registration lines allowed in: crates/engine-project/src/simulation/physics.rs. Foliage, cloth and particle response to the scene wind is owned by lit-shared-wind. vfx-particle-motion owns particle force volumes: fields reach particles only as its force-volume data, with no second particle uniform, shader or CPU reference.",
+  "paths": [
+    "crates/engine-physics/src/features",
+    "crates/engine-physics/src/world",
+    "crates/engine-project-core/src/simulation/physics",
+    "crates/engine-project-sim/src/simulation/physics/character.rs",
+    "crates/engine-project-sim/src/simulation/physics/destruction",
+    "crates/engine-project-sim/src/simulation/physics/destruction.rs",
+    "crates/engine-project-sim/src/simulation/physics/fields_wind.rs",
+    "crates/engine-project-sim/src/simulation/physics/stepping.rs",
+    "crates/engine-project-world/src/world/foliage",
+    "crates/engine-xpbd/src/world.rs",
+    "docs/particles-fields-wind.md",
+    "docs/physics.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add region physics fields and physics volumes that react to the shared wind",
+  "tree": "phy-fields-wind"
+}

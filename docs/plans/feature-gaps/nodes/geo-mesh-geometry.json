@@ -1,0 +1,65 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-mesh-geometry",
+      "text": "Does a `cargo test -p engine-assets` test show a glTF without normals or tangents getting generated ones under a chosen smoothing angle, with authored attributes unchanged by default?"
+    },
+    {
+      "done": false,
+      "origin": "geo-mesh-geometry",
+      "text": "Does a `cargo test -p engine-assets` test show an opt-in recompute replacing authored normals and tangents at the chosen smoothing angle?"
+    },
+    {
+      "done": false,
+      "origin": "geo-mesh-geometry",
+      "text": "Does a physics test show import with collision generation producing both a simple collider and a convex-decomposed collider that a physics query hits, and no collider when disabled?"
+    },
+    {
+      "done": false,
+      "origin": "geo-mesh-geometry",
+      "text": "Does an editor controller test create a box, sphere, cylinder, plane, stairs and arch with chosen parameters through the edt-geometry generators, each saved, reloaded and undone?"
+    },
+    {
+      "done": false,
+      "origin": "geo-mesh-geometry",
+      "text": "Does an egui harness test create each of box, sphere, cylinder, plane, stairs and arch from the mesh geometry panel?"
+    },
+    {
+      "done": false,
+      "origin": "geo-mesh-geometry",
+      "text": "Does a test show degenerate, non-finite and over-limit meshes returning typed errors, with stated vertex and hull-count caps?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-geometry",
+    "edt-shell-registries",
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-edt-geometry",
+  "group": "geo",
+  "id": "geo-mesh-geometry",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes geo-112, geo-111, geo-008. Expects: Coordinate with mesh-levels, which also changes model import output. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs; these are not path conflicts. Primitive entities are built with the generators edt-geometry exposes through crates/engine-project-core/src/rendering3d/geometry.rs; write no second generator. This node owns import-time simple and convex-decomposed collision generation; phy-collision-authoring extends it and edt-mesh-tools only calls it. Generated tangents stay in the imported model (engine-assets); the runtime Mesh has no tangent attribute and this node adds none. Registration lines allowed in: crates/engine-tooling/src/cli/project.rs (import-model options), crates/engine-assets/Cargo.toml and crates/engine-project-core/Cargo.toml (dependency lines).",
+  "paths": [
+    "crates/engine-assets/src/import",
+    "crates/engine-assets/src/import.rs",
+    "crates/engine-editor/src/controller/mesh_geometry.rs",
+    "crates/engine-editor/src/portable/panels/mesh_geometry.rs",
+    "crates/engine-mcp/src/tools/model_import.rs",
+    "crates/engine-project-core/src/model_import",
+    "crates/engine-project-core/src/model_import.rs",
+    "crates/engine-project/tests/physics"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Processes untrusted imported geometry into collision data.",
+  "size": "large",
+  "status": "pending",
+  "title": "Generate mesh tangents and collision, and add primitive shapes",
+  "tree": "edt-geometry"
+}

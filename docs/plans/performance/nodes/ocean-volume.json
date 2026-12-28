@@ -1,0 +1,32 @@
+{
+  "acceptance": [
+    {
+      "done": true,
+      "origin": "ocean-volume",
+      "text": "ocean-path renders without per-pixel grain and a 4K frame is measured before and after."
+    },
+    {
+      "done": true,
+      "origin": "ocean-volume",
+      "text": "Other loading scenes render byte-identical output."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "group": "loading",
+  "id": "ocean-volume",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Merged on main as a3b8b603. Vulkan 11.4 to 12.0 ms, DirectX 12 14.9 ms. Other scenes compared by checksum at 640 by 360.",
+  "paths": [
+    "loading-screen"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "done",
+  "title": "Render the ocean film from light volumes"
+}

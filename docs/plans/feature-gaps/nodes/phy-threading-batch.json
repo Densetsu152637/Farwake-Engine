@@ -1,0 +1,78 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "phy-threading-batch",
+      "text": "Do tests show parallel 2D and 3D rigid stepping (Rapier parallel feature on a rayon pool sized from the engine-cpu plan) and parallel cloth and fluid stepping on engine-cpu pools each matching single-thread results?"
+    },
+    {
+      "done": false,
+      "origin": "phy-threading-batch",
+      "text": "Does a test run with the engine-physics `deterministic` cargo feature show a request for parallel stepping refused with a typed error?"
+    },
+    {
+      "done": false,
+      "origin": "phy-threading-batch",
+      "text": "Does a test show a query batch submitted without blocking the main thread, run off it, and its results collected later?"
+    },
+    {
+      "done": false,
+      "origin": "phy-threading-batch",
+      "text": "Does a test show a query batch returning the same hits as the same queries run one at a time, in 2D and 3D?"
+    },
+    {
+      "done": false,
+      "origin": "phy-threading-batch",
+      "text": "Does a test show physics timings, body, contact and query counts and memory estimates in a status value and as counters in an ast-perf-markers capture?"
+    },
+    {
+      "done": false,
+      "origin": "phy-threading-batch",
+      "text": "Does a test show rigid, cloth and fluid stepping all single-threaded with default settings?"
+    },
+    {
+      "done": false,
+      "origin": "phy-threading-batch",
+      "text": "Does an ignored benchmark report the parallel speed-up for rigid, cloth and fluid stepping?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ast-perf-markers",
+    "phy-body-properties"
+  ],
+  "forest": "F-net-physics-prediction",
+  "group": "phy",
+  "id": "phy-threading-batch",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes phy-020, phy-049, phy-114. Expects: CPU thread pools from engine-cpu; Profiler display from the tooling area; optimisation node timings covers system timing only. Rapier parallel stepping runs on rayon, not on the bevy_tasks pools of engine-cpu; only its thread count comes from the engine-cpu plan. Registration lines allowed in: crates/engine-project-core/src/simulation/physics/descriptors.rs, crates/engine-project/src/simulation/physics.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. Publish physics counters through the ast-perf-markers capture; add no second counter path and draw no overlay. Deterministic mode is the existing `deterministic` cargo feature of engine-physics.",
+  "paths": [
+    "crates/engine-fluids/Cargo.toml",
+    "crates/engine-fluids/src",
+    "crates/engine-physics/Cargo.toml",
+    "crates/engine-physics/src/features/debug/shared.rs",
+    "crates/engine-physics/src/features/queries.rs",
+    "crates/engine-physics/src/world",
+    "crates/engine-physics/src/world.rs",
+    "crates/engine-project-core/src/simulation/physics/settings.rs",
+    "crates/engine-project-sim/Cargo.toml",
+    "crates/engine-project-sim/src/simulation/physics/deformables",
+    "crates/engine-project-sim/src/simulation/physics/mod.rs",
+    "crates/engine-project-sim/src/simulation/physics/pressure.rs",
+    "crates/engine-project-sim/src/simulation/physics/queries.rs",
+    "crates/engine-project-sim/src/simulation/physics/stepping.rs",
+    "crates/engine-xpbd/Cargo.toml",
+    "crates/engine-xpbd/src",
+    "docs/threading.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Run physics on worker threads with batched queries and profiler counters",
+  "tree": "phy-threading-batch"
+}

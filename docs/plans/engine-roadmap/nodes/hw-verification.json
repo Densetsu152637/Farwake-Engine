@@ -22,6 +22,7 @@
     "pending-gate",
     "steam-input-workshop"
   ],
+  "forest": "F-hw-verification",
   "group": "owner-deferred",
   "id": "hw-verification",
   "issues": [],
@@ -36,5 +37,6 @@
   "securityReason": "",
   "size": "minor-set",
   "status": "owner-deferred",
-  "title": "hardware-only and account checks"
+  "title": "hardware-only and account checks",
+  "tree": "hw-verification"
 }

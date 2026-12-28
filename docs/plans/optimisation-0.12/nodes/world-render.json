@@ -17,6 +17,7 @@
     "world-cache",
     "world-workers"
   ],
+  "forest": "F-world-render",
   "group": "world",
   "id": "world-render",
   "issues": [],
@@ -31,5 +32,6 @@
   "securityReason": "",
   "size": "large",
   "status": "pending",
-  "title": "Prepare distant mesh batches in parallel and budget uploads"
+  "title": "Prepare distant mesh batches in parallel and budget uploads",
+  "tree": "world-render"
 }

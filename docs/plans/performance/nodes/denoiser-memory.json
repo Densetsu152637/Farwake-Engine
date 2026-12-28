@@ -1,0 +1,29 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "denoiser-memory",
+      "text": "Bytes allocated at 3840 by 2160 are reported for each signal before and after, with image tests unchanged."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-denoiser-memory",
+  "group": "resolution",
+  "id": "denoiser-memory",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Follow-up from the review of 8a8d8e23: a rejected denoiser shader leaves a noisy image without a message and is rebuilt every frame. Keep the failure, report it once and do not retry each frame. A rejected DLSS composite fails every frame that uses it: consider a fallback to the frame without it.",
+  "paths": [
+    "crates/engine-render-rt/src/denoiser.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Size denoiser targets to their signals",
+  "tree": "denoiser-memory"
+}

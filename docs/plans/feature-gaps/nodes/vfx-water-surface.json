@@ -1,0 +1,64 @@
+{
+  "acceptance": [
+    {
+      "text": "Do GPU tests in `cargo test -p engine-world-render --test gpu_water -- --ignored --test-threads=1` show screen-space reflections of geometry above the water, and environment-map reflection where the screen-space trace misses?",
+      "done": false,
+      "origin": "vfx-water-surface"
+    },
+    {
+      "text": "Do the same GPU tests show light scattering through the water changing with sun direction, and depth absorption still applied?",
+      "done": false,
+      "origin": "vfx-water-surface"
+    },
+    {
+      "text": "Do the same GPU tests show refraction of opaque geometry, transparent meshes and particles below the surface?",
+      "done": false,
+      "origin": "vfx-water-surface"
+    },
+    {
+      "text": "Does a test show fewer vertices at distance without cracks, and an ocean reaching the horizon when the camera moves?",
+      "done": false,
+      "origin": "vfx-water-surface"
+    },
+    {
+      "text": "Does a readback test show no water or underwater effect inside authored exclusion volumes, both a volume moving with a hull and a static cave volume?",
+      "done": false,
+      "origin": "vfx-water-surface"
+    },
+    {
+      "text": "Does a test show sampled water height and buoyancy reporting no water inside an exclusion volume?",
+      "done": false,
+      "origin": "vfx-water-surface"
+    },
+    {
+      "text": "Do existing water bodies keep their current output with the new options off, shown by the existing water tests?",
+      "done": false,
+      "origin": "vfx-water-surface"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-uiu-events-playback",
+  "group": "vfx",
+  "id": "vfx-water-surface",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes vfx-077, vfx-083, vfx-085. Expects: environment map and screen-space reflection inputs from the renderer. This node owns on-screen reflections on water; lit-planar-translucent-reflections reuses them. Registration lines allowed in: crates/engine-world-render/tests/gpu_water.rs (mod line, field defaults), struct field defaults in WaterRenderItem literals (crates/engine-desktop/src/renderer/fog.rs, crates/engine-desktop/tests/gpu_fog.rs, crates/engine-desktop/tests/gpu_clouds.rs).",
+  "paths": [
+    "crates/engine-project-core/src/world/water",
+    "crates/engine-project-world/src/world/water",
+    "crates/engine-world-render/src/water",
+    "docs/world-water.md",
+    "crates/engine-world-render/tests/gpu_water",
+    "crates/engine-world-render/src/water.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Improve water reflections, mesh level of detail, horizon coverage and exclusion volumes",
+  "tree": "vfx-water-interaction"
+}

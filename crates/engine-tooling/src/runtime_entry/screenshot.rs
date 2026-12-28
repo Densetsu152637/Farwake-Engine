@@ -224,15 +224,19 @@ fn render(
         warm_up.materials2d = frame.materials2d.clone();
         renderer.render_scene(&warm_up, &target.view, Some(runtime.app().render_world()))?;
     }
-    renderer.render_scene(&frame, &target.view, Some(runtime.app().render_world()))?;
+    renderer.render_screenshot(&frame, &target.view, Some(runtime.app().render_world()))?;
     publish_status(runtime.app_mut().world_mut(), &renderer);
     // Generated frames before the final real frame, as sibling PNGs.
     let generated = write_generated(&renderer, path)?;
     let pixels = target.read_rgba(&renderer.gpu)?;
     let png = encode_png(&pixels, width, height)?;
     std::fs::write(path, &png)?;
-    Ok(json!({"width": width, "height": height, "bytes": png.len(),
-        "path": path, "adapter": adapter, "ticks": simulated.ticks, "generated_frames": generated}))
+    let mut shot = json!({"width": width, "height": height, "bytes": png.len(),
+        "path": path, "adapter": adapter, "ticks": simulated.ticks, "generated_frames": generated});
+    if let Some(status) = &renderer.pipeline_status().path_tracing {
+        shot["path_tracing"] = json!(status);
+    }
+    Ok(shot)
 }
 
 /// Copies what the renderer did into the world's control resources.

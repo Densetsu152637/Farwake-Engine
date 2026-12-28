@@ -1,0 +1,66 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "lit-editor-tools",
+      "text": "Does an editor harness test list all scene lights in one table and edit them inline with undo?"
+    },
+    {
+      "done": false,
+      "origin": "lit-editor-tools",
+      "text": "Does a GPU readback test show light complexity, cascades, AO buffer, GI buffer, exposure and probe volume views, each selected through the edt-view-modes selector?"
+    },
+    {
+      "done": false,
+      "origin": "lit-editor-tools",
+      "text": "Does an editor harness test create missing sun, sky, atmosphere, cloud and fog settings from one panel and tune each with undo?"
+    },
+    {
+      "done": false,
+      "origin": "lit-editor-tools",
+      "text": "Does an editor harness test pilot a light from its view, commit the transform and undo it?"
+    },
+    {
+      "done": false,
+      "origin": "lit-editor-tools",
+      "text": "Does an editor harness test place a light by positioning its highlight and, separately, its shadow, with undo?"
+    },
+    {
+      "done": false,
+      "origin": "lit-editor-tools",
+      "text": "Is game output unchanged when no debug view is selected, shown by an image comparison test?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-navigation",
+    "edt-shell-registries",
+    "edt-view-modes",
+    "lit-probe-volume",
+    "lit-screen-space",
+    "ren-debug-views"
+  ],
+  "forest": "F-lit-editor-tools",
+  "group": "lit",
+  "id": "lit-editor-tools",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes lit-018, lit-021, lit-099, lit-019. Expects: Editor shell and undo support from the editor area. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/render.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs, crates/engine-render-pipeline/src/feature.rs, crates/engine-render-pipeline/src/shader.rs; these are not path conflicts. The lighting debug views are a pipeline feature in engine-render-pipeline/src/editor_tools.rs that compiles wgsl/editor_tools.wgsl; it reads the AO and GI targets of lit-screen-space and the probe grid of lit-probe-volume. Registration lines allowed in: crates/engine-render-pipeline/src/lib.rs, crates/engine-editor/src/portable/mod.rs. Register the lighting debug views in the edt-view-modes selector; add no second selector. Registration lines allowed in: crates/engine-editor/src/portable/panels/view_modes.rs, crates/engine-project-core/src/rendering3d/view_modes.rs.",
+  "paths": [
+    "crates/engine-editor/src/portable/gizmo.rs",
+    "crates/engine-editor/src/portable/panels/lighting_tools.rs",
+    "crates/engine-editor/src/portable/viewport/lighting_tools.rs",
+    "crates/engine-render-pipeline/src/editor_tools.rs",
+    "crates/engine-render-pipeline/src/overlay.rs",
+    "crates/engine-render-pipeline/src/wgsl/editor_tools.wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a light table, environment panel, lighting debug views and light piloting to the editor",
+  "tree": "lit-editor-tools"
+}

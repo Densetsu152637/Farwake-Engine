@@ -1,0 +1,60 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a mapper test show that enabling a higher priority context consumes a shared control, disabling it restores the lower one, and changing priorities changes which context wins?",
+      "done": false,
+      "origin": "gam-input-actions"
+    },
+    {
+      "text": "Do mapper tests show radial dead zone on stick input, and scale, sensitivity, inversion, response curve and swizzle on keyboard, mouse and gamepad bindings, producing the expected values?",
+      "done": false,
+      "origin": "gam-input-actions"
+    },
+    {
+      "text": "Do mapper tests with a fixed tick show hold, tap, multi-tap and repeat triggers each firing only on its pattern?",
+      "done": false,
+      "origin": "gam-input-actions"
+    },
+    {
+      "text": "Does a mapper test show a chord, a two-key 1D composite and a four-key 2D composite producing the expected action values?",
+      "done": false,
+      "origin": "gam-input-actions"
+    },
+    {
+      "text": "Does a desktop runner test show a context, processor and trigger set on the Runtime changing the runner's action frame?",
+      "done": false,
+      "origin": "gam-input-actions"
+    },
+    {
+      "text": "Do the current input tests show existing binding files and saved rebinding settings loading and behaving unchanged?",
+      "done": false,
+      "origin": "gam-input-actions"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-gam",
+  "group": "gam",
+  "id": "gam-input-actions",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes gam-087, gam-088, gam-089, gam-090. No later node in this plan registers a new module in this node's files. Contexts, processors and triggers set on the Runtime must reach the desktop runner's own ActionMapper, which today syncs only bindings and deadzone.",
+  "paths": [
+    "crates/engine-project-core/src/input",
+    "crates/engine-project-core/src/persistence/mod.rs",
+    "crates/engine-project-core/src/runtime/resources.rs",
+    "crates/engine-project-ui/src/remap_ui.rs",
+    "docs/custom-input.md",
+    "crates/engine-desktop/src/runner/desktop.rs",
+    "crates/engine-desktop/src/runner.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add input contexts, value processors, triggers and composite bindings",
+  "tree": "fnd-script-builtins"
+}

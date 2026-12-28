@@ -1,0 +1,57 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a render extraction test order sprites by sorting layer, order-within-layer, Y axis, a custom sort axis and sorting group, keeping the current order by default?",
+      "done": false,
+      "origin": "geo-2d-drawing"
+    },
+    {
+      "text": "Does a GPU readback test show one sprite visible only inside a mask shape and another visible only outside it?",
+      "done": false,
+      "origin": "geo-2d-drawing"
+    },
+    {
+      "text": "Does a GPU readback test show nine-slice and tiled world sprites keeping corners and borders undistorted at sizes smaller and larger than the source?",
+      "done": false,
+      "origin": "geo-2d-drawing"
+    },
+    {
+      "text": "Does a GPU readback test show fewer draw calls for compatible sprites and for small moving meshes, with pixels identical to the unbatched frame?",
+      "done": false,
+      "origin": "geo-2d-drawing"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-components-split"
+  ],
+  "forest": "F-gam-game-framework",
+  "group": "geo",
+  "id": "geo-2d-drawing",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes geo-095, geo-096, geo-092, geo-036. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs; these are not path conflicts. Masks are a sampled mask texture in the sprite shader; no stencil in engine-render. The new order must survive all three sorts: extraction (runtime/render.rs), painter_order (renderer/sprite/build.rs) and OverlayOrderKey (overlay.rs). Registration lines allowed in (new Draw or OverlayOrderKey field with its default at struct literals): crates/engine-project-core/src/ui_tree/render/painter.rs, crates/engine-project-ui/src/ui_tree/world_panel.rs, crates/engine-project-ui/src/ui_tree/gpu.rs, crates/engine-ui-render/src/sdf_text.rs, crates/engine-desktop/src/interpolation.rs, and existing tests that build these structs.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/sprite",
+    "crates/engine-desktop/src/renderer/sprite.rs",
+    "crates/engine-project-core/src/content/geometry.rs",
+    "crates/engine-project-core/src/schema/components/sprite.rs",
+    "crates/engine-project/src/runtime/render.rs",
+    "crates/engine-project-core/src/runtime/frame.rs",
+    "crates/engine-render-pipeline/src/overlay.rs",
+    "crates/engine-desktop/src/textured.wgsl",
+    "crates/engine-desktop/src/shader.rs",
+    "crates/engine-desktop/src/renderer/material2d.rs",
+    "crates/engine-desktop/src/renderer/cache.rs",
+    "crates/engine-desktop/src/renderer/vertex.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add 2D axis sorting, sprite masks, nine-slice and small-draw batching",
+  "tree": "geo-2d-drawing"
+}

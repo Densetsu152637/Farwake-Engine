@@ -1,0 +1,85 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "wld-sequence-assets",
+      "text": "Does a test show one sequence asset driving two players with different bindings, with inline timelines still accepted?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-assets",
+      "text": "Do tests show a temporary entity existing only during playback, and a runtime rebind to a chosen entity and to the current player each taking effect without restarting?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-assets",
+      "text": "Do named tests show the tick clock as default, an unscaled player advancing at time scale 0 while a default player holds, a manual player moving only on explicit evaluation, and an audio-clock player following the aud-music-timeline DSP clock reading?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-assets",
+      "text": "Does a loopback test show an already connected client following a server-started sequence through play, pause, seek and stop within a stated tolerance, and a late-joining client receiving play state and position?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-assets",
+      "text": "Does a loopback test show a runtime rebind and a temporary cast member driving the corresponding local entities on a connected and a late-joining client, with the temporary entity removed on stop?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-assets",
+      "text": "Does a loopback test show out-of-range playback messages rejected and a client-originated playback state change having no effect on the server?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-assets",
+      "text": "Do tests show a missing sequence asset, a malformed one, a wrong-version one, an over-limit one and a take too long for the timeline limits each refused with a named error?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-assets",
+      "text": "Does a test record two takes of moving actors and cameras during play with ren-take-replay and save them as distinct numbered sequence assets without overwriting, with no second recorder?"
+    },
+    {
+      "done": false,
+      "origin": "wld-sequence-assets",
+      "text": "Does a test replay a saved take within a stated tolerance, then edit a key, save, reload and replay the edited result?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "aud-music-timeline",
+    "fnd-sequencer-tracks-split",
+    "gam-time-timers",
+    "net-replication-objects",
+    "ren-take-replay",
+    "wld-prefab-spawn",
+    "wld-sequence-tracks"
+  ],
+  "forest": "F-wld-sequence-assets",
+  "group": "wld",
+  "id": "wld-sequence-assets",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes wld-045, wld-056, wld-057, wld-118, wld-116, wld-089. Expects: Networking: a server-authoritative replicated channel for playback state.; Audio: a DSP clock reading for the optional audio time source.. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-core/src/schema/model.rs, crates/engine-sequencer/src/lib.rs; these are not path conflicts. Unscaled time is defined by gam-time-timers. Temporary entities are spawned and despawned through wld-prefab-spawn. Registration lines allowed in: crates/engine-project-core/src/catalog.rs, crates/engine-project-core/src/schema/project.rs (asset kind entry and validation arm), crates/engine-project-core/src/content/loaders.rs, crates/engine-project/src/runtime/lifecycle.rs. Record through the ren-take-replay take capture and convert the take into a sequence asset; add no second recorder. Replicate playback state through the net-replication-objects registered-component path. The take-to-asset conversion lives in crates/engine-project/src/runtime/take_sequence.rs; an additive module hook line is allowed in crates/engine-project/src/runtime/mod.rs.",
+  "paths": [
+    "crates/engine-project-core/src/schema/sequence_assets.rs",
+    "crates/engine-project-core/src/sequencer",
+    "crates/engine-project-net/src/networking",
+    "crates/engine-project-world/src/sequencer",
+    "crates/engine-project-world/src/sequencer.rs",
+    "crates/engine-project/src/runtime/take_sequence.rs",
+    "crates/engine-sequencer/src/sequence_assets.rs",
+    "crates/engine-sequencer/src/timeline.rs",
+    "docs/cinematics.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses project-supplied sequence assets and recorded takes, and replicated playback state from network messages.",
+  "size": "large",
+  "status": "pending",
+  "title": "Make sequences reusable assets with dynamic cast, clocks, recording and replication",
+  "tree": "wld-sequence-assets"
+}

@@ -101,8 +101,9 @@ roughness floor to bound the specular singularity. Every light of the view
 (clustered for local lights) contributes through `engine::lighting`. Direct lighting is linear;
 RGBA8 sRGB targets encode output. Values above the target range clip. Ambient is
 a simple diffuse term, not environment-map lighting or global illumination.
-There is no HDR tone mapper, IBL, clear coat, transmission or multi-scattering
-compensation in this shader.
+For direct dielectric highlights and fabric response, see
+[clear coat and sheen](#clear-coat-and-sheen). Environment lighting is handled
+by the [indirect material path](rendering-indirect.md).
 
 Base-color textures decode as sRGB, multiplied by linear vertex color and tint.
 Metallic-roughness data uses **B for metalness and G for roughness**, multiplied
@@ -146,9 +147,9 @@ supplied by another tool. Details and limits are in
 [indirect lighting](rendering-indirect.md#supplied-lightmaps-uv2).
 
 The model importer maps glTF base-color, metallic/roughness factors and textures,
-normal textures/scale and source normals into renderable assets. These textures
+normal textures/scale, source normals, emissive and occlusion properties into renderable assets. These textures
 must share UV set 0 or 1; conflicting sets are rejected rather than remapped
-silently. Emissive, occlusion, alpha-mask/cutoff, sampler modes and material
+silently. Sampler modes and material
 extensions remain preserved in the model asset but are not implemented by this
 material shader. The import warning reports these limits.
 
@@ -156,6 +157,194 @@ The model and texture-channel conventions follow the
 [Khronos glTF 2.0 specification, materials and Appendix B](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#materials)
 (accessed 2026-10-24). This renderer implements the specified base BRDF components;
 it does not claim complete glTF rendering conformance.
+
+## Glass
+
+For a tinted window use a built-in lit `MeshMaterial` with `transparent: true`,
+zero metallic and no alpha cutoff. For example, one metre of this material
+transmits twice as much red as green before the Fresnel reflection.
+
+```json
+{
+  "transparent": true,
+  "roughness": 0.12,
+  "glass": {
+    "transmission": 1.0,
+    "ior": 1.5,
+    "thickness": 1.0,
+    "absorption": [0.0, 0.693147, 1.386294],
+    "quality": "refract"
+  }
+}
+```
+
+Transmission ranges from 0 to 1 and defaults to 0, which bypasses glass on
+both opaque and blended draws. Index of refraction ranges from 1 to 3
+(default 1.5). Thickness in metres and the three linear absorption coefficients
+per metre range from 0 to 10000. Defaults are 0.1 metres and no absorption.
+Keep tint alpha at 1 for a whole pane. Base texture, vertex and tint alpha
+control area coverage separately from transmission.
+
+The shaded normal bends a ray into a parallel slab. Its path length scales
+Beer-Lambert attenuation, `exp(-absorption × distance)`. The remaining
+diffuse term fades with transmission. A ratio of view-angle Schlick Fresnel
+terms adapts the existing dielectric reflection to the authored index. This
+is an approximation, especially at grazing angles. Roughness shapes the
+reflected highlight. Transmitted images stay sharp. Emission stays separate.
+
+- `refract` (default) projects the slab exit into a single snapshot of HDR
+  scene color and depth after opaque effects, before transparent rendering.
+  A nearest sample outside the view or in front of the pane falls back to the
+  undistorted pixel. Background sky and opaque surfaces are visible. Another
+  transparent surface never enters this snapshot. The depth-tested pane
+  follows ordinary transparent sorting without depth, shadow or motion writes.
+- `blend` uses ordinary straight-alpha blending with a single factor.
+  It keeps reflection and uses average RGB transmittance, so it cannot
+  displace the scene or filter background channels independently. Choose
+  it for low budgets. It is automatic below eight fragment storage bindings,
+  without depth-to-buffer copy support, or above the snapshot size limit.
+
+At 1920 × 1080 both modes add zero render passes, geometry, material texture
+samples or persistent textures. Blend adds no frame-sized memory or copies.
+Refraction copies two planes once per active view per frame. The reusable
+snapshot costs 24,883,200 bytes for RGBA16F and Depth32F, released on the
+next prepared frame without refracting glass. Each refracted fragment reads
+one packed color and at most one depth. Rows align to 256 bytes independently.
+The buffer is limited to the smallest of 128 MiB, the device buffer limit
+and its storage binding limit. Supported views without a snapshot bind a
+four-byte placeholder. The per-material uniform grows by 32 bytes before
+alignment. These counts describe the layout. Timing depends on the device and scene.
+
+Explicit Rust `MeshMaterial` and `MaterialParams` literals can set `glass: None`
+for existing behavior. This is a mesh authoring control. It does not import
+glTF transmission extensions or trace offscreen objects.
+
+## Clear coat and sheen
+
+Use `MeshMaterial.layers` on a built-in lit mesh. For example, this lacquered
+fabric has a neutral highlight above a warm grazing sheen.
+
+```json
+{
+  "layers": {
+    "clear_coat": 0.65,
+    "coat_roughness": 0.25,
+    "sheen": 0.4,
+    "sheen_tint": [1.0, 0.35, 0.15]
+  }
+}
+```
+
+All values are finite in [0, 1]. The two weights default to zero, coat
+roughness to 0.2 and linear tint to white. Omitting the block or setting both
+weights to zero uses the original lighting calculation. Unlit meshes, custom
+shaders and sprites ignore the block.
+
+These are direct-light approximations using the shaded normal, existing
+shadow visibility and light selection. They do not add a second environment
+lookup, alter baked lighting, or dim emission.
+
+- The fabric lobe brightens when both the viewer and the light graze the
+  surface. For direction `d`, let `g(d) = (1 - clamp(N·d, 0, 1))²`. The
+  lobe is `sheen × tint × 6/π × g(view) × g(light)`. The cosine-weighted
+  integral of `g(light)` is π/6. Reserving the larger directional weight
+  from the substrate bounds how much reflected energy the fabric can add.
+- The outer dielectric uses a neutral Smith GGX lobe. Its Schlick reflectance
+  starts at 4%. Reflection uses the smallest of the view, light and
+  half-vector Fresnel factors, while the base loses the larger view/light
+  share. This conservative approximation can darken the base at grazing
+  angles. Roughness is independent of the underlying material. GGX alpha is
+  at least 0.02, even at zero roughness, and widens for area emitters.
+
+At 1920 × 1080, enabling either layer adds arithmetic per incident light,
+zero passes, zero texture samples, zero transient GPU bytes, no geometry and
+no persistent textures. The material uniform grows by 32 bytes before alignment
+even when disabled. For lower cost, omit the block or enable just one lobe.
+Rust `MeshMaterial` and `MaterialParams` literals can use `layers: None`.
+For the native WGSL layout see the [material contract](rendering-architecture.md#material-shader-contract).
+
+## Emission and occlusion
+
+A built-in 3D `MeshMaterial` can make a sign glow in darkness and darken
+recesses under ambient lighting. For example, use these fields together.
+
+```json
+{
+  "emissive": [2.0, 0.5, 0.25],
+  "emissive_texture": "sign-lights",
+  "occlusion_texture": "sign-ao",
+  "occlusion_strength": 0.75
+}
+```
+
+- `emissive` is linear RGB (0 to 65504 per channel, default black). The renderer
+  multiplies it by the sRGB-decoded emission image or white when absent, then
+  adds it independently of base tint, direct illumination and shadows. It
+  also works on unlit meshes. It does not illuminate other objects.
+- The occlusion map multiplies indirect light by
+  `1 + occlusion_strength * (red - 1)`. Red is linear. Strength defaults to 1
+  and ranges from 0 to 1. Missing maps leave lighting unchanged. This affects
+  ambient, probe, lightmap and environment terms, including the fallback
+  specular used by SSR. Direct lighting, emission and unlit color stay intact.
+  The separate metallic-roughness red channel remains available for thickness.
+- Reimport glTF assets to apply `emissiveFactor`, `emissiveTexture` and
+  `occlusionTexture` with its strength. All material textures share one UV
+  set. Unsupported, missing or conflicting UVs for these maps fail import.
+  HDR emission above 1 can be authored after import. glTF extension-specific
+  intensity multipliers are outside this path. Use catalog textures with
+  nearest sampling and clamp addressing. The maps remain resident at full
+  resolution outside the optional mip cache. Sprites ignore these properties.
+  Custom mesh shaders and graphs cannot combine with these built-in controls.
+
+At 1920 × 1080 the feature adds zero passes, zero transient GPU target bytes
+and zero geometry. With SSR off, each shaded fragment needs at most two
+additional texel reads (one per map). The optional SSR surface pass reads
+occlusion once more to match the fallback specular. Constant emission needs
+no map read. The per-material uniform grows by 16 bytes before alignment.
+
+Each distinct packed map takes `8 + width * height * 4` persistent GPU bytes.
+An image shared between emission and occlusion uses a single buffer. Using
+it also as a regular texture requires separate texture storage. One 12-byte
+neutral buffer is shared. Map dimensions must fit the device 2D texture limit
+and the byte count must fit both `max_storage_buffer_binding_size` and
+`max_buffer_size` (a 4096² map fits a 128 MiB binding, an 8192² map does not).
+Devices with fewer than seven fragment storage bindings keep ordinary materials
+and constant emission. Mapped uploads return an error there. Omit the maps
+or reduce their size to lower memory use.
+
+Rust callers using explicit `MeshMaterial` or `MaterialParams` literals should
+add `emissive: [0.0; 3]` and `occlusion_strength: 1.0`. `MeshMaterial` and
+`MeshDraw3D` also take `emissive_texture` and `occlusion_texture` (default
+`None`). Native `SceneMesh` takes `emissive_map` and `occlusion_map` as optional
+`GpuMaterialMap::rgba8` uploads.
+
+## Alpha cutouts
+
+For a leaf card, set `"MeshMaterial": {"texture": "leaf", "alpha_cutoff": 0.5}`.
+Built-in lit and unlit meshes discard fragments when base texture alpha × vertex
+alpha × tint alpha is below the cutoff. Missing textures contribute 1. Equality
+survives and writes opaque color and depth. The threshold must be finite and in
+[0, 1]. glTF `MASK` supplies the same field (default 0.5). Reimport existing
+prefabs to apply it. Omit the field for ordinary opaque or transparent materials.
+Combining a cutoff with `transparent` or a custom shader is an error. Sprites
+ignore the field. Explicit Rust `MeshMaterial` and `MaterialParams` literals need
+`alpha_cutoff: None` for the old behavior. Custom WGSL bindings are unchanged.
+
+Shadow maps, motion vectors, normals and indirect visibility diagnostics use
+the same test. A cutout cannot serve as a solid Hi-Z occluder, even when marked.
+This may increase surviving draws. A cutout casting shadows forces direct shadow
+draws and invalidates the static atlas, including for the first solid frame
+afterwards. The raster test does not cut holes in
+collision geometry, offline lightmap baking or ray-query geometry.
+
+At 1920 × 1080 the incremental cost is zero passes, zero transient GPU target
+bytes and zero extra geometry. Color reuses its base sample. Each enabled
+auxiliary pass above adds one base sample per cutout fragment (per shadow view
+for shadows). The threshold occupies existing uniform padding. Bind groups
+reference the existing textures and uniforms. Solid draws share an unused
+160-byte persistent buffer for compatible layouts and skip auxiliary texture
+sampling. A new RGBA8 base image costs four persistent bytes per texel at mip
+zero. For cheaper foliage, disable shadow casting or use ordinary opaque geometry.
 
 ## Shadows
 

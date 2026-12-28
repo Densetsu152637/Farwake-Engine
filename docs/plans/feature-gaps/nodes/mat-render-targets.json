@@ -1,0 +1,80 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a GPU test show a camera with a texture target rendering a second view that a mesh material samples, with feedback loops and view count bounded?",
+      "done": false,
+      "origin": "mat-render-targets"
+    },
+    {
+      "text": "Does a GPU readback test show a render feature registered on the stock runner drawing into a named stream texture that a mesh material then samples?",
+      "done": false,
+      "origin": "mat-render-targets"
+    },
+    {
+      "text": "Does a named GPU readback test show both a graph script and a text script drawing a rectangle, a circle, a line and a material-shaded quad into a texture, with earlier contents kept across frames unless cleared?",
+      "done": false,
+      "origin": "mat-render-targets"
+    },
+    {
+      "text": "Does a non-blocking readback test show a native game call receiving correct RGBA8 and RGBA16F data without stalling the frame?",
+      "done": false,
+      "origin": "mat-render-targets"
+    },
+    {
+      "text": "Does a rejection test show an oversized target, more targets than allowed, more draws than the per-frame budget and too many pending readbacks each refused with a named error against stated caps that project data cannot raise?",
+      "done": false,
+      "origin": "mat-render-targets"
+    },
+    {
+      "text": "Does a test show the script drawing built-ins refused under default capabilities?",
+      "done": false,
+      "origin": "mat-render-targets"
+    },
+    {
+      "text": "Does a pass-count test show scenes without capture cameras or texture draws running the same number of passes as before?",
+      "done": false,
+      "origin": "mat-render-targets"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-components-split",
+    "fnd-scene3d-split",
+    "fnd-scene-extract",
+    "fnd-script-builtins"
+  ],
+  "forest": "F-mat-render-targets",
+  "group": "mat",
+  "id": "mat-render-targets",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes mat-096, mat-097, mat-098, mat-105. Script draw requests reach the renderer through the scene frame; the drawing itself goes in engine-desktop/src/renderer/render_targets.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/mod.rs",
+    "crates/engine-desktop/src/renderer/render.rs",
+    "crates/engine-desktop/src/renderer/render_targets.rs",
+    "crates/engine-desktop/src/renderer/scene3d/upload.rs",
+    "crates/engine-desktop/src/runner.rs",
+    "crates/engine-project-core/src/rendering3d/camera.rs",
+    "crates/engine-project-core/src/rendering3d/frame.rs",
+    "crates/engine-project-core/src/rendering3d/streams.rs",
+    "crates/engine-project-core/src/schema/components",
+    "crates/engine-project-core/src/schema/docs.rs",
+    "crates/engine-project-core/src/scripting",
+    "crates/engine-project-logic/src/scripting",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/camera.rs",
+    "crates/engine-render-pipeline/src/context.rs",
+    "crates/engine-render-pipeline/src/readback.rs",
+    "crates/engine-render-pipeline/src/streams.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds script-reachable GPU drawing and render targets, which need size and count limits and a capability grant against hostile project scripts.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add camera capture, render-to-texture and async readback for games",
+  "tree": "mat-render-targets"
+}

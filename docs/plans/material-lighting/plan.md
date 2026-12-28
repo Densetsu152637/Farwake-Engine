@@ -5,15 +5,15 @@
 
 ## Overview
 
-Nodes: 6. Revision: 1.
+Nodes: 6. Revision: 3.
 
 | Status | Nodes |
 | ------ | ----- |
-| pending | 4 |
+| pending | 0 |
 | in progress | 1 |
 | in review | 0 |
 | blocked | 0 |
-| done | 1 |
+| done | 5 |
 | owner-deferred | 0 |
 
 Open gates: none.
@@ -22,21 +22,21 @@ Open gates: none.
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| alpha | Render authored and imported alpha cutouts | pr | large | in progress | none |  |  |
+| alpha | Render authored and imported alpha cutouts | pr | large | done | none |  |  |
 
 ## surface
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| glass | Transmit and refract the lit scene through glass | pr | large | pending | layers |  |  |
-| layers | Layer dielectric clear coat and fabric sheen | pr | large | pending | maps |  |  |
-| maps | Render emissive and occlusion maps | pr | large | pending | alpha |  |  |
+| glass | Transmit and refract the lit scene through glass | pr | large | done | layers |  |  |
+| layers | Layer dielectric clear coat and fabric sheen | pr | large | done | maps |  |  |
+| maps | Render emissive and occlusion maps | pr | large | done | alpha |  |  |
 
 ## diffusion
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| geometry | Derive thickness and constrain scattering near folds | pr | large | pending | glass |  |  |
+| geometry | Derive thickness and constrain scattering near folds | pr | large | in progress | glass |  |  |
 
 ## branding
 
@@ -59,7 +59,7 @@ graph TD
   n5 --> n4
   n0 --> n5
   classDef done fill:#d4f4d4
-  class n3 done
+  class n0,n2,n3,n4,n5 done
 ```
 
 ## Nodes
@@ -69,7 +69,7 @@ graph TD
 - Group: visibility
 - Kind: pr
 - Size: large
-- Status: in progress
+- Status: done
 - Security: no
 - Depends on: none
 - Aliases: none
@@ -79,17 +79,18 @@ graph TD
 - Issues: none
 
 > See release.md for scope and verification.
+> 15ddc22a and 95c5eb19. Mask import and shader checks, software and native GPU readback, 7-frame shadow invalidation. Review passed.
 
 Acceptance:
-- [ ] Apply glTF MASK cutoff to textured opacity including tint, validate thresholds and preserve opaque and blend modes.
-- [ ] Test matching visible pixels, depth and shadows. Protect motion and culling from solid proxy silhouettes.
+- [x] Apply glTF MASK cutoff to textured opacity including tint, validate thresholds and preserve opaque and blend modes.
+- [x] Test matching visible pixels, depth and shadows. Protect motion and culling from solid proxy silhouettes.
 
 ### geometry: Derive thickness and constrain scattering near folds
 
 - Group: diffusion
 - Kind: pr
 - Size: large
-- Status: pending
+- Status: in progress
 - Security: no
 - Depends on: `glass`
 - Aliases: none
@@ -109,7 +110,7 @@ Acceptance:
 - Group: surface
 - Kind: pr
 - Size: large
-- Status: pending
+- Status: done
 - Security: no
 - Depends on: `layers`
 - Aliases: none
@@ -119,10 +120,11 @@ Acceptance:
 - Issues: none
 
 > See release.md for scope and verification.
+> e499b817. Two software GPU readbacks, budget, extraction and shader tests passed. Independent review passed.
 
 Acceptance:
-- [ ] Support controllable transmission, IOR, thickness and absorption with reflected light. Sample an opaque scene snapshot safely without self feedback.
-- [ ] Test opaque background displacement, edge behavior, tint and zero effect parity. Bound resources and expose a cheaper fallback.
+- [x] Support controllable transmission, IOR, thickness and absorption with reflected light. Sample an opaque scene snapshot safely without self feedback.
+- [x] Test opaque background displacement, edge behavior, tint and zero effect parity. Bound resources and expose a cheaper fallback.
 
 ### intro: Reuse sky lighting for the mirrored ocean
 
@@ -149,7 +151,7 @@ Acceptance:
 - Group: surface
 - Kind: pr
 - Size: large
-- Status: pending
+- Status: done
 - Security: no
 - Depends on: `maps`
 - Aliases: none
@@ -159,17 +161,18 @@ Acceptance:
 - Issues: none
 
 > See release.md for scope and verification.
+> 55ae699c. 17 authoring, shader and software Vulkan tests passed. Direct light only. Independent review passed.
 
 Acceptance:
-- [ ] Expose bounded energy-aware clear coat, roughness and tinted grazing sheen. Preserve default materials, light and shadow behavior.
-- [ ] Test grazing and frontal response, extreme roughness, zero-weight parity and optional cost.
+- [x] Expose bounded energy-aware clear coat, roughness and tinted grazing sheen. Preserve default materials, light and shadow behavior.
+- [x] Test grazing and frontal response, extreme roughness, zero-weight parity and optional cost.
 
 ### maps: Render emissive and occlusion maps
 
 - Group: surface
 - Kind: pr
 - Size: large
-- Status: pending
+- Status: done
 - Security: no
 - Depends on: `alpha`
 - Aliases: none
@@ -179,7 +182,8 @@ Acceptance:
 - Issues: none
 
 > See release.md for scope and verification.
+> ae72d006 verified. 29 tests including sRGB emission, AO and direct parity. Independent review passed.
 
 Acceptance:
-- [ ] Carry emissive factor, sRGB emission, linear occlusion and strength through import, editing, extraction and rendering.
-- [ ] Verify emission without direct light and occlusion on indirect lighting only. Keep existing material layouts within supported limits.
+- [x] Carry emissive factor, sRGB emission, linear occlusion and strength through import, editing, extraction and rendering.
+- [x] Verify emission without direct light and occlusion on indirect lighting only. Keep existing material layouts within supported limits.

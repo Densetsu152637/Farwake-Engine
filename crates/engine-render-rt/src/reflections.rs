@@ -104,7 +104,7 @@ impl ReflectionKernel {
             &[&core.scene_layout, &layout],
             wgsl::reflections_source(),
             "reflections",
-        );
+        )?;
         Ok(Self {
             core,
             pipeline,

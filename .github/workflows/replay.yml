@@ -3,7 +3,7 @@ name: CPU replay evidence
 on:
   workflow_dispatch:
   pull_request:
-    branches: ['train/**', main]
+    branches: [main]
     paths:
       - .github/workflows/replay.yml
       - crates/engine-replay/**

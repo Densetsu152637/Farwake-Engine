@@ -1,0 +1,57 @@
+{
+  "acceptance": [
+    {
+      "text": "Do runner tests show game code receiving suspend, resume, focus lost and gained, low-memory and terminating events in order?",
+      "done": false,
+      "origin": "plt-app-lifecycle"
+    },
+    {
+      "text": "Does a runner test show a registered close handler vetoing a window close request, a registered handler that allows it letting the window close, and the window closing as today with no handler?",
+      "done": false,
+      "origin": "plt-app-lifecycle"
+    },
+    {
+      "text": "Does a pacing test with an injected clock show a runtime-set frame cap holding the target rate with VSync off and with VSync on (never above the cap), inline and on the render thread, with the fixed tick rate unchanged?",
+      "done": false,
+      "origin": "plt-app-lifecycle"
+    },
+    {
+      "text": "Does a test with frame generation simulated as active show the cap limiting rendered frames independently of the existing frame_generation_fps output cap, which keeps its behaviour?",
+      "done": false,
+      "origin": "plt-app-lifecycle"
+    },
+    {
+      "text": "Does a pacing test show the frame rate uncapped by default?",
+      "done": false,
+      "origin": "plt-app-lifecycle"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-plt-app-lifecycle",
+  "group": "plt",
+  "id": "plt-app-lifecycle",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes plt-120, plt-124, ren-111. The general cap limits rendered frames; DlssConfig::frame_generation_fps (crates/engine-desktop/src/dlss.rs) stays the separate cap on presents during Frame Generation.",
+  "paths": [
+    "crates/engine-desktop/src/pacing.rs",
+    "crates/engine-desktop/src/runner/desktop",
+    "crates/engine-desktop/src/runner/desktop.rs",
+    "crates/engine-desktop/src/runner/render_thread.rs",
+    "crates/engine-desktop/src/runner/timing.rs",
+    "crates/engine-desktop/src/window.rs",
+    "crates/engine-project-core/src/events.rs",
+    "docs/platforms.md",
+    "docs/rendering3d.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Deliver application lifecycle events, a close veto and a frame rate cap",
+  "tree": "plt-app-lifecycle"
+}

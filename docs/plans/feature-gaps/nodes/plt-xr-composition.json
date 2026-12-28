@@ -1,0 +1,75 @@
+{
+  "acceptance": [
+    {
+      "text": "Do fake-session tests show depth layers with eye depth swapchains, the hidden-area mesh and the refresh rate request used only when the runtime reports each matching extension, with quad layers (core OpenXR) available without one?",
+      "done": false,
+      "origin": "plt-xr-composition"
+    },
+    {
+      "text": "Does an offscreen GPU test show the eye depth image submitted for each eye holding the scene depth of that eye?",
+      "done": false,
+      "origin": "plt-xr-composition"
+    },
+    {
+      "text": "Does a fake-session test show a game creating a quad layer with its own content, size and pose, updating it with video frames, and seeing it in the submitted frame?",
+      "done": false,
+      "origin": "plt-xr-composition"
+    },
+    {
+      "text": "Does an offscreen GPU test show pixels inside a given hidden-area mesh being skipped by the scene passes?",
+      "done": false,
+      "origin": "plt-xr-composition"
+    },
+    {
+      "text": "Do fake-runtime tests show refresh rates and environment blend modes listed and requested, with a structured unsupported result otherwise?",
+      "done": false,
+      "origin": "plt-xr-composition"
+    },
+    {
+      "text": "Does an offscreen GPU test show that with alpha or additive blend selected the submitted eye image keeps uncovered pixels transparent or black respectively?",
+      "done": false,
+      "origin": "plt-xr-composition"
+    },
+    {
+      "text": "Does a fake-session test show one opaque projection layer submitted as today with defaults?",
+      "done": false,
+      "origin": "plt-xr-composition"
+    },
+    {
+      "text": "Does new unsafe code stay in named audited engine-xr modules with SAFETY comments, with a fake-runtime test bounds-checking runtime-returned mesh counts and indices?",
+      "done": false,
+      "origin": "plt-xr-composition"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "plt-xr-host"
+  ],
+  "forest": "F-edt-view-modes",
+  "group": "plt",
+  "id": "plt-xr-composition",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes plt-064, plt-066, plt-067, plt-068, plt-130. Expects: Live headset checks stay with roadmap node hw-verification.. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/renderer/scene3d.rs; these are not path conflicts. Implement hidden-area masking and depth export as render features registered from renderer/xr_composition.rs (write near depth after the depth clear; copy scene depth out after the opaque passes). Do not change EyeTarget's existing fields.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/xr_composition.rs",
+    "crates/engine-xr/src/render.rs",
+    "crates/engine-xr/src/runtime.rs",
+    "crates/engine-xr/src/session.rs",
+    "crates/engine-xr/src/session/live",
+    "docs/xr.md",
+    "crates/engine-desktop/src/renderer/xr_host.rs",
+    "crates/engine-desktop/src/runner/xr_host.rs",
+    "crates/engine-xr/src/lib.rs",
+    "crates/engine-xr/src/vulkan.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds OpenXR and Vulkan FFI and consumes runtime-returned mesh data.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add compositor quad layers, hidden-area masking, depth submission, refresh rate and blend mode",
+  "tree": "plt-xr-composition"
+}

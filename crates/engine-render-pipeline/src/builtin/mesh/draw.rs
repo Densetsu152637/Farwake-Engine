@@ -22,10 +22,13 @@ impl MeshRenderer {
             .indirect_output
             .as_ref()
             .context("the view has no compacted camera draws")?;
-        pass.set_pipeline(&self.diagnostic);
         pass.set_bind_group(0, view, &[]);
-        for index in 0..output.batches.len() {
-            output.draw_batch(pass, index)?;
+        for (batch, segments) in state.opaque.iter().zip(&state.indirect_ranges) {
+            let pipelines = self.coverage(pass, state, batch);
+            pass.set_pipeline(&pipelines.diagnostic);
+            for index in segments.clone() {
+                output.draw_batch(pass, index)?;
+            }
         }
         Ok(())
     }
@@ -81,7 +84,8 @@ impl MeshRenderer {
         let Some((_, _, instances)) = &state.instances else {
             return stats;
         };
-        pass.set_pipeline(&self.occluder_depth);
+        pass.set_pipeline(&self.solid.occluder_depth);
+        pass.set_bind_group(2, &self.solid_group, &[]);
         pass.set_bind_group(0, view, &[]);
         pass.set_bind_group(3, instances, &[]);
         for (mesh, index) in &state.occluders {
@@ -152,7 +156,7 @@ impl MeshRenderer {
                 current = Some(key);
             }
             self.bind_batch_material(pass, state, params, batch);
-            if batch.lightmapped {
+            if batch.second_stream {
                 batch.mesh.bind_uv2(pass);
             }
             // Reconstruction precedes Hi-Z compaction, like the normal prepass.
@@ -203,7 +207,7 @@ impl MeshRenderer {
                 current = Some(batch.program);
             }
             self.bind_batch_material(pass, state, params, batch);
-            if batch.lightmapped {
+            if batch.second_stream {
                 batch.mesh.bind_uv2(pass);
             }
             batch.mesh.draw(pass, batch.instances.clone());
@@ -270,21 +274,24 @@ impl MeshRenderer {
         let Some((_, _, instances)) = &state.instances else {
             return stats;
         };
-        pass.set_pipeline(&self.shadow);
         pass.set_bind_group(0, view, &[]);
         pass.set_bind_group(1, &self.shadow_index.1, &[offset]);
         pass.set_bind_group(3, instances, &[]);
         if let Some(shadows) = &state.shadow_base {
-            for (mesh, index) in shadows {
+            for (mesh, index, batch) in shadows {
                 if visible.as_ref().is_some_and(|keep| !keep(*index)) {
                     continue;
                 }
+                let pipelines = self.coverage(pass, state, &state.opaque[*batch]);
+                pass.set_pipeline(&pipelines.shadow);
                 mesh.draw(pass, *index..*index + 1);
                 stats.draw_calls += 1;
                 stats.instances += 1;
             }
         } else {
             for batch in state.opaque.iter().filter(|b| b.casts) {
+                let pipelines = self.coverage(pass, state, batch);
+                pass.set_pipeline(&pipelines.shadow);
                 let mut draw = |range: std::ops::Range<u32>| {
                     stats.draw_calls += 1;
                     stats.instances += range.len();
@@ -311,24 +318,28 @@ impl MeshRenderer {
         let Some((_, _, instances)) = &state.instances else {
             return stats;
         };
-        pass.set_pipeline(if normals { &self.normals } else { &self.motion });
         pass.set_bind_group(0, view, &[]);
         pass.set_bind_group(3, instances, &[]);
         for batch in &state.opaque {
+            let pipelines = self.coverage(pass, state, batch);
+            pass.set_pipeline(if normals {
+                &pipelines.normals
+            } else {
+                &pipelines.motion
+            });
             stats.instances += batch.instances.len();
             if !normals && let Some((_, current)) = &batch.mesh.motion {
                 // Shared current geometry may have distinct prior poses per instance.
                 for index in batch.instances.clone() {
                     if let Some(previous) = state.prior_vertices.get(&index) {
-                        pass.set_pipeline(&self.deformed);
+                        pass.set_pipeline(&pipelines.deformed);
                         pass.set_vertex_buffer(1, previous.slice(..));
                     } else {
-                        pass.set_pipeline(&self.reset_motion);
+                        pass.set_pipeline(&pipelines.reset_motion);
                     }
                     batch.mesh.draw_vertices(pass, index..index + 1, current);
                     stats.draw_calls += 1;
                 }
-                pass.set_pipeline(&self.motion);
             } else {
                 batch.mesh.draw(pass, batch.instances.clone());
                 stats.draw_calls += 1;

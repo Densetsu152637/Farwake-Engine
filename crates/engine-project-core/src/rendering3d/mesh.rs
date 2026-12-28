@@ -186,6 +186,8 @@ pub enum SubsurfaceQuality {
     Low,
     /// Twelve off-center samples per light.
     High,
+    /// Four taps constrained by a baked closed mesh and measured thickness.
+    Geometry,
 }
 
 /// Local diffusion of direct light in the built-in 3D material.
@@ -224,8 +226,94 @@ impl Subsurface {
         self.distance.into_iter().all(|v| (0.0..=1.0).contains(&v))
             && self.tint.into_iter().all(|v| (0.0..=1.0).contains(&v))
             && (0.0..=1.0).contains(&self.strength)
+            && (self.quality != SubsurfaceQuality::Geometry || self.thickness.is_none())
             && self.thickness.is_none_or(|v| (0.0..=1.0).contains(&v))
             && (!self.thickness_from_red || (mapped && self.thickness.is_some()))
+    }
+}
+
+/// Cost of transmitting the opaque scene.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GlassQuality {
+    /// Ordinary alpha blending, no scene copy.
+    Blend,
+    /// Refract an opaque colour and depth snapshot when supported.
+    #[default]
+    Refract,
+}
+
+/// Built-in lit transparent mesh. Distances are in metres.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Glass {
+    /// Transmitted fraction in 0..=1. Zero bypasses glass.
+    pub transmission: f32,
+    /// Index of refraction in 1..=3.
+    pub ior: f32,
+    /// Slab thickness in 0..=10000 metres.
+    pub thickness: f32,
+    /// Linear RGB absorption coefficients per metre in 0..=10000.
+    pub absorption: [f32; 3],
+    /// Refraction or ordinary blending.
+    pub quality: GlassQuality,
+}
+
+impl Default for Glass {
+    fn default() -> Self {
+        Self {
+            transmission: 0.0,
+            ior: 1.5,
+            thickness: 0.1,
+            absorption: [0.0; 3],
+            quality: GlassQuality::Refract,
+        }
+    }
+}
+
+impl Glass {
+    fn valid(self) -> bool {
+        (0.0..=1.0).contains(&self.transmission)
+            && (1.0..=3.0).contains(&self.ior)
+            && self
+                .absorption
+                .into_iter()
+                .chain([self.thickness])
+                .all(|v| (0.0..=10000.0).contains(&v))
+    }
+}
+
+/// Optional direct-light surface layers, all channels in 0..=1.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct MaterialLayers {
+    /// Strength of the dielectric top layer.
+    pub clear_coat: f32,
+    /// Perceptual roughness of the coat, independent of the base.
+    pub coat_roughness: f32,
+    /// Strength of the grazing fabric lobe beneath the coat.
+    pub sheen: f32,
+    /// Linear fabric colour.
+    pub sheen_tint: [f32; 3],
+}
+
+impl Default for MaterialLayers {
+    fn default() -> Self {
+        Self {
+            clear_coat: 0.0,
+            coat_roughness: 0.2,
+            sheen: 0.0,
+            sheen_tint: [1.0; 3],
+        }
+    }
+}
+
+impl MaterialLayers {
+    fn valid(self) -> bool {
+        self.sheen_tint
+            .into_iter()
+            .chain([self.clear_coat, self.coat_roughness, self.sheen])
+            .all(|v| (0.0..=1.0).contains(&v))
     }
 }
 
@@ -243,6 +331,24 @@ pub struct MeshMaterial {
     pub metallic_roughness_texture: Option<String>,
     /// Normal map asset.
     pub normal_texture: Option<String>,
+    /// Linear RGB radiance multiplier. Defaults to black.
+    #[serde(skip_serializing_if = "no_emission")]
+    pub emissive: [f32; 3],
+    /// sRGB emission texture asset.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub emissive_texture: Option<String>,
+    /// Linear red-channel ambient occlusion asset.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub occlusion_texture: Option<String>,
+    /// Indirect occlusion strength in 0..=1.
+    #[serde(skip_serializing_if = "full_strength")]
+    pub occlusion_strength: f32,
+    /// Optional glass slab for built-in transparent lit meshes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub glass: Option<Glass>,
+    /// Dielectric coat and fabric sheen for built-in lit meshes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub layers: Option<MaterialLayers>,
     /// Optional built-in direct diffuse scattering profile.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subsurface: Option<Subsurface>,
@@ -254,6 +360,9 @@ pub struct MeshMaterial {
     pub unlit: bool,
     /// Draw blended.
     pub transparent: bool,
+    /// Keep samples at or above this combined alpha threshold (built-in opaque 3D only).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub alpha_cutoff: Option<f32>,
     /// Metallic factor (0 to 1).
     pub metallic: f32,
     /// Roughness factor (0 to 1).
@@ -263,6 +372,14 @@ pub struct MeshMaterial {
     /// Whether the draw receives shadows.
     pub receive_shadows: bool,
 }
+fn no_emission(rgb: &[f32; 3]) -> bool {
+    *rgb == [0.0; 3]
+}
+
+fn full_strength(strength: &f32) -> bool {
+    *strength == 1.0
+}
+
 impl Default for MeshMaterial {
     fn default() -> Self {
         Self {
@@ -271,11 +388,18 @@ impl Default for MeshMaterial {
             texture: None,
             metallic_roughness_texture: None,
             normal_texture: None,
+            emissive: [0.0; 3],
+            emissive_texture: None,
+            occlusion_texture: None,
+            occlusion_strength: 1.0,
+            glass: None,
+            layers: None,
             subsurface: None,
             normal_scale: 1.0,
             tint: [1.0; 4],
             unlit: false,
             transparent: false,
+            alpha_cutoff: None,
             metallic: 0.0,
             roughness: 0.5,
             cast_shadows: true,
@@ -290,12 +414,59 @@ impl MeshMaterial {
     /// Returns `material.invalid` when the version, a factor, the tint or an asset reference is
     /// invalid.
     pub fn validate(&self) -> Result<()> {
+        if !self
+            .emissive
+            .iter()
+            .all(|v| v.is_finite() && *v >= 0.0 && *v <= 65504.0)
+            || !(0.0..=1.0).contains(&self.occlusion_strength)
+            || self.emissive_texture.as_ref().is_some_and(String::is_empty)
+            || self
+                .occlusion_texture
+                .as_ref()
+                .is_some_and(String::is_empty)
+            || (self.shader.is_some()
+                && (self.emissive != [0.0; 3]
+                    || self.emissive_texture.is_some()
+                    || self.occlusion_texture.is_some()))
+        {
+            return Err(Error::new(
+                "material.invalid",
+                "Built-in mesh emission requires finite RGB in 0..65504, nonempty map IDs and occlusion strength in 0..1",
+            ));
+        }
+        if let Some(glass) = self.glass
+            && (!glass.valid()
+                || (glass.transmission > 0.0
+                    && (!self.transparent
+                        || self.unlit
+                        || self.shader.is_some()
+                        || self.metallic != 0.0)))
+        {
+            return Err(Error::new(
+                "material.invalid",
+                "Glass needs bounded settings and a built-in transparent lit dielectric",
+            ));
+        }
+        if self.layers.is_some_and(|layers| !layers.valid()) {
+            return Err(Error::new(
+                "material.invalid",
+                "Coat and sheen values must be in 0..1",
+            ));
+        }
+        if let Some(cutoff) = self.alpha_cutoff
+            && (!(0.0..=1.0).contains(&cutoff) || self.transparent || self.shader.is_some())
+        {
+            return Err(Error::new(
+                "material.invalid",
+                "alpha_cutoff needs a built-in opaque mesh material and a threshold in 0..1",
+            ));
+        }
         if let Some(profile) = self.subsurface
             && !profile.valid(self.metallic_roughness_texture.is_some())
         {
             return Err(Error::new(
                 "material.invalid",
-                "Subsurface factors and distances must be in 0..1. Red-channel thickness needs a thickness and metallic-roughness texture.",
+                "Subsurface factors and distances must be in 0..1. Red-channel thickness needs a thickness and metallic-roughness texture. Geometry measures thickness and rejects a scale.",
             ));
         }
         if self.version != 1

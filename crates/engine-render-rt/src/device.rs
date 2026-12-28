@@ -327,7 +327,6 @@ impl RtDevice {
             limits,
             health: Arc::new(Health::default()),
         });
-        let probe = ProbeKernel::new(&core);
         let self_test_failed = |reason: String| {
             RayTracingStatus::unavailable(
                 RtUnavailableCause::SelfTestFailed,
@@ -335,6 +334,7 @@ impl RtDevice {
                 Some(label.clone()),
             )
         };
+        let probe = ProbeKernel::new(&core).map_err(|e| self_test_failed(e.to_string()))?;
         if options.force_self_test_failure {
             return Err(self_test_failed(
                 "self-test step 'closest hit' failed: forced by \

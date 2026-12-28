@@ -14,7 +14,7 @@ use crate::indirect::{
 };
 use crate::instance_upload::mesh_groups;
 use crate::instancing::Grouping;
-use crate::shader::LIT_WGSL;
+use crate::source_cache::SourceCache;
 use crate::visibility::project::project_bounds;
 use crate::visibility::{
     MAX_INSTANCES_PER_BATCH, MAX_OCCLUDER_TRIANGLES, MAX_OCCLUDERS, MeshVisibility, VisibilityBatch,
@@ -90,6 +90,7 @@ impl MeshRenderer {
             ambient,
             visibility,
             cull,
+            transparent,
             clip_from_world,
             render_size,
             surface,
@@ -106,13 +107,17 @@ impl MeshRenderer {
         }
         let indirect_enabled = indirect.is_some();
         let arena = MaterialArena::new(self.uniform_alignment, indirect_enabled);
-        let sources = validate_meshes(meshes, indirect)?;
+        let programs = &self.programs;
+        self.sources
+            .begin_pass(|id| programs.iter().any(|slot| slot.contains_key(&id)));
+        let sources = source_ids(&mut self.sources, meshes.iter().map(|mesh| mesh.shader));
+        let live = validate_meshes(meshes, indirect, &sources)?;
         let variant = ProgramVariant {
             indirect: indirect_enabled,
             surface,
             guides,
         };
-        let programs = self.compile_programs(gpu, meshes, &sources, variant)?;
+        let programs = self.compile_programs(gpu, meshes, (&sources, &live), variant)?;
         let order = draw_order(meshes, camera);
         let MaterialTable {
             bytes: material_bytes,
@@ -161,7 +166,9 @@ impl MeshRenderer {
         };
         state.sources = opaque_sources;
         upload_instances(&uploads, state, instances);
+        state.prepare_glass(gpu, meshes, render_size, transparent);
         upload_materials(&uploads, state, material_bytes, &arena)?;
+        self.prepare_masks(&uploads, state, &arena)?;
         self.upload_texture_groups(&uploads, state, &indirect_sources)
     }
 
@@ -213,21 +220,27 @@ impl MeshRenderer {
         &mut self,
         gpu: &GpuContext,
         meshes: &[SceneMesh<'_>],
-        sources: &HashSet<&str>,
+        (sources, live): (&[u64], &HashSet<u64>),
         variant: ProgramVariant,
     ) -> Result<Vec<u64>> {
         // Prune only the current variant: alternating native/legacy views must
         // not evict one another's compiled material pipelines every frame.
-        self.programs[variant.cache_slot(false)]
-            .retain(|source, _| sources.contains(source.as_str()));
+        self.programs[variant.cache_slot(false)].retain(|source, _| live.contains(source));
         if !meshes.iter().any(|mesh| mesh.lightmap.is_some()) {
             self.programs[ProgramVariant::LIGHTMAPPED_SLOT].clear();
         }
         let mut programs = Vec::with_capacity(meshes.len());
-        for mesh in meshes {
+        for (mesh, &source) in meshes.iter().zip(sources) {
             programs.push(
-                self.program(gpu, mesh.shader, variant, mesh.lightmap.is_some())
-                    .with_context(|| format!("material of mesh {}", mesh.id))?,
+                self.program(
+                    gpu,
+                    mesh.shader,
+                    source,
+                    variant,
+                    mesh.lightmap.is_some(),
+                    mesh.geometry_diffusion(),
+                )
+                .with_context(|| format!("material of mesh {}", mesh.id))?,
             );
         }
         Ok(programs)
@@ -266,12 +279,14 @@ impl MeshRenderer {
                 resolved.as_ref().map_or(0, |r| r.key[1]),
                 resolved.as_ref().map_or(0, |r| r.key[2]),
                 lightmap_id,
+                mesh.emissive_map.as_ref().map_or(0, |map| map.id),
+                mesh.occlusion_map.as_ref().map_or(0, |map| map.id),
             ]);
             if let Some(value) = &resolved {
                 indirect_sources.insert(textures, value.environments);
             }
             let (material, maps) = material_values(mesh);
-            let mut bits = [0u32; 24];
+            let mut bits = [0u32; 44];
             for (slot, value) in bits.iter_mut().zip(material.iter().chain(&maps)) {
                 *slot = value.to_bits();
             }
@@ -348,15 +363,33 @@ fn frame_check(
     }
 }
 
-/// Per-mesh validation; returns the distinct material sources of the frame.
-fn validate_meshes<'m>(
-    meshes: &[SceneMesh<'m>],
+/// The source id of every mesh. Meshes borrowing the same text read it once; the
+/// borrows outlive the call, so address and length identify it here.
+fn source_ids<'m, V: Default>(
+    cache: &mut SourceCache<V>,
+    shaders: impl Iterator<Item = Option<&'m str>>,
+) -> Vec<u64> {
+    let mut seen: HashMap<(*const u8, usize), u64> = HashMap::new();
+    shaders
+        .map(|shader| match shader {
+            None => SourceCache::<V>::BUILTIN,
+            Some(text) => *seen
+                .entry((text.as_ptr(), text.len()))
+                .or_insert_with(|| cache.id(text)),
+        })
+        .collect()
+}
+
+/// Per-mesh validation; returns the distinct source ids of the frame.
+fn validate_meshes(
+    meshes: &[SceneMesh<'_>],
     indirect: Option<&IndirectScene>,
-) -> Result<HashSet<&'m str>> {
+    source_ids: &[u64],
+) -> Result<HashSet<u64>> {
     let indirect_enabled = indirect.is_some();
     let mut ids = HashSet::with_capacity(meshes.len());
     let mut sources = HashSet::new();
-    for mesh in meshes {
+    for (mesh, &source) in meshes.iter().zip(source_ids) {
         ensure!(
             !mesh.id.is_empty() && ids.insert(mesh.id),
             "empty or duplicate mesh draw id: {}",
@@ -367,6 +400,24 @@ fn validate_meshes<'m>(
             "nonfinite model transform: {}",
             mesh.id
         );
+        ensure!(
+            mesh.params.alpha_cutoff.is_none() || mesh.shader.is_none(),
+            "mesh {} uses a custom shader with alpha_cutoff",
+            mesh.id
+        );
+        ensure!(
+            mesh.shader.is_none()
+                || (mesh.params.emissive == [0.0; 3]
+                    && mesh.emissive_map.is_none()
+                    && mesh.occlusion_map.is_none()),
+            "mesh {} uses a custom shader with emission or occlusion",
+            mesh.id
+        );
+        ensure!(
+            mesh.shader.is_none() || mesh.params.glass.is_none_or(|g| g.transmission == 0.0),
+            "mesh {} uses a custom shader with glass",
+            mesh.id
+        );
         validate_params(&mesh.params).with_context(|| format!("mesh {}", mesh.id))?;
         ensure!(
             !mesh.params.subsurface.is_some_and(|s| s.thickness_from_red)
@@ -374,11 +425,23 @@ fn validate_meshes<'m>(
             "mesh {} needs a metallic-roughness map for red-channel thickness",
             mesh.id
         );
+        if mesh.geometry_diffusion() {
+            ensure!(
+                mesh.mesh.has_uv2()
+                    && mesh.lightmap.is_none()
+                    && mesh.shader.is_none()
+                    && mesh.mesh.motion.is_none()
+                    && !mesh.params.unlit
+                    && mesh.params.alpha_cutoff.is_none(),
+                "mesh {} requires a dedicated geometry scattering stream and static lit material",
+                mesh.id
+            );
+        }
         if let Some(binding) = &mesh.lightmap {
             validate_lightmap(mesh, binding, indirect)
                 .with_context(|| format!("lightmap of mesh {}", mesh.id))?;
         }
-        sources.insert(mesh.shader.unwrap_or(LIT_WGSL));
+        sources.insert(source);
         ensure!(
             !indirect_enabled || sources.len() <= MAX_INDIRECT_MATERIALS,
             "indirect material shader budget exceeded"
@@ -514,6 +577,7 @@ fn build_batches(
                                 .clone()
                                 .unwrap_or_else(|| mesh.mesh.clone()),
                             instance_index,
+                            state.opaque.len(),
                         ));
                     }
                 }
@@ -522,7 +586,7 @@ fn build_batches(
             let batch = Batch {
                 mesh: mesh.mesh.clone(),
                 program: programs[order[first]],
-                lightmapped: mesh.lightmap.is_some(),
+                second_stream: mesh.lightmap.is_some() || mesh.geometry_diffusion(),
                 lit: mesh.shader.is_none(),
                 material: keys[first].1 as u32,
                 textures: keys[first].3,
@@ -643,6 +707,7 @@ fn select_occluders(
         }
         if mesh.shader.is_none()
             && !mesh.params.transparent
+            && mesh.params.alpha_cutoff.is_none()
             && input[source].bounds.is_some()
             && triangles
                 .checked_add(count)
@@ -653,5 +718,23 @@ fn select_occluders(
             // A certified depth writer must not query against itself.
             state.queries[instance] = VisibilityQuery::new([0; 4], 0.0, true);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn equal_sources_in_different_allocations_share_one_program_key() {
+        let mut cache = SourceCache::<()>::new("lit");
+        let (a, b) = (String::from("custom"), String::from("custom"));
+        let shaders = [Some(a.as_str()), None, Some(b.as_str()), Some("lit")];
+        let first = source_ids(&mut cache, shaders.into_iter());
+        assert_eq!(first[0], first[2]);
+        assert_eq!(first[1], first[3]);
+        assert_ne!(first[0], first[1]);
+        assert_eq!(source_ids(&mut cache, shaders.into_iter()), first);
+        assert_eq!(cache.len(), 2);
     }
 }

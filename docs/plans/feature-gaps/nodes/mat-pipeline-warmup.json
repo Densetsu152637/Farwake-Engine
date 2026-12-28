@@ -1,0 +1,45 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "mat-pipeline-warmup",
+      "text": "Does a named GPU test that counts pipeline creations, run on Vulkan and on DX12, show the load-time warm-up creating the pipelines for the loaded scene's materials, including render-state, cutout, surface, static-switch and custom-shader variants, so that the first gameplay frame creates none, including for a material outside the first camera view?"
+    },
+    {
+      "done": false,
+      "origin": "mat-pipeline-warmup",
+      "text": "Does a named pipeline-count test show that with warm-up not enabled pipelines are still created lazily on first use, with existing renderer tests unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "mat-params-instances",
+    "mat-render-state"
+  ],
+  "forest": "F-ais-debug-draw",
+  "group": "mat",
+  "id": "mat-pipeline-warmup",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes mat-109, ast-058. Expects: performance/shader-cache and performance/dx12-startup cover source hashing and DX12 compile time; do not repeat them. The pipeline set is derived in memory at load from the materials of the loaded scene, including render-state, cutout and surface variants; no recording file is read or written. Take the materials from the whole loaded scene (a query added in runtime/render3d.rs), not from the culled frame.",
+  "paths": [
+    "crates/engine-desktop/src/defaults.rs",
+    "crates/engine-desktop/src/renderer/mod.rs",
+    "crates/engine-desktop/src/runner.rs",
+    "crates/engine-project-core/src/schema/project.rs",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
+    "crates/engine-render-pipeline/src/pipeline.rs",
+    "crates/engine-render-pipeline/src/pipeline/host.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Prewarm material pipelines before the first gameplay frame",
+  "tree": "mat-pipeline-warmup"
+}

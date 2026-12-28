@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a physics test show a raycast, a character controller and a dynamic rigid body each blocked by an instance of a type with a collision shape, and none of them blocked by a type without one?",
+      "done": false,
+      "origin": "geo-foliage-authoring"
+    },
+    {
+      "text": "Does an editor harness test select, move, rotate and delete one instance, with each edit undone and redone, persisted across save and reload, and its collider updated?",
+      "done": false,
+      "origin": "geo-foliage-authoring"
+    },
+    {
+      "text": "Does a test on a large foliage field show collider count bounded to a stated radius around physics bodies and characters, colliders appearing ahead of a fast-moving body, and a raycast through an instance outside every radius not blocked, as documented?",
+      "done": false,
+      "origin": "geo-foliage-authoring"
+    },
+    {
+      "text": "Do tests show invalid instance IDs, non-finite transforms and over-limit per-instance edit data, from project files and from the editor edit calls, rejected with typed errors and no file change?",
+      "done": false,
+      "origin": "geo-foliage-authoring"
+    },
+    {
+      "text": "Does a fixture test show existing foliage fields without collision shapes or instance edits loading and generating unchanged?",
+      "done": false,
+      "origin": "geo-foliage-authoring"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "geo-viewport-brushes"
+  ],
+  "forest": "F-geo-foliage-authoring",
+  "group": "geo",
+  "id": "geo-foliage-authoring",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes geo-117, geo-034. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/viewport.rs; these are not path conflicts. Colliders are spawned by engine-project-world/src/world/foliage as static collider entities near physics bodies; engine-project-sim does not read foliage. Raycasts see only realised colliders; document this limit with the collider radius.",
+  "paths": [
+    "crates/engine-editor/src/portable/viewport/foliage_authoring.rs",
+    "crates/engine-foliage/src",
+    "crates/engine-mcp/src/tools/foliage.rs",
+    "crates/engine-project-core/src/world/foliage",
+    "crates/engine-project-world/src/world/foliage"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds persisted per-instance edit data that is decoded from project files.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add foliage collision and single-instance editing",
+  "tree": "geo-foliage-authoring"
+}

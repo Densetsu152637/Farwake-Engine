@@ -105,6 +105,8 @@ fn draw<'a>(
         base_color: None,
         metallic_roughness: None,
         normal_map: None,
+        emissive_map: None,
+        occlusion_map: None,
         lightmap: None,
     }
 }
@@ -1355,5 +1357,13 @@ fn shared_shadow_tiles_and_light_metadata_are_isolated_and_reset_each_frame() ->
     Ok(())
 }
 
+#[path = "gpu_lights/geometry.rs"]
+mod geometry;
 #[path = "gpu_lights/subsurface.rs"]
 mod subsurface;
+
+#[path = "gpu_lights/layers.rs"]
+mod layers;
+
+#[path = "gpu_lights/glass.rs"]
+mod glass;

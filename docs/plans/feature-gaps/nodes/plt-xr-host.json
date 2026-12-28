@@ -1,0 +1,56 @@
+{
+  "acceptance": [
+    {
+      "text": "Does an offscreen GPU test drive the host's XrViewRenderer adapter, which calls the existing GpuRenderer::render_eyes, with two distinct XrView poses and read back two differing eye images of the game scene?",
+      "done": false,
+      "origin": "plt-xr-host"
+    },
+    {
+      "text": "Does a test with a fake session show the host frame loop calling the renderer adapter and submitting two eye views on every driven frame, feeding controller poses and actions into the world and draining haptic requests to the session?",
+      "done": false,
+      "origin": "plt-xr-host"
+    },
+    {
+      "text": "Does a build test show a game reaching and enabling the XR host through the engine facade only?",
+      "done": false,
+      "origin": "plt-xr-host"
+    },
+    {
+      "text": "Does a test show a project without XR enabled, and a machine without a runtime, running on the desktop as before and reporting the reason?",
+      "done": false,
+      "origin": "plt-xr-host"
+    },
+    {
+      "text": "Does a test show suggested bindings for the current four controller profiles and for microsoft/motion_controller, google/daydream_controller and oculus/go_controller, each using paths valid for that profile?",
+      "done": false,
+      "origin": "plt-xr-host"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-plt",
+  "group": "plt",
+  "id": "plt-xr-host",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority medium. Closes plt-043, plt-048, plt-056. Expects: Live headset checks stay with roadmap node hw-verification; no headset is available.. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/mod.rs, crates/engine-desktop/src/renderer/render.rs, crates/engine-desktop/src/runner.rs; these are not path conflicts.",
+  "paths": [
+    "crates/engine-desktop/Cargo.toml",
+    "crates/engine-desktop/src/renderer/xr_host.rs",
+    "crates/engine-desktop/src/runner/xr_host.rs",
+    "crates/engine-tooling/src/runtime_entry.rs",
+    "crates/engine-xr/src",
+    "crates/engine/Cargo.toml",
+    "crates/engine/src/lib.rs",
+    "docs/xr.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Loads the system OpenXR runtime library into the game process.",
+  "size": "large",
+  "status": "pending",
+  "title": "Run OpenXR from the engine host and render the game scene to both eyes",
+  "tree": "plt-scalability"
+}

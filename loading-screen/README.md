@@ -46,3 +46,32 @@ The first frame warms up and synchronizes. The reported time covers the next 180
 With `--scene ocean-reuse`, one sky pass supplies both the direct view and a bilinear reflection. The title and water still run at native resolution. At 4K this adds two 3864 × 1157 RGBA8 buffers (about 34 MiB together), a depth attachment and a GPU copy. The default `ocean` evaluates the reflected rays directly, avoiding quantization and smoothing of small reflected highlights.
 
 On a Windows RTX 5080 with Vulkan, five alternating runs of the commands above gave medians of 39.815 and 21.117 ms/frame respectively. Comparing the raw RGB output on frames 0, 110, 275, 660, 833, 900, 960, 1020, 1080, 1140 and 1199 gave at most 0.213 mean absolute error on a 0–255 scale per frame. The largest individual channel difference was 43. Both paths produced identical frames during the title hold and final fade. Prefer a movie or still for startup, especially while the game loads.
+## Ocean path tracing comparison
+
+Select `--scene ocean-path` for a separate version of the film. Use a different output project or retain the existing movie before choosing `--replace`. The ordinary ocean stays the default.
+
+The scene traces perspective rays from 1.6 m above the mean water plane. Each water hit reflects about a travelling wave normal, with Schlick Fresnel weighting and a constant deep-water contribution. A wind-advected cloud volume occupies the region between 700 and 1200 metres along the view axis. The aurora and shafts are procedural, and colour conversion uses an approximate gamma of two for transport. The title is composited separately. This scene handles the analytic ocean only.
+
+Cloud light is kept in volumes so that no pixel draws a random sample:
+
+1. The value noise lattice is baked once into a repeating 1024 × 1024 R16Float texture and read with bilinear filtering.
+2. Each frame, a compute pass fills a 256 × 96 × 64 rgba16float volume with extinction and sun visibility.
+3. A second pass fills another volume of the same size with indirect light, averaged over 16 fixed directions of five steps each.
+4. Every ray marches 96 fixed steps through these volumes, without a random offset or a denoiser.
+
+The volumes and the lattice are built on the engine's device by [volume.rs](volume.rs). The adapter needs compute shaders, rgba16float storage textures and renderable R16Float textures. The run stops with an error when one is missing. The two volumes and the lattice take about 26 MiB.
+
+Limits:
+
+- The lattice repeats every 1024 cells, so cloud shapes differ from films made with earlier versions of this scene.
+- Sun visibility and indirect light are interpolated between volume cells and lose detail smaller than a cell (about 10 × 4 × 8 m).
+- The volume spans 1300 metres either side of the view axis. Rays outside it, which occur near the sides of ultrawide frames, reuse the light of the boundary cells.
+- The medium stops at two scattering events.
+
+To measure it, including both compute passes:
+
+```sh
+cargo run --locked --release -p engine-render-wgpu --example farwake -- 730 31 ocean-path 3840 2160 measure
+```
+
+On a Windows RTX 5080 at 3840 × 2160, starting at frame 730, three runs with Vulkan took 11.4 to 12.0 ms/frame. One run with DirectX 12 took 14.9 ms/frame. The earlier version, which traced every light path per pixel, took 249 ms/frame at the same frame. In the same session one run of the default ocean took 41.2 ms/frame and one of `ocean-reuse` 22.2 ms/frame. The high-frequency grain in the left cloud bank, measured as the standard deviation of a Laplacian on 0–255 luma, fell from 3.94 to 0.80. The default ocean measures 0.84 there.

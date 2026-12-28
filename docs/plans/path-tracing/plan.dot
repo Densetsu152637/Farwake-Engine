@@ -1,8 +1,8 @@
 digraph plan {
   rankdir=LR;
   node [shape=box];
-  "camera" [label="camera\npending"];
-  "sunrise" [label="sunrise\npending"];
-  "transport" [label="transport\npending"];
+  "camera" [label="camera\nin progress"];
+  "sunrise" [label="sunrise\ndone"];
+  "transport" [label="transport\ndone"];
   "transport" -> "camera";
 }

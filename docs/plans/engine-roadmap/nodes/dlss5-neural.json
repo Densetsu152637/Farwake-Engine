@@ -17,6 +17,7 @@
     "dlss-linux-iq-validation",
     "dlss-ray-reconstruction"
   ],
+  "forest": "F-dlss5-neural",
   "group": "dlss-completion",
   "id": "dlss5-neural",
   "issues": [],
@@ -31,5 +32,6 @@
   "securityReason": "",
   "size": "large",
   "status": "blocked",
-  "title": "DLSS 5 neural rendering"
+  "title": "DLSS 5 neural rendering",
+  "tree": "dlss5-neural"
 }

@@ -17,6 +17,7 @@
     "asset-audio",
     "gpu-meshes"
   ],
+  "forest": "F-asset-triggers",
   "group": "assets",
   "id": "asset-triggers",
   "issues": [],
@@ -31,5 +32,6 @@
   "securityReason": "",
   "size": "large",
   "status": "pending",
-  "title": "Force asset groups from gameplay and native events"
+  "title": "Force asset groups from gameplay and native events",
+  "tree": "asset-triggers"
 }

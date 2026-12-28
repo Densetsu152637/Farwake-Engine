@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "name": "Light gates",
+  "startup_scene": "scene.json",
+  "assets": [
+    {"id": "panel", "kind": "mesh", "path": "panel.json"},
+    {"id": "grid", "kind": "texture", "path": "grid.png"}
+  ]
+}

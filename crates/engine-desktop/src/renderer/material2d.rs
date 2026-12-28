@@ -3,6 +3,7 @@
 //! uniform, unlit) and submitted through the backend-neutral sprite path.
 
 use super::scene3d::LIT_WGSL;
+use super::shader_checks::TargetChecks;
 use super::vertex::vertex_layout;
 use crate::error::{Result, bail};
 use bytemuck::Zeroable;
@@ -16,9 +17,11 @@ use engine_render_pipeline::MaterialParams;
 use engine_render_pipeline::sprite_lighting::{
     SPRITE_LIT_WGSL, SpriteLightingUniform, SpriteMaterialUniforms, SpriteTextureMaps,
 };
-use engine_render_pipeline::{MaterialTarget, compose_material};
+use engine_render_pipeline::{MaterialTarget, SourceCache, compose_material};
 use glam::Mat4;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::hash_map::Entry;
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::sync::Arc;
 
 /// Composed, reflected and checked sprite material shader.
 fn interface(id: &str, source: &str) -> Result<(String, ShaderInterface)> {
@@ -40,9 +43,54 @@ fn interface(id: &str, source: &str) -> Result<(String, ShaderInterface)> {
 }
 
 /// Check a sprite material before any GPU resource is created.
-pub(super) fn validate(id: &str, material: &MaterialSnapshot) -> Result<()> {
+pub(super) fn validate(
+    checks: &mut TargetChecks,
+    id: &str,
+    material: &MaterialSnapshot,
+) -> Result<()> {
     material.material.validate()?;
-    interface(id, material.shader.as_deref().unwrap_or(LIT_WGSL)).map(drop)
+    checks.check(id, material.shader.as_ref(), |source| {
+        interface(id, source).map(drop)
+    })
+}
+
+/// Check that a lit 2D material composes and matches the sprite vertex layout and
+/// uniforms, before any GPU resource is created.
+pub(super) fn validate_lit(
+    checks: &mut TargetChecks,
+    id: &str,
+    material: &LitMaterialSnapshot2D,
+) -> Result<()> {
+    material.material.validate()?;
+    checks.check(id, material.shader.as_ref(), |source| {
+        lit_interface(id, source).map(drop)
+    })
+}
+
+/// Composed, reflected and checked lit sprite material shader.
+fn lit_interface(id: &str, source: &str) -> Result<(String, ShaderInterface)> {
+    let composed = compose_material(source, MaterialTarget::SpriteLit)?;
+    let interface = ShaderInterface::reflect(&ShaderResource::new(
+        id,
+        ShaderSource::wgsl(composed.clone()),
+    ))?;
+    interface.check_vertex_layout(&vertex_layout())?;
+    let uniforms = vec![
+        DrawUniform::from_pod(
+            "clip from world",
+            UniformSlot::new(0, 0),
+            &Mat4::IDENTITY.to_cols_array(),
+        ),
+        DrawUniform::from_pod("material", UniformSlot::new(2, 0), &[[0.0f32; 4]; 2]),
+        DrawUniform::from_pod(
+            "SpriteLit",
+            UniformSlot::new(2, 1),
+            &SpriteLightingUniform::zeroed(),
+        ),
+        DrawUniform::from_pod("maps", UniformSlot::new(2, 2), &[0.0f32; 4]),
+    ];
+    interface.check_uniforms(&uniforms)?;
+    Ok((composed, interface))
 }
 
 fn uniforms(
@@ -86,46 +134,60 @@ fn uniforms(
         .collect()
 }
 
-/// Shader handles of the sprite materials in use, keyed by material source.
-#[derive(Default)]
+/// The device shaders of one material target, by source.
+struct Shaders {
+    sources: SourceCache<()>,
+    handles: HashMap<u64, (ShaderHandle, ShaderInterface)>,
+}
+
+impl Shaders {
+    fn new(builtin: &str) -> Self {
+        Self {
+            sources: SourceCache::new(builtin),
+            handles: HashMap::new(),
+        }
+    }
+
+    /// Release the shaders none of `used` (each material's source) selects.
+    fn retire<'a, B: RenderBackend>(
+        &mut self,
+        device: &mut RenderDevice<B>,
+        used: impl Iterator<Item = Option<&'a Arc<str>>>,
+    ) -> Result<()> {
+        let live: HashSet<u64> = used.map(|s| self.sources.shared_id(s)).collect();
+        let unused: Vec<u64> = self
+            .handles
+            .keys()
+            .filter(|id| !live.contains(id))
+            .copied()
+            .collect();
+        for id in unused {
+            if let Some((handle, _)) = self.handles.remove(&id) {
+                device.destroy(handle)?;
+            }
+        }
+        let handles = &self.handles;
+        self.sources.begin_pass(|id| handles.contains_key(&id));
+        Ok(())
+    }
+}
+
+/// Shader handles of the sprite materials in use.
 pub(super) struct Materials2d {
-    shaders: HashMap<String, (ShaderHandle, ShaderInterface)>,
-    lit_shaders: HashMap<String, (ShaderHandle, ShaderInterface)>,
+    shaders: Shaders,
+    lit_shaders: Shaders,
+}
+
+impl Default for Materials2d {
+    fn default() -> Self {
+        Self {
+            shaders: Shaders::new(LIT_WGSL),
+            lit_shaders: Shaders::new(SPRITE_LIT_WGSL),
+        }
+    }
 }
 
 impl Materials2d {
-    /// Check that a lit 2D material composes and matches the sprite vertex layout and
-    /// uniforms.
-    ///
-    /// # Errors
-    ///
-    /// Returns an error if the material values are invalid, or the shader fails to compose
-    /// or reflect, or its vertex layout or uniforms do not match.
-    pub fn validate_lit(id: &str, material: &LitMaterialSnapshot2D) -> Result<()> {
-        material.material.validate()?;
-        let source = material.shader.as_deref().unwrap_or(SPRITE_LIT_WGSL);
-        let composed = compose_material(source, MaterialTarget::SpriteLit)?;
-        let interface =
-            ShaderInterface::reflect(&ShaderResource::new(id, ShaderSource::wgsl(composed)))?;
-        interface.check_vertex_layout(&vertex_layout())?;
-        let uniforms = vec![
-            DrawUniform::from_pod(
-                "clip from world",
-                UniformSlot::new(0, 0),
-                &Mat4::IDENTITY.to_cols_array(),
-            ),
-            DrawUniform::from_pod("material", UniformSlot::new(2, 0), &[[0.0f32; 4]; 2]),
-            DrawUniform::from_pod(
-                "SpriteLit",
-                UniformSlot::new(2, 1),
-                &SpriteLightingUniform::zeroed(),
-            ),
-            DrawUniform::from_pod("maps", UniformSlot::new(2, 2), &[0.0f32; 4]),
-        ];
-        interface.check_uniforms(&uniforms)?;
-        Ok(())
-    }
-
     /// The shader and uniforms drawing a lit sprite with `material`.
     ///
     /// # Errors
@@ -140,17 +202,14 @@ impl Materials2d {
         clip_from_world: Mat4,
         lighting: &SpriteLightingUniform,
     ) -> Result<(ShaderHandle, Vec<DrawUniform>)> {
-        let source = material.shader.as_deref().unwrap_or(SPRITE_LIT_WGSL);
-        if !self.lit_shaders.contains_key(source) {
-            Self::validate_lit(id, material)?;
-            let composed = compose_material(source, MaterialTarget::SpriteLit)?;
-            let interface = ShaderInterface::reflect(&ShaderResource::new(
-                id,
-                ShaderSource::wgsl(composed.clone()),
-            ))?;
+        let key = self.lit_shaders.sources.shared_id(material.shader.as_ref());
+        if let Entry::Vacant(slot) = self.lit_shaders.handles.entry(key) {
+            material.material.validate()?;
+            let source = material.shader.as_deref().unwrap_or(SPRITE_LIT_WGSL);
+            let (composed, interface) = lit_interface(id, source)?;
             let shader =
                 device.create_shader(ShaderResource::new(id, ShaderSource::wgsl(composed)))?;
-            self.lit_shaders.insert(source.into(), (shader, interface));
+            slot.insert((shader, interface));
         }
         let m = &material.material;
         let params = MaterialParams {
@@ -159,7 +218,12 @@ impl Materials2d {
             metallic: m.metallic,
             roughness: m.roughness,
             normal_scale: m.normal_scale,
+            glass: None,
+            layers: None,
             subsurface: None,
+            alpha_cutoff: None,
+            emissive: [0.0; 3],
+            occlusion_strength: 1.0,
             receive_shadows: false,
             cast_shadows: false,
             transparent: true,
@@ -181,7 +245,7 @@ impl Materials2d {
             DrawUniform::from_pod("SpriteLit", UniformSlot::new(2, 1), lighting),
             DrawUniform::from_pod("maps", UniformSlot::new(2, 2), surface.maps()),
         ];
-        let (shader, interface) = &self.lit_shaders[source];
+        let (shader, interface) = &self.lit_shaders.handles[&key];
         interface.check_uniforms(&uniforms)?;
         Ok((*shader, uniforms))
     }
@@ -199,14 +263,15 @@ impl Materials2d {
         clip_from_world: Mat4,
     ) -> Result<(ShaderHandle, Vec<DrawUniform>)> {
         material.material.validate()?;
-        let source = material.shader.as_deref().unwrap_or(LIT_WGSL);
-        if !self.shaders.contains_key(source) {
+        let key = self.shaders.sources.shared_id(material.shader.as_ref());
+        if let Entry::Vacant(slot) = self.shaders.handles.entry(key) {
+            let source = material.shader.as_deref().unwrap_or(LIT_WGSL);
             let (composed, interface) = interface(id, source)?;
             let shader =
                 device.create_shader(ShaderResource::new(id, ShaderSource::wgsl(composed)))?;
-            self.shaders.insert(source.into(), (shader, interface));
+            slot.insert((shader, interface));
         }
-        let (shader, interface) = &self.shaders[source];
+        let (shader, interface) = &self.shaders.handles[&key];
         let values = uniforms(material, clip_from_world, interface)?;
         interface.check_uniforms(&values)?;
         Ok((*shader, values))
@@ -222,22 +287,8 @@ impl Materials2d {
         device: &mut RenderDevice<B>,
         materials: &BTreeMap<String, MaterialSnapshot>,
     ) -> Result<()> {
-        let unused: Vec<String> = self
-            .shaders
-            .keys()
-            .filter(|source| {
-                !materials
-                    .values()
-                    .any(|m| m.shader.as_deref().unwrap_or(LIT_WGSL) == source.as_str())
-            })
-            .cloned()
-            .collect();
-        for source in unused {
-            if let Some((handle, _)) = self.shaders.remove(&source) {
-                device.destroy(handle)?;
-            }
-        }
-        Ok(())
+        self.shaders
+            .retire(device, materials.values().map(|m| m.shader.as_ref()))
     }
 
     /// Release lit shaders no material of `materials` uses.
@@ -250,21 +301,7 @@ impl Materials2d {
         device: &mut RenderDevice<B>,
         materials: &BTreeMap<String, LitMaterialSnapshot2D>,
     ) -> Result<()> {
-        let unused: Vec<_> = self
-            .lit_shaders
-            .keys()
-            .filter(|source| {
-                !materials
-                    .values()
-                    .any(|m| m.shader.as_deref().unwrap_or(SPRITE_LIT_WGSL) == source.as_str())
-            })
-            .cloned()
-            .collect();
-        for source in unused {
-            if let Some((shader, _)) = self.lit_shaders.remove(&source) {
-                device.destroy(shader)?;
-            }
-        }
-        Ok(())
+        self.lit_shaders
+            .retire(device, materials.values().map(|m| m.shader.as_ref()))
     }
 }

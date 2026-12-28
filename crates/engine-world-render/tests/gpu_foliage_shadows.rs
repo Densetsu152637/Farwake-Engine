@@ -242,6 +242,8 @@ fn the_ground_around_cut_out_cards_keeps_its_light() -> Result<()> {
         base_color: None,
         metallic_roughness: None,
         normal_map: None,
+        emissive_map: None,
+        occlusion_map: None,
         lightmap: None,
     }];
     // Cards turn to the camera about the vertical, so this one faces +z.

@@ -1,0 +1,63 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a test show a road spline flattening terrain with falloff and painting a chosen material layer in its own edit layer, and laying a road mesh along the route?",
+      "done": false,
+      "origin": "geo-spline-terrain"
+    },
+    {
+      "text": "Does a test show a placed river, lake and ocean body with carving enabled each automatically carving its bed or channel in an edit layer?",
+      "done": false,
+      "origin": "geo-spline-terrain"
+    },
+    {
+      "text": "Does a test show a buoyant body floating on a carved river, lake and ocean?",
+      "done": false,
+      "origin": "geo-spline-terrain"
+    },
+    {
+      "text": "Does a test show removing each spline or water body, including after save and reload, restoring the original heights and paint?",
+      "done": false,
+      "origin": "geo-spline-terrain"
+    },
+    {
+      "text": "Does a test show carving only for water bodies that opt in, with identical heights on repeated runs?",
+      "done": false,
+      "origin": "geo-spline-terrain"
+    },
+    {
+      "text": "Do MCP tests show unknown splines or layers, non-finite and out-of-range values rejected by the terrain tool with typed errors and no file change?",
+      "done": false,
+      "origin": "geo-spline-terrain"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "geo-spline-meshes",
+    "geo-splines",
+    "geo-terrain-tools"
+  ],
+  "forest": "F-geo-spline-meshes",
+  "group": "geo",
+  "id": "geo-spline-terrain",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes geo-080, geo-066, vfx-076. The road-to-spline link is authored under engine-project-core/src/world/terrain so that removing the spline restores the terrain after reload. Registration lines allowed in: crates/engine-project-core/src/world/descriptors.rs, crates/engine-project-core/src/world/mod.rs, crates/engine-project-core/src/catalog.rs.",
+  "paths": [
+    "crates/engine-mcp/src/tools/terrain.rs",
+    "crates/engine-project-core/src/world/water",
+    "crates/engine-project-world/src/world/terrain",
+    "crates/engine-terrain/src",
+    "crates/engine-water/src/river.rs",
+    "crates/engine-project-core/src/world/terrain"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Changes the MCP terrain tool, which takes untrusted input and writes terrain assets.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Conform terrain to road and river splines",
+  "tree": "geo-spline-meshes"
+}

@@ -1,0 +1,72 @@
+{
+  "acceptance": [
+    {
+      "text": "Do 2D and 3D tests show a hit event for a known collision reporting point, normal, impulse and relative speed, readable in a script `on_event` handler?",
+      "done": false,
+      "origin": "phy-contact-data"
+    },
+    {
+      "text": "Do 2D and 3D tests show a surface type, separate from the material preset, settable both per compound part and per mesh triangle group, and returned in both ray hits and hit events?",
+      "done": false,
+      "origin": "phy-contact-data"
+    },
+    {
+      "text": "Does a test show the surface type resolved through an authored surface-to-effect table, with a defined result for an unmapped type?",
+      "done": false,
+      "origin": "phy-contact-data"
+    },
+    {
+      "text": "Does a test show fracture events carrying impact point, impulse and debris velocities?",
+      "done": false,
+      "origin": "phy-contact-data"
+    },
+    {
+      "text": "Do 2D and 3D tests show penetration direction and depth for overlapping colliders, and collider-to-collider closest points and distance for separated ones?",
+      "done": false,
+      "origin": "phy-contact-data"
+    },
+    {
+      "text": "Do existing start/stop event consumers pass their tests unchanged?",
+      "done": false,
+      "origin": "phy-contact-data"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "phy-body-properties"
+  ],
+  "forest": "F-phy-2d-collision",
+  "group": "phy",
+  "id": "phy-contact-data",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes phy-034, phy-039, phy-097, phy-051, phy-050. Expects: Audio and effects areas consume the surface type to pick footstep, impact and decal effects. Registration lines allowed in: crates/engine-project/src/simulation/physics.rs.",
+  "paths": [
+    "crates/engine-physics/src/features/queries.rs",
+    "crates/engine-physics/src/world.rs",
+    "crates/engine-project-core/src/simulation/physics/settings.rs",
+    "crates/engine-project-core/src/simulation/physics/types.rs",
+    "crates/engine-project-sim/src/simulation/physics/contacts.rs",
+    "crates/engine-project-sim/src/simulation/physics/destruction",
+    "crates/engine-project-sim/src/simulation/physics/queries.rs",
+    "docs/physics-destruction.md",
+    "docs/physics-queries.md",
+    "crates/engine-physics/src/lib.rs",
+    "crates/engine-physics/src/dim2.rs",
+    "crates/engine-physics/src/dim3.rs",
+    "crates/engine-physics/src/world",
+    "crates/engine-project-core/src/simulation/physics/descriptors.rs",
+    "crates/engine-project-sim/src/simulation/physics/bodies.rs",
+    "crates/engine-project-sim/src/simulation/physics/mod.rs",
+    "crates/engine-project-sim/src/simulation/physics/destruction.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Carry contact and surface data in collision, fracture and query results",
+  "tree": "phy-contact-data"
+}

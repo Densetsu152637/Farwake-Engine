@@ -1,0 +1,60 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a test declare a built-in signature in a feature module inside engine-project-core and register its implementation by name from a downstream crate, without editing a fixed-size table?",
+      "done": false,
+      "origin": "fnd-script-builtins"
+    },
+    {
+      "text": "Do tests show startup failing on a signature with no implementation, and a duplicate name and a missing name each returning a typed error?",
+      "done": false,
+      "origin": "fnd-script-builtins"
+    },
+    {
+      "text": "Does a test check a graph calling a module-declared built-in without starting game code?",
+      "done": false,
+      "origin": "fnd-script-builtins"
+    },
+    {
+      "text": "Does a test show a module-declared built-in running from a text script and from a graph when its capability is granted?",
+      "done": false,
+      "origin": "fnd-script-builtins"
+    },
+    {
+      "text": "Does a test show every built-in declaring a capability or an explicit 'none' for pure reads, registration without it failing with a typed error, and the dispatcher refusing a module built-in under Capabilities::default() before its implementation runs?",
+      "done": false,
+      "origin": "fnd-script-builtins"
+    },
+    {
+      "text": "Do the existing eleven built-ins keep their names, signatures, effects and behaviour (existing script tests pass)?",
+      "done": false,
+      "origin": "fnd-script-builtins"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-gam",
+  "group": "gam",
+  "id": "fnd-script-builtins",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes no feature by itself. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-logic/src/scripting/mod.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project/src/lib.rs; these are not path conflicts. Define the capability a built-in declares (derived from Effects, or a new named grant added to engine-script Capabilities and to ScriptCapabilities in core scripting/component.rs, default empty) and enforce it in the dispatcher before the implementation runs. The dispatcher is WorldHost::call in engine-project-logic/src/scripting/runtime/host.rs, which calls HostRegistry::invoke in engine-script/src/host.rs and today checks only the spawn effect. The eleven existing built-ins keep their current in-body checks and behaviour. Built-ins are registered in ScriptState::new, so check for signatures with no implementation at Runtime::start (scripting/runtime.rs, runtime/components.rs verify_functions) and export the registration function from scripting/mod.rs. Later nodes may also add additive hook lines only to: crates/engine-project-core/src/scripting/mod.rs, crates/engine-project-core/src/scripting/functions.rs; these are not path conflicts. Registration lines allowed in: crates/engine-project/src/runtime/construct.rs.",
+  "paths": [
+    "crates/engine-project-core/src/scripting",
+    "crates/engine-project-core/src/scripting/functions.rs",
+    "crates/engine-project-logic/src/scripting/builtins.rs",
+    "crates/engine-project-logic/src/scripting/register.rs",
+    "crates/engine-project/src/script_builtins.rs",
+    "crates/engine-script/src/host.rs",
+    "crates/engine-project-logic/src/scripting"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Script capability enforcement",
+  "size": "large",
+  "status": "pending",
+  "title": "Let feature modules register engine script built-ins",
+  "tree": "fnd-script-builtins"
+}

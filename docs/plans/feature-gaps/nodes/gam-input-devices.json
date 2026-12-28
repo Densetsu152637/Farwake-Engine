@@ -1,0 +1,74 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a fake-device test show two players joining by device, each receiving only that device's actions with separate bindings?",
+      "done": false,
+      "origin": "gam-input-devices"
+    },
+    {
+      "text": "Does a test show connect and disconnect events reaching gameplay and a paired user keeping its slot after reconnect?",
+      "done": false,
+      "origin": "gam-input-devices"
+    },
+    {
+      "text": "Does a fake-backend test show both a rumble intensity curve and fixed motor speeds sent to the chosen player's pad and stopped on pause, disconnect and shutdown?",
+      "done": false,
+      "origin": "gam-input-devices"
+    },
+    {
+      "text": "Does a test show bindings grouped into keyboard-mouse and gamepad schemes, with the active scheme and its bindings switching on the last-used device?",
+      "done": false,
+      "origin": "gam-input-devices"
+    },
+    {
+      "text": "Does a test show the public prompt lookup changing its string and glyph key when the last active device switches between keyboard-mouse and gamepad?",
+      "done": false,
+      "origin": "gam-input-devices"
+    },
+    {
+      "text": "Does a UI test show text entered into a text field using only gamepad actions on the on-screen keyboard, with the keyboard off unless enabled?",
+      "done": false,
+      "origin": "gam-input-devices"
+    },
+    {
+      "text": "With no player joined and no scheme declared, do the existing input and IME composition tests pass unchanged?",
+      "done": false,
+      "origin": "gam-input-devices"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "aud-gamepad-rumble",
+    "fnd-script-builtins",
+    "gam-input-actions"
+  ],
+  "forest": "F-aud-video-playback",
+  "group": "gam",
+  "id": "gam-input-devices",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes gam-099, gam-100, gam-101, gam-122, gam-105. Expects: The controller selection and hot-unplug work of optimisation-0.12 node player-controls merged first; Physical controllers for a manual rumble check; automated tests use fake devices. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/runner.rs, crates/engine-project-ui/src/ui_tree/interaction/text_input.rs, crates/engine-project-ui/src/ui_tree/mod.rs; these are not path conflicts. Extend the aud-gamepad-rumble code, which targets only the active controller, to target and stop a chosen player's pad.",
+  "paths": [
+    "crates/engine-desktop/src/input",
+    "crates/engine-desktop/src/runner/desktop.rs",
+    "crates/engine-desktop/src/runner/desktop/events.rs",
+    "crates/engine-desktop/src/runner/input_devices.rs",
+    "crates/engine-project-core/src/input",
+    "crates/engine-project-logic/src/scripting/builtins.rs",
+    "crates/engine-project-ui/src/remap_ui.rs",
+    "crates/engine-project-ui/src/ui_tree/input_devices.rs",
+    "docs/custom-input.md",
+    "docs/desktop-input-ui.md",
+    "crates/engine-desktop/src/runner/gamepad_rumble.rs",
+    "crates/engine-project/src/gamepad_rumble.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add local player devices, control schemes, prompts, rumble and on-screen keyboard",
+  "tree": "gam-input-devices"
+}

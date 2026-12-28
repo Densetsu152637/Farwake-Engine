@@ -89,6 +89,32 @@ fn weather_schema() -> Value {
     json!({"anyOf":[weather,{"type":"null"}]})
 }
 
+fn glass_schema() -> Value {
+    let distance = json!({"type":"number","minimum":0,"maximum":10000});
+    let glass = closed(
+        json!({
+            "transmission":{"type":"number","minimum":0,"maximum":1,"default":0},
+            "ior":{"type":"number","minimum":1,"maximum":3,"default":1.5},
+            "thickness":distance, "absorption":{"type":"array","items":distance,"minItems":3,"maxItems":3},
+            "quality":{"enum":["blend","refract"],"default":"refract"}
+        }),
+        &[],
+    );
+    json!({"anyOf":[glass,{"type":"null"}]})
+}
+
+fn layers_schema() -> Value {
+    let factor = json!({"type":"number","minimum":0,"maximum":1});
+    let layers = closed(
+        json!({
+            "clear_coat": factor, "coat_roughness": factor, "sheen": factor,
+            "sheen_tint":{"type":"array","items":factor,"minItems":3,"maxItems":3}
+        }),
+        &[],
+    );
+    json!({"anyOf":[layers,{"type":"null"}]})
+}
+
 fn subsurface_schema() -> Value {
     let factor = json!({"type":"number","minimum":0,"maximum":1});
     let rgb = json!({"type":"array","items":factor,"minItems":3,"maxItems":3});
@@ -97,7 +123,7 @@ fn subsurface_schema() -> Value {
             "distance":rgb, "tint":rgb, "strength":factor,
             "thickness":{"anyOf":[factor,{"type":"null"}]},
             "thickness_from_red":{"type":"boolean"},
-            "quality":{"enum":["low","high"]}
+            "quality":{"enum":["low","high","geometry"]}
         }),
         &[],
     );
@@ -164,6 +190,21 @@ fn spatial_aa_schema() -> Value {
         "edge_threshold":{"type":"number","minimum":0,"maximum":1,"default":0.12,"description":"Relative local HDR-luma contrast threshold."},
         "strength":{"type":"number","minimum":0,"maximum":1,"default":0.75,"description":"Edge-directed blend fraction; zero skips the pass."}
     }), &[]), {"type":"null"}],"description":"Optional current-frame spatial AA; absent or null disables it. Camera3D.render_features.effects.spatial_aa=false takes precedence."})
+}
+
+fn path_tracing_schema() -> Value {
+    let mut schema = closed(
+        json!({
+            "quality":{"type":"string","enum":["preview","balanced","native"],"default":"balanced","description":"Quarter, half or full viewport dimensions, rounded up."},
+            "samples":{"type":"integer","minimum":1,"maximum":64,"default":8,"description":"Stationary samples per pixel."},
+            "max_bounces":{"type":"integer","minimum":0,"maximum":8,"default":3,"description":"Secondary rays per path."}
+        }),
+        &[],
+    );
+    schema["description"] = json!(
+        "Present requests progressive path tracing on this camera; absent or null selects raster rendering (docs/rendering-scene-paths.md)."
+    );
+    json!({"oneOf":[schema, {"type":"null"}]})
 }
 
 fn screen_space_reflections_schema() -> Value {
@@ -308,7 +349,7 @@ fn builtin_docs() -> Vec<ComponentDoc> {
             description: "Perspective or orthographic camera, right-handed Y-up and negative-Z forward. Active camera selection uses stable entity ID order. `upscaler` requests DLSS Super Resolution or the native temporal resolve and `frame_generation` DLSS Frame Generation; unsupported requests render natively with a reported reason. Optional `depth_of_field`, `motion_blur` and `spatial_aa` enable bounded native post effects unless `render_features` explicitly disables them. Optional `screen_space_reflections` enables bounded screen-space reflections of built-in lit materials (docs/rendering-ssr.md). Optional `atmosphere` adds a physically based sky, planet, sun disk and aerial perspective driven by the first directional light (docs/rendering-atmosphere.md). Optional `fog` adds height fog with wind-advected noise (docs/rendering-fog.md). Optional `clouds` adds a ray-marched volumetric cloud layer with self-shadowing and wind over sky and geometry (docs/rendering-clouds.md). Optional `decals` lists up to 64 world-space projected decals (docs/rendering-decals.md).",
             requires: &["Transform"],
             schema: closed(
-                json!({"version":version(),"active":{"type":"boolean","default":true},"lighting":lighting_schema(),"upscaler":upscaler_schema(),"frame_generation":frame_generation_schema(),"depth_of_field":depth_of_field_schema(),"motion_blur":motion_blur_schema(),"spatial_aa":spatial_aa_schema(),"screen_space_reflections":screen_space_reflections_schema(),"atmosphere":atmosphere_schema(),"fog":fog_schema(),"clouds":clouds_schema(),"weather":weather_schema(),"decals":decals_schema(),"render_features":{"type":"object","maxProperties":64,"propertyNames":{"pattern":"^[a-z0-9._-]{1,64}$"},"additionalProperties":{"type":"boolean"},"default":{},
+                json!({"version":version(),"active":{"type":"boolean","default":true},"lighting":lighting_schema(),"upscaler":upscaler_schema(),"frame_generation":frame_generation_schema(),"depth_of_field":depth_of_field_schema(),"motion_blur":motion_blur_schema(),"spatial_aa":spatial_aa_schema(),"screen_space_reflections":screen_space_reflections_schema(),"path_tracing":path_tracing_schema(),"atmosphere":atmosphere_schema(),"fog":fog_schema(),"clouds":clouds_schema(),"weather":weather_schema(),"decals":decals_schema(),"render_features":{"type":"object","maxProperties":64,"propertyNames":{"pattern":"^[a-z0-9._-]{1,64}$"},"additionalProperties":{"type":"boolean"},"default":{},
                     "description":"Per-camera render feature overrides by stable feature name (for example engine.opaque, engine.shadows, engine.sprites, the UI features ui.sdf_text, ui.world and ui.color_filter of engine-ui-render, or a native feature such as world.terrain): false disables the feature in this camera view, true enables a feature that is off by default. Required features (engine.output) cannot be disabled. Unknown names are reported in the run report's render_pipeline.unknown_overrides."},"projection":{"oneOf":[
                     closed(json!({"kind":{"const":"perspective"},"fov_y_radians":{"type":"number","exclusiveMinimum":0,"exclusiveMaximum":std::f32::consts::PI},"near":{"type":"number","exclusiveMinimum":0},"far":{"type":"number","exclusiveMinimum":0}}), &["kind","fov_y_radians","near","far"]),
                     closed(json!({"kind":{"const":"orthographic"},"height":{"type":"number","exclusiveMinimum":0},"near":{"type":"number","exclusiveMinimum":0},"far":{"type":"number","exclusiveMinimum":0}}), &["kind","height","near","far"])
@@ -322,7 +363,7 @@ fn builtin_docs() -> Vec<ComponentDoc> {
             description: "Material for MeshRenderer or SpriteRenderer: custom WGSL shader or material graph, texture, tint and 3D transparency/lighting controls.",
             requires: &[],
             schema: closed(
-                json!({"version":version(),"shader":{"type":["string","null"],"description":"Catalog shader asset ID or graph asset ID whose document kind is material."},"texture":{"type":["string","null"],"description":"Catalog texture asset ID, or stream:<name> for a texture stream registered natively at runtime (video, camera feeds)."},"tint":{"type":"array","items":{"type":"number","minimum":0,"maximum":1},"minItems":4,"maxItems":4,"default":[1,1,1,1]},"unlit":{"type":"boolean","default":false},"transparent":{"type":"boolean","default":false},"metallic":{"type":"number","minimum":0,"maximum":1,"default":0},"roughness":{"type":"number","minimum":0,"maximum":1,"default":0.5},"cast_shadows":{"type":"boolean","default":true},"receive_shadows":{"type":"boolean","default":true},"normal_scale":{"type":"number","minimum":0,"maximum":10,"default":1},"normal_texture":{"type":["string","null"],"minLength":1},"subsurface":subsurface_schema(),"metallic_roughness_texture":{"type":["string","null"],"minLength":1}}),
+                json!({"version":version(),"shader":{"type":["string","null"],"description":"Catalog shader asset ID or graph asset ID whose document kind is material."},"texture":{"type":["string","null"],"description":"Catalog texture asset ID, or stream:<name> for a texture stream registered natively at runtime (video, camera feeds)."},"tint":{"type":"array","items":{"type":"number","minimum":0,"maximum":1},"minItems":4,"maxItems":4,"default":[1,1,1,1]},"unlit":{"type":"boolean","default":false},"transparent":{"type":"boolean","default":false},"metallic":{"type":"number","minimum":0,"maximum":1,"default":0},"roughness":{"type":"number","minimum":0,"maximum":1,"default":0.5},"cast_shadows":{"type":"boolean","default":true},"receive_shadows":{"type":"boolean","default":true},"normal_scale":{"type":"number","minimum":0,"maximum":10,"default":1},"normal_texture":{"type":["string","null"],"minLength":1},"emissive":{"type":"array","items":{"type":"number","minimum":0,"maximum":65504},"minItems":3,"maxItems":3,"default":[0,0,0]},"emissive_texture":{"type":["string","null"],"minLength":1},"occlusion_texture":{"type":["string","null"],"minLength":1},"occlusion_strength":{"type":"number","minimum":0,"maximum":1,"default":1},"alpha_cutoff":{"type":["number","null"],"minimum":0,"maximum":1,"description":"Built-in opaque mesh cutoff after texture, vertex and tint alpha."},"glass":glass_schema(),"layers":layers_schema(),"subsurface":subsurface_schema(),"metallic_roughness_texture":{"type":["string","null"],"minLength":1}}),
                 &[],
             ),
             example: json!({"tint":[0.4,0.8,1.0,1.0],"unlit":true}),
@@ -532,8 +573,51 @@ pub const SCENE_RULES: [&str; 8] = [
     "A scene may contain at most one Camera2D.",
     "SpriteRenderer, Collider2D, Camera3D, PointLight, SpotLight, AreaLight and FogVolume require a Transform on the same entity.",
     "Camera2D.follow must name an entity that has a Transform.",
-    "Asset references (Script.asset, MeshRenderer.mesh/texture, MeshLods.meshes, SpriteRenderer.texture, MeshMaterial.shader/texture/normal_texture/metallic_roughness_texture, Camera3D.lighting.indirect, ParticleEmitter.texture) must be catalog asset IDs of the right kind; MeshMaterial.shader also accepts a graph asset with document kind material, and SpriteRenderer.texture and MeshMaterial.texture also accept stream:<name>.",
+    "Asset references (Script.asset, MeshRenderer.mesh/texture, MeshLods.meshes, SpriteRenderer.texture, MeshMaterial.shader/texture/normal_texture/metallic_roughness_texture/emissive_texture/occlusion_texture, Camera3D.lighting.indirect, ParticleEmitter.texture) must be catalog asset IDs of the right kind; MeshMaterial.shader also accepts a graph asset with document kind material, and SpriteRenderer.texture and MeshMaterial.texture also accept stream:<name>.",
     "A scene may contain at most one `engine.AcousticEnvironment`; `engine.AudioEmitter` selects exactly one nonempty `clip` (`audio` asset) or `graph` (`graph` asset of kind `audio`) at runtime. File clips use bounded resident decoding by default or incremental decoding with `streamed: true`; graphs use bounded procedural streaming with atomic initial `parameters`. Nonresident sources reject `looped: true`; empty default emitter references remain structurally valid for authoring. `engine.AcousticGeometry.mesh` and `engine.AcousticVolume.mesh` must reference `mesh` assets, and `engine.AcousticEnvironment.geometry.asset` an `acoustics` asset.",
     "A scene may contain at most one `engine.NetworkSession`; `engine.NetworkReplication` requires `engine.NetworkReplica` on the same entity, and `engine.NetworkHitboxes` and `engine.NetworkVoice` require a Transform.",
     "LightmapStatic requires a MeshRenderer or a light (DirectionalLight, PointLight, SpotLight or AreaLight) on the same entity; without a MeshRenderer its density, receive and side must keep their defaults.",
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_camera_schema_accepts_the_scene_paths_example() {
+        let scene: Value =
+            serde_json::from_str(include_str!("../../../../examples/scene-paths/scene.json"))
+                .unwrap();
+        let camera = &scene["entities"][0]["components"]["Camera3D"];
+        let doc = component_docs()
+            .into_iter()
+            .find(|d| d.name == "Camera3D")
+            .unwrap();
+        assert_eq!(doc.schema["additionalProperties"], false);
+        for key in camera.as_object().unwrap().keys() {
+            assert!(!doc.schema["properties"][key].is_null(), "{key}");
+        }
+        let path = &doc.schema["properties"]["path_tracing"]["oneOf"][0];
+        let validate = |value: &Value| crate::catalog::validate_value(path, value, 0);
+        validate(&camera["path_tracing"]).unwrap();
+        for bad in [
+            json!({"samples": 65}),
+            json!({"max_bounces": 9}),
+            json!({"quality": "ultra"}),
+            json!({"denoise": true}),
+        ] {
+            assert!(validate(&bad).is_err(), "{bad}");
+        }
+        // The schema defaults are the component's own.
+        let defaults: serde_json::Map<_, _> = path["properties"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .map(|(name, schema)| (name.clone(), schema["default"].clone()))
+            .collect();
+        assert_eq!(
+            Value::from(defaults),
+            serde_json::to_value(crate::rendering3d::PathTracing3D::default()).unwrap()
+        );
+    }
+}

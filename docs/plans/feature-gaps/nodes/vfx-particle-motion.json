@@ -1,0 +1,79 @@
+{
+  "acceptance": [
+    {
+      "text": "Do CPU reference tests in `cargo test -p engine-render-pipeline --locked` show curl-noise turbulence and point, line and vortex forces changing velocity as specified and deterministically?",
+      "done": false,
+      "origin": "vfx-particle-motion"
+    },
+    {
+      "text": "Do CPU reference tests show a speed limit over life and drag over life damping velocity as authored?",
+      "done": false,
+      "origin": "vfx-particle-motion"
+    },
+    {
+      "text": "Does a test show both the scene wind and placed force volumes pushing particles of two separate emitters?",
+      "done": false,
+      "origin": "vfx-particle-motion"
+    },
+    {
+      "text": "Do tests show particles both bouncing on and dying at authored plane, sphere and box shapes?",
+      "done": false,
+      "origin": "vfx-particle-motion"
+    },
+    {
+      "text": "Do tests show particles both bouncing on and dying at box, sphere, capsule, cylinder, convex hull, triangle mesh, heightfield and compound physics colliders, within stated collider and triangle caps with a reported drop count?",
+      "done": false,
+      "origin": "vfx-particle-motion"
+    },
+    {
+      "text": "Do tests show kill volumes removing particles and trigger volumes flagging them, each both on entering and on leaving?",
+      "done": false,
+      "origin": "vfx-particle-motion"
+    },
+    {
+      "text": "Does `cargo test -p engine-render-pipeline --test gpu_particles --locked -- --include-ignored --test-threads=1` match the CPU reference within REFERENCE_TOLERANCE for every new force and limit, wind, force volume, analytic shape, physics collider shape, kill volume and trigger volume?",
+      "done": false,
+      "origin": "vfx-particle-motion"
+    },
+    {
+      "text": "Is the simulation result identical to before when no new force, collider, volume or wind influence is set, shown by a named test?",
+      "done": false,
+      "origin": "vfx-particle-motion"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract",
+    "lit-shared-wind",
+    "vfx-emission-timing"
+  ],
+  "forest": "F-vfx-particle-motion",
+  "group": "vfx",
+  "id": "vfx-particle-motion",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes vfx-018, vfx-019, vfx-020, vfx-023, vfx-029, vfx-032, vfx-034. Expects: physics collider shapes and poses extracted from the physics world; weather wind value. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/particles.rs, crates/engine-project/src/runtime/render3d.rs; these are not path conflicts. Pack new forces and colliders into the emitter and collider uniforms and mirror them in the CPU reference. Authored forces and kill volumes reach the renderer through native() in the desktop driver. Registration lines allowed in: crates/engine-render-pipeline/tests/gpu_particles.rs (mod line). This node owns particle force volumes; phy-fields-wind feeds its fields through them.",
+  "paths": [
+    "crates/engine-project-core/src/particles/particle_motion.rs",
+    "crates/engine-project-core/src/rendering3d/weather.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
+    "crates/engine-render-pipeline/src/particles.rs",
+    "crates/engine-render-pipeline/src/particles/particle_motion.rs",
+    "crates/engine-render-pipeline/src/wgsl/particles_collide.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",
+    "docs/particles-particle-motion.md",
+    "crates/engine-render-pipeline/src/particles",
+    "crates/engine-desktop/src/renderer/particles.rs",
+    "crates/engine-render-pipeline/tests/gpu_particles"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add particle forces, scene wind, drag limits and collider or kill-volume interaction",
+  "tree": "vfx-particle-motion"
+}

@@ -1,0 +1,78 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-box-styles-assets",
+      "text": "Does a preview test show corner radius and border width with anti-aliased rounded, border and image-brush edges, with square borderless output when unset?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-box-styles-assets",
+      "text": "Does a test load one theme asset file into two roots, with the shared fonts and colours applied and the normal, hover, pressed and disabled states each drawing its own nine-slice image brush?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-box-styles-assets",
+      "text": "Do tests show both a tooltip with styled rich text and a tooltip showing a widget subtree, each appearing on pointer rest after the delay?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-box-styles-assets",
+      "text": "With reload enabled, do tests show that editing each of a theme file, a UI scene file, an image file and a font file changes a following frame of the running game?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-box-styles-assets",
+      "text": "Does a test show nothing watched or reloaded by default?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-box-styles-assets",
+      "text": "Do tests show a malformed and an oversized file of each kind (theme, UI scene, image and font) reporting an error and keeping the last good UI, under stated size limits, and theme paths outside the project rejected?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-box-styles-assets",
+      "text": "Do existing UI render and theme tests pass unchanged for scenes that use none of this?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ast-import-settings",
+    "uiu-paint-api"
+  ],
+  "forest": "F-base-uiu",
+  "group": "uiu",
+  "id": "uiu-box-styles-assets",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes uiu-041, uiu-043, uiu-052, uiu-036, uiu-113. Expects: file change watching from the editor hot-reload or asset pipeline area, if a shared watcher exists. No later node in this plan registers a new module in this node's files. Loaded fonts and textures are held by the content load in engine-project/src/runtime/render.rs; reload replaces them there (GPU caches are keyed by Arc pointer). Registration lines allowed in: crates/engine-project/src/runtime/mod.rs, crates/engine-project/src/runtime/lifecycle.rs, crates/engine-project-core/src/schema/project.rs (asset kind entry and validation arm), crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-core/src/ui_tree/builder.rs, crates/engine-project-ui/src/ui_tree/mod.rs. Live reload reuses the source watcher of ast-import-settings; add no second watcher.",
+  "paths": [
+    "crates/engine-project-core/src/content/loaders.rs",
+    "crates/engine-project-core/src/ui_tree/render",
+    "crates/engine-project-core/src/ui_tree/schema.rs",
+    "crates/engine-project-core/src/ui_tree/style.rs",
+    "crates/engine-project-core/src/ui_tree/style_schema.rs",
+    "crates/engine-project-core/src/ui_tree/stylesheet.rs",
+    "crates/engine-project-core/src/ui_tree/tree.rs",
+    "crates/engine-project-core/src/ui_tree/widget.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/pointer.rs",
+    "crates/engine-project-ui/src/ui_tree/preview.rs",
+    "crates/engine-project-ui/src/ui_tree/raster.rs",
+    "crates/engine-project-ui/src/ui_tree/resolve.rs",
+    "crates/engine-project-ui/src/ui_tree/world.rs",
+    "crates/engine-project/src/runtime/render.rs",
+    "crates/engine-project/src/runtime/ui_reload.rs",
+    "docs/ui-styling.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses theme files and reloads project files from disk at runtime.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add rounded borders, image brushes, shared theme files and live UI reload",
+  "tree": "uiu-box-styles-assets"
+}

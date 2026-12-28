@@ -1,0 +1,73 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-text-effects",
+      "text": "Do both CPU raster tests and GPU readback tests show outline, drop shadow and gradient, all absent by default?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-text-effects",
+      "text": "Do CPU raster and GPU readback tests draw a COLRv0 colour glyph from the atlas untinted within ordinary text, with unsupported colour formats falling back to the monochrome glyph?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-text-effects",
+      "text": "Does a fixture test show an oversized and a malformed colour glyph each rejected with a typed error before allocation?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-text-effects",
+      "text": "Does a test show a project-defined text tag applying its combination of styles, with unknown tags handled as before?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-text-effects",
+      "text": "Does a test advance typewriter reveal, wave and shake per-glyph effects over ticks and finish the reveal early on request?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "uiu-paint-api"
+  ],
+  "forest": "F-uiu-events-playback",
+  "group": "uiu",
+  "id": "uiu-text-effects",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes uiu-058, uiu-059, uiu-065, uiu-069, uiu-073. Expects: a small licensed colour emoji font fixture for tests. State the supported colour glyph formats (COLRv0 at minimum; CBDT/sbix need a PNG decoder dependency) and cap decoded glyph size before allocation. Registration lines allowed in: crates/engine-text/src/lib.rs, crates/engine-project-ui/src/ui_tree/mod.rs.",
+  "paths": [
+    "crates/engine-project-core/src/ui_tree/markup.rs",
+    "crates/engine-project-core/src/ui_tree/render",
+    "crates/engine-project-core/src/ui_tree/style.rs",
+    "crates/engine-project-core/src/ui_tree/style_schema.rs",
+    "crates/engine-project-core/src/ui_tree/stylesheet.rs",
+    "crates/engine-project-core/src/ui_tree/text.rs",
+    "crates/engine-project-core/src/ui_tree/widget.rs",
+    "crates/engine-project-ui/src/ui_tree/gpu.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/api.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/frame.rs",
+    "crates/engine-project-ui/src/ui_tree/raster.rs",
+    "crates/engine-project-ui/src/ui_tree/shaped_text",
+    "crates/engine-project-ui/src/world_text.rs",
+    "crates/engine-text/Cargo.toml",
+    "crates/engine-text/src/atlas.rs",
+    "crates/engine-text/src/font.rs",
+    "crates/engine-text/src/markup.rs",
+    "crates/engine-text/src/raster.rs",
+    "crates/engine-text/src/rich.rs",
+    "crates/engine-text/src/shader.rs",
+    "crates/engine-ui-render/src/sdf_text.rs",
+    "docs/text.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses colour glyph tables from font files.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add text outline, shadow, gradient, colour emoji, custom styles and glyph animation",
+  "tree": "uiu-text-effects"
+}

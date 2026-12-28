@@ -1,0 +1,65 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a test compile and evaluate a state that contains its own state machine as a sub-graph?",
+      "done": false,
+      "origin": "ani-graph-composition"
+    },
+    {
+      "text": "Does a test show an inactive sub-machine not advancing and resetting on re-entry?",
+      "done": false,
+      "origin": "ani-graph-composition"
+    },
+    {
+      "text": "Does a test swap a linked sub-graph at runtime and show the pose coming from the new one?",
+      "done": false,
+      "origin": "ani-graph-composition"
+    },
+    {
+      "text": "Does a test show link cycles rejected with a typed error on load and on runtime swap?",
+      "done": false,
+      "origin": "ani-graph-composition"
+    },
+    {
+      "text": "Does a fan-out test show stated caps on sub-graph depth and total expanded nodes enforced with a typed error before compile or runtime swap?",
+      "done": false,
+      "origin": "ani-graph-composition"
+    },
+    {
+      "text": "Do existing animation graph tests (`cargo test -p engine-animation` and `cargo test -p engine-project --test animation`) pass unchanged for flat graph documents?",
+      "done": false,
+      "origin": "ani-graph-composition"
+    },
+    {
+      "done": false,
+      "origin": "ani-graph-composition",
+      "text": "Does `cargo test -p engine-animation graph_player_state` read the active state and transition progress of every state machine and sub-machine of a GraphPlayer, set them on a second player that then gives the same pose, and reject unknown states with a typed error?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ani-clip-curves-sync",
+    "ani-graph-core"
+  ],
+  "forest": "F-ani-constraints",
+  "group": "ani",
+  "id": "ani-graph-composition",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ani-013, ani-016. The GraphPlayer state accessors serve net-remote-presentation.",
+  "paths": [
+    "crates/engine-animation/src/graph",
+    "crates/engine-project-core/src/graphs.rs",
+    "crates/engine-project-sim/src/simulation/animation_graph.rs",
+    "docs/animation-graph.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Expands nested and linked graphs from project content.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add nested sub-state machines and linked swappable sub-graphs",
+  "tree": "ani-constraints"
+}

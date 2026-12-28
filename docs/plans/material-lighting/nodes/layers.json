@@ -1,12 +1,12 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "layers",
       "text": "Expose bounded energy-aware clear coat, roughness and tinted grazing sheen. Preserve default materials, light and shadow behavior."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "layers",
       "text": "Test grazing and frontal response, extreme roughness, zero-weight parity and optional cost."
     }
@@ -20,7 +20,7 @@
   "id": "layers",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for scope and verification.",
+  "notes": "See release.md for scope and verification.\n55ae699c. 17 authoring, shader and software Vulkan tests passed. Direct light only. Independent review passed.",
   "paths": [
     "crates/engine-render-pipeline/src/wgsl/brdf.wgsl"
   ],
@@ -29,6 +29,6 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "done",
   "title": "Layer dielectric clear coat and fabric sheen"
 }

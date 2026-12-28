@@ -157,7 +157,7 @@ impl GpuRenderer {
         // The real frame always uses the original, unscaled HUD-less image.
         let range = self.hdr.as_ref().map(|hdr| 4.0 * hdr.settings.headroom());
         if let Some(range) = range {
-            scale_hdr(&self.gpu, stage, fg, None, range);
+            scale_hdr(&self.gpu, stage, fg, None, range)?;
         }
         let submitted = submit_pair(fg, generation);
         let start = std::time::Instant::now();
@@ -184,7 +184,7 @@ impl GpuRenderer {
             Ok(slots) => {
                 if let Some(range) = range {
                     for &slot in &slots {
-                        scale_hdr(&self.gpu, stage, fg, Some(slot), range);
+                        scale_hdr(&self.gpu, stage, fg, Some(slot), range)?;
                     }
                 }
                 Ok((slots, None))
@@ -522,24 +522,26 @@ fn scale_hdr(
     fg: &framegen::stage::FgStage,
     slot: Option<usize>,
     range: f32,
-) {
+) -> Result<()> {
     let (scene, target, gain) = match slot {
         None => (&fg.hudless, &fg.backbuffer, range.recip()),
         Some(i) => (&fg.generated[i], &fg.hudless, range),
     };
     let mut encoder = gpu.device.create_command_encoder(&Default::default());
-    stage.encode_composite(
-        &gpu.device,
-        &gpu.queue,
-        &mut encoder,
-        &CompositeDraw {
-            scene: &scene.view,
-            target: &target.view,
-            format: fg.view_format,
-            viewport: [0, 0, fg.output[0], fg.output[1]],
-            gain,
-        },
-    );
+    stage
+        .encode_composite(
+            &gpu.device,
+            &gpu.queue,
+            &mut encoder,
+            &CompositeDraw {
+                scene: &scene.view,
+                target: &target.view,
+                format: fg.view_format,
+                viewport: [0, 0, fg.output[0], fg.output[1]],
+                gain,
+            },
+        )
+        .map_err(crate::error::Error::Invalid)?;
     if slot.is_some() {
         encoder.copy_texture_to_texture(
             target.texture.as_image_copy(),
@@ -548,6 +550,7 @@ fn scale_hdr(
         );
     }
     gpu.queue.submit([encoder.finish()]);
+    Ok(())
 }
 
 /// Stage the same real frame once for all interpolation indices.

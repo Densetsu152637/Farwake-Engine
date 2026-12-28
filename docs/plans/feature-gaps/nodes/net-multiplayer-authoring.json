@@ -1,0 +1,70 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "net-multiplayer-authoring",
+      "text": "Does an editor controller test launch one server and a chosen number of clients (at least two) from the editor and report each process's connection state until all are connected?"
+    },
+    {
+      "done": false,
+      "origin": "net-multiplayer-authoring",
+      "text": "Does a headless play-host test show stopping play, and a failed launch, terminating every launched process?"
+    },
+    {
+      "done": false,
+      "origin": "net-multiplayer-authoring",
+      "text": "Does an editor controller test drive the guided setup for both topologies (dedicated server and listen server) with a chosen player count, showing it recommend the engine crates, features and transport for those answers, apply the chosen network settings and offer the multiplayer template?"
+    },
+    {
+      "done": false,
+      "origin": "net-multiplayer-authoring",
+      "text": "Does a test show a project created from the multiplayer template building and passing a headless join test?"
+    },
+    {
+      "done": false,
+      "origin": "net-multiplayer-authoring",
+      "text": "Does a controller test show single-instance Play still the default, with no socket opened and no certificate generated?"
+    },
+    {
+      "done": false,
+      "origin": "net-multiplayer-authoring",
+      "text": "Do tests show launched servers bound to loopback only, a connection without the session's certificate identity refused, an out-of-range client count rejected and guided setup refusing to overwrite existing files or settings without confirmation?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ast-game-tests",
+    "edt-shell-registries",
+    "fnd-editor-controller-modules",
+    "fnd-play-channel",
+    "net-session-lifecycle",
+    "plt-server-build"
+  ],
+  "forest": "F-net-multiplayer-authoring",
+  "group": "net",
+  "id": "net-multiplayer-authoring",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes net-069, net-071. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/mod.rs; these are not path conflicts. Use the fnd-play-channel transport and handler registry. Additive hook lines also allowed in crates/engine-tooling/src/runtime_entry.rs and crates/engine-tooling/src/play_host.rs. Define how a launched process receives its role, address and dev certificate and how it reports connection state (over fnd-play-channel); the template game attaches the session from that. Registration lines allowed in: crates/engine-tooling/Cargo.toml (rcgen and transport dependency lines). Reuse the server and client launcher of ast-game-tests, with one role, address and certificate handoff; add no second orchestrator. The engine has no package manager: the guided setup's package recommendation means engine crates, Cargo features and transports.",
+  "paths": [
+    "crates/engine-editor/src/controller/multiplayer_authoring.rs",
+    "crates/engine-editor/src/portable/multiplayer_authoring.rs",
+    "crates/engine-tooling/src/arguments.rs",
+    "crates/engine-tooling/src/compiler/generation.rs",
+    "crates/engine-tooling/src/compiler/workspace.rs",
+    "crates/engine-tooling/src/play_host.rs",
+    "crates/engine-tooling/src/runtime_entry.rs",
+    "crates/engine-tooling/src/runtime_entry/multiplayer.rs",
+    "crates/engine/tests/multiplayer_template.rs",
+    "templates"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Opens local sockets, generates development certificates for launched processes and writes project network settings and template files.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add multi-client editor play and a multiplayer game template",
+  "tree": "net-multiplayer-authoring"
+}

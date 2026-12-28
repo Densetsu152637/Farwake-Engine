@@ -1,0 +1,89 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a GPU readback test show nearest, linear, repeat, mirror and clamp each producing the expected texels on a built-in mesh and a sprite?",
+      "done": false,
+      "origin": "mat-samplers-uv"
+    },
+    {
+      "text": "Does an adapter-independent test of the sampler descriptors show anisotropic filtering, selected for a mesh material and for a sprite, giving the requested anisotropy clamp?",
+      "done": false,
+      "origin": "mat-samplers-uv"
+    },
+    {
+      "text": "Does a named test show MeshMaterial tiling, offset and rotation transforming sampled UVs in colour, depth and shadow passes?",
+      "done": false,
+      "origin": "mat-samplers-uv"
+    },
+    {
+      "text": "Does a named import test show glTF sampler settings (filters and both wrap modes) and a required KHR_texture_transform extension being accepted and applied?",
+      "done": false,
+      "origin": "mat-samplers-uv"
+    },
+    {
+      "text": "Does a named test show that changing tiling, offset and rotation each changes the lightmap digest, so the bake is invalidated?",
+      "done": false,
+      "origin": "mat-samplers-uv"
+    },
+    {
+      "text": "Does a rejection test show out-of-range anisotropy, non-finite UV transform values and unknown glTF sampler codes refused with a diagnostic and no panic?",
+      "done": false,
+      "origin": "mat-samplers-uv"
+    },
+    {
+      "text": "Does a readback test show existing materials and sprites still sampling nearest and clamp with identity UVs, pixel-identical to the pre-change baseline?",
+      "done": false,
+      "origin": "mat-samplers-uv"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene3d-split",
+    "mat-params-instances"
+  ],
+  "forest": "F-geo-decals",
+  "group": "mat",
+  "id": "mat-samplers-uv",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes mat-074, mat-114. Expects: performance/block-textures for mip chains, without which linear and anisotropic filtering alias on minification; UV maths nodes in material graphs come from mat-graph-nodes. Sprite draws use the fixed nearest-clamp sampler of engine-render-wgpu/src/core.rs, so sprite filtering needs a sampler choice in engine-render and engine-render-wgpu as well as in the mesh path. The lightmap digest must hash the UV transform. Registration lines allowed in: crates/engine-tooling/src/lightmap/collect/digest.rs. Struct-literal field lines in tests, benches and examples that a new field stops compiling are allowed too. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it.",
+  "paths": [
+    "crates/engine-assets/Cargo.toml",
+    "crates/engine-assets/src/import.rs",
+    "crates/engine-assets/src/model.rs",
+    "crates/engine-desktop/src/renderer/cache.rs",
+    "crates/engine-desktop/src/renderer/material2d.rs",
+    "crates/engine-desktop/src/renderer/scene3d/material.rs",
+    "crates/engine-desktop/src/renderer/scene3d/upload.rs",
+    "crates/engine-desktop/src/renderer/sprite.rs",
+    "crates/engine-project-core/src/model_import",
+    "crates/engine-project-core/src/rendering3d/mesh.rs",
+    "crates/engine-project-core/src/schema/components",
+    "crates/engine-project-core/src/schema/docs.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/cutout.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/upload.rs",
+    "crates/engine-render-pipeline/src/wgsl/cutout.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/lit.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/material_bindings.wgsl",
+    "crates/engine-render-wgpu/src/core.rs",
+    "crates/engine-render-wgpu/src/frame.rs",
+    "crates/engine-render/src/command.rs",
+    "crates/engine-render/src/headless.rs",
+    "crates/engine-render/src/resources.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/prepare.rs",
+    "crates/engine-project/src/runtime/render.rs",
+    "crates/engine-project-core/src/runtime/frame.rs",
+    "crates/engine-render/src/state.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Extends the glTF importer, which parses untrusted files.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add texture filtering, addressing and UV transforms",
+  "tree": "mat-samplers-uv"
+}

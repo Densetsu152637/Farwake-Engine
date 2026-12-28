@@ -1,0 +1,58 @@
+{
+  "acceptance": [
+    {
+      "text": "Does an in-process three-peer test show, after the host drops and after it leaves cleanly, the elected client becoming server with replicated entities and player state restored?",
+      "done": false,
+      "origin": "net-host-migration"
+    },
+    {
+      "text": "Does an in-process three-peer test show the third peer reconnecting to the new host and receiving further state?",
+      "done": false,
+      "origin": "net-host-migration"
+    },
+    {
+      "text": "Does a test reject messages and state from a stale migration epoch and from a peer that was not elected?",
+      "done": false,
+      "origin": "net-host-migration"
+    },
+    {
+      "text": "Does a test reject malformed restored state and state over the replication limits during promotion?",
+      "done": false,
+      "origin": "net-host-migration"
+    },
+    {
+      "text": "With migration not enabled, does a test show host loss still ending the session as today?",
+      "done": false,
+      "origin": "net-host-migration"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-session-lifecycle"
+  ],
+  "forest": "F-aud-voice-channels",
+  "group": "net",
+  "id": "net-host-migration",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes net-021. engine_online already has elect_host, epochs and MigrationState; reuse them. The networking layer takes the elected peer and epoch as input and gains no engine-online dependency. Migration is an authored opt-in in the network settings, off by default. Registration lines allowed in: crates/engine-project/Cargo.toml (engine-online dev-dependency), crates/engine-project/tests/network/main.rs.",
+  "paths": [
+    "crates/engine-online/src/migration.rs",
+    "crates/engine-project-net/src/networking/attach.rs",
+    "crates/engine-project-net/src/networking/control.rs",
+    "crates/engine-project-net/src/networking/delta",
+    "crates/engine-project/tests/network/host_migration.rs",
+    "crates/engine-project-net/src/networking/mod.rs",
+    "crates/engine-project-net/src/networking/replica.rs",
+    "crates/engine-project-core/src/networking/settings.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "A peer becomes authority and supplies state that others accept.",
+  "size": "large",
+  "status": "pending",
+  "title": "Promote a client to host and restore replicated state after the host leaves",
+  "tree": "net-host-migration"
+}

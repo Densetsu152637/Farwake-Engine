@@ -1,0 +1,84 @@
+{
+  "acceptance": [
+    {
+      "text": "Do sequencer tests show float, vector, colour and boolean tracks driving named fields of built-in and custom components, including transforms, light intensity and light colour, and restoring them on stop?",
+      "done": false,
+      "origin": "wld-sequence-tracks"
+    },
+    {
+      "text": "Do tests show an activation track showing, hiding, enabling and disabling each of an entity and a data layer on play and after seek, and restoring the previous state on stop?",
+      "done": false,
+      "origin": "wld-sequence-tracks"
+    },
+    {
+      "text": "Do tests show a material-parameter track applying on play and after seek and restoring the previous values on stop?",
+      "done": false,
+      "origin": "wld-sequence-tracks"
+    },
+    {
+      "text": "Does a readback test show a fade track reaching the authored colour in the final image, with no added pass when no fade is active?",
+      "done": false,
+      "origin": "wld-sequence-tracks"
+    },
+    {
+      "text": "Do tests show started, paused, stopped and finished events each received by native code, a graph script and a text script?",
+      "done": false,
+      "origin": "wld-sequence-tracks"
+    },
+    {
+      "text": "Do tests show a marker delivering its authored parameters to native code, a graph script and a text script at its time, and a range event firing on every frame of its range and not outside it?",
+      "done": false,
+      "origin": "wld-sequence-tracks"
+    },
+    {
+      "text": "Does a test show the opt-in input lock ignoring input and the player and HUD hidden during playback, all released on finish, stop and owner despawn, and off by default?",
+      "done": false,
+      "origin": "wld-sequence-tracks"
+    },
+    {
+      "text": "Do tests show an unknown target field, a wrong value type, a non-finite value and over-limit marker parameters each rejected with a named error that leaves the world unchanged?",
+      "done": false,
+      "origin": "wld-sequence-tracks"
+    },
+    {
+      "text": "Do existing version 1 timeline tests pass with the same parsed and sampled results?",
+      "done": false,
+      "origin": "wld-sequence-tracks"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract",
+    "fnd-sequencer-tracks-split",
+    "mat-params-instances",
+    "wld-entity-state"
+  ],
+  "forest": "F-base-wld",
+  "group": "wld",
+  "id": "wld-sequence-tracks",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes wld-113, wld-058, wld-066, wld-065, wld-054, wld-117, wld-047, ani-036. Expects: Rendering: runtime writes to material and particle parameters. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-world/src/sequencer/playback.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-project/src/runtime/render3d/post.rs, crates/engine-sequencer/src/timeline.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/catalog.rs, crates/engine-project/src/runtime/lifecycle.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-sequencer/src/lib.rs; these are not path conflicts. This node adds the final-output colour fade. Registration lines allowed in: crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-project/src/runtime/render.rs, and existing SceneRenderFrame struct literals in other crates (only a new field with its default). Whole additively loaded levels are shown and hidden by wld-scene-loading through this activation track; effect triggering is the vfx-effect-instances track.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/mod.rs",
+    "crates/engine-project-core/src/rendering3d/frame.rs",
+    "crates/engine-project-core/src/sequencer",
+    "crates/engine-project-world/src/sequencer",
+    "crates/engine-project-world/src/sequencer.rs",
+    "crates/engine-project/src/runtime/render3d/post.rs",
+    "crates/engine-render-pipeline/src/builtin/sequence_fade.rs",
+    "crates/engine-sequencer/src/sequence_tracks.rs",
+    "crates/engine-sequencer/src/timeline.rs",
+    "crates/engine-sequencer/src/timeline/property_tracks.rs",
+    "docs/cinematics.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses project-supplied timelines whose new tracks name component fields, materials and marker parameters and write them at runtime.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add property, activation, material, fade and event tracks to sequences",
+  "tree": "wld-camera-rigs"
+}

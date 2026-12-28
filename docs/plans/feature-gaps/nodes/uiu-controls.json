@@ -1,0 +1,72 @@
+{
+  "acceptance": [
+    {
+      "text": "Do tests show radio group exclusivity, and both radio buttons and a checkbox presentation drawing hover, pressed and disabled visuals?",
+      "done": false,
+      "origin": "uiu-controls"
+    },
+    {
+      "text": "Do tests show a spin box changed by stepping, dragging and typing, and both handles of a range slider changed by dragging, by keyboard stepping, by gamepad stepping and by typed values, all clamped to limits without handles crossing?",
+      "done": false,
+      "origin": "uiu-controls"
+    },
+    {
+      "text": "Do render tests show an indeterminate spinner, an indeterminate progress bar and a radial meter whose fill follows its value?",
+      "done": false,
+      "origin": "uiu-controls"
+    },
+    {
+      "text": "Do tests show a radial layout placing children around a circle, and an arc slider changing its value by pointer drag, by keyboard and by gamepad?",
+      "done": false,
+      "origin": "uiu-controls"
+    },
+    {
+      "text": "Do named tests show integer and decimal text input accepting valid input and rejecting invalid characters, and email and a registered custom validator accepting valid input and flagging invalid input?",
+      "done": false,
+      "origin": "uiu-controls"
+    },
+    {
+      "text": "Do existing toggle, slider, progress and text input tests pass unchanged?",
+      "done": false,
+      "origin": "uiu-controls"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "uiu-paint-api"
+  ],
+  "forest": "F-uiu-controls",
+  "group": "uiu",
+  "id": "uiu-controls",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes uiu-026, uiu-027, uiu-028, uiu-122, uiu-124. Registration lines allowed in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-core/src/ui_tree/builder.rs, crates/engine-project-ui/src/ui_tree/mod.rs.",
+  "paths": [
+    "crates/engine-project-core/src/ui_tree/binding/value.rs",
+    "crates/engine-project-core/src/ui_tree/layout",
+    "crates/engine-project-core/src/ui_tree/render/node.rs",
+    "crates/engine-project-core/src/ui_tree/text_edit.rs",
+    "crates/engine-project-core/src/ui_tree/widget.rs",
+    "crates/engine-project-ui/src/ui_tree/accessibility",
+    "crates/engine-project-ui/src/ui_tree/interaction",
+    "crates/engine-project-core/src/ui_tree/schema.rs",
+    "crates/engine-project-core/src/ui_tree/selector.rs",
+    "crates/engine-project-core/src/ui_tree/style.rs",
+    "crates/engine-project-core/src/ui_tree/stylesheet.rs",
+    "crates/engine-project-core/src/ui_tree/layout.rs",
+    "crates/engine-project-core/src/ui_tree/binding/component.rs",
+    "crates/engine-project-ui/src/ui_tree/binding/widget.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs",
+    "crates/engine-project-ui/src/ui_tree/accessibility.rs",
+    "crates/engine-project-ui/src/ui_tree/localize.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add radio, spin box, range slider, busy and radial widgets and typed text input",
+  "tree": "uiu-controls"
+}

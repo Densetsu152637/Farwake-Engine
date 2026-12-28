@@ -394,3 +394,121 @@ fn mesh_loader_validates_the_second_uv_set() {
     );
     assert!(load(serde_json::json!([[0, 0], [1, 0], [0, "x"]])).is_err());
 }
+
+#[test]
+fn alpha_cutout_import_preserves_mask_defaults_and_other_alpha_modes() {
+    use serde_json::json;
+    for (mode, cutoff, expected) in [
+        ("MASK", None, Some(0.5)),
+        ("MASK", Some(0.625), Some(0.625)),
+        ("BLEND", Some(0.625), None),
+        ("OPAQUE", Some(0.625), None),
+        ("MASK", Some(1.1), None),
+    ] {
+        let temp = tempfile::tempdir().unwrap();
+        fixture::write_project(temp.path());
+        fixture::write_source(temp.path(), false);
+        let path = temp.path().join("source/model.gltf");
+        let mut source: serde_json::Value =
+            serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        source["materials"][0]["alphaMode"] = json!(mode);
+        if let Some(value) = cutoff {
+            source["materials"][0]["alphaCutoff"] = json!(value);
+        }
+        fs::write(&path, source.to_string()).unwrap();
+        let project = Project::load(temp.path().join("project.json")).unwrap();
+        let imported = import_model(&project, Path::new("source/model.gltf"), "leaf");
+        if cutoff.is_some_and(|v| v > 1.0) {
+            assert!(imported.is_err());
+            continue;
+        }
+        imported.unwrap();
+        let project = Project::load(&project.manifest).unwrap();
+        let prefab = load_scene(&project.root, &project.assets["leaf:prefab"].path).unwrap();
+        let material = prefab
+            .entities
+            .iter()
+            .find_map(|e| e.components.material.as_ref())
+            .unwrap();
+        assert_eq!(material.alpha_cutoff, expected);
+        assert_eq!(material.transparent, mode == "BLEND");
+        assert_eq!(material.tint[3], 0.8);
+        assert_eq!(material.texture.as_deref(), Some("leaf:texture:0"));
+    }
+}
+
+#[test]
+fn material_maps_import_edit_and_extract_shared_image() {
+    use serde_json::json;
+    let temp = tempfile::tempdir().unwrap();
+    fixture::write_project(temp.path());
+    fixture::write_source(temp.path(), false);
+    let path = temp.path().join("source/model.gltf");
+    let mut source: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    source["materials"][0]["emissiveFactor"] = json!([0.25, 0.5, 1.0]);
+    source["materials"][0]["emissiveTexture"] = json!({"index":0});
+    source["materials"][0]["occlusionTexture"] = json!({"index":0,"strength":0.75});
+    let project = Project::load(temp.path().join("project.json")).unwrap();
+    for (key, uv) in [("emissiveTexture", 1), ("occlusionTexture", 2)] {
+        let mut conflict = source.clone();
+        conflict["materials"][0][key]["texCoord"] = json!(uv);
+        fs::write(&path, conflict.to_string()).unwrap();
+        assert!(import_model(&project, Path::new("source/model.gltf"), "maps").is_err());
+    }
+    fs::write(&path, source.to_string()).unwrap();
+    import_model(&project, Path::new("source/model.gltf"), "maps").unwrap();
+    let mut project = Project::load(&project.manifest).unwrap();
+    let mut doc = SceneDocument::new(project.clone());
+    let rev = doc.revision().to_owned();
+    doc.apply(
+        EditOperation::InstantiatePrefab {
+            asset: "maps:prefab".into(),
+            prefix: "m:".into(),
+            parent: None,
+        },
+        &rev,
+    )
+    .unwrap();
+    let mat = doc
+        .snapshot()
+        .entities
+        .iter()
+        .find_map(|e| e.components.material.as_ref())
+        .unwrap();
+    assert_eq!(mat.emissive, [0.25, 0.5, 1.0]);
+    assert_eq!(mat.occlusion_strength, 0.75);
+    let change = |value| EditOperation::SetComponent {
+        entity_id: "m:node:1:primitive:0".into(),
+        component: "MeshMaterial".into(),
+        value,
+        merge: true,
+    };
+    let rev = doc.revision().to_owned();
+    for invalid in [
+        json!({"occlusion_strength":1.1}),
+        json!({"emissive":[-1,0,0]}),
+        json!({"emissive_texture":"maps:model"}),
+    ] {
+        assert!(doc.apply(change(invalid), &rev).is_err());
+    }
+    doc.apply(
+        change(json!({"emissive":[2,0,0],"occlusion_strength":0.25})),
+        &rev,
+    )
+    .unwrap();
+    project.scene = doc.snapshot().clone();
+    project.scene.entities.push(serde_json::from_value(json!({"id":"camera","name":"Camera","components":{"Transform":{"position":[1,2,7]},"Camera3D":{}}})).unwrap());
+    let game = engine_project::Runtime::new(project).unwrap();
+    let frame = game.extract_scene_frame().unwrap();
+    let draw = &frame.meshes[0];
+    assert_eq!(draw.material.emissive, [2.0, 0.0, 0.0]);
+    assert_eq!(draw.material.occlusion_strength, 0.25);
+    assert_eq!(
+        draw.emissive_texture.as_ref().unwrap().pixels,
+        [255, 32, 16, 255]
+    );
+    assert!(std::sync::Arc::ptr_eq(
+        draw.emissive_texture.as_ref().unwrap(),
+        draw.occlusion_texture.as_ref().unwrap()
+    ));
+}

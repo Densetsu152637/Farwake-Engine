@@ -1,0 +1,59 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a runtime test show sun direction, light colour, sky, atmosphere, cloud and fog following an authored clock?",
+      "done": false,
+      "origin": "lit-time-of-day"
+    },
+    {
+      "text": "Does a sequencer test show a timeline track driving the clock, after play and seek, and restoring it on stop?",
+      "done": false,
+      "origin": "lit-time-of-day"
+    },
+    {
+      "text": "Does a runtime test show local override volumes overriding sun, light colour, sky, atmosphere, cloud and fog values and restoring them on leaving?",
+      "done": false,
+      "origin": "lit-time-of-day"
+    },
+    {
+      "text": "Does a unit test show latitude, longitude, date and time giving sun angles within a stated tolerance of reference values with out-of-range inputs rejected, and a runtime test show the scene sun direction following them?",
+      "done": false,
+      "origin": "lit-time-of-day"
+    },
+    {
+      "text": "Do runtime tests show scenes without the cycle component unchanged, including weather presets?",
+      "done": false,
+      "origin": "lit-time-of-day"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-components-split",
+    "fnd-scene-extract",
+    "fnd-sequencer-tracks-split",
+    "lit-light-properties"
+  ],
+  "forest": "F-lit-gpu-bake",
+  "group": "lit",
+  "id": "lit-time-of-day",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes lit-098, lit-097. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/rendering3d.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-sequencer/src/timeline.rs; these are not path conflicts. Extraction calls this node's module with the World, because weather::apply receives only the frame. Registration lines allowed in: crates/engine-project/src/runtime/render3d.rs, crates/engine-project-world/src/sequencer/playback.rs.",
+  "paths": [
+    "crates/engine-project-core/src/rendering3d/time_of_day.rs",
+    "crates/engine-project-core/src/schema/components/time_of_day.rs",
+    "crates/engine-project/src/runtime/render3d/time_of_day.rs",
+    "crates/engine-project/src/runtime/weather",
+    "crates/engine-project/src/runtime/weather.rs",
+    "crates/engine-sequencer/src/timeline/time_of_day.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add a clock-driven day-night cycle for sun, sky, clouds and fog",
+  "tree": "lit-time-of-day"
+}

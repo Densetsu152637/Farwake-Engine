@@ -1,0 +1,62 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "lit-screen-space",
+      "text": "Do image tests show GTAO-class ambient occlusion with intensity and radius controls selectable on both ray-query and non-ray-query devices?"
+    },
+    {
+      "done": false,
+      "origin": "lit-screen-space",
+      "text": "Does a test show screen-space GI, selected on both ray-query and non-ray-query devices, giving denoised coloured bounce light from a lit surface that changes when the light moves?"
+    },
+    {
+      "done": false,
+      "origin": "lit-screen-space",
+      "text": "Do contact-shadow image tests darken a small caster contact that the shadow map misses, for directional, point and spot lights?"
+    },
+    {
+      "done": false,
+      "origin": "lit-screen-space",
+      "text": "Do image tests show screen AO and authored occlusion maps each reducing environment, SSR and ray-traced reflections in an occluded cavity, with a result that varies with roughness?"
+    },
+    {
+      "done": false,
+      "origin": "lit-screen-space",
+      "text": "Are images unchanged in the existing render tests with all new settings off?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-components-split",
+    "fnd-scene-extract"
+  ],
+  "forest": "F-lit-planar-translucent-reflections",
+  "group": "lit",
+  "id": "lit-screen-space",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes lit-036, lit-039, lit-029, lit-044, lit-041. Expects: A GPU under the hardware lock for timing and image checks. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/render.rs, crates/engine-project/src/runtime/render3d/post.rs, crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-render-pipeline/src/shader.rs; these are not path conflicts.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/rt.rs",
+    "crates/engine-desktop/src/renderer/rt.wgsl",
+    "crates/engine-desktop/src/renderer/ssr.rs",
+    "crates/engine-project-core/src/rendering3d/camera.rs",
+    "crates/engine-project-core/src/rendering3d/screen_space.rs",
+    "crates/engine-project-core/src/schema/post_docs.rs",
+    "crates/engine-render-pipeline/src/builtin/screen_space.rs",
+    "crates/engine-render-pipeline/src/targets.rs",
+    "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/screen_space.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/ssr.wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add screen-space ambient occlusion, contact shadows and global illumination",
+  "tree": "lit-screen-space"
+}

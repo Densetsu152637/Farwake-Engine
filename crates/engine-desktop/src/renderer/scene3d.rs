@@ -3,6 +3,7 @@
 
 use super::RenderStats;
 use super::cache::address;
+use super::shader_checks::TargetChecks;
 use crate::error::{Context, Result, ensure};
 use engine_project::content::{Mesh, Texture};
 use engine_project::lights::{
@@ -13,9 +14,9 @@ use engine_project::rendering3d::{
     StreamFrame, TextureStreamMode,
 };
 use engine_render_pipeline::{
-    CascadeSettings, EngineVertex, FeatureOverrides, GpuContext, GpuMesh, GpuTexture, Light,
-    LightList, LightShape, MaterialParams, MaterialTarget, SceneMesh, ShadowFilter, ShadowSettings,
-    TextureStreams, ViewData, ViewId, compose_material,
+    CascadeSettings, EngineVertex, FeatureOverrides, GpuContext, GpuMaterialMap, GpuMesh,
+    GpuTexture, Light, LightList, LightShape, MaterialParams, MaterialTarget, SceneMesh,
+    ShadowFilter, ShadowSettings, TextureStreams, ViewData, ViewId, compose_material,
     indirect::{LightmapBinding, LightmapMode},
     names, photometric, validate_params,
     visibility::MeshVisibility,
@@ -256,6 +257,26 @@ pub(crate) fn material_params(draw: &MeshDraw3D) -> MaterialParams {
         metallic: m.metallic,
         roughness: m.roughness,
         normal_scale: m.normal_scale,
+        glass: m.glass.map(|g| engine_render_pipeline::Glass {
+            transmission: g.transmission,
+            ior: g.ior,
+            thickness: g.thickness,
+            absorption: g.absorption,
+            quality: match g.quality {
+                engine_project::rendering3d::GlassQuality::Blend => {
+                    engine_render_pipeline::GlassQuality::Blend
+                }
+                engine_project::rendering3d::GlassQuality::Refract => {
+                    engine_render_pipeline::GlassQuality::Refract
+                }
+            },
+        }),
+        layers: m.layers.map(|l| engine_render_pipeline::MaterialLayers {
+            clear_coat: l.clear_coat,
+            coat_roughness: l.coat_roughness,
+            sheen: l.sheen,
+            sheen_tint: l.sheen_tint,
+        }),
         subsurface: m.subsurface.map(|s| engine_render_pipeline::Subsurface {
             distance: s.distance,
             strength: s.strength,
@@ -266,6 +287,9 @@ pub(crate) fn material_params(draw: &MeshDraw3D) -> MaterialParams {
                 engine_project::rendering3d::SubsurfaceQuality::Low => {
                     engine_render_pipeline::SubsurfaceQuality::Low
                 }
+                engine_project::rendering3d::SubsurfaceQuality::Geometry => {
+                    engine_render_pipeline::SubsurfaceQuality::Geometry
+                }
                 engine_project::rendering3d::SubsurfaceQuality::High => {
                     engine_render_pipeline::SubsurfaceQuality::High
                 }
@@ -274,13 +298,16 @@ pub(crate) fn material_params(draw: &MeshDraw3D) -> MaterialParams {
         receive_shadows: m.receive_shadows,
         cast_shadows: m.cast_shadows,
         transparent: m.transparent,
+        alpha_cutoff: m.alpha_cutoff,
+        emissive: m.emissive,
+        occlusion_strength: m.occlusion_strength,
     }
 }
 
 /// CPU checks of a frame's 3D meshes (transforms, material values, material
 /// shaders against the contract) without a GPU. Mesh and texture data are
 /// checked by the sprite renderer's frame validation.
-pub(crate) fn validate_meshes(frame: &SceneRenderFrame) -> Result<()> {
+pub(super) fn validate_meshes(frame: &SceneRenderFrame, checks: &mut TargetChecks) -> Result<()> {
     if frame.meshes.is_empty() {
         return Ok(());
     }
@@ -289,7 +316,8 @@ pub(crate) fn validate_meshes(frame: &SceneRenderFrame) -> Result<()> {
         .as_ref()
         .context("3D meshes require an active Camera3D")?;
     camera.camera.validate()?;
-    let mut shaders = HashSet::new();
+    // Sources already checked for this frame, by allocation.
+    let mut checked = HashSet::new();
     for draw in &frame.meshes {
         let model = Mat4::from_cols_array_2d(&draw.model);
         ensure!(
@@ -311,9 +339,14 @@ pub(crate) fn validate_meshes(frame: &SceneRenderFrame) -> Result<()> {
                 draw.id
             );
         }
-        let source = draw.shader.as_deref().unwrap_or(LIT_WGSL);
-        if shaders.insert(source) {
-            compose_material(source, MaterialTarget::Mesh)
+        let allocation = draw.shader.as_ref().map(|s| Arc::as_ptr(s).cast::<u8>());
+        if checked.insert(allocation) {
+            checks
+                .check("", draw.shader.as_ref(), |source| {
+                    compose_material(source, MaterialTarget::Mesh)?;
+                    Ok(())
+                })
+                .map_err(crate::error::Error::into_source)
                 .with_context(|| format!("material shader of mesh {}", draw.id))?;
         }
     }
@@ -356,6 +389,7 @@ pub(crate) struct SceneUploads {
     /// Local bounds of every mesh of a drawn LOD chain, by `Arc` address.
     bounds: HashMap<usize, (Arc<Mesh>, Option<LocalBounds>)>,
     textures: HashMap<usize, (Arc<Texture>, Arc<GpuTexture>)>,
+    maps: HashMap<usize, (Arc<Texture>, Arc<GpuMaterialMap>)>,
     residency: Option<residency::Cache<Arc<GpuTexture>>>,
     lods: LodSelections,
     /// The persistent textures of external streams.
@@ -471,6 +505,30 @@ impl SceneUploads {
         Ok(Some(uploaded))
     }
 
+    // Packed maps are immutable, full-resolution catalog textures. Reuse
+    // the same buffer when one image supplies both channels.
+    fn upload_map(
+        &mut self,
+        gpu: &GpuContext,
+        source: &Option<Arc<Texture>>,
+        live: &mut HashSet<usize>,
+        stats: &mut RenderStats,
+    ) -> Result<Option<Arc<GpuMaterialMap>>> {
+        let Some(source) = source else {
+            return Ok(None);
+        };
+        let key = address(source);
+        live.insert(key);
+        if let Some((_, map)) = self.maps.get(&key) {
+            return Ok(Some(map.clone()));
+        }
+        let map =
+            GpuMaterialMap::rgba8(&gpu.device, [source.width, source.height], &source.pixels)?;
+        self.maps.insert(key, (source.clone(), map.clone()));
+        stats.texture_uploads += 1;
+        Ok(Some(map))
+    }
+
     /// Upload what `frame` needs (after [`validate_meshes`] and the sprite
     /// frame validation) and build the pipeline's mesh list. Authored LOD
     /// chains select one level per draw for `view` here, before any camera
@@ -494,6 +552,7 @@ impl SceneUploads {
         let mut live_meshes = HashSet::new();
         let mut live_bounds = HashSet::new();
         let mut live_textures = HashSet::new();
+        let mut live_maps = HashSet::new();
         let requested = view.features.get(names::HIZ_VISIBILITY) == Some(true);
         let wants_visibility = requested || !frame.mesh_options.is_empty();
         let previous = self.lods.take(view.id, view.reset_history);
@@ -544,6 +603,9 @@ impl SceneUploads {
             let base_color = texture(&draw.texture)?;
             let metallic_roughness = texture(&draw.metallic_roughness_texture)?;
             let normal_map = texture(&draw.normal_texture)?;
+            let mut map = |source: &Option<Arc<Texture>>| {
+                self.upload_map(gpu, source, &mut live_maps, &mut stats)
+            };
             meshes.push(SceneMesh {
                 id: &draw.id,
                 mesh,
@@ -553,6 +615,8 @@ impl SceneUploads {
                 base_color,
                 metallic_roughness,
                 normal_map,
+                emissive_map: map(&draw.emissive_texture)?,
+                occlusion_map: map(&draw.occlusion_texture)?,
                 lightmap: draw.lightmap.as_ref().map(lightmap_binding).transpose()?,
             });
             if wants_visibility {
@@ -569,7 +633,8 @@ impl SceneUploads {
         self.bounds.retain(|key, _| live_bounds.contains(key));
         self.textures.retain(|key, _| live_textures.contains(key));
         stats.cached_meshes = self.meshes.len();
-        stats.cached_textures += self.textures.len();
+        self.maps.retain(|key, _| live_maps.contains(key));
+        stats.cached_textures += self.textures.len() + self.maps.len();
         Ok(SceneInputs {
             meshes,
             visibility: wants_visibility.then_some(visibility),

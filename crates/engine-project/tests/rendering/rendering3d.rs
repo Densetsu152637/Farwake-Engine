@@ -2,6 +2,9 @@ use engine_project::{Project, Runtime, rendering3d::*};
 use serde_json::json;
 use std::fs;
 
+#[path = "geometry.rs"]
+mod geometry;
+
 fn fixture() -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     fs::write(
@@ -756,6 +759,7 @@ fn authored_subsurface_survives_extraction_and_rejects_invalid_inputs() {
     for invalid in [
         json!({"strength":1.1}),
         json!({"thickness":-0.1}),
+        json!({"quality":"geometry","thickness":0.2}),
         json!({"distance":[-1,0,0]}),
         json!({"tint":[0,0,2]}),
         json!({"thickness_from_red":true,"thickness":0.2}),
@@ -764,4 +768,184 @@ fn authored_subsurface_survives_extraction_and_rejects_invalid_inputs() {
         assert!(m.validate().is_err());
     }
     assert!(serde_json::from_value::<Subsurface>(json!({"quality":"unknown"})).is_err());
+}
+
+#[test]
+fn alpha_cutout_extracts_and_rejects_invalid_or_conflicting_modes() {
+    let dir = fixture();
+    let path = dir.path().join("scene.json");
+    let mut scene: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    scene["entities"][2]["components"]["MeshMaterial"] = json!({"alpha_cutoff":0.375});
+    fs::write(path, scene.to_string()).unwrap();
+    let project = Project::load(dir.path().join("project.json")).unwrap();
+    let game = Runtime::new(project).unwrap();
+    assert_eq!(
+        game.extract_scene_frame().unwrap().meshes[0]
+            .material
+            .alpha_cutoff,
+        Some(0.375)
+    );
+    for cutoff in [-0.1, 1.01, f32::NAN, f32::INFINITY] {
+        assert!(
+            MeshMaterial {
+                alpha_cutoff: Some(cutoff),
+                ..Default::default()
+            }
+            .validate()
+            .is_err()
+        );
+    }
+    for (transparent, shader) in [(true, None), (false, Some("custom".into()))] {
+        assert!(
+            MeshMaterial {
+                alpha_cutoff: Some(0.5),
+                transparent,
+                shader,
+                ..Default::default()
+            }
+            .validate()
+            .is_err()
+        );
+    }
+}
+
+#[test]
+fn surface_layers_extract_with_defaults_and_reject_invalid_controls() {
+    let dir = fixture();
+    let path = dir.path().join("scene.json");
+    let mut scene: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    scene["entities"][2]["components"]["MeshMaterial"] =
+        json!({"layers":{"clear_coat":0.75,"sheen":0.5,"sheen_tint":[0.25,0.5,1]}});
+    fs::write(path, scene.to_string()).unwrap();
+    let project = Project::load(dir.path().join("project.json")).unwrap();
+    let game = Runtime::new(project).unwrap();
+    let layers = game.extract_scene_frame().unwrap().meshes[0]
+        .material
+        .layers
+        .unwrap();
+    assert_eq!(
+        layers,
+        MaterialLayers {
+            clear_coat: 0.75,
+            coat_roughness: 0.2,
+            sheen: 0.5,
+            sheen_tint: [0.25, 0.5, 1.0]
+        }
+    );
+    assert!(
+        serde_json::to_value(MeshMaterial::default())
+            .unwrap()
+            .get("layers")
+            .is_none()
+    );
+    for invalid in [
+        MaterialLayers {
+            clear_coat: -0.1,
+            ..layers
+        },
+        MaterialLayers {
+            coat_roughness: f32::NAN,
+            ..layers
+        },
+        MaterialLayers {
+            sheen: 1.1,
+            ..layers
+        },
+        MaterialLayers {
+            sheen_tint: [f32::INFINITY; 3],
+            ..layers
+        },
+    ] {
+        assert!(
+            MeshMaterial {
+                layers: Some(invalid),
+                ..Default::default()
+            }
+            .validate()
+            .is_err()
+        );
+    }
+}
+
+#[test]
+fn glass_extracts_and_validates_opt_in_transparent_dielectrics() {
+    let dir = fixture();
+    let path = dir.path().join("scene.json");
+    let mut scene: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    scene["entities"][2]["components"]["MeshMaterial"] = json!({"transparent":true,"glass":{
+        "transmission":0.875,"thickness":0.5,"absorption":[0.1,1,0],"quality":"blend"}});
+    fs::write(path, scene.to_string()).unwrap();
+    let project = Project::load(dir.path().join("project.json")).unwrap();
+    let game = Runtime::new(project).unwrap();
+    let frame = game.extract_scene_frame().unwrap();
+    let mat = &frame.meshes[0].material;
+    let g = mat.glass.unwrap();
+    assert_eq!(
+        g,
+        Glass {
+            transmission: 0.875,
+            ior: 1.5,
+            thickness: 0.5,
+            absorption: [0.1, 1.0, 0.0],
+            quality: GlassQuality::Blend
+        }
+    );
+    assert!(
+        MeshMaterial {
+            glass: Some(Glass::default()),
+            ..Default::default()
+        }
+        .validate()
+        .is_ok()
+    );
+    assert!(
+        serde_json::to_value(MeshMaterial::default())
+            .unwrap()
+            .get("glass")
+            .is_none()
+    );
+    for bad in [
+        Glass {
+            transmission: 1.1,
+            ..g
+        },
+        Glass { ior: 0.99, ..g },
+        Glass {
+            absorption: [f32::NAN; 3],
+            ..g
+        },
+        Glass {
+            thickness: -1.0,
+            ..g
+        },
+    ] {
+        assert!(
+            MeshMaterial {
+                glass: Some(bad),
+                ..mat.clone()
+            }
+            .validate()
+            .is_err()
+        );
+    }
+    for bad in [
+        MeshMaterial {
+            transparent: false,
+            ..mat.clone()
+        },
+        MeshMaterial {
+            metallic: 1.0,
+            ..mat.clone()
+        },
+        MeshMaterial {
+            shader: Some("custom".into()),
+            ..mat.clone()
+        },
+        MeshMaterial {
+            unlit: true,
+            ..mat.clone()
+        },
+    ] {
+        assert!(bad.validate().is_err());
+    }
 }

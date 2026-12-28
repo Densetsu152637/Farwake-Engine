@@ -5,15 +5,15 @@
 
 ## Overview
 
-Nodes: 3. Revision: 1.
+Nodes: 3. Revision: 4.
 
 | Status | Nodes |
 | ------ | ----- |
-| pending | 3 |
-| in progress | 0 |
+| pending | 0 |
+| in progress | 1 |
 | in review | 0 |
 | blocked | 0 |
-| done | 0 |
+| done | 2 |
 | owner-deferred | 0 |
 
 Open gates: none.
@@ -22,14 +22,14 @@ Open gates: none.
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| camera | Present accumulated radiance for a game camera | pr | large | pending | transport |  |  |
-| transport | Trace camera paths through lit scene geometry | pr | large | pending | none |  |  |
+| camera | Present accumulated radiance for a game camera | pr | large | in progress | transport |  |  |
+| transport | Trace camera paths through lit scene geometry | pr | large | done | none |  |  |
 
 ## branding
 
 | ID | Title | Kind | Size | Status | Depends on | Security | PRs |
 | -- | ----- | ---- | ---- | ------ | ---------- | -------- | --- |
-| sunrise | Trace the Farwake sunrise and render a matched movie | pr | large | pending | none |  |  |
+| sunrise | Trace the Farwake sunrise and render a matched movie | pr | large | done | none |  |  |
 
 ## Dependency graph
 
@@ -39,6 +39,8 @@ graph TD
   n1["sunrise"]
   n2["transport"]
   n2 --> n0
+  classDef done fill:#d4f4d4
+  class n1,n2 done
 ```
 
 ## Nodes
@@ -48,7 +50,7 @@ graph TD
 - Group: renderer
 - Kind: pr
 - Size: large
-- Status: pending
+- Status: in progress
 - Security: no
 - Depends on: `transport`
 - Aliases: none
@@ -68,7 +70,7 @@ Acceptance:
 - Group: branding
 - Kind: pr
 - Size: large
-- Status: pending
+- Status: done
 - Security: no
 - Depends on: none
 - Aliases: none
@@ -77,16 +79,18 @@ Acceptance:
 - PRs: none
 - Issues: none
 
+> 7c36c466. Offscreen 4K DX12, monitored bake and 1200-frame playback, endpoints and title verified. Gate passed.
+
 Acceptance:
-- [ ] Trace camera rays through an analytic ocean with Fresnel reflection and cloud volume scattering including stochastic secondary paths and sun visibility. Preserve the native wordmark, timing and conventional renderer.
-- [ ] Compare a matched 4K frame and test noise, temporal stability, render time and GPU utilization. Render a separate 3840x2160 120 fps ten-second comparison and verify title hold and black endpoints.
+- [x] Trace camera rays through an analytic ocean with Fresnel reflection and cloud volume scattering including stochastic secondary paths and sun visibility. Preserve the native wordmark, timing and conventional renderer.
+- [x] Compare a matched 4K frame and test noise, temporal stability, render time and GPU utilization. Render a separate 3840x2160 120 fps ten-second comparison and verify title hold and black endpoints.
 
 ### transport: Trace camera paths through lit scene geometry
 
 - Group: renderer
 - Kind: pr
 - Size: large
-- Status: pending
+- Status: done
 - Security: no
 - Depends on: none
 - Aliases: none
@@ -95,6 +99,8 @@ Acceptance:
 - PRs: none
 - Issues: none
 
+> 5516fb66. CPU, Naga and 3 RTX 5080 fixtures passed with no non-finite results. Gate passed.
+
 Acceptance:
-- [ ] Preserve the reference tracer. Verify primary and secondary hits, shadow visibility and direct directional, point and spot lights, sky, emission, diffuse and glossy metal transport. Include textured base color, cutout, roughness, dielectric transmission, finite throughput and bounded bounces.
-- [ ] Run deterministic hardware readbacks for direct occlusion, textured and emissive surfaces, specular and transmitted paths, diffuse bounce and zero non-finite samples. Bound resources and avoid allocations on the disabled path.
+- [x] Preserve the reference tracer. Verify primary and secondary hits, shadow visibility and direct directional, point and spot lights, sky, emission, diffuse and glossy metal transport. Include textured base color, cutout, roughness, dielectric transmission, finite throughput and bounded bounces.
+- [x] Run deterministic hardware readbacks for direct occlusion, textured and emissive surfaces, specular and transmitted paths, diffuse bounce and zero non-finite samples. Bound resources and avoid allocations on the disabled path.

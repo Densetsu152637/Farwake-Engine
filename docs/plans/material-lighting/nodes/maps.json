@@ -1,12 +1,12 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "maps",
       "text": "Carry emissive factor, sRGB emission, linear occlusion and strength through import, editing, extraction and rendering."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "maps",
       "text": "Verify emission without direct light and occlusion on indirect lighting only. Keep existing material layouts within supported limits."
     }
@@ -20,7 +20,7 @@
   "id": "maps",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for scope and verification.",
+  "notes": "See release.md for scope and verification.\nae72d006 verified. 29 tests including sRGB emission, AO and direct parity. Independent review passed.",
   "paths": [
     "crates/engine-project-core/src/model_import/generate.rs"
   ],
@@ -29,6 +29,6 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "done",
   "title": "Render emissive and occlusion maps"
 }

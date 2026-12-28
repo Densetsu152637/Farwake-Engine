@@ -1,0 +1,60 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a unit test show Frame selection setting a distance that fits the entity bounds in the view?",
+      "done": false,
+      "origin": "edt-navigation"
+    },
+    {
+      "text": "Does a harness test fly the camera with held keys, orbit a pivot, and change speed, FOV and near and far planes, with defaults equal to the current camera and game cameras unchanged?",
+      "done": false,
+      "origin": "edt-navigation"
+    },
+    {
+      "text": "Do tests show switching between perspective and top, front and side orthographic views of a 3D scene, each picking the expected entity?",
+      "done": false,
+      "origin": "edt-navigation"
+    },
+    {
+      "text": "Does a test show piloting a scene camera writing one undoable transform edit, and copying the view to an object matching the view matrix?",
+      "done": false,
+      "origin": "edt-navigation"
+    },
+    {
+      "text": "Does a test pilot a non-camera scene object from the viewport and write one undoable transform edit?",
+      "done": false,
+      "origin": "edt-navigation"
+    },
+    {
+      "text": "Does a harness test show the measure tool reporting the known distance between two picked points?",
+      "done": false,
+      "origin": "edt-navigation"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries"
+  ],
+  "forest": "F-edt-navigation",
+  "group": "edt",
+  "id": "edt-navigation",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-001, edt-002, edt-004, edt-006, edt-121. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs; these are not path conflicts. ViewNavigation and view_projection in viewport.rs must change (field of view, near and far, orthographic axes), which is more than a hook line, so the file is in paths. Registration lines allowed in: crates/engine-editor/src/portable/mod.rs (one call that sets the preview camera projection).",
+  "paths": [
+    "crates/engine-editor-settings/src/lib.rs",
+    "crates/engine-editor/src/portable/panels/navigation.rs",
+    "crates/engine-editor/src/portable/picking.rs",
+    "crates/engine-editor/src/portable/viewport/navigation.rs",
+    "crates/engine-editor/src/portable/viewport.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add fly mode, fitted framing, orthographic views, camera settings and camera piloting",
+  "tree": "edt-navigation"
+}

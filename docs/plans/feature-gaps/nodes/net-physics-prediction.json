@@ -1,0 +1,87 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a lossy-link test show a predicted rigid body rewinding, resimulating after a correction and ending within a stated error of the server?",
+      "done": false,
+      "origin": "net-physics-prediction"
+    },
+    {
+      "text": "Does a test show snapshot, restore and resimulation of the same inputs reproducing bit-identical body state?",
+      "done": false,
+      "origin": "net-physics-prediction"
+    },
+    {
+      "text": "Does a test show a manual mode, authored in physics settings, where the scene's physics advances only on an explicit step call and by the caller-chosen duration, shown with two different durations?",
+      "done": false,
+      "origin": "net-physics-prediction"
+    },
+    {
+      "text": "Does a loopback test show a client-predicted character, driven by the phy-character-modes controller, validated by the server and corrected after both an invalid move and a diverged move?",
+      "done": false,
+      "origin": "net-physics-prediction"
+    },
+    {
+      "text": "Does a test show, selectable per remote replica, both velocity-correction blending and position/rotation interpolation toward server state, each snapping past an authored threshold?",
+      "done": false,
+      "origin": "net-physics-prediction"
+    },
+    {
+      "text": "Does a test show physics components on remote replicas still refused unless a physics replication mode is authored?",
+      "done": false,
+      "origin": "net-physics-prediction"
+    },
+    {
+      "text": "Do tests show non-finite, malformed and out-of-range network physics state and character input rejected without changing the simulation, and resimulation capped at a stated number of steps?",
+      "done": false,
+      "origin": "net-physics-prediction"
+    },
+    {
+      "text": "Do existing networking and physics tests pass with prediction and manual mode off?",
+      "done": false,
+      "origin": "net-physics-prediction"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-predicted-movement",
+    "phy-body-properties",
+    "phy-character-modes"
+  ],
+  "forest": "F-net-physics-prediction",
+  "group": "net",
+  "id": "net-physics-prediction",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes net-057, net-058, phy-016, phy-110, phy-074, phy-109. Expects: Physics area: save, restore and resimulate rigid body state. Join networking and physics in engine-project; layer crates must not import each other. The manual step mode is authored in the physics settings; replication and smoothing modes are authored in the networking components. Registration lines allowed in: crates/engine-project/src/runtime/mod.rs, lifecycle.rs and construct.rs, crates/engine-project/src/simulation/mod.rs, crates/engine-project/tests/network/main.rs. phy-074 stays in this node's Closes list and builds on net-predicted-movement.",
+  "paths": [
+    "crates/engine-net-predict/src",
+    "crates/engine-physics/Cargo.toml",
+    "crates/engine-physics/src/world.rs",
+    "crates/engine-project-net/src/networking",
+    "crates/engine-project-net/src/networking/attach.rs",
+    "crates/engine-project-net/src/networking/delta",
+    "crates/engine-project-net/src/networking/replica.rs",
+    "crates/engine-project-sim/src/simulation/physics/character.rs",
+    "crates/engine-project-sim/src/simulation/physics/mod.rs",
+    "crates/engine-project-sim/src/simulation/physics/stepping.rs",
+    "docs/networking-prediction.md",
+    "docs/physics.md",
+    "crates/engine-project/src/runtime/physics_prediction.rs",
+    "crates/engine-project/src/simulation/physics.rs",
+    "crates/engine-project/tests/network/physics_prediction.rs",
+    "crates/engine-project-sim/src/simulation/physics/bodies.rs",
+    "crates/engine-project-sim/src/simulation/physics/api.rs",
+    "crates/engine-physics/src/dim3.rs",
+    "crates/engine-project-core/src/simulation/physics/settings.rs",
+    "crates/engine-project-core/src/networking/components.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Applies network-supplied physics state to the local simulation and extends the replication surface.",
+  "size": "large",
+  "status": "pending",
+  "title": "Replicate rigid bodies with client resimulation and selectable smoothing modes",
+  "tree": "net-physics-prediction"
+}

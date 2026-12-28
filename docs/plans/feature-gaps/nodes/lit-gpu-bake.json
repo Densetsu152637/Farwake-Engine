@@ -1,0 +1,57 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a named GPU test show GPU and CPU bakes of reference rooms matching within a stated error for direct and indirect light, emissive colour, emissive texture, directional lightmaps and shadowmask output?",
+      "done": false,
+      "origin": "lit-gpu-bake"
+    },
+    {
+      "text": "Does a named measurement show the GPU bake faster than the CPU bake of the same scene?",
+      "done": false,
+      "origin": "lit-gpu-bake"
+    },
+    {
+      "text": "Does a named editor controller test show the GPU bake publishing progressive preview results and cancel leaving no partial bake published?",
+      "done": false,
+      "origin": "lit-gpu-bake"
+    },
+    {
+      "text": "Does a named test show the CPU baker still the default and used, with a reported status, when no suitable adapter exists?",
+      "done": false,
+      "origin": "lit-gpu-bake"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "lit-lightmap-shading"
+  ],
+  "forest": "F-lit-gpu-bake",
+  "group": "lit",
+  "id": "lit-gpu-bake",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes lit-049. Expects: A compute-capable GPU under the hardware lock. Progressive preview and cancel go through the existing Lightmaps window, controller task and play-host task; add no second bake task. Registration lines allowed in: crates/engine-tooling/src/lightmap.rs, crates/engine-editor/src/controller.rs.",
+  "paths": [
+    "crates/engine-editor/src/portable/lightmap",
+    "crates/engine-lightmap/src",
+    "crates/engine-tooling/src/lightmap",
+    "crates/engine-editor/src/portable/lightmap.rs",
+    "crates/engine-editor/src/controller/lightmap.rs",
+    "crates/engine-editor/src/controller/lightmap",
+    "crates/engine-tooling/src/play_host/lightmap.rs",
+    "crates/engine-tooling/src/cli/lightmaps.rs",
+    "crates/engine-lightmap/Cargo.toml",
+    "crates/engine-tooling/Cargo.toml",
+    "docs/rendering-lightmaps.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Bake lightmaps on the GPU with progressive preview",
+  "tree": "lit-gpu-bake"
+}

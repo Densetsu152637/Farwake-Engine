@@ -1,0 +1,69 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ani-montage-slots",
+      "text": "Does a test play a one-shot montage through a slot over a state machine with blend in and blend out, returning to the base pose, with a second slot overriding independently?"
+    },
+    {
+      "done": false,
+      "origin": "ani-montage-slots",
+      "text": "Does a test jump to a named section, loop a section and branch to one of two next sections on a gameplay condition, receiving section and end events?"
+    },
+    {
+      "done": false,
+      "origin": "ani-montage-slots",
+      "text": "Does a test start, jump section and stop a montage through both the native command surface and a text script and visual graph built-in, with stop blending out?"
+    },
+    {
+      "done": false,
+      "origin": "ani-montage-slots",
+      "text": "Do tests save a named pose snapshot from a graph node and from game code and blend from each later?"
+    },
+    {
+      "done": false,
+      "origin": "ani-montage-slots",
+      "text": "Do the existing animation graph tests in `cargo test -p engine-animation` and `cargo test -p engine-project --test animation` pass unchanged for graphs without slot nodes?"
+    },
+    {
+      "done": false,
+      "origin": "ani-montage-slots",
+      "text": "Do tests show the montage built-ins refused without their declared capability, and unknown montage, slot, section or snapshot names and over-cap section or snapshot counts rejected with a typed error?"
+    },
+    {
+      "done": false,
+      "origin": "ani-montage-slots",
+      "text": "Does `cargo test -p engine-animation montage_state` read each slot's montage, section, time and blend weight from a GraphPlayer, set them on a second player that then gives the same pose, and reject unknown names and non-finite values with a typed error?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ani-layers-additive",
+    "fnd-script-builtins"
+  ],
+  "forest": "F-ani-layers-additive",
+  "group": "ani",
+  "id": "ani-montage-slots",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ani-030, ani-031, ani-032. Expects: A script or native command surface to start, stop and jump sections of a montage. Declare the montage built-ins through fnd-script-builtins in the new montage.rs modules; add no bodies to builtins.rs. Registration lines also allowed in: crates/engine-project-core/src/scripting/mod.rs, crates/engine-project-core/src/scripting/functions.rs, crates/engine-project-logic/src/scripting/mod.rs, crates/engine-project/tests/animation/main.rs (mod line). The slot state accessors serve late joiners in net-remote-presentation.",
+  "paths": [
+    "crates/engine-animation/src",
+    "crates/engine-animation/src/graph",
+    "crates/engine-project-core/src/graphs.rs",
+    "crates/engine-project-core/src/scripting/montage.rs",
+    "crates/engine-project-logic/src/scripting/montage.rs",
+    "crates/engine-project-sim/src/simulation/animation_graph.rs",
+    "crates/engine-project/tests/animation/montage.rs",
+    "docs/animation-graph.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds script built-ins that drive animation, and parses new montage data from project documents.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add gameplay-triggered montages with sections, slot nodes and pose snapshots",
+  "tree": "ani-layers-additive"
+}

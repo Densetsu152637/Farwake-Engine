@@ -11,6 +11,85 @@ fn next_id() -> u64 {
     NEXT_ID.fetch_add(1, Ordering::Relaxed)
 }
 
+/// A resident nearest-clamp RGBA8 map backed by packed texels. This keeps
+/// the indirect path within the 16 sampled-texture limit.
+#[derive(Debug)]
+pub struct GpuMaterialMap {
+    pub(crate) id: u64,
+    pub(crate) buffer: wgpu::Buffer,
+}
+
+impl GpuMaterialMap {
+    /// Upload an immutable asset. The shader selects sRGB RGB or linear red.
+    ///
+    /// # Errors
+    /// Rejects malformed dimensions, unsupported layouts and oversize maps.
+    pub fn rgba8(device: &wgpu::Device, size: [u32; 2], pixels: &[u8]) -> Result<Arc<Self>> {
+        let limits = device.limits();
+        ensure!(
+            map_support(&limits),
+            "mesh maps require seven storage buffer bindings per fragment stage"
+        );
+        ensure!(
+            size.iter()
+                .all(|&v| (1..=limits.max_texture_dimension_2d).contains(&v)),
+            "invalid mesh map dimensions"
+        );
+        let bytes = 4 * u64::from(size[0]) * u64::from(size[1]);
+        ensure!(
+            bytes == pixels.len() as u64
+                && bytes + 8
+                    <= limits
+                        .max_storage_buffer_binding_size
+                        .min(limits.max_buffer_size),
+            "invalid or oversized mesh map upload"
+        );
+        let buffer = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("mesh map dimensions and RGBA8"),
+            size: bytes + 8,
+            usage: wgpu::BufferUsages::STORAGE,
+            mapped_at_creation: true,
+        });
+        for (offset, data) in [(0, bytemuck::bytes_of(&size)), (8, pixels)] {
+            buffer
+                .slice(offset..offset + data.len() as u64)
+                .get_mapped_range_mut()
+                .map_err(|e| crate::Error::Invalid(format!("mesh map upload: {e:?}")))?
+                .copy_from_slice(data);
+        }
+        buffer.unmap();
+        Ok(Arc::new(Self {
+            id: next_id(),
+            buffer,
+        }))
+    }
+}
+
+// Four view buffers, one instance buffer, two maps. No new sampled textures.
+pub(crate) fn map_support(limits: &wgpu::Limits) -> bool {
+    limits.max_storage_buffers_per_shader_stage >= 7
+}
+
+pub(crate) fn map_layout(
+    device: &wgpu::Device,
+    base: &[wgpu::BindGroupLayoutEntry],
+) -> Vec<wgpu::BindGroupLayoutEntry> {
+    let mut entries = base.to_vec();
+    if map_support(&device.limits()) {
+        entries.extend([9, 10].map(|binding| wgpu::BindGroupLayoutEntry {
+            binding,
+            visibility: wgpu::ShaderStages::FRAGMENT,
+            ty: wgpu::BindingType::Buffer {
+                ty: wgpu::BufferBindingType::Storage { read_only: true },
+                has_dynamic_offset: false,
+                min_binding_size: wgpu::BufferSize::new(12),
+            },
+            count: None,
+        }));
+    }
+    entries
+}
+
 /// The engine vertex: `engine::mesh`'s `EngineVertex` (48 bytes).
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, bytemuck::Pod, bytemuck::Zeroable)]

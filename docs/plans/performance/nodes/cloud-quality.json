@@ -1,0 +1,29 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "cloud-quality",
+      "text": "Cloud pass time and image difference are measured at full, half and quarter resolution at 3840 by 2160 before a default changes."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-block-textures",
+  "group": "resolution",
+  "id": "cloud-quality",
+  "issues": [],
+  "kind": "pr",
+  "notes": "",
+  "paths": [
+    "crates/engine-project-core/src/rendering3d/volumetrics.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Choose the cloud resolution from measurements",
+  "tree": "cloud-quality"
+}

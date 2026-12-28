@@ -74,6 +74,14 @@ impl MeshRenderer {
                 resource: wgpu::BindingResource::TextureView(&normal.linear_view),
             },
         ];
+        if let Some(neutral) = &self.neutral_map {
+            for (binding, map) in [(9, &mesh.emissive_map), (10, &mesh.occlusion_map)] {
+                entries.push(wgpu::BindGroupEntry {
+                    binding,
+                    resource: map.as_ref().unwrap_or(neutral).buffer.as_entire_binding(),
+                });
+            }
+        }
         let layout = if let Some(scene) = indirect {
             let environments = indirect_sources
                 .get(&batch.textures)
@@ -226,6 +234,12 @@ pub(super) fn upload_materials(
                 resource: binding(16),
             },
         ];
+        if let Some(snapshot) = &state.snapshot {
+            entries.push(wgpu::BindGroupEntry {
+                binding: 3,
+                resource: snapshot.as_entire_binding(),
+            });
+        }
         let layout = if uploads.indirect.is_some() {
             entries.push(wgpu::BindGroupEntry {
                 binding: 1,

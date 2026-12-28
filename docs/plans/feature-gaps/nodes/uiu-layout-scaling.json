@@ -1,0 +1,80 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a layout test pin nodes to each parent edge and to the centre, and place a node by fractional anchors and pivot, at two viewport sizes?",
+      "done": false,
+      "origin": "uiu-layout-scaling"
+    },
+    {
+      "text": "Does a render test show a node translated, rotated, sheared and non-uniformly scaled about a custom pivot drawing its transformed pixels, with sibling layout unchanged?",
+      "done": false,
+      "origin": "uiu-layout-scaling"
+    },
+    {
+      "text": "Does a hit test follow a translated, rotated, sheared, non-uniformly scaled node about a custom pivot?",
+      "done": false,
+      "origin": "uiu-layout-scaling"
+    },
+    {
+      "text": "With a scaling rule selected, do tests show the scale following OS DPI and a resolution curve, with text rasterised at physical pixel size?",
+      "done": false,
+      "origin": "uiu-layout-scaling"
+    },
+    {
+      "text": "With a scaling rule selected, does a test show layout viewport, drawing and pointer hits agreeing at two window sizes and DPI values?",
+      "done": false,
+      "origin": "uiu-layout-scaling"
+    },
+    {
+      "text": "Do tests show safe-zone insets for authored and host-provided notch, rounded-corner and overscan margins applied only when enabled, with default letterbox output unchanged?",
+      "done": false,
+      "origin": "uiu-layout-scaling"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "uiu-paint-api"
+  ],
+  "forest": "F-mat-scene-inputs",
+  "group": "uiu",
+  "id": "uiu-layout-scaling",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes uiu-014, uiu-022, uiu-045, uiu-023. The game's UI is laid out in the camera logical size and drawn letterboxed; a selected scaling rule must change layout viewport, drawing and pointer mapping together. New UiStyle fields also need the exhaustive destructuring in stylesheet.rs. Registration lines allowed in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-ui/src/ui_tree/mod.rs.",
+  "paths": [
+    "crates/engine-desktop/src/camera.rs",
+    "crates/engine-desktop/src/window.rs",
+    "crates/engine-project-core/src/ui_tree/layout",
+    "crates/engine-project-core/src/ui_tree/layout.rs",
+    "crates/engine-project-core/src/ui_tree/render/painter.rs",
+    "crates/engine-project-core/src/ui_tree/style.rs",
+    "crates/engine-project-ui/src/ui_tree/inspect.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/frame.rs",
+    "docs/ui-authoring.md",
+    "crates/engine-project-core/src/ui_tree/schema.rs",
+    "crates/engine-project-core/src/ui_tree/style_schema.rs",
+    "crates/engine-project-core/src/ui_tree/root.rs",
+    "crates/engine-project-core/src/ui_tree/stylesheet.rs",
+    "crates/engine-project-core/src/ui_tree/render.rs",
+    "crates/engine-project-core/src/ui_tree/render/node.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/pointer.rs",
+    "crates/engine-ui-render/src/layout.rs",
+    "crates/engine-ui-render/src/sdf_text.rs",
+    "crates/engine-project/src/runtime/render.rs",
+    "crates/engine-project/src/runtime/lifecycle.rs",
+    "crates/engine-desktop/src/renderer/sprite.rs",
+    "crates/engine-desktop/src/runner/desktop.rs",
+    "crates/engine-desktop/src/runner/desktop",
+    "crates/engine-desktop/src/input",
+    "crates/engine-project-ui/src/ui_tree/world.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add fractional anchors, pivots, element transforms and DPI scaling rules",
+  "tree": "uiu-layout-scaling"
+}

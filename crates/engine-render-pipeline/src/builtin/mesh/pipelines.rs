@@ -1,15 +1,16 @@
 //! Programs and pipelines of the mesh path: material programs, the shadow,
 //! motion, normals, occluder-depth and diagnostic pipelines.
 
-use super::{MeshRenderer, Program, ProgramVariant};
+use super::{MeshRenderer, PassPipelines, Program, ProgramVariant};
 use crate::context::PipelineLayouts;
 use crate::error::{Context, Result, ensure};
 use crate::resources::{ENGINE_UV2_LAYOUT, ENGINE_VERTEX_LAYOUT, GpuTexture};
 use crate::scoped;
 use crate::shader::{
     LIT_WGSL, MOTION_WGSL, NORMALS_WGSL, SHADOW_WGSL, ShaderComposer, SurfaceOutput,
-    compose_mesh_material, lit_lightmap_source, lit_surface_source,
+    lit_lightmap_source, lit_surface_source, mesh_program,
 };
+use crate::source_cache::SourceCache;
 use crate::targets::{
     DEPTH_FORMAT, HDR_FORMAT, MOTION_FORMAT, NORMALS_FORMAT, SURFACE_MATERIAL_FORMAT,
 };
@@ -47,6 +48,7 @@ struct MeshPipeline<'a> {
     /// Colour target and blend; `None` builds a depth-only pipeline.
     target: Option<(wgpu::TextureFormat, Option<wgpu::BlendState>)>,
     depth_write: bool,
+    masked: bool,
     /// Bind the second (lightmap) UV vertex buffer.
     uv2: bool,
     entry: &'static str,
@@ -59,6 +61,7 @@ fn mesh_pipeline(device: &wgpu::Device, desc: MeshPipeline<'_>) -> wgpu::RenderP
         module,
         target,
         depth_write,
+        masked,
         uv2,
         entry,
     } = desc;
@@ -91,11 +94,11 @@ fn mesh_pipeline(device: &wgpu::Device, desc: MeshPipeline<'_>) -> wgpu::RenderP
         },
         depth_stencil: Some(depth_state(depth_write)),
         multisample: Default::default(),
-        fragment: target.is_some().then(|| wgpu::FragmentState {
+        fragment: (target.is_some() || masked).then(|| wgpu::FragmentState {
             module,
-            entry_point: Some("fs_main"),
+            entry_point: Some(if masked { "fs_masked" } else { "fs_main" }),
             compilation_options: Default::default(),
-            targets: &targets,
+            targets: if target.is_some() { &targets } else { &[] },
         }),
         multiview_mask: None,
         cache: None,
@@ -185,7 +188,7 @@ fn surface_program_pipeline(
     } else {
         LIT_WGSL.to_owned()
     };
-    let composed = compose_mesh_material(&lit_surface_source(&lit, output)?, indirect)?;
+    let composed = mesh_program(device, &lit_surface_source(&lit, output)?, indirect)?;
     scoped(device, || {
         let module = module(device, "engine surface material", &composed);
         Ok(surface_material_pipeline(
@@ -203,6 +206,7 @@ fn diagnostic_pipeline(
     device: &wgpu::Device,
     layout: &wgpu::PipelineLayout,
     module: &wgpu::ShaderModule,
+    masked: bool,
 ) -> wgpu::RenderPipeline {
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
         label: Some("engine hiz diagnostic"),
@@ -219,7 +223,7 @@ fn diagnostic_pipeline(
         multisample: Default::default(),
         fragment: Some(wgpu::FragmentState {
             module,
-            entry_point: Some("fs_main"),
+            entry_point: Some(if masked { "fs_masked" } else { "fs_main" }),
             compilation_options: Default::default(),
             targets: &[Some(wgpu::ColorTargetState {
                 format: wgpu::TextureFormat::Rgba8Unorm,
@@ -315,36 +319,92 @@ fn shadow_indices(gpu: &GpuContext) -> (wgpu::BindGroupLayout, (wgpu::Buffer, wg
     (shadow_layout, (index_buffer, index_group))
 }
 
-/// The fixed (non-material) pipelines of the mesh path.
-struct PassPipelines {
-    shadow: wgpu::RenderPipeline,
-    motion: wgpu::RenderPipeline,
-    deformed: wgpu::RenderPipeline,
-    reset_motion: wgpu::RenderPipeline,
-    normals: wgpu::RenderPipeline,
-    occluder_depth: wgpu::RenderPipeline,
-    diagnostic: wgpu::RenderPipeline,
+/// The composed WGSL of one program.
+fn program_source(
+    device: &wgpu::Device,
+    source: Option<&str>,
+    indirect: bool,
+    lightmapped: bool,
+    geometry: bool,
+) -> Result<String> {
+    if geometry {
+        mesh_program(device, &crate::shader::lit_geometry_source()?, indirect)
+    } else if lightmapped {
+        ensure!(
+            indirect && source.is_none(),
+            "lightmaps need the native indirect path and the built-in lit shader"
+        );
+        mesh_program(device, &lit_lightmap_source()?, true)
+    } else {
+        mesh_program(device, source.unwrap_or(LIT_WGSL), indirect)
+    }
 }
 
-fn pass_pipelines(
+/// The opaque and transparent pipelines of a composed material program.
+fn material_pipelines(
+    device: &wgpu::Device,
+    layout: &wgpu::PipelineLayout,
+    composed: &str,
+    uv2: bool,
+) -> Result<(wgpu::RenderPipeline, wgpu::RenderPipeline)> {
+    scoped(device, || {
+        let module = module(device, "engine material", composed);
+        let pipeline = |label, blend, depth_write| {
+            mesh_pipeline(
+                device,
+                MeshPipeline {
+                    label,
+                    layout,
+                    module: &module,
+                    target: Some((HDR_FORMAT, blend)),
+                    depth_write,
+                    masked: false,
+                    uv2,
+                    entry: "vs_main",
+                },
+            )
+        };
+        Ok((
+            pipeline("engine opaque material", None, true),
+            pipeline(
+                "engine transparent material",
+                Some(wgpu::BlendState::ALPHA_BLENDING),
+                false,
+            ),
+        ))
+    })
+    .context("creating the material pipeline")
+}
+
+pub(super) fn pass_pipelines(
     device: &wgpu::Device,
     layouts: &PipelineLayouts,
     shadow_layout: &wgpu::BindGroupLayout,
+    coverage: &wgpu::BindGroupLayout,
+    solid_depth: Option<&wgpu::RenderPipeline>,
 ) -> Result<PassPipelines> {
+    // Keep group 2 present in both variants. Dropping it invalidates the
+    // Vulkan descriptor set at group 3 even when the instance data is unchanged.
+    let masked = solid_depth.is_some();
     let composer = ShaderComposer::new();
     let shadow_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some("engine shadow layout"),
         bind_group_layouts: &[
             Some(&layouts.view),
             Some(shadow_layout),
-            None,
+            Some(coverage),
             Some(&layouts.instances),
         ],
         immediate_size: 0,
     });
     let prepass_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some("engine prepass layout"),
-        bind_group_layouts: &[Some(&layouts.view), None, None, Some(&layouts.instances)],
+        bind_group_layouts: &[
+            Some(&layouts.view),
+            None,
+            Some(coverage),
+            Some(&layouts.instances),
+        ],
         immediate_size: 0,
     });
     scoped(device, || {
@@ -367,6 +427,7 @@ fn pass_pipelines(
             module,
             target,
             depth_write: true,
+            masked,
             uv2: false,
             entry: "vs_main",
         };
@@ -384,6 +445,7 @@ fn pass_pipelines(
                 device,
                 MeshPipeline {
                     layout: &shadow_pipeline_layout,
+                    entry: if masked { "vs_masked" } else { "vs_main" },
                     ..prepass("engine shadow", &shadow_module, None)
                 },
             ),
@@ -398,11 +460,11 @@ fn pass_pipelines(
                     Some((NORMALS_FORMAT, None)),
                 ),
             ),
-            occluder_depth: mesh_pipeline(
-                device,
-                prepass("engine hiz depth", &occluder_module, None),
-            ),
-            diagnostic: diagnostic_pipeline(device, &prepass_layout, &diagnostic_module),
+            occluder_depth: match solid_depth {
+                Some(solid) => solid.clone(),
+                None => mesh_pipeline(device, prepass("engine hiz depth", &occluder_module, None)),
+            },
+            diagnostic: diagnostic_pipeline(device, &prepass_layout, &diagnostic_module, masked),
         })
     })
 }
@@ -412,15 +474,8 @@ impl MeshRenderer {
         let device = &gpu.device;
         let (pipeline_layout, indirect_pipeline_layout) = material_layouts(device, layouts);
         let (shadow_layout, shadow_index) = shadow_indices(gpu);
-        let PassPipelines {
-            shadow,
-            motion,
-            deformed,
-            reset_motion,
-            normals,
-            occluder_depth,
-            diagnostic,
-        } = pass_pipelines(device, layouts, &shadow_layout)?;
+        let mask_layout = super::cutout::layout(device);
+        let solid = pass_pipelines(device, layouts, &shadow_layout, &mask_layout, None)?;
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("engine nearest clamp sampler"),
             mag_filter: wgpu::FilterMode::Nearest,
@@ -438,33 +493,40 @@ impl MeshRenderer {
             black_lightmap: None,
             programs: std::array::from_fn(|_| HashMap::new()),
             next_program: 1,
+            sources: SourceCache::new(LIT_WGSL),
             clear_guides: [None, None],
-            shadow,
-            occluder_depth,
-            diagnostic,
+            solid,
+            solid_group: super::cutout::solid_group(device, &mask_layout, &white.view, &sampler),
+            mask_layout,
+            cutout: None,
             shadow_layout,
             shadow_index,
-            motion,
-            deformed,
-            reset_motion,
-            normals,
             sampler,
+            neutral_map: crate::resources::map_support(&device.limits())
+                .then(|| crate::GpuMaterialMap::rgba8(device, [1, 1], &[255; 4]))
+                .transpose()?,
             white,
         })
     }
 
-    /// Compile (or reuse) the program of a material source. Invalid shaders
+    /// Compile (or reuse) the program of the material source with id `id`
+    /// (`source` is its text, `None` for the built-in one). Invalid shaders
     /// fail here, before anything is submitted.
     pub(super) fn program(
         &mut self,
         gpu: &GpuContext,
         source: Option<&str>,
+        id: u64,
         variant: ProgramVariant,
         lightmapped: bool,
+        geometry: bool,
     ) -> Result<u64> {
-        let key = source.unwrap_or(LIT_WGSL);
         let indirect = variant.indirect;
-        let slot = variant.cache_slot(lightmapped);
+        let slot = if geometry {
+            variant.geometry_slot()
+        } else {
+            variant.cache_slot(lightmapped)
+        };
         let layout = if indirect {
             self.indirect_pipeline_layout.as_ref()
         } else {
@@ -490,54 +552,35 @@ impl MeshRenderer {
             }
             Ok(())
         };
-        if let Some(program) = self.programs[slot].get_mut(key) {
+        if let Some(program) = self.programs[slot].get_mut(&id) {
             prepare(program)?;
             return Ok(program.id);
         }
-        let composed = if lightmapped {
-            ensure!(
-                indirect && source.is_none(),
-                "lightmaps need the native indirect path and the built-in lit shader"
-            );
-            compose_mesh_material(&lit_lightmap_source()?, true)?
-        } else {
-            compose_mesh_material(key, indirect)?
+        // Only the frame's own source can fail for reasons of its text.
+        let custom = !geometry && !lightmapped && source.is_some();
+        let remembered = self.sources.get_mut(id).filter(|_| custom);
+        if let Some(error) =
+            remembered.and_then(|(_, failed)| failed[usize::from(indirect)].as_ref())
+        {
+            return Err(error.replay());
+        }
+        let compile = || -> Result<_> {
+            let composed = program_source(&gpu.device, source, indirect, lightmapped, geometry)?;
+            let layout = layout.context("indirect material layout unavailable")?;
+            material_pipelines(&gpu.device, layout, &composed, lightmapped || geometry)
         };
-        let device = &gpu.device;
-        let layout = layout.context("indirect material layout unavailable")?;
-        let (opaque, transparent) = scoped(device, || {
-            let module = module(device, "engine material", &composed);
-            Ok((
-                mesh_pipeline(
-                    device,
-                    MeshPipeline {
-                        label: "engine opaque material",
-                        layout,
-                        module: &module,
-                        target: Some((HDR_FORMAT, None)),
-                        depth_write: true,
-                        uv2: lightmapped,
-                        entry: "vs_main",
-                    },
-                ),
-                mesh_pipeline(
-                    device,
-                    MeshPipeline {
-                        label: "engine transparent material",
-                        layout,
-                        module: &module,
-                        target: Some((HDR_FORMAT, Some(wgpu::BlendState::ALPHA_BLENDING))),
-                        depth_write: false,
-                        uv2: lightmapped,
-                        entry: "vs_main",
-                    },
-                ),
-            ))
-        })
-        .context("creating the material pipeline")?;
-        let id = self.next_program;
+        let (opaque, transparent) = match compile() {
+            Ok(pipelines) => pipelines,
+            Err(error) => {
+                if custom && let Some((_, failed)) = self.sources.get_mut(id) {
+                    failed[usize::from(indirect)] = Some(error.replay());
+                }
+                return Err(error);
+            }
+        };
+        let program_id = self.next_program;
         let mut program = Program {
-            id,
+            id: program_id,
             opaque,
             transparent,
             surface: None,
@@ -545,8 +588,8 @@ impl MeshRenderer {
         };
         prepare(&mut program)?;
         self.next_program += 1;
-        self.programs[slot].insert(key.to_owned(), program);
-        Ok(id)
+        self.programs[slot].insert(id, program);
+        Ok(program_id)
     }
 
     pub(super) fn pipeline(

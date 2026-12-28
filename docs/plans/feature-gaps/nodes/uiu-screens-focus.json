@@ -1,0 +1,65 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-screens-focus",
+      "text": "Does a test push and pop screens so only the top one takes input and prior focus is restored?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-screens-focus",
+      "text": "Does a test show keys, gamepad and pointer input not firing gameplay actions while a modal screen, an open dialog, an open menu and a focused text input each hold input, and firing again after it closes or text focus leaves?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-screens-focus",
+      "text": "Does a test show elements and containers flagged to block swallowing pointer input, and those flagged to ignore letting it pass through?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-screens-focus",
+      "text": "Does a test show code setting and querying focus, and focus gained and lost events?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-screens-focus",
+      "text": "Does a headless test show two roots owned by different players keeping separate viewport, focus and device routing, with single-player behaviour unchanged by default?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-screens-focus",
+      "text": "Does a test show UI hit tests mapping the pointer through each camera viewport rectangle with the ren-camera-views mapping function, with single-camera behaviour unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "gam-input-devices",
+    "ren-camera-views"
+  ],
+  "forest": "F-uiu-drag-menus",
+  "group": "uiu",
+  "id": "uiu-screens-focus",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes uiu-011, uiu-013, uiu-087, uiu-090, uiu-095. Expects: per-player gamepad device identifiers from the input area. Use the player and device identity of gam-input-devices; add no second player or device model. Registration lines allowed in: crates/engine-project-ui/src/ui_tree/mod.rs. Use the public viewport mapping function of ren-camera-views; add no second mapping.",
+  "paths": [
+    "crates/engine-desktop/src/input",
+    "crates/engine-project-core/src/ui_tree/root.rs",
+    "crates/engine-project-core/src/ui_tree/tree.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs",
+    "crates/engine-project-ui/src/ui_tree/navigation.rs",
+    "crates/engine-project-ui/src/ui_tree/world.rs",
+    "crates/engine-project/src/runtime/lifecycle.rs",
+    "docs/game-ui.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a screen stack, input modes, pointer blocking, focus events and per-player UI",
+  "tree": "uiu-input-prompts"
+}

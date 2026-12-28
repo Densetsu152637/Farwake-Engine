@@ -337,11 +337,18 @@ fn material(digest: &mut Digest, material: &MeshMaterial) {
         texture: _,
         metallic_roughness_texture: _,
         normal_texture: _,
+        emissive: _,
+        emissive_texture: _,
+        occlusion_texture: _,
+        occlusion_strength: _,
         normal_scale: _,
+        glass: _,      // Raster transmission only.
+        layers: _,     // Direct lighting only.
         subsurface: _, // Direct lighting only.
         tint: [red, green, blue, _],
         unlit,
         transparent: _,
+        alpha_cutoff: _, // Coverage is a raster-only material control.
         metallic,
         roughness: _,
         cast_shadows,

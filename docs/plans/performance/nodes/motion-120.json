@@ -1,0 +1,35 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "motion-120",
+      "text": "At 120 Hz with 60 Hz ticks consecutive redraws show distinct camera and mesh poses, with snapping on teleports and cuts."
+    },
+    {
+      "done": false,
+      "origin": "motion-120",
+      "text": "A redraw without a tick does not extract the scene again."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-extraction-copies",
+  "group": "frame",
+  "id": "motion-120",
+  "issues": [],
+  "kind": "pr",
+  "notes": "",
+  "paths": [
+    "crates/engine-desktop/src/interpolation",
+    "crates/engine-desktop/src/runner"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Blend 3D cameras and meshes between ticks",
+  "tree": "extraction-copies"
+}

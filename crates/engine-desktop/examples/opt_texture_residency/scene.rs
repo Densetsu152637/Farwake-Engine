@@ -50,6 +50,8 @@ pub(super) fn panels(edge: u32, resolution: [u32; 2]) -> SceneRenderFrame {
             texture: Some(texture(region, edge)),
             metallic_roughness_texture: None,
             normal_texture: None,
+            emissive_texture: None,
+            occlusion_texture: None,
             model: Mat4::from_translation(Vec3::X * center(region)).to_cols_array_2d(),
             material: MeshMaterial {
                 unlit: true,

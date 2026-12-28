@@ -16,6 +16,7 @@
   "depends": [
     "glass"
   ],
+  "forest": "F-geometry",
   "group": "diffusion",
   "id": "geometry",
   "issues": [],
@@ -29,6 +30,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
-  "title": "Derive thickness and constrain scattering near folds"
+  "status": "in progress",
+  "title": "Derive thickness and constrain scattering near folds",
+  "tree": "geometry"
 }

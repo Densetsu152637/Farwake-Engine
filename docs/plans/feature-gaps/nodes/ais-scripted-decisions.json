@@ -1,0 +1,68 @@
+{
+  "acceptance": [
+    {
+      "text": "Do engine-ai tests cover value, AND, OR, NOT, key-to-key, distance, tag, cone and native custom conditions in both behavior trees and state trees?",
+      "done": false,
+      "origin": "ais-scripted-decisions"
+    },
+    {
+      "text": "Does a test show task, condition and service (state tree evaluator) nodes written in text script and in visual script each running in behavior trees and state trees?",
+      "done": false,
+      "origin": "ais-scripted-decisions"
+    },
+    {
+      "text": "Does a test show a scripted node that traps and a scripted node that exhausts its script budget each failing safely without stalling the tick?",
+      "done": false,
+      "origin": "ais-scripted-decisions"
+    },
+    {
+      "text": "Does a test show typed per-agent and shared blackboard keys read and written by nodes, text scripts and script graphs, with observers reacting and wrong-type writes refused?",
+      "done": false,
+      "origin": "ais-scripted-decisions"
+    },
+    {
+      "text": "Does a test show events sent by a script and by another graph each waking an event-wait node, starting an event-decorated branch and driving a state tree event transition?",
+      "done": false,
+      "origin": "ais-scripted-decisions"
+    },
+    {
+      "text": "Does a test show shared key count and queued events each held to stated caps with a diagnostic?",
+      "done": false,
+      "origin": "ais-scripted-decisions"
+    },
+    {
+      "text": "Do existing tree documents compile and run unchanged, shown by the existing tree tests passing unchanged?",
+      "done": false,
+      "origin": "ais-scripted-decisions"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-script-builtins"
+  ],
+  "forest": "F-base-ais",
+  "group": "ais",
+  "id": "ais-scripted-decisions",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes ais-005, ais-010, ais-011, ais-014. Expects: Scripting: budgeted text-script and script-graph invocation from a native service. No later node in this plan registers a new module in this node's files. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-logic/src/scripting/mod.rs; these are not path conflicts.",
+  "paths": [
+    "crates/engine-ai/src/behavior_tree",
+    "crates/engine-ai/src/blackboard.rs",
+    "crates/engine-ai/src/state_tree",
+    "crates/engine-project-core/src/scripting/functions.rs",
+    "crates/engine-project-logic/src/ai",
+    "crates/engine-project-logic/src/scripting/scripted_decisions.rs",
+    "docs/ai-behavior-trees.md",
+    "docs/ai-state-trees.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Lets project scripts execute inside AI ticks and write shared state; needs budgets and bounds.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add script nodes, richer conditions, behavior events and shared blackboards",
+  "tree": "ais-scripted-decisions"
+}

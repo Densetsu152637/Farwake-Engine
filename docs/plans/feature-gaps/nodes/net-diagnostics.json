@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a test show bytes attributed by entity, component, property and RPC over a time window in the inspect report?",
+      "done": false,
+      "origin": "net-diagnostics"
+    },
+    {
+      "text": "Does a UI test show an overlay drawing RTT, loss, bandwidth and packet counts from NetworkStatus values?",
+      "done": false,
+      "origin": "net-diagnostics"
+    },
+    {
+      "text": "Does a test show detailed accounting held to stated entry and window caps, with the report within its size limit?",
+      "done": false,
+      "origin": "net-diagnostics"
+    },
+    {
+      "text": "Does a test of a default session show the overlay not drawn and no detailed accounting recorded?",
+      "done": false,
+      "origin": "net-diagnostics"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-replication-objects",
+    "uiu-debug-tools"
+  ],
+  "forest": "F-net-backend-services",
+  "group": "net",
+  "id": "net-diagnostics",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes net-066, net-067. Expects: Editor area if a graphical profiler panel is wanted beyond the report output. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/runner.rs, crates/engine-project-ui/src/lib.rs; these are not path conflicts. The overlay takes plain RTT, loss and bandwidth values; the engine-desktop runner hook reads them from NetworkStatus. Add no project-ui to project-net dependency. The overlay also takes plain packet counts and draws through the uiu-debug-tools overlay.",
+  "paths": [
+    "crates/engine-net-replication/src/server",
+    "crates/engine-net-replication/src/telemetry.rs",
+    "crates/engine-project-net/src/networking/delta",
+    "crates/engine-project-net/src/networking/inspect.rs",
+    "crates/engine-project-net/src/networking/status.rs",
+    "crates/engine-project-ui/src/diagnostics.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add per-entity and per-RPC bandwidth breakdown and an in-game statistics overlay",
+  "tree": "net-diagnostics"
+}

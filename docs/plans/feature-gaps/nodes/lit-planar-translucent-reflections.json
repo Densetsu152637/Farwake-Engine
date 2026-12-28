@@ -1,0 +1,77 @@
+{
+  "acceptance": [
+    {
+      "text": "Does an image test show a moving object mirrored in an authored planar reflector?",
+      "done": false,
+      "origin": "lit-planar-translucent-reflections"
+    },
+    {
+      "text": "Do image tests show the planar reflector appearing on water, glass and a non-glass blended mesh?",
+      "done": false,
+      "origin": "lit-planar-translucent-reflections"
+    },
+    {
+      "text": "Do image tests show on-screen scene reflections on glass, a non-glass blended mesh and water (reusing the vfx-water-surface reflections)?",
+      "done": false,
+      "origin": "lit-planar-translucent-reflections"
+    },
+    {
+      "text": "Do image tests show, for off-screen reflections on glass, a non-glass blended mesh and water, the covering probe used as fallback and the sky used where no probe covers?",
+      "done": false,
+      "origin": "lit-planar-translucent-reflections"
+    },
+    {
+      "text": "Does a test show the extra planar view rendered at the set resolution scale with out-of-range scales rejected, and a named measurement record its cost?",
+      "done": false,
+      "origin": "lit-planar-translucent-reflections"
+    },
+    {
+      "text": "Do existing render tests show images unchanged when neither feature is enabled?",
+      "done": false,
+      "origin": "lit-planar-translucent-reflections"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-components-split",
+    "fnd-scene3d-split",
+    "fnd-scene-extract",
+    "vfx-water-surface"
+  ],
+  "forest": "F-lit-planar-translucent-reflections",
+  "group": "lit",
+  "id": "lit-planar-translucent-reflections",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes lit-072, lit-075. Expects: Coordinate with the water area on water.wgsl. vfx-water-surface owns on-screen reflections on water; reuse them and write no second water screen-space trace. Registration lines allowed in: crates/engine-project-core/src/rendering3d.rs, crates/engine-project-core/src/rendering3d/frame.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project/src/runtime/render3d.rs, crates/engine-desktop/src/renderer/mod.rs, crates/engine-render-pipeline/src/builtin/mod.rs, crates/engine-render-pipeline/src/builtin/mesh.rs, crates/engine-render-pipeline/src/shader.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/planar_reflection.rs",
+    "crates/engine-desktop/src/renderer/render.rs",
+    "crates/engine-desktop/src/renderer/scene3d/camera.rs",
+    "crates/engine-desktop/src/renderer/scene3d/material.rs",
+    "crates/engine-desktop/src/renderer/ssr.rs",
+    "crates/engine-project-core/src/rendering3d/camera.rs",
+    "crates/engine-project-core/src/rendering3d/planar_reflection.rs",
+    "crates/engine-project-core/src/schema/components/planar_reflection.rs",
+    "crates/engine-project/src/runtime/render3d/planar_reflection.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/glass.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
+    "crates/engine-render-pipeline/src/builtin/planar_reflection.rs",
+    "crates/engine-render-pipeline/src/builtin/ssr.rs",
+    "crates/engine-render-pipeline/src/pipeline/view_stages.rs",
+    "crates/engine-render-pipeline/src/wgsl/glass.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/planar_reflection.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/ssr.wgsl",
+    "crates/engine-world-render/src/water"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add planar reflections and scene reflections on water and translucent surfaces",
+  "tree": "lit-planar-translucent-reflections"
+}

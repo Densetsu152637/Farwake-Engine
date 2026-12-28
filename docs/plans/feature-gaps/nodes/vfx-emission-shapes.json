@@ -1,0 +1,67 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-emission-shapes",
+      "text": "Do CPU reference tests show spawn positions within tolerance inside and on the surface of box, sphere, cone, cylinder and torus shapes, and on a line?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-shapes",
+      "text": "Does a test show spawns on static mesh vertices, on edges weighted by length and on triangles weighted by area?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-shapes",
+      "text": "Do tests show spawns on a posed skinned surface, on a named bone and on a named socket, each following the pose as it changes?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-shapes",
+      "text": "Does a test show that with follow enabled, living particles stay attached to the moving skinned surface, bone and socket, and with it off they do not?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-shapes",
+      "text": "Do GPU and CPU agree for every new primitive, mesh vertex, edge and triangle, skinned surface, bone, socket and follow mode in `cargo test -p engine-render-pipeline --test gpu_particles --locked -- --include-ignored --test-threads=1`?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-emission-shapes",
+      "text": "Is the existing box and cone behaviour unchanged by default, shown by the existing particle tests?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ani-skeleton-modular",
+    "fnd-scene-extract",
+    "vfx-emission-timing"
+  ],
+  "forest": "F-lit-translucent-particles",
+  "group": "vfx",
+  "id": "vfx-emission-shapes",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes vfx-011, vfx-012, vfx-013. Expects: mesh vertex and triangle data from assets; skinned bone poses from animation. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/particles.rs, crates/engine-project/src/runtime/render3d.rs; these are not path conflicts. Mesh vertex, triangle and bone data need new storage buffers and bindings in the sim pass, mirrored in the CPU reference. Registration lines allowed in: crates/engine-render-pipeline/tests/gpu_particles.rs (mod line), crates/engine-project-core/src/schema/project.rs (mesh reference validation), crates/engine-mcp/src/tools/assets.rs (asset references). Sockets are the named sockets of ani-skeleton-modular; add no second socket system.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/particles.rs",
+    "crates/engine-project-core/src/particles/emission_shapes.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
+    "crates/engine-render-pipeline/src/particles",
+    "crates/engine-render-pipeline/src/particles.rs",
+    "crates/engine-render-pipeline/src/particles/emission_shapes.rs",
+    "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",
+    "crates/engine-render-pipeline/tests/gpu_particles",
+    "docs/particles-emission-shapes.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Emit particles from primitive, static mesh and skinned sources",
+  "tree": "vfx-emission-shapes"
+}

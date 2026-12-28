@@ -1,0 +1,65 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a test show two cycles of different length in one sync group staying at the same normalised phase while blended?",
+      "done": false,
+      "origin": "ani-clip-curves-sync"
+    },
+    {
+      "text": "Does a test load clips with differently placed sync markers and show the markers aligning their phase while blended?",
+      "done": false,
+      "origin": "ani-clip-curves-sync"
+    },
+    {
+      "text": "Do tests show a named clip curve driving a graph parameter, a morph weight and a `MeshMaterial` field in step with playback?",
+      "done": false,
+      "origin": "ani-clip-curves-sync"
+    },
+    {
+      "text": "Does a test through both `import_model` and the MCP import tool show keyframe reduction lowering key count while keeping position, rotation and scale each within its given error threshold?",
+      "done": false,
+      "origin": "ani-clip-curves-sync"
+    },
+    {
+      "text": "Does a test show negative and non-finite thresholds, and curve and marker data that is over stated caps and curve and marker data that is non-finite, each rejected with a typed error?",
+      "done": false,
+      "origin": "ani-clip-curves-sync"
+    },
+    {
+      "text": "Does a regression test show existing clip JSON without curves or markers loading and sampling identically, with reduction off unless requested?",
+      "done": false,
+      "origin": "ani-clip-curves-sync"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ani-graph-core"
+  ],
+  "forest": "F-base-ani",
+  "group": "ani",
+  "id": "ani-clip-curves-sync",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes ani-024, ani-035, ani-090. No later node in this plan registers a new module in this node's files. Keyframe reduction is requested through the model import settings (import_model and the MCP import tool). Registration lines allowed in: crates/engine-animation/src/lib.rs.",
+  "paths": [
+    "crates/engine-animation/src/clip.rs",
+    "crates/engine-animation/src/graph",
+    "crates/engine-project-core/src/model_import/generate.rs",
+    "crates/engine-project-core/src/simulation/clip.rs",
+    "docs/animation-graph.md",
+    "crates/engine-project-core/src/simulation/imported.rs",
+    "crates/engine-project-core/src/model_import.rs",
+    "crates/engine-mcp/src/tools/model_import.rs",
+    "crates/engine-project-sim/src/simulation/animation_graph.rs",
+    "crates/engine-project-sim/src/simulation/animation.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds options to the MCP import tool, a process boundary, and new curve and marker data read from project content.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add clip float curves, sync markers, phase matching and keyframe reduction",
+  "tree": "ani-clip-curves-sync"
+}

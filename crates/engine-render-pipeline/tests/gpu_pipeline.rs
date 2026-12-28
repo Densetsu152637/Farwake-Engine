@@ -62,6 +62,8 @@ fn unlit(id: &str, mesh: Arc<GpuMesh>, z: f32, tint: [f32; 4]) -> SceneMesh<'_> 
         base_color: None,
         metallic_roughness: None,
         normal_map: None,
+        emissive_map: None,
+        occlusion_map: None,
         lightmap: None,
     }
 }
@@ -1150,5 +1152,98 @@ fn presentation_pins_only_enabled_participants_and_cleans_up_exactly_once() -> R
         ]
     );
     context.check_errors()?;
+    Ok(())
+}
+
+// ------------------------------------------------------ rejected shaders
+
+/// A feature whose shader wgpu accepts and the DX12 shader compiler rejects:
+/// its constant buffer is twice the 64 KiB a shader may declare.
+#[cfg(windows)]
+struct OversizedConstants;
+
+#[cfg(windows)]
+impl PipelineFeature for OversizedConstants {
+    fn descriptor(&self) -> FeatureDescriptor {
+        FeatureDescriptor::new("test.oversized", Stage::Opaque).after(names::OPAQUE)
+    }
+
+    fn prepare(&mut self, setup: &FeatureSetup<'_>) -> engine_render_pipeline::BoxResult<()> {
+        let device = &setup.gpu.device;
+        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("test oversized constants"),
+            source: wgpu::ShaderSource::Wgsl(
+                "
+struct Block { values: array<vec4<f32>, 8192> }
+@group(0) @binding(0) var<uniform> block: Block;
+@group(0) @binding(1) var<storage, read_write> result: vec4<f32>;
+@compute @workgroup_size(1) fn main() { result = block.values[0]; }
+"
+                .into(),
+            ),
+        });
+        let _ = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("test oversized constants"),
+            layout: None,
+            module: &module,
+            entry_point: Some("main"),
+            compilation_options: Default::default(),
+            cache: None,
+        });
+        Ok(())
+    }
+
+    fn encode(&mut self, _ctx: &mut FeatureContext<'_>) -> engine_render_pipeline::BoxResult<()> {
+        Ok(())
+    }
+}
+
+#[cfg(windows)]
+#[test]
+#[ignore = "requires a DirectX 12 adapter"]
+fn a_shader_the_dx12_compiler_rejects_fails_only_the_call_that_builds_it() -> Result<()> {
+    let gpu = GpuContext::headless_with_options(&WgpuOptions {
+        backends: engine_render_wgpu::WgpuBackends::Dx12,
+        ..Default::default()
+    })?;
+    eprintln!("adapter: {:?}", gpu.adapter.get_info().name);
+    let mut pipeline = ScenePipeline::new(gpu.clone())?;
+    let meshes = [unlit(
+        "quad",
+        quad(&gpu, [-0.5, -0.5], [0.5, 0.5]),
+        -2.0,
+        [1.0, 0.0, 0.0, 1.0],
+    )];
+    let view = view(ViewId::MAIN, Mat4::IDENTITY);
+    let target = offscreen(&gpu);
+    let frame = |pipeline: &mut ScenePipeline| -> Result<Vec<u8>> {
+        pipeline.render_view(
+            &SceneFrame {
+                view: &view,
+                meshes: &meshes,
+                lights: &LightList::default(),
+                world: None,
+            },
+            &target.target,
+            &mut NoHost,
+        )?;
+        Ok(read(&gpu, &target))
+    };
+    let before = frame(&mut pipeline)?;
+
+    let error = pipeline
+        .register(OversizedConstants)
+        .expect_err("the compiler rejects the shader");
+    // The alternate form appends the causes.
+    let message = format!("{error:#}");
+    eprintln!("{message}");
+    assert!(message.contains("GPU fault"), "{message}");
+    gpu.check_errors()?;
+
+    let after = frame(&mut pipeline)?;
+    let centre = pixel(&after, SIZE[0] / 2, SIZE[1] / 2);
+    assert!(centre[0] > 100 && centre[1] < 50, "{centre:?}");
+    assert_eq!(after, before);
+    gpu.check_errors()?;
     Ok(())
 }

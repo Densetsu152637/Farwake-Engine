@@ -67,6 +67,7 @@ pub mod readback;
 mod resources;
 pub mod shader;
 pub mod shadows;
+mod source_cache;
 pub mod sprite_lighting;
 pub mod ssr;
 mod streams;
@@ -75,8 +76,8 @@ mod view;
 pub mod visibility;
 
 pub use builtin::mesh::{
-    GpuInstance, MAX_SCENE_MESHES, MaterialParams, SceneMesh, Subsurface, SubsurfaceQuality,
-    id_hash, validate_params,
+    Glass, GlassQuality, GpuInstance, MAX_SCENE_MESHES, MaterialLayers, MaterialParams, SceneMesh,
+    Subsurface, SubsurfaceQuality, id_hash, validate_params,
 };
 pub use builtin::passes::{DepthExport, HdrOutputJob, HdrOutputPass};
 pub use context::{
@@ -125,10 +126,13 @@ pub use post::{
 };
 pub use presentation_motion::{PresentationInterpolation, TickPositions};
 pub use resources::{
-    ENGINE_UV2_LAYOUT, ENGINE_VERTEX_LAYOUT, EngineVertex, GpuMesh, GpuTexture, TEXTURE_USAGES,
+    ENGINE_UV2_LAYOUT, ENGINE_VERTEX_LAYOUT, EngineVertex, GpuMaterialMap, GpuMesh, GpuTexture,
+    TEXTURE_USAGES,
 };
 pub use shader::{LIT_WGSL, MaterialTarget, ShaderComposer, compose_material, validate_wgsl};
 pub use shadows::{ShadowAtlasConfig, ShadowRenderView, cascade_splits};
+#[doc(hidden)]
+pub use source_cache::SourceCache;
 pub use ssr::{MAX_SSR_STEPS, SsrSettings};
 pub use streams::{MAX_STREAMS, StreamMode, TextureStreams};
 pub use targets::{
@@ -141,15 +145,15 @@ pub use view::{
     Viewport, project,
 };
 
-/// Run `body` inside a validation error scope; a captured GPU validation
+/// Run `body` inside validation and internal error scopes; a captured GPU
 /// error fails the call.
 pub(crate) fn scoped<T>(device: &wgpu::Device, body: impl FnOnce() -> Result<T>) -> Result<T> {
-    let scope = device.push_error_scope(wgpu::ErrorFilter::Validation);
-    let result = body();
-    let captured = pollster::block_on(scope.pop());
+    use engine_render_wgpu::ScopedError;
+    let (result, captured) = engine_render_wgpu::capture_errors(device, body);
     let value = result?;
-    if let Some(error) = captured {
-        return Err(Error::Validation(error.to_string()));
+    match captured {
+        Some(ScopedError::Validation(error)) => Err(Error::Validation(error.to_string())),
+        Some(ScopedError::Fault(error)) => Err(Error::Fault(error.to_string())),
+        None => Ok(value),
     }
-    Ok(value)
 }

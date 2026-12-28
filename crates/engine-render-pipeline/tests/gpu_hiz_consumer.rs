@@ -86,6 +86,8 @@ fn unlit<'a>(
         base_color: None,
         metallic_roughness: None,
         normal_map: None,
+        emissive_map: None,
+        occlusion_map: None,
         lightmap: None,
     }
 }
@@ -704,6 +706,8 @@ fn draw<'a>(
         base_color: None,
         metallic_roughness: None,
         normal_map: None,
+        emissive_map: None,
+        occlusion_map: None,
         lightmap: None,
     }
 }
@@ -869,3 +873,6 @@ fn shadows_use_their_own_caster_plan_independent_of_camera_visibility() -> Resul
     assert!(open > 0.99, "no caster, no shadow: {open}");
     Ok(())
 }
+
+#[path = "gpu_hiz_consumer/alpha.rs"]
+mod alpha;

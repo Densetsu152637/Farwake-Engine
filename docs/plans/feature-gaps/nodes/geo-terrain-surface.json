@@ -1,0 +1,66 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a GPU readback test show more than eight painted layers with normal maps and height-based blending?",
+      "done": false,
+      "origin": "geo-terrain-surface"
+    },
+    {
+      "text": "Does a test show no height or normal gap between two adjacent tiles at equal and at different LOD levels?",
+      "done": false,
+      "origin": "geo-terrain-surface"
+    },
+    {
+      "text": "Does a test show one brush stroke across a tile border editing the heights and the layer weights of both tiles seamlessly?",
+      "done": false,
+      "origin": "geo-terrain-surface"
+    },
+    {
+      "text": "Do tests show over-limit and malformed layer data in .terrain files and components rejected with typed errors before allocation, at a stated layer and file size cap?",
+      "done": false,
+      "origin": "geo-terrain-surface"
+    },
+    {
+      "text": "Do MCP tests show terrain_create and terrain_paint accepting up to the new layer limit and rejecting beyond it?",
+      "done": false,
+      "origin": "geo-terrain-surface"
+    },
+    {
+      "text": "Does a fixture test show existing eight-layer albedo terrains loading and rendering unchanged by default?",
+      "done": false,
+      "origin": "geo-terrain-surface"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "geo-terrain-tools"
+  ],
+  "forest": "F-geo-decals",
+  "group": "geo",
+  "id": "geo-terrain-surface",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes geo-056, geo-059. The eight-layer limit is MAX_LAYERS in engine-terrain/src/heightfield.rs, also used by the component validation and the GPU upload arrays; layer textures reach the renderer through ResolvedLayer in the project-world terrain service. Registration lines allowed in: crates/engine-terrain/src/lib.rs.",
+  "paths": [
+    "crates/engine-project-core/src/world/terrain",
+    "crates/engine-terrain/src/brush.rs",
+    "crates/engine-terrain/src/lod.rs",
+    "crates/engine-terrain/src/mesh.rs",
+    "crates/engine-world-render/src/terrain",
+    "crates/engine-world-render/src/terrain.rs",
+    "crates/engine-terrain/src/heightfield.rs",
+    "crates/engine-terrain/src/heightfield",
+    "crates/engine-terrain/src/asset.rs",
+    "crates/engine-project-world/src/world/terrain",
+    "crates/engine-mcp/src/tools/terrain.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Widens the layer limit of the .terrain decoder and the terrain tools.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Extend terrain material layers and stitch adjacent tiles",
+  "tree": "geo-decals"
+}

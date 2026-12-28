@@ -1,0 +1,77 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-outliner",
+      "text": "Does a harness test create, rename, delete and drag-reparent entities from the tree, each undone by one Undo?"
+    },
+    {
+      "done": false,
+      "origin": "edt-outliner",
+      "text": "Does a test show duplicate and paste of a parent copying its children with fresh IDs and remapped internal references, within one level and from a copy buffer into another scene opened with SceneDocument::for_scene?"
+    },
+    {
+      "done": false,
+      "origin": "edt-outliner",
+      "text": "Does a filter test narrow the tree by text on name and by component, including tag values of the existing gameplay tag component, and save the filter and reapply it after reopening the editor?"
+    },
+    {
+      "done": false,
+      "origin": "edt-outliner",
+      "text": "Does a harness test show and hide each outliner information column, with the choice kept after reopening the editor?"
+    },
+    {
+      "done": false,
+      "origin": "edt-outliner",
+      "text": "Does a harness test choose an entity in the outliner and see the viewport focus on it using the edt-navigation framing?"
+    },
+    {
+      "done": false,
+      "origin": "edt-outliner",
+      "text": "Does a test show viewport click picking, modifier-key multi-select and box selection each restricted by an entity type filter, with no filter leaving selection as before?"
+    },
+    {
+      "done": false,
+      "origin": "edt-outliner",
+      "text": "Does a harness test hide, show, isolate, end isolation, lock and unlock entities, with hidden and isolated-out entities neither drawn nor picked in the editor view, locked entities not selectable there, and the scene file left byte-identical?"
+    },
+    {
+      "done": false,
+      "origin": "edt-outliner",
+      "text": "Does a test show selecting one member of a saved group selecting all of it, moving, rotating and scaling it as one undo step each, hiding and locking it as a whole, and the group persisting after reload without reparenting its members?"
+    },
+    {
+      "done": false,
+      "origin": "edt-outliner",
+      "text": "Does a test select every entity carrying a chosen gameplay tag through the filter and hide and lock them together?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-navigation",
+    "edt-shell-registries",
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-edt-navigation",
+  "group": "edt",
+  "id": "edt-outliner",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-020, edt-021, edt-022, edt-023, edt-114, edt-120, edt-019. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs; these are not path conflicts. This node owns hide, lock and saved groups. Layers, and layer filtering in the tree, belong to wld-editor-organise. Registration lines allowed in: crates/engine-editor/src/portable/mod.rs and crates/engine-editor/src/portable/picking.rs (one call each that skips hidden or locked entities).",
+  "paths": [
+    "crates/engine-editor-settings/src/lib.rs",
+    "crates/engine-editor/src/controller/outliner.rs",
+    "crates/engine-editor/src/portable/panels/outliner.rs",
+    "crates/engine-editor/src/portable/selection.rs",
+    "crates/engine-project/src/document.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Turn the hierarchy into a tree outliner with duplicate and paste, search, groups and editor-only hide and lock",
+  "tree": "edt-navigation"
+}

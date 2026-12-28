@@ -21,6 +21,7 @@
   "depends": [
     "io-workers"
   ],
+  "forest": "F-transfer-window",
   "group": "assets",
   "id": "transfer-window",
   "issues": [],
@@ -35,5 +36,6 @@
   "securityReason": "",
   "size": "large",
   "status": "pending",
-  "title": "Bound asynchronous graphics transfers by measured bandwidth"
+  "title": "Bound asynchronous graphics transfers by measured bandwidth",
+  "tree": "transfer-window"
 }

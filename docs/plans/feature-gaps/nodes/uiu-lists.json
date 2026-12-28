@@ -1,0 +1,70 @@
+{
+  "acceptance": [
+    {
+      "text": "Do tests show virtualised list, tile and variable-height views building and recycling only visible rows, with clickable row widgets?",
+      "done": false,
+      "origin": "uiu-lists"
+    },
+    {
+      "text": "Does a test expand and collapse a tree and a collapsible section?",
+      "done": false,
+      "origin": "uiu-lists"
+    },
+    {
+      "text": "Does a test show a multi-column table with resizable columns reporting sort requests?",
+      "done": false,
+      "origin": "uiu-lists"
+    },
+    {
+      "text": "Does a test cover toggle and range selection with their modifiers on list and tile views, with single selection still the default?",
+      "done": false,
+      "origin": "uiu-lists"
+    },
+    {
+      "text": "Does a headless test show enabled inertia continuing to scroll after a content drag is released and coming to a stop within the content bounds?",
+      "done": false,
+      "origin": "uiu-lists"
+    },
+    {
+      "text": "Does a test show scroll inertia off unless enabled, with wheel, drag and scrollbar scrolling unchanged?",
+      "done": false,
+      "origin": "uiu-lists"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "uiu-paint-api"
+  ],
+  "forest": "F-uiu-controls",
+  "group": "uiu",
+  "id": "uiu-lists",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes uiu-031, uiu-032, uiu-033, uiu-118, uiu-035. Registration lines allowed in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-core/src/ui_tree/builder.rs, crates/engine-project-ui/src/ui_tree/mod.rs.",
+  "paths": [
+    "crates/engine-project-core/src/ui_tree/chrome.rs",
+    "crates/engine-project-core/src/ui_tree/layout",
+    "crates/engine-project-core/src/ui_tree/render/node.rs",
+    "crates/engine-project-core/src/ui_tree/widget.rs",
+    "crates/engine-project-ui/src/ui_tree/accessibility",
+    "crates/engine-project-ui/src/ui_tree/binding/template.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction",
+    "crates/engine-project-core/src/ui_tree/schema.rs",
+    "crates/engine-project-core/src/ui_tree/selector.rs",
+    "crates/engine-project-core/src/ui_tree/layout.rs",
+    "crates/engine-project-core/src/ui_tree/binding/component.rs",
+    "crates/engine-project-core/src/ui_tree/binding/value.rs",
+    "crates/engine-project-ui/src/ui_tree/binding/widget.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs",
+    "crates/engine-project-ui/src/ui_tree/accessibility.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Extend scrolling and virtual lists with inertia, tiles, trees, tables and multi-select",
+  "tree": "uiu-lists"
+}

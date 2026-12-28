@@ -19,6 +19,39 @@
       ]
     }
   },
+  "forestBase": 1,
+  "forests": [
+    {
+      "id": "F-dlss5-neural",
+      "pinned": false,
+      "repo": "",
+      "title": "DLSS 5 neural rendering"
+    },
+    {
+      "id": "F-dlss-linux-iq-validation",
+      "pinned": false,
+      "repo": "",
+      "title": "Linux FG packaging and image-quality validation"
+    },
+    {
+      "id": "F-dlss-reflex",
+      "pinned": false,
+      "repo": "",
+      "title": "Enable NVIDIA Reflex when wgpu supports low-latency swapchain creation"
+    },
+    {
+      "id": "F-hw-verification",
+      "pinned": false,
+      "repo": "",
+      "title": "hardware-only and account checks"
+    },
+    {
+      "id": "F-macos-signing",
+      "pinned": false,
+      "repo": "",
+      "title": "Developer ID signing and notarisation"
+    }
+  ],
   "gates": [],
   "groups": [
     {
@@ -184,8 +217,38 @@
       "note": "confirmed Densetsu152637/Rust-Game-Engine#211 as all pull requests of dlss-fg-context-params",
       "op": "complete",
       "rev": 7
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-dlss-linux-iq-validation with dlss-linux-iq-validation",
+      "op": "forest-add",
+      "rev": 8
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-dlss-reflex with dlss-reflex",
+      "op": "forest-add",
+      "rev": 9
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-dlss5-neural with dlss5-neural",
+      "op": "forest-add",
+      "rev": 10
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-hw-verification with hw-verification",
+      "op": "forest-add",
+      "rev": 11
+    },
+    {
+      "date": "2026-12-27",
+      "note": "added forest F-macos-signing with macos-signing",
+      "op": "forest-add",
+      "rev": 12
     }
   ],
-  "schema": 1,
+  "schema": 3,
   "title": "Engine roadmap"
 }

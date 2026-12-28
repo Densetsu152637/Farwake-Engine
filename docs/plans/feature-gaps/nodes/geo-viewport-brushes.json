@@ -1,0 +1,67 @@
+{
+  "acceptance": [
+    {
+      "text": "Does an editor test raise, lower, smooth, flatten and layer-paint terrain by a viewport drag, using custom brush shapes and falloff?",
+      "done": false,
+      "origin": "geo-viewport-brushes"
+    },
+    {
+      "text": "Does an editor test paint and erase foliage with a density setting on terrain and on static meshes?",
+      "done": false,
+      "origin": "geo-viewport-brushes"
+    },
+    {
+      "text": "Does an editor test scatter prefabs and meshes over surfaces deterministically from a seed, then select several instances and erase them?",
+      "done": false,
+      "origin": "geo-viewport-brushes"
+    },
+    {
+      "text": "Does a test show scatter and paint honouring slope, height and minimum-spacing density filters?",
+      "done": false,
+      "origin": "geo-viewport-brushes"
+    },
+    {
+      "text": "Does an editor test undo and redo a whole foliage stroke, terrain stroke and scatter stroke, including the asset file change on save?",
+      "done": false,
+      "origin": "geo-viewport-brushes"
+    },
+    {
+      "text": "Do existing MCP terrain and foliage tool tests pass unchanged?",
+      "done": false,
+      "origin": "geo-viewport-brushes"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-base-geo",
+  "group": "geo",
+  "id": "geo-viewport-brushes",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes geo-053, geo-067, edt-047, edt-095. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs, crates/engine-project/src/document.rs; these are not path conflicts. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs; these are not path conflicts. The asset-file stroke history built here covers undo and redo, and is the one geo-tile-painting reuses.",
+  "paths": [
+    "crates/engine-editor/src/controller/viewport_brushes.rs",
+    "crates/engine-editor/src/portable/panels/viewport_brushes.rs",
+    "crates/engine-editor/src/portable/picking.rs",
+    "crates/engine-editor/src/portable/viewport/viewport_brushes.rs",
+    "crates/engine-foliage/src",
+    "crates/engine-foliage/src/paint.rs",
+    "crates/engine-mcp/src/tools/foliage.rs",
+    "crates/engine-mcp/src/tools/terrain.rs",
+    "crates/engine-project-world/src/world/foliage",
+    "crates/engine-project/src/document.rs",
+    "crates/engine-terrain/src/brush.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add editor viewport brushes for terrain and foliage",
+  "tree": "geo-viewport-brushes"
+}

@@ -1,8 +1,8 @@
 # Hosted optimisation evidence
 
-Reviewers can open **Optimisation evidence** on an evidence change targeting
-the train or on the non-draft train PR targeting main. Only changes to the
-workflow or its scripts trigger PR runs and pushes to main. Once the workflow is available
+Reviewers can open **Optimisation evidence** on a non-draft PR targeting main,
+including the release train PR. Only changes to the workflow or its scripts
+trigger PR runs and pushes to main. Once the workflow is available
 on the default branch, use **Run workflow** to repeat it for a selected ref.
 The dispatch option can omit software Vulkan checks.
 

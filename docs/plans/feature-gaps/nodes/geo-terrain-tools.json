@@ -1,0 +1,77 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-terrain-tools",
+      "text": "Do 16-bit PNG and RAW height and weight maps each round-trip through the library and import and export CLI commands within stated precision, rejecting truncated, oversized and wrong-size files?"
+    },
+    {
+      "done": false,
+      "origin": "geo-terrain-tools",
+      "text": "Does a test apply a stamp, seeded procedural noise, seeded hydraulic, wind and thermal erosion, and terrace and ramp sculpt operations with deterministic results?"
+    },
+    {
+      "done": false,
+      "origin": "geo-terrain-tools",
+      "text": "Does a test reorder, hide, lock, weight and remove sculpt and paint layers, keep them across save and reload, and recover the base terrain exactly?"
+    },
+    {
+      "done": false,
+      "origin": "geo-terrain-tools",
+      "text": "Does a test show viewport brush strokes and terrain_sculpt and terrain_paint writing into the active layer, and each refused on a locked layer?"
+    },
+    {
+      "done": false,
+      "origin": "geo-terrain-tools",
+      "text": "Does a CLI test change a setting and apply an edit across several terrain tiles in one batch command, with matching seams?"
+    },
+    {
+      "done": false,
+      "origin": "geo-terrain-tools",
+      "text": "Does an editor test apply a stamp to terrain with one click and undo it?"
+    },
+    {
+      "done": false,
+      "origin": "geo-terrain-tools",
+      "text": "Do tests show malformed or over-limit layer data and invalid MCP tool input rejected with typed errors and no file change?"
+    },
+    {
+      "done": false,
+      "origin": "geo-terrain-tools",
+      "text": "Do existing .terrain assets load unchanged, shown by a fixture test?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries",
+    "geo-viewport-brushes"
+  ],
+  "forest": "F-geo-terrain-tools",
+  "group": "geo",
+  "id": "geo-terrain-tools",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes geo-058, geo-054, geo-055, geo-060, edt-091, edt-092. Viewport brush strokes and terrain_sculpt/terrain_paint write into the active edit layer. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs, crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/cli/project.rs (match arm, only for a new subcommand of that group), crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts. engine-terrain has no PNG codec yet. Registration lines allowed in: crates/engine-terrain/Cargo.toml (png or image dependency), crates/engine-tooling/Cargo.toml (engine-terrain dependency), crates/engine-terrain/src/lib.rs.",
+  "paths": [
+    "crates/engine-editor/src/controller/viewport_brushes.rs",
+    "crates/engine-editor/src/portable/terrain_tools.rs",
+    "crates/engine-editor/src/portable/viewport/viewport_brushes.rs",
+    "crates/engine-mcp/src/tools/terrain.rs",
+    "crates/engine-project-world/src/world/terrain",
+    "crates/engine-terrain/src",
+    "crates/engine-terrain/src/asset.rs",
+    "crates/engine-terrain/src/brush.rs",
+    "crates/engine-terrain/src/heightfield.rs",
+    "crates/engine-tooling/src/cli/terrain_tools.rs",
+    "crates/engine-water/src/river.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses untrusted heightmap image and raw files.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add heightmap import and export, stamps, erosion and edit layers",
+  "tree": "geo-terrain-tools"
+}

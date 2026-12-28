@@ -231,10 +231,10 @@ impl Denoiser {
                 pass.entry_point(),
             )
         };
-        let temporal = pipeline(DenoisePass::Temporal, &temporal_layout);
-        let variance = pipeline(DenoisePass::Variance, &filter_layout);
-        let atrous = pipeline(DenoisePass::Atrous, &filter_layout);
-        let resolve = pipeline(DenoisePass::Resolve, &resolve_layout);
+        let temporal = pipeline(DenoisePass::Temporal, &temporal_layout)?;
+        let variance = pipeline(DenoisePass::Variance, &filter_layout)?;
+        let atrous = pipeline(DenoisePass::Atrous, &filter_layout)?;
+        let resolve = pipeline(DenoisePass::Resolve, &resolve_layout)?;
         let storage = wgpu::TextureUsages::STORAGE_BINDING | wgpu::TextureUsages::TEXTURE_BINDING;
         let target =
             |label: &str, format, usage| Target::new(device, label, width, height, format, usage);

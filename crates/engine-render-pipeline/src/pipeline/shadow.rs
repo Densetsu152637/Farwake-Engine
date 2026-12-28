@@ -77,6 +77,13 @@ impl ShadowWork {
         self.casters.truncate(sources.len());
         for (index, &source) in sources.iter().enumerate() {
             let mesh = &meshes[source];
+            // Coverage depends on tint, cutoff and potentially mutable texture
+            // contents. Neither this atlas nor the next solid draw can reuse it.
+            if mesh.params.cast_shadows && mesh.params.alpha_cutoff.is_some() {
+                self.pending.fallback = Some("alpha-tested shadow caster");
+                self.valid = false;
+                return;
+            }
             let meta = &input[source];
             let geometry = meta.shadow_mesh.as_ref().unwrap_or(&mesh.mesh);
             if !immutable(geometry) {

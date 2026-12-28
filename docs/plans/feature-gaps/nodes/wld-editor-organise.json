@@ -1,0 +1,84 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a harness test create a prefab from a selection, place it, edit it isolated and in context, save and return, with linked instances updating while overrides stay and detached copies unchanged?",
+      "done": false,
+      "origin": "wld-editor-organise"
+    },
+    {
+      "text": "Does an editor harness test change a property on one instance to make an override, then revert it and apply a chosen override, each undoable?",
+      "done": false,
+      "origin": "wld-editor-organise"
+    },
+    {
+      "text": "Does a test show hidden objects not drawn and locked objects not pickable in the viewport, for ordinary entities, saved groups and linked prefab instances through the edt-outliner store, with the scene file byte-identical and Play output unchanged?",
+      "done": false,
+      "origin": "wld-editor-organise"
+    },
+    {
+      "text": "Does a test show that picking any member of a saved group in the viewport selects the whole group, which then moves, rotates and scales as one unit in one undo step?",
+      "done": false,
+      "origin": "wld-editor-organise"
+    },
+    {
+      "text": "Does a test create a new scene and level from a template, cloning its starting entities and keeping its prefab references linked?",
+      "done": false,
+      "origin": "wld-editor-organise"
+    },
+    {
+      "text": "Does a test show new objects joining the chosen active parent and the chosen active layer, with nothing changed when none is chosen?",
+      "done": false,
+      "origin": "wld-editor-organise"
+    },
+    {
+      "text": "Does an editor test toggle a data layer from a layer panel and see its entities hidden and shown?",
+      "done": false,
+      "origin": "wld-editor-organise"
+    },
+    {
+      "text": "Does a test narrow the edt-outliner tree by layer and keep the layer term in a saved filter?",
+      "done": false,
+      "origin": "wld-editor-organise"
+    },
+    {
+      "done": false,
+      "origin": "wld-editor-organise",
+      "text": "Does `cargo test -p engine-editor layer_selection_filter` show viewport picking and multi-select choosing only objects on the layers the selection filter allows, with every layer selectable by default?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-outliner",
+    "edt-shell-registries",
+    "fnd-editor-controller-modules",
+    "wld-prefab-links"
+  ],
+  "forest": "F-ais-pcg-editor",
+  "group": "wld",
+  "id": "wld-editor-organise",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes wld-037, wld-013, wld-123, wld-008, wld-014, edt-026, edt-028, edt-025. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/controller.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/picking.rs, crates/engine-editor/src/portable/viewport.rs; these are not path conflicts. Reuse edt-outliner hide, lock and groups; add no second store. Layer filtering in the tree belongs to this node. Filtering viewport selection by layer belongs to this node too.",
+  "paths": [
+    "crates/engine-editor-settings/src",
+    "crates/engine-editor/src/controller/editor_organise.rs",
+    "crates/engine-editor/src/native",
+    "crates/engine-editor/src/portable/panels/editor_organise.rs",
+    "crates/engine-project-core/src/schema/model.rs",
+    "crates/engine-project-core/src/schema/prefab.rs",
+    "crates/engine-project/src/document.rs",
+    "docs/editor-scene.md",
+    "crates/engine-editor/src/controller/outliner.rs",
+    "crates/engine-editor/src/portable/panels/outliner.rs",
+    "crates/engine-project/src/document"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add prefab editing, layer panel, active parent and scene templates to the editor",
+  "tree": "wld-editor-multiscene"
+}

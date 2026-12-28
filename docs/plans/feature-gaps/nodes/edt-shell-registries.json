@@ -1,0 +1,68 @@
+{
+  "acceptance": [
+    {
+      "text": "Does an egui harness test register a panel from its own module and see it drawn, without editing a central panel list?",
+      "done": false,
+      "origin": "edt-shell-registries"
+    },
+    {
+      "text": "Does a test register a command from its own module, run it by its key binding and find it in the command registry?",
+      "done": false,
+      "origin": "edt-shell-registries"
+    },
+    {
+      "text": "With no new registrations, do the existing engine-editor tests pass and W/E/R keep their actions?",
+      "done": false,
+      "origin": "edt-shell-registries"
+    },
+    {
+      "text": "Does a diff review show each editor panel in its own file under portable/panels/, with panels.rs left as a small registry, and each viewport tool in its own file under portable/viewport/, so a new panel or tool is added as a new file?",
+      "done": false,
+      "origin": "edt-shell-registries"
+    },
+    {
+      "text": "Does a diff review show that, where the split puts an existing feature in its own module, it uses the file name a dependant lists (portable/panels/: asset_database.rs, debug_draw.rs, editor_organise.rs, editor_tools.rs, effect_scalability.rs, extensions.rs, inspector.rs, mesh_geometry.rs, navigation.rs, outliner.rs, play_session.rs, script_authoring.rs, tile_painting.rs, undo_history.rs, view_modes.rs, viewport_brushes.rs; portable/viewport/: authoring_diagnostics.rs, debug_draw.rs, editor_tools.rs, extensions.rs, foliage_authoring.rs, geometry.rs, navigation.rs, snapping_pivots.rs, tile_painting.rs, viewport_brushes.rs), because a dependant may otherwise edit the file the split gave its feature?",
+      "done": false,
+      "origin": "edt-shell-registries"
+    },
+    {
+      "text": "Does a test register a viewport tool from its own module and see it receive viewport input, without editing a central tool list?",
+      "done": false,
+      "origin": "edt-shell-registries"
+    },
+    {
+      "text": "Does a test find every existing editor command and key binding, including undo, redo, save and W/E/R, in the command registry?",
+      "done": false,
+      "origin": "edt-shell-registries"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-base-edt",
+  "group": "edt",
+  "id": "edt-shell-registries",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority medium. Closes no feature by itself. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-editor/src/portable/mod.rs, crates/engine-editor/src/portable/panels.rs, crates/engine-editor/src/portable/viewport.rs; these are not path conflicts.",
+  "paths": [
+    "crates/engine-editor/Cargo.toml",
+    "crates/engine-editor/src/portable/graph.rs",
+    "crates/engine-editor/src/portable/mod.rs",
+    "crates/engine-editor/src/portable/panels",
+    "crates/engine-editor/src/portable/panels.rs",
+    "crates/engine-editor/src/portable/tests.rs",
+    "crates/engine-editor/src/portable/viewport",
+    "crates/engine-editor/src/portable/viewport.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add panel and command registries to the editor shell",
+  "tree": "edt-shell-registries"
+}

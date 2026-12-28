@@ -1,0 +1,824 @@
+graph TD
+  n0["ais-action-library"]
+  n1["ais-anim-coupling"]
+  n2["ais-crowd-steering"]
+  n3["ais-debug-draw"]
+  n4["ais-live-debug"]
+  n5["ais-movement"]
+  n6["ais-navmesh-bake"]
+  n7["ais-navmesh-queries"]
+  n8["ais-navmesh-tiles"]
+  n9["ais-pcg-editor"]
+  n10["ais-pcg-graph-runtime"]
+  n11["ais-pcg-sampling"]
+  n12["ais-population"]
+  n13["ais-queries-senses"]
+  n14["ais-scripted-decisions"]
+  n15["ais-subtrees-state"]
+  n16["ani-2d-skeletal"]
+  n17["ani-baked-instancing"]
+  n18["ani-clip-curves-sync"]
+  n19["ani-constraints"]
+  n20["ani-crowd-performance"]
+  n21["ani-foot-ik"]
+  n22["ani-graph-composition"]
+  n23["ani-graph-core"]
+  n24["ani-import-fidelity"]
+  n25["ani-layers-additive"]
+  n26["ani-montage-slots"]
+  n27["ani-retarget-setup"]
+  n28["ani-root-motion"]
+  n29["ani-skeleton-modular"]
+  n30["ani-spring-bones"]
+  n31["ast-app-packaging"]
+  n32["ast-asset-database"]
+  n33["ast-content-archive"]
+  n34["ast-content-cook"]
+  n35["ast-content-packs"]
+  n36["ast-content-updates"]
+  n37["ast-crash-native"]
+  n38["ast-crash-symbols"]
+  n39["ast-game-tests"]
+  n40["ast-import-settings"]
+  n41["ast-importers"]
+  n42["ast-perf-markers"]
+  n43["ast-play-debug"]
+  n44["ast-project-versioning"]
+  n45["ast-timeline-captures"]
+  n46["aud-bus-effects"]
+  n47["aud-gamepad-rumble"]
+  n48["aud-gameplay-sounds"]
+  n49["aud-graph-cues"]
+  n50["aud-import-codec"]
+  n51["aud-mix-inspection"]
+  n52["aud-mix-tree"]
+  n53["aud-music-timeline"]
+  n54["aud-playback-control"]
+  n55["aud-reverb-zones"]
+  n56["aud-sound-containers"]
+  n57["aud-speech"]
+  n58["aud-video-codec"]
+  n59["aud-video-playback"]
+  n60["aud-voice-budget"]
+  n61["aud-voice-channels"]
+  n62["aud-voice-processing"]
+  n63["edt-anim-clip-editor"]
+  n64["edt-anim-editors"]
+  n65["edt-anim-skeleton-viewer"]
+  n66["edt-audit"]
+  n67["edt-extensions"]
+  n68["edt-geometry"]
+  n69["edt-import"]
+  n70["edt-inspector"]
+  n71["edt-mesh-tools"]
+  n72["edt-navigation"]
+  n73["edt-outliner"]
+  n74["edt-play-session"]
+  n75["edt-scene-safety"]
+  n76["edt-shell-registries"]
+  n77["edt-shell-ux"]
+  n78["edt-snapping-pivots"]
+  n79["edt-undo-history"]
+  n80["edt-view-modes"]
+  n81["fnd-components-split"]
+  n82["fnd-editor-controller-modules"]
+  n83["fnd-play-channel"]
+  n84["fnd-scene3d-split"]
+  n85["fnd-scene-extract"]
+  n86["fnd-script-builtins"]
+  n87["fnd-sequencer-tracks-split"]
+  n88["gam-ability-extensions"]
+  n89["gam-data-assets"]
+  n90["gam-debug-tools"]
+  n91["gam-game-framework"]
+  n92["gam-input-actions"]
+  n93["gam-input-devices"]
+  n94["gam-interaction-damage"]
+  n95["gam-script-authoring"]
+  n96["gam-text-script-debug"]
+  n97["gam-time-timers"]
+  n98["geo-2d-drawing"]
+  n99["geo-decals"]
+  n100["geo-foliage-authoring"]
+  n101["geo-foliage-rendering"]
+  n102["geo-instance-data"]
+  n103["geo-lod-visibility"]
+  n104["geo-mesh-geometry"]
+  n105["geo-proxy-bake"]
+  n106["geo-spline-meshes"]
+  n107["geo-spline-terrain"]
+  n108["geo-splines"]
+  n109["geo-sprite-assets"]
+  n110["geo-sprite-import"]
+  n111["geo-terrain-surface"]
+  n112["geo-terrain-tools"]
+  n113["geo-tile-painting"]
+  n114["geo-tilemap-features"]
+  n115["geo-viewport-brushes"]
+  n116["lit-2d-shadows"]
+  n117["lit-editor-tools"]
+  n118["lit-gpu-bake"]
+  n119["lit-light-properties"]
+  n120["lit-lightmap-shading"]
+  n121["lit-planar-translucent-reflections"]
+  n122["lit-probe-capture"]
+  n123["lit-probe-shapes"]
+  n124["lit-probe-volume"]
+  n125["lit-rt-geometry"]
+  n126["lit-rt-hit-lighting"]
+  n127["lit-screen-space"]
+  n128["lit-shadow-budget"]
+  n129["lit-shared-wind"]
+  n130["lit-sky-sources"]
+  n131["lit-time-of-day"]
+  n132["lit-translucent-particles"]
+  n133["mat-authoring-diagnostics"]
+  n134["mat-displacement"]
+  n135["mat-graph-nodes"]
+  n136["mat-graph-outputs"]
+  n137["mat-lit-response"]
+  n138["mat-params-instances"]
+  n139["mat-pipeline-disk-cache"]
+  n140["mat-pipeline-warmup"]
+  n141["mat-render-state"]
+  n142["mat-render-targets"]
+  n143["mat-samplers-uv"]
+  n144["mat-scene-inputs"]
+  n145["mat-surface-detail"]
+  n146["mat-terrain-decals"]
+  n147["mat-texture-cook-settings"]
+  n148["mat-texture-import"]
+  n149["mat-ui-light-textures"]
+  n150["net-ability-replication"]
+  n151["net-backend-services"]
+  n152["net-content-delivery"]
+  n153["net-diagnostics"]
+  n154["net-host-migration"]
+  n155["net-http-client"]
+  n156["net-level-travel"]
+  n157["net-lobby-connect"]
+  n158["net-match-replay"]
+  n159["net-multiplayer-authoring"]
+  n160["net-online-identity"]
+  n161["net-physics-prediction"]
+  n162["net-predicted-movement"]
+  n163["net-remote-presentation"]
+  n164["net-replication-objects"]
+  n165["net-script-api"]
+  n166["net-session-lifecycle"]
+  n167["net-social"]
+  n168["net-telemetry-reports"]
+  n169["phy-2d-collision"]
+  n170["phy-body-properties"]
+  n171["phy-character-modes"]
+  n172["phy-cloth-rope"]
+  n173["phy-collision-authoring"]
+  n174["phy-contact-data"]
+  n175["phy-destruction-structure"]
+  n176["phy-editor-tools"]
+  n177["phy-fields-wind"]
+  n178["phy-forces-motion"]
+  n179["phy-threading-batch"]
+  n180["plt-app-lifecycle"]
+  n181["plt-build-configs"]
+  n182["plt-game-cpu"]
+  n183["plt-scalability"]
+  n184["plt-server-build"]
+  n185["plt-server-gpu-free"]
+  n186["plt-server-package"]
+  n187["plt-server-signals"]
+  n188["plt-store-services"]
+  n189["plt-xr-composition"]
+  n190["plt-xr-host"]
+  n191["plt-xr-interaction"]
+  n192["ren-antialiasing"]
+  n193["ren-camera-views"]
+  n194["ren-capture"]
+  n195["ren-debug-views"]
+  n196["ren-fsr"]
+  n197["ren-gpu-capture"]
+  n198["ren-lens-effects"]
+  n199["ren-parallel-record"]
+  n200["ren-resolution-scale"]
+  n201["ren-take-replay"]
+  n202["ren-view-layers"]
+  n203["uiu-box-styles-assets"]
+  n204["uiu-components"]
+  n205["uiu-controls"]
+  n206["uiu-debug-tools"]
+  n207["uiu-designer"]
+  n208["uiu-designer-timeline"]
+  n209["uiu-drag-menus"]
+  n210["uiu-effects"]
+  n211["uiu-events-playback"]
+  n212["uiu-input-prompts"]
+  n213["uiu-layout-scaling"]
+  n214["uiu-lists"]
+  n215["uiu-localization-io"]
+  n216["uiu-paint-api"]
+  n217["uiu-pointer-platform"]
+  n218["uiu-render-cache"]
+  n219["uiu-screens-focus"]
+  n220["uiu-surfaces-markers"]
+  n221["uiu-text-effects"]
+  n222["uiu-text-layout"]
+  n223["uiu-vector-atlas"]
+  n224["vfx-cpu-particles-events"]
+  n225["vfx-effect-instances"]
+  n226["vfx-effect-scalability"]
+  n227["vfx-effect-shaders"]
+  n228["vfx-emission-shapes"]
+  n229["vfx-emission-timing"]
+  n230["vfx-module-stack"]
+  n231["vfx-particle-appearance"]
+  n232["vfx-particle-motion"]
+  n233["vfx-particle-shading"]
+  n234["vfx-preview-templates"]
+  n235["vfx-screen-effects"]
+  n236["vfx-trails-lines"]
+  n237["vfx-water-flow"]
+  n238["vfx-water-interaction"]
+  n239["vfx-water-surface"]
+  n240["wld-camera-framing"]
+  n241["wld-camera-rigs"]
+  n242["wld-editor-multiscene"]
+  n243["wld-editor-organise"]
+  n244["wld-entity-state"]
+  n245["wld-prefab-links"]
+  n246["wld-prefab-spawn"]
+  n247["wld-scene-loading"]
+  n248["wld-script-world-api"]
+  n249["wld-sequence-assets"]
+  n250["wld-sequence-clips"]
+  n251["wld-sequence-editor"]
+  n252["wld-sequence-tracks"]
+  n253["wld-world-build"]
+  n5 --> n0
+  n48 --> n0
+  n246 --> n0
+  n5 --> n1
+  n28 --> n1
+  n5 --> n2
+  n5 --> n3
+  n7 --> n3
+  n76 --> n3
+  n3 --> n4
+  n64 --> n4
+  n74 --> n4
+  n82 --> n4
+  n83 --> n4
+  n90 --> n4
+  n7 --> n5
+  n171 --> n5
+  n5 --> n6
+  n7 --> n6
+  n5 --> n8
+  n6 --> n8
+  n247 --> n8
+  n10 --> n9
+  n11 --> n9
+  n64 --> n9
+  n76 --> n9
+  n82 --> n9
+  n115 --> n9
+  n11 --> n10
+  n7 --> n11
+  n108 --> n11
+  n5 --> n12
+  n182 --> n12
+  n246 --> n12
+  n86 --> n14
+  n14 --> n15
+  n81 --> n16
+  n109 --> n16
+  n81 --> n17
+  n23 --> n18
+  n23 --> n19
+  n23 --> n20
+  n24 --> n20
+  n29 --> n20
+  n182 --> n20
+  n19 --> n21
+  n23 --> n21
+  n18 --> n22
+  n23 --> n22
+  n18 --> n24
+  n40 --> n24
+  n23 --> n25
+  n25 --> n26
+  n86 --> n26
+  n21 --> n27
+  n28 --> n27
+  n18 --> n28
+  n86 --> n28
+  n171 --> n28
+  n76 --> n29
+  n86 --> n29
+  n23 --> n30
+  n181 --> n31
+  n184 --> n31
+  n186 --> n31
+  n76 --> n32
+  n82 --> n32
+  n34 --> n33
+  n245 --> n33
+  n247 --> n33
+  n33 --> n35
+  n67 --> n35
+  n148 --> n35
+  n33 --> n36
+  n38 --> n37
+  n42 --> n39
+  n40 --> n41
+  n104 --> n41
+  n83 --> n43
+  n95 --> n43
+  n96 --> n43
+  n42 --> n45
+  n76 --> n45
+  n90 --> n45
+  n153 --> n45
+  n201 --> n45
+  n52 --> n46
+  n54 --> n46
+  n56 --> n48
+  n86 --> n48
+  n174 --> n48
+  n34 --> n50
+  n40 --> n50
+  n46 --> n51
+  n52 --> n51
+  n60 --> n51
+  n76 --> n51
+  n83 --> n51
+  n97 --> n52
+  n54 --> n53
+  n60 --> n53
+  n87 --> n53
+  n252 --> n53
+  n54 --> n56
+  n29 --> n57
+  n59 --> n58
+  n52 --> n59
+  n216 --> n59
+  n52 --> n60
+  n60 --> n62
+  n61 --> n62
+  n18 --> n63
+  n76 --> n63
+  n18 --> n64
+  n22 --> n64
+  n25 --> n64
+  n63 --> n64
+  n74 --> n64
+  n76 --> n64
+  n27 --> n65
+  n29 --> n65
+  n63 --> n65
+  n76 --> n65
+  n32 --> n66
+  n76 --> n66
+  n70 --> n67
+  n76 --> n67
+  n86 --> n67
+  n76 --> n68
+  n40 --> n69
+  n76 --> n69
+  n32 --> n70
+  n76 --> n70
+  n81 --> n70
+  n82 --> n70
+  n76 --> n71
+  n173 --> n71
+  n76 --> n72
+  n72 --> n73
+  n76 --> n73
+  n82 --> n73
+  n76 --> n74
+  n82 --> n74
+  n83 --> n74
+  n90 --> n74
+  n44 --> n75
+  n76 --> n75
+  n82 --> n75
+  n82 --> n76
+  n76 --> n77
+  n76 --> n78
+  n81 --> n78
+  n76 --> n79
+  n82 --> n79
+  n72 --> n80
+  n76 --> n80
+  n141 --> n80
+  n173 --> n80
+  n183 --> n80
+  n195 --> n80
+  n82 --> n83
+  n48 --> n88
+  n94 --> n88
+  n150 --> n88
+  n225 --> n88
+  n76 --> n89
+  n76 --> n90
+  n83 --> n90
+  n206 --> n90
+  n164 --> n91
+  n244 --> n91
+  n247 --> n91
+  n47 --> n93
+  n86 --> n93
+  n92 --> n93
+  n64 --> n95
+  n70 --> n95
+  n74 --> n95
+  n76 --> n95
+  n82 --> n95
+  n83 --> n95
+  n97 --> n95
+  n95 --> n96
+  n86 --> n97
+  n81 --> n98
+  n84 --> n99
+  n85 --> n99
+  n202 --> n99
+  n115 --> n100
+  n85 --> n101
+  n129 --> n101
+  n84 --> n102
+  n85 --> n102
+  n81 --> n103
+  n84 --> n103
+  n102 --> n103
+  n195 --> n103
+  n202 --> n103
+  n68 --> n104
+  n76 --> n104
+  n82 --> n104
+  n76 --> n105
+  n81 --> n105
+  n108 --> n106
+  n169 --> n106
+  n106 --> n107
+  n108 --> n107
+  n112 --> n107
+  n76 --> n108
+  n86 --> n108
+  n76 --> n109
+  n81 --> n109
+  n81 --> n110
+  n109 --> n110
+  n112 --> n111
+  n76 --> n112
+  n115 --> n112
+  n76 --> n113
+  n82 --> n113
+  n115 --> n113
+  n169 --> n114
+  n76 --> n115
+  n82 --> n115
+  n81 --> n116
+  n85 --> n116
+  n72 --> n117
+  n76 --> n117
+  n80 --> n117
+  n124 --> n117
+  n127 --> n117
+  n195 --> n117
+  n76 --> n118
+  n120 --> n118
+  n81 --> n119
+  n84 --> n119
+  n85 --> n119
+  n84 --> n120
+  n119 --> n120
+  n81 --> n121
+  n84 --> n121
+  n85 --> n121
+  n239 --> n121
+  n84 --> n122
+  n122 --> n123
+  n120 --> n124
+  n134 --> n125
+  n84 --> n126
+  n120 --> n126
+  n125 --> n126
+  n81 --> n127
+  n85 --> n127
+  n81 --> n128
+  n84 --> n128
+  n81 --> n129
+  n229 --> n129
+  n81 --> n130
+  n85 --> n130
+  n122 --> n130
+  n148 --> n130
+  n81 --> n131
+  n85 --> n131
+  n87 --> n131
+  n119 --> n131
+  n84 --> n132
+  n119 --> n132
+  n122 --> n132
+  n224 --> n132
+  n227 --> n132
+  n229 --> n132
+  n64 --> n133
+  n76 --> n133
+  n80 --> n133
+  n84 --> n133
+  n85 --> n133
+  n135 --> n133
+  n136 --> n133
+  n195 --> n133
+  n84 --> n134
+  n136 --> n134
+  n202 --> n134
+  n185 --> n135
+  n64 --> n136
+  n76 --> n136
+  n135 --> n136
+  n138 --> n136
+  n84 --> n137
+  n119 --> n137
+  n138 --> n137
+  n81 --> n138
+  n84 --> n138
+  n85 --> n138
+  n86 --> n138
+  n185 --> n138
+  n140 --> n139
+  n138 --> n140
+  n141 --> n140
+  n81 --> n141
+  n84 --> n141
+  n185 --> n141
+  n81 --> n142
+  n84 --> n142
+  n85 --> n142
+  n86 --> n142
+  n84 --> n143
+  n138 --> n143
+  n84 --> n144
+  n85 --> n144
+  n138 --> n144
+  n202 --> n144
+  n84 --> n145
+  n138 --> n145
+  n143 --> n145
+  n99 --> n146
+  n111 --> n146
+  n174 --> n146
+  n40 --> n147
+  n69 --> n147
+  n148 --> n147
+  n84 --> n148
+  n85 --> n148
+  n84 --> n149
+  n119 --> n149
+  n130 --> n149
+  n138 --> n149
+  n148 --> n149
+  n221 --> n149
+  n164 --> n150
+  n160 --> n151
+  n33 --> n152
+  n155 --> n152
+  n164 --> n153
+  n206 --> n153
+  n166 --> n154
+  n86 --> n155
+  n164 --> n156
+  n247 --> n156
+  n160 --> n157
+  n164 --> n158
+  n39 --> n159
+  n76 --> n159
+  n82 --> n159
+  n83 --> n159
+  n166 --> n159
+  n184 --> n159
+  n162 --> n161
+  n170 --> n161
+  n171 --> n161
+  n164 --> n162
+  n171 --> n162
+  n22 --> n163
+  n26 --> n163
+  n164 --> n163
+  n246 --> n164
+  n86 --> n165
+  n164 --> n165
+  n164 --> n166
+  n157 --> n167
+  n38 --> n168
+  n155 --> n168
+  n194 --> n168
+  n170 --> n169
+  n29 --> n172
+  n76 --> n173
+  n104 --> n173
+  n170 --> n173
+  n170 --> n174
+  n174 --> n175
+  n76 --> n176
+  n172 --> n176
+  n173 --> n176
+  n175 --> n176
+  n129 --> n177
+  n171 --> n177
+  n175 --> n177
+  n178 --> n177
+  n232 --> n177
+  n86 --> n178
+  n170 --> n178
+  n42 --> n179
+  n170 --> n179
+  n184 --> n181
+  n81 --> n182
+  n180 --> n183
+  n200 --> n183
+  n185 --> n184
+  n85 --> n185
+  n184 --> n186
+  n184 --> n187
+  n151 --> n188
+  n167 --> n188
+  n217 --> n188
+  n190 --> n189
+  n76 --> n191
+  n81 --> n191
+  n190 --> n191
+  n81 --> n192
+  n84 --> n192
+  n141 --> n192
+  n202 --> n192
+  n81 --> n193
+  n84 --> n193
+  n85 --> n193
+  n142 --> n193
+  n202 --> n193
+  n86 --> n194
+  n142 --> n194
+  n201 --> n194
+  n81 --> n196
+  n200 --> n196
+  n195 --> n197
+  n81 --> n198
+  n84 --> n198
+  n85 --> n198
+  n81 --> n200
+  n81 --> n202
+  n84 --> n202
+  n85 --> n202
+  n244 --> n202
+  n40 --> n203
+  n216 --> n203
+  n86 --> n204
+  n216 --> n204
+  n216 --> n205
+  n42 --> n206
+  n216 --> n206
+  n76 --> n207
+  n82 --> n207
+  n95 --> n208
+  n207 --> n208
+  n211 --> n208
+  n216 --> n209
+  n149 --> n210
+  n203 --> n210
+  n48 --> n211
+  n216 --> n211
+  n93 --> n212
+  n216 --> n212
+  n219 --> n212
+  n216 --> n213
+  n216 --> n214
+  n56 --> n215
+  n85 --> n215
+  n93 --> n217
+  n98 --> n218
+  n216 --> n218
+  n93 --> n219
+  n193 --> n219
+  n59 --> n220
+  n142 --> n220
+  n216 --> n220
+  n216 --> n221
+  n216 --> n222
+  n109 --> n223
+  n216 --> n223
+  n85 --> n224
+  n86 --> n224
+  n231 --> n224
+  n232 --> n224
+  n29 --> n225
+  n85 --> n225
+  n86 --> n225
+  n87 --> n225
+  n174 --> n225
+  n229 --> n225
+  n246 --> n225
+  n252 --> n225
+  n76 --> n226
+  n83 --> n226
+  n85 --> n226
+  n183 --> n226
+  n225 --> n226
+  n229 --> n226
+  n51 --> n227
+  n134 --> n227
+  n135 --> n227
+  n228 --> n227
+  n230 --> n227
+  n29 --> n228
+  n85 --> n228
+  n229 --> n228
+  n81 --> n229
+  n85 --> n229
+  n224 --> n230
+  n225 --> n230
+  n231 --> n230
+  n232 --> n230
+  n85 --> n231
+  n229 --> n231
+  n85 --> n232
+  n129 --> n232
+  n229 --> n232
+  n132 --> n233
+  n141 --> n233
+  n227 --> n233
+  n231 --> n233
+  n76 --> n234
+  n225 --> n234
+  n229 --> n234
+  n231 --> n234
+  n86 --> n235
+  n144 --> n235
+  n202 --> n235
+  n252 --> n235
+  n81 --> n236
+  n85 --> n236
+  n86 --> n236
+  n229 --> n236
+  n107 --> n237
+  n166 --> n237
+  n238 --> n237
+  n239 --> n237
+  n239 --> n238
+  n29 --> n240
+  n87 --> n240
+  n108 --> n240
+  n241 --> n240
+  n252 --> n240
+  n81 --> n241
+  n85 --> n241
+  n86 --> n241
+  n75 --> n242
+  n82 --> n242
+  n243 --> n242
+  n73 --> n243
+  n76 --> n243
+  n82 --> n243
+  n245 --> n243
+  n81 --> n244
+  n85 --> n244
+  n86 --> n244
+  n244 --> n245
+  n245 --> n246
+  n86 --> n247
+  n244 --> n247
+  n248 --> n247
+  n252 --> n247
+  n86 --> n248
+  n244 --> n248
+  n246 --> n248
+  n53 --> n249
+  n87 --> n249
+  n97 --> n249
+  n164 --> n249
+  n201 --> n249
+  n246 --> n249
+  n252 --> n249
+  n25 --> n250
+  n53 --> n250
+  n87 --> n250
+  n97 --> n250
+  n249 --> n250
+  n252 --> n250
+  n18 --> n251
+  n24 --> n251
+  n28 --> n251
+  n63 --> n251
+  n72 --> n251
+  n76 --> n251
+  n82 --> n251
+  n87 --> n251
+  n225 --> n251
+  n250 --> n251
+  n85 --> n252
+  n87 --> n252
+  n138 --> n252
+  n244 --> n252
+  n105 --> n253
+  classDef blocked fill:#f8d4d4
+  class n37,n41,n57,n58,n62,n110,n139,n147,n155,n187,n196,n197 blocked

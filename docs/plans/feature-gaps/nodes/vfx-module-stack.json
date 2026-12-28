@@ -1,0 +1,72 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-module-stack",
+      "text": "Do tests compile an ordered spawn, update and render module stack into a simulation that reproduces the fixed emitter behaviour exactly for the default stack?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-module-stack",
+      "text": "Do named tests show that reordering two modules, adding one and removing one each change the simulation as specified?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-module-stack",
+      "text": "Can one project-authored module asset be reused by two effects with different parameters, shown by a named test?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-module-stack",
+      "text": "Do tests show a custom attribute written by one module read by another module and by the particle renderer, changing readback output?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-module-stack",
+      "text": "Are invalid stacks, unknown modules, oversized module documents and oversized attribute layouts rejected with stable error codes by named tests?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-module-stack",
+      "text": "Do existing emitters without a stack keep their current behaviour, shown by the existing particle tests?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "vfx-cpu-particles-events",
+    "vfx-effect-instances",
+    "vfx-particle-appearance",
+    "vfx-particle-motion"
+  ],
+  "forest": "F-mat-displacement",
+  "group": "vfx",
+  "id": "vfx-module-stack",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes vfx-003, vfx-004, vfx-007. Expects: editor inspector support for ordered lists. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/particles.rs; these are not path conflicts. A module document is a new asset kind: declare and validate it in schema/project.rs, reference it from the effect asset, load it in extraction and convert it in the desktop driver. Custom attributes change the pool stride and the draw and sort layouts. Registration lines allowed in: crates/engine-mcp/src/tools/assets.rs (asset references). Custom attribute reads from custom shaders and material graphs are checked in vfx-effect-shaders. Follows vfx-cpu-particles-events in the particle pools and driver.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/particles.rs",
+    "crates/engine-project-core/src/catalog.rs",
+    "crates/engine-project-core/src/particles/effect_instances.rs",
+    "crates/engine-project-core/src/particles/module_stack.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-project-core/src/schema/project.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
+    "crates/engine-render-pipeline/src/particles",
+    "crates/engine-render-pipeline/src/particles.rs",
+    "crates/engine-render-pipeline/src/particles/module_stack.rs",
+    "crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/particles_order.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",
+    "docs/particles-module-stack.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses new module documents that downloaded packs can supply.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a reusable effect module stack with custom particle attributes",
+  "tree": "mat-displacement"
+}

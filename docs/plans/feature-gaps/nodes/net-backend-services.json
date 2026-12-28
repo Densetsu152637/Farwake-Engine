@@ -1,0 +1,65 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a test show scores submitted, persisted across restart and queried by rank range and around a player, both globally and filtered to a supplied friend ID list?",
+      "done": false,
+      "origin": "net-backend-services"
+    },
+    {
+      "text": "Does a test show client score submission refused unless the board allows it, with server-authoritative submission working?",
+      "done": false,
+      "origin": "net-backend-services"
+    },
+    {
+      "text": "Does a test show a fake-Steam leaderboard upload and global, friends and range query?",
+      "done": false,
+      "origin": "net-backend-services"
+    },
+    {
+      "text": "Does a test show a client fetching versioned config values and feature flags, falling back to built-in defaults when the service is absent?",
+      "done": false,
+      "origin": "net-backend-services"
+    },
+    {
+      "text": "Does a test show a value and a flag changed on the server reaching the running client with a new version, with no new build or server restart?",
+      "done": false,
+      "origin": "net-backend-services"
+    },
+    {
+      "text": "Do tests reject malformed, oversized and over-rate score submissions, unauthorised config changes and config over its size cap?",
+      "done": false,
+      "origin": "net-backend-services"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-online-identity"
+  ],
+  "forest": "F-net-backend-services",
+  "group": "net",
+  "id": "net-backend-services",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes net-100, net-106. Expects: Steamworks app for live Steam leaderboard checks; tests use the fake backend. Put new request groups in the protocol/ place that net-online-identity leaves; keep protocol.rs under the file-size limit. Registration lines allowed in: crates/engine-online/src/lib.rs.",
+  "paths": [
+    "crates/engine-online/src/client.rs",
+    "crates/engine-online/src/protocol.rs",
+    "crates/engine-online/src/service",
+    "crates/engine-steam/src",
+    "crates/engine-online/src/service.rs",
+    "crates/engine-online/src/config.rs",
+    "crates/engine-online/src/limits.rs",
+    "crates/engine-online/src/protocol",
+    "crates/engine-online/src/bin/engine-online-server.rs",
+    "docs/online-services.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Accepts untrusted score submissions and serves account-scoped data.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add self-hosted leaderboards and remote configuration",
+  "tree": "net-backend-services"
+}

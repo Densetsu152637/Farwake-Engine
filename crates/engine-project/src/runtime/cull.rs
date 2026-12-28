@@ -285,18 +285,100 @@ pub struct ExtractionStats {
 /// Local boxes by mesh identity. The cache holds the `Arc`, so the address is never reused
 /// for another mesh while the entry lives and the mesh cannot change in place.
 #[derive(Default)]
-pub(super) struct MeshBounds(HashMap<usize, (Arc<Mesh>, Option<Aabb>)>);
+pub(super) struct MeshBounds {
+    boxes: HashMap<usize, (Arc<Mesh>, Option<Aabb>)>,
+    /// Thickness bakes by source mesh identity.
+    bakes: HashMap<usize, Bake>,
+    /// The collection pass now running, and what it has used of the bake limits.
+    pass: u64,
+    assets: usize,
+    faces: usize,
+}
+
+struct Bake {
+    /// Keeps the key's address from naming another mesh while the entry lives.
+    _source: std::sync::Weak<Mesh>,
+    mesh: Arc<Mesh>,
+    /// The last collection pass that drew it.
+    pass: u64,
+}
 impl MeshBounds {
     pub fn of(&mut self, mesh: &Arc<Mesh>) -> Option<Aabb> {
-        self.0
+        self.boxes
             .entry(Arc::as_ptr(mesh) as usize)
             .or_insert_with(|| (mesh.clone(), Aabb::of(mesh)))
             .1
     }
-    /// Forget the meshes nothing else holds any more.
-    pub fn sweep(&mut self) {
-        self.0.retain(|_, (mesh, _)| Arc::strong_count(mesh) > 1);
+
+    /// Start a collection pass: the bake limits are charged anew, once for each distinct
+    /// source the pass draws.
+    pub fn begin_pass(&mut self) {
+        self.pass += 1;
+        self.assets = 0;
+        self.faces = 0;
     }
+
+    /// Charge the bake of the source `key`, which a record kept from an earlier pass draws.
+    pub fn reuse_bake(&mut self, key: usize) -> Result<()> {
+        if let Some(bake) = self.bakes.get_mut(&key)
+            && bake.pass != self.pass
+        {
+            let faces = bake.mesh.indices.len() / 18;
+            charge(&mut self.assets, &mut self.faces, faces)?;
+            bake.pass = self.pass;
+        }
+        Ok(())
+    }
+
+    /// Share a single static bake across instances and rigid transformations. Returns the
+    /// key to pass to [`Self::reuse_bake`] in later passes, and the baked mesh.
+    pub fn scattering_mesh(&mut self, mesh: &Arc<Mesh>) -> Result<(usize, Arc<Mesh>)> {
+        let key = Arc::as_ptr(mesh) as usize;
+        if let Some(bake) = self.bakes.get(&key) {
+            let baked = bake.mesh.clone();
+            self.reuse_bake(key)?;
+            return Ok((key, baked));
+        }
+        // Bound the total expansion and quadratic work, before doing it.
+        charge(&mut self.assets, &mut self.faces, mesh.indices.len() / 3)?;
+        let baked = Arc::new(crate::rendering3d::bake_subsurface_geometry(mesh)?);
+        let bake = Bake {
+            _source: Arc::downgrade(mesh),
+            mesh: baked.clone(),
+            pass: self.pass,
+        };
+        self.bakes.insert(key, bake);
+        Ok((key, baked))
+    }
+
+    /// Whether any thickness bake is cached; each retained draw that uses one has its entry.
+    pub fn has_bakes(&self) -> bool {
+        !self.bakes.is_empty()
+    }
+
+    /// Forget the boxes of the meshes nothing else holds any more, and every bake the last
+    /// pass did not draw, whoever still holds it (a renderer or a frame in flight).
+    pub fn sweep(&mut self) {
+        self.boxes
+            .retain(|_, (mesh, _)| Arc::strong_count(mesh) > 1);
+        if !self.bakes.is_empty() {
+            let pass = self.pass;
+            self.bakes.retain(|_, bake| bake.pass == pass);
+        }
+    }
+}
+
+/// Add one distinct source of `added` faces to what a pass uses of the bake limits.
+fn charge(assets: &mut usize, faces: &mut usize, added: usize) -> Result<()> {
+    if *faces + added > 8192 || *assets >= 128 {
+        return Err(Error::new(
+            "material.subsurface.geometry",
+            "Exceeded the live geometry bake limit of 8192 triangles or 128 assets",
+        ));
+    }
+    *assets += 1;
+    *faces += added;
+    Ok(())
 }
 
 impl Runtime {

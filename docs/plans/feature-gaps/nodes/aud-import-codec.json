@@ -1,0 +1,70 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a named engine-tooling test show an audio asset declaring PCM16 and ADPCM with a per-platform override, and packaging emitting the chosen format for each?",
+      "done": false,
+      "origin": "aud-import-codec"
+    },
+    {
+      "text": "Does an engine-audio test show ADPCM round-tripping within a stated error bound?",
+      "done": false,
+      "origin": "aud-import-codec"
+    },
+    {
+      "text": "Does a test show cooked ADPCM playing both as a resident clip and as a stream?",
+      "done": false,
+      "origin": "aud-import-codec"
+    },
+    {
+      "text": "Does a test show force-to-mono giving one channel equal to the per-frame average of the source channels?",
+      "done": false,
+      "origin": "aud-import-codec"
+    },
+    {
+      "text": "Does a test show peak normalization bringing the largest sample to a stated target peak, leaving a silent clip unchanged?",
+      "done": false,
+      "origin": "aud-import-codec"
+    },
+    {
+      "text": "Does a test show assets without settings packaged byte-for-byte as before?",
+      "done": false,
+      "origin": "aud-import-codec"
+    },
+    {
+      "text": "Do tests show malformed, truncated and over-limit ADPCM blocks and unknown format or platform settings rejected with a typed error?",
+      "done": false,
+      "origin": "aud-import-codec"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ast-content-cook",
+    "ast-import-settings"
+  ],
+  "forest": "F-ast-content-cook",
+  "group": "aud",
+  "id": "aud-import-codec",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes aud-005, aud-006. Expects: asset pipeline area: per-asset import settings and per-platform cook step. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/mod.rs; these are not path conflicts. Use the target platform selection and cook cache of ast-content-cook; add no second cook path. Cooked ADPCM must load both as a resident clip and as a stream. Registration lines allowed in: crates/engine-tooling/src/content_cook.rs, crates/engine-audio/src/lib.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it.",
+  "paths": [
+    "crates/engine-assets/src",
+    "crates/engine-audio/Cargo.toml",
+    "crates/engine-audio/src/clip.rs",
+    "crates/engine-audio/src/decode.rs",
+    "crates/engine-project-core/src/schema/import_codec.rs",
+    "crates/engine-project-core/src/schema/model.rs",
+    "crates/engine-tooling/src/packaging.rs",
+    "crates/engine-tooling/src/packaging/import_codec.rs",
+    "docs/asset-pipeline.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds a decoder for a new audio format that parses untrusted files.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add per-asset audio import settings and compression choice",
+  "tree": "ast-content-cook"
+}

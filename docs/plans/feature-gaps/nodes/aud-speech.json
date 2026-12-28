@@ -1,0 +1,61 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "aud-speech",
+      "text": "Does a fake-backend test queue, stop and report completion of spoken text, returning a typed unsupported error where no system voice exists?"
+    },
+    {
+      "done": false,
+      "origin": "aud-speech",
+      "text": "Does a manual Windows run speak a given string, recorded in the PR?"
+    },
+    {
+      "done": false,
+      "origin": "aud-speech",
+      "text": "Does a test with fixture audio drive mouth-shape morph weights from amplitude and frequency bands, returning to closed on silence?"
+    },
+    {
+      "done": false,
+      "origin": "aud-speech",
+      "text": "Are both off unless a game enables them?"
+    },
+    {
+      "done": false,
+      "origin": "aud-speech",
+      "text": "Does a fake-backend test show text spoken in plain-text mode, with markup never interpreted?"
+    },
+    {
+      "done": false,
+      "origin": "aud-speech",
+      "text": "Does a test show text length and queue depth capped?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "Owner decision: Which safe-wrapper dependency, or approved unsafe crate, provides system text-to-speech.",
+  "depends": [
+    "ani-skeleton-modular"
+  ],
+  "group": "aud",
+  "id": "aud-speech",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes aud-085, aud-087. Expects: animation area: morph targets named for mouth shapes; platform speech APIs; only the Windows path can be checked live here. The lip-sync settings are a component (off unless authored); engine-project feeds it audio amplitude, as engine-project-sim has no audio dependency. Registration lines allowed in: crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project-core/src/simulation/mod.rs, crates/engine-audio/src/lib.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it.",
+  "paths": [
+    "crates/engine-audio/src/dsp",
+    "crates/engine-platform/Cargo.toml",
+    "crates/engine-platform/src",
+    "crates/engine-project-core/src/simulation/descriptors.rs",
+    "crates/engine-project-core/src/simulation/types.rs",
+    "crates/engine-project-sim/src/simulation/morph.rs",
+    "crates/engine-project/src/audio.rs",
+    "deny.toml"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Speaks untrusted text such as player chat through system speech services.",
+  "size": "large",
+  "status": "blocked",
+  "title": "Add system text-to-speech and audio-driven lip sync"
+}

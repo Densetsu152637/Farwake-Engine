@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a crowd test show a displaced agent re-optimising its corridor instead of returning to old waypoints?",
+      "done": false,
+      "origin": "ais-crowd-steering"
+    },
+    {
+      "text": "Does a crowd test show many corridor-following agents under the central crowd avoiding each other through the existing ORCA solver while reaching their goals?",
+      "done": false,
+      "origin": "ais-crowd-steering"
+    },
+    {
+      "text": "Does a test show a lower-priority agent yielding more than a higher-priority one?",
+      "done": false,
+      "origin": "ais-crowd-steering"
+    },
+    {
+      "text": "Does a test show per-agent avoidance quality, neighbour and horizon settings each taking effect?",
+      "done": false,
+      "origin": "ais-crowd-steering"
+    },
+    {
+      "text": "With defaults, do the existing crowd determinism tests pass unchanged?",
+      "done": false,
+      "origin": "ais-crowd-steering"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ais-movement"
+  ],
+  "forest": "F-ais-anim-coupling",
+  "group": "ais",
+  "id": "ais-crowd-steering",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes ais-054, ais-055. Keep the AgentDesc and CrowdSettings shapes, which existing tests build with struct literals; add per-agent settings through new methods. ORCA (crowd/orca.rs) stands in for adaptive velocity sampling: it already picks each agent's avoidance velocity every step, so ais-054 closes with path corridors plus ORCA.",
+  "paths": [
+    "crates/engine-navigation/src/crowd",
+    "crates/engine-navigation/src/crowd.rs",
+    "crates/engine-project-core/src/simulation/types.rs",
+    "crates/engine-project-sim/src/simulation/crowds.rs",
+    "crates/engine-project-core/src/simulation/descriptors.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add corridor steering and per-agent avoidance quality and priority",
+  "tree": "ais-crowd-steering"
+}

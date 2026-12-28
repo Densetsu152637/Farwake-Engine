@@ -25,12 +25,12 @@ class CoverageTests(unittest.TestCase):
         self.pr = {
             "number": 42, "state": "closed", "merged_at": "2026-01-01T00:00:00Z",
             "merge_commit_sha": MERGE,
-            "head": {"sha": HEAD, "ref": "train/v1", "repo": {"full_name": REPO}},
+            "head": {"sha": HEAD, "ref": "release/v1", "repo": {"full_name": REPO}},
             "base": {"sha": BEFORE, "ref": "main", "repo": {"full_name": REPO}},
         }
         self.run = {
             "id": 123, "path": ".github/workflows/ci.yml", "event": "pull_request",
-            "head_sha": HEAD, "head_branch": "train/v1",
+            "head_sha": HEAD, "head_branch": "release/v1",
             "head_repository": {"full_name": REPO},
             "status": "completed", "conclusion": "success",
         }
@@ -74,7 +74,8 @@ class CoverageTests(unittest.TestCase):
             (self.pr, "number", 43),
             (self.pr["head"]["repo"], "full_name", "fork/engine"),
             (self.pr["head"], "ref", "feature/example"),
-            (self.pr["base"], "ref", "train/v2"),
+            (self.pr["head"], "ref", "train/v1"),
+            (self.pr["base"], "ref", "release/v2"),
             (self.pr["base"], "sha", HEAD),
             (self.run, "event", "push"),
             (self.run, "path", ".github/workflows/other.yml"),

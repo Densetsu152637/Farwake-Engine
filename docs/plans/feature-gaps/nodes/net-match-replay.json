@@ -1,0 +1,60 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a test record a session and replay it offline with matching entity states, spawns, despawns and replicated events at sampled ticks?",
+      "done": false,
+      "origin": "net-match-replay"
+    },
+    {
+      "text": "Does a test seek backward and forward through checkpoints to the same state as linear playback?",
+      "done": false,
+      "origin": "net-match-replay"
+    },
+    {
+      "text": "Does a test play back a replay with a free 2D camera and a free 3D camera each moved by input to any viewpoint, with all recorded entities present regardless of any peer's view radius?",
+      "done": false,
+      "origin": "net-match-replay"
+    },
+    {
+      "text": "Does a test show a truncated, an oversized and a schema-mismatched replay file each returning an error without panic?",
+      "done": false,
+      "origin": "net-match-replay"
+    },
+    {
+      "text": "Does a test show recording stopping at a stated size cap with a readable file and a diagnostic?",
+      "done": false,
+      "origin": "net-match-replay"
+    },
+    {
+      "text": "Does a test of a default session show no recording made?",
+      "done": false,
+      "origin": "net-match-replay"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-replication-objects"
+  ],
+  "forest": "F-gam-ability-extensions",
+  "group": "net",
+  "id": "net-match-replay",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes net-114, net-115. Expects: Camera controls for free viewing from the project runtime. Public record and playback calls are exported through the networking module. Registration lines allowed in: crates/engine-project-net/src/networking/delta.rs and mod.rs (module and re-export lines), crates/engine-project/tests/network/main.rs. The free replay camera is this node's runtime/replay_camera.rs; record on the server so all entities are captured. Registration lines also allowed in crates/engine-project/src/runtime/mod.rs and lifecycle.rs.",
+  "paths": [
+    "crates/engine-net-replication/src",
+    "crates/engine-project-net/src/networking/delta",
+    "crates/engine-project-net/src/networking/lane.rs",
+    "crates/engine-project/tests/network/match_replay.rs",
+    "crates/engine-project/src/runtime/replay_camera.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses replay files that may come from others.",
+  "size": "large",
+  "status": "pending",
+  "title": "Record and play back replicated matches with seek checkpoints",
+  "tree": "net-match-replay"
+}

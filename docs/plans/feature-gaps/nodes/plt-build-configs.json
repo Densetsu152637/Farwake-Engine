@@ -1,0 +1,56 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a CLI test run `project package` with two named per-platform configurations from one project, each applying its profile, format, target and identifiers, with command-line flags overriding them and unknown names rejected?",
+      "done": false,
+      "origin": "plt-build-configs"
+    },
+    {
+      "text": "Does a CI job package a Linux build on Windows with a documented downloadable toolchain, and a Linux CI job start that package headless?",
+      "done": false,
+      "origin": "plt-build-configs"
+    },
+    {
+      "text": "Does a CLI test with the cross toolchain absent show a structured diagnostic naming what to install?",
+      "done": false,
+      "origin": "plt-build-configs"
+    },
+    {
+      "text": "Do the existing packaging tests pass, showing packaging without a configuration or target unchanged and host-native?",
+      "done": false,
+      "origin": "plt-build-configs"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "plt-server-build"
+  ],
+  "forest": "F-ast-app-packaging",
+  "group": "plt",
+  "id": "plt-build-configs",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes plt-024, plt-005. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli/scene.rs (match arm, only for a new subcommand of that group); these are not path conflicts. Named configurations are a defaulted manifest block; ast-app-packaging reuses them.",
+  "paths": [
+    ".github/workflows/ci.yml",
+    "crates/engine-platform/src/lib.rs",
+    "crates/engine-project-core/src/schema/model.rs",
+    "crates/engine-project-core/src/schema/project.rs",
+    "crates/engine-tooling/src/cli.rs",
+    "crates/engine-tooling/src/cli/build_configs.rs",
+    "crates/engine-tooling/src/cli/project.rs",
+    "crates/engine-tooling/src/compiler",
+    "crates/engine-tooling/src/packaging.rs",
+    "crates/engine-tooling/src/packaging/build_configs.rs",
+    "docs/desktop-packaging.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add saved build configurations and Linux cross-packaging from Windows",
+  "tree": "ast-app-packaging"
+}

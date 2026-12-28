@@ -1,0 +1,55 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a test bend and repeat a mesh along a spline with vertices following the curve and no gaps between segments?",
+      "done": false,
+      "origin": "geo-spline-meshes"
+    },
+    {
+      "text": "Does a test produce matching collision geometry for the deformed mesh when enabled, and none when disabled?",
+      "done": false,
+      "origin": "geo-spline-meshes"
+    },
+    {
+      "text": "Does a test build a filled and edge-textured 2D terrain shape with a polyline collider from a closed spline?",
+      "done": false,
+      "origin": "geo-spline-meshes"
+    },
+    {
+      "text": "Does a test build edge sprites following the curve and an open polyline collider, with no fill, from an open spline?",
+      "done": false,
+      "origin": "geo-spline-meshes"
+    },
+    {
+      "text": "Do tests show degenerate splines and over-limit segment counts rejected with typed errors?",
+      "done": false,
+      "origin": "geo-spline-meshes"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "geo-splines",
+    "phy-2d-collision"
+  ],
+  "forest": "F-geo-spline-meshes",
+  "group": "geo",
+  "id": "geo-spline-meshes",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes geo-079, geo-100. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/content/mod.rs; these are not path conflicts. The 2D polyline collider uses the open polyline shape of phy-2d-collision; add no second shape. Registration lines allowed in: crates/engine-project-core/src/catalog.rs, crates/engine-project-world/src/lib.rs.",
+  "paths": [
+    "crates/engine-project-core/src/content/spline_meshes.rs",
+    "crates/engine-project-core/src/world",
+    "crates/engine-project-world/src/world",
+    "crates/engine-project/src/runtime/render.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds spline mesh and shape data decoded from project files, with segment counts that must be bounded.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Deform meshes along splines and build spline-shaped 2D terrain",
+  "tree": "geo-spline-meshes"
+}

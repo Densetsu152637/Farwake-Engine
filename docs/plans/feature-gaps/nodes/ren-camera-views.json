@@ -1,0 +1,83 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a headless readback test show two and four cameras with viewport rectangles drawing different views into one frame, including an object visible only to a non-main camera?",
+      "done": false,
+      "origin": "ren-camera-views"
+    },
+    {
+      "text": "Does a readback test show a camera component targeting a named texture, drawing both meshes and sprites into it, which a mesh material and a sprite then sample?",
+      "done": false,
+      "origin": "ren-camera-views"
+    },
+    {
+      "text": "Does a test show an overlay 3D camera drawing only its masked layer over the base view with its own depth clear?",
+      "done": false,
+      "origin": "ren-camera-views"
+    },
+    {
+      "text": "Do tests show letterbox, crop and stretch aspect presets, authored in project data, producing the expected viewport for both 2D and 3D?",
+      "done": false,
+      "origin": "ren-camera-views"
+    },
+    {
+      "text": "Does a test show one public viewport mapping function, used by picking, converting window pointer positions through each camera viewport rectangle, including letterbox and crop, and rejecting positions outside it?",
+      "done": false,
+      "origin": "ren-camera-views"
+    },
+    {
+      "text": "Does a test show the pointer mapped correctly under the stretch preset?",
+      "done": false,
+      "origin": "ren-camera-views"
+    },
+    {
+      "text": "Do the existing camera_view, camera_fit_regression and gpu_pixels tests show a scene with one active camera and no new fields rendering as before?",
+      "done": false,
+      "origin": "ren-camera-views"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-components-split",
+    "fnd-scene3d-split",
+    "fnd-scene-extract",
+    "mat-render-targets",
+    "ren-view-layers"
+  ],
+  "forest": "F-mat-scene-inputs",
+  "group": "ren",
+  "id": "ren-camera-views",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes ren-082, ren-083, ren-079, ren-075. Expects: UI and input map pointer positions through each viewport rectangle. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/sprite.rs; these are not path conflicts. Camera texture targets come from mat-render-targets; this node only adds sprite sampling of them and multi-view composition. Frustum culling uses one active camera today and must cover every drawn view. Registration lines allowed in: crates/engine-project-core/src/schema/components.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. uiu-screens-focus applies the viewport mapping function of this node to UI hit tests.",
+  "paths": [
+    "crates/engine-desktop/src/camera.rs",
+    "crates/engine-desktop/src/renderer/host.rs",
+    "crates/engine-desktop/src/renderer/mod.rs",
+    "crates/engine-desktop/src/renderer/render.rs",
+    "crates/engine-desktop/src/renderer/scene3d/camera.rs",
+    "crates/engine-project-core/src/rendering3d/camera.rs",
+    "crates/engine-project-core/src/rendering3d/frame.rs",
+    "crates/engine-project-core/src/schema/components",
+    "crates/engine-project-core/src/schema/docs.rs",
+    "crates/engine-project/src/runtime/cull.rs",
+    "crates/engine-project/src/runtime/render3d.rs",
+    "crates/engine-project/src/runtime/render3d/camera.rs",
+    "crates/engine-project/src/runtime/render.rs",
+    "crates/engine-project/src/runtime/retained.rs",
+    "crates/engine-render-pipeline/src/pipeline/view.rs",
+    "crates/engine-render-pipeline/src/pipeline/view_stages.rs",
+    "crates/engine-render-pipeline/src/streams.rs",
+    "crates/engine-desktop/src/input",
+    "crates/engine-desktop/src/runner/desktop.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Support multiple camera views: split screen, camera to texture, overlay camera and aspect rules",
+  "tree": "ren-camera-views"
+}

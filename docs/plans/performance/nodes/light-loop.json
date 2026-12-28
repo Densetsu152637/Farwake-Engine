@@ -1,0 +1,33 @@
+{
+  "acceptance": [
+    {
+      "done": true,
+      "origin": "light-loop",
+      "text": "The authored PBR scene renders on native Vulkan on the RTX 5080 without losing the device."
+    },
+    {
+      "done": true,
+      "origin": "light-loop",
+      "text": "Existing image tests pass without raised tolerances, in clustered and all-lights modes."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "group": "frame",
+  "id": "light-loop",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Merged locally 3e89b403. Vulkan device test passed on the RTX 5080; 58 lighting image tests passed on DX12.",
+  "paths": [
+    "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/subsurface.wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "done",
+  "title": "Use one light loop and stop the Vulkan device loss"
+}

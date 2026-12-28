@@ -181,6 +181,18 @@ impl PathTracer {
         height: u32,
         materials: &[RtMaterial],
     ) -> Result<Self, RtError> {
+        Self::create(rt, width, height, wgsl::path_trace_source, |device| {
+            upload_materials(device, materials)
+        })
+    }
+
+    pub(crate) fn create(
+        rt: &RtDevice,
+        width: u32,
+        height: u32,
+        source: fn() -> String,
+        upload: impl FnOnce(&wgpu::Device) -> Result<(wgpu::Buffer, u32), RtError>,
+    ) -> Result<Self, RtError> {
         let core = rt.core().clone();
         core.ensure_usable()?;
         let max = core.limits.max_texture_dimension_2d;
@@ -190,14 +202,15 @@ impl PathTracer {
             )));
         }
         let device = &core.device;
+        let (materials_buffer, material_count) = upload(device)?;
         let layout = bind_group_layout(device);
         let pipeline = kernel::compute_pipeline(
             device,
             "engine-render-rt path tracer",
             &[&core.scene_layout, &layout],
-            wgsl::path_trace_source(),
+            source(),
             "path_trace",
-        );
+        )?;
         let textures = [
             accumulation_texture(device, width, height),
             accumulation_texture(device, width, height),
@@ -213,7 +226,7 @@ impl PathTracer {
                 | wgpu::BufferUsages::COPY_SRC
                 | wgpu::BufferUsages::COPY_DST,
         });
-        let (materials_buffer, material_count) = upload_materials(device, materials)?;
+
         Ok(Self {
             core,
             pipeline,
@@ -236,7 +249,15 @@ impl PathTracer {
     /// [`RtError::Invalid`](crate::RtError::Invalid) when `materials` are rejected (see
     /// [`crate::RtMaterialTable::new`]); the previous materials are kept.
     pub fn set_materials(&mut self, materials: &[RtMaterial]) -> Result<(), RtError> {
-        let (buffer, count) = upload_materials(&self.core.device, materials)?;
+        self.replace_tables(|device| upload_materials(device, materials))
+    }
+
+    pub(crate) fn replace_tables(
+        &mut self,
+        upload: impl FnOnce(&wgpu::Device) -> Result<(wgpu::Buffer, u32), RtError>,
+    ) -> Result<(), RtError> {
+        self.core.ensure_usable()?;
+        let (buffer, count) = upload(&self.core.device)?;
         self.materials = buffer;
         self.material_count = count;
         self.reset();

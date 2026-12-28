@@ -1,0 +1,49 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-render-cache",
+      "text": "Does a test show an unchanged tree skipping layout and mesh rebuild, and a changed node rebuilding?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-render-cache",
+      "text": "Does a test show fewer draw calls for compatible adjacent nodes with identical raster output?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-render-cache",
+      "text": "Are UI layout, paint, batching and invalidation timings and counts readable from a runtime snapshot?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "geo-2d-drawing",
+    "uiu-paint-api"
+  ],
+  "forest": "F-uiu-render-cache",
+  "group": "uiu",
+  "id": "uiu-render-cache",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes uiu-106, uiu-107, uiu-111. Reuse the draw merging of geo-2d-drawing and extend it to UI draws; add no second batcher.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/sprite/build.rs",
+    "crates/engine-project-core/src/ui_tree/render",
+    "crates/engine-project-core/src/ui_tree/render.rs",
+    "crates/engine-project-ui/src/ui_tree/gpu.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/frame.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/refresh.rs",
+    "docs/profiling.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Cache UI geometry, batch compatible draws and report UI timings",
+  "tree": "uiu-render-cache"
+}

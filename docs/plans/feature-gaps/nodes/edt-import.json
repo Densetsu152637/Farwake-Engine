@@ -1,0 +1,59 @@
+{
+  "acceptance": [
+    {
+      "text": "Does an editor test import a new model, a new texture and a new audio source through the panel?",
+      "done": false,
+      "origin": "edt-import"
+    },
+    {
+      "text": "Does an editor test change a model, a texture and an audio source and show for each no reimport before consent, a reimport keeping the asset ID after consent, and a reimport without a prompt when the per-user auto setting is on?",
+      "done": false,
+      "origin": "edt-import"
+    },
+    {
+      "text": "Does a test show that no project file can enable auto-reimport?",
+      "done": false,
+      "origin": "edt-import"
+    },
+    {
+      "text": "Does `cargo test -p engine-editor texture_viewer` show the viewer displaying each channel, size, format and every mip level the loaded texture has (one level for a source without mips)?",
+      "done": false,
+      "origin": "edt-import"
+    },
+    {
+      "text": "Do tests show a malformed and an over-limit source of each kind (model, texture and audio) reporting an error and leaving the previous asset and manifest intact?",
+      "done": false,
+      "origin": "edt-import"
+    },
+    {
+      "text": "Do the existing import tests produce unchanged outputs with no settings?",
+      "done": false,
+      "origin": "edt-import"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ast-import-settings",
+    "edt-shell-registries"
+  ],
+  "forest": "F-edt-import",
+  "group": "edt",
+  "id": "edt-import",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-071, edt-100. Expects: assets: texture cooking with mips and BC formats from performance node block-textures, which this node only configures and previews. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs, crates/engine-project-core/src/schema/model.rs; these are not path conflicts. Reuse the reimport and watcher of ast-import-settings; hooks belong to ast-importers. This node adds only the panel, consent prompt and viewer. The auto-reimport opt-in is a per-user editor setting, never read from the project. The viewer saves no compression settings; mat-texture-cook-settings adds them later. Registration lines allowed in: crates/engine-editor/src/controller.rs, crates/engine-editor/Cargo.toml (an engine-assets dependency line if the registry needs it). The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. Where ast-import-settings reimport covers models only, this node adds texture and audio reimport in its controller module through the same transaction. Preview of generated mip levels is in mat-texture-cook-settings.",
+  "paths": [
+    "crates/engine-editor-settings/src/lib.rs",
+    "crates/engine-editor/src/controller/import.rs",
+    "crates/engine-editor/src/portable/import.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Decodes and reimports untrusted model, texture and audio files when project sources change.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add an import panel with consented reimport on source change and a texture viewer",
+  "tree": "edt-import"
+}

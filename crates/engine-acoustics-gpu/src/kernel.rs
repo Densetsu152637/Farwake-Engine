@@ -138,7 +138,9 @@ fn storage_entry(binding: u32, read_only: bool) -> wgpu::BindGroupLayoutEntry {
 
 impl Kernel {
     pub fn new(gpu: &GpuDevice, tier: Tier) -> Result<Self, BackendError> {
-        let scope = gpu.device.push_error_scope(wgpu::ErrorFilter::Validation);
+        // Internal errors are the driver's shader compiler rejecting a shader.
+        let internal = gpu.device.push_error_scope(wgpu::ErrorFilter::Internal);
+        let validation = gpu.device.push_error_scope(wgpu::ErrorFilter::Validation);
         let source = shader_source(tier);
         let module = gpu
             .device
@@ -202,9 +204,15 @@ impl Kernel {
         };
         let trace = pipeline("trace_energy");
         let probe = pipeline("cast_rays");
-        if let Some(e) = pollster::block_on(scope.pop()) {
+        // Innermost scope first.
+        let invalid = pollster::block_on(validation.pop());
+        let fault = pollster::block_on(internal.pop());
+        let captured = invalid
+            .map(|e| ("GPU validation", e))
+            .or_else(|| fault.map(|e| ("GPU fault", e)));
+        if let Some((kind, e)) = captured {
             return Err(error::unavailable(format!(
-                "{} shader or pipeline creation failed: {e}",
+                "{} shader or pipeline creation failed: {kind}: {e}",
                 crate::device::tier_name(tier)
             )));
         }

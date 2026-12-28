@@ -1,0 +1,74 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "ais-movement",
+      "text": "Does a new engine-project test show move_to honouring an authored OffMeshLink, a NavigationObstacle placed during play and a NavigationObstacle moved during play, all of which the bare mesh path would ignore, with an EQS path test agreeing?"
+    },
+    {
+      "done": false,
+      "origin": "ais-movement",
+      "text": "Does a test show an obstacle set to raise cost instead of carving making move_to and EQS paths take a cheaper route without a full rebuild?"
+    },
+    {
+      "done": false,
+      "origin": "ais-movement",
+      "text": "Does a test show two agents with different area filters and costs taking different routes under move_to?"
+    },
+    {
+      "done": false,
+      "origin": "ais-movement",
+      "text": "Does a test show smart-object walking using the same service, with links, obstacles and avoidance?"
+    },
+    {
+      "done": false,
+      "origin": "ais-movement",
+      "text": "Does a new test with two move_to agents on crossing paths keep their separation at or above the sum of radii when avoidance is enabled?"
+    },
+    {
+      "done": false,
+      "origin": "ais-movement",
+      "text": "Does a test show speed, acceleration, deceleration, turn rate and stopping distance bounding motion, and a character-controller entity following a path?"
+    },
+    {
+      "done": false,
+      "origin": "ais-movement",
+      "text": "With no new fields set, do the existing navigation and crowd tests pass unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ais-navmesh-queries",
+    "phy-character-modes"
+  ],
+  "forest": "F-base-ais",
+  "group": "ais",
+  "id": "ais-movement",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes ais-038, ais-043, ais-046, ais-053. Expects: Physics: character controller velocity drive (exists) accepted as a navigation output. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-core/src/simulation/descriptors.rs; these are not path conflicts. Export the one navigation service for EQS from engine-project-sim; do not build a second obstacle and link overlay in project-logic. Registration lines allowed in: crates/engine-project/src/simulation/mod.rs. Per-agent area filters and cost-raising obstacles use the filter and area cost types of ais-navmesh-queries; carry them on new components or serde-default fields, keeping QuerySettings unchanged. Cost-raising obstacles and filtered route search live in the carving overlay (navmesh/overlay.rs).",
+  "paths": [
+    "crates/engine-navigation/src/lib.rs",
+    "crates/engine-navigation/src/navmesh/overlay",
+    "crates/engine-navigation/src/navmesh/overlay.rs",
+    "crates/engine-project-core/src/simulation/descriptors.rs",
+    "crates/engine-project-core/src/simulation/types.rs",
+    "crates/engine-project-logic/src/ai/env_query.rs",
+    "crates/engine-project-logic/src/ai/host.rs",
+    "crates/engine-project-logic/src/ai/tasks.rs",
+    "crates/engine-project-sim/src/simulation/crowds.rs",
+    "crates/engine-project-sim/src/simulation/mod.rs",
+    "crates/engine-project-sim/src/simulation/navigation.rs",
+    "crates/engine-project-sim/src/simulation/physics/character.rs",
+    "docs/navigation.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Route all AI movement through one navigation service with kinematics, links, carving and avoidance",
+  "tree": "ais-movement"
+}

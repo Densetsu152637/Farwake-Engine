@@ -1,0 +1,59 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a test import an SVG and draw it as a UI image at two scales, each within a stated per-pixel tolerance of a reference rasterisation at that size?",
+      "done": false,
+      "origin": "uiu-vector-atlas"
+    },
+    {
+      "text": "Do fixture tests show SVG external references, scripts, oversized documents and over-cap raster sizes each rejected before allocation?",
+      "done": false,
+      "origin": "uiu-vector-atlas"
+    },
+    {
+      "text": "Does a render test show a UI image referencing a named entry of a geo-sprite-assets atlas drawing the same pixels as the loose image?",
+      "done": false,
+      "origin": "uiu-vector-atlas"
+    },
+    {
+      "text": "Does a test show several images from one atlas page drawn in fewer batches than the same loose images?",
+      "done": false,
+      "origin": "uiu-vector-atlas"
+    },
+    {
+      "text": "Do existing UI images with paths and UV rectangles render as before (existing tests pass)?",
+      "done": false,
+      "origin": "uiu-vector-atlas"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "geo-sprite-assets",
+    "uiu-paint-api"
+  ],
+  "forest": "F-ast-content-cook",
+  "group": "uiu",
+  "id": "uiu-vector-atlas",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes uiu-050, uiu-051. Expects: asset import and packaging hooks from the asset pipeline area. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/content/mod.rs, crates/engine-project-ui/src/ui_tree/raster.rs; these are not path conflicts. The atlas packer and atlas format belong to geo-sprite-assets; add no second one. A vetted SVG parser may be added to crates/engine-assets/Cargo.toml, with external resource loading disabled. Registration lines allowed in: crates/engine-project-core/src/content/loaders.rs, crates/engine-project-core/src/catalog.rs, crates/engine-project/src/runtime/render.rs, deny.toml (only an entry for the new parser).",
+  "paths": [
+    "crates/engine-assets/Cargo.toml",
+    "crates/engine-assets/src",
+    "crates/engine-project-core/src/content/vector_atlas.rs",
+    "crates/engine-project-core/src/ui_tree/render/node.rs",
+    "crates/engine-project-core/src/ui_tree/widget.rs",
+    "docs/asset-pipeline.md",
+    "crates/engine-ui-render/src/gpu.rs",
+    "crates/engine-project-ui/src/ui_tree/gpu.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Parses SVG and image files.",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add SVG image assets and atlas entry references for UI",
+  "tree": "uiu-vector-atlas"
+}

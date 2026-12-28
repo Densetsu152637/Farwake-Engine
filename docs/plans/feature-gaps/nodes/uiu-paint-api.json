@@ -1,0 +1,68 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a test register a widget kind with its own properties, load it from scene JSON and see its draws, while an unregistered kind, an invalid property value and an unknown property of a registered kind are each rejected?",
+      "done": false,
+      "origin": "uiu-paint-api"
+    },
+    {
+      "text": "Does a test show a registered kind and its property schema listed to UI authoring tools, and such a widget added and edited through the UI document operations?",
+      "done": false,
+      "origin": "uiu-paint-api"
+    },
+    {
+      "text": "Does a test show line, arc, filled path, filled shape and stroked path paint calls producing clipped UI draws inside the node bounds?",
+      "done": false,
+      "origin": "uiu-paint-api"
+    },
+    {
+      "text": "Does a test emit a custom mesh with its own vertices, indices and UVs that goes through paint transform, clip and layer order?",
+      "done": false,
+      "origin": "uiu-paint-api"
+    },
+    {
+      "text": "Do tests show stated caps on custom path points, mesh vertices and mesh indices, and out-of-range indices, each rejected with a typed error?",
+      "done": false,
+      "origin": "uiu-paint-api"
+    },
+    {
+      "text": "Do existing render and preview tests pass unchanged when nothing is registered?",
+      "done": false,
+      "origin": "uiu-paint-api"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-uiu",
+  "group": "uiu",
+  "id": "uiu-paint-api",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Closes uiu-008, uiu-009, uiu-010. No later node in this plan registers a new module in this node's files. Registration lines allowed in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-ui/src/ui_tree/mod.rs. Designers see registered kinds through the UI document tools, which today list only the fixed UI_WIDGET_KINDS array.",
+  "paths": [
+    "crates/engine-project-core/src/ui_tree/layout",
+    "crates/engine-project-core/src/ui_tree/render",
+    "crates/engine-project-core/src/ui_tree/render.rs",
+    "crates/engine-project-core/src/ui_tree/schema.rs",
+    "crates/engine-project-core/src/ui_tree/tree.rs",
+    "crates/engine-project-core/src/ui_tree/widget.rs",
+    "crates/engine-project-ui/src/ui_tree/resolve.rs",
+    "docs/game-ui.md",
+    "crates/engine-project-core/src/ui_tree/selector.rs",
+    "crates/engine-project-core/src/ui_tree/root.rs",
+    "crates/engine-project-ui/src/ui_tree/accessibility/describe.rs",
+    "crates/engine-project-ui/src/ui_tree/world.rs",
+    "crates/engine-project-ui/src/ui_tree/preview.rs",
+    "crates/engine-project-ui/src/ui_tree/document.rs",
+    "crates/engine-mcp/src/tools/ui.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a custom widget registry, vector paint and UI mesh API",
+  "tree": "uiu-box-styles-assets"
+}

@@ -3,7 +3,7 @@ name: Extraction profile comparison
 on:
   workflow_dispatch:
   pull_request:
-    branches: ['train/**']
+    branches: [main]
     paths:
       - .github/workflows/extraction-profile.yml
       - scripts/ci/extraction-profile.sh

@@ -16,6 +16,7 @@
   "depends": [
     "io-workers"
   ],
+  "forest": "F-asset-runtime",
   "group": "assets",
   "id": "asset-runtime",
   "issues": [],
@@ -30,5 +31,6 @@
   "securityReason": "",
   "size": "large",
   "status": "pending",
-  "title": "Load runtime assets on demand with explicit residency destinations"
+  "title": "Load runtime assets on demand with explicit residency destinations",
+  "tree": "asset-runtime"
 }

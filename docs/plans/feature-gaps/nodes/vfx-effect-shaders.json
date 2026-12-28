@@ -1,0 +1,75 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "vfx-effect-shaders",
+      "text": "Do GPU readback tests show custom WGSL compiling and changing output both in particle simulation and in particle shading?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-shaders",
+      "text": "Does a GPU readback test show one particle material graph changing both surface appearance and vertex motion?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-shaders",
+      "text": "Do GPU tests show a custom attribute written by a module read by custom WGSL and by a particle material graph, changing the output?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-shaders",
+      "text": "Are invalid shader source and over-limit shader source each rejected at load with a diagnostic and without a device error or panic, shown by named tests?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-shaders",
+      "text": "Do GPU tests show a module sampling a texture, mesh data, camera data, scene depth and an audio level during simulation?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-shaders",
+      "text": "Are custom shaders absent by default, leaving built-in particle pipelines unchanged, shown by the existing particle tests?"
+    },
+    {
+      "done": false,
+      "origin": "vfx-effect-shaders",
+      "text": "Do named tests show custom shader code with an unbounded loop, with a loop whose bound is not constant and with a loop whose constant bound exceeds the stated cap each rejected at load with a diagnostic?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "aud-mix-inspection",
+    "mat-displacement",
+    "mat-graph-nodes",
+    "vfx-emission-shapes",
+    "vfx-module-stack"
+  ],
+  "forest": "F-mat-displacement",
+  "group": "vfx",
+  "id": "vfx-effect-shaders",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes vfx-005, vfx-046, vfx-063. Expects: material graph compilation; depth, camera, texture, mesh and audio-level data bindings. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-desktop/src/renderer/particles.rs, crates/engine-project-core/src/particles.rs, crates/engine-render-pipeline/src/particles.rs; these are not path conflicts. The audio level is the runtime meter of aud-mix-inspection. Custom modules need their own pipelines and bind-group entries in the particle pass; shader source, mesh, camera and audio data go through extraction and the desktop particle driver. Registration lines allowed in: crates/engine-project-core/src/schema/project.rs (shader asset validation), crates/engine-mcp/src/tools/assets.rs (asset references), crates/engine-render-pipeline/tests/gpu_particles.rs (mod line for tests under tests/gpu_particles/). Reuse the custom-WGSL validation of mat-graph-nodes; add no second validator. Sample mesh data through the mesh buffers of vfx-emission-shapes; add no second mesh upload. Vertex motion from a particle material graph uses the graph vertex offset output of mat-displacement.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/particles.rs",
+    "crates/engine-material-graph/src/lib.rs",
+    "crates/engine-project-core/src/particles/effect_shaders.rs",
+    "crates/engine-project-core/src/particles/module_stack.rs",
+    "crates/engine-project/src/runtime/render3d/particles.rs",
+    "crates/engine-render-pipeline/src/particles",
+    "crates/engine-render-pipeline/src/particles/effect_shaders.rs",
+    "crates/engine-render-pipeline/src/shader.rs",
+    "crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/particles_sim.wgsl",
+    "docs/particles-effect-shaders.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Compiles project-supplied shader code on the GPU: needs validation, resource and loop limits, and failure isolation.",
+  "size": "large",
+  "status": "pending",
+  "title": "Allow custom WGSL, particle material graphs and scene-data sampling in effects",
+  "tree": "mat-displacement"
+}

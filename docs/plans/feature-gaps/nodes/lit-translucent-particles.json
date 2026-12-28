@@ -1,0 +1,76 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "lit-translucent-particles",
+      "text": "Does an image test show particles and blended meshes receiving direct light and their own environment and probe indirect light at their position, not the opaque screen inputs?"
+    },
+    {
+      "done": false,
+      "origin": "lit-translucent-particles",
+      "text": "Does an image test show particles and a blended mesh darkening inside a shadow-map shadow, a volumetric fog shadow and a cloud shadow?"
+    },
+    {
+      "done": false,
+      "origin": "lit-translucent-particles",
+      "text": "Does an image test show both a translucent mesh and particles casting shadows?"
+    },
+    {
+      "done": false,
+      "origin": "lit-translucent-particles",
+      "text": "Does a test show quality settings selecting the translucent lighting mode and the translucent shadow casting mode, each changing the render as selected?"
+    },
+    {
+      "done": false,
+      "origin": "lit-translucent-particles",
+      "text": "Does a test show the vfx-cpu-particles-events particle lights, within their existing budget, lighting meshes and translucent surfaces, with optional shadows under the existing shadow budget?"
+    },
+    {
+      "done": false,
+      "origin": "lit-translucent-particles",
+      "text": "Are existing particle images unchanged by default in the particle render tests?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene3d-split",
+    "lit-light-properties",
+    "lit-probe-capture",
+    "vfx-cpu-particles-events",
+    "vfx-effect-shaders",
+    "vfx-emission-timing"
+  ],
+  "forest": "F-lit-planar-translucent-reflections",
+  "group": "lit",
+  "id": "lit-translucent-particles",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes lit-117, lit-017. Particle lights are built by vfx-cpu-particles-events; reuse them and add no second emitter-light setting or budget. Particles get probes through the probe-aware engine_indirect_lighting of lit-probe-capture; add no second probe binding. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/particles.rs, crates/engine-project/src/runtime/render3d/particles.rs, crates/engine-render-pipeline/src/particles.rs; these are not path conflicts. New pipeline code goes in particles/translucent_particles.rs. Registration lines allowed in: crates/engine-render-pipeline/src/shader.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. This node owns particle lighting and particle shadow casting and receiving; vfx-particle-shading adds surface maps and six-way lightmaps on this lighting.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/particles.rs",
+    "crates/engine-desktop/src/renderer/scene3d/light.rs",
+    "crates/engine-desktop/src/renderer/status.rs",
+    "crates/engine-project-core/src/lights.rs",
+    "crates/engine-project-core/src/particles/translucent_particles.rs",
+    "crates/engine-project-core/src/rendering3d/camera.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-project-core/src/schema/post_docs.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/pipelines.rs",
+    "crates/engine-render-pipeline/src/indirect",
+    "crates/engine-render-pipeline/src/particles",
+    "crates/engine-render-pipeline/src/pipeline/shadow.rs",
+    "crates/engine-render-pipeline/src/wgsl/lighting.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/particles_draw.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/shadow.wgsl"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Light translucents and particles with probes and shadows and let particles emit lights",
+  "tree": "lit-translucent-particles"
+}

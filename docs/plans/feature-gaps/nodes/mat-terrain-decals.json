@@ -1,0 +1,63 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a GPU readback test show per-layer normal, roughness, metallic, height blend and triplanar projection each changing the terrain result?",
+      "done": false,
+      "origin": "mat-terrain-decals"
+    },
+    {
+      "text": "Does a GPU readback test show a project-authored decal's roughness texture, metallic texture and triplanar projection each changing the lit surface?",
+      "done": false,
+      "origin": "mat-terrain-decals"
+    },
+    {
+      "text": "Does a named test return the authored surface type of a mesh material and of a painted terrain layer from ray hits and from contact and hit events, through the phy-contact-data surface type?",
+      "done": false,
+      "origin": "mat-terrain-decals"
+    },
+    {
+      "text": "Does a rejection test show empty, over-long and unknown surface type values in .terrain files and material data refused with a diagnostic and no panic?",
+      "done": false,
+      "origin": "mat-terrain-decals"
+    },
+    {
+      "text": "Do readback tests show existing terrains and flat decals rendering unchanged, and a loader test show existing .terrain files without surface types still loading?",
+      "done": false,
+      "origin": "mat-terrain-decals"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "geo-decals",
+    "geo-terrain-surface",
+    "phy-contact-data"
+  ],
+  "forest": "F-geo-decals",
+  "group": "mat",
+  "id": "mat-terrain-decals",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes mat-041, mat-036, mat-066. Expects: Physics and audio areas: consume the surface type for footsteps and impact effects. Height blend, layer normal maps (geo-terrain-surface) and decal colour and normal textures (geo-decals) already exist; extend them with roughness, metallic and triplanar only. Feed the material and terrain layer surface type into the phy-contact-data surface type and surface-to-effect table; add no second surface type. Decal albedo and normal textures come from geo-decals.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/decals.rs",
+    "crates/engine-project-core/src/rendering3d/decals.rs",
+    "crates/engine-project-core/src/rendering3d/mesh.rs",
+    "crates/engine-project-core/src/world/terrain",
+    "crates/engine-render-pipeline/src/decals",
+    "crates/engine-render-pipeline/src/wgsl/decals.wgsl",
+    "crates/engine-terrain/src",
+    "crates/engine-world-render/src/terrain",
+    "crates/engine-project-world/src/world/terrain",
+    "crates/engine-project-sim/src/simulation/physics/queries.rs",
+    "crates/engine-project-sim/src/simulation/physics/contacts.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds authored surface type data to terrain files and materials parsed from project content.",
+  "size": "large",
+  "status": "pending",
+  "title": "Give terrain layers and decals full materials and surface types",
+  "tree": "geo-decals"
+}

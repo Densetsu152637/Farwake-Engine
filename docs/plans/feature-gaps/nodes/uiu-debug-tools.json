@@ -1,0 +1,57 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "uiu-debug-tools",
+      "text": "Does a test declare overlay widgets from code each tick and see them drawn and clickable, and gone when no longer declared?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-debug-tools",
+      "text": "Does a test pick an on-screen element in a running game and report its hierarchy, layout rectangles, computed style and matching cascade rules, updating after a live change?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-debug-tools",
+      "text": "Does a test show the live input debugger listing input and event routing, focus changes and hit tests?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-debug-tools",
+      "text": "Is an on-screen stats overlay of frame, CPU, GPU and game counter values, read from the ast-perf-markers capture and drawn through this debug overlay, off by default and shown by a screenshot when enabled?"
+    },
+    {
+      "done": false,
+      "origin": "uiu-debug-tools",
+      "text": "Does a test show the overlay, inspector and input debugger absent, with no draws and no input capture, unless explicitly enabled?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "ast-perf-markers",
+    "uiu-paint-api"
+  ],
+  "forest": "F-uiu-debug-tools",
+  "group": "uiu",
+  "id": "uiu-debug-tools",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes uiu-002, uiu-110, uiu-112, ast-096. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-project-core/src/ui_tree/stylesheet.rs; these are not path conflicts. inspect_rules.rs is a child module of stylesheet so it can read the private rule data. Registration lines allowed in: crates/engine-project-core/src/ui_tree/stylesheet.rs, crates/engine-project-ui/src/ui_tree/mod.rs, crates/engine-project-ui/src/ui_tree/interaction.rs, crates/engine-project-ui/src/ui_tree/world.rs, crates/engine-project/src/runtime/mod.rs, crates/engine-project/src/runtime/render.rs, crates/engine-project/src/runtime/lifecycle.rs, crates/engine-desktop/src/runner/desktop.rs. Read the values from the ast-perf-markers capture; add no second counter path.",
+  "paths": [
+    "crates/engine-desktop/src/runner.rs",
+    "crates/engine-mcp/src/tools/ui.rs",
+    "crates/engine-project-core/src/ui_tree/stylesheet/inspect_rules.rs",
+    "crates/engine-project-ui/src/ui_tree/debug_overlay.rs",
+    "crates/engine-project-ui/src/ui_tree/inspect.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/api.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add an immediate-mode debug overlay with UI inspector and input debugger",
+  "tree": "uiu-debug-tools"
+}

@@ -1,0 +1,54 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a simulation test with loss show a predicted character with at least two swappable movement modes, including a switch between them, converging to server state after correction?",
+      "done": false,
+      "origin": "net-predicted-movement"
+    },
+    {
+      "text": "Does a test show both predicted projectile entities and predicted effect entities appearing immediately on the client, each replaced by the matching server entity with no duplicate, and removed when the server rejects it?",
+      "done": false,
+      "origin": "net-predicted-movement"
+    },
+    {
+      "text": "Do tests show malformed, out-of-range and over-rate movement inputs and reused, foreign and over-cap predicted-spawn keys rejected by the server under stated limits?",
+      "done": false,
+      "origin": "net-predicted-movement"
+    },
+    {
+      "text": "Do the existing networking tests in crates/engine-project/tests/network pass unchanged for sessions that configure no movement component?",
+      "done": false,
+      "origin": "net-predicted-movement"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-replication-objects",
+    "phy-character-modes"
+  ],
+  "forest": "F-net-physics-prediction",
+  "group": "net",
+  "id": "net-predicted-movement",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes net-056, net-061. Expects: Character controller from the physics area that can step deterministically from saved state. Predicted movement steps the phy-character-modes controller, bridged in engine-project; write no second movement model in engine-net-predict. Registration lines allowed in: crates/engine-project-net/src/networking/delta.rs and mod.rs (re-exports), crates/engine-project/src/runtime/mod.rs, lifecycle.rs and construct.rs, crates/engine-project/Cargo.toml (engine-net-predict dependency line, if needed), crates/engine-project/tests/network/main.rs.",
+  "paths": [
+    "crates/engine-net-predict/src",
+    "crates/engine-project-core/src/networking",
+    "crates/engine-project-net/src/networking/delta",
+    "crates/engine-project/src/runtime/predicted_movement.rs",
+    "crates/engine-project-sim/src/simulation/physics/character.rs",
+    "crates/engine-physics/src/features/character",
+    "crates/engine-physics/src/features/character.rs",
+    "crates/engine-project/tests/network/predicted_movement.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Server processes client inputs and predicted-spawn keys.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add modular predicted movement and predicted spawning",
+  "tree": "net-physics-prediction"
+}

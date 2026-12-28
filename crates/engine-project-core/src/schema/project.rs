@@ -241,6 +241,8 @@ impl Project {
                 for texture in [
                     &material.metallic_roughness_texture,
                     &material.normal_texture,
+                    &material.emissive_texture,
+                    &material.occlusion_texture,
                 ]
                 .into_iter()
                 .flatten()

@@ -1,0 +1,49 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a test register a component from its own module with one line in components.rs, which dependants may add, and find it in spawn, snapshot, validation, COMPONENT_NAMES, component_docs and MCP edit and removal?",
+      "done": false,
+      "origin": "fnd-components-split"
+    },
+    {
+      "text": "Does inspection show every existing component in a per-feature module under schema/components/, including transform.rs, sprite.rs (sprite renderer) and mesh.rs (mesh renderer), with its field, spawn, snapshot, validation and doc supplied by its registration?",
+      "done": false,
+      "origin": "fnd-components-split"
+    },
+    {
+      "text": "Is the split mechanical: public paths, serialized scene and prefab documents and all existing engine-project-core tests unchanged in `cargo test -p engine-project-core --locked`?",
+      "done": false,
+      "origin": "fnd-components-split"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-base-components",
+  "group": "ren",
+  "id": "fnd-components-split",
+  "issues": [],
+  "kind": "pr",
+  "notes": "[foundation] Priority high. Mechanical split with no behaviour change, so component features stop writing one file. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-core/src/lib.rs, crates/engine-project-core/src/schema/components.rs, crates/engine-project-core/src/schema/mod.rs, crates/engine-project-core/src/schema/validate.rs, crates/engine-project-core/src/services.rs; these are not path conflicts. The light, post, ray-tracing, particle and fog docs now sit in schema/*_docs.rs and are chained by hand in component_docs(); supply each through its component's registration. Keep those four files as the home of their existing doc text (one doc function per component) rather than moving it, because other nodes edit them. Plan ordering still to check: lit-shadow-budget, lit-screen-space, lit-sky-sources, ren-lens-effects (post_docs.rs) and vfx-effect-scalability, vfx-emission-shapes, vfx-emission-timing, vfx-particle-shading, vfx-particle-appearance (particle_docs.rs) write these files with no dependency path to this node.",
+  "paths": [
+    "crates/engine-project-core/src/runtime/spawn.rs",
+    "crates/engine-project-core/src/schema/components",
+    "crates/engine-project-core/src/schema/components.rs",
+    "crates/engine-project-core/src/schema/docs.rs",
+    "crates/engine-project-core/src/schema/validate.rs",
+    "crates/engine-project-core/src/services.rs",
+    "crates/engine-project-core/src/schema/mod.rs",
+    "crates/engine-project-core/src/schema/light_docs.rs",
+    "crates/engine-project-core/src/schema/post_docs.rs",
+    "crates/engine-project-core/src/schema/particle_docs.rs",
+    "crates/engine-project-core/src/schema/fog_volume_docs.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Split the component schema into one module per feature",
+  "tree": "fnd-components-split"
+}

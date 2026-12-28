@@ -1,0 +1,83 @@
+{
+  "acceptance": [
+    {
+      "text": "Do tests show friend request, accept, decline and remove friend, and block and unblock, with a blocked user unable to send requests, invite and message until unblocked?",
+      "done": false,
+      "origin": "net-social"
+    },
+    {
+      "text": "Does a test show online status, activity and joinability readable by friends and refused to non-friends?",
+      "done": false,
+      "origin": "net-social"
+    },
+    {
+      "text": "Do tests show a remote party invite accepted and declined, a member leaving, and the remaining party queueing together into one match?",
+      "done": false,
+      "origin": "net-social"
+    },
+    {
+      "text": "Does a test show a friend invited into a running session and joining it by accepting the invite?",
+      "done": false,
+      "origin": "net-social"
+    },
+    {
+      "text": "Does a fake-Steam test show friends, their presence and joinability and a join request surfaced to the game, and an invite sent through Steam?",
+      "done": false,
+      "origin": "net-social"
+    },
+    {
+      "text": "Does a restart test show friendships and blocks surviving a server restart, and both a malformed and an over-cap stored file refused with a typed error without being overwritten?",
+      "done": false,
+      "origin": "net-social"
+    },
+    {
+      "text": "Does a test show the net-online-identity account deletion removing that identity's friendships, blocks, pending requests, invites and party membership?",
+      "done": false,
+      "origin": "net-social"
+    },
+    {
+      "text": "Do tests show stated caps in OnlineLimits on friends, blocks, pending requests and invites per user (incoming and outgoing), party size and total stored entries, with over-limit requests refused with a typed error and pending invites expiring?",
+      "done": false,
+      "origin": "net-social"
+    },
+    {
+      "text": "Do tests show a user unable to act on another user's requests, invites and party?",
+      "done": false,
+      "origin": "net-social"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-lobby-connect"
+  ],
+  "forest": "F-net-lobby-connect",
+  "group": "net",
+  "id": "net-social",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes net-079, net-080, net-081. Expects: Steam account and app ID for live Steam checks; tests use the fake backend. Account deletion from net-online-identity also removes this node's stored social data (net-128).",
+  "paths": [
+    "crates/engine-online/src/client.rs",
+    "crates/engine-online/src/matchmaking.rs",
+    "crates/engine-online/src/protocol.rs",
+    "crates/engine-online/src/service",
+    "crates/engine-steam/src",
+    "crates/engine-online/src/service.rs",
+    "crates/engine-online/src/lib.rs",
+    "crates/engine-online/src/lobby.rs",
+    "crates/engine-online/src/lobby",
+    "crates/engine-online/src/protocol",
+    "crates/engine-online/src/limits.rs",
+    "crates/engine-online/src/limiter.rs",
+    "docs/online-services.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Account relationships, unsolicited requests from remote users and a persisted social store written by the server.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add friends, blocking, presence, parties and game invites",
+  "tree": "net-lobby-connect"
+}

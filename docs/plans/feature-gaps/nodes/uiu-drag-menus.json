@@ -1,0 +1,66 @@
+{
+  "acceptance": [
+    {
+      "text": "Do tests drag a typed payload with a drag visual onto one target that accepts it and receives it and another that rejects it, leaving the source unchanged, and cancel a drag?",
+      "done": false,
+      "origin": "uiu-drag-menus"
+    },
+    {
+      "text": "Do tests reorder list items by pointer, by keyboard and by gamepad, each reporting old and new index?",
+      "done": false,
+      "origin": "uiu-drag-menus"
+    },
+    {
+      "text": "Does a named test open a context menu with submenus at the pointer, select both a top-level entry and a submenu entry so each action fires once and the menu closes, and close on cancel without firing?",
+      "done": false,
+      "origin": "uiu-drag-menus"
+    },
+    {
+      "text": "Do tests show both an open menu and an open dialog capturing input until dismissed?",
+      "done": false,
+      "origin": "uiu-drag-menus"
+    },
+    {
+      "text": "Does a test show a modal dialog with more than four buttons, each reachable and firing?",
+      "done": false,
+      "origin": "uiu-drag-menus"
+    },
+    {
+      "text": "Do existing dialog, list and pointer tests pass unchanged?",
+      "done": false,
+      "origin": "uiu-drag-menus"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "uiu-paint-api"
+  ],
+  "forest": "F-uiu-drag-menus",
+  "group": "uiu",
+  "id": "uiu-drag-menus",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes uiu-037, uiu-038, uiu-119. Registration lines allowed in: crates/engine-project-core/src/ui_tree/mod.rs, crates/engine-project-core/src/ui_tree/builder.rs, crates/engine-project-core/src/ui_tree/layout/measure.rs, crates/engine-project-core/src/ui_tree/render/node.rs, crates/engine-project-ui/src/ui_tree/mod.rs.",
+  "paths": [
+    "crates/engine-project-core/src/ui_tree/render/overlay.rs",
+    "crates/engine-project-core/src/ui_tree/widget.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/keyboard.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/pointer.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/popup.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction/widget_ops.rs",
+    "crates/engine-project-core/src/ui_tree/root.rs",
+    "crates/engine-project-core/src/ui_tree/schema.rs",
+    "crates/engine-project-core/src/ui_tree/selector.rs",
+    "crates/engine-project-ui/src/ui_tree/accessibility/describe.rs",
+    "crates/engine-project-ui/src/ui_tree/interaction.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Add drag and drop, reorderable lists and context menus",
+  "tree": "uiu-drag-menus"
+}

@@ -57,6 +57,7 @@
     "vfx-resolution",
     "world-render"
   ],
+  "forest": "F-acceptance",
   "group": "measurement",
   "id": "acceptance",
   "issues": [],
@@ -73,5 +74,6 @@
   "securityReason": "",
   "size": "large",
   "status": "pending",
-  "title": "Publish scenario comparisons and a verified capability guide"
+  "title": "Publish scenario comparisons and a verified capability guide",
+  "tree": "acceptance"
 }

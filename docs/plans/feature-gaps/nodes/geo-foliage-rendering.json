@@ -1,0 +1,66 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "geo-foliage-rendering",
+      "text": "Does a GPU readback test and a CPU fallback test show grass and tree foliage in two components visibly swaying, each responding to the lit-shared-wind directional source and a local source?"
+    },
+    {
+      "done": false,
+      "origin": "geo-foliage-rendering",
+      "text": "Does a GPU readback test and a CPU fallback test show plants bending away from a registered character and a registered moving object, then recovering?"
+    },
+    {
+      "done": false,
+      "origin": "geo-foliage-rendering",
+      "text": "Does a bake command test produce a multi-angle impostor atlas from a mesh with several materials, deterministically?"
+    },
+    {
+      "done": false,
+      "origin": "geo-foliage-rendering",
+      "text": "Does a GPU readback test show foliage instances and an ordinary mesh entity each drawn beyond their impostor distance as cards whose views blend with view angle?"
+    },
+    {
+      "done": false,
+      "origin": "geo-foliage-rendering",
+      "text": "Do tests show non-mesh or malformed input, over-limit view counts and atlas sizes, and output paths outside the project rejected by the bake command with no file written?"
+    },
+    {
+      "done": false,
+      "origin": "geo-foliage-rendering",
+      "text": "Do the existing gpu_foliage and gpu_foliage_shadows tests pass with unchanged output when no global wind, local source, interactor or baked atlas is configured?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene-extract",
+    "lit-shared-wind"
+  ],
+  "forest": "F-geo-foliage-rendering",
+  "group": "geo",
+  "id": "geo-foliage-rendering",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority medium. Closes geo-073, geo-118, geo-024. Expects: The scene wind component from lit-shared-wind; Run after foliage-shadows to avoid conflicts in the foliage GPU code. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-tooling/src/cli.rs (mod line, match arm, USAGE line), crates/engine-tooling/src/lib.rs; these are not path conflicts. The CPU fallback sway belongs in engine-project-world/src/world/foliage/cpu.rs. Interactor is a new world component in engine-project-core/src/world/foliage; the impostor view count and atlas are carried from that schema through the project-world foliage service to the GPU feature. Registration lines allowed in: crates/engine-project-core/src/world/descriptors.rs, crates/engine-project-core/src/catalog.rs, crates/engine-foliage/src/lib.rs, crates/engine-tooling/Cargo.toml (engine-foliage dependency). Impostors are not limited to foliage: an ordinary mesh entity takes an optional impostor atlas and distance, reusing the foliage view blending. Registration lines also allowed in: crates/engine-project/src/runtime/render3d.rs, crates/engine-project-core/src/rendering3d.rs, crates/engine-render-pipeline/src/lib.rs.",
+  "paths": [
+    "crates/engine-foliage/src/types.rs",
+    "crates/engine-project-core/src/rendering3d/impostor.rs",
+    "crates/engine-project-core/src/world/foliage",
+    "crates/engine-project-world/src/world/foliage",
+    "crates/engine-project/src/runtime/render3d/impostor.rs",
+    "crates/engine-render-pipeline/src/impostor.rs",
+    "crates/engine-render-pipeline/src/wgsl/impostor.wgsl",
+    "crates/engine-tooling/src/foliage_rendering.rs",
+    "crates/engine-world-render/src/foliage",
+    "crates/engine-world-render/src/foliage.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds a bake command that reads mesh input and writes atlas files.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add shared-wind foliage sway, foliage interaction and impostor baking",
+  "tree": "geo-foliage-rendering"
+}

@@ -332,7 +332,9 @@ The native variant adds these bindings:
 
 Material limits are 16 sampled textures (all of wgpu's default limit: 9 of the view
 group, 7 of the material), 4 samplers and 6 uniform bindings per fragment stage, plus 3
-dynamic uniform bindings. A restricted device keeps the
+dynamic uniform bindings. [Emission and occlusion](rendering3d.md#emission-and-occlusion)
+use two storage buffers when supported, keeping the same sampled texture limit.
+A restricted device keeps the
 legacy pipeline; `set_indirect` returns a named error before changing the previous
 configuration. Cross-device resource sets are rejected. No fifth group, instance
 ABI change or mandatory new optional GPU feature is introduced.

@@ -90,6 +90,17 @@ impl GpuRenderer {
             self.framegen.off(request);
             return Ok(None);
         }
+        if frame
+            .camera3d
+            .as_ref()
+            .is_some_and(|c| c.camera.path_tracing.is_some())
+        {
+            self.framegen.fallback(
+                request,
+                "Path tracing and frame generation cannot run together",
+            );
+            return Ok(None);
+        }
         let viewport = self
             .sprites
             .scene_viewport(frame, (self.info.width, self.info.height))?;
@@ -286,18 +297,20 @@ impl GpuRenderer {
             .hdr
             .as_mut()
             .map(|hdr| hdr.linear_view(&self.gpu.device, self.info.width, self.info.height));
-        stage.encode_composite(
-            &self.gpu.device,
-            &self.gpu.queue,
-            &mut encoder,
-            &CompositeDraw {
-                scene: source,
-                target: linear.as_ref().unwrap_or(target),
-                format: self.info.format,
-                viewport: self.framegen.viewport,
-                gain: 1.0,
-            },
-        );
+        stage
+            .encode_composite(
+                &self.gpu.device,
+                &self.gpu.queue,
+                &mut encoder,
+                &CompositeDraw {
+                    scene: source,
+                    target: linear.as_ref().unwrap_or(target),
+                    format: self.info.format,
+                    viewport: self.framegen.viewport,
+                    gain: 1.0,
+                },
+            )
+            .map_err(Error::Invalid)?;
         self.gpu.queue.submit([encoder.finish()]);
         if let Some(hdr) = self.hdr.as_mut() {
             hdr.present(&self.gpu.device, &self.gpu.queue, target)?;

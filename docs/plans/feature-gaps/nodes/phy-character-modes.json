@@ -1,0 +1,64 @@
+{
+  "acceptance": [
+    {
+      "text": "Do 2D and 3D tests show crouch shrinking the capsule, refusing to stand under a low ceiling and standing again once clear?",
+      "done": false,
+      "origin": "phy-character-modes"
+    },
+    {
+      "text": "Do 2D and 3D tests show authored acceleration, braking friction and air control each changing character velocity over time?",
+      "done": false,
+      "origin": "phy-character-modes"
+    },
+    {
+      "text": "Does a 3D test show a character entering swim mode in an `engine.WaterBody`, reporting water state, being lifted by buoyancy toward the surface and leaving swim mode there?",
+      "done": false,
+      "origin": "phy-character-modes"
+    },
+    {
+      "text": "Do 2D and 3D tests show an explicit fly mode moving the character freely up, down and sideways without gravity, and falling again when the mode ends?",
+      "done": false,
+      "origin": "phy-character-modes"
+    },
+    {
+      "text": "Do 2D and 3D tests show a game-registered named movement mode receiving the per-substep state and changing the character's motion with its own physics?",
+      "done": false,
+      "origin": "phy-character-modes"
+    },
+    {
+      "text": "Do existing `physics_character` tests pass unchanged, with crouch, swimming, flying and custom modes inactive by default?",
+      "done": false,
+      "origin": "phy-character-modes"
+    },
+    {
+      "done": false,
+      "origin": "phy-character-modes",
+      "text": "Does `cargo test -p engine-project --test physics water_state` show a rigid body and a character beside it in one `engine.WaterBody` each reporting its water state (inside or outside, and depth), updated as each leaves the water?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-phy-character-modes",
+  "group": "phy",
+  "id": "phy-character-modes",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes phy-070, phy-071, phy-075. Registration lines allowed in: crates/engine-project-sim/src/simulation/physics/mod.rs, crates/engine-project-sim/src/simulation/mod.rs, crates/engine-project/src/simulation/physics.rs, crates/engine-project-world/src/world/water/service.rs (additive hook lines only; these are not path conflicts). Water state covers rigid bodies as well as characters, through one public query of the water service.",
+  "paths": [
+    "crates/engine-physics/src/features/character",
+    "crates/engine-physics/src/features/character.rs",
+    "crates/engine-project-core/src/simulation/physics/character/component.rs",
+    "crates/engine-project-sim/src/simulation/physics/character.rs",
+    "crates/engine-project-world/src/world/water/service",
+    "docs/physics-character.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Extend character movement with crouch, acceleration, air control, swimming, flying and custom modes",
+  "tree": "phy-character-modes"
+}

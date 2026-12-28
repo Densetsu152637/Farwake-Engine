@@ -16,6 +16,7 @@ mod skin_parity;
 
 fn scene() -> SceneRenderFrame {
     SceneRenderFrame {
+        particle_emitters: false,
         indirect: None,
         applied_origin: [0.0; 3],
         scene_time: 0.0,
@@ -67,6 +68,8 @@ fn triangle(id: &str, z: f32, tint: [f32; 4]) -> MeshDraw3D {
         texture: None,
         metallic_roughness_texture: None,
         normal_texture: None,
+        emissive_texture: None,
+        occlusion_texture: None,
         model: Mat4::from_translation(Vec3::new(0.0, 0.0, z)).to_cols_array_2d(),
         material: MeshMaterial {
             tint,
@@ -497,5 +500,36 @@ fn gpu_subsurface_moves_red_across_a_shadow_without_moving_blue() -> anyhow::Res
         brighter > 10 && darker > 10,
         "{brighter} brighter, {darker} darker"
     );
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn material_maps_leave_direct_light_and_emission_unoccluded() -> anyhow::Result<()> {
+    let mut renderer =
+        OffscreenSprites::wgpu(WgpuBackends::Primary, 64, 64, RenderLimits::default())?;
+    eprintln!("{}", renderer.backend_description());
+    let mut s = scene();
+    s.camera3d.as_mut().unwrap().camera.lighting.ambient = 0.0;
+    s.meshes.push(quad("lit", -3.0, 1.5));
+    let mut sample = |frame: &SceneRenderFrame| -> anyhow::Result<[u8; 4]> {
+        renderer.render_scene(frame)?;
+        Ok(renderer.read_rgba()?.as_chunks::<4>().0[32 * 64 + 32])
+    };
+    let direct = sample(&s)?;
+    assert!(direct[0] > 50);
+    s.meshes[0].occlusion_texture = Some(texel([0, 255, 255, 255]));
+    assert_eq!(sample(&s)?, direct);
+    s.lights.clear();
+    assert_eq!(sample(&s)?, [0, 0, 0, 255]);
+    s.meshes[0].material.emissive = [1.0; 3];
+    s.meshes[0].emissive_texture = Some(texel([128, 32, 0, 255]));
+    let glow = sample(&s)?;
+    assert!(
+        glow[0].abs_diff(128) <= 1 && glow[1].abs_diff(32) <= 1 && glow[2] == 0,
+        "{glow:?}"
+    );
+    s.meshes[0].emissive_texture = Some(texel([0, 0, 255, 0]));
+    assert_eq!(sample(&s)?, [0, 0, 255, 255]);
     Ok(())
 }

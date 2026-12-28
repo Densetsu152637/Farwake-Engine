@@ -1,0 +1,86 @@
+{
+  "acceptance": [
+    {
+      "text": "Does a loopback test show a single call turning a join code into a connected relayed QUIC session over which existing session voice is received?",
+      "done": false,
+      "origin": "net-lobby-connect"
+    },
+    {
+      "text": "Do tests show unknown and expired join codes refused with typed errors and repeated guesses rate-limited?",
+      "done": false,
+      "origin": "net-lobby-connect"
+    },
+    {
+      "text": "Do tests show quick join retrying on a full-lobby race and never choosing a private lobby, which remains joinable by code?",
+      "done": false,
+      "origin": "net-lobby-connect"
+    },
+    {
+      "text": "Do tests show per-member attributes reaching all members live within size limits, and a non-member write and a write to another member's attributes each refused?",
+      "done": false,
+      "origin": "net-lobby-connect"
+    },
+    {
+      "text": "Do tests show lobby channel messages and direct messages under length and rate limits reaching only intended recipients, with per-user mute, a server-set sender identity and structured errors for spoofed, malformed and oversized messages?",
+      "done": false,
+      "origin": "net-lobby-connect"
+    },
+    {
+      "text": "Does a test show LAN discovery finding an opted-in host?",
+      "done": false,
+      "origin": "net-lobby-connect"
+    },
+    {
+      "text": "Does a test show region probes over a region list producing the latency list a ticket accepts, with match placement and relay selection both using the lowest-latency acceptable region?",
+      "done": false,
+      "origin": "net-lobby-connect"
+    },
+    {
+      "text": "Do tests show LAN replies no larger than the request, rate-limited per source, limited to the local subnet, and malformed datagrams dropped?",
+      "done": false,
+      "origin": "net-lobby-connect"
+    },
+    {
+      "text": "Does a test of a default configuration show LAN advertising and chat off?",
+      "done": false,
+      "origin": "net-lobby-connect"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "net-online-identity"
+  ],
+  "forest": "F-net-lobby-connect",
+  "group": "net",
+  "id": "net-lobby-connect",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes net-009, net-074, net-075, net-078, net-084, net-121, plt-091. Expects: A real multi-network setup for field checks of relay and LAN behaviour; tests use loopback. Put chat and discovery size and rate limits in OnlineLimits (limits.rs). Registration lines allowed in: crates/engine-online/src/lib.rs.",
+  "paths": [
+    "crates/engine-net-nat/src",
+    "crates/engine-online/src/client.rs",
+    "crates/engine-online/src/config.rs",
+    "crates/engine-online/src/limiter.rs",
+    "crates/engine-online/src/lobby",
+    "crates/engine-online/src/lobby.rs",
+    "crates/engine-online/src/matchmaking.rs",
+    "crates/engine-online/src/protocol",
+    "crates/engine-online/src/protocol.rs",
+    "crates/engine-online/src/service",
+    "crates/engine-online/src/token.rs",
+    "docs/online-services.md",
+    "crates/engine-online/src/service.rs",
+    "crates/engine-online/src/limits.rs",
+    "crates/engine-online/src/bin/engine-online-server.rs",
+    "crates/engine-online/src/relay.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "New untrusted messages, UDP broadcast and relay credentials. Adds authentication and untrusted network input to a server.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add one-call join codes, quick join, member data, chat, LAN discovery and region probes",
+  "tree": "net-lobby-connect"
+}

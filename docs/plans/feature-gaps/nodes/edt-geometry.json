@@ -1,0 +1,72 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "edt-geometry",
+      "text": "Do unit tests generate box, sphere, cylinder, plane, stairs and arch meshes with valid normals and UVs from parameters?"
+    },
+    {
+      "done": false,
+      "origin": "edt-geometry",
+      "text": "Does an editor harness test create each of box, sphere, cylinder, plane, stairs and arch in the editor with adjusted parameters, each as one undo step?"
+    },
+    {
+      "done": false,
+      "origin": "edt-geometry",
+      "text": "Does an editor harness test draw a polygon outline and a path and turn each into extruded solid geometry, each as one undo step?"
+    },
+    {
+      "done": false,
+      "origin": "edt-geometry",
+      "text": "Does an editor harness test move and rotate the blockout grid and push and pull cells on it, each as one undo step?"
+    },
+    {
+      "done": false,
+      "origin": "edt-geometry",
+      "text": "Do editor controller tests show merge, mirror, array and align on selected objects giving the expected transforms or merged mesh, each undoable?"
+    },
+    {
+      "done": false,
+      "origin": "edt-geometry",
+      "text": "Does a test in crates/engine build and modify a mesh at runtime through engine::mesh_edit?"
+    },
+    {
+      "done": false,
+      "origin": "edt-geometry",
+      "text": "Does an editor test save a generated mesh and an extruded mesh as assets and reload both unchanged?"
+    },
+    {
+      "done": false,
+      "origin": "edt-geometry",
+      "text": "Do tests show over-limit vertex counts, non-finite parameters and self-intersecting outlines each rejected with an error, and an existing asset file never overwritten?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "edt-shell-registries"
+  ],
+  "forest": "F-edt-geometry",
+  "group": "edt",
+  "id": "edt-geometry",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Priority high. Closes edt-083, edt-074, edt-075, edt-076, edt-082. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/viewport.rs; these are not path conflicts. This node owns the primitive generators. Expose them through crates/engine-project-core/src/rendering3d/geometry.rs, which geo-mesh-geometry calls. Generated and extruded meshes are saved and registered as mesh assets by a new SceneDocument method in document/geometry.rs, following document/graph.rs, because no EditOperation adds an asset. Registration lines allowed in: crates/engine-editor/Cargo.toml, crates/engine-project-core/Cargo.toml and crates/engine/Cargo.toml (engine-mesh-edit dependency lines), crates/engine/src/lib.rs, crates/engine-project-core/src/rendering3d.rs, crates/engine-project/src/document.rs, crates/engine-editor/src/controller.rs. The merger owns Cargo.lock: it is not a path of this node, and this node does not commit it. This node makes the parametric shape create command; geo-mesh-geometry's create command for box, sphere, cylinder and plane calls it and adds no second one.",
+  "paths": [
+    "Cargo.toml",
+    "crates/engine-editor/src/controller/geometry.rs",
+    "crates/engine-editor/src/portable/viewport/geometry.rs",
+    "crates/engine-mesh-edit",
+    "crates/engine-project-core/src/rendering3d/geometry.rs",
+    "crates/engine-project/src/document/geometry.rs",
+    "crates/engine/tests/mesh_edit.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Adds editor commands that write mesh asset files and a public library that takes script and game input.",
+  "size": "large",
+  "status": "pending",
+  "title": "Add a mesh editing library with parametric shapes, draw-and-extrude and grid blockout tools",
+  "tree": "edt-geometry"
+}
