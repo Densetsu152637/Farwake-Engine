@@ -5,6 +5,11 @@ use engine_render_pipeline::{names as engine_names, particles::ParticleBudget};
 use engine_water::{ExclusionBox, WaterEffects};
 use glam::Vec4;
 
+#[path = "refraction_optics.rs"]
+mod optics;
+#[path = "refraction_visibility.rs"]
+mod visibility;
+
 const ROW: u32 = SIZE[1] / 2;
 const LEFT: u32 = SIZE[0] / 2 - 32;
 const RIGHT: u32 = SIZE[0] / 2 + 32;

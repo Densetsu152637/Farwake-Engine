@@ -179,3 +179,70 @@ fn surface_and_deep_foam_show_persist_and_decay() -> Result<()> {
     assert!(deep_later > clear && deep_later < deep_fresh);
     Ok(())
 }
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn deep_foam_requires_an_unobstructed_water_path() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let mut body = surface(lake(20.0), Waves::Flat, 0.0);
+    body.shoreline.foam_depth = 0.01;
+    body.optics.foam_intensity = 1.0;
+    body.optics.absorption = [0.0; 3];
+    let mut foam = field(InteractionSettings {
+        foam_sources: vec![FoamSource {
+            radius: 6.0,
+            rate: 3.0,
+            deep: 1.0,
+            ..Default::default()
+        }],
+        deep_foam_depth: 1.0,
+        ..settings()
+    });
+    for _ in 0..30 {
+        foam.step(1.0 / 30.0, |_| 0.0);
+    }
+    let foam = Arc::new(foam);
+    let v = view(Vec3::new(0.0, 10.0, 12.0), Vec3::ZERO)?;
+    for (y, dry, visible) in [
+        (-0.25, false, false),
+        (-3.0, false, true),
+        (-3.0, true, false),
+    ] {
+        let floor = quad(
+            &r.gpu,
+            [
+                Vec3::new(-20.0, y, 20.0),
+                Vec3::new(20.0, y, 20.0),
+                Vec3::new(20.0, y, -20.0),
+                Vec3::new(-20.0, y, -20.0),
+            ],
+        )?;
+        let meshes = [unlit("bottom", &floor, [0.0, 0.0, 0.0, 1.0])];
+        let mut intensity = |enabled: bool| -> Result<f32> {
+            let world = with_effects(
+                world_with(body.clone(), 20.0, 64),
+                WaterEffects {
+                    interaction: enabled.then(|| foam.clone()),
+                    exclusions: if dry {
+                        vec![engine_water::ExclusionBox {
+                            box_from_water: Mat4::from_translation(Vec3::Y),
+                            half_extent: Vec3::new(6.0, 0.3, 6.0),
+                        }]
+                    } else {
+                        vec![]
+                    },
+                    ..Default::default()
+                },
+            );
+            let (pixels, _) = r.render(&v, &meshes, Some(&world))?;
+            Ok(luminance(pixel(&pixels, 80, 60)))
+        };
+        let gain = intensity(true)? - intensity(false)?;
+        if visible {
+            assert!(gain > 0.1, "deep foam gain {gain}");
+        } else {
+            assert!(gain.abs() < 0.005, "floor y={y} excluded={dry} gain={gain}");
+        }
+    }
+    Ok(())
+}
