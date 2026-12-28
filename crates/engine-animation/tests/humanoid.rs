@@ -140,7 +140,7 @@ fn explicit_foot_target_does_not_plant_or_lower_the_pelvis() {
                {"name":"lift","type":"float","default":1}]),
     ))
     .unwrap();
-    let stair = surface(|x| if x < 0. { -0.15 } else { 0.1 }, Vec3::Y);
+    let stair = surface(|x| if x < 0. { -0.15 } else { 0. }, Vec3::Y);
     player
         .update_in_world(0.1, Mat4::IDENTITY, Some(&stair))
         .unwrap();
@@ -149,7 +149,8 @@ fn explicit_foot_target_does_not_plant_or_lower_the_pelvis() {
     player
         .set_parameters(&BTreeMap::from([("lift".into(), json!(0.))]))
         .unwrap();
-    let level = surface(|_| 0.1, Vec3::Y);
+    // The ankle is ten centimetres above the surface in this rig's rest pose.
+    let level = surface(|_| 0., Vec3::Y);
     player
         .update_in_world(0.1, Mat4::IDENTITY, Some(&level))
         .unwrap();

@@ -176,10 +176,16 @@ fn at(p: [f32; 3], q: [f32; 2]) -> bool {
 }
 
 pub(super) fn move_tree(target: Value) -> Value {
+    // Stay at the destination after the first success. A completed root would
+    // request another path on its next tick and hide a broken initial route.
     json!({"version":1,"kind":"behavior_tree","variables":[],
         "nodes":[{"id":"root","node_type":"root"},
-                 {"id":"move","node_type":"move_to","params":{"target":target}}],
-        "edges":[{"from":{"node":"root","port":"child"},"to":{"node":"move","port":"parent"}}]})
+                 {"id":"trip","node_type":"sequence","params":{}},
+                 {"id":"move","node_type":"move_to","params":{"target":target}},
+                 {"id":"hold","node_type":"wait","params":{"seconds":100.0}}],
+        "edges":[{"from":{"node":"root","port":"child"},"to":{"node":"trip","port":"parent"}},
+                 {"from":{"node":"trip","port":"children"},"to":{"node":"move","port":"parent"}},
+                 {"from":{"node":"trip","port":"children"},"to":{"node":"hold","port":"parent"}}]})
 }
 
 // Only a behavior tree requests the move. The component starts without a route.
@@ -230,6 +236,7 @@ fn move_to_and_path_queries_cross_an_authored_off_mesh_link() {
     }
     assert!(at(pos(&runtime, "a"), [9., 5.]), "{:?}", pos(&runtime, "a"));
     assert_eq!(count(&runtime, "navigation.link_entered"), 1);
+    assert_eq!(count(&runtime, "navigation.arrived"), 1);
     assert_eq!(count(&runtime, "navigation.link_exited"), 1);
     change::<OffMeshLink>(&mut runtime, "link", |l| l.enabled = false);
     tick(&mut runtime);
@@ -548,32 +555,51 @@ fn origin_rebase_keeps_link_and_carving_in_absolute_mesh_space() {
 
 #[test]
 fn an_invalidated_path_that_exceeds_the_agent_budget_stops_and_reports_once() {
-    let dir = plain(
-        OPEN,
-        vec![
-            agent(
-                "walker",
-                [1., 0., 5.],
-                go([9., 0., 5.], json!({"query":{"max_points":2}})),
+    for (avoidance, controlled) in [(false, false), (true, false), (false, true)] {
+        let mut walker = agent(
+            "walker",
+            [1., if controlled { 1. } else { 0. }, 5.],
+            go(
+                [9., 0., 5.],
+                json!({"avoidance":avoidance,"query":{"max_points":2}}),
             ),
-            one(
-                "block",
-                [5., 0., 5.],
-                "engine.NavigationObstacle",
-                json!({"navmesh":"nav","half_extents":[0.5,1,2],"enabled":false}),
-            ),
-        ],
-    );
-    let mut runtime = start(&dir);
-    tick(&mut runtime);
-    let before = pos(&runtime, "walker");
-    assert!(before[0] > 1.);
-    change::<NavigationObstacle>(&mut runtime, "block", |o| o.enabled = true);
-    for _ in 0..20 {
+        );
+        let mut entities = vec![one(
+            "block",
+            [5., 0., 5.],
+            "engine.NavigationObstacle",
+            json!({"navmesh":"nav","half_extents":[0.5,1,2],"enabled":false}),
+        )];
+        if controlled {
+            let custom = &mut walker["components"]["custom"];
+            custom["engine.CharacterController3D"] = json!({"version":1,"data":{}});
+            custom["engine.PhysicsBody3D"] = json!({"version":1,"data":{
+                "motion":"kinematic","shape":"capsule","radius":0.3,"half_height":0.5}});
+            entities.push(one(
+                "physics",
+                [0.; 3],
+                "engine.PhysicsSettings",
+                json!({"gravity_3d":[0,0,0]}),
+            ));
+        }
+        entities.push(walker);
+        let dir = plain(OPEN, entities);
+        let mut runtime = start(&dir);
         tick(&mut runtime);
+        let before = pos(&runtime, "walker");
+        assert!(before[0] > 1.);
+        change::<NavigationObstacle>(&mut runtime, "block", |o| o.enabled = true);
+        for _ in 0..20 {
+            tick(&mut runtime);
+        }
+        assert_eq!(
+            pos(&runtime, "walker"),
+            before,
+            "avoidance={avoidance}, controlled={controlled}"
+        );
+        assert_eq!(count(&runtime, "navigation.failed"), 1);
+        assert_eq!(count(&runtime, "navigation.arrived"), 0);
     }
-    assert_eq!(pos(&runtime, "walker"), before);
-    assert_eq!(count(&runtime, "navigation.failed"), 1);
 }
 
 #[test]

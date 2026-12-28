@@ -339,7 +339,7 @@ fn polygon_corners_expose_the_baked_quads() {
 }
 
 #[test]
-fn overlapping_cost_volumes_rebuild_once_for_the_next_read() {
+fn overlapping_cost_volumes_keep_the_highest_cost_through_removal_and_clear() {
     let mesh = bake(&open()).unwrap();
     let mut overlay = NavOverlay::new(&mesh);
     let shape = DynamicShape::Box {
