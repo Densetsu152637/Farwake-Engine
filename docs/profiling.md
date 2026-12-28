@@ -166,10 +166,21 @@ wgpu's noop backend and fails when a count rises above the committed `BASELINE`:
   visible while limiting the effect of a single allocation spike.
 
 Both the timing report and the gate check each frame before combining the samples.
-Every scene must submit its full mesh count, issue geometry draws, report at least one
-instance per expected mesh in aggregate, and run all required features. The minimum
-fullscreen draw count is one for `instanced` and `lit-shadows`, and four for
-`screen-effects`. A single aborted or incomplete frame fails the run.
+Every scene must submit its full mesh count, issue geometry draws and run all
+required features. The instance total must match one opaque pass over all meshes
+plus every additional geometry pass. Both shadowed scenes require four sun
+cascades. They supply no visibility data, so each cascade draws every mesh on
+every frame without reusing the shadow atlas. The decal in `screen-effects` also
+requires a normals prepass, and SSR requires a surface-material pass.
+
+| Scene | Required geometry instances per frame | Minimum fullscreen draws |
+| --- | ---: | ---: |
+| `instanced` | 1,024 × 1 = 1,024 | 1 |
+| `lit-shadows` | 256 × 5 = 1,280 | 1 |
+| `screen-effects` | 16 × 7 = 112 | 4 |
+
+A single aborted or incomplete frame fails the run, even if its shadow draws
+alone account for more instances than the number of submitted meshes.
 
 The gate runs in `cargo test --workspace` without a graphics adapter. It fails if a
 counter stops working. To run the gate alone, use the following command.
