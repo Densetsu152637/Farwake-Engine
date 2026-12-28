@@ -18,6 +18,12 @@ impl TokenBucket {
             last_ms: now_ms,
         }
     }
+    /// True when the bucket has refilled completely, so forgetting it changes nothing.
+    pub(crate) fn is_full(&self, now_ms: u64) -> bool {
+        let elapsed = now_ms.saturating_sub(self.last_ms);
+        let refilled = elapsed.saturating_mul(self.per_second);
+        self.tokens.saturating_add(refilled) >= self.capacity
+    }
     /// Takes one token; false means the caller is over its rate.
     pub(crate) fn allow(&mut self, now_ms: u64) -> bool {
         let elapsed = now_ms.saturating_sub(self.last_ms);

@@ -176,8 +176,13 @@ impl LanResponder {
             return None;
         }
         if !self.sources.contains_key(&ip) && self.sources.len() >= MAX_SOURCES {
-            self.stats.rate_limited += 1;
-            return None;
+            // Make room by dropping sources whose allowance has refilled; forgetting those
+            // gives nobody a larger allowance. A table full of active sources still refuses.
+            self.sources.retain(|_, bucket| !bucket.is_full(now_ms));
+            if self.sources.len() >= MAX_SOURCES {
+                self.stats.rate_limited += 1;
+                return None;
+            }
         }
         let (per_second, burst) = (self.per_second, self.burst);
         if !self
@@ -402,5 +407,19 @@ mod tests {
             assert!(host.answer(bad, from([127, 0, 0, 4]), 0).is_none());
         }
         assert_eq!(host.stats().malformed, 5);
+    }
+
+    #[test]
+    fn a_full_source_table_makes_room_once_older_sources_are_idle() {
+        let mut host = responder();
+        for i in 0..MAX_SOURCES {
+            let ip = [127, 0, (i / 256) as u8, (i % 256) as u8];
+            assert!(host.answer(&probe(), from(ip), 0).is_some(), "{i}");
+        }
+        let new = from([127, 1, 0, 0]);
+        // While every tracked source is still active the table stays bounded.
+        assert!(host.answer(&probe(), new, 0).is_none());
+        assert_eq!(host.stats().rate_limited, 1);
+        assert!(host.answer(&probe(), new, 60_000).is_some());
     }
 }

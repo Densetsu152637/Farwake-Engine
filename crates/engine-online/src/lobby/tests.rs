@@ -782,3 +782,48 @@ fn quick_join_skips_a_session_that_filled_up_and_never_picks_a_private_one() {
         Ok(private)
     );
 }
+
+#[test]
+fn quick_join_moves_past_a_session_that_removed_the_player_but_not_past_a_restriction() {
+    use super::quickjoin::{QuickJoin, QuickJoinStep};
+    use crate::protocol::ErrorCode;
+    let mut l = lobby();
+    for p in 1..=2 {
+        l.create(&actor(p, &format!("p{p}")), &spec("open", false, 4))
+            .unwrap();
+    }
+    let (sessions, next) = l.list(&SessionFilter::default(), None, 25);
+    let ids: Vec<SessionId> = sessions.iter().map(|s| s.id).collect();
+    let join = |id| {
+        QuickJoinStep::Send(ClientBody::JoinSession {
+            target: by_id(id),
+            candidates: None,
+        })
+    };
+    let refused = |message: &str| ServerBody::Error {
+        code: ErrorCode::Forbidden,
+        message: message.into(),
+    };
+    let mut quick = QuickJoin::new(SessionFilter::default());
+    assert_eq!(
+        quick.on_response(ServerBody::SessionList { sessions, next }),
+        join(ids[0])
+    );
+    assert_eq!(
+        quick.on_response(refused("removed from this session")),
+        join(ids[1])
+    );
+    assert_eq!(
+        quick.on_response(refused("restricted: cheating")),
+        QuickJoinStep::Failed {
+            code: ErrorCode::Forbidden,
+            message: "restricted: cheating".into(),
+        }
+    );
+    // The same words answering a list request are no join refusal.
+    let mut quick = QuickJoin::new(SessionFilter::default());
+    assert!(matches!(
+        quick.on_response(refused("removed from this session")),
+        QuickJoinStep::Failed { .. }
+    ));
+}

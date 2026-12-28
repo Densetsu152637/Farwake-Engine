@@ -1,5 +1,6 @@
 //! Sign-in, sanctions, deletion, limits and chat through the whole sans-IO service.
 use super::*;
+use crate::{CertificateBinding, OnlineServer};
 use crate::{
     protocol::{Blob, ChatTarget, CreateSession, Credential, JoinTarget, SessionView, TicketSpec},
     token::{
@@ -7,7 +8,11 @@ use crate::{
         provider::testing::{Es256Issuer, SECRET, claims, custom, hs256, openid},
     },
 };
-use std::path::PathBuf;
+use engine_network::{
+    Delivery, Lane, LinkEvent, LinkStats, MessageEndpoint, PollBudget, TransportKind,
+    TransportSecurity,
+};
+use std::{net::SocketAddr, path::PathBuf, sync::Mutex};
 
 const UNIX: u64 = 1_800_000_000;
 
@@ -376,14 +381,57 @@ fn deletion_needs_the_identitys_own_credential_and_keeps_its_ban() {
     assert_eq!(error_of(&answer).0, ErrorCode::Forbidden);
 }
 
+/// A directory the test keeps a handle on while the service owns it.
+#[derive(Clone)]
+struct SharedDirectory(Arc<Mutex<InMemoryDirectory>>);
+impl PlayerDirectory for SharedDirectory {
+    fn rating(&self, subject: &str) -> Option<i32> {
+        self.0.lock().unwrap().rating(subject)
+    }
+    fn is_banned(&self, subject: &str) -> bool {
+        self.0.lock().unwrap().is_banned(subject)
+    }
+    fn forget(&mut self, subject: &str) {
+        self.0.lock().unwrap().forget(subject);
+    }
+}
+
 #[test]
 fn deletion_removes_player_data() {
-    let mut directory = InMemoryDirectory::new(4);
-    assert!(directory.set_rating("p", 1200));
-    assert!(directory.ban("p"));
-    directory.forget("p");
-    assert_eq!(directory.rating("p"), None);
-    assert!(directory.is_banned("p"));
+    let dir = Dir::new("delete-data");
+    let directory = SharedDirectory(Arc::new(Mutex::new(InMemoryDirectory::new(4))));
+    let accounts = Accounts::open(
+        guests(),
+        Some(dir.file("identities.json")),
+        SanctionStore::open(dir.file("sanctions.json")).unwrap(),
+    )
+    .unwrap();
+    let mut sim = Sim::with_service(
+        plain_service(&key(), ServiceConfig::default())
+            .with_accounts(accounts)
+            .with_directory(Box::new(directory.clone())),
+    );
+    let victim = sim.login(1, guest(1));
+    sim.login(2, guest(2));
+    {
+        let mut data = directory.0.lock().unwrap();
+        assert!(data.set_rating(&victim, 1200));
+        assert!(data.ban(&victim));
+    }
+    let delete = |byte| ClientBody::DeleteAccount {
+        subject: victim.clone(),
+        credential: guest(byte),
+    };
+    let answer = sim.request(2, delete(2));
+    assert_eq!(error_of(&answer).0, ErrorCode::Forbidden);
+    assert_eq!(directory.rating(&victim), Some(1200));
+    let answer = sim.request(1, delete(1));
+    assert!(
+        matches!(answer, ServerBody::AccountDeleted { .. }),
+        "{answer:?}"
+    );
+    assert_eq!(directory.rating(&victim), None);
+    assert!(directory.is_banned(&victim));
 }
 
 #[test]
@@ -648,4 +696,104 @@ fn unknown_and_expired_join_codes_are_typed_and_guessing_is_rate_limited() {
     }
     let answer = sim.request(2, by_code("BBBBBBBBBBBBBBBB"));
     assert_eq!(error_of(&answer).0, ErrorCode::RateLimited);
+}
+
+/// A transport that hands the driver scripted events and names each peer's address.
+#[derive(Default)]
+struct Stub {
+    events: Vec<LinkEvent>,
+    sent: Vec<(PeerId, Vec<u8>)>,
+}
+impl MessageEndpoint for Stub {
+    fn transport(&self) -> TransportKind {
+        TransportKind::Tcp
+    }
+    fn security(&self) -> TransportSecurity {
+        TransportSecurity::MutualTls13
+    }
+    fn connected_peers(&self) -> Vec<PeerId> {
+        Vec::new()
+    }
+    fn max_payload(&self, _: PeerId, _: Delivery) -> Option<usize> {
+        None
+    }
+    fn send(
+        &mut self,
+        peer: PeerId,
+        _: Lane,
+        _: Delivery,
+        payload: &[u8],
+    ) -> engine_network::Result<()> {
+        self.sent.push((peer, payload.to_vec()));
+        Ok(())
+    }
+    fn poll(&mut self, _: PollBudget) -> engine_network::Result<Vec<LinkEvent>> {
+        Ok(std::mem::take(&mut self.events))
+    }
+    fn stats(&self, _: PeerId) -> Option<LinkStats> {
+        None
+    }
+    fn peer_address(&self, peer: PeerId) -> Option<SocketAddr> {
+        let last = if peer == 2 { 2 } else { 1 };
+        Some(SocketAddr::from(([10, 0, 0, last], 4000)))
+    }
+    fn disconnect(&mut self, _: PeerId) -> bool {
+        true
+    }
+}
+
+#[test]
+fn the_driver_limits_sign_in_by_the_address_its_transport_reports() {
+    let dir = Dir::new("driver-rate");
+    let policy = SignInPolicy {
+        anonymous: true,
+        attempts_per_address: 1,
+        ..SignInPolicy::default()
+    };
+    let accounts = Accounts::open(
+        policy,
+        Some(dir.file("identities.json")),
+        SanctionStore::open(dir.file("sanctions.json")).unwrap(),
+    )
+    .unwrap();
+    let service = plain_service(&key(), ServiceConfig::default()).with_accounts(accounts);
+    let binding = CertificateBinding::new(8, std::time::Duration::from_secs(30));
+    let authorize = binding.authorize_verified();
+    let mut server = OnlineServer::new(Stub::default(), service, binding);
+    let now = Now {
+        mono_ms: 1_000,
+        unix_secs: UNIX,
+    };
+    let mut sign_in = |peer: PeerId| {
+        let cert = engine_network::CertificateDer::from(peer.to_be_bytes().to_vec());
+        assert!(authorize(peer, &[cert]));
+        let envelope = ClientEnvelope {
+            v: PROTOCOL_VERSION,
+            id: 1,
+            body: ClientBody::SignIn {
+                credential: guest(1),
+            },
+        };
+        server.endpoint_mut().events = vec![
+            LinkEvent::Connected(peer),
+            LinkEvent::Message {
+                peer,
+                lane: Lane::SESSION,
+                delivery: Delivery::ReliableOrdered,
+                payload: envelope.encode(&OnlineLimits::default()).unwrap(),
+            },
+        ];
+        server.poll_at(now).unwrap();
+        let (_, payload) = std::mem::take(&mut server.endpoint_mut().sent)
+            .into_iter()
+            .find(|(to, _)| *to == peer)
+            .expect("an answer");
+        ServerEnvelope::decode(&payload, &OnlineLimits::default())
+            .unwrap()
+            .body
+    };
+    // Two addresses have an allowance each; the third peer shares the first one's.
+    assert!(matches!(sign_in(1), ServerBody::SignedIn { .. }));
+    assert!(matches!(sign_in(2), ServerBody::SignedIn { .. }));
+    assert_eq!(error_of(&sign_in(3)).0, ErrorCode::RateLimited);
 }

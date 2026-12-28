@@ -27,6 +27,8 @@ subtle = "=2.6.1"
 zeroize = "=1.9.1"
 
 [dev-dependencies]
+# Session voice over a relayed join (lobby::connect tests).
+engine-net-voice = { path = "../engine-net-voice" }
 rcgen = { version = "=0.14.10", default-features = false, features = ["ring", "crypto"] }
 
 [lints]

@@ -84,7 +84,9 @@ Since roadmap node `prf-dx12-startup` the built-in passes of `ScenePipeline::new
 of one `add_features` call, and the pipelines of the mesh, terrain, foliage and water paths
 are created on several threads, each in the error scopes of its own thread, so a rejected
 shader is still reported against its feature. The compiler therefore works on several shaders
-at once. A feature's `prepare` must not rely on another feature's `prepare` having run.
+at once. A feature's `prepare` must not rely on another feature's `prepare` having run. On the
+GL backend all of this runs on the calling thread: wgpu takes one context lock for every GL call
+and panics when a thread waits about a second for it, which compiling on many threads can cause.
 
 The time to the first lit frame is measured with
 
