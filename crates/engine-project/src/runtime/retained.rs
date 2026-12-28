@@ -659,10 +659,13 @@ impl Runtime {
 
 /// Whether the `Transform` or `Parent` of any ancestor, starting at the parent named `name`,
 /// changed (or the chain is broken, which resolving the child reports).
-fn ancestors_changed(world: &World, name: &str, newer: &impl Fn(Tick) -> bool) -> bool {
-    let mut name = name.to_owned();
+fn ancestors_changed<'w>(
+    world: &'w World,
+    mut name: &'w str,
+    newer: &impl Fn(Tick) -> bool,
+) -> bool {
     for _ in 0..257 {
-        let Some(parent) = crate::services::find_entity(world, &name) else {
+        let Some(parent) = crate::services::find_entity(world, name) else {
             return true;
         };
         let Ok(parent) = world.get_entity(parent) else {
@@ -680,7 +683,7 @@ fn ancestors_changed(world: &World, name: &str, newer: &impl Fn(Tick) -> bool) -
                 if newer(next.last_changed()) {
                     return true;
                 }
-                name = next.0.clone();
+                name = &next.into_inner().0;
             }
         }
     }

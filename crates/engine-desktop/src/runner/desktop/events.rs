@@ -50,9 +50,9 @@ impl DesktopRunner {
         self.access = Some(AccessBridge::new(event_loop, &window));
         let in_place = self.open_surface(window, &frame)?;
         // Re-extract after readiness so the first presented frame can use SDF.
-        let mut frame = self.runtime.extract_scene_frame()?;
-        self.history.record(
-            frame.sprites.clone(),
+        let mut frame = self.extract_scene()?;
+        self.history.record_scene(
+            frame.clone(),
             self.runtime.scene_revision(),
             self.runtime.app().world(),
         )?;
@@ -151,6 +151,7 @@ impl ApplicationHandler for DesktopRunner {
             }
             self.present_skipped = false;
             self.history.reset_motion();
+            self.history.invalidate_scene();
             self.pacer.reset();
             self.timing.skipped();
             self.last_frame = Instant::now();
@@ -225,6 +226,7 @@ impl ApplicationHandler for DesktopRunner {
                 Ok(())
             }
             WindowEvent::Resized(size) => {
+                self.history.invalidate_scene();
                 if size.width == 0
                     || size.height == 0
                     || self.surface.as_ref().is_some_and(Host::is_suspended)

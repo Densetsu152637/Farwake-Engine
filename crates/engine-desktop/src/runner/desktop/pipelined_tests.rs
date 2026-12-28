@@ -14,11 +14,11 @@ use crate::{
 use anyhow::{Result, ensure};
 use engine_core::{RuntimeControl, Stage, Time, bevy_ecs::prelude::*};
 use engine_project::{
-    ActionFrame, EventBinding, EventBindings, EventSchedule, HostService, Project, Runtime,
-    ScheduledEvent, Transform,
+    ActionFrame, EventBinding, EventBindings, EventSchedule, GeometryOverride, HostService,
+    MeshRenderer, Project, Runtime, ScheduledEvent, Transform,
     particles::ParticleFrame,
     register_event_handler,
-    rendering3d::SceneRenderFrame,
+    rendering3d::{Camera3D, SceneRenderFrame, UpscalerControl, UpscalerSettings},
     ui_tree::{UiGpuFeature, UiGpuQueue},
 };
 use std::{
@@ -51,6 +51,9 @@ struct Events {
     particles: Vec<u64>,
     /// Horizontal position of the sprite in every presented scene.
     drawn: Vec<f32>,
+    /// Horizontal position and yaw of the 3D camera and of the first mesh in every presented
+    /// 3D scene.
+    poses: Vec<[f32; 4]>,
     modes: Vec<crate::PresentModeSetting>,
     resizes: Vec<[u32; 2]>,
     /// The end of presents, and the steps of ending a run.
@@ -120,6 +123,10 @@ impl Presenter for Fake {
         if let Some((draw, motion)) = sprite.and_then(|draw| Some((draw, draw.motion?))) {
             let x = motion.position[0] + draw.offset[0];
             self.trace.edit(|events| events.drawn.push(x));
+        }
+        if let (Some(camera), Some(mesh)) = (&scene.camera3d, scene.meshes.first()) {
+            self.trace
+                .edit(|events| events.poses.push(pose_of(&camera.world, &mesh.model)));
         }
         let presented = (self.present)(world)?;
         self.trace.step("presented");
@@ -433,6 +440,148 @@ fn motion_advances_evenly_when_only_every_second_redraw_runs_a_tick() {
     assert_eq!(drawn, [1.0, 1.0, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0]);
 }
 
+fn pose_of(camera: &[[f32; 4]; 4], mesh: &[[f32; 4]; 4]) -> [f32; 4] {
+    let yaw = |m: &[[f32; 4]; 4]| m[2][0].atan2(m[2][2]);
+    [camera[3][0], yaw(camera), mesh[3][0], yaw(mesh)]
+}
+
+/// A turned and moved pose: one unit and 0.2 radians per tick.
+fn pose_at(tick: f32) -> Transform {
+    let half = tick * 0.1;
+    Transform {
+        position: [tick, 0.0, 0.0],
+        rotation: [0.0, half.sin(), 0.0, half.cos()],
+        ..Transform::default()
+    }
+}
+
+/// A runner whose scene has a 3D camera and one mesh, both at the pose of tick 0.
+fn runner_3d(ticks: u64, trace: &Trace) -> (DesktopRunner, [Entity; 2]) {
+    let mut entities = None;
+    let runner = runner(ticks, trace, |runtime, _| {
+        let texture = engine_project::content::Texture {
+            width: 1,
+            height: 1,
+            pixels: vec![255; 4],
+        };
+        let mesh = engine_project::content::sprite_quad(
+            [0.0; 3],
+            [1.0; 2],
+            [0.5; 2],
+            [0, 0, 1, 1],
+            &texture,
+            [1.0; 4],
+        )
+        .unwrap();
+        // Only the poses matter here, not what the camera sees.
+        runtime.set_frustum_culling(false);
+        let world = runtime.app_mut().world_mut();
+        let camera = world.spawn((Camera3D::default(), pose_at(0.0))).id();
+        let renderer = MeshRenderer {
+            version: 1,
+            mesh: "quad".into(),
+            texture: None,
+        };
+        let mesh = world
+            .spawn((renderer, GeometryOverride(Arc::new(mesh)), pose_at(0.0)))
+            .id();
+        entities = Some([camera, mesh]);
+    });
+    (runner, entities.unwrap())
+}
+
+fn move_to(runner: &mut DesktopRunner, entities: [Entity; 2], tick: f32) {
+    let world = runner.runtime.app_mut().world_mut();
+    for entity in entities {
+        *world.get_mut::<Transform>(entity).unwrap() = pose_at(tick);
+    }
+}
+
+fn close(a: [f32; 4], b: [f32; 4]) {
+    assert!(
+        a.iter().zip(&b).all(|(a, b)| (a - b).abs() < 1e-4),
+        "{a:?} != {b:?}"
+    );
+}
+
+#[test]
+fn a_120_hz_display_gets_distinct_3d_poses_and_extracts_only_after_ticks() {
+    let trace = Trace::default();
+    let (mut runner, entities) = runner_3d(100, &trace);
+    attach(&mut runner, &trace, GENEROUS, |_| shown(), || {});
+    let mut pacer = FramePacer::new(FIXED_DELTA);
+    for _ in 0..10 {
+        let step = pacer.advance(FIXED_DELTA / 2.0);
+        if step.ticks > 0 {
+            let tick = (runner.ticks + 1) as f32;
+            move_to(&mut runner, entities, tick);
+        }
+        assert!(!redraw_step(&mut runner, step).unwrap());
+    }
+    // Five of the ten redraws ran a tick.
+    assert_eq!(runner.scene_extractions, 5);
+    runner.finish(Ok(())).unwrap();
+    let poses = trace.edit(|events| events.poses.clone());
+    let times = [1.0, 1.0, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0];
+    assert_eq!(poses.len(), times.len());
+    // Consecutive presented poses are half a tick apart, which is what a renderer takes
+    // its motion vectors from.
+    for (pose, time) in poses.into_iter().zip(times) {
+        close(pose, [time, time * 0.2, time, time * 0.2]);
+    }
+}
+
+#[test]
+fn in_place_redraws_blend_3d_poses_and_reextract_only_after_a_change() {
+    let trace = Trace::default();
+    let (mut runner, entities) = runner_3d(100, &trace);
+    for tick in [1.0, 2.0] {
+        move_to(&mut runner, entities, tick);
+        runner.tick(640, 360).unwrap();
+        runner.record_frame().unwrap();
+    }
+    assert_eq!(runner.scene_extractions, 2);
+    let present = |runner: &mut DesktopRunner, alpha| {
+        let (scene, _) = runner.compose_scene(alpha).unwrap().unwrap();
+        let camera = scene.camera3d.unwrap();
+        (
+            pose_of(&camera.world, &scene.meshes[0].model),
+            camera.camera,
+        )
+    };
+    close(present(&mut runner, 0.25).0, [1.25, 0.25, 1.25, 0.25]);
+    close(present(&mut runner, 0.5).0, [1.5, 0.3, 1.5, 0.3]);
+    assert_eq!(runner.scene_extractions, 2);
+
+    // An upscaler override made while no tick runs shows at once.
+    let settings = UpscalerSettings::default();
+    runner
+        .runtime
+        .app_mut()
+        .world_mut()
+        .get_resource_or_init::<UpscalerControl>()
+        .override_settings = Some(settings);
+    assert_eq!(present(&mut runner, 0.5).1.upscaler, settings);
+    assert_eq!(runner.scene_extractions, 3);
+
+    // So does a resize or resume.
+    runner.history.invalidate_scene();
+    present(&mut runner, 0.5);
+    assert_eq!(runner.scene_extractions, 4);
+
+    // A pause snaps to the current pose, without a tick either.
+    runner
+        .runtime
+        .app_mut()
+        .world_mut()
+        .insert_resource(crate::InterpolationPaused);
+    close(present(&mut runner, 0.5).0, [2.0, 0.4, 2.0, 0.4]);
+    assert_eq!(runner.scene_extractions, 5);
+    present(&mut runner, 0.75);
+    assert_eq!(runner.scene_extractions, 5);
+    runner.finish(Ok(())).unwrap();
+}
+
 #[test]
 fn a_presentation_keeps_its_own_ui_frame_and_overlaps_the_next_update() {
     // Ticks per redraw. A redraw without a tick has nothing to overlap, but its extraction
@@ -499,11 +648,16 @@ fn a_presentation_keeps_its_own_ui_frame_and_overlaps_the_next_update() {
             .zip(&sent)
             .all(|(seen, sent)| Arc::ptr_eq(seen, sent))
     );
-    assert!(
-        frames
-            .windows(2)
-            .all(|pair| !Arc::ptr_eq(&pair[0], &pair[1]))
-    );
+    // A redraw without a tick extracts nothing, so it keeps the UI frame of the one before;
+    // every redraw with a tick published a new one.
+    for (index, pair) in frames.windows(2).enumerate() {
+        assert_eq!(
+            Arc::ptr_eq(&pair[0], &pair[1]),
+            STEPS[index + 1] == 0,
+            "redraw {}",
+            index + 1
+        );
+    }
 }
 
 #[test]
