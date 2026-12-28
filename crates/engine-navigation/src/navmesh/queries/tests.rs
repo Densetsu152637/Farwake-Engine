@@ -1,0 +1,339 @@
+use crate::*;
+
+fn floor(input: &mut BakeInput, min: [f32; 2], max: [f32; 2]) {
+    let n = input.vertices.len() as u32;
+    input.vertices.extend([
+        [min[0], 0., min[1]],
+        [max[0], 0., min[1]],
+        [max[0], 0., max[1]],
+        [min[0], 0., max[1]],
+    ]);
+    input
+        .triangles
+        .extend([[n, n + 1, n + 2], [n, n + 2, n + 3]]);
+}
+fn input(floors: &[([f32; 2], [f32; 2])]) -> BakeInput {
+    let mut input = BakeInput {
+        vertices: vec![],
+        triangles: vec![],
+        obstacles: vec![],
+        settings: BakeSettings {
+            cell_size: 0.5,
+            agent_radius: 0.,
+            ..Default::default()
+        },
+    };
+    for (min, max) in floors {
+        floor(&mut input, *min, *max);
+    }
+    input
+}
+fn open() -> BakeInput {
+    input(&[([0., 0.], [10., 10.])])
+}
+fn islands() -> NavMesh {
+    bake(&input(&[([0., 0.], [4., 10.]), ([6., 0.], [10., 10.])])).unwrap()
+}
+fn with_area(input: &mut BakeInput, area: AreaDefinition, min: [f32; 2], max: [f32; 2]) {
+    if input.settings.areas.iter().all(|a| a.id != area.id) {
+        input.settings.areas.push(area);
+    }
+    input.settings.area_volumes.push(AreaVolume {
+        area: area.id,
+        min: [min[0], -1., min[1]],
+        max: [max[0], 1., max[1]],
+    });
+}
+fn area(id: u8, cost: f32, blocked: bool) -> AreaDefinition {
+    AreaDefinition { id, cost, blocked }
+}
+fn query() -> QuerySettings {
+    QuerySettings {
+        max_expansions: 65_536,
+        ..Default::default()
+    }
+}
+fn route(mesh: &NavMesh, filter: &NavFilter) -> NavPath {
+    mesh.find_route_filtered([1., 0., 5.], [9., 0., 5.], query(), None, filter, false)
+        .unwrap()
+        .route
+        .path
+}
+fn points(path: NavPath) -> Vec<[f32; 3]> {
+    match path {
+        NavPath::Reached { points, .. } => points,
+        other => panic!("{other:?}"),
+    }
+}
+fn max_z(points: &[[f32; 3]]) -> f32 {
+    points.iter().map(|p| p[2]).fold(f32::MIN, f32::max)
+}
+
+#[test]
+fn area_types_make_a_path_cheaper_dearer_and_blocked() {
+    let straight = points(route(&bake(&open()).unwrap(), &NavFilter::default()));
+    assert_eq!(straight, vec![[1., 0., 5.], [9., 0., 5.]]);
+
+    let mut cheap = open();
+    with_area(&mut cheap, area(1, 0.1, false), [0., 8.], [10., 9.]);
+    let path = points(route(&bake(&cheap).unwrap(), &NavFilter::default()));
+    assert!(max_z(&path) >= 7.99, "the cheap road is taken: {path:?}");
+
+    let mut dear = open();
+    with_area(&mut dear, area(2, 20., false), [4., 2.], [6., 8.]);
+    let path = points(route(&bake(&dear).unwrap(), &NavFilter::default()));
+    assert!(
+        path.iter().any(|p| p[2] <= 2.01 || p[2] >= 7.99),
+        "the dear area is walked around: {path:?}"
+    );
+
+    let mut shut = open();
+    with_area(&mut shut, area(3, 1., true), [4., 0.], [6., 10.]);
+    let mesh = bake(&shut).unwrap();
+    assert_eq!(route(&mesh, &NavFilter::default()), NavPath::Unreachable);
+    assert_eq!(
+        mesh.find_path([1., 0., 5.], [9., 0., 5.], query()).unwrap(),
+        NavPath::Unreachable
+    );
+    let include = NavFilter {
+        include: vec![3],
+        ..Default::default()
+    };
+    assert_eq!(points(route(&mesh, &include)), straight);
+}
+
+#[test]
+fn two_filters_take_different_routes_by_exclusion_and_cost_override() {
+    let mut input = open();
+    with_area(&mut input, area(1, 1., false), [4., 3.], [6., 7.]);
+    with_area(&mut input, area(2, 1., false), [0., 8.], [10., 9.]);
+    let mesh = bake(&input).unwrap();
+    let default = points(route(&mesh, &NavFilter::default()));
+    assert!(
+        default.iter().all(|p| (p[2] - 5.).abs() < 0.01),
+        "{default:?}"
+    );
+    let excluding = NavFilter {
+        exclude: vec![1],
+        ..Default::default()
+    };
+    let path = points(route(&mesh, &excluding));
+    assert!((6.99..7.99).contains(&max_z(&path)), "{path:?}");
+    let road = NavFilter {
+        costs: vec![AreaCost {
+            area: 2,
+            cost: 0.05,
+        }],
+        ..Default::default()
+    };
+    let path = points(route(&mesh, &road));
+    assert!(max_z(&path) >= 7.99, "{path:?}");
+}
+
+#[test]
+fn unreachable_target_gives_a_partial_path_only_on_request() {
+    let mesh = islands();
+    let search = |goal, partial| {
+        mesh.find_route_filtered(
+            [1., 0., 5.],
+            goal,
+            query(),
+            None,
+            &NavFilter::default(),
+            partial,
+        )
+        .unwrap()
+    };
+    let whole = search([9., 0., 5.], false);
+    assert_eq!(whole.route.path, NavPath::Unreachable);
+    assert!(!whole.partial);
+    let part = search([9., 0., 5.], true);
+    assert!(part.partial);
+    let end = *points(part.route.path).last().unwrap();
+    assert!(
+        (end[0] - 4.).abs() < 0.01 && (end[2] - 5.).abs() < 0.01,
+        "{end:?}"
+    );
+    // A goal far off the mesh also ends at the closest reachable point.
+    let far = search([50., 0., 5.], true);
+    assert!(far.partial);
+    assert!((points(far.route.path).last().unwrap()[0] - 4.).abs() < 0.01);
+    let reachable = search([3., 0., 5.], true);
+    assert!(!reachable.partial);
+    assert_eq!(points(reachable.route.path).last(), Some(&[3., 0., 5.]));
+}
+
+#[test]
+fn projection_snaps_onto_the_walkable_surface() {
+    let mut input = open();
+    with_area(&mut input, area(1, 1., true), [4., 0.], [6., 10.]);
+    let mesh = bake(&input).unwrap();
+    let all = NavFilter::default();
+    let wide = QuerySettings {
+        max_distance: 5.,
+        ..Default::default()
+    };
+    let up = mesh.project([2., 3., 5.25], wide, &all).unwrap().unwrap();
+    assert_eq!(up.position, [2., 0., 5.25]);
+    let beside = mesh.project([4.5, 0., 5.25], wide, &all).unwrap().unwrap();
+    assert_eq!(beside.position, [4., 0., 5.25]);
+    let off = mesh.project([20., 0., 5.], QuerySettings::default(), &all);
+    assert_eq!(off.unwrap(), None);
+}
+
+#[test]
+fn raycast_stops_at_the_first_edge() {
+    let mesh = bake(&open()).unwrap();
+    let cast = |end| {
+        mesh.raycast([1., 0., 1.25], end, query(), &NavFilter::default())
+            .unwrap()
+            .unwrap()
+    };
+    let clear = cast([5., 0., 1.25]);
+    assert!(!clear.hit);
+    assert_eq!(clear.position, [5., 0., 1.25]);
+    let wall = cast([21., 0., 1.25]);
+    assert!(wall.hit);
+    assert!((wall.position[0] - 10.).abs() < 1e-4, "{wall:?}");
+    assert_eq!(wall.normal, [-1., 0.]);
+    assert!((wall.fraction - 0.45).abs() < 1e-4, "{wall:?}");
+    let gap = islands()
+        .raycast(
+            [1., 0., 1.25],
+            [9., 0., 1.25],
+            query(),
+            &NavFilter::default(),
+        )
+        .unwrap()
+        .unwrap();
+    assert!(gap.hit && (gap.position[0] - 4.).abs() < 1e-4, "{gap:?}");
+}
+
+#[test]
+fn seeded_random_points_are_reachable_and_inside_the_radius() {
+    let mesh = islands();
+    let sample = |seed, radius| {
+        mesh.random_reachable_point([2., 0., 5.], radius, seed, query(), &NavFilter::default())
+            .unwrap()
+            .unwrap()
+            .position
+    };
+    assert_eq!(sample(7, 1.5), sample(7, 1.5));
+    let mut distinct = std::collections::BTreeSet::new();
+    for seed in 0..100 {
+        let p = sample(seed, 1.5);
+        assert!((p[0] - 2.).hypot(p[2] - 5.) <= 1.5 + 1e-4, "{p:?}");
+        distinct.insert(p.map(f32::to_bits));
+        // The other island is within a huge radius but never reachable.
+        assert!(sample(seed, 100.)[0] <= 4. + 1e-4);
+    }
+    assert!(distinct.len() > 50);
+}
+
+#[test]
+fn distance_to_edge_finds_the_nearest_border() {
+    let edge = bake(&open())
+        .unwrap()
+        .distance_to_edge([1.25, 0., 5.25], query(), &NavFilter::default())
+        .unwrap()
+        .unwrap();
+    assert!((edge.distance - 1.25).abs() < 1e-4, "{edge:?}");
+    assert_eq!(edge.position, [0., 0., 5.25]);
+}
+
+#[test]
+fn invalid_and_excess_area_definitions_are_typed_errors() {
+    for cost in [0., -1., 1001., f32::NAN] {
+        let mut input = open();
+        input.settings.areas.push(area(1, cost, false));
+        assert!(matches!(bake(&input), Err(Error::Invalid(_))), "{cost}");
+    }
+    let mut input = open();
+    input.settings.areas = (0..=MAX_AREAS as u8).map(|i| area(i, 1., false)).collect();
+    assert!(matches!(bake(&input), Err(Error::LimitExceeded(_))));
+    input.settings.areas = vec![area(1, 1., false); 2];
+    assert!(matches!(bake(&input), Err(Error::Invalid(_))));
+    let mesh = bake(&open()).unwrap();
+    let filter = NavFilter {
+        costs: vec![AreaCost { area: 1, cost: 0. }],
+        ..Default::default()
+    };
+    assert!(matches!(
+        mesh.project([1., 0., 1.], query(), &filter),
+        Err(Error::Invalid(_))
+    ));
+    let filter = NavFilter {
+        exclude: vec![0; MAX_AREAS + 1],
+        ..Default::default()
+    };
+    assert!(matches!(
+        mesh.project([1., 0., 1.], query(), &filter),
+        Err(Error::LimitExceeded(_))
+    ));
+}
+
+#[test]
+fn a_mesh_without_areas_keeps_its_polygons_and_paths() {
+    let mut plain = open();
+    plain.obstacles.push(Obstacle {
+        min: [4., -1., 3.],
+        max: [6., 3., 7.],
+    });
+    let mut neutral = plain.clone();
+    with_area(&mut neutral, area(1, 1., false), [0., 0.], [5., 5.]);
+    let (plain, neutral) = (bake(&plain).unwrap(), bake(&neutral).unwrap());
+    assert!(plain.polygon_corners().eq(neutral.polygon_corners()));
+    for (from, to) in [
+        ([1., 0., 5.], [9., 0., 5.]),
+        ([1., 0., 1.], [9., 0., 9.]),
+        ([9., 0., 2.], [2., 0., 8.]),
+    ] {
+        assert_eq!(
+            plain.find_path(from, to, query()).unwrap(),
+            neutral.find_path(from, to, query()).unwrap()
+        );
+    }
+}
+
+#[test]
+fn polygon_corners_expose_the_baked_quads() {
+    let mesh = bake(&input(&[([0., 0.], [1., 1.])])).unwrap();
+    assert_eq!(mesh.polygon_corners().len(), mesh.polygon_count());
+    assert_eq!(mesh.polygon_count(), 4);
+    assert_eq!(
+        mesh.polygon_corners().next().unwrap(),
+        [[0., 0., 0.], [0.5, 0., 0.], [0.5, 0., 0.5], [0., 0., 0.5]]
+    );
+    assert_eq!(mesh.polygon_area(0), Some(DEFAULT_AREA));
+}
+
+#[test]
+fn cost_obstacle_reroutes_without_blocking_and_removal_restores() {
+    let mesh = bake(&open()).unwrap();
+    let mut overlay = NavOverlay::new(&mesh);
+    let shape = DynamicShape::Box {
+        min: [4., -1., 3.],
+        max: [6., 1., 7.],
+    };
+    let covered = overlay.set_cost_obstacle(&mesh, 1, shape, 50.).unwrap();
+    assert!(covered > 0);
+    assert_eq!(overlay.blocked_polygons(), 0);
+    let path = |overlay: &NavOverlay| {
+        points(
+            mesh.find_route([1., 0., 5.], [9., 0., 5.], query(), Some(overlay))
+                .unwrap()
+                .path,
+        )
+    };
+    let around = path(&overlay);
+    assert!(
+        around.iter().any(|p| p[2] <= 3.01 || p[2] >= 6.99),
+        "{around:?}"
+    );
+    assert!(overlay.remove_obstacle(1));
+    assert_eq!(path(&overlay), vec![[1., 0., 5.], [9., 0., 5.]]);
+    assert!(matches!(
+        overlay.set_cost_obstacle(&mesh, 1, shape, 0.5),
+        Err(Error::Invalid(_))
+    ));
+}

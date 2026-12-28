@@ -34,15 +34,14 @@ endpoint spans. Radius clearance uses conservative square erosion, rounded
 requested horizontal radius against missing/blocked cells, but can reject a
 passage that would fit an exact circular agent. Choose resolution accordingly.
 
-This is a layered, explicit-surface baker, not arbitrary-scene voxelization or
+This is a layered, explicit-surface baker (see Baking from a scene), not voxelization or
 Recast equivalence. Supply wall/solid geometry as obstacle boxes. Vertical input
 triangles have no floor footprint and do not become walls. Triangles meeting at
 different slopes inside a cell can leave a conservative hole; align surface
 changes/steps with the raster or use smaller cells. Coplanarity/overlap tests
 use small floating-point tolerances; coverage never deliberately fills an
 unresolved hole. Numerical ambiguity can conservatively reject usable cells.
-Off-mesh jumps, swimming, dynamic carving, local crowd avoidance and automatic
-physics obstacle extraction are not supplied.
+Swimming is not supplied.
 
 Limits are 65,536 vertices, 32,768 triangles, 4,096 obstacles, 65,536 occupied
 XZ cells/polygons, eight layers and 128 clipped fragments per cell (262,144
@@ -73,6 +72,32 @@ possible corridor. The query defaults are `max_distance: 2`,
 `max_points` bounds intermediate portal crossings as well as returned points;
 use a larger limit for long corridors. Funnel restarts have a four-million
 operation ceiling. Queries do not return partial paths on exhaustion.
+
+## Areas, filters and partial paths
+
+`BakeSettings.areas` defines up to 32 area types as `{"id":1,"cost":4,"blocked":false}`:
+`cost` (`0.01..=1000`) multiplies the cost of entering a polygon of the area and
+`blocked` areas are walked only by queries that include them. `area_volumes` (at most
+4,096 boxes, `{"area":1,"min":[..],"max":[..]}`) give the floors they touch an area;
+later volumes win and uncovered floors are area 0. Documents without areas bake and
+route as before. Invalid costs, duplicate ids and undefined ids are `Error::Invalid`;
+too many definitions are `Error::LimitExceeded`.
+
+A `NavFilter` (`include`, `exclude`, `costs`; at most 32 entries each) adjusts one query.
+`NavMesh::find_route_filtered(start, goal, query, overlay, filter, partial)` returns a
+`FilteredRoute`. With `partial`, an unreachable goal yields the route to the reachable
+point closest to it and `partial: true`; an exhausted query budget stays
+`BudgetExceeded`.
+
+Spatial queries, each under a filter (dynamic overlay obstacles are not consulted):
+
+| Call | Result |
+| --- | --- |
+| `project` | closest walkable point within `max_distance` |
+| `raycast` | where a straight XZ walk first leaves the surface, with edge normal |
+| `random_reachable_point` | seeded point in a radius on the connected surface |
+| `distance_to_edge` | closest border of the connected surface |
+| `polygon_corners`, `polygon_area` | baked quads for debug drawing and sampling |
 
 ## Project assets and runtime callbacks
 
@@ -137,18 +162,73 @@ kinematic-only physics sharing and parent-transform conversion still apply.
 Crowd steering, runtime obstacle carving, off-mesh links and formations are documented in
 [Crowds, carving and off-mesh links](ai-crowds.md).
 
+## Baking from a scene
+
+`simulation::navigation_from_scene(project, settings, obstacles)` (MCP: `navigation_bake`
+with `scene: true`) collects the startup scene's static geometry with parent transforms:
+the colliders of `fixed` `engine.PhysicsBody3D`s (all shapes, compound parts and
+heightfield holes included; sensors ignored) and the meshes of `MeshRenderer`s on entities
+without a body. Entities that move or steer are left out. It sets `solid_walls`, so steep
+and vertical triangles block the floor where they rise more than `max_step` above it, and
+overlapping floors are merged. More geometry than the bake input limits (or a convex hull
+of more than 64 points) is `navigation.capacity`; no partial document is returned.
+
+Round colliders are 12-sided approximations. Mesh and trimesh triangles count from both
+sides. The floor deep inside a solid taller than `agent_height` can remain as a closed-off
+island.
+
+Modifiers are bake settings: `area_volumes` change the area type and `exclude_volumes`
+remove the floors they touch.
+
+`links` (`{"max_jump_distance":2,"max_drop_height":3,"cost":2}`; absent disables) generates
+two-way jump links across gaps and one-way drop links down ledges from the open edges of
+the mesh, at most 1,024, about 1 m apart. Every `NavOverlay` routes over them, so
+`move_to`, crowd agents and environment queries use them; `find_path` does not.
+`NavMesh::generated_links` lists them. Links are not checked for headroom along the jump
+arc, and followers cross them in a straight line.
+
+## One navigation service
+
+`engine.NavigationAgent` followers (behaviour and state tree `move_to`, smart object
+walking), crowd agents and environment queries share one `NavigationService` per scene:
+the baked mesh plus one overlay of carved and cost-raising obstacles and off-mesh links
+(`navigation_map(world, mesh_id)`). Obstacle and link changes are applied incrementally,
+without rebaking, and routed followers replan from where they are (not while on a link).
+A replan emits `navigation.repathed` with `reason: "invalidated"`, or
+`navigation.failed` with `reason: "blocked"`. Followers also emit
+`navigation.link_entered` and `navigation.link_exited`.
+
+`engine.NavigationObstacle` with `cost` (`1..=1000`) multiplies the path cost of the
+floor it covers instead of carving it. Optional `engine.NavigationAgent` fields:
+
+| Field | Meaning |
+| --- | --- |
+| `filter` | `NavFilter` for this agent's routes and environment queries |
+| `acceleration`, `deceleration` | speed change limits (units/s²); braking starts ahead of the stop |
+| `turn_rate` | degrees per second; the agent turns in place until aligned |
+| `stopping_distance` | path length short of the goal at which it stops |
+| `avoidance`, `radius` | ORCA avoidance among avoiding navigation agents of one mesh |
+
+With none of them set, movement is as before. With `avoidance`, ORCA chooses the
+direction, so `turn_rate` does not apply; crowd agents and navigation agents do not
+avoid each other. An agent with a `CharacterController3D` writes `desired_velocity`
+instead of the `Transform`; it walks across links but does not jump, and ignores
+`avoidance`. Authored `waypoints` and 2D controllers still cannot share the entity.
+
 ## MCP authoring
 
-With write access, `navigation_bake` accepts `meshes` (asset IDs), `output`
+With write access, `navigation_bake` accepts `meshes` (asset IDs) or `scene: true`, `output`
 (new project-relative JSON file in an existing directory), optional `settings`
-and `obstacles`. It validates/bakes before publishing the file and never
+and `obstacles` (`settings` may hold `areas` and `area_volumes`). It validates/bakes before publishing the file and never
 overwrites an existing path. It returns polygon count, content hash and a
 manifest asset entry with a placeholder ID. Add that entry to `project.json`
 using normal revision/hash-aware `file_write`, choosing a unique asset ID.
 The manifest is not silently changed by baking. Source data is copied into the
 document; rebake after source edits.
 
-Read-only `navigation_query` accepts `path`, `start`, `goal`, and optional `query`.
+Read-only `navigation_query` accepts `path`, `start`, `goal`, and optional `query`,
+`filter` (a `NavFilter`) and `partial` (return the path to the closest reachable point;
+the result's `partial` says whether it stops short).
 It can query the generated file before manifest registration. Both tools use
 the shared project/navigation APIs, reject traversal/protected paths and do not
 compile or execute game code. Asset discovery accepts navigation kinds and

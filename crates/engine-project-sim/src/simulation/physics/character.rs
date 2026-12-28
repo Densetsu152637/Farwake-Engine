@@ -10,9 +10,10 @@
 //! (blended between the previous and the latest step when `interpolation` is on). Writing the
 //! `Transform` of a character yourself teleports it: the controller resets its ground state.
 //!
-//! A `NavigationAgent` on the same entity is rejected: navigation writes `Transform`
-//! positions directly and would fight the controller. Feed path directions into
-//! `desired_velocity` instead. See `docs/physics-character.md`.
+//! A `NavigationAgent` may share an entity with a 3D controller: navigation then leaves the
+//! `Transform` alone and, while it walks a path, writes its XZ velocity (within the agent's
+//! speed and kinematic limits) into `desired_velocity`, and zero when it stops. Authored
+//! `waypoints` are still rejected, as is any agent on a 2D controller (navmeshes lie in XZ). See `docs/physics-character.md`.
 use super::super::{invalid, mapped, world_pose, write_world_pose};
 use super::{
     Context, Dimension, Feature, Frame, Interpolation, Resolved, Worlds, bodies::Record, emit,
@@ -76,10 +77,13 @@ fn check_scene(world: &World) -> Result<()> {
         if two.is_some() && three.is_some() {
             return Err(invalid("One character controller per entity"));
         }
-        if entity.contains::<super::super::NavigationAgent>() {
+        if entity
+            .get::<super::super::NavigationAgent>()
+            .is_some_and(|a| two.is_some() || !a.waypoints.is_empty())
+        {
             return Err(invalid(
-                "A character controller cannot share an entity with a NavigationAgent; \
-                 write the agent direction to desired_velocity instead",
+                "A character controller takes only a navmesh-routed 3D NavigationAgent; \
+                 write the waypoint direction to desired_velocity instead",
             ));
         }
         let (motion, shape) = if let Some(c) = two {

@@ -1,0 +1,498 @@
+//! move_to, smart objects and environment queries over the one navigation service.
+use bevy_ecs::prelude::*;
+use engine_project::Result;
+use engine_project::ai::env_query::run_query;
+use engine_project::simulation::*;
+use engine_project::*;
+use serde_json::{Value, json};
+use std::fs;
+use std::sync::Arc;
+
+const OPEN: &[([f32; 2], [f32; 2])] = &[([0., 0.], [10., 10.])];
+const ISLANDS: &[([f32; 2], [f32; 2])] = &[([0., 0.], [4., 10.]), ([6., 0.], [12., 10.])];
+const EVENTS: [&str; 5] = [
+    "navigation.repathed",
+    "navigation.arrived",
+    "navigation.failed",
+    "navigation.link_entered",
+    "navigation.link_exited",
+];
+
+fn entity(id: &str, position: [f32; 3], custom: Value) -> Value {
+    let bindings: Vec<Value> = EVENTS
+        .iter()
+        .map(|e| json!({"event":e,"handler":"record"}))
+        .collect();
+    json!({"id":id,"name":id,"components":{"Transform":{"position":position},
+        "EventBindings":{"bindings":bindings},"custom":custom}})
+}
+fn one(id: &str, position: [f32; 3], component: &str, data: Value) -> Value {
+    entity(id, position, json!({component:{"version":1,"data":data}}))
+}
+fn agent(id: &str, from: [f32; 3], data: Value) -> Value {
+    one(id, from, "engine.NavigationAgent", data)
+}
+fn go(to: [f32; 3], extra: Value) -> Value {
+    let mut data = json!({"navmesh":"nav","target":to,"speed":2});
+    data.as_object_mut()
+        .unwrap()
+        .extend(extra.as_object().unwrap().clone());
+    data
+}
+fn scout() -> [Value; 2] {
+    let queries = json!([
+        {"name":"short","navmesh":"nav",
+         "generator":{"type":"circle","center":[9,0,5],"radius":0.1,"count":4},
+         "tests":[{"type":"path_length","max":8.6,"score":"lower_better"}],
+         "select":{"top_n":8}},
+        {"name":"reach","navmesh":"nav",
+         "generator":{"type":"circle","center":[9,0,5],"radius":0.1,"count":4},
+         "tests":[{"type":"reachable"}],
+         "select":{"top_n":8}}
+    ]);
+    [
+        one(
+            "queries",
+            [0.; 3],
+            "engine.EnvironmentQueries",
+            json!({"queries":queries}),
+        ),
+        entity("scout", [1., 0., 5.], json!({})),
+    ]
+}
+
+fn project(
+    floors: &[([f32; 2], [f32; 2])],
+    areas: (Vec<AreaDefinition>, Vec<AreaVolume>),
+    graphs: &[(&str, Value)],
+    entities: Vec<Value>,
+) -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut vertices, mut triangles) = (vec![], vec![]);
+    for (min, max) in floors {
+        let n = vertices.len() as u32;
+        vertices.extend([
+            [min[0], 0., min[1]],
+            [max[0], 0., min[1]],
+            [max[0], 0., max[1]],
+            [min[0], 0., max[1]],
+        ]);
+        triangles.extend([[n, n + 1, n + 2], [n, n + 2, n + 3]]);
+    }
+    let document = NavMeshDocument {
+        version: 1,
+        input: BakeInput {
+            vertices,
+            triangles,
+            obstacles: vec![],
+            settings: BakeSettings {
+                cell_size: 0.5,
+                agent_radius: 0.,
+                areas: areas.0,
+                area_volumes: areas.1,
+                ..Default::default()
+            },
+        },
+    };
+    fs::write(
+        dir.path().join("navigation.json"),
+        serde_json::to_vec(&document).unwrap(),
+    )
+    .unwrap();
+    let mut assets = vec![json!({"id":"nav","kind":"navigation","path":"navigation.json"})];
+    for (id, graph) in graphs {
+        let file = format!("{id}.graph.json");
+        fs::write(dir.path().join(&file), graph.to_string()).unwrap();
+        assets.push(json!({"id":id,"kind":"graph","path":file}));
+    }
+    fs::write(
+        dir.path().join("project.json"),
+        json!({"schema":1,"name":"service","startup_scene":"scene.json","assets":assets})
+            .to_string(),
+    )
+    .unwrap();
+    fs::write(
+        dir.path().join("scene.json"),
+        json!({"schema":1,"scene_id":"main","entities":entities}).to_string(),
+    )
+    .unwrap();
+    dir
+}
+fn plain(floors: &[([f32; 2], [f32; 2])], entities: Vec<Value>) -> tempfile::TempDir {
+    project(floors, (vec![], vec![]), &[], entities)
+}
+
+#[derive(Resource, Default)]
+struct Log(Vec<String>);
+fn record(world: &mut World, _: Entity, event: &EngineEvent) -> Result<()> {
+    world.resource_mut::<Log>().0.push(event.name.clone());
+    Ok(())
+}
+fn start(dir: &tempfile::TempDir) -> Runtime {
+    let mut runtime =
+        Runtime::new(Project::load(dir.path().join("project.json")).unwrap()).unwrap();
+    runtime
+        .app_mut()
+        .world_mut()
+        .insert_resource(Log::default());
+    register_event_handler(runtime.app_mut(), "record", record).unwrap();
+    runtime.start().unwrap();
+    runtime
+}
+fn tick(runtime: &mut Runtime) {
+    runtime.tick(0.1, InputSnapshot::default()).unwrap();
+}
+fn pos(runtime: &Runtime, id: &str) -> [f32; 3] {
+    world_transform(runtime.app().world(), runtime.entity(id).unwrap())
+        .unwrap()
+        .position()
+}
+fn count(runtime: &Runtime, name: &str) -> usize {
+    let log = &runtime.app().world().resource::<Log>().0;
+    log.iter().filter(|n| *n == name).count()
+}
+fn found(runtime: &mut Runtime, query: &str) -> usize {
+    let scout = runtime.entity("scout").unwrap();
+    run_query(runtime.app_mut().world_mut(), scout, query, None)
+        .unwrap()
+        .items
+        .len()
+}
+fn change<C: Component<Mutability = bevy_ecs::component::Mutable>>(
+    runtime: &mut Runtime,
+    id: &str,
+    edit: impl FnOnce(&mut C),
+) {
+    let entity = runtime.entity(id).unwrap();
+    edit(&mut runtime.app_mut().world_mut().get_mut::<C>(entity).unwrap());
+}
+fn inside(p: [f32; 3], x: [f32; 2], z: [f32; 2]) -> bool {
+    p[0] > x[0] && p[0] < x[1] && p[2] > z[0] && p[2] < z[1]
+}
+fn at(p: [f32; 3], q: [f32; 2]) -> bool {
+    (p[0] - q[0]).hypot(p[2] - q[1]) < 0.2
+}
+
+#[test]
+fn move_to_and_path_queries_cross_an_authored_off_mesh_link() {
+    let mut entities = vec![
+        agent("a", [1., 0., 5.], go([9., 0., 5.], json!({}))),
+        one(
+            "link",
+            [3.75, 0., 5.],
+            "engine.OffMeshLink",
+            json!({"navmesh":"nav","end":[6.25,0,5]}),
+        ),
+    ];
+    entities.extend(scout());
+    let dir = plain(ISLANDS, entities);
+    let mut runtime = start(&dir);
+    tick(&mut runtime);
+    assert_eq!(found(&mut runtime, "reach"), 4);
+    for _ in 0..80 {
+        tick(&mut runtime);
+    }
+    assert!(at(pos(&runtime, "a"), [9., 5.]), "{:?}", pos(&runtime, "a"));
+    assert_eq!(count(&runtime, "navigation.link_entered"), 1);
+    assert_eq!(count(&runtime, "navigation.link_exited"), 1);
+    change::<OffMeshLink>(&mut runtime, "link", |l| l.enabled = false);
+    tick(&mut runtime);
+    assert_eq!(found(&mut runtime, "reach"), 0);
+}
+
+#[test]
+fn move_to_and_path_queries_honour_an_obstacle_placed_and_moved_during_play() {
+    let mut entities = vec![
+        agent("a", [1., 0., 5.], go([9., 0., 5.], json!({}))),
+        one(
+            "block",
+            [5., 0., 5.],
+            "engine.NavigationObstacle",
+            json!({"navmesh":"nav","half_extents":[0.5,1,2],"enabled":false}),
+        ),
+    ];
+    entities.extend(scout());
+    let dir = plain(OPEN, entities);
+    let mut runtime = start(&dir);
+    for _ in 0..5 {
+        tick(&mut runtime);
+    }
+    assert_eq!(found(&mut runtime, "short"), 4);
+    change::<NavigationObstacle>(&mut runtime, "block", |o| o.enabled = true);
+    for _ in 0..10 {
+        tick(&mut runtime);
+        let p = pos(&runtime, "a");
+        assert!(!inside(p, [4.5, 5.5], [3., 7.]), "{p:?}");
+    }
+    assert_eq!(found(&mut runtime, "short"), 0, "the query detours too");
+    assert_eq!(found(&mut runtime, "reach"), 4);
+    // Move it across the detour: only the strip below z = 2 stays open at x = 7.
+    change::<Transform>(&mut runtime, "block", |t| t.position = [7., 0., 6.]);
+    change::<NavigationObstacle>(&mut runtime, "block", |o| o.half_extents = [0.5, 1., 4.]);
+    let mut crossed = None;
+    for _ in 0..150 {
+        let before = pos(&runtime, "a");
+        tick(&mut runtime);
+        let p = pos(&runtime, "a");
+        assert!(!inside(p, [6.5, 7.5], [2.001, 10.]), "{p:?}");
+        if before[0] < 7. && p[0] >= 7. {
+            crossed = Some(p[2]);
+        }
+    }
+    assert!(crossed.unwrap() <= 2.001, "{crossed:?}");
+    assert!(at(pos(&runtime, "a"), [9., 5.]));
+    assert_eq!(count(&runtime, "navigation.arrived"), 1);
+}
+
+#[test]
+fn a_cost_obstacle_reroutes_move_to_and_path_queries_without_a_rebuild() {
+    let mut entities = vec![
+        agent("a", [1., 0., 5.], go([9., 0., 5.], json!({}))),
+        one(
+            "mud",
+            [5., 0., 5.],
+            "engine.NavigationObstacle",
+            json!({"navmesh":"nav","half_extents":[1,1,2],"cost":50,"enabled":false}),
+        ),
+    ];
+    entities.extend(scout());
+    let dir = plain(OPEN, entities);
+    let mut runtime = start(&dir);
+    tick(&mut runtime);
+    let before = navigation_map(runtime.app_mut().world_mut(), "nav").unwrap();
+    assert_eq!(found(&mut runtime, "short"), 4);
+    change::<NavigationObstacle>(&mut runtime, "mud", |o| o.enabled = true);
+    for _ in 0..80 {
+        tick(&mut runtime);
+        let p = pos(&runtime, "a");
+        assert!(!inside(p, [4., 6.], [3., 7.]), "{p:?}");
+    }
+    assert!(at(pos(&runtime, "a"), [9., 5.]));
+    assert_eq!(found(&mut runtime, "short"), 0);
+    let after = navigation_map(runtime.app_mut().world_mut(), "nav").unwrap();
+    assert!(Arc::ptr_eq(&before.mesh, &after.mesh), "no rebake");
+    assert_eq!(after.overlay.blocked_polygons(), 0, "nothing is carved");
+}
+
+#[test]
+fn agents_with_different_area_filters_take_different_routes() {
+    let areas = (
+        vec![AreaDefinition {
+            id: 1,
+            cost: 1.,
+            blocked: false,
+        }],
+        vec![AreaVolume {
+            area: 1,
+            min: [4., -1., 3.],
+            max: [6., 1., 7.],
+        }],
+    );
+    let entities = vec![
+        agent("walks", [1., 0., 5.], go([9., 0., 5.], json!({}))),
+        agent(
+            "avoids",
+            [1., 0., 5.],
+            go([9., 0., 5.], json!({"filter":{"exclude":[1]}})),
+        ),
+        agent(
+            "dislikes",
+            [1., 0., 5.],
+            go(
+                [9., 0., 5.],
+                json!({"filter":{"costs":[{"area":1,"cost":20}]}}),
+            ),
+        ),
+    ];
+    let dir = project(OPEN, areas, &[], entities);
+    let mut runtime = start(&dir);
+    let mut entered = [false; 3];
+    for _ in 0..80 {
+        tick(&mut runtime);
+        for (i, id) in ["walks", "avoids", "dislikes"].into_iter().enumerate() {
+            entered[i] |= inside(pos(&runtime, id), [4.2, 5.8], [3.2, 6.8]);
+        }
+    }
+    assert_eq!(entered, [true, false, false]);
+    for id in ["walks", "avoids", "dislikes"] {
+        assert!(at(pos(&runtime, id), [9., 5.]), "{id}");
+    }
+}
+
+/// Smallest distance between the two agents crossing at (5, 5), and whether both arrived.
+fn crossing(avoidance: bool) -> (f32, bool) {
+    let extra = json!({"avoidance":avoidance,"radius":0.4});
+    let dir = plain(
+        OPEN,
+        vec![
+            agent("a", [1., 0., 5.], go([9., 0., 5.], extra.clone())),
+            agent("b", [5., 0., 1.], go([5., 0., 9.], extra)),
+        ],
+    );
+    let mut runtime = start(&dir);
+    let mut closest = f32::MAX;
+    for _ in 0..200 {
+        tick(&mut runtime);
+        let (a, b) = (pos(&runtime, "a"), pos(&runtime, "b"));
+        closest = closest.min((a[0] - b[0]).hypot(a[2] - b[2]));
+    }
+    let arrived = at(pos(&runtime, "a"), [9., 5.]) && at(pos(&runtime, "b"), [5., 9.]);
+    (closest, arrived)
+}
+
+#[test]
+fn avoiding_move_to_agents_keep_their_separation_on_crossing_paths() {
+    let (closest, arrived) = crossing(true);
+    assert!(closest >= 0.8 - 1e-3, "{closest}");
+    assert!(arrived);
+    assert!(
+        crossing(false).0 < 0.8,
+        "the paths do cross without avoidance"
+    );
+}
+
+#[test]
+fn kinematic_limits_bound_speed_braking_and_the_stopping_point() {
+    let limits = json!({"speed":4,"acceleration":2,"deceleration":4,"stopping_distance":1});
+    let dir = plain(
+        OPEN,
+        vec![agent("a", [0.5, 0., 5.], go([9.5, 0., 5.], limits))],
+    );
+    let mut runtime = start(&dir);
+    let (mut speed, mut top) = (0.0_f32, 0.0_f32);
+    for _ in 0..100 {
+        let before = pos(&runtime, "a")[0];
+        tick(&mut runtime);
+        let x = pos(&runtime, "a")[0];
+        let next = (x - before) / 0.1;
+        assert!(next <= 4. + 1e-3, "{next}");
+        assert!(next - speed <= 0.2 + 1e-3, "{speed} -> {next}");
+        if 8.5 - x > 0.2 {
+            assert!(speed - next <= 0.4 + 1e-3, "{speed} -> {next} at {x}");
+        }
+        speed = next;
+        top = top.max(next);
+    }
+    assert!(top > 3., "{top}");
+    assert!((pos(&runtime, "a")[0] - 8.5).abs() < 0.01);
+    assert_eq!(count(&runtime, "navigation.arrived"), 1);
+}
+
+#[test]
+fn turn_rate_holds_the_agent_while_it_turns() {
+    let data = json!({"speed":2,"turn_rate":90,"waypoints":[[3,0,1],[3,0,3]]});
+    let dir = plain(OPEN, vec![agent("a", [1., 0., 1.], data)]);
+    let mut runtime = start(&dir);
+    let mut turning = 0;
+    for _ in 0..60 {
+        let before = pos(&runtime, "a");
+        tick(&mut runtime);
+        let after = pos(&runtime, "a");
+        if before == after && (before[0] - 3.).abs() < 1e-3 && before[2] < 1.001 {
+            turning += 1;
+        }
+    }
+    assert!((9..=10).contains(&turning), "{turning}");
+    assert!(at(pos(&runtime, "a"), [3., 3.]));
+}
+
+#[test]
+fn a_character_controller_follows_its_navigation_path() {
+    let custom = json!({
+        "engine.NavigationAgent":{"version":1,"data":go([8., 0., 5.], json!({"speed":3}))},
+        "engine.PhysicsBody3D":{"version":1,"data":{"motion":"kinematic","shape":"capsule","radius":0.3,"half_height":0.5}},
+        "engine.CharacterController3D":{"version":1,"data":{}}
+    });
+    let dir = plain(
+        OPEN,
+        vec![
+            one(
+                "physics",
+                [0.; 3],
+                "engine.PhysicsSettings",
+                json!({"gravity_3d":[0,0,0]}),
+            ),
+            entity("hero", [2., 1., 5.], custom),
+        ],
+    );
+    let mut runtime = start(&dir);
+    for _ in 0..60 {
+        tick(&mut runtime);
+    }
+    let p = pos(&runtime, "hero");
+    assert!(at(p, [8., 5.]), "{p:?}");
+    assert!(
+        (p[1] - 1.).abs() < 0.05,
+        "physics keeps the pose height: {p:?}"
+    );
+    let hero = runtime.entity("hero").unwrap();
+    let controller = runtime
+        .app()
+        .world()
+        .get::<engine_project::simulation::physics::CharacterController3D>(hero)
+        .unwrap();
+    assert_eq!(controller.desired_velocity, [0.; 3]);
+    assert_eq!(count(&runtime, "navigation.arrived"), 1);
+}
+
+/// A state tree that walks to a smart object tagged `work` and uses it.
+fn use_graph() -> Value {
+    let node = |id: &str, ty: &str, p: Value| json!({"id":id,"node_type":ty,"params":p});
+    let edge = |from: &str, port: &str, to: &str, to_port: &str| json!({"from":{"node":from,"port":port},"to":{"node":to,"port":to_port}});
+    let params =
+        json!({"tags":["work"],"duration":0,"arrive_distance":0.8,"walk":true,"navmesh":"nav"});
+    json!({"version":1,"kind":"state_tree","variables":[],
+        "nodes":[
+            {"id":"root","node_type":"root"},
+            node("use","state",json!({})),
+            node("task","native_task",json!({"name":"engine.use_smart_object","params":params}))],
+        "edges":[
+            edge("root","children","use","parent"),
+            edge("use","tasks","task","owner")]})
+}
+
+#[test]
+fn smart_object_walking_uses_links_obstacles_and_avoidance() {
+    let mut walker = agent("walker", [1., 0., 4.5], json!({"speed":2,"avoidance":true}));
+    walker["components"]["custom"]["engine.StateTreeAgent"] =
+        json!({"version":1,"data":{"graph":"use"}});
+    let entities = vec![
+        one(
+            "bench",
+            [10., 0., 3.],
+            "engine.SmartObject",
+            json!({"slots":[{"name":"desk","offset":[0,0,1.5],"tags":["work"],"behavior":"type"}]}),
+        ),
+        walker,
+        agent(
+            "stander",
+            [8., 0., 4.9],
+            go([8., 0., 4.9], json!({"avoidance":true})),
+        ),
+        one(
+            "block",
+            [2.25, 0., 4.5],
+            "engine.NavigationObstacle",
+            json!({"navmesh":"nav","half_extents":[0.25,1,1]}),
+        ),
+        one(
+            "link",
+            [3.75, 0., 4.5],
+            "engine.OffMeshLink",
+            json!({"navmesh":"nav","end":[6.25,0,4.5]}),
+        ),
+    ];
+    let dir = project(ISLANDS, (vec![], vec![]), &[("use", use_graph())], entities);
+    let mut runtime = start(&dir);
+    let mut closest = f32::MAX;
+    for _ in 0..150 {
+        tick(&mut runtime);
+        let (w, s) = (pos(&runtime, "walker"), pos(&runtime, "stander"));
+        assert!(!inside(w, [2., 2.5], [3.5, 5.5]), "{w:?}");
+        closest = closest.min((w[0] - s[0]).hypot(w[2] - s[2]));
+    }
+    let w = pos(&runtime, "walker");
+    assert!((w[0] - 10.).hypot(w[2] - 4.5) <= 0.8, "{w:?}");
+    assert!(closest >= 0.8 - 1e-3, "{closest}");
+    assert_eq!(count(&runtime, "navigation.link_entered"), 1);
+}
