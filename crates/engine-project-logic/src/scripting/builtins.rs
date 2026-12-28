@@ -467,7 +467,7 @@ fn f_time(
 
 /// Registers every built-in under its reserved name.
 pub(crate) fn register_builtins(registry: &mut HostRegistry<World>) -> Result<()> {
-    let table: [(&str, NativeFn<World>); 11] = [
+    let table: &[(&str, NativeFn<World>)] = &[
         ("engine.self", f_self),
         ("engine.find_entity", f_find_entity),
         ("engine.position", f_position),
@@ -481,7 +481,7 @@ pub(crate) fn register_builtins(registry: &mut HostRegistry<World>) -> Result<()
         ("engine.time", f_time),
     ];
     let signatures: BTreeMap<&str, _> = builtin_signatures().into_iter().collect();
-    for (name, function) in table {
+    for &(name, function) in table {
         let sig = signatures.get(name).cloned().ok_or_else(|| {
             Error::new(codes::FUNCTION_INVALID, format!("no signature for {name}"))
         })?;

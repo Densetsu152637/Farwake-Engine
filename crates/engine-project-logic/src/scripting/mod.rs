@@ -11,6 +11,9 @@
 //!   implementations before the runtime starts. The built-in `engine.*` functions
 //!   ([`builtin_signatures`]) stage their writes and commit them only when a run
 //!   succeeds.
+//! * Feature modules declare further built-ins ([`BuiltinDecl`]) in the core's module list and
+//!   implement them with [`register_builtin_fn`]; a gated one needs
+//!   `capabilities.grants`.
 //! * `script.faulted` events and the `scripts` telemetry of the runtime snapshot.
 //! * [`reload_asset`]: recompiles a graph or text asset with last-good semantics.
 //!
@@ -29,13 +32,16 @@ mod runtime;
 mod text;
 
 pub use builtins::{MAX_EMITS_GLOBAL, MAX_EMITS_PER_INSTANCE};
+#[doc(hidden)]
+pub use engine_project_core::scripting::probe;
 pub use engine_project_core::scripting::{
-    FaultPolicy, MAX_FUNCTIONS, MAX_FUNCTIONS_BYTES, MAX_OVERRIDES, MAX_TEXT_SOURCE_BYTES,
-    SCRIPT_GRAPH, ScriptCapabilities, ScriptFunctionDecl, ScriptGraph, TEXT_SCRIPT, TEXT_SCRIPTING,
-    TextReport, TextScript, builtin_signatures, check_text_asset, check_text_source, descriptor,
-    descriptors, parse_declarations, signature_table, text_descriptor, text_limits, validate_scene,
+    BuiltinCapability, BuiltinDecl, BuiltinModule, FaultPolicy, MAX_FUNCTIONS, MAX_FUNCTIONS_BYTES,
+    MAX_OVERRIDES, MAX_TEXT_SOURCE_BYTES, SCRIPT_GRAPH, ScriptCapabilities, ScriptFunctionDecl,
+    ScriptGraph, TEXT_SCRIPT, TEXT_SCRIPTING, TextReport, TextScript, builtin_declarations,
+    builtin_signatures, check_text_asset, check_text_source, descriptor, descriptors,
+    parse_declarations, signature_table, text_descriptor, text_limits, validate_scene,
 };
-pub use register::register_script_fn;
+pub use register::{register_builtin_fn, register_script_fn};
 pub use runtime::{
     EVENT_FAULTED, FaultStatus, GLOBAL_FUEL_PER_TICK, InstanceStatus, MAX_INSTANCES,
     STATUS_MAX_INSTANCES, ScriptState, ScriptsStatus, prepare, reload_asset, shutdown, status,

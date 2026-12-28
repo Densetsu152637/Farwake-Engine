@@ -41,6 +41,9 @@ pub struct ScriptCapabilities {
     pub spawn: u16,
     /// Whom `engine.emit` and `emit_event` may address.
     pub emit: EmitScope,
+    /// Grants of feature modules' built-ins the script may call.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub grants: Vec<String>,
 }
 
 impl ScriptCapabilities {
@@ -52,6 +55,7 @@ impl ScriptCapabilities {
             write: self.write.iter().cloned().collect(),
             spawn: self.spawn,
             emit: self.emit,
+            grants: self.grants.iter().cloned().collect(),
         }
     }
 }
@@ -122,14 +126,18 @@ impl ScriptGraph {
                 "runtime spawn is not shipped: capabilities.spawn must be 0",
             ));
         }
-        for list in [&self.capabilities.read, &self.capabilities.write] {
+        for list in [
+            &self.capabilities.read,
+            &self.capabilities.write,
+            &self.capabilities.grants,
+        ] {
             if list.len() > MAX_CAPABILITY_NAMES
                 || list
                     .iter()
                     .any(|n| n.is_empty() || n.len() > 128 || n.chars().any(char::is_control))
             {
                 return Err(invalid(format!(
-                    "capability lists hold at most {MAX_CAPABILITY_NAMES} component names"
+                    "capability lists hold at most {MAX_CAPABILITY_NAMES} names"
                 )));
             }
         }
@@ -252,7 +260,9 @@ pub fn descriptor() -> crate::ComponentDescriptor {
                         "spawn": {"type": "integer", "minimum": 0, "maximum": 0,
                             "description": "Reserved: runtime spawn is not shipped, so the maximum is 0."},
                         "emit": {"type": "string", "enum": ["self_only", "any"],
-                            "description": "Whom emitted events may address."}
+                            "description": "Whom emitted events may address."},
+                        "grants": {"type": "array", "maxItems": 16, "items": {"type": "string", "maxLength": 128},
+                            "description": "Grants of feature modules' engine.* built-ins the script may call."}
                     }},
                 "fault_policy": {"type": "string", "enum": ["disable", "stop_runtime"],
                     "description": "disable stops the instance and emits script.faulted; stop_runtime fails the tick."}

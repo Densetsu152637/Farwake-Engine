@@ -1,6 +1,11 @@
 //! The script runtime service: one resource owning every `engine.ScriptGraph`
 //! instance, stepped immediately before the AI services.
-use super::{builtins, component::ScriptGraph, text::TextState};
+use super::{
+    builtins,
+    component::ScriptGraph,
+    functions::{BuiltinDecl, builtin_declarations},
+    text::TextState,
+};
 use crate::{EngineEvent, Error, Result};
 use bevy_ecs::prelude::*;
 use engine_ai::SplitMix64;
@@ -72,6 +77,8 @@ struct Instance {
 #[derive(Resource)]
 pub struct ScriptState {
     pub(super) registry: HostRegistry<World>,
+    /// The checked declarations of every built-in.
+    pub(super) builtins: Vec<BuiltinDecl>,
     programs: BTreeMap<String, Arc<Program>>,
     instances: BTreeMap<(String, Entity), Instance>,
     reload: BTreeMap<String, Arc<Program>>,
@@ -83,10 +90,12 @@ pub struct ScriptState {
 
 impl ScriptState {
     pub(super) fn new() -> Result<Self> {
+        let declarations = builtin_declarations()?;
         let mut registry = HostRegistry::new();
         builtins::register_builtins(&mut registry)?;
         Ok(Self {
             registry,
+            builtins: declarations,
             programs: BTreeMap::new(),
             instances: BTreeMap::new(),
             reload: BTreeMap::new(),
@@ -103,11 +112,11 @@ fn invalid(code: &str, message: impl Into<String>) -> Error {
 }
 
 /// Brings the service in line with the world's components and checks that every
-/// declared function has a matching native implementation.
+/// declared function and built-in has a matching native implementation.
 ///
 /// # Errors
 /// `script.function.unregistered` or `script.function.signature` for a declared function
-/// without a matching implementation, `script.capacity` for more than [`MAX_INSTANCES`]
+/// or built-in without a matching implementation, `script.capacity` for more than [`MAX_INSTANCES`]
 /// instances, `script.component.invalid`, and the compile or instantiation errors of a
 /// graph or text script. With the `text-scripting` feature off, `script.text.disabled` for
 /// a live `engine.TextScript`. A world without the service is `Ok`.
