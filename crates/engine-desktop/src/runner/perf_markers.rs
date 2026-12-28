@@ -53,6 +53,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn frame_timing_and_csv_must_have_distinct_destinations() {
+        let directory = tempfile::tempdir().unwrap();
+        let file = directory.path().join("output");
+        std::fs::write(&file, b"keep").unwrap();
+        let mut app = EngineApp::new();
+        let result = attach_from(&mut app, |name| {
+            matches!(name, CSV_ENV_VAR | "ENGINE_FRAME_TIMING")
+                .then(|| file.clone().into_os_string())
+        });
+        assert!(result.is_err());
+        assert_eq!(std::fs::read(&file).unwrap(), b"keep");
+        assert!(!app.markers().enabled());
+    }
+
+    #[test]
     fn the_capture_path_comes_from_the_environment_and_blank_means_none() {
         let directory = tempfile::tempdir().unwrap();
         let file = directory.path().join("run.csv");

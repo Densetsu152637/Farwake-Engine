@@ -129,6 +129,81 @@ mod trace_export {
     use serde_json::Value;
 
     #[test]
+    fn aliased_capture_destinations_are_rejected_before_truncation() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("existing");
+        let alias = directory.path().join("alias");
+        std::fs::write(&path, b"keep").unwrap();
+        std::fs::hard_link(&path, &alias).unwrap();
+        let mut app = EngineApp::new();
+        for trace in [&path, &alias] {
+            let error = app.start_capture(Some(&path), Some(trace)).unwrap_err();
+            assert_eq!(error.kind(), ErrorKind::InvalidInput);
+            assert!(error.to_string().contains("same file"), "{error}");
+            assert_eq!(std::fs::read(&path).unwrap(), b"keep");
+            assert!(!app.markers().enabled());
+        }
+    }
+
+    #[test]
+    fn each_trace_records_only_its_own_interval() {
+        let directory = tempfile::tempdir().unwrap();
+        let first = directory.path().join("first.json");
+        let second = directory.path().join("second.json");
+        let csv = directory.path().join("run.csv");
+        let mut app = EngineApp::new();
+        let markers = app.markers();
+        app.start_capture(None, Some(&first)).unwrap();
+        drop(markers.scope("first"));
+        let late = markers.scope("late");
+        app.start_capture(Some(&csv), None).unwrap();
+        drop(markers.scope("csv-only"));
+        app.tick(0.1).unwrap();
+        assert_eq!(markers.buffer_capacity(), 0);
+        app.start_capture(None, Some(&second)).unwrap();
+        drop(late);
+        drop(markers.scope("second"));
+        app.shutdown().unwrap();
+        assert!(!markers.enabled());
+        assert_eq!(lines(&csv).len(), 2);
+        for (path, expected) in [(first, "first"), (second, "second")] {
+            let trace: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+            let names: Vec<_> = trace["traceEvents"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(|event| event["name"].as_str())
+                .filter(|name| matches!(*name, "first" | "second" | "late" | "csv-only"))
+                .collect();
+            assert_eq!(names, [expected]);
+        }
+    }
+
+    #[test]
+    fn manual_recording_stays_independent_of_automatic_trace_export() {
+        let directory = tempfile::tempdir().unwrap();
+        let trace = directory.path().join("trace.json");
+        let csv = directory.path().join("trace.csv");
+        let mut app = EngineApp::new();
+        let markers = app.markers();
+        markers.set_enabled(true);
+        drop(markers.scope("before"));
+        app.start_capture(Some(&csv), Some(&trace)).unwrap();
+        drop(markers.scope("during"));
+        app.tick(0.1).unwrap();
+        app.shutdown().unwrap();
+        assert!(markers.enabled());
+        assert_eq!(lines(&csv).len(), 2);
+        let trace: Value = serde_json::from_slice(&std::fs::read(trace).unwrap()).unwrap();
+        let events = trace["traceEvents"].as_array().unwrap();
+        assert!(events.iter().any(|event| event["name"] == "during"));
+        assert!(!events.iter().any(|event| event["name"] == "before"));
+        let manual = markers.take();
+        assert!(manual.events.iter().any(|event| event.name == "before"));
+        assert!(manual.events.iter().any(|event| event.name == "during"));
+    }
+
+    #[test]
     fn the_trace_has_the_chrome_schema_with_nested_markers_counters_and_thread_names() {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("trace.json");

@@ -235,6 +235,9 @@ fn writes_to_the_placeholder_render_world_are_discarded_when_the_job_returns() {
 #[test]
 fn a_render_stop_request_stops_the_app_when_the_frame_returns() {
     let mut app = app();
+    let directory = tempfile::tempdir().unwrap();
+    let csv = directory.path().join("render-stop.csv");
+    app.start_capture(Some(&csv), None).unwrap();
     app.world_mut().init_resource::<Log>();
     app.schedule_mut(Stage::Render)
         .add_systems(|mut control: ResMut<RuntimeControl>| control.request_stop());
@@ -250,6 +253,14 @@ fn a_render_stop_request_stops_the_app_when_the_frame_returns() {
     assert!(app.tick_extract().unwrap().is_none());
     assert!(app.tick_extract().unwrap().is_none());
     assert!(app.tick_update(DT, no_service).is_err());
+    app.shutdown().unwrap();
+    assert_eq!(log(&app), ["shutdown"]);
+    let text = std::fs::read_to_string(csv).unwrap();
+    let frames: Vec<_> = text
+        .lines()
+        .map(|row| row.split(',').next().unwrap())
+        .collect();
+    assert_eq!(frames, ["frame", "1", "2"]);
 }
 
 #[test]
