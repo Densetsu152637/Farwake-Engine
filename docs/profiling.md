@@ -158,9 +158,9 @@ Compare only release builds on the same machine. The scenes are defined in
 wgpu's noop backend and fails when a count rises above the committed `BASELINE`:
 
 - shader compositions, both while the pipeline warms up and in steady frames,
-- draw calls and instances of a frame; the draw calls include the fullscreen draws of the
-  built-in output, SSR, decal, post and tonemap passes (`ViewReport::fullscreen_draws`, counted
-  where the pass issues them),
+- geometry instances and total draw calls per frame. The draw count includes
+  the fullscreen draws issued by output, SSR, decal, post, tonemap and
+  presentation passes (`ViewReport::fullscreen_draws`),
 - heap allocations on the rendering thread, using the median of eight frames.
   Averaging the two middle counts keeps an extra allocation on alternate frames
   visible while limiting the effect of a single allocation spike.
@@ -173,11 +173,18 @@ cascades. They supply no visibility data, so each cascade draws every mesh on
 every frame without reusing the shadow atlas. The decal in `screen-effects` also
 requires a normals prepass, and SSR requires a surface-material pass.
 
-| Scene | Required geometry instances per frame | Minimum fullscreen draws |
+Each frame also needs the exact fullscreen draw count below. The first two
+scenes draw the output once. In `screen-effects`, the tonemap replaces that
+output draw and the decal, SSR and grading composite each add one draw. All
+three scenes keep late presentation enabled. It copies the retained display
+to the composite target and the composite to the final output, even without
+overlays. Those two copies count separately from the scene passes.
+
+| Scene | Required geometry instances per frame | Fullscreen draws (scene + presentation) |
 | --- | ---: | ---: |
-| `instanced` | 1,024 × 1 = 1,024 | 1 |
-| `lit-shadows` | 256 × 5 = 1,280 | 1 |
-| `screen-effects` | 16 × 7 = 112 | 4 |
+| `instanced` | 1,024 × 1 = 1,024 | 1 + 2 = 3 |
+| `lit-shadows` | 256 × 5 = 1,280 | 1 + 2 = 3 |
+| `screen-effects` | 16 × 7 = 112 | 4 + 2 = 6 |
 
 A single aborted or incomplete frame fails the run, even if its shadow draws
 alone account for more instances than the number of submitted meshes.

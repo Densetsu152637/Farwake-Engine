@@ -14,6 +14,10 @@ use std::sync::Arc;
 /// Names of the reference scenes, in the order [`reference_scenes`] returns them.
 pub const SCENE_NAMES: [&str; 3] = ["instanced", "lit-shadows", "screen-effects"];
 
+// Default presentation copies the retained display to the composite target
+// and then copies the composite to the final output, even with no overlays.
+const PRESENTATION_COPIES: usize = 2;
+
 /// One fixed scene seen by one fixed camera.
 pub struct ReferenceScene {
     pub name: &'static str,
@@ -22,7 +26,7 @@ pub struct ReferenceScene {
     lights: LightList,
     objects: Vec<Object>,
     required_features: &'static [&'static str],
-    minimum_fullscreen_draws: usize,
+    scene_fullscreen_draws: usize,
 }
 
 struct Object {
@@ -59,11 +63,13 @@ impl ReferenceScene {
                 )));
             }
         }
-        // An enabled feature may return from encode without issuing a draw.
-        if report.fullscreen_draws < self.minimum_fullscreen_draws {
+        // A neutral post feature can run without issuing its composite.
+        // Include the presentation copies so they cannot mask a missing draw.
+        let expected = self.scene_fullscreen_draws + PRESENTATION_COPIES;
+        if report.fullscreen_draws != expected {
             return Err(Error::Invalid(format!(
-                "{} requires at least {} fullscreen draws, got {}",
-                self.name, self.minimum_fullscreen_draws, report.fullscreen_draws
+                "{} requires {expected} fullscreen draws, got {}",
+                self.name, report.fullscreen_draws
             )));
         }
         self.validate_geometry(report)
@@ -178,8 +184,8 @@ pub fn reference_scenes(gpu: &GpuContext, size: [u32; 2]) -> Result<Vec<Referenc
         view: camera(size)?,
         lights: LightList::default(),
         objects: objects(1024, &meshes[..1], true),
-        required_features: &[names::OPAQUE],
-        minimum_fullscreen_draws: 1,
+        required_features: &[names::OPAQUE, names::OUTPUT],
+        scene_fullscreen_draws: 1,
     };
 
     // 256 lit meshes of four kinds under a shadowed sun and eight point lights.
@@ -195,8 +201,8 @@ pub fn reference_scenes(gpu: &GpuContext, size: [u32; 2]) -> Result<Vec<Referenc
         view: camera(size)?,
         lights,
         objects: objects(256, &meshes, false),
-        required_features: &[names::SHADOWS, names::OPAQUE],
-        minimum_fullscreen_draws: 1,
+        required_features: &[names::SHADOWS, names::OPAQUE, names::OUTPUT],
+        scene_fullscreen_draws: 1,
     };
 
     // Post-processing, screen-space reflections and a decal.
@@ -232,7 +238,7 @@ pub fn reference_scenes(gpu: &GpuContext, size: [u32; 2]) -> Result<Vec<Referenc
             names::NORMALS,
             names::SURFACE_MATERIAL,
         ],
-        minimum_fullscreen_draws: 4, // Decal, SSR, grading composite and tonemap.
+        scene_fullscreen_draws: 4, // Decal, SSR, grading composite and tonemap.
     };
 
     Ok(vec![instanced, lit, effects])
