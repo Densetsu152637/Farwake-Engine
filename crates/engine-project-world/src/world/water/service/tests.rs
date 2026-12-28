@@ -200,6 +200,33 @@ fn surface_contact_uses_the_rotated_and_scaled_box_height() {
 }
 
 #[test]
+fn surface_contact_includes_a_box_grazing_the_surface_with_inherited_scale() {
+    let forward_height = |height| {
+        let mut world = physics_world();
+        let parent = spawn_followed(&mut world, "frame", Vec3::new(0.0, height, 0.0));
+        world.get_mut::<Transform>(parent).unwrap().scale = [1.0, 4.0, 1.0];
+        world.spawn((
+            id("boat"),
+            Transform::default(),
+            crate::Parent("frame".into()),
+            floating_box([3.0, 0.0, 0.0]),
+        ));
+        let mut pond = lake(Vec::new());
+        pond.interaction.enabled = true;
+        pond.interaction.size = [16.0; 2];
+        pond.interaction.resolution = 64;
+        world.spawn((id("pond"), Transform::default(), pond));
+        crate::simulation::prepare(&mut world).unwrap();
+        step_water(&mut world, 1.0 / 60.0).unwrap();
+        water_at(&world, Vec3::new(0.25, -1.0, 0.0))
+            .unwrap()
+            .surface_height
+    };
+    assert!(forward_height(-2.0) > 0.0);
+    assert_eq!(forward_height(-2.125), 0.0);
+}
+
+#[test]
 fn surface_contact_distinguishes_round_and_flat_caps() {
     // At 45 degrees the cylinder reaches 1.768 m, the capsule 1.914 m.
     let tilted = Quat::from_rotation_x(std::f32::consts::FRAC_PI_4);
