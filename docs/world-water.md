@@ -93,13 +93,19 @@ discharge is fixed by the first section, `Q = flow_speed width_0 depth_0`; the m
 `Q / (width depth)` at every section and the cross profile is `1.5 u_mean (1 - (2n/width)^2)`
 along the 3D tangent. Integrating the profile over 37 sections of a river whose width
 (3..9 m) and depth (0.6..2 m) vary gives `Q` within 0.1 %. `locate(p)` returns arc length,
-signed lateral offset, height, width, depth, flow and whether `p` is between the banks;
-`ribbon(across)` supplies the reference surface. GPU rendering adds the
-Gerstner or FFT displacement to each ribbon vertex, then samples the
-interaction grid once at its displaced horizontal position. The colour,
-shadow and underwater depth passes use the same displaced ribbon. Camera
-immersion samples the wave field continuously, so choose enough subdivisions
-along the river and enough `grid_resolution` across it to resolve the waves.
+signed lateral offset, height, width, depth, flow and whether `p` is inside
+the river. The source and outlet close the ribbon with straight cross sections.
+Their corners count as inside. Beyond either end, the river has no flow and
+does not put the camera underwater.
+
+`ribbon(across)` fixes the horizontal position and channel elevation of each
+vertex. For both Gerstner and FFT waves the shader finds the rest point that
+maps to that horizontal position, just as a surface query does. It adds the
+wave height and samples the interaction grid once at the fixed position.
+This keeps the banks in place and the channel slope independent of wave chop.
+Colour, shadow and underwater depth use the same ribbon. Camera immersion
+samples the wave field continuously, so choose enough subdivisions along the
+river and enough `grid_resolution` across it to resolve the waves.
 
 ### Shoreline attenuation and foam
 
@@ -244,9 +250,11 @@ last underwater body, notes).
 - **`world.water`** runs before `engine.transparent` and `engine.particles`. It copies HDR
   colour and depth, then draws each body on a shared unit grid or a river ribbon. The vertex shader mirrors
   `GerstnerSet::evaluate` (up to 16 waves in a uniform) or samples the uploaded FFT frame
-  (`Rgba32Float` displacement + determinant and normal textures, periodic bilinear
-  `textureLoad`, re-uploaded when the frame time changes) scaled by the per-vertex shoreline
-  attenuation (an `Rg32Float` grid computed on the CPU from the terrain ground). The fragment
+  with periodic bilinear `textureLoad`. Two `Rgba32Float` textures hold displacement,
+  determinant and normal for grids. Rivers use the same space for displacement,
+  height slopes and the three horizontal displacement derivatives needed to invert
+  the wave map. The renderer uploads the textures when the frame time changes.
+  Grid shoreline attenuation uses an `Rg32Float` grid computed from terrain on the CPU. The fragment
   shader refracts the copied scene colour (offset by the surface slope, rejected when the
   offset sample is in front of the water), absorbs it with `exp(-absorption thickness)` using
   the thickness from the copied depth, adds in-scattered shallow-to-deep colour, a Schlick
@@ -304,8 +312,10 @@ The renderer restores the original glass snapshot before drawing the foreground.
 Particles follow meshes, with the same emitter budget, draw order, alpha
 and additive blending as the ordinary pass. Each submerged fragment absorbs light
 over its own path to the surface, minus dry box intervals clipped at the fragment.
-Looking out of water, the scene beyond the exit uses air fog alone. The
-underwater pass applies water absorption once on the camera side of the exit.
+Looking out of water, the scene beyond the exit uses air fog alone. Air attenuates
+light from both particle blends. Alpha particles contribute air fog in proportion
+to opacity. Additive particles leave the background fog intact. The underwater
+pass applies water absorption once on the camera side of the exit.
 The water shader samples the resulting layer at the same offset as the opaque
 scene. If any contributing bilinear tap contains
 a solid in front, both layers use the original pixel. Reflection traces still

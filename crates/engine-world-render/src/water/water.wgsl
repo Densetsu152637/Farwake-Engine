@@ -37,6 +37,7 @@ struct WaterUniform {
 
 @group(1) @binding(0) var<uniform> water: WaterUniform;
 // Ocean frame: (dx, h, dz, Jacobian determinant) and (normal, 0), one texel per grid sample.
+// River FFT frames carry (dx, h, dz, dxz) and (hx, hz, dxx, dzz) for the inverse map.
 @group(1) @binding(1) var ocean_displacement: texture_2d<f32>;
 @group(1) @binding(2) var ocean_normal: texture_2d<f32>;
 // Per grid vertex (amplitude factor, shoreline foam).
@@ -64,12 +65,17 @@ struct Displaced {
     offset: vec3<f32>,
     normal: vec3<f32>,
     det: f32,
+    jac: vec3<f32>, // Symmetric displacement derivatives (dxx, dxz, dzz).
 }
 
 fn displaced_normal(jx: vec2<f32>, jz: vec2<f32>, slope: vec2<f32>) -> vec3<f32> {
     let tx = vec3<f32>(1.0 + jx.x, slope.x, jx.y);
     let tz = vec3<f32>(jz.x, slope.y, 1.0 + jz.y);
-    return normalize(cross(tz, tx));
+    let n = cross(tz, tx);
+    if dot(n, n) < 1.0e-20 {
+        return vec3<f32>(0.0, 1.0, 0.0);
+    }
+    return normalize(n);
 }
 
 fn gerstner(x0: vec2<f32>, scale: f32) -> Displaced {
@@ -99,6 +105,7 @@ fn gerstner(x0: vec2<f32>, scale: f32) -> Displaced {
     out.offset = offset;
     out.normal = displaced_normal(jx, jz, slope);
     out.det = (1.0 + jx.x) * (1.0 + jz.y) - jz.x * jx.y;
+    out.jac = vec3<f32>(jx.x, jx.y, jz.y);
     return out;
 }
 
@@ -116,6 +123,64 @@ fn ocean_sample(tex: texture_2d<f32>, x0: vec2<f32>) -> vec4<f32> {
     let top = mix(ocean_texel(tex, c), ocean_texel(tex, c + vec2<i32>(1, 0)), f.x);
     let bottom = mix(ocean_texel(tex, c + vec2<i32>(0, 1)), ocean_texel(tex, c + vec2<i32>(1, 1)), f.x);
     return mix(top, bottom, f.y);
+}
+
+// Like OceanFrame::texel_at, interpolate the derivatives before computing
+// the determinant and normal. The channel layout comes from sync_ocean.
+fn river_at(rest: vec2<f32>, mode: u32) -> Displaced {
+    if mode == 1u {
+        return gerstner(rest, 1.0);
+    }
+    let h = ocean_sample(ocean_displacement, rest);
+    let g = ocean_sample(ocean_normal, rest);
+    var d: Displaced;
+    d.offset = h.xyz;
+    d.jac = vec3<f32>(g.z, h.w, g.w);
+    d.det = (1.0 + g.z) * (1.0 + g.w) - h.w * h.w;
+    d.normal = displaced_normal(vec2<f32>(g.z, h.w), vec2<f32>(h.w, g.w), g.xy);
+    return d;
+}
+
+// Match engine_water::invert_horizontal. The bank and channel elevation
+// belong to the final XZ. Find the wave rest point mapping to that XZ.
+fn river_wave(at: vec2<f32>, mode: u32) -> Displaced {
+    var x = at;
+    var wave = river_at(x, mode);
+    var residual = x + wave.offset.xz - at;
+    var best = wave;
+    var best_distance = length(residual);
+    for (var i = 0u; i < 16u; i++) {
+        if best_distance <= 1.0e-4 {
+            break;
+        }
+        let newton = abs(wave.det) > 1.0e-3;
+        var next = x - residual;
+        if newton {
+            let j = wave.jac;
+            let adjugate = mat2x2<f32>(vec2<f32>(1.0 + j.z, -j.y), vec2<f32>(-j.y, 1.0 + j.x));
+            next = x - (adjugate * (1.0 / wave.det)) * residual;
+        }
+        var trial = river_at(next, mode);
+        var r = next + trial.offset.xz - at;
+        // Fall back to the fixed-point step on a singular or uphill map.
+        if newton && !(length(r) < length(residual)) {
+            next = x - residual;
+            trial = river_at(next, mode);
+            r = next + trial.offset.xz - at;
+        }
+        let distance_left = length(r);
+        if !(distance_left < 3.4e38) {
+            break;
+        }
+        x = next;
+        wave = trial;
+        residual = r;
+        if distance_left < best_distance {
+            best_distance = distance_left;
+            best = wave;
+        }
+    }
+    return best;
 }
 
 fn crest_foam(det: f32) -> f32 {
@@ -158,13 +223,13 @@ fn field_sample(p: vec2<f32>) -> vec4<f32> {
 // `follow`: draw the camera-centred level-of-detail grid when the body has one.
 fn water_output(position: vec3<f32>, follow: bool) -> Output {
     let mode = u32(water.params.w);
-    // A ribbon supplies the river's reference surface height and rest XZ directly.
-    // Its wave model is independent of the choice of mesh.
+    // A ribbon supplies the river's channel elevation and final XZ directly.
+    let ribbon = water.shore.z > 0.5;
     var local = position;
     var x0 = position.xz;
     var scale = 1.0;
     var shore_foam = 0.0;
-    if water.shore.z < 0.5 {
+    if !ribbon {
         let half = water.params.xy;
         x0 = -half + 2.0 * half * position.xz;
         let lod = follow && effects.lod.y > 0.0;
@@ -186,7 +251,10 @@ fn water_output(position: vec3<f32>, follow: bool) -> Output {
     d.offset = vec3<f32>(0.0);
     d.normal = vec3<f32>(0.0, 1.0, 0.0);
     d.det = 1.0;
-    if mode == 1u {
+    if ribbon && mode != 0u {
+        d = river_wave(x0, mode);
+        d.offset = vec3<f32>(0.0, d.offset.y, 0.0);
+    } else if mode == 1u {
         d = gerstner(x0, scale);
     } else if mode == 2u {
         let t = ocean_sample(ocean_displacement, x0);

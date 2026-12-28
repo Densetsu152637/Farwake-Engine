@@ -121,7 +121,7 @@ pub struct RiverPoint {
     pub tangent: Vec3,
     /// Flow velocity at the point (zero outside the banks).
     pub velocity: Vec3,
-    /// Whether `|offset| <= width / 2`.
+    /// Within the banks and the finite end sections, including their corners.
     pub inside: bool,
 }
 
@@ -254,10 +254,18 @@ impl RiverSpline {
         let horizontal = Vec2::new(tangent.x, tangent.z)
             .try_normalize()
             .unwrap_or(Vec2::X);
-        let offset = (p - Vec2::new(position.x, position.z)).dot(horizontal.perp());
+        let delta = p - Vec2::new(position.x, position.z);
+        let offset = delta.dot(horizontal.perp());
         let width = a.width + (b.width - a.width) * t;
         let depth = a.depth + (b.depth - a.depth) * t;
-        let inside = offset.abs() <= width * 0.5;
+        // Projection clamps to the closest section so even a point far past
+        // the mouth can have zero lateral offset. Test the two closing rows
+        // only at the corresponding endpoints, leaving bends free to turn
+        // behind either end plane. Include corners after a rotated dot product.
+        let margin = 8.0 * f32::EPSILON * width.max(1.0);
+        let before = i == 0 && t == 0.0 && delta.dot(horizontal) < -margin;
+        let beyond = i + 2 == self.samples.len() && t == 1.0 && delta.dot(horizontal) > margin;
+        let inside = !before && !beyond && offset.abs() <= width * 0.5 + margin;
         let velocity = if inside {
             tangent * self.speed_at(width, depth, offset)
         } else {
