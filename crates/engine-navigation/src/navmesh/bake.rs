@@ -207,6 +207,7 @@ pub fn bake(input: &BakeInput) -> Result<NavMesh> {
     let mut polygons = erode(polygons, &cells, settings, &mut work)?;
     connect(&mut polygons, settings, &mut work)?;
     let mut mesh = NavMesh {
+        identity: std::sync::Arc::new(()),
         polygons,
         settings: settings.clone(),
         links: Vec::new(),

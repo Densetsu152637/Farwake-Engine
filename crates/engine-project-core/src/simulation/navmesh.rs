@@ -274,6 +274,12 @@ fn add_heightfield(soup: &mut Soup, to_world: Mat4, body: &PhysicsBody3D) -> Res
     if body.heights.len() > MAX_VERTICES {
         return Err(capacity());
     }
+    let cells = (rows - 1) * (columns - 1);
+    if body.heightfield_holes.iter().any(|&cell| cell >= cells) {
+        return Err(invalid(
+            "heightfield_holes entries must index a cell of the heightfield",
+        ));
+    }
     let [sx, sy, sz] = body.heightfield_scale;
     let points: Vec<[f32; 3]> = body
         .heights
@@ -289,7 +295,7 @@ fn add_heightfield(soup: &mut Soup, to_world: Mat4, body: &PhysicsBody3D) -> Res
         })
         .collect();
     let holes: std::collections::BTreeSet<u32> = body.heightfield_holes.iter().copied().collect();
-    let triangles = (0..(rows - 1) * (columns - 1))
+    let triangles = (0..cells)
         .filter(|cell| !holes.contains(cell))
         .flat_map(|cell| {
             let a = cell / (columns - 1) * columns + cell % (columns - 1);

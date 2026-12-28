@@ -12,6 +12,7 @@ use glam::{Vec2, Vec3};
 use std::{
     cmp::Reverse,
     collections::{BTreeMap, BinaryHeap},
+    sync::{Arc, OnceLock},
 };
 
 /// Most dynamic obstacles one [`NavOverlay`] holds.
@@ -160,7 +161,7 @@ struct ObstacleEntry {
 /// Dynamic carving and off-mesh links over one [`NavMesh`] (see the module docs).
 #[derive(Clone, Debug)]
 pub struct NavOverlay {
-    polygon_count: usize,
+    mesh_identity: Arc<()>,
     margin: f32,
     agent_height: f32,
     cell_size: f32,
@@ -168,7 +169,7 @@ pub struct NavOverlay {
     block: Vec<u16>,
     blocked_total: usize,
     /// Cost multiplier of each polygon: the largest of the cost obstacles covering it.
-    raised: Vec<f32>,
+    raised: OnceLock<Vec<f32>>,
     obstacles: BTreeMap<ObstacleId, ObstacleEntry>,
     links: BTreeMap<LinkId, OffMeshLink>,
     revision: u64,
@@ -203,14 +204,14 @@ impl NavOverlay {
             })
             .collect();
         Self {
-            polygon_count: mesh.polygons.len(),
+            mesh_identity: Arc::clone(&mesh.identity),
             margin: mesh.settings.agent_radius,
             agent_height: mesh.settings.agent_height,
             cell_size: mesh.settings.cell_size,
             cells,
             block: vec![0; mesh.polygons.len()],
             blocked_total: 0,
-            raised: vec![1.; mesh.polygons.len()],
+            raised: OnceLock::new(),
             obstacles: BTreeMap::new(),
             links,
             revision: 0,
@@ -244,7 +245,23 @@ impl NavOverlay {
     }
     /// The cost multiplier cost obstacles put on `polygon` (1 without any).
     pub fn cost_multiplier(&self, polygon: usize) -> f32 {
-        self.raised.get(polygon).copied().unwrap_or(1.)
+        // Multiple moves or removals invalidate one cache. Rebuild once on the
+        // next read, visiting each cost obstacle's covered polygons once.
+        self.raised
+            .get_or_init(|| {
+                let mut raised = vec![1.0_f32; self.block.len()];
+                for entry in self.obstacles.values() {
+                    let Some(cost) = entry.cost else { continue };
+                    for &p in &entry.polygons {
+                        let value = &mut raised[p as usize];
+                        *value = value.max(cost);
+                    }
+                }
+                raised
+            })
+            .get(polygon)
+            .copied()
+            .unwrap_or(1.)
     }
     /// Number of polygons covered by at least one blocking obstacle.
     pub fn blocked_polygons(&self) -> usize {
@@ -272,7 +289,7 @@ impl NavOverlay {
     }
     fn check_mesh(&self, mesh: &NavMesh) -> Result<()> {
         ensure!(
-            mesh.polygons.len() == self.polygon_count,
+            Arc::ptr_eq(&mesh.identity, &self.mesh_identity),
             Error::Invalid("overlay was built for a different NavMesh")
         );
         Ok(())
@@ -327,17 +344,16 @@ impl NavOverlay {
         );
         let polygons = self.covered(mesh, shape);
         self.remove_obstacle(id);
-        for &p in &polygons {
-            if let Some(cost) = cost {
-                let raised = &mut self.raised[p as usize];
-                *raised = raised.max(cost);
-                continue;
+        if cost.is_some() {
+            self.raised.take();
+        } else {
+            for &p in &polygons {
+                let b = &mut self.block[p as usize];
+                if *b == 0 {
+                    self.blocked_total += 1;
+                }
+                *b = b.saturating_add(1);
             }
-            let b = &mut self.block[p as usize];
-            if *b == 0 {
-                self.blocked_total += 1;
-            }
-            *b = b.saturating_add(1);
         }
         let count = polygons.len();
         self.obstacles.insert(
@@ -356,20 +372,15 @@ impl NavOverlay {
         let Some(entry) = self.obstacles.remove(&id) else {
             return false;
         };
-        for p in entry.polygons {
-            if entry.cost.is_some() {
-                self.raised[p as usize] = self
-                    .obstacles
-                    .values()
-                    .filter(|o| o.polygons.binary_search(&p).is_ok())
-                    .filter_map(|o| o.cost)
-                    .fold(1., f32::max);
-                continue;
-            }
-            let b = &mut self.block[p as usize];
-            *b = b.saturating_sub(1);
-            if *b == 0 {
-                self.blocked_total -= 1;
+        if entry.cost.is_some() {
+            self.raised.take();
+        } else {
+            for p in entry.polygons {
+                let b = &mut self.block[p as usize];
+                *b = b.saturating_sub(1);
+                if *b == 0 {
+                    self.blocked_total -= 1;
+                }
             }
         }
         self.revision += 1;
@@ -377,10 +388,11 @@ impl NavOverlay {
     }
     /// Removes every obstacle.
     pub fn clear_obstacles(&mut self) {
-        let ids: Vec<_> = self.obstacles.keys().copied().collect();
-        for id in ids {
-            self.remove_obstacle(id);
-        }
+        self.revision += self.obstacles.len() as u64;
+        self.obstacles.clear();
+        self.block.fill(0);
+        self.blocked_total = 0;
+        self.raised.take();
     }
     fn covered(&self, mesh: &NavMesh, shape: DynamicShape) -> Vec<u32> {
         let (lo, hi) = shape.bounds(self.margin);
@@ -420,11 +432,15 @@ impl NavOverlay {
     ///
     /// # Errors
     ///
-    /// [`Error::Invalid`] when `mesh` is not the overlay's mesh, the description is out of
-    /// range, or an endpoint is further than `snap_distance` from the mesh;
+    /// [`Error::Invalid`] for ids at or above [`GENERATED_LINK_BASE`], an unrelated
+    /// mesh, an invalid description or endpoints beyond `snap_distance`.
     /// [`Error::LimitExceeded`] when adding a new id would exceed [`MAX_OFF_MESH_LINKS`].
     pub fn set_link(&mut self, mesh: &NavMesh, id: LinkId, desc: OffMeshLinkDesc) -> Result<()> {
         self.check_mesh(mesh)?;
+        ensure!(
+            id < GENERATED_LINK_BASE,
+            Error::Invalid("reserved off-mesh link id")
+        );
         ensure!(
             self.links.contains_key(&id)
                 || self.links.range(..GENERATED_LINK_BASE).count() < MAX_OFF_MESH_LINKS,
@@ -580,7 +596,7 @@ impl NavMesh {
         );
         let mut search = Search::new(self.polygons.len(), goal_cell);
         if jumps.is_empty() {
-            search.scale = f64::from(rules.min_cost) * UNIT as f64;
+            search.scale = (f64::from(rules.min_cost) * UNIT as f64).round().max(1.);
         }
         search.distance[from.polygon] = 0;
         search.queue.push(Reverse((0, 0, from.polygon)));

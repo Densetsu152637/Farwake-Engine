@@ -339,6 +339,35 @@ fn polygon_corners_expose_the_baked_quads() {
 }
 
 #[test]
+fn overlapping_cost_volumes_rebuild_once_for_the_next_read() {
+    let mesh = bake(&open()).unwrap();
+    let mut overlay = NavOverlay::new(&mesh);
+    let shape = DynamicShape::Box {
+        min: [0., -1., 0.],
+        max: [10., 1., 10.],
+    };
+    for id in 1..=64 {
+        overlay
+            .set_cost_obstacle(&mesh, id, shape, id as f32)
+            .unwrap();
+    }
+    assert_eq!(overlay.cost_multiplier(0), 64.);
+    let snapshot = overlay.clone();
+    for id in 32..=64 {
+        assert!(overlay.remove_obstacle(id));
+    }
+    assert_eq!(overlay.cost_multiplier(0), 31.);
+    assert_eq!(snapshot.cost_multiplier(0), 64.);
+    overlay.set_obstacle(&mesh, 31, shape).unwrap();
+    assert_eq!(overlay.cost_multiplier(0), 30.);
+    assert!(overlay.is_blocked(0));
+    overlay.clear_obstacles();
+    assert_eq!(overlay.cost_multiplier(0), 1.);
+    assert_eq!(overlay.blocked_polygons(), 0);
+    assert_eq!(overlay.obstacle_count(), 0);
+}
+
+#[test]
 fn cost_obstacle_reroutes_without_blocking_and_removal_restores() {
     let mesh = bake(&open()).unwrap();
     let mut overlay = NavOverlay::new(&mesh);
