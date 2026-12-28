@@ -429,6 +429,74 @@ fn queued_native_noise_keeps_its_range_and_local_event_position_after_rebase() {
 }
 
 #[test]
+fn queued_explicit_noise_keeps_its_emission_frame_across_a_rebase() {
+    let dir = project(vec![
+        hearing_guard(),
+        target("first", [2., 0., 0.], 2),
+        target("fresh", [3., 0., 0.], 2),
+        target("implicit", [4., 0., 0.], 2),
+    ]);
+    let mut runtime = started(&dir);
+    let first = runtime.entity("first").unwrap();
+    let fresh = runtime.entity("fresh").unwrap();
+    let implicit = runtime.entity("implicit").unwrap();
+    let guard = runtime.entity("guard").unwrap();
+    let noise = |source, payload| EngineEvent {
+        name: "perception.noise".into(),
+        source: Some(source),
+        target: None,
+        payload,
+    };
+    let world = runtime.app_mut().world_mut();
+    emit_event(world, noise(first, json!({"range":10,"position":[5,0,0]}))).unwrap();
+    emit_event(world, noise(implicit, json!({"range":10}))).unwrap();
+    engine_project::world::coordinates::rebase_now(world, [128., 0., 0.]).unwrap();
+    emit_event(
+        world,
+        noise(fresh, json!({"range":10,"position":[-122,0,0]})),
+    )
+    .unwrap();
+    tick(&mut runtime, 1, 0.1);
+    let known = runtime.app().world().resource::<Perceptions>().known(guard);
+    for (source, x) in [(implicit, -124.), (fresh, -122.), (first, -123.)] {
+        let heard = known
+            .iter()
+            .find(|k| k.subject == source.to_bits())
+            .unwrap_or_else(|| panic!("missing noise from {source:?} in {known:?}"));
+        assert_eq!(heard.position, [x, 0., 0.]);
+    }
+}
+
+#[test]
+fn queued_explicit_damage_uses_the_emission_frame_for_its_fallback() {
+    let dir = project(vec![guard(json!({"team":1,"damage":{"max_age":2},
+        "blackboard":{"position":"last_pos","affiliations":["hostile","neutral"]}}))]);
+    let mut runtime = started(&dir);
+    let guard = runtime.entity("guard").unwrap();
+    let world = runtime.app_mut().world_mut();
+    emit_event(
+        world,
+        EngineEvent {
+            name: "perception.damage".into(),
+            source: None,
+            target: Some(guard),
+            payload: json!({"amount":3,"position":[5,0,0]}),
+        },
+    )
+    .unwrap();
+    engine_project::world::coordinates::rebase_now(world, [128., 0., 0.]).unwrap();
+    tick(&mut runtime, 1, 0.1);
+    let known = runtime.app().world().resource::<Perceptions>().known(guard);
+    assert_eq!(known[0].sense, Sense::Damage);
+    assert_eq!(known[0].position, [-123., 0., 0.]);
+    let trees = serde_json::to_value(runtime.try_snapshot().unwrap().state_trees).unwrap();
+    assert_eq!(
+        trees["agents"][0]["blackboard"]["last_pos"],
+        json!([5., 0., 0.])
+    );
+}
+
+#[test]
 fn noises_are_heard_within_range_through_events_natives_and_emitters() {
     // Event: perception.noise from a source entity.
     let dir = project(vec![hearing_guard(), target("walker", [0.0, 0.0, -8.0], 2)]);
