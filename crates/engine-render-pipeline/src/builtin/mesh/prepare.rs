@@ -523,6 +523,32 @@ fn previous_model(
     }
 }
 
+/// Record a caster with the mesh chosen for shadows, retaining the camera
+/// instance index for the transform and the batch for material coverage.
+fn push_shadow_caster(
+    state: &mut MeshViewState,
+    inputs: &BatchInputs<'_, '_>,
+    source: usize,
+    material: u32,
+    instance: u32,
+) {
+    let mesh = &inputs.meshes[source];
+    if mesh.params.cast_shadows
+        && let Some(runs) = &mut state.shadow_base
+    {
+        #[allow(clippy::unwrap_used)] // Shadow runs exist only with visibility metadata.
+        let shadow = inputs.visibility.unwrap()[source].shadow_mesh.as_ref();
+        let shadow = shadow.unwrap_or(&mesh.mesh);
+        ShadowRun::push(
+            runs,
+            (shadow.clone(), shadow.id()),
+            material,
+            state.opaque.len(),
+            instance,
+        );
+    }
+}
+
 /// Instances: opaque groups by (mesh, material); transparent keeps its
 /// sorted order and merges only neighbours. Returns the frame's instances
 /// and the mesh index of each opaque instance.
@@ -577,6 +603,7 @@ fn build_batches(
                 });
             }
             let first = members[0] + range.start;
+            let material = keys[first].1 as u32;
             let start = instances.len() as u32;
             for &member in &members {
                 let source = order[member + range.start];
@@ -588,20 +615,7 @@ fn build_batches(
                 if !transparent {
                     let instance_index = instances.len() as u32 - 1;
                     opaque_sources.push(source);
-                    if mesh.params.cast_shadows
-                        && let Some(runs) = &mut state.shadow_base
-                    {
-                        #[allow(clippy::unwrap_used)] // Invariant: visibility is Some.
-                        let shadow = visibility.unwrap()[source].shadow_mesh.as_ref();
-                        let shadow = shadow.unwrap_or(&mesh.mesh);
-                        ShadowRun::push(
-                            runs,
-                            (shadow.clone(), shadow.id()),
-                            keys[first].1 as u32,
-                            state.opaque.len(),
-                            instance_index,
-                        );
-                    }
+                    push_shadow_caster(state, &inputs, source, material, instance_index);
                 }
             }
             let mesh = &meshes[order[first]];
@@ -610,7 +624,7 @@ fn build_batches(
                 program: programs[order[first]],
                 second_stream: mesh.lightmap.is_some() || mesh.geometry_diffusion(),
                 lit: mesh.shader.is_none(),
-                material: keys[first].1 as u32,
+                material,
                 textures: keys[first].3,
                 instances: start..instances.len() as u32,
                 casts: mesh.params.cast_shadows && !transparent,
