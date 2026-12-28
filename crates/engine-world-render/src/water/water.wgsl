@@ -288,16 +288,17 @@ fn traced_reflection(origin: vec3<f32>, direction: vec3<f32>) -> vec4<f32> {
     return vec4<f32>(0.0);
 }
 
-@fragment fn fs_main(input: Output, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
-    if excluded(input.world) {
-        discard;
-    }
+struct RefractedScene {
+    uv: vec2<f32>,
+    color: vec3<f32>,
+    fog: vec4<f32>,
+    behind: vec3<f32>,
+    sky: bool,
+    thickness: f32,
+}
+
+fn refracted_scene(input: Output, n: vec3<f32>, v: vec3<f32>, front: bool) -> RefractedScene {
     let camera = engine_camera_position();
-    var n = normalize(input.normal);
-    if !front {
-        n = -n;
-    }
-    let v = normalize(camera - input.world);
     let size = vec2<f32>(textureDimensions(scene_depth));
     let uv = input.position.xy / size;
     let water_distance = distance(camera, input.world);
@@ -330,6 +331,25 @@ fn traced_reflection(origin: vec3<f32>, direction: vec3<f32>) -> vec4<f32> {
         let air = engine_fog_path(input.world, beyond, reach);
         scene = scene * air.a + air.rgb;
     }
+    return RefractedScene(suv, scene, fog, behind, sky, thickness);
+}
+
+@fragment fn fs_main(input: Output, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
+    if excluded(input.world) {
+        discard;
+    }
+    let camera = engine_camera_position();
+    var n = normalize(input.normal);
+    if !front {
+        n = -n;
+    }
+    let v = normalize(camera - input.world);
+    let refracted = refracted_scene(input, n, v, front);
+    let scene = refracted.color;
+    let thickness = refracted.thickness;
+    let fog = refracted.fog;
+    let sky = refracted.sky;
+    let behind = refracted.behind;
     // Lighting: ambient plus the first directional light.
     let ambient = engine_ambient();
     var sun = vec3<f32>(0.0);
