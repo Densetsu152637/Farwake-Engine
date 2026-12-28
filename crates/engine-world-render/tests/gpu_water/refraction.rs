@@ -204,20 +204,33 @@ fn crossing_mesh_and_particle_split_at_the_surface_per_fragment() -> Result<()> 
 fn opaque_occlusion_exclusions_and_view_switches_bound_the_capture() -> Result<()> {
     let mut r = Renderer::new()?;
     let mut v = overhead()?;
-    let glass = pane(&r.gpu, -5.0)?;
+    let mut glass = pane(&r.gpu, -5.0)?;
+    glass.params.tint[1] = 0.8;
     particle(&mut r, -4.0, ParticleBlend::Alpha, 0.25)?;
     let world = tilted(1.0);
     let scene = [glass.clone()];
-    red(&frame(&mut r, &v, &scene, Some(&world))?, 80, 0.735);
+    let overlap = frame(&mut r, &v, &scene, Some(&world))?;
+    red(&overlap, 80, 0.735);
+    // Only the mesh emits green. The nearer particle covers half of it.
+    let green = overlap.pixel(80, ROW)[1];
+    assert!((green - 0.196).abs() < 0.02, "green after particle {green}");
     assert_eq!(r.status.get().draw_calls, 2);
     // Both behind a submerged solid.
     let mut wall = pane(&r.gpu, -2.0)?;
     wall.id = "wall";
     wall.params.transparent = false;
     wall.params.tint = [0.0, 0.0, 1.0, 1.0];
-    let hidden = frame(&mut r, &v, &[glass, wall], Some(&world))?;
+    let hidden = frame(&mut r, &v, &[glass.clone(), wall.clone()], Some(&world))?;
     red(&hidden, 80, 0.0);
     assert!(hidden.pixel(80, ROW)[2] > 0.95);
+    // Moving the wall in front of the entire lake must preserve its edges.
+    wall.world_from_local = Mat4::from_translation(6.0 * Vec3::Y);
+    let foreground = [glass, wall];
+    let wet = frame(&mut r, &v, &foreground, Some(&world))?;
+    let dry = frame(&mut r, &v, &foreground, None)?;
+    for x in LEFT..RIGHT {
+        assert_eq!(wet.pixel(x, ROW), dry.pixel(x, ROW), "solid at x={x}");
+    }
     v.features.set(engine_names::TRANSPARENT, false);
     red(&frame(&mut r, &v, &scene, Some(&world))?, 80, 0.49);
     v.features.set(engine_names::PARTICLES, false);
@@ -254,7 +267,15 @@ fn water_respects_the_particle_budget_and_soft_gap_behind_it() -> Result<()> {
     let world = tilted(1.0);
     r.pipeline
         .set_half_resolution_particles(["drop".into()].into())?;
-    for (budget, expected) in [(0, 0.0), (u64::MAX, 0.245)] {
+    let soft = r
+        .gpu
+        .adapter
+        .get_downlevel_capabilities()
+        .flags
+        .contains(wgpu::DownlevelFlags::READ_ONLY_DEPTH_STENCIL);
+    // Adapters without sampleable read-only depth use hard billboards.
+    let intensity = if soft { 0.245 } else { 0.49 };
+    for (budget, expected) in [(0, 0.0), (u64::MAX, intensity)] {
         r.pipeline.set_particle_budget(Some(ParticleBudget {
             batch: false,
             pixels: budget,
@@ -268,6 +289,14 @@ fn water_respects_the_particle_budget_and_soft_gap_behind_it() -> Result<()> {
         assert_eq!(report.resolution_fallbacks, usize::from(budget != 0));
         assert_eq!(r.status.get().draw_calls, 1 + usize::from(budget != 0));
     }
+    let mut off = v.clone();
+    off.features.set(names::WATER, false);
+    let dry = frame(&mut r, &off, &scene, Some(&world))?;
+    let report = r.pipeline.particle_view_report(v.id).unwrap();
+    assert_eq!(report.half_resolution, usize::from(soft));
+    assert_eq!(report.composites, usize::from(soft));
+    assert_eq!(report.resolution_fallbacks, usize::from(!soft));
+    assert_eq!(dry, frame(&mut r, &v, &scene, None)?);
     Ok(())
 }
 
