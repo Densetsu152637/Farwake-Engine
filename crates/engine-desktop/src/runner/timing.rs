@@ -7,10 +7,10 @@ use crate::{
     present_timing::gpu_timer_features, window::Swapchain,
 };
 use anyhow::{Context, Result};
+use engine_core::HostOutput;
 use serde::Serialize;
 use std::{
     collections::VecDeque,
-    fs::File,
     io::{BufWriter, Write},
     path::PathBuf,
     time::{Duration, Instant},
@@ -42,13 +42,13 @@ pub(super) struct FrameTiming {
 /// Timing switched on: the recorder and where its report goes.
 struct Active {
     path: PathBuf,
-    file: File,
+    file: HostOutput,
     recorder: Recorder,
 }
 
 impl FrameTiming {
     /// Retain the handle checked together with the other capture destinations.
-    pub(super) fn to_file(path: PathBuf, file: File) -> Self {
+    pub(super) fn to_file(path: PathBuf, file: HostOutput) -> Self {
         Self {
             active: Some(Box::new(Active {
                 path,

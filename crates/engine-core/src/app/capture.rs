@@ -13,6 +13,8 @@ use std::{
 use tracing::warn;
 
 mod outputs;
+pub use outputs::HostOutput;
+pub(super) use outputs::HostOutputs;
 #[cfg(feature = "trace-export")]
 mod trace;
 
@@ -59,20 +61,21 @@ impl EngineApp {
     }
 
     /// Starts [`Self::start_capture`] together with an optional output for the
-    /// host (for example a window's frame timing report). Returns its opened
-    /// file for the host to write. Without a CSV or trace path an existing
-    /// capture stays active.
+    /// host (for example a window's frame timing report). Returns a writer
+    /// that reserves its file across capture replacements until dropped.
+    /// Without a CSV or trace path an existing capture stays active.
     ///
     /// # Errors
     ///
     /// Returns the errors of [`Self::start_capture`]. All destinations are
-    /// checked by open handle for aliases before any of them is truncated.
+    /// checked by open handle, including host writers still alive on this app,
+    /// before any destination is truncated.
     pub fn start_capture_with_host_output(
         &mut self,
         csv: Option<&Path>,
         trace: Option<&Path>,
         host: Option<&Path>,
-    ) -> Result<Option<File>> {
+    ) -> Result<Option<HostOutput>> {
         self.start_capped_capture(csv, trace, host, CAPTURE_SIZE_CAP)
     }
 
@@ -82,9 +85,9 @@ impl EngineApp {
         trace: Option<&Path>,
         host: Option<&Path>,
         cap: u64,
-    ) -> Result<Option<File>> {
+    ) -> Result<Option<HostOutput>> {
         if csv.is_none() && trace.is_none() {
-            return outputs::host_only(host, self.capture.as_deref());
+            return self.host_outputs.host_only(host, self.capture.as_deref());
         }
         if trace.is_some() && !cfg!(feature = "trace-export") {
             return Err(Error::new(
@@ -93,7 +96,7 @@ impl EngineApp {
             ));
         }
         self.finish_capture()?;
-        let [csv, trace, host] = outputs::open([csv, trace, host])?;
+        let [csv, trace, host] = self.host_outputs.open([csv, trace, host])?;
         let csv = csv.map(|(path, file)| Csv {
             writer: BufWriter::new(file),
             path,
@@ -111,7 +114,7 @@ impl EngineApp {
             recording: Some(self.markers.clone()),
             _loads: CaptureLoads::start(),
         }));
-        Ok(host.map(|(_, file)| file))
+        Ok(host.map(|output| self.host_outputs.register(output)))
     }
 
     /// Flushes the CSV, writes the trace and closes both. Does nothing without a
