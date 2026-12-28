@@ -550,17 +550,6 @@ impl Runtime {
             .transpose()?
             .cloned();
         record.volatile |= lightmap.is_some();
-        let resolve = |id: &Option<String>| -> Result<Option<Arc<Texture>>> {
-            id.as_ref()
-                .map(|id| {
-                    self.content
-                        .textures
-                        .get(id)
-                        .cloned()
-                        .ok_or_else(|| Error::new("render.texture.unknown", id))
-                })
-                .transpose()
-        };
         let mesh = if material
             .subsurface
             .is_some_and(|s| s.quality == SubsurfaceQuality::Geometry && s.strength > 0.0)
@@ -585,13 +574,14 @@ impl Runtime {
             mesh
         };
         record.draw = Some(MeshDraw3D {
-            id: id.as_str().into(),
+            id: id.clone(),
             mesh,
             texture,
-            metallic_roughness_texture: resolve(&material.metallic_roughness_texture)?,
-            normal_texture: resolve(&material.normal_texture)?,
-            emissive_texture: resolve(&material.emissive_texture)?,
-            occlusion_texture: resolve(&material.occlusion_texture)?,
+            metallic_roughness_texture: self
+                .authored_texture(&material.metallic_roughness_texture)?,
+            normal_texture: self.authored_texture(&material.normal_texture)?,
+            emissive_texture: self.authored_texture(&material.emissive_texture)?,
+            occlusion_texture: self.authored_texture(&material.occlusion_texture)?,
             model,
             material: material.into(),
             shader,
@@ -601,6 +591,18 @@ impl Runtime {
             .draw_options(&entity, &id, lightmap.is_some())?
             .map(Shared::from);
         Ok(record)
+    }
+    /// The loaded texture a material slot names, when it names one.
+    fn authored_texture(&self, id: &Option<String>) -> Result<Option<Arc<Texture>>> {
+        id.as_ref()
+            .map(|id| {
+                self.content
+                    .textures
+                    .get(id)
+                    .cloned()
+                    .ok_or_else(|| Error::new("render.texture.unknown", id))
+            })
+            .transpose()
     }
     /// The LOD levels and occluder marker of the draw `id`, when the entity authors any.
     fn draw_options(
