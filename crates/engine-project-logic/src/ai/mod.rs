@@ -34,6 +34,13 @@ pub mod smart_object;
 pub mod state_tree;
 mod tasks;
 
+fn origin(world: &World) -> crate::runtime::WorldOrigin {
+    world
+        .get_resource::<crate::runtime::WorldOrigin>()
+        .copied()
+        .unwrap_or_default()
+}
+
 pub use engine_project_core::ai::{
     BEHAVIOR_TREE_AGENT, BehaviorTreeAgent, MAX_OVERRIDES, descriptor, descriptors,
     validate_behavior_trees, validate_scene,

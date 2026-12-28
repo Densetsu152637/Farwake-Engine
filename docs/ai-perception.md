@@ -148,9 +148,14 @@ validated when the project loads (`perception.value.invalid`, at most one settin
 | Field | Key type | Value |
 | --- | --- | --- |
 | `target` | `entity` | Authored id of the best target (cleared when nothing is known, or when it is anonymous). |
-| `position` | `vec3` | Its last known position (cleared with it). |
+| `position` | `vec3` | Its last known absolute world position (cleared with it). |
 | `sensed` | `bool` | Whether the best target is sensed right now (false when none). |
 | `affiliations` | | Which affiliations may be the best target; default `["hostile"]`. |
+
+Use this position directly as a query target or navigation goal. A change of
+floating origin keeps the last known point fixed, including while the target is
+out of sight. Native perception records and events use the local frame of the
+perception update. Report noises in the current local frame.
 
 Project validation checks that the entity has such an agent and that its graph declares
 each key with that type (`perception.blackboard.agent`, `perception.blackboard.invalid`).

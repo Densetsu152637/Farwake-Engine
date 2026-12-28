@@ -365,6 +365,18 @@ impl Perception {
         self.memories.len()
     }
 
+    /// Move existing records into the coordinate frame used for the next update.
+    /// A shift leaves strengths, ages and the sight cache unchanged.
+    pub fn rebase_positions(&mut self, old_origin: [f64; 3], new_origin: [f64; 3]) {
+        let delta: [f64; 3] = std::array::from_fn(|i| old_origin[i] - new_origin[i]);
+        for memory in self.memories.values_mut() {
+            for record in memory.records.values_mut() {
+                record.position =
+                    std::array::from_fn(|i| (f64::from(record.position[i]) + delta[i]) as f32);
+            }
+        }
+    }
+
     /// Every record of `perceiver`, ordered by `(subject, sense)`.
     pub fn known(&self, perceiver: Id) -> Vec<Known> {
         self.memories.get(&perceiver).map_or_else(Vec::new, |m| {
