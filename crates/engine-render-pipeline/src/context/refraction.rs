@@ -111,7 +111,7 @@ impl Targets {
                 "submerged transparency",
                 size,
                 HDR_FORMAT,
-                SURFACE_USAGE,
+                SURFACE_USAGE | wgpu::TextureUsages::COPY_SRC,
             ),
         }
     }
@@ -120,12 +120,14 @@ impl Targets {
         &self,
         encoder: &mut wgpu::CommandEncoder,
         depth: &wgpu::TextureView,
-        draw: impl FnOnce(&mut wgpu::RenderPass<'_>),
+        glass: bool,
+        draw: impl FnOnce(&mut wgpu::RenderPass<'_>, bool),
     ) {
-        let layers = self.layers.each_ref().map(|view| Some(clear(view)));
+        let [depth_bits, rg, b] = self.layers.each_ref().map(|view| Some(clear(view)));
+        let layers = [depth_bits, rg, b, glass.then(|| clear(&self.color.view))];
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("refraction surface"),
-            color_attachments: &layers,
+            color_attachments: &layers[..if glass { 4 } else { 3 }],
             depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
                 view: depth,
                 depth_ops: Some(load_depth()),
@@ -133,7 +135,7 @@ impl Targets {
             }),
             ..Default::default()
         });
-        draw(&mut pass);
+        draw(&mut pass, glass);
     }
 }
 
@@ -162,6 +164,8 @@ impl FeatureContext<'_> {
     /// `opaque_depth` is a renderable copy of the current scene depth.
     /// `mark` writes the nearest surface to scene depth and three RGBA8
     /// attachments (packed depth + 1, half-float absorption RG and B).
+    /// A true second argument requests a fourth RGBA16F output, the background
+    /// before foreground air but after absorption, for refracting glass.
     /// The callback is skipped and `None` returned when no draws qualify.
     ///
     /// # Errors
@@ -172,7 +176,7 @@ impl FeatureContext<'_> {
         &mut self,
         opaque_depth: &wgpu::TextureView,
         budget: u64,
-        mark: impl FnOnce(&mut wgpu::RenderPass<'_>),
+        mark: impl FnOnce(&mut wgpu::RenderPass<'_>, bool),
     ) -> Result<Option<wgpu::TextureView>> {
         let inputs = self
             .transparent
@@ -215,7 +219,15 @@ impl FeatureContext<'_> {
             .refraction
             .as_ref()
             .context("missing prepared refraction targets")?;
-        scratch.mark(self.encoder, &targets.depth.view, mark);
+        // Temporarily reuse the still-empty overlay for the corrected glass
+        // background. The packed snapshot keeps the unmodified opaque depth.
+        let glass = mesh
+            .map(|(_, state, _)| state)
+            .filter(|state| state.glass_snapshot_active());
+        scratch.mark(self.encoder, &targets.depth.view, glass.is_some(), mark);
+        if let Some(state) = glass {
+            state.capture_glass_color(self.encoder, &scratch.color.texture);
+        }
         let group = self
             .shadows
             .context("missing refraction lighting")?
@@ -244,6 +256,12 @@ impl FeatureContext<'_> {
             *self.stats += shared.draw_refracted(&mut pass, selected, opaque_depth)?;
         }
         drop(pass);
+        if let Some(state) = glass {
+            state.capture_glass_color(
+                self.encoder,
+                &targets.scene_color(self.io.scene_index).texture,
+            );
+        }
         self.io.refraction = Some(Capture { particles });
         Ok(Some(scratch.color.view.clone()))
     }

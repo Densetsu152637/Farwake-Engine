@@ -118,6 +118,14 @@ fn transmitted_floor_keeps_its_water_path_and_gets_air_fog_once() -> Result<()> 
                 );
             }
         }
+        // The ordinary glass pass still has the original, fogged snapshot.
+        // A temporary water-corrected background must not leak into it.
+        let mut foreground = glass.clone();
+        foreground.world_from_local = Mat4::from_translation(3.0 * Vec3::Y);
+        let scene = [floor.clone(), foreground];
+        let dry = frame(&mut r, &v, &scene, None)?;
+        let above = frame(&mut r, &v, &scene, Some(&wet))?;
+        assert_eq!(above.pixel(80, ROW), dry.pixel(80, ROW));
     }
     Ok(())
 }

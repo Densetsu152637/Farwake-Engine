@@ -418,6 +418,10 @@ fn engine_surface_word(texel: vec2<i32>, layer: i32) -> u32 {
     return pack4x8unorm(textureLoad(engine_decal_material, texel, layer, 0));
 }
 
+// Set only by refracting glass during this fragment invocation. Its background
+// already includes the water path from the floor to the surface.
+var<private> engine_water_transmission: vec3<f32>;
+
 // Called after derivatives and implicit texture samples. The hardware tests
 // the far bound against the opaque copy. Equality at the near bound belongs
 // to the ordinary LessEqual foreground draw, including crossing triangles.
@@ -436,7 +440,7 @@ fn engine_submerged(color: vec4<f32>, frag: vec3<f32>) -> vec4<f32> {
     let b = engine_view.view_from_clip * vec4<f32>(ndc, frag.z, 1.0);
     let path = distance(a.xyz / max(abs(a.w), 1e-8), b.xyz / max(abs(b.w), 1e-8));
     // A billboard over the sky travels only its own distance in water.
-    return vec4<f32>(color.rgb * exp(-sigma * path), color.a);
+    return vec4<f32>(color.rgb * exp(-sigma * path) + engine_water_transmission, color.a);
 }
 
 // `surface` with the normal and roughness of the decals on render pixel `frag`,

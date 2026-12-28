@@ -256,6 +256,10 @@ struct Separator {
 // view. Preserve all Depth32Float bits for the complementary fragment tests.
 // Zero encodes a hole in the surface, including a hull or a cave.
 @fragment fn fs_separator(input: Output, @builtin(front_facing) front: bool) -> Separator {
+    return mark_surface(input, front);
+}
+
+fn mark_surface(input: Output, front: bool) -> Separator {
     if excluded(input.world) { discard; }
     let depth = surface_depth(input);
     let word = bitcast<u32>(depth) + 1u;
@@ -404,6 +408,70 @@ fn deep_foam(input: Output, ray: vec3<f32>, uv: vec2<f32>, lit: vec3<f32>, color
     return mix(color, water.foam.rgb * lit * tint, clamp(deep * water.foam.w * 0.8, 0.0, 1.0));
 }
 
+struct WaterLight {
+    ambient: vec3<f32>,
+    sun: vec3<f32>,
+    to_sun: vec3<f32>,
+    lit: vec3<f32>,
+}
+
+fn water_light() -> WaterLight {
+    let ambient = engine_ambient();
+    var sun = vec3<f32>(0.0);
+    var to_sun = vec3<f32>(0.0, 1.0, 0.0);
+    if engine_light_count() > 0u {
+        let light = engine_light(0u);
+        if light.kind == ENGINE_LIGHT_DIRECTIONAL {
+            sun = light.color * light.intensity;
+            to_sun = normalize(light.direction);
+        }
+    }
+    let lit = ambient + sun * max(to_sun.y, 0.0);
+    return WaterLight(ambient, sun, to_sun, lit);
+}
+
+fn transmitted_scene(scene: RefractedScene, v: vec3<f32>, light: WaterLight) -> vec3<f32> {
+    let thickness = scene.thickness;
+    let lit = light.lit;
+    let sun = light.sun;
+    let to_sun = light.to_sun;
+    // Body colour: the scene behind attenuated by Beer-Lambert absorption, plus in-scattered
+    // light that shifts from the shallow to the deep colour with thickness.
+    let transmittance = exp(-water.absorption.xyz * thickness);
+    let mean_t = (transmittance.x + transmittance.y + transmittance.z) / 3.0;
+    let scatter = mix(water.shallow.rgb, water.deep.rgb, 1.0 - mean_t);
+    var body = scene.color * transmittance + scatter * (1.0 - mean_t) * lit;
+    if effects.flags.z > 0.0 {
+        // Light scattered toward the eye: strongest looking toward the sun (Henyey-
+        // Greenstein, g = 0.6), on top of the absorbed scene.
+        let cos_sun = dot(-v, to_sun);
+        let phase = 0.64 / pow(1.36 - 1.2 * cos_sun, 1.5);
+        body += effects.flags.z * 0.25 * phase * water.shallow.rgb * sun * max(to_sun.y, 0.0)
+            * (1.0 - mean_t);
+    }
+    return body;
+}
+
+struct GlassSeparator {
+    @builtin(frag_depth) surface: f32,
+    @location(0) depth: vec4<f32>,
+    @location(1) absorption_rg: vec4<f32>,
+    @location(2) absorption_b: vec4<f32>,
+    @location(3) background: vec4<f32>,
+}
+
+// The glass ray needs the radiance arriving from the opaque scene. It has
+// travelled all the water behind the pane. The final surface adds foreground
+// air once and displaces the fully composited image, so use the straight UV.
+@fragment fn fs_glass_separator(input: Output, @builtin(front_facing) front: bool) -> GlassSeparator {
+    let mark = mark_surface(input, front);
+    let v = water_view(input.world);
+    let scene = refracted_scene(input, vec3<f32>(0.0), v, front);
+    let background = transmitted_scene(scene, v, water_light());
+    return GlassSeparator(mark.surface, mark.depth, mark.absorption_rg, mark.absorption_b,
+        vec4<f32>(background, 1.0));
+}
+
 struct WaterPixel {
     @builtin(frag_depth) depth: f32,
     @location(0) color: vec4<f32>,
@@ -419,29 +487,15 @@ struct WaterPixel {
     }
     let v = water_view(input.world);
     let refracted = refracted_scene(input, n, v, front);
-    let scene = refracted.color;
-    let thickness = refracted.thickness;
     let fog = refracted.fog;
     let sky = refracted.sky;
     let behind = refracted.behind;
-    // Lighting: ambient plus the first directional light.
-    let ambient = engine_ambient();
-    var sun = vec3<f32>(0.0);
-    var to_sun = vec3<f32>(0.0, 1.0, 0.0);
-    if engine_light_count() > 0u {
-        let light = engine_light(0u);
-        if light.kind == ENGINE_LIGHT_DIRECTIONAL {
-            sun = light.color * light.intensity;
-            to_sun = normalize(light.direction);
-        }
-    }
-    let lit = ambient + sun * max(to_sun.y, 0.0);
-    // Body colour: the scene behind attenuated by Beer-Lambert absorption, plus in-scattered
-    // light that shifts from the shallow to the deep colour with thickness.
-    let transmittance = exp(-water.absorption.xyz * thickness);
-    let mean_t = (transmittance.x + transmittance.y + transmittance.z) / 3.0;
-    let scatter = mix(water.shallow.rgb, water.deep.rgb, 1.0 - mean_t);
-    var body = scene * transmittance + scatter * (1.0 - mean_t) * lit;
+    let light = water_light();
+    let ambient = light.ambient;
+    let sun = light.sun;
+    let to_sun = light.to_sun;
+    let lit = light.lit;
+    var body = transmitted_scene(refracted, v, light);
     // Fresnel (Schlick, F0 = 0.02) reflection of the ambient sky and the sun highlight.
     let cos_v = clamp(dot(n, v), 0.0, 1.0);
     let fresnel = 0.02 + 0.98 * pow(1.0 - cos_v, 5.0);
@@ -454,14 +508,6 @@ struct WaterPixel {
         }
         let hit = traced_reflection(input.world, r);
         sky_reflection = mix(sky_reflection, hit.rgb, hit.a);
-    }
-    if effects.flags.z > 0.0 {
-        // Light scattered toward the eye: strongest looking toward the sun (Henyey-
-        // Greenstein, g = 0.6), on top of the absorbed scene.
-        let cos_sun = dot(-v, to_sun);
-        let phase = 0.64 / pow(1.36 - 1.2 * cos_sun, 1.5);
-        body += effects.flags.z * 0.25 * phase * water.shallow.rgb * sun * max(to_sun.y, 0.0)
-            * (1.0 - mean_t);
     }
     if all(textureDimensions(submerged) == textureDimensions(scene_color)) {
         // The same accepted UV as the opaque scene. Absorption for these draws

@@ -100,6 +100,7 @@ struct Prepared {
     fog_layout: wgpu::BindGroupLayout,
     water: wgpu::RenderPipeline,
     separator: wgpu::RenderPipeline,
+    glass_separator: wgpu::RenderPipeline,
     shadow: wgpu::RenderPipeline,
     shadow_indices: wgpu::BindGroup,
     shadow_index_stride: u32,
@@ -427,8 +428,12 @@ impl Shared {
         };
         let gpu = ctx.gpu;
         let view_group = ctx.view_bind_group;
-        let submerged = ctx.capture_transparency(&depth_view, budget.bytes, |pass| {
-            pass.set_pipeline(&prepared.separator);
+        let submerged = ctx.capture_transparency(&depth_view, budget.bytes, |pass, glass| {
+            pass.set_pipeline(if glass {
+                &prepared.glass_separator
+            } else {
+                &prepared.separator
+            });
             pass.set_bind_group(0, view_group, &[]);
             for id in &drawn {
                 let body = &self.bodies[id];

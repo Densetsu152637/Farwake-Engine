@@ -103,7 +103,17 @@ fn separator_pipeline(
     surface_pipeline(device, layout, module, "fs_separator", &targets)
 }
 
-// Both passes must rasterize the same displaced surface and depth.
+fn glass_separator_pipeline(
+    device: &wgpu::Device,
+    layout: &wgpu::PipelineLayout,
+    module: &wgpu::ShaderModule,
+) -> wgpu::RenderPipeline {
+    let [depth, rg, b] = [(); 3].map(|_| Some(wgpu::TextureFormat::Rgba8Unorm.into()));
+    let targets = [depth, rg, b, Some(HDR_FORMAT.into())];
+    surface_pipeline(device, layout, module, "fs_glass_separator", &targets)
+}
+
+// All passes must rasterize the same displaced surface and depth.
 fn surface_pipeline(
     device: &wgpu::Device,
     layout: &wgpu::PipelineLayout,
@@ -352,11 +362,16 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         bind_group_layouts: &[Some(&setup.layouts.view), Some(&fog_layout)],
         immediate_size: 0,
     });
-    let [water, separator, shadow, underwater] = setup.create_concurrently(
+    let [water, separator, glass_separator, shadow, underwater] = setup.create_concurrently(
         [
             (water_pipeline as PipelineOf, &water_layout, &water_module),
             (
                 separator_pipeline as PipelineOf,
+                &water_layout,
+                &water_module,
+            ),
+            (
+                glass_separator_pipeline as PipelineOf,
                 &water_layout,
                 &water_module,
             ),
@@ -397,6 +412,7 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         fog_layout,
         water: water?,
         separator: separator?,
+        glass_separator: glass_separator?,
         shadow: shadow?,
         shadow_indices,
         shadow_index_stride,
