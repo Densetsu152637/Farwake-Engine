@@ -2258,6 +2258,7 @@ dependencies = [
 name = "engine-project-world"
 version = "0.12.0-experimental.1"
 dependencies = [
+ "allocation-counter",
  "bevy_ecs",
  "bevy_tasks",
  "blake3",
@@ -2543,6 +2544,7 @@ dependencies = [
  "bytemuck",
  "engine-core",
  "engine-foliage",
+ "engine-material-graph",
  "engine-project",
  "engine-render-pipeline",
  "engine-render-wgpu",
