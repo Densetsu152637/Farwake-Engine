@@ -144,6 +144,35 @@ fn mcp_query_honours_area_filters_and_partial_paths() {
     assert_eq!(bad["ok"], false, "{bad}");
 }
 #[test]
+fn mcp_navigation_query_advertises_off_mesh_transition_fields() {
+    let dir = nav_fixture();
+    let replies = exchange(
+        dir.path(),
+        read_only(),
+        &[modern(1, "tools/list", json!({}))],
+    );
+    let query = replies[0]["result"]["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|tool| tool["name"] == "navigation_query")
+        .unwrap();
+    let links = &query["outputSchema"]["properties"]["links"];
+    assert_eq!(links["type"], "array");
+    let item = &links["items"];
+    let required = item["required"].as_array().unwrap();
+    for (name, ty) in [
+        ("link", "integer"),
+        ("forward", "boolean"),
+        ("entry_index", "integer"),
+        ("exit_index", "integer"),
+    ] {
+        assert!(required.contains(&json!(name)));
+        assert_eq!(item["properties"][name]["type"], ty);
+    }
+}
+
+#[test]
 fn mcp_query_identifies_the_jump_and_one_way_drop_in_path_order() {
     let dir = gap_and_ledge_fixture();
     let mesh = load_navmesh_file(dir.path(), "assets/nav.json".as_ref()).unwrap();
