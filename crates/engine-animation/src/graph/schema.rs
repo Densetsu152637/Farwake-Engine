@@ -89,7 +89,14 @@ pub fn kind() -> GraphKind {
                 .port(PortDef::input("states", pose()).multiple().required())
                 .param(param("states", ParamType::Json))
                 .param(param("initial", ParamType::String))
-                .param(param("transitions", ParamType::Json)),
+                .param(param("transitions", ParamType::Json))
+                .param(ParamDef::new("state_events", ParamType::Bool).default_value(json!(false))),
+        )
+        .with(
+            source("custom_pose")
+                .port(PortDef::input("inputs", pose()).multiple())
+                .param(param("node", ParamType::String).max_len(128))
+                .param(ParamDef::new("config", ParamType::Json).default_value(json!({}))),
         );
     GraphKind::new(
         "animation",

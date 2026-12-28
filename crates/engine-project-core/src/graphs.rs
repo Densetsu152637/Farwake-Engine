@@ -279,6 +279,67 @@ mod tests {
         )]
     }
 
+    /// Moves the first joint one unit along X.
+    #[derive(Debug)]
+    struct Nudge;
+    impl engine_animation::graph::PoseNode for Nudge {
+        fn evaluate(
+            &self,
+            context: &engine_animation::graph::PoseContext<'_>,
+        ) -> engine_animation::Result<Vec<engine_animation::LocalPose>> {
+            let mut pose = context.inputs[0].to_vec();
+            pose[0].translation.x += 1.;
+            Ok(pose)
+        }
+    }
+
+    #[test]
+    fn a_project_graph_asset_loads_and_evaluates_a_pose_node_registered_outside_animation() {
+        engine_animation::graph::register_pose_node("test_project_nudge", |_| {
+            Ok(std::sync::Arc::new(Nudge))
+        })
+        .unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let write = |name: &str, value: serde_json::Value| {
+            std::fs::write(dir.path().join(name), value.to_string()).unwrap();
+        };
+        write(
+            "clip.json",
+            serde_json::json!({"version":1,"duration":1,"joints":1,"tracks":[]}),
+        );
+        write(
+            "graph.json",
+            serde_json::json!({"version":1,"kind":"animation","nodes":[
+                {"id":"clip","node_type":"clip","params":{"clip":"clip"}},
+                {"id":"nudge","node_type":"custom_pose","params":{"node":"test_project_nudge"}},
+                {"id":"out","node_type":"output"}],
+            "edges":[
+                {"from":{"node":"clip","port":"pose"},"to":{"node":"nudge","port":"inputs"}},
+                {"from":{"node":"nudge","port":"pose"},"to":{"node":"out","port":"pose"}}]}),
+        );
+        write(
+            "scene.json",
+            serde_json::json!({"schema":1,"scene_id":"main","entities":[]}),
+        );
+        write(
+            "project.json",
+            serde_json::json!({"schema":1,"name":"nudge","startup_scene":"scene.json","assets":[
+                {"id":"clip","kind":"animation","path":"clip.json"},
+                {"id":"graph","kind":"graph","path":"graph.json"}]}),
+        );
+        let project = Project::load(dir.path().join("project.json")).unwrap();
+        let document = load_graph(&project, "graph").unwrap();
+        let graph = engine_animation::graph::Graph::compile(&document).unwrap();
+        let clip = crate::simulation::clip::load_clip(&project, "clip").unwrap();
+        let player = engine_animation::graph::GraphPlayer::new(
+            std::sync::Arc::new(graph),
+            vec![engine_animation::LocalPose::default()],
+            BTreeMap::from([("clip".to_owned(), clip)]),
+        )
+        .unwrap();
+        assert_eq!(player.pose()[0].translation.x, 1.);
+    }
+
     #[test]
     fn project_check_runs_only_after_complete_kind_validation() {
         let kind = GraphKind::new("test", "test", NodeTypeRegistry::new());

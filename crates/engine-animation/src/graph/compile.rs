@@ -1,8 +1,11 @@
-use super::{BlendSpace1D, BlendSpace2D, RetargetClip};
+use super::transition::{LIMIT_CODE, Rejected, Transition, TransitionDocument};
+use super::{BlendSpace1D, BlendSpace2D, PoseNode, RetargetClip};
 use engine_graph::{GraphDiagnostic, GraphDocument, GraphNode, PortType, Strictness};
-use serde::Deserialize;
 use serde_json::Value;
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 
 #[derive(Clone, Debug)]
 pub(super) enum Node {
@@ -38,9 +41,16 @@ pub(super) enum Node {
         weight: String,
     },
     Machine {
+        id: String,
+        names: Vec<String>,
         inputs: Vec<usize>,
         initial: usize,
         transitions: Vec<Transition>,
+        state_events: bool,
+    },
+    Custom {
+        inputs: Vec<usize>,
+        node: Arc<dyn PoseNode>,
     },
 }
 impl Node {
@@ -57,61 +67,10 @@ impl Node {
             Self::Ik { input, .. } => vec![*input],
             Self::Clip { .. } | Self::RetargetClip(_) => vec![],
             Self::Blend { a, b, .. } => vec![*a, *b],
-            Self::One { inputs, .. } | Self::Two { inputs, .. } | Self::Machine { inputs, .. } => {
-                inputs.clone()
-            }
-        }
-    }
-}
-#[derive(Clone, Copy, Debug, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub(super) enum Operator {
-    Eq,
-    Ne,
-    Gt,
-    Ge,
-    Lt,
-    Le,
-}
-#[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct TransitionDocument {
-    from: String,
-    to: String,
-    parameter: String,
-    op: Operator,
-    value: Value,
-    duration: f32,
-}
-#[derive(Clone, Debug)]
-pub(super) struct Transition {
-    pub from: usize,
-    pub to: usize,
-    pub parameter: String,
-    pub op: Operator,
-    pub value: Value,
-    pub duration: f32,
-}
-impl Transition {
-    pub fn matches(&self, parameters: &BTreeMap<String, Value>) -> bool {
-        let a = &parameters[&self.parameter];
-        match self.op {
-            Operator::Eq => {
-                a == &self.value
-                    || a.as_f64()
-                        .zip(self.value.as_f64())
-                        .is_some_and(|(a, b)| a == b)
-            }
-            Operator::Ne => {
-                !(a == &self.value
-                    || a.as_f64()
-                        .zip(self.value.as_f64())
-                        .is_some_and(|(a, b)| a == b))
-            }
-            Operator::Gt => a.as_f64() > self.value.as_f64(),
-            Operator::Ge => a.as_f64() >= self.value.as_f64(),
-            Operator::Lt => a.as_f64() < self.value.as_f64(),
-            Operator::Le => a.as_f64() <= self.value.as_f64(),
+            Self::One { inputs, .. }
+            | Self::Two { inputs, .. }
+            | Self::Machine { inputs, .. }
+            | Self::Custom { inputs, .. } => inputs.clone(),
         }
     }
 }
@@ -327,6 +286,7 @@ impl Scope<'_> {
             "blend2d" => self.blend2d()?,
             "ik_two_bone" => self.ik()?,
             "state_machine" => self.state_machine()?,
+            "custom_pose" => self.custom()?,
             _ => return Err(self.problem("unknown animation node")),
         })
     }
@@ -433,43 +393,33 @@ impl Scope<'_> {
         let transitions = authored
             .into_iter()
             .map(|t| {
-                let from = state_index(&t.from)?;
+                // State names are graph names, so "*" cannot collide with one.
+                let from = (t.from != "*").then(|| state_index(&t.from)).transpose()?;
                 let to = state_index(&t.to)?;
-                self.transition(t, from, to)
+                t.compile(from, to, self.parameters)
+                    .map_err(|rejected| match rejected {
+                        Rejected::Invalid(message) => self.problem(message),
+                        Rejected::Limit(message) => {
+                            GraphDiagnostic::new(LIMIT_CODE, &self.path, message)
+                        }
+                    })
             })
             .collect::<Result<_, _>>()?;
         Ok(Node::Machine {
+            id: self.node.id.as_str().to_owned(),
+            state_events: self.parsed("state_events")?,
+            names: states.clone(),
             inputs,
             initial,
             transitions,
         })
     }
-    fn transition(
-        &self,
-        t: TransitionDocument,
-        from: usize,
-        to: usize,
-    ) -> Result<Transition, GraphDiagnostic> {
-        let default = self
-            .parameters
-            .get(&t.parameter)
-            .ok_or_else(|| self.problem("unknown transition parameter"))?;
-        if from == to
-            || default.is_array()
-            || !valid_parameter(default, &t.value)
-            || (default.is_boolean() && !matches!(t.op, Operator::Eq | Operator::Ne))
-            || !t.duration.is_finite()
-            || !(0.0..=60.).contains(&t.duration)
-        {
-            return Err(self.problem("invalid transition condition, state or duration"));
-        }
-        Ok(Transition {
-            from,
-            to,
-            parameter: t.parameter,
-            op: t.op,
-            value: t.value,
-            duration: t.duration,
+    fn custom(&self) -> Result<Node, GraphDiagnostic> {
+        let name: String = self.parsed("node")?;
+        let config: Value = self.parsed("config")?;
+        Ok(Node::Custom {
+            inputs: self.incoming("inputs"),
+            node: super::custom::build(&name, &config).map_err(|e| self.problem(e.to_string()))?,
         })
     }
 }

@@ -1,5 +1,6 @@
-use super::compile::{Node, Transition, valid_parameter};
-use super::{Graph, GraphRigs};
+use super::compile::{Node, valid_parameter};
+use super::machine::{self, State, StateEvent};
+use super::{Graph, GraphRigs, PoseContext};
 use crate::error::{Error, Result, ensure};
 use crate::{
     Clip, ClipEvent, LocalPose, Skeleton, Vec3, blend_poses, ik::TwoBone, retarget::RetargetMap,
@@ -18,19 +19,6 @@ pub struct GraphEvent {
     /// The clip event.
     pub event: ClipEvent,
 }
-#[derive(Clone)]
-struct Fade {
-    from: Vec<LocalPose>,
-    elapsed: f32,
-    duration: f32,
-}
-#[derive(Clone, Default)]
-struct State {
-    time: f32,
-    active: usize,
-    fade: Option<Fade>,
-    displayed: Vec<LocalPose>,
-}
 /// Stateful evaluator. Graph topology and assets stay immutable; parameters are checked atomically.
 pub struct GraphPlayer {
     graph: Arc<Graph>,
@@ -42,6 +30,8 @@ pub struct GraphPlayer {
     parameters: BTreeMap<String, Value>,
     states: Vec<State>,
     pose: Vec<LocalPose>,
+    state_events: Vec<StateEvent>,
+    consumed: BTreeSet<String>,
 }
 impl GraphPlayer {
     /// Binds a graph without IK or retarget nodes, using authored parameter defaults.
@@ -195,6 +185,8 @@ impl GraphPlayer {
             retargeters,
             clips,
             states,
+            state_events: Vec::new(),
+            consumed: BTreeSet::new(),
         };
         player.set_parameters(parameters)?;
         player.evaluate(0., false)?;
@@ -204,6 +196,17 @@ impl GraphPlayer {
     #[must_use]
     pub fn pose(&self) -> &[LocalPose] {
         &self.pose
+    }
+    /// State events of the last update, from machines with `state_events` enabled.
+    #[must_use]
+    pub fn state_events(&self) -> &[StateEvent] {
+        &self.state_events
+    }
+    /// Trigger variables the last update consumed. The player has reset them to false; a
+    /// host that replaces the overrides must drop them too, or they fire again.
+    #[must_use]
+    pub fn consumed_triggers(&self) -> &BTreeSet<String> {
+        &self.consumed
     }
     /// Current parameter values, defaults included.
     #[must_use]
@@ -257,45 +260,75 @@ impl GraphPlayer {
     }
     fn evaluate(&mut self, dt: f32, transition: bool) -> Result<Vec<GraphEvent>> {
         let mut states = self.states.clone();
+        let step = transition.then(|| {
+            machine::step(
+                &self.graph.nodes,
+                &self.graph.order,
+                &mut states,
+                &self.parameters,
+                dt,
+            )
+        });
+        let needed = machine::needed(&self.graph.nodes, self.graph.output, &states);
         let mut poses: Vec<Vec<LocalPose>> = vec![Vec::new(); self.graph.nodes.len()];
         let mut contributing: Vec<BTreeSet<usize>> = vec![BTreeSet::new(); self.graph.nodes.len()];
+        // Each clip node's clock interval of this update.
+        let mut played = vec![(0., 0.); self.graph.nodes.len()];
         for &i in &self.graph.order {
-            let mut inputs = Vec::new();
-            let frame = Frame {
-                poses: &poses,
-                dt,
-                transition,
-            };
-            let pose = self.node_pose(i, &mut states[i], &frame, &mut inputs)?;
-            if self.graph.nodes[i].playback().is_some() {
+            let held = step.as_ref().is_some_and(|step| step.held[i]);
+            let dt = if held { 0. } else { dt };
+            let playback = self.graph.nodes[i].playback();
+            if let Some((id, speed, looping)) = playback {
+                played[i] = (states[i].time, states[i].time + dt * speed);
+                states[i].finished = !looping && played[i].1 >= self.clips[id].duration();
                 contributing[i].insert(i);
+                if !needed[i] {
+                    advance(&self.clips[id], &mut states[i], played[i].1, looping)?;
+                }
             }
+            if !needed[i] {
+                continue;
+            }
+            let mut inputs = Vec::new();
+            let frame = Frame { poses: &poses, dt };
+            let pose = self.node_pose(i, &mut states[i], &frame, &mut inputs)?;
             for (input, weight) in inputs {
                 if weight > 0. {
                     let sources = contributing[input].clone();
                     contributing[i].extend(sources);
                 }
             }
+            if playback.is_none() {
+                states[i].finished = !contributing[i].is_empty()
+                    && contributing[i].iter().all(|&j| states[j].finished);
+            }
             if matches!(self.graph.nodes[i], Node::Machine { .. }) {
                 states[i].displayed = pose.clone();
             }
             poses[i] = pose;
         }
-        let events = self.events(&contributing[self.graph.output], dt)?;
+        let events = self.events(&contributing[self.graph.output], &played)?;
         self.states = states;
         self.pose = std::mem::take(&mut poses[self.graph.output]);
+        if let Some(step) = step {
+            for name in &step.consumed {
+                self.parameters.insert(name.clone(), Value::Bool(false));
+            }
+            self.consumed = step.consumed;
+            self.state_events = step.events;
+        }
         Ok(events)
     }
     /// Events of the clips that contribute to the output over this update.
-    fn events(&self, contributing: &BTreeSet<usize>, dt: f32) -> Result<Vec<GraphEvent>> {
+    fn events(
+        &self,
+        contributing: &BTreeSet<usize>,
+        played: &[(f32, f32)],
+    ) -> Result<Vec<GraphEvent>> {
         let mut events = Vec::new();
         for &i in contributing {
-            if let Some((id, speed, looping)) = self.graph.nodes[i].playback() {
-                for event in self.clips[id].events_between(
-                    self.states[i].time,
-                    self.states[i].time + dt * speed,
-                    looping,
-                )? {
+            if let Some((id, _, looping)) = self.graph.nodes[i].playback() {
+                for event in self.clips[id].events_between(played[i].0, played[i].1, looping)? {
                     ensure!(
                         events.len() < 4096,
                         Capacity,
@@ -411,55 +444,44 @@ impl GraphPlayer {
                 )?
             }
             Node::Machine {
-                inputs: samples,
-                transitions,
-                ..
-            } => self.machine_pose(samples, transitions, state, frame, inputs)?,
+                inputs: samples, ..
+            } => {
+                let target = samples[state.active];
+                inputs.push((target, 1.));
+                machine::fade(state, &poses[target], frame.dt)?
+            }
+            Node::Custom {
+                inputs: sources,
+                node,
+            } => {
+                inputs.extend(sources.iter().map(|&input| (input, 1.)));
+                let sources: Vec<&[LocalPose]> = sources
+                    .iter()
+                    .map(|&input| poses[input].as_slice())
+                    .collect();
+                let pose = node.evaluate(&PoseContext {
+                    inputs: &sources,
+                    rest: &self.rest,
+                    skeleton: self.skeleton.as_deref(),
+                    parameters: &self.parameters,
+                    dt: frame.dt,
+                })?;
+                ensure!(
+                    pose.len() == self.rest.len(),
+                    "custom pose node returned the wrong joint count"
+                );
+                for joint in &pose {
+                    joint.validate()?;
+                }
+                pose
+            }
         })
-    }
-    /// Takes the first matching transition, then crossfades from the displayed pose.
-    fn machine_pose(
-        &self,
-        samples: &[usize],
-        transitions: &[Transition],
-        state: &mut State,
-        frame: &Frame<'_>,
-        inputs: &mut Vec<(usize, f32)>,
-    ) -> Result<Vec<LocalPose>> {
-        if frame.transition
-            && let Some(t) = transitions
-                .iter()
-                .find(|t| t.from == state.active && t.matches(&self.parameters))
-        {
-            state.active = t.to;
-            state.fade = (t.duration > 0.).then(|| Fade {
-                from: state.displayed.clone(),
-                elapsed: 0.,
-                duration: t.duration,
-            });
-        }
-        let target = samples[state.active];
-        inputs.push((target, 1.));
-        let Some(fade) = &mut state.fade else {
-            return Ok(frame.poses[target].clone());
-        };
-        fade.elapsed = (fade.elapsed + frame.dt).min(fade.duration);
-        let pose = blend_poses(
-            &fade.from,
-            &frame.poses[target],
-            fade.elapsed / fade.duration,
-        )?;
-        if fade.elapsed >= fade.duration {
-            state.fade = None;
-        }
-        Ok(pose)
     }
 }
 /// The poses evaluated so far in one update, with its time step.
 struct Frame<'a> {
     poses: &'a [Vec<LocalPose>],
     dt: f32,
-    transition: bool,
 }
 fn weighted_pose(poses: &[Vec<LocalPose>], inputs: &[(usize, f32)]) -> Result<Vec<LocalPose>> {
     let mut total = 0.;
@@ -488,10 +510,15 @@ fn sample(
     let next = state.time + dt * speed;
     ensure!(next.is_finite(), Overflow, "animation clip clock overflow");
     let pose = clip.sample(next, looping, rest)?;
+    advance(clip, state, next, looping)?;
+    Ok(pose)
+}
+fn advance(clip: &Clip, state: &mut State, next: f32, looping: bool) -> Result<()> {
+    ensure!(next.is_finite(), Overflow, "animation clip clock overflow");
     state.time = if looping {
         next.rem_euclid(clip.duration())
     } else {
         next.min(clip.duration())
     };
-    Ok(pose)
+    Ok(())
 }

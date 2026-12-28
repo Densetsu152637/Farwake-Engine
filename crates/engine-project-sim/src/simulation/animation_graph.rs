@@ -2,7 +2,7 @@
 use super::*;
 use engine_animation::{
     LocalPose, Skeleton,
-    graph::{Graph, GraphPlayer, GraphRigs},
+    graph::{Graph, GraphPlayer, GraphRigs, StateEvent, StatePhase},
 };
 use std::sync::Arc;
 
@@ -13,6 +13,9 @@ pub(super) fn bindings(
 ) -> Result<Vec<Entity>> {
     if config.parameters.len() > 64 {
         return Err(invalid("Animation graph parameter override limit exceeded"));
+    }
+    if config.clips.len() > 256 {
+        return Err(invalid("Animation graph clip override limit exceeded"));
     }
     let is_remote = |entity| {
         world
@@ -42,6 +45,8 @@ struct Player {
     targets: Vec<Entity>,
     player: GraphPlayer,
     rig: Option<RigBinding>,
+    /// State events of the binding evaluation, delivered with the next step.
+    pending: Vec<StateEvent>,
 }
 /// Compiles the graph, loads its clips and rig and starts a player over the bound `targets`.
 #[allow(clippy::expect_used)] // Invariant: `bindings` checked each `Transform`; rig is `Some`.
@@ -56,9 +61,21 @@ fn load_player(
         Graph::compile(&document)
             .map_err(|d| crate::graphs::into_error(d, std::path::Path::new(&config.graph)))?,
     );
+    if let Some(id) = config
+        .clips
+        .keys()
+        .find(|key| !graph.clip_ids().any(|id| id == key.as_str()))
+    {
+        return Err(invalid(format!(
+            "Animation graph has no clip {id} to override"
+        )));
+    }
     let clips = graph
         .clip_ids()
-        .map(|id| Ok((id.to_owned(), load_clip(project, id)?)))
+        .map(|id| {
+            let asset = config.clips.get(id).map_or(id, String::as_str);
+            Ok((id.to_owned(), load_clip(project, asset)?))
+        })
         .collect::<Result<_>>()?;
     let rest = targets
         .iter()
@@ -112,12 +129,49 @@ fn load_player(
     };
     // Apply startup transitions at time zero without advancing any clip clock.
     player.update(0.).map_err(mapped)?;
+    let pending = player
+        .state_events()
+        .iter()
+        .filter(|event| event.phase == StatePhase::Enter)
+        .cloned()
+        .collect();
     Ok(Player {
         config: config.clone(),
         targets,
         player,
         rig,
+        pending,
     })
+}
+/// Drops consumed triggers from the authored overrides, so the next synchronization does
+/// not set them again.
+fn consume_triggers(world: &mut World, owner: Entity, player: &mut Player) {
+    if player.player.consumed_triggers().is_empty() {
+        return;
+    }
+    let Some(mut config) = world.get_mut::<AnimationGraphPlayer>(owner) else {
+        return;
+    };
+    for name in player.player.consumed_triggers() {
+        if let Some(value) = config.parameters.get_mut(name) {
+            *value = serde_json::Value::Bool(false);
+        }
+    }
+    player.config = config.clone();
+}
+fn emit_state(world: &mut World, owner: Entity, graph: &str, event: &StateEvent) -> Result<()> {
+    let name = match event.phase {
+        StatePhase::Enter => "animation.state.enter",
+        StatePhase::Update => "animation.state.update",
+        StatePhase::Exit => "animation.state.exit",
+    };
+    emit(
+        world,
+        owner,
+        None,
+        name,
+        serde_json::json!({"graph":graph,"machine":event.machine,"state":event.state}),
+    )
 }
 #[derive(Default)]
 pub(super) struct GraphAnimations {
@@ -127,6 +181,7 @@ impl GraphAnimations {
     pub fn sync(&mut self, world: &mut World) -> Result<()> {
         self.players
             .retain(|entity, _| world.get::<AnimationGraphPlayer>(*entity).is_some());
+        let mut bound = Vec::new();
         for entity in crate::walk::with::<AnimationGraphPlayer>(world) {
             let Some(config) = entity.get::<AnimationGraphPlayer>() else {
                 continue;
@@ -136,11 +191,13 @@ impl GraphAnimations {
                 p.config.graph != config.graph
                     || p.config.rig != config.rig
                     || p.config.bindings != config.bindings
+                    || p.config.clips != config.clips
                     || p.targets != targets
             });
             if rebuild {
                 let player = load_player(world, config, targets)?;
                 self.players.insert(entity.id(), player);
+                bound.push(entity.id());
             } else if let Some(player) = self.players.get_mut(&entity.id()) {
                 if let Some(rig) = &player.rig {
                     rig.validate(world, &targets)?;
@@ -150,6 +207,11 @@ impl GraphAnimations {
                     .set_parameters(&config.parameters)
                     .map_err(mapped)?;
                 player.config = config.clone();
+            }
+        }
+        for owner in bound {
+            if let Some(player) = self.players.get_mut(&owner) {
+                consume_triggers(world, owner, player);
             }
         }
         // A graph's initial pose is authoritative on startup, including before first extraction.
@@ -162,14 +224,20 @@ impl GraphAnimations {
         for (owner, player) in &mut self.players {
             let events = player.player.update(dt).map_err(mapped)?;
             write_pose(world, &player.targets, player.player.pose())?;
+            consume_triggers(world, *owner, player);
             for event in events {
+                let clip = player.config.clips.get(&event.clip).unwrap_or(&event.clip);
                 emit(
                     world,
                     *owner,
                     None,
                     "animation.event",
-                    serde_json::json!({"name":event.event.name,"time":event.event.time,"clip":event.clip,"graph":player.config.graph}),
+                    serde_json::json!({"name":event.event.name,"time":event.event.time,"clip":clip,"graph":player.config.graph}),
                 )?;
+            }
+            let pending = std::mem::take(&mut player.pending);
+            for event in pending.iter().chain(player.player.state_events()) {
+                emit_state(world, *owner, &player.config.graph, event)?;
             }
         }
         Ok(())

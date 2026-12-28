@@ -20,7 +20,8 @@ ordered by their incoming edges in the document's `edges` array.
 | `blend` | `a`, `b` | `parameter`: float variable name; clamped to 0–1 |
 | `blend1d` | ordered `samples` | `parameter`, strictly increasing `positions` |
 | `blend2d` | ordered `samples` | float variable names `x`, `y`; `positions: [[x,y],...]`, `triangles: [[i,j,k],...]` |
-| `state_machine` | ordered `states` | unique state names `states`, `initial`, ordered `transitions` |
+| `state_machine` | ordered `states` | unique state names `states`, `initial`, ordered `transitions`; `state_events` (default false) |
+| `custom_pose` | ordered `inputs`, may be empty | registered `node` name; `config` JSON for it |
 | `ik_two_bone` | `input` | joint indices `root`, `mid`, `end`; Vec3 variables `target`, `pole`; float `weight`; `min_bend`, `max_bend` |
 
 Variables are `float`, `bool` or `vec3`; omitted defaults are zero, false or
@@ -31,6 +32,49 @@ Transition conditions use bool or float variables; Vec3 variables are IK control
 Operators are `eq`, `ne`, `gt`, `ge`, `lt`, `le`; bool conditions support only
 `eq` and `ne`. A transition must reference declared states and a variable of the
 same type as its value. Self transitions are rejected. Duration is 0–60 seconds.
+
+### Transition conditions and options
+
+Instead of the flat `parameter`/`op`/`value` triple a transition may give a
+`condition` object. Terms are a comparison (`{"parameter","op","value"}`),
+`{"all":[...]}`, `{"any":[...]}`, `{"not":term}`, `{"trigger":"name"}` and
+`{"clip_finished":true}`. One condition has at most 4 levels and 32 terms
+(diagnostic `animation.graph.limit`); the shared validator also limits the depth
+and size of the whole `transitions` value (`graph.limit.value`).
+
+| Field | Meaning |
+| --- | --- |
+| `from: "*"` | Any state. It never re-enters the active state |
+| `exit_time` | Seconds (0–60) the machine must have spent in the source state. It may be the only condition |
+| `curve` | `linear` (default), `ease_in`, `ease_out`, `ease_in_out` |
+| `mode` | `crossfade` (default) or `inertialize` |
+| `restart` | Rewinds the clips and nested machines feeding the target state (default false) |
+
+A trigger names a bool variable that defaults to false. The transition that reads
+a set trigger (outside `not`) resets it to false; a graph player component has its
+override reset as well, so setting it again fires it again. `clip_finished` holds
+when every clip that contributed to the source state in the previous update had
+reached its end; a looping clip never finishes.
+
+`inertialize` switches to the target state at once, records the difference between
+the displayed pose and the target pose, and decays that offset to zero over the
+duration along `curve`. The state left behind is not evaluated while the offset
+decays (its clip clocks still advance), unless another node also reads it.
+
+A machine with `state_events` reports `enter`, `update` (once per update) and
+`exit` for its active state through `GraphPlayer::state_events`. A project graph
+player delivers them to its owner as `animation.state.enter`,
+`animation.state.update` and `animation.state.exit` with the payload
+`{"graph","machine","state"}`.
+
+## Custom pose nodes
+
+A game or plugin implements `engine_animation::graph::PoseNode` and calls
+`register_pose_node(name, build)` before it loads a project that uses the node.
+`build` receives the authored `config`. The node returns one local pose per rest
+joint from `PoseContext` (inputs, rest pose, skeleton, parameters, time step) and
+keeps no per-player state. Registration is process-wide, holds at most 256 names,
+and graphs naming an unregistered node fail validation.
 
 ## Evaluation
 
@@ -47,7 +91,7 @@ geometry or event overflow leaves the previous clocks and pose intact.
 Parameter-only changes preserve playback clocks and machine state.
 
 All clip nodes run continuous independent clocks, including inactive states;
-state entry does not restart a clip. Every node is evaluated once in dependency
+state entry restarts a clip only when its transition sets `restart`. Every node is evaluated once in dependency
 order. `blend1d` interpolates neighboring positions and clamps at the endpoints.
 `blend2d` uses barycentric coordinates in the first containing authored triangle;
 outside the authored triangles it projects to the nearest triangle edge. Equal
@@ -99,6 +143,15 @@ and their referenced animation assets. Runtime validates binding and parameter
 compatibility. Native systems can edit `AnimationGraphPlayer.parameters` before
 the animation stage. Changing graph, rig or bindings rebuilds the player; parameter
 changes preserve it. File watching/hot reload is outside this component.
+
+`clips` replaces animation assets for one player: `{"walk_clip": "limp_clip"}`
+plays `limp_clip` wherever this player's graph names `walk_clip`. A key the graph
+does not name is an error. Changing `clips` rebuilds the player.
+
+`engine.AnimationPlayer` has `crossfade` seconds (default 0): a change of clip,
+looping or speed blends from the displayed pose over that time. The rest pose is
+the one found when the player first bound its targets, so switching clips does
+not move it.
 
 The graph writes its initial pose during startup, then evaluates before physics
 and skinning on every runtime tick. Ragdolls consume its animation pose through
