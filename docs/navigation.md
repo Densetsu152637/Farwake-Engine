@@ -168,6 +168,14 @@ Rebake changed geometry and reset/reload the scene to use it. Native transform
 writes must respect navigation pose ownership or request a repath. Existing
 kinematic-only physics sharing and parent-transform conversion still apply.
 
+Crowd agents also take absolute targets. A target inside the clearance rim can
+project to the nearest walkable point. For example, a floor ending at x = 15
+with 0.5 m cells and a 0.3 m bake radius ends at x = 14.5 after erosion.
+A request for x = 14.75 stays unchanged in `navigation.repathed`, but the
+agent steers toward x = 14.5. The crowd's `navigation.arrived.position`
+reports its actual local position. Add the current origin to compare it
+with the absolute route endpoint.
+
 Crowd steering, runtime obstacle carving, off-mesh links and formations are documented in
 [Crowds, carving and off-mesh links](ai-crowds.md).
 
