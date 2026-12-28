@@ -47,15 +47,15 @@ impl Harness {
         size: [u32; 2],
         ambient: Vec3,
     ) -> Result<HdrImage> {
-        self.draw_with_reset(id, meshes, size, ambient, false)
+        self.draw_with(id, meshes, size, ambient, |_| {})
     }
-    fn draw_with_reset(
+    fn draw_with(
         &mut self,
         id: ViewId,
         meshes: &[SceneMesh<'_>],
         size: [u32; 2],
         ambient: Vec3,
-        reset: bool,
+        configure: impl FnOnce(&mut ViewData),
     ) -> Result<HdrImage> {
         let mut view = ViewData::new(
             id,
@@ -65,7 +65,7 @@ impl Harness {
             size,
         )?;
         view.ambient = ambient;
-        view.reset_history = reset;
+        configure(&mut view);
         let texture = self.gpu.device.create_texture(&wgpu::TextureDescriptor {
             label: Some("native IBL output"),
             size: wgpu::Extent3d {
@@ -148,6 +148,7 @@ fn environment(diffuse: [f32; 3], colors: impl Fn(usize, usize) -> [f32; 3]) -> 
 fn lighting(index: usize) -> EnvironmentLighting {
     EnvironmentLighting::new(index, Quat::IDENTITY, 1.0).unwrap()
 }
+#[track_caller]
 fn close(actual: [f32; 4], expected: [f32; 3], tolerance: f32) {
     for c in 0..3 {
         assert!(
@@ -346,12 +347,12 @@ fn native_probe_priority_blend_and_per_view_configuration_reach_pixels() -> Resu
         Vec3::ZERO,
     )?;
     close(at(&retained, 0.0), [0.0, 1.92, 0.0], 0.004);
-    let cut = h.draw_with_reset(
+    let cut = h.draw_with(
         ViewId::MAIN,
         std::slice::from_ref(&meshes[0]),
         [96; 2],
         Vec3::ZERO,
-        true,
+        |view| view.reset_history = true,
     )?;
     close(at(&cut, 0.0), [0.0, 1.92, 0.0], 0.004);
     h.pipeline.forget_view(ViewId::MAIN);
@@ -649,13 +650,10 @@ fn material_maps_preserve_hdr_emission_and_attenuate_only_indirect_light() -> Re
 /// `0.5 < |x| < 1.5`.
 fn blend_band(
     h: &Harness,
-    global: [f32; 3],
-    local: [f32; 3],
+    global: EnvironmentData,
+    local: EnvironmentData,
 ) -> Result<(IndirectScene, ProbeVolume)> {
-    let resources = h.resources(&[
-        environment(global, |_, _| [0.0; 3]),
-        environment(local, |_, _| [0.0; 3]),
-    ])?;
+    let resources = h.resources(&[global, local])?;
     let volume = ProbeVolume::new(
         "band".into(),
         Mat4::IDENTITY,
@@ -675,7 +673,11 @@ fn blend_band(
 #[ignore = "requires a real GPU; batches of copies with distinct probe weights"]
 fn blend_band_copies_share_one_batch_and_thousands_render() -> Result<()> {
     let mut h = Harness::new()?;
-    let (scene, _) = blend_band(&h, [1.0; 3], [0.5; 3])?;
+    let (scene, _) = blend_band(
+        &h,
+        environment([1.0; 3], |_, _| [0.0; 3]),
+        environment([0.5; 3], |_, _| [0.0; 3]),
+    )?;
     h.pipeline
         .set_indirect(ViewId::MAIN, Some(Arc::new(scene)))?;
     let ids: Vec<_> = (0..5000).map(|i| format!("copy{i:04}")).collect();
@@ -702,7 +704,11 @@ fn blend_band_copies_share_one_batch_and_thousands_render() -> Result<()> {
 fn blend_band_readback_matches_per_draw_probe_weights() -> Result<()> {
     let mut h = Harness::new()?;
     let (global, local) = ([4.0, 2.0, 0.25], [0.25, 1.0, 2.0]);
-    let (scene, volume) = blend_band(&h, global, local)?;
+    let (scene, volume) = blend_band(
+        &h,
+        environment(global, |_, _| [0.0; 3]),
+        environment(local, |_, _| [0.0; 3]),
+    )?;
     h.pipeline
         .set_indirect(ViewId::MAIN, Some(Arc::new(scene)))?;
     // A custom material has no instance index: it reads its material's weights.
@@ -729,7 +735,44 @@ fn blend_band_readback_matches_per_draw_probe_weights() -> Result<()> {
         });
         close(at(&image, x), expected, 0.005);
     }
+    check_metallic_blend_band(&mut h)?;
     Ok(h.gpu.check_errors()?)
+}
+
+/// Check the opaque specular and the separate fallback written for SSR.
+fn check_metallic_blend_band(h: &mut Harness) -> Result<()> {
+    let global = [2.0, 0.25, 0.5];
+    let local = [0.25, 2.0, 0.5];
+    let (scene, _) = blend_band(
+        h,
+        environment([0.0; 3], |_, _| global),
+        environment([0.0; 3], |_, _| local),
+    )?;
+    h.pipeline
+        .set_indirect(ViewId::MAIN, Some(Arc::new(scene)))?;
+    // The unit blend band starts at |x| = 0.5. Smoothstep at distances
+    // 3/4 and 1/4 from its outer edge gives these unequal local weights.
+    let samples = [("inner", -0.75, 27.0 / 32.0), ("outer", 1.25, 5.0 / 32.0)];
+    let meshes = samples.map(|(id, x, _)| h.mesh(id, x, 1.0, 0.5));
+    let size = [128; 2];
+    let opaque = h.draw(ViewId::MAIN, &meshes, size, Vec3::ZERO)?;
+    h.draw_with(ViewId::MAIN, &meshes, size, Vec3::ZERO, |view| {
+        view.ssr = Some(SsrSettings::default());
+    })?;
+    let [_, _, fallback] = h.pipeline.read_surface_material(ViewId::MAIN)?;
+    for (_, x, weight) in samples {
+        // Both origins lie on pixel boundaries in the four-unit ortho view.
+        // The shader samples the pixel centre and the camera is at z = 3.
+        let half_pixel = 2.0 / f64::from(size[0]);
+        let pixel_x = f64::from(x) + half_pixel;
+        let nv = 3.0 / (9.0 + pixel_x.powi(2) + half_pixel.powi(2)).sqrt();
+        let factor = specular_reference(nv, 0.5, 1.0) as f32;
+        let expected =
+            std::array::from_fn(|c| factor * (global[c] * (1.0 - weight) + local[c] * weight));
+        close(at(&opaque, x), expected, 0.04);
+        close(at(&fallback, x), expected, 0.04);
+    }
+    Ok(())
 }
 
 #[test]
