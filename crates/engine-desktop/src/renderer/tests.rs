@@ -325,7 +325,8 @@ fn interpolation_failure_composites_retained_real_source_without_a_second_scene_
             unlit: true,
             tint: [1.0, 0.0, 0.0, 1.0],
             ..Default::default()
-        },
+        }
+        .into(),
         shader: None,
     });
     frame.sprites.draws.push(engine_project::runtime::Draw {

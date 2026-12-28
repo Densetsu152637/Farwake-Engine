@@ -45,7 +45,7 @@ pub(super) fn panels(edge: u32, resolution: [u32; 2]) -> SceneRenderFrame {
     });
     frame.meshes = (0..REGIONS)
         .map(|region| MeshDraw3D {
-            id: format!("scale-{region}"),
+            id: format!("scale-{region}").into(),
             mesh: mesh.clone(),
             texture: Some(texture(region, edge)),
             metallic_roughness_texture: None,
@@ -56,7 +56,8 @@ pub(super) fn panels(edge: u32, resolution: [u32; 2]) -> SceneRenderFrame {
             material: MeshMaterial {
                 unlit: true,
                 ..Default::default()
-            },
+            }
+            .into(),
             shader: None,
             lightmap: None,
         })

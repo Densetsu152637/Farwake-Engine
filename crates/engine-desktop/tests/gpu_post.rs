@@ -52,7 +52,8 @@ fn scene(x: f32) -> SceneRenderFrame {
             tint: [0.5, 0.5, 0.5, 1.0],
             unlit: true,
             ..Default::default()
-        },
+        }
+        .into(),
         shader: None,
     });
     frame

@@ -7,6 +7,104 @@ use crate::{
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+/// Stable ID of a draw. Cloning shares the text, so copying an unchanged draw record into a
+/// frame allocates nothing for it.
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct DrawId(Arc<str>);
+
+impl DrawId {
+    /// The ID as text.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl std::ops::Deref for DrawId {
+    type Target = str;
+    fn deref(&self) -> &str {
+        &self.0
+    }
+}
+
+impl std::borrow::Borrow<str> for DrawId {
+    fn borrow(&self) -> &str {
+        &self.0
+    }
+}
+
+impl std::fmt::Debug for DrawId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Debug::fmt(&*self.0, f)
+    }
+}
+
+impl std::fmt::Display for DrawId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(&*self.0, f)
+    }
+}
+
+impl From<&str> for DrawId {
+    fn from(id: &str) -> Self {
+        Self(id.into())
+    }
+}
+
+impl From<String> for DrawId {
+    fn from(id: String) -> Self {
+        Self(id.into())
+    }
+}
+
+impl PartialEq<str> for DrawId {
+    fn eq(&self, other: &str) -> bool {
+        *self.0 == *other
+    }
+}
+
+impl PartialEq<&str> for DrawId {
+    fn eq(&self, other: &&str) -> bool {
+        *self.0 == **other
+    }
+}
+
+impl PartialEq<String> for DrawId {
+    fn eq(&self, other: &String) -> bool {
+        *self.0 == **other
+    }
+}
+
+/// A value shared between a retained draw record and the frames copied from it. Cloning
+/// shares it; the first write through one copy gives that copy its own value.
+#[derive(Clone, Default, PartialEq)]
+pub struct Shared<T>(Arc<T>);
+
+impl<T> std::ops::Deref for Shared<T> {
+    type Target = T;
+    fn deref(&self) -> &T {
+        &self.0
+    }
+}
+
+impl<T: Clone> std::ops::DerefMut for Shared<T> {
+    fn deref_mut(&mut self) -> &mut T {
+        Arc::make_mut(&mut self.0)
+    }
+}
+
+impl<T: std::fmt::Debug> std::fmt::Debug for Shared<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Debug::fmt(&*self.0, f)
+    }
+}
+
+impl<T> From<T> for Shared<T> {
+    fn from(value: T) -> Self {
+        Self(Arc::new(value))
+    }
+}
+
 /// The active 3D camera and its world transform.
 #[derive(Clone, Debug)]
 pub struct CameraInstance3D {
@@ -19,7 +117,7 @@ pub struct CameraInstance3D {
 #[derive(Clone, Debug)]
 pub struct MeshDraw3D {
     /// Draw ID.
-    pub id: String,
+    pub id: DrawId,
     /// Mesh geometry.
     pub mesh: Arc<Mesh>,
     /// Base color texture.
@@ -35,7 +133,7 @@ pub struct MeshDraw3D {
     /// Model matrix.
     pub model: [[f32; 4]; 4],
     /// Material parameters.
-    pub material: MeshMaterial,
+    pub material: Shared<MeshMaterial>,
     /// An asset source snapshot, validated by the renderer before submission.
     /// None selects the built-in lit shader.
     pub shader: Option<Arc<str>>,
@@ -125,9 +223,9 @@ pub struct SceneRenderFrame {
     /// 3D mesh draws.
     pub meshes: Vec<MeshDraw3D>,
     /// Draw-ID-keyed options, absent for legacy level-zero direct draws.
-    pub mesh_options: BTreeMap<String, MeshDrawOptions3D>,
+    pub mesh_options: BTreeMap<DrawId, MeshDrawOptions3D>,
     /// Opted-in opaque draws keyed by draw ID. Empty selects rigid motion.
-    pub mesh_motion: BTreeMap<String, MotionSnapshot>,
+    pub mesh_motion: BTreeMap<DrawId, MotionSnapshot>,
     /// Enabled light components in stable entity ID order.
     pub lights: Vec<crate::lights::LightInstance3D>,
     /// Enabled `FogVolume` components in stable entity ID order.

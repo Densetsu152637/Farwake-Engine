@@ -758,7 +758,7 @@ fn partitioned_scene_streams_in_the_runtime_with_proxies_and_layers() {
         .meshes
         .iter()
         .filter(|m| m.id.starts_with("hlod:"))
-        .map(|m| m.id.clone())
+        .map(|m| m.id.to_string())
         .collect();
     assert_eq!(proxies.len(), 2, "{proxies:?}");
     assert!(proxies.iter().all(|id| !id.contains("10000")));
