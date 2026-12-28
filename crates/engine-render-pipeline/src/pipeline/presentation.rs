@@ -77,7 +77,7 @@ impl ScenePipeline {
             });
         let result = (|| -> Result<()> {
             let composite = io.composite.as_ref().context("no presentation targets")?;
-            self.composite_copy.encode_with(
+            io.fullscreen_draws += self.composite_copy.encode_with(
                 &self.gpu.device,
                 &self.gpu.queue,
                 &mut encoder,
@@ -109,7 +109,7 @@ impl ScenePipeline {
                 &mut self.composite_copy,
                 &self.gpu,
                 &mut encoder,
-                &io,
+                &mut io,
                 view.linear_output,
             )
         })();
@@ -122,7 +122,7 @@ impl ScenePipeline {
             .committed_report
             .clone()
             .context("no committed scene report")?;
-        merge_retried(&mut report, resolved, &stats);
+        merge_retried(&mut report, resolved, &stats, io.fullscreen_draws);
         state.report = report.clone();
         Ok(report)
     }
@@ -268,7 +268,7 @@ impl ScenePipeline {
                 &mut self.composite_copy,
                 gpu,
                 &mut encoder,
-                &io,
+                &mut io,
                 source,
                 linear,
             )?;
@@ -288,7 +288,7 @@ impl ScenePipeline {
             for stage in [Stage::Overlay, Stage::Composite] {
                 run_presentation(stage, &mut frame)?;
             }
-            finish_presentation(&mut self.composite_copy, gpu, &mut encoder, &io, linear)
+            finish_presentation(&mut self.composite_copy, gpu, &mut encoder, &mut io, linear)
         })();
         gpu.queue.submit([encoder.finish()]);
         state.composite = io.composite.take();
@@ -302,6 +302,7 @@ impl ScenePipeline {
             view: None,
             draw_calls: stats.draw_calls,
             instances: stats.instances,
+            fullscreen_draws: io.fullscreen_draws,
             features: resolved,
             ..Default::default()
         };
@@ -396,7 +397,12 @@ impl ScenePipeline {
 
 /// Fold a retried late presentation into the committed scene report: the
 /// overlay and composite feature states and the extra draws.
-fn merge_retried(report: &mut ViewReport, mut resolved: ResolvedFeatures, stats: &DrawStats) {
+fn merge_retried(
+    report: &mut ViewReport,
+    mut resolved: ResolvedFeatures,
+    stats: &DrawStats,
+    fullscreen_draws: usize,
+) {
     for feature in &mut resolved.states {
         if feature.activity == Activity::Pending {
             feature.activity = Activity::Ran;
@@ -418,6 +424,7 @@ fn merge_retried(report: &mut ViewReport, mut resolved: ResolvedFeatures, stats:
     }
     report.draw_calls += stats.draw_calls;
     report.instances += stats.instances;
+    report.fullscreen_draws += fullscreen_draws;
 }
 
 fn composite_needed(
@@ -468,13 +475,13 @@ fn begin_presentation(
     copy: &mut OutputPass,
     gpu: &GpuContext,
     encoder: &mut wgpu::CommandEncoder,
-    io: &FrameIo,
+    io: &mut FrameIo,
     source: Option<PresentationInput<'_>>,
     linear: bool,
 ) -> Result<()> {
     if let Some(source) = source {
         let output = io.output.as_ref().context("no presentation output")?;
-        copy.encode_with(
+        io.fullscreen_draws += copy.encode_with(
             &gpu.device,
             &gpu.queue,
             encoder,
@@ -509,12 +516,12 @@ pub(super) fn finish_presentation(
     copy: &mut OutputPass,
     gpu: &GpuContext,
     encoder: &mut wgpu::CommandEncoder,
-    io: &FrameIo,
+    io: &mut FrameIo,
     linear: bool,
 ) -> Result<()> {
     if let Some(target) = &io.final_output {
         let source = &io.output.as_ref().context("no composite source")?.view;
-        copy.encode_with(
+        io.fullscreen_draws += copy.encode_with(
             &gpu.device,
             &gpu.queue,
             encoder,

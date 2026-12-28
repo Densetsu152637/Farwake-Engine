@@ -2,6 +2,7 @@
 //! post passes.
 
 use super::{BloomChain, PostFrame, PostPipelines, ViewPost, exposure_mode};
+use crate::builtin::passes::draw_fullscreen;
 use crate::error::{Context, Result};
 use crate::post::gpu::{BLOOM_SLOT, PostShared, STATE_BYTES, f32_bytes, mip_size, upload_lut};
 use crate::post::settings::{PostSettings, white_balance};
@@ -187,7 +188,7 @@ impl PostPipelines {
         encoder: &mut wgpu::CommandEncoder,
         frame: &PostFrame<'_>,
         state: &ViewPost,
-    ) -> Result<wgpu::TextureView> {
+    ) -> Result<(wgpu::TextureView, usize)> {
         let chain = state.bloom.as_ref().context("bloom chain")?;
         let mips = chain.mips;
         frame
@@ -195,7 +196,7 @@ impl PostPipelines {
             .write_buffer(&state.bloom_params, 0, &bloom_slots(frame, chain));
         let layout = self.bloom_layout.as_ref().context("bloom layout")?;
         let clear = wgpu::LoadOp::Clear(wgpu::Color::BLACK);
-        bloom_pass(
+        let mut draws = bloom_pass(
             encoder,
             frame,
             state,
@@ -210,7 +211,7 @@ impl PostPipelines {
             },
         );
         for level in 1..mips {
-            bloom_pass(
+            draws += bloom_pass(
                 encoder,
                 frame,
                 state,
@@ -226,7 +227,7 @@ impl PostPipelines {
             );
         }
         for (index, level) in (0..mips.saturating_sub(1)).rev().enumerate() {
-            bloom_pass(
+            draws += bloom_pass(
                 encoder,
                 frame,
                 state,
@@ -242,7 +243,7 @@ impl PostPipelines {
             );
         }
         let _ = &chain.texture;
-        Ok(chain.views[0].clone())
+        Ok((chain.views[0].clone(), draws))
     }
 
     /// Exposure, bloom composite and grading into `destination`.
@@ -253,7 +254,7 @@ impl PostPipelines {
         state: &ViewPost,
         bloom_view: &wgpu::TextureView,
         lut_view: &wgpu::TextureView,
-    ) -> Result<()> {
+    ) -> Result<usize> {
         frame.queue.write_buffer(
             &state.main_params,
             0,
@@ -304,8 +305,7 @@ impl PostPipelines {
         });
         pass.set_pipeline(self.main.as_ref().context("post pipeline")?);
         pass.set_bind_group(0, &bind, &[]);
-        pass.draw(0..3, 0..1);
-        Ok(())
+        Ok(draw_fullscreen(&mut pass))
     }
 
     /// The grading LUT view: the settings' LUT (uploaded when it changed) or
@@ -341,7 +341,7 @@ fn bloom_pass(
     state: &ViewPost,
     layout: &wgpu::BindGroupLayout,
     pass: BloomPass<'_>,
-) {
+) -> usize {
     let BloomPass {
         pipeline,
         src,
@@ -399,5 +399,5 @@ fn bloom_pass(
     }
     pass.set_pipeline(pipeline);
     pass.set_bind_group(0, &group, &[]);
-    pass.draw(0..3, 0..1);
+    draw_fullscreen(&mut pass)
 }

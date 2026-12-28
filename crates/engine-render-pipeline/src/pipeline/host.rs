@@ -134,6 +134,10 @@ pub struct ViewReport {
     pub draw_calls: usize,
     /// Instances drawn by [`Self::draw_calls`].
     pub instances: usize,
+    /// Fullscreen-triangle draws of the built-in output, upscale,
+    /// screen-space reflection, decal, post-processing and tonemap passes.
+    /// Not part of [`Self::draw_calls`].
+    pub fullscreen_draws: usize,
     /// What every feature did in the frame.
     pub features: ResolvedFeatures,
     /// Light culling, clustering and shadow allocation of the frame.

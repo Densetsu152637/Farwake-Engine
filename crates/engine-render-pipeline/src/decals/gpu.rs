@@ -9,6 +9,7 @@
 use super::material::DecalMaterialFeature;
 use super::pass::{DecalPass, DecalPassDescriptor, Prepass, texture_entry};
 use super::{DecalReport, PlannedDecal, plan};
+use crate::builtin::passes::draw_fullscreen;
 use crate::context::{FeatureContext, FeatureSetup};
 use crate::error::{BoxResult, Context, Result};
 use crate::feature::{FeatureBody, FeatureDescriptor, FeatureNeeds, FeatureRegistry};
@@ -150,7 +151,7 @@ impl PipelineFeature for DecalFeature {
                 encoded.set_scissor_rect(rect.x0, rect.y0, rect.width(), rect.height());
                 encoded.set_pipeline(&pass.pipeline);
                 encoded.set_bind_group(0, &bind, &[]);
-                encoded.draw(0..3, 0..1);
+                ctx.io.fullscreen_draws += draw_fullscreen(&mut encoded);
             }
             // Keep the source current for the next decal.
             let region = wgpu::Origin3d {

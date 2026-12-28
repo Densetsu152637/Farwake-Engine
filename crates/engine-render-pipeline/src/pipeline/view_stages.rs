@@ -295,7 +295,7 @@ fn run_ssr(
         .surface_material
         .as_ref()
         .context("surface-material targets")?;
-    run.ssr_pass.encode(
+    io.fullscreen_draws += run.ssr_pass.encode(
         device,
         &run.gpu.queue,
         encoder,
@@ -519,7 +519,7 @@ fn run_upscale(
     }
     let source = targets.scene_color(io.scene_index).view.clone();
     let destination = targets.ensure_upscaled(device).view.clone();
-    run.upscale.encode(
+    io.fullscreen_draws += run.upscale.encode(
         device,
         &run.gpu.queue,
         encoder,
@@ -540,7 +540,7 @@ fn run_output(
 ) -> Result<bool> {
     let hdr = io.current_hdr.clone().context("no HDR colour to output")?;
     let target = io.output.as_ref().context("no output target")?;
-    run.output.encode_with(
+    io.fullscreen_draws += run.output.encode_with(
         &run.gpu.device,
         &run.gpu.queue,
         encoder,

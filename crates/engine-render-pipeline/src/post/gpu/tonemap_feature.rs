@@ -3,6 +3,7 @@
 use super::{
     Fullscreen, buffer_entry, f32_bytes, fullscreen_pipeline, module, texture_entry, uniform,
 };
+use crate::builtin::passes::draw_fullscreen;
 use crate::context::{FeatureContext, FeatureSetup};
 use crate::error::{BoxResult, Context};
 use crate::feature::{FeatureDescriptor, PipelineFeature, Stage};
@@ -154,7 +155,7 @@ impl PipelineFeature for TonemapFeature {
         let mut pass = ctx.output_pass("engine tonemap")?;
         pass.set_pipeline(&pipeline);
         pass.set_bind_group(0, &bind, &[]);
-        pass.draw(0..3, 0..1);
+        ctx.io.fullscreen_draws += draw_fullscreen(&mut pass);
         Ok(())
     }
 }

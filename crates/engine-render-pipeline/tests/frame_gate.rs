@@ -5,16 +5,19 @@
 //! baseline.
 //!
 //! The allocation counter is per thread and the composition counter is per
-//! process: only one test of this file may compose shaders.
+//! process: a test of this file that composes shaders holds [`COMPOSING`].
 
 #[path = "support/frame_scenes.rs"]
 mod frame_scenes;
 
 use engine_render_pipeline::shader::composition_count;
-use engine_render_pipeline::{GpuContext, ScenePipeline, ShaderComposer};
+use engine_render_pipeline::{
+    BloomSettings, GpuContext, PostSettings, ScenePipeline, ShaderComposer, ViewData, ViewReport,
+};
 use engine_render_wgpu::WgpuOptions;
 use frame_scenes::{ReferenceScene, SCENE_NAMES, reference_scenes, target};
 use std::hint::black_box;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 /// Output size of the gate; the counts do not measure pixels.
 const SIZE: [u32; 2] = [640, 360];
@@ -23,6 +26,13 @@ const WARM_UP_FRAMES: usize = 4;
 /// Frames counted.
 const FRAMES: usize = 8;
 
+/// Held by every test that composes shaders, so no count includes another test's.
+static COMPOSING: Mutex<()> = Mutex::new(());
+
+fn composing() -> MutexGuard<'static, ()> {
+    COMPOSING.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
 /// The work of one reference scene.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Counts {
@@ -30,7 +40,8 @@ struct Counts {
     setup_compositions: u64,
     /// Shader compositions of the counted frames together.
     frame_compositions: u64,
-    /// Most draw calls of one counted frame.
+    /// Most draw calls of one counted frame: `ViewReport::draw_calls` and
+    /// `ViewReport::fullscreen_draws` together.
     draw_calls: usize,
     /// Most instances of one counted frame.
     instances: usize,
@@ -154,7 +165,9 @@ fn measure(gpu: &GpuContext, scene: &ReferenceScene) -> Counts {
         wait(gpu);
         let report = report.expect("measured frame").expect("rendered frame");
         assert!(!report.aborted, "{}: the frame was aborted", scene.name);
-        counts.draw_calls = counts.draw_calls.max(report.draw_calls);
+        counts.draw_calls = counts
+            .draw_calls
+            .max(report.draw_calls + report.fullscreen_draws);
         counts.instances = counts.instances.max(report.instances);
         counts.frame_allocations = counts.frame_allocations.min(allocations.count_total);
     }
@@ -170,6 +183,7 @@ fn measure(gpu: &GpuContext, scene: &ReferenceScene) -> Counts {
 
 #[test]
 fn frame_work_of_reference_scenes_does_not_grow_past_the_baseline() {
+    let _composing = composing();
     assert_counters_count();
     let gpu = noop_gpu();
     let scenes = reference_scenes(&gpu, SIZE).expect("reference scenes");
@@ -197,6 +211,90 @@ fn frame_work_of_reference_scenes_does_not_grow_past_the_baseline() {
          with these and say why in the commit (docs/profiling.md):\n{table}",
         failures.join("\n")
     );
+}
+
+/// The report of one frame of the screen-effects scene after `change`, past the
+/// warm-up frames.
+fn screen_effects_report(gpu: &GpuContext, change: fn(&mut ViewData)) -> ViewReport {
+    let mut scene = reference_scenes(gpu, SIZE)
+        .expect("reference scenes")
+        .pop()
+        .expect("screen-effects is the last reference scene");
+    assert_eq!(scene.name, "screen-effects");
+    change(&mut scene.view);
+    let output = target(gpu, SIZE);
+    let mut pipeline = ScenePipeline::new(gpu.clone()).expect("scene pipeline");
+    for _ in 0..WARM_UP_FRAMES {
+        scene.render(&mut pipeline, &output).expect("warm-up frame");
+        wait(gpu);
+    }
+    let report = scene
+        .render(&mut pipeline, &output)
+        .expect("rendered frame");
+    wait(gpu);
+    gpu.check_errors().expect("valid work");
+    assert!(!report.aborted, "the frame was aborted");
+    report
+}
+
+fn without_effects(view: &mut ViewData) {
+    view.post = None;
+    view.ssr = None;
+    view.decals.clear();
+}
+
+#[test]
+fn frame_gate_counts_the_fullscreen_draws_of_each_screen_effect() {
+    let _composing = composing();
+    let gpu = noop_gpu();
+    let draws = |change: fn(&mut ViewData)| screen_effects_report(&gpu, change).fullscreen_draws;
+    // The output pass alone.
+    assert_eq!(draws(without_effects), 1);
+    // The tonemap replaces the output pass.
+    assert_eq!(
+        draws(|view| {
+            view.ssr = None;
+            view.decals.clear();
+        }),
+        1
+    );
+    assert_eq!(
+        draws(|view| {
+            view.post = None;
+            view.decals.clear();
+        }),
+        2,
+        "the SSR pass is not counted"
+    );
+    assert_eq!(
+        draws(|view| {
+            view.post = None;
+            view.ssr = None;
+        }),
+        2,
+        "the decal pass is not counted"
+    );
+    // Bloom draws at least once besides the composite of the post pass.
+    assert!(
+        draws(|view| {
+            without_effects(view);
+            view.post = Some(PostSettings {
+                bloom: BloomSettings {
+                    enabled: true,
+                    ..Default::default()
+                },
+                ..Default::default()
+            });
+        }) >= 3,
+        "the post and bloom passes are not counted"
+    );
+    // The reference scene: tonemap, SSR and the decal, all part of the gate's
+    // draw calls.
+    let report = screen_effects_report(&gpu, |_| {});
+    assert_eq!(report.fullscreen_draws, 3);
+    let scenes = reference_scenes(&gpu, SIZE).expect("reference scenes");
+    let effects = measure(&gpu, scenes.last().expect("screen-effects"));
+    assert_eq!(effects.draw_calls, report.draw_calls + 3);
 }
 
 #[test]

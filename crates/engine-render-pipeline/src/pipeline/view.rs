@@ -542,6 +542,7 @@ fn commit_scene(
         draws: state.mesh.draws,
         draw_calls: record.stats.draw_calls,
         instances: record.stats.instances,
+        fullscreen_draws: record.io.fullscreen_draws,
         features: record.resolved.clone(),
         lighting: state.lighting.report.clone(),
         aborted: false,
@@ -619,7 +620,7 @@ fn encode_late_presentation(
         .as_ref()
         .context("no retained display source")?;
     let composite = io.composite.as_ref().context("no presentation targets")?;
-    composite_copy.encode_with(
+    io.fullscreen_draws += composite_copy.encode_with(
         &gpu.device,
         &gpu.queue,
         encoder,
@@ -675,7 +676,7 @@ fn final_report(run: &mut StageRun<'_, '_>, record: FrameRecord, evaluation_id: 
     let FrameRecord {
         mut resolved,
         stats,
-        ..
+        io,
     } = record;
     for feature in &mut resolved.states {
         if feature.activity == Activity::Pending {
@@ -689,6 +690,7 @@ fn final_report(run: &mut StageRun<'_, '_>, record: FrameRecord, evaluation_id: 
         draws: state.mesh.draws,
         draw_calls: stats.draw_calls,
         instances: stats.instances,
+        fullscreen_draws: io.fullscreen_draws,
         features: resolved,
         lighting: state.lighting.report.clone(),
         aborted: false,

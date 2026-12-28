@@ -410,12 +410,15 @@ impl PipelineFeature for PostFeature {
             pipelines.encode_exposure(ctx.encoder, &frame, state, &shared)?;
         }
         let bloom_view = if wants_bloom(&settings) {
-            pipelines.encode_bloom(ctx.encoder, &frame, state)?
+            let (bloom_view, draws) = pipelines.encode_bloom(ctx.encoder, &frame, state)?;
+            ctx.io.fullscreen_draws += draws;
+            bloom_view
         } else {
             pipelines.black.as_ref().context("placeholder")?.clone()
         };
         let lut_view = pipelines.lut_view(&frame, state);
-        pipelines.encode_main(ctx.encoder, &frame, state, &bloom_view, &lut_view)?;
+        ctx.io.fullscreen_draws +=
+            pipelines.encode_main(ctx.encoder, &frame, state, &bloom_view, &lut_view)?;
         Ok(())
     }
 }

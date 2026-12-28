@@ -156,7 +156,9 @@ Compare only release builds on the same machine. The scenes are defined in
 wgpu's noop backend and fails when a count rises above the committed `BASELINE`:
 
 - shader compositions, both while the pipeline warms up and in steady frames,
-- draw calls and instances of a frame,
+- draw calls and instances of a frame; the draw calls include the fullscreen draws of the
+  built-in output, SSR, decal, post and tonemap passes (`ViewReport::fullscreen_draws`, counted
+  where the pass issues them),
 - heap allocations of the rendering thread in a frame (the fewest of eight frames).
 
 It runs in `cargo test --workspace` and needs no graphics adapter; it fails, never skips, when a
