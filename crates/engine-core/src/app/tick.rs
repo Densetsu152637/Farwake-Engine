@@ -162,7 +162,7 @@ impl EngineApp {
         let started = Instant::now();
         let result = self.run_stage(Stage::Extract).and_then(|()| {
             if self.stop_requested() {
-                self.shutdown().map(|()| false)
+                self.stop_stages().map(|()| false)
             } else {
                 Ok(true)
             }
@@ -286,18 +286,19 @@ impl EngineApp {
                 .sum(),
             succeeded,
         );
+        self.capture_frame(elapsed);
     }
 
     /// The in-order tick after [`EngineApp::begin_tick`]: the update half, then Extract
     /// and Render on the caller's thread.
     fn tick_stages(&mut self, post_update: impl FnOnce(&mut World) -> Result<()>) -> Result<()> {
         if !self.update_stages(post_update)? {
-            return self.shutdown();
+            return self.stop_stages();
         }
         for stage in [Stage::Extract, Stage::Render] {
             self.run_stage(stage)?;
             if self.stop_requested() {
-                return self.shutdown();
+                return self.stop_stages();
             }
         }
         // Standalone Bevy applications own removal-event maintenance. System
@@ -318,10 +319,12 @@ impl EngineApp {
             return Ok(false);
         }
         let started = Instant::now();
+        let marker = self.markers.scope(Stage::PostUpdate.marker_name());
         let result = self.execute_stage(Stage::PostUpdate).and_then(|_| {
             let timer = &self.profiler.timers[Stage::PostUpdate.index()];
             timer.measure("post_update", || post_update(&mut self.world))
         });
+        drop(marker);
         self.finish_stage(Stage::PostUpdate, started.elapsed(), result.is_ok());
         if result.is_err() {
             self.state = AppState::Failed;
@@ -349,6 +352,7 @@ impl EngineApp {
             render: std::mem::take(&mut self.render),
             schedule,
             timer,
+            markers: self.markers.clone(),
             outcome: None,
         }
     }

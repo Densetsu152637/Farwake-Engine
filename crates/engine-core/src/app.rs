@@ -1,3 +1,6 @@
+mod capture;
+mod loads;
+mod markers;
 mod tick;
 
 use std::{
@@ -11,6 +14,7 @@ use crate::{
     CallbackTimings, Error, ErrorKind, Result,
     profile::{ProfileSnapshot, Profiler},
 };
+use capture::Capture;
 use engine_ecs::{
     ExtractionSet, RenderWorld,
     bevy_ecs::{
@@ -19,6 +23,7 @@ use engine_ecs::{
     },
     cleanup_extracted_entities, extract_component,
 };
+use markers::Markers;
 use tracing::{debug, error, info};
 
 /// Reported by [`EngineApp::finish_render`] for systems added to the placeholder
@@ -58,6 +63,18 @@ impl Stage {
         Self::Render,
         Self::Shutdown,
     ];
+
+    /// The stage's name in a marker capture.
+    const fn marker_name(self) -> &'static str {
+        match self {
+            Self::Startup => "Startup",
+            Self::Update => "Update",
+            Self::PostUpdate => "PostUpdate",
+            Self::Extract => "Extract",
+            Self::Render => "Render",
+            Self::Shutdown => "Shutdown",
+        }
+    }
 
     /// The stage's position in [`Stage::ALL`], used to index per-stage arrays.
     pub(crate) const fn index(self) -> usize {
@@ -160,6 +177,10 @@ pub struct EngineApp {
     extracted_types: HashSet<TypeId>,
     state: AppState,
     profiler: Profiler,
+    /// Game markers and counters; stages and render jobs record into it when on.
+    markers: Markers,
+    /// Open capture files, if the host started a capture.
+    capture: Option<Box<Capture>>,
     /// Process-unique identity, so [`EngineApp::finish_render`] rejects foreign frames.
     id: u64,
     /// Measured duration of a split tick's update half whose extraction is pending.
@@ -202,6 +223,8 @@ impl EngineApp {
             extracted_types: HashSet::new(),
             state: AppState::Configuring,
             profiler: Profiler::default(),
+            markers: Markers::default(),
+            capture: None,
             id: NEXT_APP_ID.fetch_add(1, Ordering::Relaxed),
             pending_extract: None,
             lent: None,
@@ -436,14 +459,28 @@ impl EngineApp {
     ///
     /// # Errors
     ///
-    /// Returns the shutdown schedule's error if it is invalid; the app is stopped
-    /// either way.
+    /// Returns the shutdown schedule's error if it is invalid, or the write error
+    /// of a running capture, which this finishes; the app is stopped either way.
     ///
     /// # Panics
     ///
     /// Panics if the [`Time`] resource was removed through [`EngineApp::world_mut`]
     /// after startup; a panicking shutdown system panics through this call.
     pub fn shutdown(&mut self) -> Result<()> {
+        let stopped = self.stop_stages();
+        let captured = self.finish_capture();
+        match (stopped, captured) {
+            (Err(error), Err(capture)) => {
+                Err(error.context(format!("capture also failed: {capture:#}")))
+            }
+            (Err(error), _) => Err(error),
+            (_, captured) => captured,
+        }
+    }
+
+    /// [`EngineApp::shutdown`] without finishing the capture, for a stop inside a
+    /// tick whose frame is not recorded yet.
+    fn stop_stages(&mut self) -> Result<()> {
         if self.state == AppState::Stopped {
             return Ok(());
         }
@@ -463,7 +500,9 @@ impl EngineApp {
 
     fn run_stage(&mut self, stage: Stage) -> Result<()> {
         let started = Instant::now();
+        let marker = self.markers.scope(stage.marker_name());
         let result = tracing::trace_span!("stage", ?stage).in_scope(|| self.execute_stage(stage));
+        drop(marker);
         self.finish_stage(stage, started.elapsed(), result.is_ok());
         if let Err(error) = &result {
             error!(?stage, %error, "stage failed; app marked failed");
@@ -655,6 +694,7 @@ pub struct RenderJob {
     render: RenderWorld,
     schedule: Schedule,
     timer: Option<CallbackTimings>,
+    markers: Markers,
     outcome: Option<RenderOutcome>,
 }
 
@@ -711,8 +751,10 @@ impl RenderJob {
         if let Some(timer) = &self.timer {
             timer.start();
         }
+        let marker = self.markers.scope(Stage::Render.marker_name());
         let result = tracing::trace_span!("stage", stage = ?Stage::Render)
             .in_scope(|| run_schedule(Stage::Render, &mut self.schedule, self.render.world_mut()));
+        drop(marker);
         if let Err(error) = &result {
             error!(stage = ?Stage::Render, %error, "render frame failed");
         }

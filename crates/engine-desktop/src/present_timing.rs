@@ -192,6 +192,7 @@ impl GpuTimer {
             slot.readback.unmap();
             slot.state.store(FREE, Ordering::Release);
             if let Some(elapsed) = elapsed {
+                engine_core::EngineApp::publish_gpu_frame_time(elapsed);
                 each(slot.frame, elapsed);
             }
         }
