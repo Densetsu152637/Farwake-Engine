@@ -94,6 +94,42 @@ fn component_writes_preserve_script_identity_and_policy() {
 }
 
 #[test]
+fn a_later_fault_discards_staged_writes_but_retains_direct_native_effects() {
+    let _declared = probe::declare(probe::builtins);
+    let dir = project_with(
+        "text_script",
+        "effects.rhai",
+        r#"fn on_start() {
+            engine::component_set("engine.TextScript", "seed", 7);
+            engine::probe_mark(9);
+            engine::component_get("engine.ScriptGraph", "seed");
+        }"#,
+        TEXT_SCRIPT,
+        "script",
+        &[probe::GRANT],
+    );
+    let mut runtime = runtime(&dir);
+    register_builtin_fn(runtime.app_mut(), "engine.probe_mark", mark).unwrap();
+    runtime.start().unwrap();
+    let hero = runtime.entity("hero").unwrap();
+    runtime
+        .app_mut()
+        .world_mut()
+        .get_mut::<TextScript>(hero)
+        .unwrap()
+        .capabilities
+        .write
+        .push(TEXT_SCRIPT.into());
+    runtime.tick(0.1, InputSnapshot::default()).unwrap();
+    let world = runtime.app().world();
+    let status = scripting::status(world).unwrap();
+    let fault = status.instances[0].fault.as_ref().unwrap();
+    assert_eq!(fault.code, "script.capability.denied");
+    assert_eq!(world.resource::<Marks>().0, [9]);
+    assert_eq!(world.get::<TextScript>(hero).unwrap().seed, 0);
+}
+
+#[test]
 fn component_writes_can_still_change_an_authorized_seed() {
     let _declared = probe::declare(probe::builtins);
     for target in [TEXT_SCRIPT, SCRIPT_GRAPH] {

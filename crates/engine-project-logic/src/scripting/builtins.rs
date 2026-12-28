@@ -1,9 +1,9 @@
 //! The built-in `engine.*` host functions and the staging they write through.
 //!
-//! Built-ins never change the world directly. Writes (`engine.set_position`,
-//! `engine.component_set`) and emitted events are staged in [`ScriptRun`] and
-//! committed by the runtime only when the whole run returns `Ok`; a trap discards
-//! them. Reads see the world as of the start of the run.
+//! The stock engine operations stage writes (`engine.set_position`,
+//! `engine.component_set`) and emitted events in [`ScriptRun`]. The runtime
+//! commits them only on success. Reads do not see pending writes. Trusted
+//! native callbacks can change the world directly.
 use super::functions::BuiltinDecl;
 use crate::{
     EngineEvent, Error, Result, Transform,

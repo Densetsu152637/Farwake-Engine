@@ -6,7 +6,8 @@ use engine_script::{
 };
 
 /// The host a graph instance runs against: the live world plus the instance's
-/// capabilities. Effects of built-ins are staged (see [`builtins`]).
+/// capabilities. The stock write operations use [`builtins`] staging.
+/// Native module callbacks have direct access to the world.
 pub(in crate::scripting) struct WorldHost<'a> {
     pub(in crate::scripting) world: &'a mut World,
     pub(in crate::scripting) registry: &'a HostRegistry<World>,

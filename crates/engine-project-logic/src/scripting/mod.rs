@@ -8,12 +8,11 @@
 //!   instances' per-tick fuel budget.
 //! * The `scriptFunctions` project file ([`ScriptFunctionDecl`]) declares the host
 //!   functions graphs may call; [`register_script_fn`] supplies the native
-//!   implementations before the runtime starts. The built-in `engine.*` functions
-//!   ([`builtin_signatures`]) stage their writes and commit them only when a run
-//!   succeeds.
+//!   implementations before the runtime starts. The engine stages position and
+//!   component writes and emitted events until a run succeeds.
 //! * Feature modules declare further built-ins ([`BuiltinDecl`]) in the core's module list and
 //!   implement them with [`register_builtin_fn`]; a gated one needs
-//!   `capabilities.grants`.
+//!   `capabilities.grants`. Direct native writes take effect immediately.
 //! * `script.faulted` events and the `scripts` telemetry of the runtime snapshot.
 //! * [`reload_asset`]: recompiles a graph or text asset with last-good semantics.
 //!

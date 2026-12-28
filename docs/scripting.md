@@ -15,7 +15,7 @@ interpreter.
 | --- | --- | --- | --- |
 | Trust | Trusted code, the user's process privileges | Bounded by construction (not a defence against a malicious project, which can already edit native code) | Restricted and budgeted, with a documented [isolation gap](#what-is-not-isolated) |
 | Authoring | Rust, compiled into a generation | JSON graph asset edited with `graph_edit` or the node editor | `.rhai` source, checked with `script_check` |
-| World access | The whole `World` | Declared host functions, staged built-ins, capabilities | The same host functions, staging and capabilities |
+| World access | The whole `World` | Declared host functions, staged engine writes, capabilities | The same host functions, staging and capabilities |
 | Reload | New generation, restarts game state | `Runtime::reload_script_asset`, last good program kept on failure | The same call, by `text_script` asset id |
 
 ## Shared script core
@@ -73,11 +73,12 @@ script backends:
   100..1,000,000, 2,000,000 across all instances), guest call depth 16, instance
   state 64 KiB, 64 pending waits, 16 emits per instance and 256 in total per tick.
   A violation traps the run with a coded `script.*` error.
-- **Staging**: built-in world writes and events are committed only when a run
-  returns normally; every component write is prepared and checked before any
-  staged world write is applied, so a late native decode error leaves earlier
-  staged writes untouched. A trap discards them. Native game functions are trusted and
-  apply their effects immediately (document the irreversible ones).
+- **Staging** covers `engine.set_position`, `engine.component_set` and emitted
+  events. Reads do not see pending changes. The runtime checks every component
+  write before applying the batch and discards the batch if the run traps.
+  Direct world changes by trusted Rust callbacks registered with
+  `register_script_fn` or `register_builtin_fn` take effect immediately and
+  survive later traps. Validate inputs first and document irreversible effects.
 - **Faults**: a trap records its node, emits a targeted `script.faulted` event and
   applies the component's `fault_policy`: `disable` (default; the instance stops)
   or `stop_runtime` (the tick returns the error). Faults are listed in the
@@ -247,8 +248,8 @@ timers and the fault (code and, when Rhai knows it, a `line:col` site).
   bounded by the limits above, and the worker stack (8 MiB) leaves a 4x margin over the
   deepest value they admit (511 alternating array and map levels needed more than 1 MiB
   in a debug build). That is a measured bound, not a proof.
-- Native game functions registered with `register_script_fn` are trusted and apply their
-  effects immediately; a panic in one propagates. Rhai is a third-party parser and
+- Native game and feature module callbacks are trusted. A panic in one
+  propagates. Rhai is a third-party parser and
   evaluator inside the process.
 - This is robustness and defence in depth against buggy scripts, not isolation from a
   malicious project: project writers can already edit native Rust. Hostile content (mods
