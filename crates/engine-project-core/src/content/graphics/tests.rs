@@ -449,16 +449,28 @@ fn only_direct_normal_values_and_real_manifest_declarations_qualify_for_bc5() {
 #[test]
 fn textures_without_a_usable_pack_keep_their_rgba8_pixels() {
     let (_dir, project) = block_fixture();
-    let decode = |id: &str| Arc::new(load_texture(&project.resolve_asset(id).unwrap()).unwrap());
-    let source = decode("colour");
+    let path = project.resolve_asset("colour").unwrap();
+    let (source, missing) = load_for_render(&project, "colour").unwrap();
+    assert!(missing.is_none());
+    assert_eq!(*source, load_texture(&path).unwrap());
     assert!(attach(&project, "colour", &source).is_none(), "no pack");
+
     cook(&project, "colour").unwrap();
-    image::RgbaImage::new(64, 64)
-        .save(project.resolve_asset("colour").unwrap())
-        .unwrap();
+    let guard = attach(&project, "colour", &source).expect("matching pack");
+    assert_eq!(cooked(&source).unwrap().format, BlockFormat::Bc7);
+
+    // Keep the dimensions unchanged so freshness must depend on the contents.
+    let changed = image::RgbaImage::from_pixel(64, 64, image::Rgba([23, 91, 184, 255]));
+    changed.save(&path).unwrap();
+    let (replacement, stale) = load_for_render(&project, "colour").unwrap();
+    assert!(stale.is_none());
+    assert_eq!(replacement.pixels, *changed.as_raw());
+    assert_ne!(replacement.pixels, source.pixels);
     assert!(
-        attach(&project, "colour", &decode("colour")).is_none(),
+        attach(&project, "colour", &replacement).is_none(),
         "stale pack"
     );
+    assert!(cooked(&replacement).is_none());
+    drop(guard);
     assert!(cooked(&source).is_none());
 }
