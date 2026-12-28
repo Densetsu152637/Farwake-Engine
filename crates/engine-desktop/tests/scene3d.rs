@@ -80,11 +80,27 @@ fn triangle(id: &str, z: f32, tint: [f32; 4]) -> MeshDraw3D {
         shader: None,
     }
 }
+
+fn blue_shader() -> Arc<str> {
+    // The glass branch also uses vec4<f32>(result, opacity) as an argument.
+    const FINAL_RETURN: &str = "return vec4<f32>(result, opacity);";
+    assert_eq!(
+        LIT_WGSL.matches(FINAL_RETURN).count(),
+        1,
+        "expected exactly one final lit shader return for the blue material"
+    );
+    Arc::from(LIT_WGSL.replace(FINAL_RETURN, "return vec4<f32>(0.0, 0.0, 1.0, 1.0);"))
+}
+
 #[test]
 fn camera_depth_and_shader_contract_are_valid() {
     use engine_desktop::render_pipeline::{MaterialTarget, compose_material};
     compose_material(LIT_WGSL, MaterialTarget::Mesh).unwrap();
     compose_material(LIT_WGSL, MaterialTarget::Sprite).unwrap();
+    let blue = blue_shader();
+    assert_ne!(blue.as_ref(), LIT_WGSL);
+    compose_material(&blue, MaterialTarget::Mesh).unwrap();
+    compose_material(&blue, MaterialTarget::Sprite).unwrap();
     let s = scene();
     let camera = camera_matrix(s.camera3d.as_ref().unwrap(), 1.0).unwrap();
     let depth = |z| {
@@ -204,10 +220,7 @@ fn gpu_scene_depth_lighting_and_custom_shader_produce_pixels() -> anyhow::Result
     renderer.render_scene(&s)?;
     let lit = pixel(&renderer.read_rgba()?);
     assert!(lit[1] > 100 && lit[1] < 255, "{lit:?}");
-    s.meshes[0].shader = Some(Arc::from(LIT_WGSL.replace(
-        "vec4<f32>(result, color.a)",
-        "vec4<f32>(0.0, 0.0, 1.0, 1.0)",
-    )));
+    s.meshes[0].shader = Some(blue_shader());
     renderer.render_scene(&s)?;
     assert_eq!(pixel(&renderer.read_rgba()?), [0, 0, 255, 255]);
     s.meshes[0].model = Mat4::from_translation(Vec3::new(0.0, 0.0, -0.05)).to_cols_array_2d();
