@@ -133,9 +133,11 @@ fn check_image_error(bare: &[u8], rgba: &[u8], bc7: &[u8]) {
     let mut missing_squares = 0_u64;
     let mut max_error = 0;
     for ((control, reference), sample) in bare
-        .chunks_exact(4)
-        .zip(rgba.chunks_exact(4))
-        .zip(bc7.chunks_exact(4))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(rgba.as_chunks::<4>().0)
+        .zip(bc7.as_chunks::<4>().0)
     {
         // The background must agree, but must not dilute the texture error.
         if reference[..3] == control[..3] {

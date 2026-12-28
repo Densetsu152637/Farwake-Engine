@@ -348,7 +348,9 @@ fn attached_bc5_failed_refresh_evicts_warm_blocks_and_reuses_decoded_pixels() {
             "stale" => {
                 let pixels = source
                     .pixels
-                    .chunks_exact(4)
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
                     .map(|p| format!("{} {} {} ", p[0], p[1], p[2]))
                     .collect::<String>();
                 std::fs::write(
@@ -541,9 +543,7 @@ fn a_packaged_runtime_load_on_a_default_device_uploads_bc7_base_colour() {
     assert_eq!(drawn.texture.mip_level_count(), 6);
 }
 
-#[test]
-#[ignore = "needs a GPU adapter"]
-fn a_distant_caster_casts_the_level_its_shadow_bias_allows() {
+fn distant_caster_fixture() -> ([Arc<Mesh>; 3], SceneRenderFrame) {
     use engine_project::Camera2D;
     use engine_project::content::Vertex;
     use engine_project::rendering3d::MeshMaterial;
@@ -565,7 +565,7 @@ fn a_distant_caster_casts_the_level_its_shadow_bias_allows() {
         })
     };
     let chain = [quad(0.5), quad(0.4), quad(0.3)];
-    let mut frame = SceneRenderFrame {
+    let frame = SceneRenderFrame {
         particle_emitters: false,
         indirect: None,
         applied_origin: [0.0; 3],
@@ -602,6 +602,13 @@ fn a_distant_caster_casts_the_level_its_shadow_bias_allows() {
         fog_volumes: vec![],
         streams: vec![],
     };
+    (chain, frame)
+}
+
+#[test]
+#[ignore = "needs a GPU adapter"]
+fn a_distant_caster_casts_the_level_its_shadow_bias_allows() {
+    let (chain, mut frame) = distant_caster_fixture();
     let view = ViewData::new(
         engine_render_pipeline::ViewId::MAIN,
         Mat4::IDENTITY,
