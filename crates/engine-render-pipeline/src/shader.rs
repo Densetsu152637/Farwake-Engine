@@ -20,6 +20,7 @@
 
 use crate::error::{Context, Error, Result, bail, ensure};
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Source of the `engine::view` module.
 pub const VIEW_WGSL: &str = include_str!("wgsl/view.wgsl");
@@ -64,6 +65,15 @@ pub(crate) const PARTICLES_COLLIDE_WGSL: &str = include_str!("wgsl/particles_col
 pub(crate) const PARTICLES_ORDER_WGSL: &str = include_str!("wgsl/particles_order.wgsl");
 pub(crate) const PARTICLES_DRAW_WGSL: &str = include_str!("wgsl/particles_draw.wgsl");
 pub(crate) const HDR_OUTPUT_WGSL: &str = include_str!("wgsl/hdr_output.wgsl");
+
+static COMPOSITIONS: AtomicU64 = AtomicU64::new(0);
+
+/// Shader compositions ([`ShaderComposer::compose`] calls, failed ones included)
+/// since the process started, on every thread. A composition in a steady frame is
+/// a performance regression; `tests/frame_gate.rs` counts them.
+pub fn composition_count() -> u64 {
+    COMPOSITIONS.load(Ordering::Relaxed)
+}
 
 /// Longest composed shader accepted, in bytes.
 pub const MAX_COMPOSED_BYTES: usize = 4 * 1024 * 1024;
@@ -201,6 +211,7 @@ impl ShaderComposer {
     /// for an unknown module, and [`Error::Invalid`] for an import cycle, too deep
     /// nesting or a result longer than [`MAX_COMPOSED_BYTES`].
     pub fn compose(&self, source: &str) -> Result<String> {
+        COMPOSITIONS.fetch_add(1, Ordering::Relaxed);
         let mut output = String::with_capacity(source.len() + 4096);
         let mut included = BTreeSet::new();
         let mut stack = Vec::new();

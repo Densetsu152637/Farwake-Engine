@@ -123,3 +123,53 @@ it requests also turn on the GPU timestamps of the light-cluster pass (`engine.l
 which are written and read back whenever the previous readback has finished. So compare only runs
 that both have timing on. The baseline of the render-pipelining work, with its commands, is in the
 [render pipelining decision](decisions/render-pipelining.md#baseline).
+
+## Frame time of the reference scenes
+
+```bash
+cargo run --release -p engine-desktop --example prf_frame_gate
+```
+
+The example renders each reference scene 120 times offscreen at 3840 by 2160 (after 16 warm-up
+frames) and prints median and 95th percentile times in milliseconds. It needs a graphics adapter
+with timestamp queries inside encoders and refuses a software adapter. `ENGINE_RENDER_BACKEND`
+does not apply to it; wgpu picks the adapter.
+
+- `cpu`: the render call.
+- `gpu`: the span between timestamps submitted before and after the call. As with
+  [`ENGINE_FRAME_TIMING`](#frame-timing-of-a-windowed-run), it is an upper bound of the GPU work,
+  close to it only when the GPU is the bottleneck.
+- `complete`: from the start of the call until the GPU is idle.
+
+Compare only release builds on the same machine. The scenes are defined in
+`crates/engine-render-pipeline/tests/support/frame_scenes.rs`:
+
+| Scene | Contents |
+| --- | --- |
+| `instanced` | 1024 unlit instances of one mesh |
+| `lit-shadows` | 256 lit meshes of four kinds, a shadowed directional light and eight point lights |
+| `screen-effects` | 16 lit meshes, a shadowed directional light, post-processing, screen-space reflections and a decal |
+
+## Frame work gate
+
+`crates/engine-render-pipeline/tests/frame_gate.rs` renders the same scenes at 640 by 360 on
+wgpu's noop backend and fails when a count rises above the committed `BASELINE`:
+
+- shader compositions, both while the pipeline warms up and in steady frames,
+- draw calls and instances of a frame,
+- heap allocations of the rendering thread in a frame (the fewest of eight frames).
+
+It runs in `cargo test --workspace` and needs no graphics adapter; it fails, never skips, when a
+counter does not work. Alone:
+
+```bash
+cargo test -p engine-render-pipeline --test frame_gate -- --nocapture
+```
+
+### Updating the baseline
+
+A change that adds draws, compositions or allocations on purpose replaces the `BASELINE` rows with
+the ones the failing test prints (with `--nocapture` it prints them when passing too, to commit a
+lower count), in the same commit, and says in the commit message why the frame now does more work.
+A new or changed reference scene changes its row the same way. Allocation counts include wgpu's
+own, so a wgpu upgrade can move them. A row of `None` has never been recorded and fails.

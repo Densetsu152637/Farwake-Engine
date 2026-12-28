@@ -19,9 +19,13 @@ thiserror.workspace = true
 wgpu = { workspace = true, features = ["std", "parking_lot", "dx12", "metal", "vulkan", "gles", "wgsl"] }
 
 [dev-dependencies]
+# Counting allocator of the frame work gate (tests/frame_gate.rs).
+allocation-counter = "0.8.1"
 divan.workspace = true
 engine-render.workspace = true
 engine-replay.workspace = true
+# The frame work gate runs without a graphics adapter.
+wgpu = { workspace = true, features = ["noop"] }
 
 [[bench]]
 name = "frame"
