@@ -176,6 +176,10 @@ impl SessionGate {
             State::Pending { .. } => None,
         }
     }
+    /// Certificate fingerprint of a tracked peer.
+    pub(crate) fn fingerprint(&self, peer: PeerId) -> Option<CertFingerprint> {
+        self.peers.get(&peer).map(|p| p.fingerprint)
+    }
     /// Whether the peer is tracked (pending or admitted).
     pub fn contains(&self, peer: PeerId) -> bool {
         self.peers.contains_key(&peer)

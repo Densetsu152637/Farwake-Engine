@@ -8,6 +8,8 @@ pub trait PlayerDirectory: Send {
     fn rating(&self, subject: &str) -> Option<i32>;
     /// Banned subjects are refused at authentication even with a valid token.
     fn is_banned(&self, subject: &str) -> bool;
+    /// Removes the player data of a deleted account. Bans are kept.
+    fn forget(&mut self, _subject: &str) {}
 }
 
 /// Bounded in-memory [`PlayerDirectory`].
@@ -53,5 +55,8 @@ impl PlayerDirectory for InMemoryDirectory {
     }
     fn is_banned(&self, subject: &str) -> bool {
         self.banned.contains(subject)
+    }
+    fn forget(&mut self, subject: &str) {
+        self.ratings.remove(subject);
     }
 }

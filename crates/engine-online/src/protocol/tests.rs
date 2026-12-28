@@ -218,3 +218,8 @@ fn worst_case_session_view_fits_the_message_limit() {
     };
     assert!(host_changed.encode(&l).is_ok());
 }
+
+#[test]
+fn protocol_rs_stays_within_800_lines() {
+    assert!(include_str!("../protocol.rs").lines().count() <= 800);
+}

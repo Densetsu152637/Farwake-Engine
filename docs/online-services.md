@@ -167,6 +167,63 @@ login) is the operator's account system.* `engine-online-server issue-token` min
 client certificate for development and operations; production deployments run an account service
 that calls `TokenIssuer::issue` after real authentication.
 
+## Sign-in, identities and sanctions
+
+Without an `identity` section in the server configuration (and `OnlineService::with_accounts` in
+code) only the token sign-in above exists. With it, guests and each provider are still **off**
+until listed: `anonymous` defaults to `false` and `providers` to empty.
+
+Transport admission is unchanged: every client still needs a TLS client certificate that the
+server's `client_roots` admit. Sign-in decides *who the player is*, and returns a connect token bound
+to that connection's certificate.
+
+A peer that has not said `hello` may send `sign_in` with a credential. The answer is `signed_in`
+(subject, token, expiry); the client then sends `hello` with that token
+(`OnlineClient::sign_in`, `OnlineClient::hello`).
+
+* **Guest.** `DeviceSecret::load_or_create(path)` generates 32 random bytes and keeps them on the
+  device (mode 0600 on Unix). The same secret names the same identity after client and server
+  restarts. The server stores only its SHA-256. Whoever holds the file is that player.
+* **Provider.** A compact JWT checked against statically configured keys; **nothing is fetched** and
+  no network request is made, so rotate keys by editing the configuration and restarting. `custom`
+  providers (your account backend) sign with `HS256` (a secret file of at least 32 bytes) or
+  `EdDSA`; `openid` providers with `RS256`, `ES256` or `EdDSA` (copy `n`/`e` or `x`/`y` from the
+  provider's JWKS document). `iss`, `aud`, `sub` and `exp` are required, `nbf` is honoured, the
+  clock skew allowed is 60 s, and the algorithm is taken from the configured key.
+
+A subject looks like `guest-<32 hex>` or `<provider>-<32 hex>` and is derived from the credential
+with a key kept in the identity file, so it reveals neither the secret nor the provider's user id.
+
+**Limits.** Each network address (IPv6: each /64) may make `attempts_per_address` sign-in or deletion
+attempts per `attempt_window_secs` (default 10 per 60 s); peers whose transport reports no address
+share one allowance. At most `max_identities` are stored; guests not seen for
+`guest_idle_expiry_secs` (default 90 days) are removed. Endpoint wrappers must forward
+`MessageEndpoint::peer_address` (`ConditionedEndpoint` and `AnyEndpoint` do).
+
+**Account deletion.** `delete_account` names a subject and carries that identity's own credential,
+before or after `hello`. It removes the stored identity and player data
+(`PlayerDirectory::forget`) and disconnects the player. Sanctions stay, and because the subject
+derives from the credential they apply again if the same credential signs in anew.
+
+### Bans and restrictions
+
+A **ban** refuses sign-in and `hello` with the reason (and end time) and disconnects a connected
+player. A **restriction** leaves sign-in working but refuses matchmaking and creating or joining
+lobbies and removes a queued ticket. Both have a reason and an optional expiry, and live in
+`sanctions_file`, which only the operator's commands write and the running server re-reads. No
+client request can create, list or lift one. Run one command at a time.
+
+```text
+engine-online-server ban       --config server.json --subject <subject> --reason <text> [--duration <secs>]
+engine-online-server restrict  --config server.json --subject <subject> --reason <text> [--duration <secs>]
+engine-online-server sanctions --config server.json
+engine-online-server lift      --config server.json --subject <subject> [--kind ban|restrict]
+```
+
+**Bans on anonymous identities are evadable**: a player who deletes the device secret (or reinstalls)
+gets a new guest identity. The per-address limit and the identity cap slow this down but do not stop
+it. Require a provider account where a ban has to hold.
+
 ## Lobby and session browser
 
 `Lobby` is keyed by transport peer; the caller supplies the authenticated subject. Rules:
@@ -183,7 +240,9 @@ that calls `TokenIssuer::issue` after real authentication.
 | `request_peer_intro { session_id, peer }` | members only; the peer's candidates plus the pair's punch secret |
 | `set_game_identity { session_id, cert_sha256 }` | members only, own identity; the fingerprint joiners pin when this member is host |
 
-Join codes are 16 characters from a 32-letter alphabet (80 bits from the OS RNG). Lookup compares
+Join codes are 16 characters from a 32-letter alphabet (80 bits from the OS RNG) and stop working
+`join_code_ttl_ms` (default 24 h) after they were issued or rotated (error `expired`; the host can
+rotate). Lookup compares
 the supplied code with *every* private session's code in constant time (no early exit), only the
 host sees the code, and guessing is throttled **per authenticated subject**: 5 failed guesses per
 minute (configurable) lock that subject out of joins-by-code *before* any comparison, with
@@ -294,6 +353,39 @@ A successful `create_session` / `join_session` reply carries a **join token** fo
 game audience: `JoinSession { session, epoch }`, bound to the caller's certificate, valid
 `join_token_ttl_secs` (default 120 s).
 
+## Joining, member data, chat, LAN and regions
+
+**One call from a join code to a game link.** `lobby::connect::join_by_code` joins, asks for a relay
+credential for the host, allocates on the relay and returns a connected `QuicClient`; every lane,
+including `Lane::VOICE` for session voice, then runs over it. Unknown and expired codes come back as
+`ConnectError::Refused` with `not_found` and `expired`; guesses are throttled as above. The host, on
+`member_joined`, sends `request_relay_token` for the new member and passes the token to
+`lobby::connect::relay_socket` and the socket to `QuicServer::with_socket`. The relay is the one of
+the session attribute `region`, else the only configured one, else the lowest-latency one.
+
+**Quick join.** `lobby::connect::quick_join` (sans-IO: `lobby::quickjoin::QuickJoin`) lists public
+sessions with space and joins one, moving on when it filled up meanwhile. Private sessions are never
+listed or joinable by id, so only their code gets in.
+
+**Member data.** `set_member_attributes` replaces your own attributes (`player` must be you), at most
+`max_member_attribute_bytes` (128) in total. Every member gets `member_attributes`, and a later joiner
+receives the existing ones right after `joined`.
+
+**Chat** is off unless `chat_enabled`. `chat` goes to a lobby you are in or to a player who shares a
+session with you; the server sets `from`, and a request that tries to is `bad_request`. Text is at
+most `max_chat_bytes` (else `too_large`) without control or invisible characters, and rate limited
+(2/s, burst 5). `set_muted` stops one player's messages to you for this connection. Nothing is
+stored or moderated.
+
+**LAN discovery** is off unless `lan_advertising`. `lobby::discovery::LanResponder` answers probes of
+exactly 256 bytes with a shorter reply, only for private, link-local or loopback sources inside the
+given subnet, with a TTL of 1 and per-source rate limits; other datagrams are dropped silently.
+Replies are unauthenticated, so verify a host when connecting.
+
+**Region probes.** `lobby::regions::RegionProbe` measures the round trip to each region's relay and
+yields the `latencies` of a ticket; `select_region` picks the lowest acceptable one, as matchmaking
+does for the match's region.
+
 ## Matchmaking
 
 A ticket carries player (the authenticated subject), mode, region, rating, party size, attributes
@@ -303,7 +395,8 @@ match, hosting kind, timeout).
 
 * **Constraints**: same mode; a common region (each ticket accepts its own region plus any region
   whose measured latency is ≤ `max_latency_ms`); equal values for the mode's `must_match`
-  attributes; party sizes that pack into teams.
+  attributes; party sizes that pack into teams. Of the regions common to a match, the one with the
+  lowest worst-case latency is chosen (ties: smallest name).
 * **Skill window** for an anchor ticket after waiting *w* ms:
   `min(max_window, base_window + widen_per_second × ⌊w/1000⌋)`.
 * **`tick(now)`** is deterministic: per mode, tickets are visited oldest first (ties by id); each
@@ -372,6 +465,10 @@ For `Hosting::Player` sessions the lobby tracks `host` and `epoch` (starts at 1)
    malicious former host: the new host must parse them defensively.
 
 ## Wire protocol (`protocol` module)
+
+Additional request types: `sign_in`, `delete_account`, `set_member_attributes`, `chat`,
+`set_muted`; replies and notifications: `signed_in`, `account_deleted`, `member_attributes`, `chat`;
+error codes: `expired`, `too_large`.
 
 One JSON document per `Lane::SESSION` payload, `Delivery::ReliableOrdered`, at most
 `max_message_bytes` (64 KiB) in either direction:
@@ -443,6 +540,27 @@ only the *public* key; `issue-token` prints a base64url connect token bound to t
 certificate in `--client-cert`.
 
 ### Config (JSON, unknown fields rejected, relative paths resolve against the file)
+
+The optional sign-in section (everything in it defaults to off or to the limits above):
+
+```json
+"identity": {
+  "identity_file": "identities.json",
+  "sanctions_file": "sanctions.json",
+  "anonymous": true,
+  "providers": [
+    {"name": "studio", "kind": "custom", "issuer": "studio-backend", "audience": "game",
+     "keys": [{"alg": "HS256", "secret_file": "studio.secret"}]},
+    {"name": "oidc", "kind": "openid", "issuer": "https://issuer.example", "audience": "client-id",
+     "keys": [{"alg": "RS256", "kid": "k1", "n": "<base64url>", "e": "AQAB"}]}
+  ],
+  "max_identities": 100000,
+  "guest_idle_expiry_secs": 7776000,
+  "attempts_per_address": 10,
+  "attempt_window_secs": 60,
+  "token_ttl_secs": 3600
+}
+```
 
 ```json
 {

@@ -380,6 +380,9 @@ impl<E: MessageEndpoint> MessageEndpoint for ConditionedEndpoint<E> {
         stats.dropped_unreliable += self.dropped.get(&peer).copied().unwrap_or(0);
         Some(stats)
     }
+    fn peer_address(&self, peer: PeerId) -> Option<std::net::SocketAddr> {
+        self.inner.peer_address(peer)
+    }
     fn disconnect(&mut self, peer: PeerId) -> bool {
         self.inner.disconnect(peer)
     }
@@ -388,6 +391,44 @@ impl<E: MessageEndpoint> MessageEndpoint for ConditionedEndpoint<E> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    struct Addressed;
+    impl MessageEndpoint for Addressed {
+        fn transport(&self) -> TransportKind {
+            TransportKind::Tcp
+        }
+        fn security(&self) -> TransportSecurity {
+            TransportSecurity::MutualTls13
+        }
+        fn connected_peers(&self) -> Vec<PeerId> {
+            Vec::new()
+        }
+        fn max_payload(&self, _: PeerId, _: Delivery) -> Option<usize> {
+            None
+        }
+        fn send(&mut self, _: PeerId, _: Lane, _: Delivery, _: &[u8]) -> Result<()> {
+            Ok(())
+        }
+        fn poll(&mut self, _: PollBudget) -> Result<Vec<LinkEvent>> {
+            Ok(Vec::new())
+        }
+        fn stats(&self, _: PeerId) -> Option<LinkStats> {
+            None
+        }
+        fn peer_address(&self, peer: PeerId) -> Option<std::net::SocketAddr> {
+            (peer == 1).then(|| std::net::SocketAddr::from(([10, 0, 0, 1], 5)))
+        }
+        fn disconnect(&mut self, _: PeerId) -> bool {
+            false
+        }
+    }
+
+    #[test]
+    fn the_conditioned_endpoint_forwards_the_peer_address() {
+        let wrapped = ConditionedEndpoint::new(Addressed, NetworkConditions::default()).unwrap();
+        assert_eq!(wrapped.peer_address(1), Addressed.peer_address(1));
+        assert_eq!(wrapped.peer_address(2), None);
+    }
 
     #[test]
     fn conditions_validate_and_reject_unknown_fields() {

@@ -22,6 +22,7 @@
 //! verifier also compares that fingerprint with the certificate of the live TLS connection.
 mod claims;
 mod issuer;
+pub mod provider;
 mod replay;
 #[cfg(test)]
 mod tests;
