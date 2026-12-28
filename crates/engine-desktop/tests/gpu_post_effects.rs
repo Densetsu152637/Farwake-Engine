@@ -89,7 +89,8 @@ fn frame(camera: Camera3D, camera_x: f32, size: [u32; 2], mesh: Arc<Mesh>) -> Sc
         material: MeshMaterial {
             unlit: true,
             ..Default::default()
-        },
+        }
+        .into(),
         shader: None,
     });
     frame

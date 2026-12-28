@@ -584,7 +584,7 @@ impl Runtime {
             mesh
         };
         record.draw = Some(MeshDraw3D {
-            id: id.clone(),
+            id: id.as_str().into(),
             mesh,
             texture,
             metallic_roughness_texture: resolve(&material.metallic_roughness_texture)?,
@@ -592,7 +592,7 @@ impl Runtime {
             emissive_texture: resolve(&material.emissive_texture)?,
             occlusion_texture: resolve(&material.occlusion_texture)?,
             model,
-            material,
+            material: material.into(),
             shader,
             lightmap: lightmap.clone(),
         });

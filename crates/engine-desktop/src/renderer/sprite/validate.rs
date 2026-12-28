@@ -33,7 +33,7 @@ impl<B: RenderBackend> SpriteRenderer<B> {
                 .iter()
                 .cloned()
                 .chain(frame.meshes.iter().map(|d| Draw {
-                    id: d.id.clone(),
+                    id: d.id.to_string(),
                     mesh: d.mesh.clone(),
                     texture: d.texture.clone(),
                     layer: 0,

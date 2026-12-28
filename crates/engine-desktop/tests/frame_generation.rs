@@ -53,7 +53,8 @@ fn draw(id: &str, mesh: Arc<Mesh>, model: Mat4, tint: [f32; 4]) -> MeshDraw3D {
             tint,
             unlit: true,
             ..Default::default()
-        },
+        }
+        .into(),
         shader: None,
     }
 }

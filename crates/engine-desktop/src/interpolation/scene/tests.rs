@@ -54,7 +54,7 @@ fn scene(camera: Matrix, meshes: &[(&str, Matrix)]) -> SceneRenderFrame {
             emissive_texture: None,
             occlusion_texture: None,
             model: *model,
-            material: MeshMaterial::default(),
+            material: MeshMaterial::default().into(),
             shader: None,
             lightmap: None,
         })
