@@ -4,6 +4,7 @@
 //! `path` and `message`. Exit codes: 0 success, 1 project/validation/build
 //! failure, 2 invalid command arguments, 3 runtime or internal failure.
 
+mod browser_play;
 mod build;
 mod editor;
 mod errors;
@@ -37,6 +38,7 @@ project unwrap-uv2 <manifest> <mesh-asset> --output-id <new-asset>\n  \
 project package <manifest> <destination> [--profile release|dev] [--format dir|zip|tar.gz|appimage|app|steam-depot] [--bundle-id reverse.dns] [--depot-id n]\n  \
 scene inspect <scene> --project-root <project-directory>\n  \
 run <manifest> [--headless] [--ticks N] [--input action:tick]... [--events schedule.json] [--user-data dir] [--scene-override file] [--render-backend primary|vulkan|dx12|metal|gl|all] [--acoustics-backend auto|ray_query|compute|cpu] [--screenshot file.png [--screenshot-size WxH]]\n  \
+browser-play <manifest>\n  \
 editor [<manifest>]\n  \
 mcp <project-root> [--allow-write] [--allow-exec]";
 
@@ -76,7 +78,7 @@ fn print_diagnostics(diagnostics: &Value) {
     }
 }
 
-fn envelope(ok: bool, command: &str, result: Value) -> Value {
+pub(crate) fn envelope(ok: bool, command: &str, result: Value) -> Value {
     json!({"schema": 1, "ok": ok, "command": command, "result": result})
 }
 
@@ -113,6 +115,7 @@ fn dispatch(arguments: &[OsString]) -> Result<Outcome> {
     match name {
         "platform" => platform::platform(&arguments[1..]),
         "run" => run::run(&arguments[1..]),
+        "browser-play" => browser_play::launch(&arguments[1..]),
         "project" => {
             let action = arguments.get(1).map(text).transpose()?.unwrap_or("");
             project::project(action, &arguments[2.min(arguments.len())..])

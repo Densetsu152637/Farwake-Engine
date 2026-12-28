@@ -1,0 +1,29 @@
+# player-02-browser-play — Play a local project in a browser
+
+A game developer wants to test First Project with a keyboard and mouse.
+Start in a trusted Farwake checkout with the engine CLI built, a working
+graphics adapter and a desktop browser on the same computer.
+
+| Step | Action | Expected result |
+| --- | --- | --- |
+| 1 | Run `engine browser-play examples/first-project/project.json`. Open the printed URL privately. | First Project appears in the heading and tab. Ready appears after the first frame. Scene reads `scene:first-project`, with one native script and zero ticks. |
+| 2 | Tab to Play and press Enter. | Playing is announced. Focus moves to the canvas. Ticks advance. |
+| 3 | Tap Right. Move and click the pointer in the canvas. | Last action reads `move_right`. Pointer coordinates follow the cursor. |
+| 4 | Hold Right and Tab out of the canvas. Release Right. | Focus leaves the canvas. Game input clears. Tab back and press Right again to make a fresh press. |
+| 5 | Activate Stop. | Stopped appears. Ticks freeze and active scripts drop to zero. |
+| 6 | Activate Play, then Reload. | Each starts fresh with a single script, no stale input and advancing ticks. |
+| 7 | Choose End session and confirm. | Session ended appears and the command exits. The old URL can no longer reach the server. |
+
+If access fails at step 1, use the full URL from the terminal. After
+refreshing the page, reopen that URL. At step 6 a failed load shows an
+alert. Repair the scene, then Reload and Play. Cancel the dialog at step 7
+and check focus returns to End session before confirming.
+
+Repeat with keyboard only and a screen reader. Check visible focus,
+readable text, control names and status announcements at each step.
+Try 320 and 1440 CSS pixels, 200% text, light and dark system themes,
+forced colours and reduced motion.
+
+## What changed
+
+2026-12-28. Added the browser companion journey and its shutdown check.
