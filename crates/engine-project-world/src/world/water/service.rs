@@ -14,6 +14,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 mod buoyancy;
+mod candidates;
 mod interaction;
 mod mesh;
 mod query;
@@ -198,7 +199,9 @@ struct Body {
     /// The `follow` id of each box of `effects.exclusions`.
     exclusion_owners: Vec<String>,
     /// Ripple and foam state; `None` when interaction is off.
-    interaction: Option<Arc<InteractionField>>,
+    interaction: Option<InteractionField>,
+    /// Whether the wave model can feed breaking foam at this grid resolution.
+    sample_crests: bool,
 }
 
 impl Body {
@@ -224,7 +227,12 @@ pub struct Waters {
     revisions: u64,
     /// Water bodies skipped by the last tick and why (more than [`MAX_WATER_BODIES`] bodies, a
     /// singular transform, an invalid wave setup). The rest of the world keeps ticking.
-    failures: BTreeMap<Entity, String>,
+    failures: BTreeMap<Entity, crate::Error>,
+}
+
+/// Keep the original diagnostic for an explicitly selected headless query.
+pub(super) fn body_error(world: &World, entity: Entity) -> Option<&crate::Error> {
+    world.get_resource::<Waters>()?.failures.get(&entity)
 }
 
 /// Terrain heights snapshot for shoreline attenuation (world space).
@@ -285,9 +293,8 @@ fn place_effects(world: &mut World) {
             .filter(|e| e.follow.is_empty() || frame(&e.follow).is_some())
             .map(|e| e.follow.clone())
             .collect();
-        let mut effects = body.component.effects(frame);
-        effects.interaction = body.interaction.clone();
-        // Unchanged effects keep their allocation, which the renderer compares by.
+        // Keep the live solver private. Only render extraction retains its samples.
+        let effects = body.component.effects(frame);
         if *body.effects != effects {
             body.effects = Arc::new(effects);
         }

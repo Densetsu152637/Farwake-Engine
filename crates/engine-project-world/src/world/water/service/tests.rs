@@ -14,6 +14,8 @@ use bevy_ecs::prelude::*;
 use engine_water::{Deformer, FoamSource, GerstnerWave};
 use glam::{Quat, Vec3};
 
+mod hydrology;
+
 fn id(name: &str) -> AuthoredId {
     AuthoredId {
         id: name.into(),

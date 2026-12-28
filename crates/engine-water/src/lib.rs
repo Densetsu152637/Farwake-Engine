@@ -65,8 +65,8 @@ pub use gerstner::{
     WavePoint, angular_frequency,
 };
 pub use interaction::{
-    Deformer, DeformerShape, DeformerTexture, FoamSource, InteractionField, InteractionSample,
-    InteractionSettings, MAX_DEFORMER_TEXTURE, MAX_DEFORMERS, MAX_FOAM_SOURCES,
+    Deformer, DeformerShape, DeformerTexture, FoamSource, InteractionField, InteractionFrame,
+    InteractionSample, InteractionSettings, MAX_DEFORMER_TEXTURE, MAX_DEFORMERS, MAX_FOAM_SOURCES,
     MAX_GRID_RESOLUTION,
 };
 pub use ocean::{OceanFrame, OceanPoint, OceanSpectrum, OceanTexel, WaveStats};

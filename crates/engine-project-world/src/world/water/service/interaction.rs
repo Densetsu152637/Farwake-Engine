@@ -1,99 +1,130 @@
-//! The tick of ripples, wakes and foam: floating bodies near a surface disturb its grid.
-use super::super::component::BuoyancyComponent;
+//! Dynamic bodies disturb the highest eligible surface. Foam uses the same grid.
+use super::super::component::{BuoyancyComponent, WaterBodyComponent, WaterKind, WaveModel};
+use super::candidates::Candidate;
 use super::{Body, Ground, Waters, local_ground};
-use crate::simulation::physics::{self, PhysicsBody3D, Shape};
+use crate::{Error, Result};
 use bevy_ecs::prelude::*;
 use engine_water::InteractionField;
-use glam::{Mat3, Mat4, Vec2, Vec3};
-use std::sync::Arc;
+use glam::{Mat3, Vec2, Vec3};
 
-/// Simulated pose and motion, with the collider's authored dimensions.
-struct Mover<'a> {
-    entity: Entity,
-    position: Vec3,
-    velocity: Vec3,
-    world_from_collider: Mat3,
-    collider: &'a PhysicsBody3D,
-}
+/// Per active river per tick: a full 256 x 256 grid against 64 centreline segments.
+const MAX_RIVER_FOAM_CHECKS: u64 = 4_194_304;
 
-/// Project each primitive onto the water axes. The columns are the collider's
-/// scaled local axes expressed in the water frame.
-fn half_extents(collider: &PhysicsBody3D, water_from_collider: Mat3) -> Vec3 {
-    let x = water_from_collider.x_axis;
-    let y = water_from_collider.y_axis;
-    let z = water_from_collider.z_axis;
-    let ball = || (x * x + y * y + z * z).sqrt() * collider.radius;
-    match collider.shape {
-        Shape::Box => water_from_collider.abs() * Vec3::from(collider.half_extents),
-        Shape::Ball => ball(),
-        Shape::Capsule => y.abs() * collider.half_height + ball(),
-        Shape::Cylinder => {
-            y.abs() * collider.half_height + (x * x + z * z).sqrt() * collider.radius
-        }
-        // Shapes with custom buoyancy samples keep their previous wake approximation.
-        Shape::ConvexHull | Shape::Compound | Shape::TriMesh | Shape::HeightField => {
-            Vec3::new(0.5, 1.0, 0.5)
+/// Determine once at rebuild whether crest sampling is needed and can fit the budget.
+/// Called after the component's field limits and river point count have been validated.
+pub(super) fn sample_crests(component: &WaterBodyComponent) -> Result<bool> {
+    let grid = &component.interaction;
+    if !grid.enabled || grid.breaking_foam == 0.0 || component.optics.foam_threshold == 0.0 {
+        return Ok(false);
+    }
+    // A wave without horizontal displacement has unit Jacobian, so cannot break.
+    let waves = &component.waves;
+    let active = match waves.model {
+        WaveModel::None => false,
+        WaveModel::Gerstner => waves
+            .gerstner
+            .iter()
+            .any(|w| w.amplitude > 0.0 && w.steepness > 0.0),
+        WaveModel::Fft => waves.fft.choppiness > 0.0 && waves.fft.amplitude > 0.0,
+    };
+    if active && component.kind == WaterKind::River {
+        let river = &component.river;
+        let segments = (river.points.len() - 1) as u64 * u64::from(river.subdivisions);
+        let checks = u64::from(grid.resolution).pow(2) * segments;
+        if checks > MAX_RIVER_FOAM_CHECKS {
+            return Err(Error::new(
+                "water.interaction.river_foam_budget",
+                format!(
+                    "river breaking foam needs {checks} segment checks per tick, limit {MAX_RIVER_FOAM_CHECKS}. Reduce interaction resolution or river subdivisions"
+                ),
+            ));
         }
     }
+    Ok(active)
 }
 
-fn collider_scale(world: &World, entity: Entity) -> Option<Vec3> {
-    if world.get::<crate::Parent>(entity).is_none() {
-        return Some(Vec3::from(world.get::<crate::Transform>(entity)?.scale).abs());
-    }
-    let matrix = crate::world_transform(world, entity).ok()?.matrix;
-    let basis = Mat3::from_mat4(Mat4::from_cols_array_2d(&matrix));
-    Some(Vec3::new(
-        basis.x_axis.length(),
-        basis.y_axis.length(),
-        basis.z_axis.length(),
-    ))
+struct Contact {
+    water: Entity,
+    world_height: f32,
+    at: Vec2,
+    vertical_gap: f32,
 }
 
-fn movers(world: &World) -> Vec<Mover<'_>> {
-    let mut out: Vec<_> = crate::walk::with_both::<BuoyancyComponent, PhysicsBody3D>(world)
-        .filter_map(|e| {
-            let entity = e.id();
-            let collider = world.get::<PhysicsBody3D>(entity)?;
-            let state = physics::body_state(world, entity).ok()?;
-            let scale = collider_scale(world, entity)?;
-            Some(Mover {
-                entity,
-                position: state.position,
-                velocity: state.linear_velocity,
-                world_from_collider: Mat3::from_quat(state.rotation) * Mat3::from_diagonal(scale),
-                collider,
-            })
-        })
-        .collect();
-    // A fixed order: overlapping disturbances add in the same order every run.
-    out.sort_by_key(|m| m.entity);
-    out
-}
-
-fn step_body(
-    ground: &Ground,
-    body: &Body,
-    field: &mut InteractionField,
-    movers: &[Mover<'_>],
-    dt: f32,
-) {
-    let sampler = local_ground(ground, body);
-    let water_from_world = Mat3::from_mat4(body.local_from_world);
-    for mover in movers {
-        let local = body.local_from_world.transform_point3(mover.position);
+/// Choose in world space, but measure contact and test dry volumes in each
+/// water's own frame. Completed wakes must not feed back into their own source.
+fn contact(waters: &Waters, position: Vec3, only: &str, owner: &str) -> Option<Contact> {
+    let mut best: Option<Contact> = None;
+    for (&water, body) in &waters.bodies {
+        if !only.is_empty() && only != body.id {
+            continue;
+        }
+        let local = body.local_from_world.transform_point3(position);
         let at = Vec2::new(local.x, local.z);
+        let sampler = local_ground(&waters.ground, body);
         let Some(surface) = body.surface.sample(at, &sampler) else {
             continue;
         };
-        let half = half_extents(mover.collider, water_from_world * mover.world_from_collider);
-        if (local.y - surface.height).abs() > half.y {
+        let touch = Vec3::new(local.x, surface.height, local.z);
+        if body.excluded(touch, Some(owner)) {
             continue;
         }
-        let velocity = body.local_from_world.transform_vector3(mover.velocity);
-        let radius = half.x.max(half.z);
-        field.move_body(at, Vec2::new(velocity.x, velocity.z), radius, dt);
+        let world_height = body.world_from_local.transform_point3(touch).y;
+        if best.as_ref().is_none_or(|b| world_height > b.world_height) {
+            best = Some(Contact {
+                water,
+                world_height,
+                at,
+                vertical_gap: (local.y - surface.height).abs(),
+            });
+        }
     }
+    best
+}
+
+fn wake(world: &World, waters: &mut Waters, candidate: &Candidate, dt: f32) {
+    let Ok(physical) = candidate.physical else {
+        return;
+    };
+    let state = physical.state;
+    if state.linear_velocity == Vec3::ZERO {
+        return;
+    }
+    let Some(buoyancy) = world.get::<BuoyancyComponent>(candidate.entity) else {
+        return;
+    };
+    let Some(contact) = contact(waters, state.position, &buoyancy.water, &candidate.id) else {
+        return;
+    };
+    let Some(body) = waters.bodies.get_mut(&contact.water) else {
+        return;
+    };
+    let Some(field) = &mut body.interaction else {
+        return;
+    };
+    let water_from_world = Mat3::from_mat4(body.local_from_world);
+    let half = physical
+        .collider
+        .half_extents(water_from_world * Mat3::from_quat(state.rotation));
+    if contact.vertical_gap > half.y {
+        return;
+    }
+    let velocity = body
+        .local_from_world
+        .transform_vector3(state.linear_velocity);
+    field.move_body(
+        contact.at,
+        Vec2::new(velocity.x, velocity.z),
+        half.x.max(half.z),
+        dt,
+    );
+}
+
+fn step_grid(ground: &Ground, body: &Body, field: &mut InteractionField, dt: f32) {
+    if !body.sample_crests {
+        field.step(dt, |_| 0.0);
+        return;
+    }
+    let sampler = local_ground(ground, body);
     field.step(dt, |p| {
         body.surface
             .sample(p, &sampler)
@@ -101,24 +132,26 @@ fn step_body(
     });
 }
 
-/// Advances the interaction grid of every water body that has one.
-pub(super) fn step_interaction(world: &mut World, dt: f32) {
-    let any = world
+/// Advances each interaction grid after applying the admitted bodies in authored order.
+pub(super) fn step_interaction(world: &mut World, candidates: &[Candidate], dt: f32) {
+    if !world
         .resource::<Waters>()
         .bodies
         .values()
-        .any(|b| b.interaction.is_some());
-    if !any {
+        .any(|b| b.interaction.is_some())
+    {
         return;
     }
     world.resource_scope(|world, mut waters: Mut<Waters>| {
-        let movers = movers(world);
         let waters = &mut *waters;
+        for candidate in candidates {
+            wake(world, waters, candidate, dt);
+        }
         for body in waters.bodies.values_mut() {
             let Some(mut field) = body.interaction.take() else {
                 continue;
             };
-            step_body(&waters.ground, body, Arc::make_mut(&mut field), &movers, dt);
+            step_grid(&waters.ground, body, &mut field, dt);
             body.interaction = Some(field);
         }
     });

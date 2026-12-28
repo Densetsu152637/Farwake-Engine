@@ -34,6 +34,111 @@ fn peak(field: &mut InteractionField, p: Vec2, seconds: f32) -> f32 {
 }
 
 #[test]
+fn distant_finite_disturbances_leave_the_grid_unchanged_but_the_last_cell_is_live() {
+    let mut field = InteractionField::new(settings()).unwrap();
+    for axis in [Vec2::X, Vec2::Y] {
+        for sign in [-1.0, 1.0] {
+            field.disturb(axis * (sign * f32::MAX), 0.5, 0.25);
+            field.move_body(axis * (sign * 1.0e20), Vec2::X, 0.5, 0.1);
+        }
+    }
+    field.step(1.0 / 60.0, calm);
+    assert!(field.texels().iter().all(|t| t[0] == 0.0));
+    let last = Vec2::splat(15.75);
+    field.disturb(last, 0.5, 0.25);
+    field.step(1.0 / 60.0, calm);
+    assert!(field.sample(last).height > 0.0);
+}
+
+#[test]
+fn retained_frames_share_settings_but_never_live_solver_storage() {
+    let mut field = InteractionField::new(InteractionSettings {
+        foam_sources: vec![FoamSource::default()],
+        deformers: vec![Deformer {
+            texture: Some(DeformerTexture {
+                width: 1,
+                height: 1,
+                values: vec![0.5],
+            }),
+            ..Deformer::default()
+        }],
+        ..settings()
+    })
+    .unwrap();
+    let solver = (field.ripple.as_ptr(), field.velocity.as_ptr());
+    let first = field.frame();
+    let initial = first.texels().to_vec();
+    let first_buffer = first.texels().as_ptr();
+    field.disturb(Vec2::ZERO, 2.0, 0.25);
+    field.step(1.0 / 30.0, calm);
+    let second = field.frame();
+    assert_ne!(first_buffer, second.texels().as_ptr());
+    assert!(std::ptr::eq(first.settings(), second.settings()));
+    assert_eq!(first.texels(), initial);
+    assert_eq!(first.sample(Vec2::ZERO).foam, 0.0);
+    let foam = second.sample(Vec2::ZERO).foam;
+    assert!(foam > 0.0);
+    drop(first);
+
+    field.step(1.0 / 30.0, calm);
+    assert_eq!(
+        first_buffer,
+        field.texels().as_ptr(),
+        "released frame was not reused"
+    );
+    assert_eq!(solver, (field.ripple.as_ptr(), field.velocity.as_ptr()));
+    assert_eq!(second.sample(Vec2::ZERO).foam, foam);
+    assert!(field.sample(Vec2::ZERO).foam > foam);
+    let stable = field.texels().as_ptr();
+    field.step(1.0 / 30.0, calm);
+    assert_eq!(
+        field.texels().as_ptr(),
+        stable,
+        "exclusive frame should update in place"
+    );
+}
+
+#[test]
+fn standalone_height_validates_the_texture_and_query() {
+    let textured = |texture| Deformer {
+        amplitude: 2.0,
+        texture: Some(texture),
+        ..Deformer::default()
+    };
+    for invalid in [
+        DeformerTexture::default(),
+        DeformerTexture {
+            width: 2,
+            height: 2,
+            values: vec![0.0; 3],
+        },
+        DeformerTexture {
+            width: u32::MAX,
+            height: 2,
+            values: vec![],
+        },
+        DeformerTexture {
+            width: 1,
+            height: 1,
+            values: vec![f32::NAN],
+        },
+    ] {
+        let error = textured(invalid).height(Vec2::ZERO, 0.0).unwrap_err();
+        assert_eq!(error.code, "water.interaction.deformer_texture");
+    }
+    let valid = textured(DeformerTexture {
+        width: 1,
+        height: 1,
+        values: vec![-0.25],
+    });
+    assert_eq!(valid.height(Vec2::ZERO, 0.0).unwrap(), -0.5);
+    for (p, time) in [(Vec2::NAN, 0.0), (Vec2::ZERO, f64::INFINITY)] {
+        let error = valid.height(p, time).unwrap_err();
+        assert_eq!(error.code, "water.interaction.invalid");
+    }
+}
+
+#[test]
 fn a_disturbance_propagates_across_the_grid_at_the_wave_speed() {
     let mut field = InteractionField::new(settings()).unwrap();
     field.disturb(Vec2::ZERO, 1.5, 0.5);
@@ -69,22 +174,30 @@ fn a_disturbance_reflects_from_the_bounded_edge() {
 
 #[test]
 fn ripples_damp_away_and_two_runs_are_identical() {
-    let start = || {
+    let start = |damping| {
         let mut field = InteractionField::new(InteractionSettings {
-            damping: 1.0,
+            damping,
             ..settings()
         })
         .unwrap();
         field.disturb(Vec2::new(2.0, -3.0), 1.5, 0.5);
+        field.step(1.0 / 30.0, calm);
         field
     };
     let energy = |f: &InteractionField| f.texels().iter().map(|t| t[0] * t[0]).sum::<f32>();
-    let (mut a, mut b) = (start(), start());
+    let (mut a, mut b) = (start(1.0), start(1.0));
+    let mut undamped = start(0.0);
     let before = energy(&a);
+    assert!(before > 0.0, "the disturbed surface must be visible");
     run(&mut a, 6.0);
     run(&mut b, 6.0);
+    run(&mut undamped, 6.0);
     assert_eq!(a, b);
     assert!(energy(&a) < before * 0.01, "{} {before}", energy(&a));
+    assert!(
+        energy(&undamped) >= before * 0.01,
+        "undamped control lost its wave"
+    );
 }
 
 #[test]

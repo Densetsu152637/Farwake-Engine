@@ -1,7 +1,7 @@
 //! The report of a headless water query and its `World` reads. `engine-project` runs the scene
 //! (`world::water::sample_scene`) and calls [`sample_world`] on the resulting world.
 use super::component::{WaterBodyComponent, WaterKind, WaveModel};
-use super::service::{status, water_at_filtered};
+use super::service::{body_error, status, water_at_filtered};
 use crate::{Error, Result};
 use bevy_ecs::prelude::*;
 use glam::Vec3;
@@ -96,6 +96,7 @@ pub struct SampleReport {
 /// # Errors
 ///
 /// `water.query.invalid` when `world` has no water body with the id `water`.
+/// If the selected body was skipped, returns its original diagnostic.
 ///
 /// # Panics
 ///
@@ -117,13 +118,16 @@ pub fn sample_world(
         })
         .collect();
     bodies.sort();
-    if let Some(id) = water
-        && !bodies.iter().any(|(b, _)| b == id)
-    {
-        return Err(Error::new(
-            "water.query.invalid",
-            format!("no engine.WaterBody entity {id}"),
-        ));
+    if let Some(id) = water {
+        let Some((_, entity)) = bodies.iter().find(|(b, _)| b == id) else {
+            return Err(Error::new(
+                "water.query.invalid",
+                format!("no engine.WaterBody entity {id}"),
+            ));
+        };
+        if let Some(error) = body_error(world, *entity) {
+            return Err(error.clone().with_context(id));
+        }
     }
     let listed = bodies
         .iter()
