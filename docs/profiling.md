@@ -224,3 +224,7 @@ A capture also turns on load timing: `EngineApp::load_timings` then holds the fi
 decode time of each mesh, texture, font, audio clip, animation clip, string table, navmesh,
 tileset, tilemap, terrain and foliage load. Load timing is process-wide. It stops when the
 last capture ends unless the host enabled it separately with `EngineApp::set_load_timing`.
+
+For a resident audio clip, read time covers the decoder's own file checks, open, handle
+clones, seeks and bounded reads. Decode time excludes those operations. A failed load
+that receives no payload bytes reports zero decode time. Enabling timing adds no file pass.
