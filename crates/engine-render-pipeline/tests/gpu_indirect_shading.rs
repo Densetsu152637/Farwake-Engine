@@ -11,8 +11,8 @@ struct Harness {
     gpu: GpuContext,
     pipeline: ScenePipeline,
     mesh: Arc<GpuMesh>,
-    /// Draw calls of the last frame, over all passes.
-    draw_calls: usize,
+    /// Submitted meshes and drawn instances of the last frame.
+    report: ViewReport,
 }
 impl Harness {
     fn new() -> Result<Self> {
@@ -37,8 +37,30 @@ impl Harness {
             pipeline: ScenePipeline::new(gpu.clone())?,
             gpu,
             mesh,
-            draw_calls: 0,
+            report: ViewReport::default(),
         })
+    }
+    fn target(&self, size: [u32; 2]) -> OutputTarget {
+        let texture = self.gpu.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("native IBL output"),
+            size: wgpu::Extent3d {
+                width: size[0],
+                height: size[1],
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba8UnormSrgb,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+            view_formats: &[],
+        });
+        OutputTarget {
+            view: texture.create_view(&Default::default()),
+            format: texture.format(),
+            size,
+            viewport: Viewport::full(size),
+        }
     }
     fn draw(
         &mut self,
@@ -66,26 +88,7 @@ impl Harness {
         )?;
         view.ambient = ambient;
         configure(&mut view);
-        let texture = self.gpu.device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("native IBL output"),
-            size: wgpu::Extent3d {
-                width: size[0],
-                height: size[1],
-                depth_or_array_layers: 1,
-            },
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::Rgba8UnormSrgb,
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
-            view_formats: &[],
-        });
-        let target = OutputTarget {
-            view: texture.create_view(&Default::default()),
-            format: texture.format(),
-            size,
-            viewport: Viewport::full(size),
-        };
+        let target = self.target(size);
         let report = self.pipeline.render_view(
             &SceneFrame {
                 view: &view,
@@ -96,7 +99,8 @@ impl Harness {
             &target,
             &mut NoHost,
         )?;
-        self.draw_calls = report.draw_calls;
+        assert!(!report.aborted, "lighting readback frame was aborted");
+        self.report = report;
         Ok(self.pipeline.read_scene_hdr(id)?)
     }
     fn mesh<'a>(&self, id: &'a str, x: f32, metallic: f32, roughness: f32) -> SceneMesh<'a> {
@@ -311,11 +315,17 @@ fn native_probe_priority_blend_and_per_view_configuration_reach_pixels() -> Resu
     close(at(&image, 0.0), [1.92, 0.0, 0.0], 0.004);
     close(at(&image, 0.75), [0.96, 0.0, 0.96], 0.004);
     close(at(&image, 1.5), [0.0, 0.0, 1.92], 0.004);
-    assert_eq!(
-        h.pipeline.view_report(ViewId::MAIN).unwrap().draw_calls,
-        3,
-        "different resolved probe weights must not merge into one material batch"
-    );
+    // The center and blend share both textures. The outside mesh has no local probe.
+    assert_eq!(h.report.draw_calls, 2);
+    assert_eq!(h.report.instances, 3);
+    h.pipeline.set_mesh_batching(false);
+    let reference = h.draw(ViewId::MAIN, &meshes, [128; 2], Vec3::ZERO)?;
+    assert_eq!(h.report.draw_calls, 3);
+    assert_eq!(h.report.instances, 3);
+    for x in [0.0, 0.75, 1.5] {
+        assert_eq!(at(&image, x), at(&reference, x), "probe at {x}");
+    }
+    h.pipeline.set_mesh_batching(true);
     let higher = Arc::new(IndirectScene::new(
         resources.clone(),
         Some(lighting(0)),
@@ -681,20 +691,36 @@ fn blend_band_copies_share_one_batch_and_thousands_render() -> Result<()> {
     h.pipeline
         .set_indirect(ViewId::MAIN, Some(Arc::new(scene)))?;
     let ids: Vec<_> = (0..5000).map(|i| format!("copy{i:04}")).collect();
-    let mut single = 0;
+    const MARKER: f32 = -0.75;
     for count in [1, 100, 5000] {
-        // Every copy has its own blend weight.
+        // The final copy stands alone in the opposite blend band.
         let meshes: Vec<_> = ids[..count]
             .iter()
             .enumerate()
-            .map(|(i, id)| h.mesh(id, 0.5 + 0.999 * i as f32 / count as f32, 0.0, 1.0))
+            .map(|(i, id)| {
+                let x = if count > 1 && i + 1 == count {
+                    MARKER
+                } else {
+                    0.5 + 0.999 * i as f32 / count as f32
+                };
+                h.mesh(id, x, 0.0, 1.0)
+            })
             .collect();
-        let image = h.draw(ViewId::MAIN, &meshes, [64; 2], Vec3::ZERO)?;
-        assert!(at(&image, 0.6)[0] > 0.1, "{count} copies are visible");
-        if count == 1 {
-            single = h.draw_calls;
+        if count == 5000 {
+            let truncated = h.draw(ViewId::MAIN, &meshes[..1], [64; 2], Vec3::ZERO)?;
+            assert_eq!(h.report.instances, 1);
+            close(at(&truncated, MARKER), [0.0; 3], 0.005);
         }
-        assert_eq!(h.draw_calls, single, "{count} copies are one batch");
+        let image = h.draw(ViewId::MAIN, &meshes, [64; 2], Vec3::ZERO)?;
+        // Only the opaque mesh pass draws geometry in this unshadowed view.
+        assert_eq!(h.report.draws, count);
+        assert_eq!(h.report.instances, count);
+        assert_eq!(h.report.draw_calls, 1, "{count} copies are one batch");
+        assert!(at(&image, 0.6)[0] > 0.1, "missing first copies");
+        if count > 1 {
+            // Local weight 27/32, global 5/32, diffuse albedo factor 0.96.
+            close(at(&image, MARKER), [0.555; 3], 0.005);
+        }
     }
     Ok(h.gpu.check_errors()?)
 }
@@ -814,26 +840,7 @@ fn coarse_shadow_caster_keeps_other_casters_instanced() -> Result<()> {
         [64; 2],
         [64; 2],
     )?;
-    let texture = h.gpu.device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("shadow draw counts"),
-        size: wgpu::Extent3d {
-            width: 64,
-            height: 64,
-            depth_or_array_layers: 1,
-        },
-        mip_level_count: 1,
-        sample_count: 1,
-        dimension: wgpu::TextureDimension::D2,
-        format: wgpu::TextureFormat::Rgba8UnormSrgb,
-        usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
-        view_formats: &[],
-    });
-    let target = OutputTarget {
-        view: texture.create_view(&Default::default()),
-        format: texture.format(),
-        size: [64; 2],
-        viewport: Viewport::full([64; 2]),
-    };
+    let target = h.target([64; 2]);
     let sun = Light::directional(Vec3::NEG_Z, Vec3::ONE, 1.0);
     let lights = [
         LightList { lights: vec![sun] },
@@ -842,34 +849,58 @@ fn coarse_shadow_caster_keeps_other_casters_instanced() -> Result<()> {
         },
     ];
     // Camera draw calls without a shadow, and the shadow draw calls on top.
-    let mut count = |meshes: &[SceneMesh<'_>], visibility: &[MeshVisibility]| -> Result<_> {
+    let count = |pipeline: &mut ScenePipeline,
+                 meshes: &[SceneMesh<'_>],
+                 visibility: &[MeshVisibility],
+                 draws_per_tile: usize|
+     -> Result<_> {
         let mut calls = [0; 2];
         for (calls, lights) in calls.iter_mut().zip(&lights) {
-            *calls = h
-                .pipeline
-                .render_view_with_visibility(
-                    &SceneFrame {
-                        view: &view,
-                        meshes,
-                        lights,
-                        world: None,
-                    },
-                    &target,
-                    &mut NoHost,
-                    Some(visibility),
-                )?
-                .draw_calls;
+            let report = pipeline.render_view_with_visibility(
+                &SceneFrame {
+                    view: &view,
+                    meshes,
+                    lights,
+                    world: None,
+                },
+                &target,
+                &mut NoHost,
+                Some(visibility),
+            )?;
+            assert!(!report.aborted);
+            assert_eq!(report.draws, meshes.len());
+            assert_eq!(
+                report.instances,
+                meshes.len() * (1 + report.lighting.shadow_views)
+            );
+            *calls = report.draw_calls;
         }
+        let stats = pipeline.shadow_stats(view.id).expect("submitted shadows");
+        assert!(!stats.reused && !stats.tiles.is_empty());
+        for tile in &stats.tiles {
+            assert_eq!(tile.instances, meshes.len());
+            assert_eq!(tile.draw_calls, draws_per_tile);
+        }
+        assert_eq!(calls[1], calls[0] + draws_per_tile * stats.tiles.len());
         Ok((calls[0], calls[1] - calls[0]))
     };
-    let (camera, shadow) = count(&meshes, &visibility)?;
+    let (camera, shadow) = count(&mut h.pipeline, &meshes, &visibility, 1)?;
+    assert_eq!(camera, 1);
     assert!(shadow > 0, "the sun casts");
     // Before: one shadow draw per caster and shadow view. After: the casters
     // still share one, and only the camera gains the coarse batch.
     assert_eq!(
-        count(&coarse_meshes, &coarse_visibility)?,
+        count(&mut h.pipeline, &coarse_meshes, &coarse_visibility, 1)?,
         (camera + 1, shadow)
     );
-    assert_eq!(count(&meshes, &other_visibility)?, (camera, 2 * shadow));
+    assert_eq!(
+        count(&mut h.pipeline, &meshes, &other_visibility, 2)?,
+        (camera, 2 * shadow)
+    );
+    h.pipeline.set_mesh_batching(false);
+    assert_eq!(
+        count(&mut h.pipeline, &coarse_meshes, &coarse_visibility, 100)?,
+        (100, 100 * shadow)
+    );
     Ok(h.gpu.check_errors()?)
 }

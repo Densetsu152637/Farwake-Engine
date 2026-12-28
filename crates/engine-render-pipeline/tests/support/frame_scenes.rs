@@ -41,6 +41,12 @@ impl ReferenceScene {
         target: &OutputTarget,
     ) -> Result<ViewReport> {
         let report = self.render_variant(pipeline, target)?;
+        self.validate_report(&report)?;
+        Ok(report)
+    }
+
+    /// Check the work of this frame before aggregating any counters.
+    pub(super) fn validate_report(&self, report: &ViewReport) -> Result<()> {
         if report.aborted {
             return Err(Error::Invalid(format!("{} frame aborted", self.name)));
         }
@@ -60,7 +66,7 @@ impl ReferenceScene {
                 self.name, self.minimum_fullscreen_draws, report.fullscreen_draws
             )));
         }
-        Ok(report)
+        Ok(())
     }
 
     /// Render a control that deliberately omits reference passes.
