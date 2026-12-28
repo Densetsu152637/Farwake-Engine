@@ -2,14 +2,14 @@
 //! instance, stepped immediately before the AI services.
 use super::{
     builtins,
-    component::ScriptGraph,
+    component::{ScriptCapabilities, ScriptGraph},
     functions::{BuiltinDecl, builtin_declarations},
     text::TextState,
 };
 use crate::{EngineEvent, Error, Result};
 use bevy_ecs::prelude::*;
 use engine_ai::SplitMix64;
-use engine_script::{Capabilities, HostRegistry, ScriptInstance, graph::Program};
+use engine_script::{Capabilities, EmitScope, HostRegistry, ScriptInstance, graph::Program};
 use std::{collections::BTreeMap, sync::Arc};
 
 mod components;
@@ -109,6 +109,28 @@ impl ScriptState {
 
 fn invalid(code: &str, message: impl Into<String>) -> Error {
     Error::new(code, message)
+}
+
+/// An old program may clean up with retained rights, never new or revoked ones.
+pub(super) fn restrict_for_stop(caps: &mut Capabilities, current: Option<&ScriptCapabilities>) {
+    let Some(current) = current else {
+        *caps = Capabilities::default();
+        return;
+    };
+    caps.grants.retain(|name| current.grants.contains(name));
+    caps.read
+        .retain(|name| current.read.contains(name) || current.write.contains(name));
+    // A writer may also read. Preserve that right when downgraded to a reader.
+    for name in &caps.write {
+        if current.read.contains(name) && !current.write.contains(name) {
+            caps.read.insert(name.clone());
+        }
+    }
+    caps.write.retain(|name| current.write.contains(name));
+    caps.spawn = caps.spawn.min(current.spawn);
+    if current.emit != EmitScope::Any {
+        caps.emit = EmitScope::SelfOnly;
+    }
 }
 
 /// Brings the service in line with the world's components and checks that every

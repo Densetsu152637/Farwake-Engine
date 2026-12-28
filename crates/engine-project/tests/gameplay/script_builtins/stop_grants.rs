@@ -6,6 +6,7 @@ use engine_project::scripting::{SCRIPT_GRAPH, ScriptGraph, TextScript};
 enum Change {
     Replace(&'static [&'static str]),
     Remove,
+    Reload,
     Shutdown,
 }
 
@@ -49,6 +50,7 @@ fn stop_marks(component: &str, grants: &[&str], change: Change) -> Vec<i64> {
         Change::Remove => {
             world.entity_mut(hero).remove::<(ScriptGraph, TextScript)>();
         }
+        Change::Reload => runtime.reload_script_asset("script").unwrap(),
         Change::Shutdown => runtime.stop().unwrap(),
     }
     if !matches!(change, Change::Shutdown) {
@@ -65,6 +67,7 @@ fn check_stop(component: &str) {
         (granted, Change::Remove, vec![]),
         (&[][..], Change::Replace(granted), vec![]),
         (granted, Change::Replace(granted), vec![7]),
+        (granted, Change::Reload, vec![7]),
         (granted, Change::Shutdown, vec![7]),
     ] {
         assert_eq!(

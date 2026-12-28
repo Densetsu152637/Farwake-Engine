@@ -62,6 +62,10 @@ script backends:
   `engine.set_position` is denied when physics, animation or navigation owns
   the pose. The `emit` scope defaults to `self_only` and can be set to `any`.
   The reserved `spawn` field must be zero.
+  When a component changes, its outgoing `on_stop` handler retains only the
+  permissions shared by the old and current configurations. Removal restores
+  the default permissions for cleanup. Reload and shutdown preserve permissions
+  that are still in effect.
 - **Budgets**: fuel per instance and tick (default 10,000, authorable
   100..1,000,000, 2,000,000 across all instances), guest call depth 16, instance
   state 64 KiB, 64 pending waits, 16 emits per instance and 256 in total per tick.
