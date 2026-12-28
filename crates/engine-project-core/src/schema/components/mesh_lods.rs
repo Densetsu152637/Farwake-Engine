@@ -16,7 +16,7 @@ impl Authored for MeshLods {
     fn doc() -> ComponentDoc {
         ComponentDoc {
             name: "MeshLods",
-            description: "Additional mesh assets, finest to coarsest, selected per camera with screen-height thresholds and hysteresis. MeshRenderer.mesh is level zero; shadows retain its base geometry.",
+            description: "Additional mesh assets, finest to coarsest, selected per camera with screen-height thresholds and hysteresis. MeshRenderer.mesh is level zero. Shadows use level zero by default. The shadow_bias setting allows up to seven coarser levels, capped at the level drawn for that camera.",
             requires: &["MeshRenderer"],
             schema: closed(
                 json!({"version":version(),
