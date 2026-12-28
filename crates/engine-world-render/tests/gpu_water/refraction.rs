@@ -5,6 +5,8 @@ use engine_render_pipeline::{names as engine_names, particles::ParticleBudget};
 use engine_water::{ExclusionBox, WaterEffects};
 use glam::Vec4;
 
+#[path = "refraction_medium.rs"]
+mod medium;
 #[path = "refraction_optics.rs"]
 mod optics;
 #[path = "refraction_visibility.rs"]
