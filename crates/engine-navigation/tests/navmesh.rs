@@ -411,3 +411,23 @@ fn coverage_does_not_round_a_tiny_near_origin_hole_into_a_large_floor() {
             .is_none()
     );
 }
+#[test]
+fn link_generation_spends_the_bake_work_budget() {
+    // A strip one cell wide has two open sides per cell, each scanned 40 cells over void
+    // against 1000 obstacles far from it.
+    let mut input = base_input();
+    floor(&mut input, [0., 0., 0.], [200., 0., 0.5]);
+    input.obstacles = vec![
+        Obstacle {
+            min: [-1001., 0., -1001.],
+            max: [-1000., 1., -1000.],
+        };
+        1000
+    ];
+    assert_eq!(bake(&input).unwrap().polygon_count(), 400);
+    input.settings.links = Some(LinkGeneration {
+        max_jump_distance: 20.,
+        ..Default::default()
+    });
+    assert!(matches!(bake(&input), Err(Error::LimitExceeded(_))));
+}

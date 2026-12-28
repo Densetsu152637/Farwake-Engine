@@ -168,7 +168,7 @@ Crowd steering, runtime obstacle carving, off-mesh links and formations are docu
 with `scene: true`) collects the startup scene's static geometry with parent transforms:
 the colliders of `fixed` `engine.PhysicsBody3D`s (all shapes, compound parts and
 heightfield holes included; sensors ignored) and the meshes of `MeshRenderer`s on entities
-without a body. Entities that move or steer are left out. It sets `solid_walls`, so steep
+without a body. Entities that move or steer are left out, together with their children. It sets `solid_walls`, so steep
 and vertical triangles block the floor where they rise more than `max_step` above it, and
 overlapping floors are merged. More geometry than the bake input limits (or a convex hull
 of more than 64 points) is `navigation.capacity`; no partial document is returned.
