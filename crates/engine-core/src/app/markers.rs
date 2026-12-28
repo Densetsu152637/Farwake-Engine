@@ -5,6 +5,7 @@ use super::EngineApp;
 use std::{
     cell::Cell,
     collections::BTreeMap,
+    marker::PhantomData,
     sync::{
         Arc, Mutex, MutexGuard, OnceLock,
         atomic::{AtomicU8, AtomicU32, AtomicU64, Ordering},
@@ -104,7 +105,11 @@ pub struct Markers(Arc<State>);
 /// std::thread::spawn(move || drop(scope));
 /// ```
 #[must_use = "the scope ends when this guard is dropped"]
-pub struct MarkerScope(Option<(Markers, &'static str, Instant, u32)>);
+pub struct MarkerScope {
+    recording: Option<(Markers, &'static str, Instant, u32)>,
+    // DEPTH and the thread identity used by Drop are thread-local.
+    _thread_bound: PhantomData<*const ()>,
+}
 
 impl Markers {
     /// Turns recording of scopes and counters on or off. Recorded data stays.
@@ -134,12 +139,15 @@ impl Markers {
 
     /// Opens a scope that ends when the guard drops. Scopes nest by thread.
     pub fn scope(&self, name: &'static str) -> MarkerScope {
-        if self.mode() != EVENTS {
-            return MarkerScope(None);
+        let recording = (self.mode() == EVENTS).then(|| {
+            let depth = DEPTH.get();
+            DEPTH.set(depth + 1);
+            (self.clone(), name, now(), depth)
+        });
+        MarkerScope {
+            recording,
+            _thread_bound: PhantomData,
         }
-        let depth = DEPTH.get();
-        DEPTH.set(depth + 1);
-        MarkerScope(Some((self.clone(), name, now(), depth)))
     }
 
     /// Sets the current value of a counter. Non-finite values are ignored.
@@ -194,7 +202,7 @@ impl Markers {
 
 impl Drop for MarkerScope {
     fn drop(&mut self) {
-        let Some((markers, name, start, depth)) = self.0.take() else {
+        let Some((markers, name, start, depth)) = self.recording.take() else {
             return;
         };
         DEPTH.set(depth);
