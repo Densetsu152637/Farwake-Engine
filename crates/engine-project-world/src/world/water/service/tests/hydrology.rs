@@ -242,6 +242,36 @@ fn automatic_buoyancy_uses_scaled_and_inherited_physical_dimensions() {
 }
 
 #[test]
+fn scaled_round_primitives_displace_half_their_physical_volume_at_the_surface() {
+    use std::f32::consts::PI;
+
+    for (shape, displaced) in [
+        (Shape::Ball, 2.0 * PI / 3.0),
+        (Shape::Cylinder, PI),
+        (Shape::Capsule, 5.0 * PI / 3.0),
+    ] {
+        let mut world = physics_world();
+        world.spawn((id("pond"), Transform::default(), lake(vec![])));
+        let pose = Transform {
+            scale: [2.0; 3],
+            ..Transform::default()
+        };
+        let collider = PhysicsBody3D {
+            shape,
+            radius: 0.5,
+            half_height: 0.5,
+            ..PhysicsBody3D::default()
+        };
+        let hull = world
+            .spawn((id("hull"), pose, collider, BuoyancyComponent::default()))
+            .id();
+        prepare_tick(&mut world);
+        let volume = buoyancy_status(&world, hull).unwrap().submerged_volume;
+        assert!((volume - displaced).abs() < 1.0e-5, "{shape:?}: {volume}");
+    }
+}
+
+#[test]
 fn authored_points_volume_and_slab_height_keep_their_explicit_values() {
     let mut world = physics_world();
     world.spawn((id("lake"), Transform::default(), lake(vec![])));
@@ -308,6 +338,38 @@ fn foaming_river(points: usize, subdivisions: u32, resolution: u32) -> WaterBody
         ..GerstnerWave::default()
     }];
     river
+}
+
+#[test]
+fn river_foam_budget_includes_the_limit_and_skips_inactive_crest_sampling() {
+    use super::super::interaction::sample_crests;
+
+    // 256² cells times 64 segments exactly meets the limit.
+    assert!(sample_crests(&foaming_river(2, 64, 256)).unwrap());
+    let mut river = foaming_river(256, 64, 256);
+    river.interaction.enabled = false;
+    assert!(!sample_crests(&river).unwrap());
+    river.interaction.enabled = true;
+    river.interaction.breaking_foam = 0.0;
+    assert!(!sample_crests(&river).unwrap());
+    river.interaction.breaking_foam = 1.0;
+    river.optics.foam_threshold = 0.0;
+    assert!(!sample_crests(&river).unwrap());
+    river.optics.foam_threshold = 0.4;
+    river.waves.gerstner.clear();
+    assert!(!sample_crests(&river).unwrap());
+
+    river.waves.model = WaveModel::None;
+    let mut world = World::new();
+    install(&mut world);
+    let water = world.spawn((id("flat"), Transform::default(), river)).id();
+    step_water(&mut world, 1.0 / 60.0).unwrap();
+    assert!(failure(&world, water).is_none());
+    let body = &world.resource::<Waters>().bodies[&water];
+    assert!(!body.sample_crests);
+    let field = body.interaction.as_ref().unwrap();
+    assert_eq!(field.texels().len(), 256 * 256);
+    assert!(field.texels().iter().all(|t| t[1] == 0.0));
 }
 
 #[test]

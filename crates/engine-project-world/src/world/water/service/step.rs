@@ -1,7 +1,8 @@
 //! The tick: clock, terrain snapshot, water body rebuild and wave evaluation.
 use super::super::component::{WaterBodyComponent, WaterKind, WaveModel};
 use super::buoyancy::apply_buoyancy;
-use super::interaction::step_interaction;
+use super::candidates::candidates;
+use super::interaction::{sample_crests, step_interaction};
 use super::{Body, Ground, MAX_WATER_BODIES, WaterClock, Waters, authored_id, place_effects};
 use crate::runtime::RuntimeLog;
 use crate::world::terrain::TerrainComponent;
@@ -55,6 +56,7 @@ fn wave_clock(clock: &WaterClock, component: &WaterBodyComponent) -> f64 {
 
 fn build(component: &WaterBodyComponent, id: String, revision: u64) -> Result<Body> {
     component.validate()?;
+    let sample_crests = sample_crests(component)?;
     let mapped = |e: engine_water::Error| invalid(e.code, format!("{id}: {}", e.message));
     let depth = (component.waves.depth > 0.0).then_some(component.waves.depth);
     let gerstner = match component.waves.model {
@@ -111,6 +113,7 @@ fn build(component: &WaterBodyComponent, id: String, revision: u64) -> Result<Bo
         effects: Arc::default(),
         exclusion_owners: Vec::new(),
         interaction,
+        sample_crests,
     })
 }
 
@@ -256,8 +259,9 @@ pub fn step_water(world: &mut World, dt: f32) -> Result<()> {
         waters.ground = ground;
         waters.failures = failures;
     }
-    // The grids advance before buoyancy reads the surface.
-    step_interaction(world, dt);
+    // Wakes see this tick's dry volumes. Buoyancy then reads the advanced grids.
     place_effects(world);
-    apply_buoyancy(world, dt)
+    let admitted = candidates(world);
+    step_interaction(world, &admitted, dt);
+    apply_buoyancy(world, &admitted, dt)
 }

@@ -14,6 +14,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 mod buoyancy;
+mod candidates;
 mod interaction;
 mod mesh;
 mod query;
@@ -199,6 +200,8 @@ struct Body {
     exclusion_owners: Vec<String>,
     /// Ripple and foam state; `None` when interaction is off.
     interaction: Option<InteractionField>,
+    /// Whether the wave model can feed breaking foam at this grid resolution.
+    sample_crests: bool,
 }
 
 impl Body {

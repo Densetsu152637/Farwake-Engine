@@ -6,7 +6,8 @@ use glam::{Vec2, Vec3};
 use std::sync::Arc;
 
 /// Why `entity` was skipped by the last tick (more than [`MAX_WATER_BODIES`](super::MAX_WATER_BODIES) water bodies, a
-/// singular transform, an invalid wave setup), if it was. Skipped bodies do not fail the tick.
+/// singular transform, invalid wave setup or `water.interaction.river_foam_budget`), if it was.
+/// Skipped bodies do not fail the tick.
 pub fn failure(world: &World, entity: Entity) -> Option<String> {
     world
         .get_resource::<Waters>()?
