@@ -94,7 +94,15 @@ struct State {
 #[derive(Clone, Default)]
 pub struct Markers(Arc<State>);
 
-/// An open scope; dropping it records it.
+/// Dropping an open scope records it on the thread where it started.
+///
+/// Each thread tracks its own nesting depth. Send a clone of [`Markers`]
+/// to another thread and open a new scope there.
+///
+/// ```compile_fail,E0277
+/// let scope = engine_core::Markers::default().scope("load");
+/// std::thread::spawn(move || drop(scope));
+/// ```
 #[must_use = "the scope ends when this guard is dropped"]
 pub struct MarkerScope(Option<(Markers, &'static str, Instant, u32)>);
 
