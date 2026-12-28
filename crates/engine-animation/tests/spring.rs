@@ -288,3 +288,31 @@ fn a_joint_wedged_between_two_overlapping_colliders_stays_outside_both() {
         }
     }
 }
+
+#[test]
+fn two_opposing_contacts_escape_their_plane_after_blending_and_teleporting() {
+    let skeleton = rig(Vec3::X);
+    for sign in [1., -1.] {
+        let offsets = [sign, -sign].map(|s| Vec3::new(1., s * 0.17, 0.));
+        let colliders = offsets.map(|c| json!({"joint":0,"center":c.to_array(),"radius":0.25}));
+        for weight in [1., 0.25] {
+            let mut player = player(
+                spring(json!({"colliders":colliders,"weight":weight,
+                "angle_limit":0.4,"gravity":[0,0,0]})),
+                &skeleton,
+            )
+            .unwrap();
+            for x in [0., 0., 0., 100., 100.] {
+                move_root(&mut player, Vec3::X * x);
+                player.update(1. / 60.).unwrap();
+                let pose = points(&skeleton, &player);
+                lengths_hold(&pose);
+                let tip = pose[1] - pose[0];
+                for center in offsets {
+                    assert!(tip.distance(center) >= 0.249, "{weight}, {tip}, {center}");
+                }
+                assert!(tip.angle_between(Vec3::X) <= 0.401, "{tip}");
+            }
+        }
+    }
+}

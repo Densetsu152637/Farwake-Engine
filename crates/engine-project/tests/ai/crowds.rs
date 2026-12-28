@@ -273,3 +273,67 @@ fn formation_members_reach_slots_and_invalid_combinations_fail() {
             .is_err()
     );
 }
+
+#[test]
+fn rebased_crowds_keep_fixed_anchors_and_accept_new_absolute_link_goals() {
+    let dir = write_project(
+        &[([0., 0., 0.], [5., 0., 5.]), ([10., 0., 0.], [15., 0., 5.])],
+        vec![
+            agent(
+                "walker",
+                [1.25, 0., 2.25],
+                json!({"navmesh":"nav","target":[3.75,0,2.25]}),
+            ),
+            plain(
+                "jump",
+                [4.75, 0., 2.25],
+                "engine.OffMeshLink",
+                json!({"navmesh":"nav","end":[10.25,0,2.25],"cost":3}),
+            ),
+            plain(
+                "anchor",
+                [3., 0., 4.],
+                "engine.Formation",
+                json!({"navmesh":"nav","slots":[[0,0]]}),
+            ),
+            agent(
+                "member",
+                [1., 0., 4.],
+                json!({"navmesh":"nav","formation":"anchor","arrival_radius":0.05}),
+            ),
+        ],
+    );
+    let run = |shift: f64| {
+        let mut runtime = start(&dir);
+        for _ in 0..5 {
+            tick(&mut runtime);
+        }
+        let walker = runtime.entity("walker").unwrap();
+        let world = runtime.app_mut().world_mut();
+        engine_project::world::coordinates::rebase_now(world, [shift, 0., 0.]).unwrap();
+        world.get_mut::<CrowdAgent>(walker).unwrap().target = Some([14.75, 0., 2.25]);
+        for _ in 0..300 {
+            tick(&mut runtime);
+        }
+        let x = |id| pos(&runtime, id)[0] + shift as f32;
+        let names = names(&runtime);
+        assert!(!names.iter().any(|n| n == "navigation.failed"));
+        assert!(names.iter().any(|n| n == "navigation.link_entered"));
+        assert!(names.iter().any(|n| n == "navigation.link_exited"));
+        assert!((x("member") - 3.).abs() < 0.1);
+        assert!((x("walker") - 14.75).abs() < 0.2);
+        let calls = &runtime.app().world().resource::<Calls>().0;
+        assert!(calls.iter().any(|(name, payload)| {
+            name == "navigation.arrived"
+                && payload["position"][0]
+                    .as_f64()
+                    .is_some_and(|p| (p + shift - 14.75).abs() < 0.2)
+        }));
+        (names, x("walker"), x("member"))
+    };
+    let control = run(0.);
+    let shifted = run(128.);
+    assert_eq!(control.0, shifted.0);
+    assert!((control.1 - shifted.1).abs() < 1e-3);
+    assert!((control.2 - shifted.2).abs() < 1e-3);
+}

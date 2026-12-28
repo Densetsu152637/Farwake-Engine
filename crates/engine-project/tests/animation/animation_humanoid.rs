@@ -241,3 +241,56 @@ fn a_spring_chain_lags_when_the_entity_that_carries_the_rig_moves_in_the_world()
     runtime.tick(0.02, InputSnapshot::default()).unwrap();
     assert!(trail(&runtime) < -0.1, "{}", trail(&runtime));
 }
+
+fn rebase_pose(spring: bool, offsets: [f64; 2]) -> Vec<Vec3> {
+    let body = json!({"id":"body","name":"body","components":{"Transform":{"position":[0,0,0]}}});
+    let dir = fixture(
+        json!({"definition":{"pelvis":0,"left_foot":[4,5,6]},"grounding":{"left_lock":"plant"}}),
+        json!([{"name":"plant","type":"bool","default":true}]),
+        vec![body, player_entity(json!({}))],
+    );
+    if spring {
+        let path = dir.path().join("graph.json");
+        let mut graph: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        graph["nodes"][1]["node_type"] = json!("spring_chain");
+        graph["nodes"][1]["params"] = json!({"joints":[4,5,6]});
+        write(path, graph);
+    }
+    let path = dir.path().join("scene.json");
+    let mut scene: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    scene["entities"][0]["parent"] = json!("body");
+    write(path, scene);
+    let mut runtime =
+        Runtime::new(Project::load(dir.path().join("project.json")).unwrap()).unwrap();
+    runtime.start().unwrap();
+    runtime.tick(0.02, InputSnapshot::default()).unwrap();
+    let body = runtime.entity("body").unwrap();
+    runtime
+        .app_mut()
+        .world_mut()
+        .get_mut::<Transform>(body)
+        .unwrap()
+        .position[0] = 0.1;
+    runtime.tick(0.02, InputSnapshot::default()).unwrap();
+    let mut samples = Vec::new();
+    for x in offsets {
+        engine_project::world::coordinates::rebase_now(runtime.app_mut().world_mut(), [x, 0., 0.])
+            .unwrap();
+        for _ in 0..3 {
+            runtime.tick(0.02, InputSnapshot::default()).unwrap();
+            samples.push(position(&runtime, "ankle") + Vec3::X * x as f32);
+        }
+    }
+    samples
+}
+
+#[test]
+fn origin_shifts_preserve_a_locked_foot_and_a_moving_spring() {
+    for spring in [false, true] {
+        let control = rebase_pose(spring, [0., 0.]);
+        let shifted = rebase_pose(spring, [0.0625, 128.]);
+        for (a, b) in control.into_iter().zip(shifted) {
+            close(a, b);
+        }
+    }
+}
