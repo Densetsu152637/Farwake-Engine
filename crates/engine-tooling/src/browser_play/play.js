@@ -12,6 +12,55 @@ function keyToken(code) {
     ? "Key:" + name : null;
 }
 
+// PointerEvent.button indices and PointerEvent.buttons bits differ for middle/right.
+const mouseButtons = [
+  ["Mouse:Left", 1], ["Mouse:Middle", 4], ["Mouse:Right", 2], ["Mouse:4", 8], ["Mouse:5", 16],
+];
+
+function canvasPoint(canvas, event) {
+  const box = canvas.getBoundingClientRect();
+  const x = (event.clientX - box.left) * canvas.width / box.width;
+  const y = (event.clientY - box.top) * canvas.height / box.height;
+  return x >= 0 && x <= canvas.width && y >= 0 && y <= canvas.height ? [x, y] : null;
+}
+
+function bindPointer(canvas, input) {
+  let captured = null;
+  function handle(event) {
+    if (!input.enabled() || !event.isPrimary) return;
+    if (event.type === "pointerdown") {
+      canvas.focus({ preventScroll: true });
+      canvas.setPointerCapture(event.pointerId);
+      captured = event.pointerId;
+    }
+    if (!input.focused()) return;
+    const point = canvasPoint(canvas, event);
+    input.move(point);
+    const binding = mouseButtons[event.button];
+    if (!binding || captured !== event.pointerId) return;
+    const [token, mask] = binding;
+    let down = event.type === "pointerdown";
+    if (event.type === "pointermove") {
+      // Chorded transitions name one changed button. Never rebuild the held
+      // set from the full mask, which can include buttons held across blur.
+      if (event.pointerType !== "mouse" || !canvas.hasPointerCapture(event.pointerId)) return;
+      down = (event.buttons & mask) !== 0;
+    }
+    if (event.type === "pointerup") captured = null;
+    if (!down || point) input.button(token, down);
+  }
+  function cancel(event) {
+    if (captured !== event.pointerId) return;
+    captured = null;
+    input.cancel();
+  }
+  for (const event of ["pointerdown", "pointermove", "pointerup"]) canvas.addEventListener(event, handle);
+  canvas.addEventListener("pointerleave", () => input.move(null));
+  canvas.addEventListener("pointercancel", cancel);
+  canvas.addEventListener("lostpointercapture", cancel);
+  return () => { captured = null; };
+}
+
 function devices(canvas, enabled) {
   const held = new Set();
   const events = [];
@@ -22,6 +71,7 @@ function devices(canvas, enabled) {
   let release = false;
   const focused = () => enabled() && document.activeElement === canvas && document.hasFocus() && !document.hidden;
   const clear = () => {
+    resetCapture();
     release = true;
     held.clear();
     events.length = 0;
@@ -56,42 +106,28 @@ function devices(canvas, enabled) {
     event.preventDefault();
     if (!event.repeat) setButton(token, event.type === "keydown");
   }
-  function position(event) {
-    const box = canvas.getBoundingClientRect();
-    const x = (event.clientX - box.left) * canvas.width / box.width;
-    const y = (event.clientY - box.top) * canvas.height / box.height;
-    pointer = x >= 0 && x <= canvas.width && y >= 0 && y <= canvas.height ? [x, y] : null;
-  }
-  function button(event) {
-    if (!enabled() || !event.isPrimary) return;
-    const down = event.type === "pointerdown";
-    if (down) {
-      canvas.focus({ preventScroll: true });
-      canvas.setPointerCapture(event.pointerId);
+  function cancelPointer() {
+    pointer = null;
+    // Discard an unsent press or release a delivered one. Leave keyboard
+    // holds and completed taps alone even when the browser revokes capture.
+    for (const [token] of mouseButtons) {
+      if (!held.delete(token)) continue;
+      const pending = events.findLastIndex(event => event.token === token);
+      if (pending >= 0) events.splice(pending, 1);
+      else enqueue({ type: "up", token, pointer: null });
     }
-    position(event);
-    if (down && !pointer) return;
-    const name = ["Left", "Middle", "Right", "4", "5"][event.button];
-    if (name && focused()) setButton("Mouse:" + name, down);
   }
+  const resetCapture = bindPointer(canvas, {
+    enabled, focused, button: setButton, cancel: cancelPointer,
+    move: point => { pointer = point; },
+  });
   canvas.addEventListener("keydown", key);
   canvas.addEventListener("keyup", key);
-  canvas.addEventListener("pointerdown", button);
-  canvas.addEventListener("pointerup", button);
-  canvas.addEventListener("pointermove", event => {
-    if (focused() && event.isPrimary) position(event);
-  });
-  canvas.addEventListener("pointerleave", () => { pointer = null; });
-  canvas.addEventListener("pointercancel", clear);
-  canvas.addEventListener("lostpointercapture", () => {
-    // Normal pointerup already removed its button. Keep its pending tap.
-    if ([...held].some(token => token.startsWith("Mouse:"))) clear();
-  });
   canvas.addEventListener("contextmenu", event => event.preventDefault());
   canvas.addEventListener("wheel", event => {
     if (!focused()) return;
     event.preventDefault();
-    position(event);
+    pointer = canvasPoint(canvas, event);
     if (pointer) enqueue({
       type: "wheel", pointer, delta: [Math.sign(event.deltaX), -Math.sign(event.deltaY)],
     });
@@ -268,4 +304,4 @@ function play() {
   run();
 }
 
-play();
+window.addEventListener("DOMContentLoaded", play, { once: true });

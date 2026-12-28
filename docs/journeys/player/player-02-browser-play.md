@@ -25,6 +25,11 @@ second or off the canvas. Only the first button should activate. For an
 interruption check at step 7, repeat the session and interrupt the launcher
 with the page still open. Verify that the old address stops responding.
 
+With separate actions bound to the left and right mouse buttons, hold a
+keyboard key, press left, press right and release left. The right action
+and keyboard action should stay active. Press and release left again, then
+release right. The keyboard action should remain active until key release.
+
 Repeat with keyboard only and a screen reader. Check visible focus,
 readable text, control names and status announcements at each step.
 Try 320 and 1440 CSS pixels, 200% text, light and dark system themes,
@@ -39,3 +44,5 @@ reads the gameplay frame after device and UI filtering.
 
 2026-12-28. Added checks for rapid input, pointer targets and launcher loss
 in steps 3 and 7.
+
+2026-12-28. Check overlapping mouse buttons and keyboard holds in step 3.

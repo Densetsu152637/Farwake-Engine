@@ -63,6 +63,7 @@ impl Input {
             [
                 ("move_right".into(), vec!["Key:Right".into()]),
                 ("ui_click".into(), vec!["Mouse:Left".into()]),
+                ("secondary".into(), vec!["Mouse:Right".into()]),
                 ("zoom".into(), vec!["Mouse:WheelUp".into()]),
             ]
             .into(),
@@ -117,6 +118,46 @@ fn complete_sample_latches_a_brief_tap_and_consumes_wheel_once() {
     assert!(after.released("zoom"));
     assert_eq!(after.wheel, [0.0, 0.0]);
     assert_eq!(after.pointer, [160.0, 85.0]);
+}
+
+#[test]
+fn releasing_one_chord_button_keeps_the_other_button_and_keyboard_held() {
+    let mut input = Input::new();
+    let press = |name: &str, point| Event::Down {
+        token: format!("Mouse:{name}"),
+        pointer: Some(point),
+    };
+    let release = |name: &str, point| Event::Up {
+        token: format!("Mouse:{name}"),
+        pointer: Some(point),
+    };
+    input.send(
+        vec![
+            down(),
+            press("Left", A),
+            press("Right", B),
+            release("Left", A),
+            press("Left", B),
+            release("Left", B),
+            release("Right", B),
+        ],
+        None,
+    );
+    assert!(input.tick().held.is_empty());
+    assert!(input.tick().pressed("move_right"));
+    assert!(input.tick().pressed("ui_click"));
+    assert!(input.tick().pressed("secondary"));
+    let right_only = input.tick();
+    assert!(right_only.released("ui_click"));
+    assert_eq!(
+        right_only.held,
+        BTreeSet::from(["move_right".into(), "secondary".into()])
+    );
+    assert!(input.tick().pressed("ui_click"));
+    assert!(input.tick().released("ui_click"));
+    let keyboard_only = input.tick();
+    assert!(keyboard_only.released("secondary"));
+    assert_eq!(keyboard_only.held, BTreeSet::from(["move_right".into()]));
 }
 
 #[test]
