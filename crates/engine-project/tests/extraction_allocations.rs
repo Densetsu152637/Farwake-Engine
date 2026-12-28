@@ -113,3 +113,10 @@ fn an_unchanged_extraction_shares_every_mesh_id_material_and_option() {
         assert!(std::ptr::eq(a_id.as_str(), b_id.as_str()), "{a_id}");
     }
 }
+
+#[test]
+fn the_architecture_guide_does_not_claim_one_full_extraction_per_presented_frame() {
+    // The desktop runner extracts the full frame for the ticks it records, not for each redraw.
+    let guide = include_str!("../../../docs/architecture.md");
+    assert!(!guide.contains("once per presented frame"));
+}
