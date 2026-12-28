@@ -687,7 +687,6 @@ pub fn load_resident(
 /// remaining decode time, in that order. Before any payload bytes arrive the
 /// decode time is zero. The result retains the same errors and size limits as
 /// an untimed load.
-#[must_use]
 pub fn load_resident_timed(
     path: impl AsRef<Path>,
     limits: DecodeLimits,
