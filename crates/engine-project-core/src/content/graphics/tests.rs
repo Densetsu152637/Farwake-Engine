@@ -246,6 +246,92 @@ fn packaging_cooks_bc5_only_for_textures_used_solely_as_normal_maps() {
 }
 
 #[test]
+fn same_size_replacement_cannot_attach_to_previous_pixels() {
+    let (_dir, project) = block_fixture();
+    let path = project.resolve_asset("colour").unwrap();
+    let old = Arc::new(load_texture(&path).unwrap());
+    image::RgbaImage::new(64, 64).save(&path).unwrap();
+    cook(&project, "colour").unwrap();
+    assert!(!attach(&project, "colour", &old));
+    assert!(cooked(&old).is_none());
+    let new = Arc::new(load_texture(&path).unwrap());
+    assert!(attach(&project, "colour", &new));
+    assert_eq!(cooked(&new).unwrap().format, BlockFormat::Bc7);
+}
+
+#[test]
+fn failed_refresh_retires_the_previous_mips_on_the_same_texture() {
+    for failure in ["missing", "stale", "corrupt"] {
+        let (_dir, project) = block_fixture();
+        let path = project.resolve_asset("colour").unwrap();
+        let source = Arc::new(load_texture(&path).unwrap());
+        cook(&project, "colour").unwrap();
+        assert!(attach(&project, "colour", &source));
+        assert!(cooked(&source).is_some());
+        let pack = project.root.join(filename("colour"));
+        match failure {
+            "missing" => fs::remove_file(pack).unwrap(),
+            "stale" => {
+                // Same pixels, a different encoded source digest.
+                let pixels = source
+                    .pixels
+                    .chunks_exact(4)
+                    .map(|p| format!("{} {} {} ", p[0], p[1], p[2]))
+                    .collect::<String>();
+                fs::write(&path, format!("P3 64 64 255 {pixels}")).unwrap();
+                assert_eq!(load_texture(&path).unwrap(), *source);
+            }
+            _ => {
+                let mut bytes = fs::read(&pack).unwrap();
+                let chunk = Pack::open(&project, "colour")
+                    .unwrap()
+                    .chunks()
+                    .last()
+                    .copied()
+                    .unwrap();
+                bytes[chunk.file_offset as usize] ^= 1;
+                fs::write(pack, bytes).unwrap();
+            }
+        }
+        assert!(!attach(&project, "colour", &source), "{failure}");
+        assert!(
+            cooked(&source).is_none(),
+            "{failure} left old blocks attached"
+        );
+    }
+}
+
+#[test]
+fn colour_use_in_a_declared_scene_with_a_non_json_suffix_rules_out_bc5() {
+    let (_dir, project) = block_fixture();
+    fs::write(
+        project.root.join("level.scene"),
+        r#"{"schema":1,"scene_id":"level","entities":[{"id":"plane","name":"Plane",
+            "components":{"Sprite":{"texture":"normal"}}}]}"#,
+    )
+    .unwrap();
+    let mut manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(&project.manifest).unwrap()).unwrap();
+    manifest["assets"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!({
+            "id": "level", "path": "level.scene", "kind": "scene"
+        }));
+    fs::write(&project.manifest, manifest.to_string()).unwrap();
+    let project = Project::load(&project.manifest).unwrap();
+    assert_eq!(
+        measure(&project, "normal").unwrap().unwrap().format,
+        BlockFormat::Bc7
+    );
+    cook_all(&project).unwrap();
+    assert!(matches!(
+        Pack::open(&project, "normal").unwrap().layout(),
+        Layout::Bc7 { .. }
+    ));
+}
+
+#[test]
 fn textures_without_a_usable_pack_keep_their_rgba8_pixels() {
     let (_dir, project) = block_fixture();
     let decode = |id: &str| Arc::new(load_texture(&project.resolve_asset(id).unwrap()).unwrap());

@@ -545,6 +545,22 @@ mod tests {
     }
 
     #[test]
+    fn non_file_sidecars_never_enable_the_development_opt_in() {
+        for name in [DXC_FILE, "PACKAGE.txt", "game/project.json"] {
+            let folder = Folder::new("non-file-sidecar");
+            std::fs::create_dir_all(folder.0.join(name)).unwrap();
+            let executable = folder.0.join("runtime.exe");
+            let elsewhere = folder.0.join("dxc").join(DXC_FILE);
+            let (compiler, asked) = choose_any(&executable, elsewhere.as_os_str());
+            assert!(
+                matches!(compiler, Dx12ShaderCompiler::Fxc(_)),
+                "{name}: {compiler}"
+            );
+            assert!(asked.is_empty(), "{name}: looked at {asked:?}");
+        }
+    }
+
+    #[test]
     fn a_packaged_game_ignores_the_opt_in() {
         for marker in ["PACKAGE.txt", "game/project.json"] {
             let folder = Folder::new("packaged");

@@ -332,9 +332,20 @@ mod tests {
                 "glyphs":[{"codepoint":97,"source":[0,0,1,1],"advance":1,"bearing":[0,0]}]}"#,
         );
         let face = write("a.ttf", "not a font");
+        let invalid_atlas = write(
+            "missing-glyph.font.json",
+            r#"{"schema":1,"texture":"t","lineHeight":5,"fallback":63,
+                "glyphs":[{"codepoint":97,"source":[0,0,1,1],"advance":1,"bearing":[0,0]}]}"#,
+        );
         load_mesh(&mesh).unwrap();
         load_texture(&texture).unwrap();
         super::super::load_font(&font).unwrap();
+        let error = super::super::load_font(&invalid_atlas).unwrap_err();
+        assert_eq!(error.diagnostics[0].code, "asset.font.invalid");
+        assert_eq!(
+            error.diagnostics[0].message,
+            "Font fallback glyph is missing"
+        );
         assert!(super::super::load_font_face(&face).is_err());
 
         let records = EngineApp::load_timings();
@@ -342,6 +353,7 @@ mod tests {
             ("mesh", mesh, true),
             ("texture", texture, true),
             ("font", font, true),
+            ("font", invalid_atlas, false),
             ("font", face, false),
         ] {
             let found: Vec<_> = records.iter().filter(|r| r.path == path).collect();

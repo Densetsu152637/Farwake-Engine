@@ -44,4 +44,12 @@ fn a_runtime_load_attaches_the_cooked_blocks_of_a_packaged_texture() {
         cooked(texture).is_some(),
         "the runtime loader did not attach the cooked blocks"
     );
+    let blocks = std::sync::Arc::downgrade(&cooked(texture).unwrap());
+    drop(runtime);
+    assert!(
+        blocks.upgrade().is_none(),
+        "the lookup retained the mip chain"
+    );
+    assert!(cooked(texture).is_none());
+    assert_eq!(texture.pixels, [40, 80, 120, 255].repeat(32 * 16));
 }
