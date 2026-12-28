@@ -21,6 +21,25 @@ impl OnlineService {
     ) -> Option<ClientEnvelope> {
         let parsed = ClientEnvelope::parse(payload, &self.cfg.limits);
         let id = parsed.as_ref().map_or(0, |request| request.id);
+        // A version violation closes the connection even if the request budget ran out.
+        if let Ok(request) = &parsed {
+            if matches!(request.v, LEGACY_VERSION | PROTOCOL_VERSION)
+                && *self.versions.entry(peer).or_insert(request.v) != request.v
+            {
+                self.reject(
+                    peer,
+                    id,
+                    ErrorCode::Unsupported,
+                    "protocol version changed",
+                    now,
+                );
+                return None;
+            }
+            if let Err(error) = request.validate_version() {
+                self.on_bad_message(peer, id, error, admitted, now);
+                return None;
+            }
+        }
         // A successful join reserves exactly one rollback even if its request exhausted the
         // normal budget. Every other request, including malformed input, is still charged.
         let rollback = matches!(&parsed,
@@ -37,20 +56,8 @@ impl OnlineService {
                 return None;
             }
         };
-        if matches!(request.v, LEGACY_VERSION | PROTOCOL_VERSION)
-            && *self.versions.entry(peer).or_insert(request.v) != request.v
-        {
-            self.reject(
-                peer,
-                id,
-                ErrorCode::Unsupported,
-                "protocol version changed",
-                now,
-            );
-            return None;
-        }
-        if let Err(error) = request.validate(&self.cfg.limits) {
-            self.on_bad_message(peer, id, error, admitted, now);
+        if let Err(error) = request.body.validate(&self.cfg.limits) {
+            self.on_bad_message(peer, id, ProtocolError::Invalid(error), admitted, now);
             return None;
         }
         Some(request)

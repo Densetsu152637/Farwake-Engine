@@ -225,7 +225,9 @@ data synchronously in `forget`. Otherwise the service refuses deletion with `uns
 The built-in directory implements both methods.
 
 Use unique provider names and separate destinations for `identity_file` and `sanctions_file`.
-The configuration checks both before opening the stores. Each JSON snapshot must fit in
+The configuration loader and `Accounts::open` reject overlapping stores before writing.
+When either file is new, use names that differ by more than letter case in the same directory.
+This portability check applies even on case-sensitive volumes. Each JSON snapshot must fit in
 64 MiB. A failed replacement preserves the previous file. Sanctions take effect only after
 successful publication. An existing empty sanctions file is invalid. A failed refresh keeps
 the last valid sanctions and increments `store_failures`.
@@ -390,12 +392,17 @@ the session attribute `region`, else the only configured one. With several relay
 the `region` attribute (or the server set it) to the relay it allocates on; without it `join_by_code`
 fails with `NoRelay` instead of guessing a relay the host may not use.
 
-After a failed setup or timeout the helper queues `cancel_join` for the specific join request,
+**Join failure and recovery.** Both `join_by_code` and `quick_join` check for a kick or a
+newer host epoch after `joined`, including events in the same batch. A kick returns `forbidden`
+and already releases the slot. A host change returns `stale_epoch`. The client preserves the
+notification for the caller. After a failed setup or timeout with a possible membership,
+the helper queues `cancel_join` for the specific join request,
 even if `joined` is still in flight. The ordered connection delivers this before a retry. The
 server releases only the matching latest join on this connection. If queuing fails,
 `ConnectError::CleanupRequired` includes the original request ID and any known session ID.
 Poll the client and retry `ClientBody::CancelJoin { request_id }` before joining again, or
-disconnect to release all memberships on that connection.
+disconnect to release all memberships on that connection. Treat a delayed `joined` reply
+with that request ID as part of the failed attempt.
 
 On success, consume `RelayedSession::initial_game_events` before polling the game link and read
 the online notifications in `RelayedSession::notifications`. A disconnect in the handshake batch

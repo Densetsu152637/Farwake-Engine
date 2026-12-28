@@ -3,7 +3,7 @@
 //! The calls block until done or until their timeout. Each pass calls `idle`, which an
 //! application can use to sleep, or to pump other endpoints of the same thread.
 use super::{
-    quickjoin::{QuickJoin, QuickJoinStep},
+    quickjoin::{QuickJoin, QuickJoinStep, REMOVED_MESSAGE},
     regions::{Region, udp_for},
 };
 use crate::{
@@ -56,8 +56,10 @@ pub enum ConnectError {
     Relay(RelayFailure),
     /// A transport or setup failure.
     Failed(OnlineError),
-    /// The join failed and the cancellation could not be queued. Retry `CancelJoin` on this
-    /// connection before joining again, or disconnect to release its memberships.
+    /// Either [`join_by_code`] or [`quick_join`] failed and its cancellation could not be queued.
+    /// Poll the client to drain outstanding events. Retry [`ClientBody::CancelJoin`] with the
+    /// original request ID on this connection before joining again, or disconnect to release
+    /// all its memberships. A delayed `Joined` response may still arrive for this ID.
     CleanupRequired {
         /// The original JoinSession request.
         request_id: u32,
@@ -104,12 +106,18 @@ impl From<engine_network::Error> for ConnectError {
     }
 }
 
+struct JoinAttempt {
+    request_id: u32,
+    /// Session ID and host epoch, known only after the matching Joined response.
+    joined: Option<(SessionId, u64)>,
+}
+
 struct Flow<'a, E: MessageEndpoint> {
     client: &'a mut OnlineClient<E>,
     idle: &'a mut dyn FnMut(),
     deadline: Instant,
     first_event: usize,
-    joining: Option<(u32, Option<SessionId>)>,
+    joining: Option<JoinAttempt>,
     online_closed: bool,
 }
 impl<'a, E: MessageEndpoint> Flow<'a, E> {
@@ -126,13 +134,13 @@ impl<'a, E: MessageEndpoint> Flow<'a, E> {
 
     fn finish<T>(&mut self, outcome: Result<T, ConnectError>) -> Result<T, ConnectError> {
         let Err(cause) = outcome else { return outcome };
-        if let Some((request_id, session_id)) = self.joining
+        if let Some(attempt) = self.joining.take()
             && !self.online_closed
-            && let Err(cleanup) = self.client.cancel_join(request_id)
+            && let Err(cleanup) = self.client.cancel_join(attempt.request_id)
         {
             return Err(ConnectError::CleanupRequired {
-                request_id,
-                session_id,
+                request_id: attempt.request_id,
+                session_id: attempt.joined.map(|(id, _)| id),
                 cause: Box::new(cause),
                 cleanup,
             });
@@ -152,42 +160,84 @@ impl<'a, E: MessageEndpoint> Flow<'a, E> {
         let joining = matches!(body, ClientBody::JoinSession { .. });
         let id = self.client.request(body)?;
         if joining {
-            self.joining = Some((id, None));
+            self.joining = Some(JoinAttempt {
+                request_id: id,
+                joined: None,
+            });
         }
         loop {
             if let Some(answer) = self.read_online(Some(id))? {
-                if joining {
-                    match &answer {
-                        ServerBody::Joined { session, .. } => {
-                            self.joining = Some((id, Some(session.id)))
-                        }
-                        ServerBody::Error { code, .. } if *code != ErrorCode::Internal => {
-                            self.joining = None
-                        }
-                        _ => {}
-                    }
-                }
                 return Ok(answer);
             }
             self.pause()?;
         }
     }
 
+    fn observe_reply(&mut self, id: u32, body: &ServerBody) {
+        let Some(attempt) = &mut self.joining else {
+            return;
+        };
+        if attempt.request_id != id {
+            return;
+        }
+        match body {
+            ServerBody::Joined { session, .. } => {
+                attempt.joined = Some((session.id, session.epoch));
+            }
+            ServerBody::Error { code, .. } if *code != ErrorCode::Internal => self.joining = None,
+            _ => {}
+        }
+    }
+
+    fn invalidation(&mut self, body: &ServerBody) -> Option<ConnectError> {
+        let (id, joined_epoch) = self.joining.as_ref()?.joined?;
+        match body {
+            ServerBody::Kicked { session_id } if *session_id == id => {
+                // The server already removed the member. No cancellation is owed.
+                self.joining = None;
+                Some(ConnectError::Refused {
+                    code: ErrorCode::Forbidden,
+                    message: REMOVED_MESSAGE.into(),
+                })
+            }
+            ServerBody::HostChanged {
+                session_id, epoch, ..
+            } if *session_id == id && *epoch > joined_epoch => Some(ConnectError::Refused {
+                code: ErrorCode::StaleEpoch,
+                message: "host changed during join".into(),
+            }),
+            _ => None,
+        }
+    }
+
     fn read_online(&mut self, wanted: Option<u32>) -> Result<Option<ServerBody>, ConnectError> {
         let mut answer = None;
         let mut closed = None;
+        let mut invalidated = None;
         for event in self.client.poll_flow()? {
             if let ClientEvent::Disconnected(reason) = &event {
                 closed = Some(reason.clone());
             }
+            if let ClientEvent::Notification(body) = &event
+                && let Some(error) = self.invalidation(body)
+            {
+                invalidated = Some(error);
+            }
             match event {
-                ClientEvent::Response { id, body } if Some(id) == wanted => answer = Some(body),
+                ClientEvent::Response { id, body } if Some(id) == wanted => {
+                    // Subsequent notifications can invalidate this reply in the same batch.
+                    self.observe_reply(id, &body);
+                    answer = Some(body);
+                }
                 other => self.client.defer(other),
             }
         }
         if let Some(reason) = closed {
             self.online_closed = true;
             return Err(ConnectError::Disconnected(reason));
+        }
+        if let Some(error) = invalidated {
+            return Err(error);
         }
         Ok(answer)
     }
@@ -317,7 +367,8 @@ fn relay_for<'a>(
 /// # Errors
 ///
 /// The [`ConnectError`] of the step that failed; unknown and expired codes are
-/// [`ConnectError::Refused`] with `NotFound` and `Expired`.
+/// [`ConnectError::Refused`] with `NotFound` and `Expired`. See [`ConnectError::CleanupRequired`]
+/// for recovery when a cancellation cannot be queued.
 pub fn join_by_code<E: MessageEndpoint>(
     client: &mut OnlineClient<E>,
     options: JoinOptions<'_>,
@@ -385,7 +436,10 @@ fn open_relayed_session<E: MessageEndpoint>(
 ///
 /// # Errors
 ///
-/// [`ConnectError::Refused`], [`ConnectError::Disconnected`] or [`ConnectError::Timeout`].
+/// [`ConnectError::Refused`] for a refusal, a kick after joining or a newer host epoch,
+/// [`ConnectError::Disconnected`] on connection loss, [`ConnectError::Timeout`] at the
+/// deadline or [`ConnectError::Failed`] for transport or setup errors.
+/// See [`ConnectError::CleanupRequired`] for recovery if cancellation cannot be queued.
 pub fn quick_join<E: MessageEndpoint>(
     client: &mut OnlineClient<E>,
     filter: SessionFilter,

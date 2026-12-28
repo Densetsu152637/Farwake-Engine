@@ -2,12 +2,55 @@
 use crate::private_file::{self, Publish};
 use serde::{Serialize, de::DeserializeOwned};
 use std::{
+    fs,
     io::{self, Read, Write},
-    path::Path,
+    path::{Path, PathBuf},
 };
 
 /// Largest file read back.
 pub(super) const MAX_STORE_BYTES: usize = 64 * 1024 * 1024;
+
+fn destination(path: &Path) -> io::Result<PathBuf> {
+    if path.try_exists()? {
+        return fs::canonicalize(path);
+    }
+    // An unresolved link must not silently become a new store.
+    match fs::symlink_metadata(path) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+        Err(error) => return Err(error),
+        Ok(_) => return Err(io::ErrorKind::InvalidInput.into()),
+    }
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let file = path.file_name().ok_or(io::ErrorKind::InvalidInput)?;
+    Ok(fs::canonicalize(parent)?.join(file))
+}
+
+/// Both configuration and embedded callers check before publishing either file.
+pub(crate) fn distinct_store_paths(identity: &Path, sanctions: &Path) -> io::Result<bool> {
+    if identity.try_exists()? && sanctions.try_exists()? {
+        return same_file::is_same_file(identity, sanctions).map(|same| !same);
+    }
+    let a = destination(identity)?;
+    let b = destination(sanctions)?;
+    // Case sensitivity depends on the mounted volume. Reject case-only differences
+    // for new stores in the same directory, including aliases of that directory.
+    let name = |path: &Path| {
+        path.file_name()
+            .map(|file| file.to_string_lossy().to_lowercase())
+    };
+    if name(&a) != name(&b) {
+        return Ok(true);
+    }
+    let parent_a = a.parent().ok_or(io::ErrorKind::InvalidInput)?;
+    let parent_b = b.parent().ok_or(io::ErrorKind::InvalidInput)?;
+    if parent_a == parent_b {
+        return Ok(false);
+    }
+    same_file::is_same_file(parent_a, parent_b).map(|same| !same)
+}
 
 /// The file's bytes, or `None` if it does not exist.
 pub(super) fn read(path: &Path) -> io::Result<Option<Vec<u8>>> {

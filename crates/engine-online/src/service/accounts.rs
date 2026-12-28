@@ -116,8 +116,9 @@ impl Accounts {
     ///
     /// # Errors
     ///
-    /// The I/O error, `InvalidData` for a file that is not an identity file or `Other` if the
-    /// random generator fails.
+    /// `InvalidInput` for duplicate providers or overlapping stores. If either store is new,
+    /// names differing only by case in the same directory count as overlapping. Other errors
+    /// include I/O failures, `InvalidData` for invalid JSON and `Other` if randomness fails.
     pub fn open(
         policy: SignInPolicy,
         path: Option<PathBuf>,
@@ -132,6 +133,14 @@ impl Accounts {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::InvalidInput,
                 "duplicate provider name",
+            ));
+        }
+        if let (Some(identity), Some(sanctions_path)) = (path.as_deref(), sanctions.file_path())
+            && !storage::distinct_store_paths(identity, sanctions_path)?
+        {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "identity and sanctions stores must be distinct",
             ));
         }
         let mut file = IdentityFile::default();
