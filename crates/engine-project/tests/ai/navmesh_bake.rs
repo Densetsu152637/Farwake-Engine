@@ -216,22 +216,24 @@ fn modifier_volumes_change_the_area_and_exclude_geometry() {
 
 #[test]
 fn scene_geometry_over_each_bake_limit_is_a_typed_error() {
-    let field = |side: usize| {
-        body(
-            "field",
-            [0.; 3],
-            json!({"shape":"heightfield","heights":vec![0.0; side * side],
-                "heightfield_rows":side,"heightfield_columns":side,"heightfield_scale":[10,1,10]}),
-        )
+    // Scene components hold at most 64 KiB, so several bodies add up to each limit.
+    let bodies = |count: usize, data: Value| {
+        (0..count)
+            .map(|i| body(&format!("body-{i}"), [0.; 3], data.clone()))
+            .collect::<Vec<_>>()
     };
     let code = |result: Result<NavMeshDocument>| result.unwrap_err().diagnostics[0].code.clone();
-    // 90,000 samples exceed the vertex limit; 150 x 150 only the triangle limit.
+    // 11 x 6,000 vertices exceed the vertex limit with only 11 triangles.
+    let cloud = json!({"shape":"trimesh","vertices":vec![[0, 0, 0]; 6000],"indices":[[0,1,2]]});
     assert_eq!(
-        code(collect(vec![field(300)], settings())),
+        code(collect(bodies(11, cloud), settings())),
         "navigation.capacity"
     );
+    // 2 x 19,602 triangles exceed the triangle limit with only 20,000 vertices.
+    let field = json!({"shape":"heightfield","heights":vec![0; 10_000],
+        "heightfield_rows":100,"heightfield_columns":100,"heightfield_scale":[10,1,10]});
     assert_eq!(
-        code(collect(vec![field(150)], settings())),
+        code(collect(bodies(2, field), settings())),
         "navigation.capacity"
     );
     let dir = project(vec![floor()]);
