@@ -73,9 +73,10 @@ not depend on `engine-acoustics`.
 
 Noises come from:
 
-- the **`perception.noise` event** (targeted at or sourced from the noisy entity;
-  payload `{loudness (default 1), range (default 20), position?, team?}`; the position
-  defaults to the source's world position);
+- the **`perception.noise` event** with payload
+  `{loudness (default 1), range (default 20), position?, team?}`. The source identifies
+  the noisy entity, or the target if no source is set. Omitting `position` uses that
+  entity's position at delivery.
 - the **native** `report_noise(world, source, position, loudness, range)`;
 - the **`engine.PerceptionNoise`** component: a noise at the entity's position every
   `interval` seconds (0 = every tick), the first one on the first tick.
@@ -88,7 +89,9 @@ A noise's team is that of the source's `engine.PerceptionStimulus` (payload `tea
 The victim learns who hurt it and where the instigator was. Reported with the native
 `report_damage(world, victim, instigator, amount)` or the **`perception.damage`** event
 (target = victim, source = instigator, payload `{amount?, position?}`). A sensor needs a
-`damage` object to react. Strength is always 1.
+`damage` object to react. Strength is always 1. Perception uses the instigator's
+position at delivery when available, then the event's `position`, then the victim's
+position.
 
 ### Teams
 
@@ -154,8 +157,13 @@ validated when the project loads (`perception.value.invalid`, at most one settin
 
 Use this position directly as a query target or navigation goal. A change of
 floating origin keeps the last known point fixed, including while the target is
-out of sight. Native perception records and events use the local frame of the
-perception update. Report noises in the current local frame.
+out of sight. Native perception records and events emitted by the service use
+the local frame of the perception update.
+
+Report noises and supply explicit `position` values in `perception.noise` and
+`perception.damage` in the local frame at emission. If the origin shifts before
+delivery, perception converts each point to the new local frame. Other event
+consumers still receive the original payload.
 
 Project validation checks that the entity has such an agent and that its graph declares
 each key with that type (`perception.blackboard.agent`, `perception.blackboard.invalid`).

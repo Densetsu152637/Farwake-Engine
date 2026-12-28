@@ -1,5 +1,5 @@
 //! Bounded next-tick event delivery. Callbacks never recursively dispatch.
-use crate::{Error, Result};
+use crate::{Error, Result, runtime::WorldOrigin};
 use bevy_ecs::prelude::*;
 use engine_core::EngineApp;
 use serde::{Deserialize, Serialize};
@@ -38,7 +38,7 @@ pub struct EventRecord {
 pub fn records(world: &World) -> Vec<EventRecord> {
     world
         .get_resource::<DeliveredRecords>()
-        .map_or_else(Vec::new, |r| r.0.to_vec())
+        .map_or_else(Vec::new, |r| r.records.to_vec())
 }
 /// Events that were delivered.
 #[doc(hidden)]
@@ -48,7 +48,10 @@ pub fn delivered_records(world: &World) -> &[EventRecord] {
         .map_or(&[], |r| r.0.as_ref())
 }
 #[derive(Resource, Default)]
-struct DeliveredRecords(Arc<[EventRecord]>);
+struct DeliveredRecords {
+    records: Arc<[EventRecord]>,
+    origins: Vec<WorldOrigin>,
+}
 /// Last dispatch survives scene replacement until the next (including empty)
 /// dispatch, so hosts can observe deliveries made before a transition.
 #[derive(Resource, Default)]
@@ -107,7 +110,7 @@ impl Default for EventLimits {
 }
 #[derive(Resource, Default)]
 pub(crate) struct EventQueue {
-    pending: VecDeque<EngineEvent>,
+    pending: VecDeque<(EngineEvent, WorldOrigin)>,
 }
 /// Accepted, targeted 3D contact transitions awaiting ordinary next-tick delivery.
 /// Audio observes a snapshot after physics writes poses; this does not drain the queue.
@@ -117,6 +120,7 @@ pub fn pending_audio_contacts(world: &World) -> Vec<(Entity, String)> {
         .get_resource::<EventQueue>()
         .into_iter()
         .flat_map(|queue| &queue.pending)
+        .map(|(event, _)| event)
         .filter(|event| {
             matches!(
                 event.name.as_str(),
@@ -129,6 +133,29 @@ pub fn pending_audio_contacts(world: &World) -> Vec<(Entity, String)> {
 /// Events dispatched this tick, available to ordinary ECS systems.
 #[derive(Resource, Default)]
 pub struct DeliveredEvents(pub Vec<EngineEvent>);
+
+fn current_origin(world: &World) -> WorldOrigin {
+    world
+        .get_resource::<WorldOrigin>()
+        .copied()
+        .unwrap_or_default()
+}
+
+/// Pairs this tick's deliveries with their origin at emission. Events supplied
+/// directly through `DeliveredEvents` without a dispatch use the current frame.
+#[doc(hidden)]
+pub fn delivered_with_origins(world: &World) -> impl Iterator<Item = (&EngineEvent, WorldOrigin)> {
+    let origins = world
+        .get_resource::<DeliveredRecords>()
+        .into_iter()
+        .flat_map(|dispatch| dispatch.origins.iter().copied());
+    world
+        .get_resource::<DeliveredEvents>()
+        .into_iter()
+        .flat_map(|events| &events.0)
+        .zip(origins.chain(std::iter::repeat(current_origin(world))))
+}
+
 /// A native event handler: the world, the entity and the event.
 pub type EventHandler = fn(&mut World, Entity, &EngineEvent) -> Result<()>;
 /// The registered event handlers.
@@ -195,7 +222,11 @@ pub fn emit_events(world: &mut World, events: Vec<EngineEvent>) -> Result<()> {
         if !world.contains_resource::<EventQueue>() {
             world.insert_resource(EventQueue::default());
         }
-        world.resource_mut::<EventQueue>().pending.extend(events);
+        let origin = current_origin(world);
+        world
+            .resource_mut::<EventQueue>()
+            .pending
+            .extend(events.into_iter().map(|event| (event, origin)));
     }
     Ok(())
 }
@@ -232,12 +263,15 @@ pub fn take_events(world: &mut World) -> Vec<EngineEvent> {
         .get_resource_mut::<EventQueue>()
         .map(|mut q| q.pending.drain(..).collect())
         .unwrap_or_default();
-    let events: Vec<_> = events
+    let (events, origins): (Vec<_>, Vec<_>) = events
         .into_iter()
-        .filter(|e| e.target.is_none_or(|t| world.get_entity(t).is_ok()))
-        .collect();
+        .filter(|(event, _)| event.target.is_none_or(|t| world.get_entity(t).is_ok()))
+        .unzip();
     let records: Arc<[EventRecord]> = capture_records(world, &events).into();
-    world.insert_resource(DeliveredRecords(records.clone()));
+    world.insert_resource(DeliveredRecords {
+        records: records.clone(),
+        origins,
+    });
     world.insert_resource(LastDispatchRecords(records));
     world.insert_resource(DeliveredEvents(events.clone()));
     events
