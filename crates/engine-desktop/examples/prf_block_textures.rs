@@ -1,52 +1,61 @@
-//! Texture memory, upload bytes and image error of the block-compressed
-//! textures of one scene's project, against their RGBA8 form.
+//! Compare packed, tight all-mip and eager texture payloads without writing files.
 //!
 //! `cargo run --release --locked -p engine-desktop --example prf_block_textures -- <project.json>`
-//!
-//! Compresses in memory as packaging does; nothing is written. Image error is of
-//! the base level over the channels the format keeps, in 8-bit steps.
 
 use engine_project::Project;
-use engine_project::content::graphics::measure;
+use engine_project::content::graphics::measure_all;
+
+fn print_payloads(name: &str, bytes: [u64; 7]) {
+    let [
+        rgba_pack,
+        extra_blocks,
+        rgba_mips,
+        selected_mips,
+        rgba,
+        bc7,
+        bc_lit,
+    ] = bytes;
+    println!("{name}  padded pack RGBA8 {rgba_pack} B + extra blocks {extra_blocks} B");
+    println!("  tight all mips  RGBA8 {rgba_mips} B, blocks where available {selected_mips} B");
+    println!(
+        "  eager  BC off {rgba} B, full-channel bindings {bc7} B, built-in normals {bc_lit} B"
+    );
+}
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let manifest = std::env::args()
+    let manifest = std::env::args_os()
         .nth(1)
         .ok_or("usage: prf_block_textures <project.json>")?;
     let project = Project::load(manifest)?;
-    let mut totals = [0_u64; 4];
-    for asset in project.assets.values().filter(|a| a.kind == "texture") {
-        let Some(report) = measure(&project, &asset.id)? else {
-            println!(
-                "{}: stays RGBA8 (a side is not a multiple of four)",
-                asset.id
-            );
-            continue;
-        };
+    let mut totals = [0_u64; 7];
+    println!("Each eager scenario counts one upload per declared texture. The last two enable BC.");
+    for row in measure_all(&project)? {
         let values = [
-            report.rgba8_memory,
-            report.block_memory,
-            report.rgba8_upload,
-            report.block_upload,
+            row.rgba8_pack,
+            row.blocks.map_or(0, |blocks| blocks.block_upload),
+            row.rgba8_mips,
+            row.blocks
+                .map_or(row.rgba8_mips, |blocks| blocks.block_memory),
+            row.eager_bytes(false, false),
+            row.eager_bytes(true, false),
+            row.eager_bytes(true, true),
         ];
-        println!(
-            "{}: {:?}, memory {} -> {} B, upload {} -> {} B, RMSE {:.3}, max error {}",
-            asset.id,
-            report.format,
-            values[0],
-            values[1],
-            values[2],
-            values[3],
-            report.rmse,
-            report.max_error
-        );
+        print_payloads(&row.id, values);
+        if let Some(blocks) = row.blocks {
+            println!(
+                "  {:?} base, {} retained channels  RMSE {:.3}, maximum error {} (8-bit steps)",
+                blocks.format,
+                blocks.format.channels(),
+                blocks.rmse,
+                blocks.max_error
+            );
+        } else {
+            println!("  RGBA8 only");
+        }
         for (total, value) in totals.iter_mut().zip(values) {
             *total += value;
         }
     }
-    println!(
-        "total: memory {} -> {} B, upload {} -> {} B",
-        totals[0], totals[1], totals[2], totals[3]
-    );
+    print_payloads("total", totals);
     Ok(())
 }

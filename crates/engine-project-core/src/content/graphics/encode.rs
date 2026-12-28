@@ -12,7 +12,7 @@ use std::io::Write;
 /// # Errors
 /// Those of [`cook`].
 pub fn cook_all(project: &Project) -> Result<()> {
-    let normals = usage::normal_only(project)?;
+    let normals = usage::normal_only(project);
     for asset in project.assets.values() {
         if matches!(asset.kind.as_str(), "mesh" | "texture") {
             cook_one(project, &asset.id, normals.contains(&asset.id))?;
@@ -34,7 +34,7 @@ pub fn cook_all(project: &Project) -> Result<()> {
 /// # Errors
 /// Propagates resolution, decode and I/O errors. Existing files are never replaced.
 pub fn cook(project: &Project, id: &str) -> Result<()> {
-    let normal = source(project, id)?.1 == "texture" && usage::normal_only(project)?.contains(id);
+    let normal = source(project, id)?.1 == "texture" && usage::normal_only(project).contains(id);
     cook_one(project, id, normal)
 }
 

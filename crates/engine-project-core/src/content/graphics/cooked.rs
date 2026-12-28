@@ -1,6 +1,6 @@
 //! The cooked blocks of loaded textures, and what they save.
 
-use super::{BlockFormat, Layout, Pack, Stream, WINDOW, block, encode, filename, usage};
+use super::{BlockFormat, Layout, Pack, Stream, WINDOW, filename};
 use crate::content::{Texture, load_texture, loaders};
 use crate::{Project, Result};
 use std::collections::HashMap;
@@ -186,84 +186,6 @@ fn read(
         format,
         size,
         levels,
-    }))
-}
-
-/// One cooked texture against its RGBA8 form, both with a full mip chain.
-#[derive(Clone, Copy, Debug)]
-pub struct Measurement {
-    /// Format that packaging cooks this texture to.
-    pub format: BlockFormat,
-    /// GPU texel bytes of the RGBA8 chain.
-    pub rgba8_memory: u64,
-    /// GPU texel bytes of the block chain.
-    pub block_memory: u64,
-    /// Bytes of the RGBA8 ranges of the pack, with row padding.
-    pub rgba8_upload: u64,
-    /// Bytes of the block ranges of the pack, with row padding.
-    pub block_upload: u64,
-    /// Root mean square error of the base level over the kept channels, 0..=255.
-    pub rmse: f64,
-    /// Largest error of one kept channel of the base level.
-    pub max_error: u8,
-}
-
-/// Compress the texture `id` in memory as packaging would and compare it with its
-/// source. Returns None for a texture that stays RGBA8 (a side that is not a
-/// multiple of four).
-///
-/// # Errors
-/// Propagates resolution, decode and project scan errors.
-pub fn measure(project: &Project, id: &str) -> Result<Option<Measurement>> {
-    let source = load_texture(&project.resolve_asset_kind(id, &["texture"])?)?;
-    let normals = usage::normal_only(project)?;
-    let layout = encode::texture_layout(&source, normals.contains(id));
-    let format = match layout {
-        Layout::Bc7 { .. } => BlockFormat::Bc7,
-        Layout::Bc5 { .. } => BlockFormat::Bc5,
-        Layout::Rgba8 { .. } | Layout::Mesh { .. } => return Ok(None),
-    };
-    let (mut rgba8_upload, mut block_upload) = (0, 0);
-    for chunk in layout.chunks() {
-        match chunk.stream {
-            Stream::Block { .. } => block_upload += u64::from(chunk.bytes),
-            _ => rgba8_upload += u64::from(chunk.bytes),
-        }
-    }
-    let (mut rgba8_memory, mut block_memory) = (0, 0);
-    for level in 0..=source.width.max(source.height).ilog2() {
-        let size = [
-            (source.width >> level).max(1),
-            (source.height >> level).max(1),
-        ];
-        rgba8_memory += u64::from(size[0]) * u64::from(size[1]) * 4;
-        block_memory += u64::from(size[0].div_ceil(4)) * u64::from(size[1].div_ceil(4)) * 16;
-    }
-    let blocks = block::encode(format, [source.width, source.height], &source.pixels);
-    let decoded = block::decode_base(format, &source, &blocks);
-    let (mut squares, mut count, mut max_error) = (0_u64, 0_u64, 0_u8);
-    for (a, b) in source
-        .pixels
-        .as_chunks::<4>()
-        .0
-        .iter()
-        .zip(decoded.as_chunks::<4>().0)
-    {
-        for channel in 0..format.channels() {
-            let error = a[channel].abs_diff(b[channel]);
-            squares += u64::from(error) * u64::from(error);
-            count += 1;
-            max_error = max_error.max(error);
-        }
-    }
-    Ok(Some(Measurement {
-        format,
-        rgba8_memory,
-        block_memory,
-        rgba8_upload,
-        block_upload,
-        rmse: (squares as f64 / count as f64).sqrt(),
-        max_error,
     }))
 }
 

@@ -219,6 +219,57 @@ fn cooked_block_textures_report_memory_upload_bytes_and_bounded_image_error() {
 }
 
 #[test]
+fn batch_measurement_separates_padded_ranges_from_tight_eager_payloads() {
+    let (_dir, project) = block_fixture();
+    // Repurpose the shared fixture's third texture as an RGBA8-only image.
+    image::RgbaImage::new(7, 5)
+        .save(project.resolve_asset("shared").unwrap())
+        .unwrap();
+    let rows = measure_all(&project).unwrap();
+    assert_eq!(rows.len(), 3);
+    let odd = rows.iter().find(|row| row.id == "shared").unwrap();
+    assert!(odd.blocks.is_none());
+    assert_eq!(
+        [odd.rgba8_base, odd.rgba8_mips, odd.rgba8_pack],
+        [140, 168, 2048]
+    );
+    assert_eq!(odd.eager_bytes(false, false), 140);
+    assert_eq!(odd.eager_bytes(true, true), 140);
+    assert_eq!(rows.iter().map(|row| row.rgba8_pack).sum::<u64>(), 67_072);
+    assert_eq!(
+        rows.iter()
+            .filter_map(|row| row.blocks)
+            .map(|b| b.block_upload)
+            .sum::<u64>(),
+        16_896
+    );
+    let total = |bc, lit| rows.iter().map(|row| row.eager_bytes(bc, lit)).sum::<u64>();
+    assert_eq!(total(false, true), 32_908);
+    assert_eq!(total(true, false), 22_012);
+    assert_eq!(total(true, true), 11_116);
+
+    cook_all(&project).unwrap();
+    for row in rows {
+        let (texture, _guard) = load_for_render(&project, &row.id).unwrap();
+        assert_eq!(row.rgba8_base, texture.pixels.len() as u64);
+        let queued = cooked(&texture).map_or(row.rgba8_base, |mips| {
+            mips.levels.iter().map(|level| level.len() as u64).sum()
+        });
+        assert_eq!(row.eager_bytes(true, true), queued);
+        let packed = Pack::open(&project, &row.id).unwrap();
+        let actual: u64 = packed
+            .chunks()
+            .iter()
+            .map(|chunk| u64::from(chunk.bytes))
+            .sum();
+        assert_eq!(
+            actual,
+            row.rgba8_pack + row.blocks.map_or(0, |b| b.block_upload)
+        );
+    }
+}
+
+#[test]
 fn packaging_cooks_bc5_only_for_textures_used_solely_as_normal_maps() {
     let (_dir, project) = block_fixture();
     cook_all(&project).unwrap();
@@ -247,7 +298,15 @@ fn packaging_cooks_bc5_only_for_textures_used_solely_as_normal_maps() {
 
 #[test]
 fn render_load_checks_a_single_decode_and_propagates_source_errors() {
-    let (_dir, project) = block_fixture();
+    let (_dir, mut project) = block_fixture();
+    // Project validation may already have timed the original file while a
+    // different test enabled the process-wide recorder. Use a fresh path.
+    fs::rename(
+        project.resolve_asset("colour").unwrap(),
+        project.root.join("fresh.png"),
+    )
+    .unwrap();
+    project.assets.get_mut("colour").unwrap().path = "fresh.png".into();
     let path = project.resolve_asset("colour").unwrap();
     cook(&project, "colour").unwrap();
     engine_core::EngineApp::set_load_timing(true);

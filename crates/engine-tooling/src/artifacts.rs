@@ -408,15 +408,10 @@ pub(crate) fn copy_tree(source: &Path, destination: &Path) -> Result<()> {
     for entry in fs::read_dir(source)? {
         let entry = entry?;
         let name = entry.file_name();
-        let kind = entry.file_type()?;
-        if [
-            ".git", "target", "build", "dist", "release", ".derived", "saves", "logs",
-        ]
-        .iter()
-        .any(|skip| name == *skip)
-        {
+        if engine_project::content::graphics::excluded_from_package(&name) {
             continue;
         }
+        let kind = entry.file_type()?;
         if is_link(&entry.path().symlink_metadata()?) {
             return Err(Error::new(
                 "tooling.path",
