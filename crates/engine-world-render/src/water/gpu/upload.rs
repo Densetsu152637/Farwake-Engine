@@ -186,7 +186,7 @@ pub(super) fn sync_interaction(
 
 /// Uploads the ocean frame when it changed (recreating the textures when its resolution
 /// changed); returns the number of uploads.
-fn sync_ocean(gpu: &GpuContext, body: &mut GpuBody, frame: &OceanFrame) -> u64 {
+fn sync_ocean(gpu: &GpuContext, body: &mut GpuBody, frame: &OceanFrame, ribbon: bool) -> u64 {
     let n = frame.resolution();
     let key = frame.time().to_bits() as usize + 1;
     let size = [n as u32; 2];
@@ -212,7 +212,18 @@ fn sync_ocean(gpu: &GpuContext, body: &mut GpuBody, frame: &OceanFrame) -> u64 {
     if ocean.3 == key {
         return 0;
     }
-    let (displacement, normal) = frame.gpu_textures();
+    // A river solves the inverse wave map at fixed ribbon positions. The two
+    // existing RGBA textures fit all eight independent terms of an OceanTexel.
+    // Keep this order in sync with river_at in water.wgsl.
+    let (displacement, normal) = if ribbon {
+        frame
+            .texels()
+            .iter()
+            .map(|t| ([t.dx, t.h, t.dz, t.dxz], [t.hx, t.hz, t.dxx, t.dzz]))
+            .unzip()
+    } else {
+        frame.gpu_textures()
+    };
     upload(gpu, &ocean.1, size, 16, bytemuck::cast_slice(&displacement));
     upload(gpu, &ocean.2, size, 16, bytemuck::cast_slice(&normal));
     ocean.3 = key;
@@ -308,7 +319,8 @@ fn water_uniform(item: &WaterRenderItem, shore: bool) -> WaterUniform {
 fn refresh(gpu: &GpuContext, body: &mut GpuBody, item: &WaterRenderItem) -> u64 {
     let mut uploads = 0;
     if let Waves::Ocean(frame) = &item.surface.waves {
-        uploads += sync_ocean(gpu, body, frame);
+        let ribbon = matches!(item.surface.shape, WaterShape::River(_));
+        uploads += sync_ocean(gpu, body, frame, ribbon);
     } else {
         body.ocean = None;
     }
