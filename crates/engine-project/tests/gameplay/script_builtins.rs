@@ -211,6 +211,26 @@ fn nameless() -> Vec<BuiltinDecl> {
     vec![BuiltinDecl::new("", FnSig::new(&[], None)).ungated()]
 }
 
+/// `InBody` is reserved for the engine's own built-ins, but the public field can hold it.
+fn in_body_writer() -> Vec<BuiltinDecl> {
+    let mut declaration = BuiltinDecl::new(
+        "engine.probe_body_writer",
+        FnSig::new(&[], None).effects(Effects::WRITE_SELF),
+    );
+    declaration.capability = Some(BuiltinCapability::InBody);
+    vec![declaration]
+}
+
+fn empty_grant() -> Vec<BuiltinDecl> {
+    vec![
+        BuiltinDecl::new(
+            "engine.probe_empty_grant",
+            FnSig::new(&[], None).effects(Effects::WRITE_SELF),
+        )
+        .requires(""),
+    ]
+}
+
 #[test]
 fn a_module_declaration_without_a_fitting_capability_is_refused() {
     let dir = tempfile::tempdir().unwrap();
@@ -225,7 +245,13 @@ fn a_module_declaration_without_a_fitting_capability_is_refused() {
             .to_string(),
     )
     .unwrap();
-    for module in [unmarked, ungated_writer, nameless] {
+    for module in [
+        unmarked,
+        ungated_writer,
+        nameless,
+        in_body_writer,
+        empty_grant,
+    ] {
         let _declared = probe::declare(module);
         let error = builtin_declarations().unwrap_err();
         assert_eq!(code_of(&error), "script.function.invalid");
