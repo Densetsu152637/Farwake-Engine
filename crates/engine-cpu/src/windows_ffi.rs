@@ -4,14 +4,20 @@
 //! restrict, hint and time pool threads from another thread. `gdt-cpus` covers
 //! topology and pinning but exposes none of these reliably (its thread-affinity read
 //! fails with `STATUS_INFO_LENGTH_MISMATCH` on Windows 11) and only for the caller.
+//! Besides that it holds [`pipe_bytes_available`], which the standard library lacks.
 #![allow(unsafe_code)]
 
 use crate::topology::CoreSet;
-use std::{io, time::Duration};
+use std::{
+    io,
+    os::windows::io::{AsRawHandle, BorrowedHandle},
+    time::Duration,
+};
 use windows_sys::Win32::{
     Foundation::{CloseHandle, DUPLICATE_SAME_ACCESS, DuplicateHandle, FILETIME, HANDLE},
     System::{
         Kernel::PROCESSOR_NUMBER,
+        Pipes::PeekNamedPipe,
         SystemInformation::{
             GROUP_AFFINITY, GetSystemCpuSetInformation, SYSTEM_CPU_SET_INFORMATION,
         },
@@ -22,6 +28,28 @@ use windows_sys::Win32::{
         },
     },
 };
+
+/// How many bytes wait in the pipe `pipe`: a read of at most that many does not block.
+pub(crate) fn pipe_bytes_available(pipe: BorrowedHandle<'_>) -> io::Result<u32> {
+    let mut available = 0;
+    // SAFETY: the borrow keeps the handle open for the call; no buffer is passed, so the null
+    // pointers and the zero size are allowed; `available` is a writable local. A handle that is
+    // no pipe makes the call fail.
+    let ok = unsafe {
+        PeekNamedPipe(
+            pipe.as_raw_handle(),
+            std::ptr::null_mut(),
+            0,
+            std::ptr::null_mut(),
+            &mut available,
+            std::ptr::null_mut(),
+        )
+    };
+    if ok == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(available)
+}
 
 /// An owned real handle to one thread (duplicated from the thread's pseudo-handle),
 /// valid from any thread until dropped; it keeps the thread object, not the thread,

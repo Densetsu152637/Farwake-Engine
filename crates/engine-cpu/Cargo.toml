@@ -23,9 +23,10 @@ gdt-cpus = { version = "=0.2606.1", default-features = false }
 [target.'cfg(windows)'.dependencies]
 # Process affinity mask (GetProcessAffinityMask, GetProcessGroupAffinity), the calling
 # thread's selected CPU Sets, and cross-thread restriction, ideal-processor hints and CPU
-# times for the adaptive controller: the one audited FFI module, src/windows_ffi.rs.
+# times for the adaptive controller, and the bytes waiting in a pipe (src/stdin.rs): the one
+# audited FFI module, src/windows_ffi.rs.
 # Same pin as engine-editor and engine-xr.
-windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_System_Kernel", "Win32_System_SystemInformation", "Win32_System_Threading"] }
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_System_Kernel", "Win32_System_Pipes", "Win32_System_SystemInformation", "Win32_System_Threading"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # sched_setaffinity on another thread's id (the adaptive controller); safe API, no
@@ -39,7 +40,7 @@ bevy_ecs.workspace = true
 serde_json = "1"
 
 # Audited FFI crate (docs/coding-standards.md, Unsafe code): `unsafe` is denied
-# crate-wide and allowed only in the Windows process-affinity module.
+# crate-wide and allowed only in the Windows FFI module.
 [lints.rust]
 unsafe_code = "deny"
 unsafe_op_in_unsafe_fn = "deny"

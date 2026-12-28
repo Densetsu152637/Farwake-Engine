@@ -356,7 +356,7 @@ pub fn emit(kind: &str, body: Value) -> Result<(), ChannelError> {
 pub(crate) fn service(nonce: Option<OsString>, launched: bool) -> Option<Service> {
     let nonce = Nonce::parse(nonce?.to_str()?).filter(|_| launched)?;
     let handlers = std::mem::take(&mut *REGISTERED.lock().unwrap_or_else(PoisonError::into_inner));
-    let streams: Streams = (Box::new(std::io::stdin()), Box::new(std::io::stdout()));
+    let streams: Streams = (engine_cpu::idle_stdin(), Box::new(std::io::stdout()));
     Some(Service {
         nonce,
         streams: Some(streams),
@@ -372,7 +372,8 @@ struct Open {
 }
 
 /// The game side as a host service. It opens before the first tick, after the graphics and audio
-/// devices exist: on Windows a pending read of standard input can stall their start.
+/// devices exist. It reads standard input through [`engine_cpu::idle_stdin`]: on Windows a pending
+/// read would stall whatever else uses the inherited handle, such as a program the game starts.
 pub(crate) struct Service {
     nonce: Nonce,
     streams: Option<Streams>,
