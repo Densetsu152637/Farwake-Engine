@@ -36,6 +36,8 @@ body, a trimesh/heightfield/compound shape, both a 2D and a 3D controller, or a
 `NavigationAgent` on the same entity. Navigation writes `Transform` positions directly and
 would fight the controller; feed its direction into `desired_velocity` from a script instead.
 
+A navmesh-routed `NavigationAgent` may share an entity with a `CharacterController3D`: navigation then writes `desired_velocity` instead of the `Transform`. Authored `waypoints` and 2D controllers are still rejected.
+
 ```json
 {"engine.PhysicsBody3D":{"version":1,"data":{"motion":"kinematic","shape":"capsule","half_height":0.5,"radius":0.3}},
  "engine.CharacterController3D":{"version":1,"data":{
