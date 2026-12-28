@@ -1,4 +1,5 @@
 use crate::*;
+use std::collections::{BTreeMap, BTreeSet};
 
 fn floor(input: &mut BakeInput, min: [f32; 2], max: [f32; 2]) {
     let n = input.vertices.len() as u32;
@@ -217,6 +218,31 @@ fn a_star_respects_the_rounded_cost_of_a_long_detour() {
     with_area(&mut input, area(1, 1., true), [1., 1.], [100., 2.]);
     with_area(&mut input, area(2, 0.051, false), [99., 0.], [100., 1.]);
     let mesh = bake(&input).unwrap();
+    // Both corridors must be intact across the floor's shared diagonal.
+    assert_eq!(mesh.polygon_count(), 101 * 3);
+    let cells: BTreeMap<_, _> = mesh.polygons.iter().map(|p| (p.cell, p)).collect();
+    for x in 0..101 {
+        for z in 0..3 {
+            let cell = [x, z];
+            let polygon = cells[&cell];
+            let area = match cell {
+                [1..=99, 1] => 1,
+                [99, 0] => 2,
+                _ => DEFAULT_AREA,
+            };
+            assert_eq!(polygon.area, area, "{cell:?}");
+            let links: BTreeSet<_> = polygon
+                .links
+                .iter()
+                .map(|&i| mesh.polygons[i].cell)
+                .collect();
+            let neighbors: BTreeSet<_> = [[x - 1, z], [x + 1, z], [x, z - 1], [x, z + 1]]
+                .into_iter()
+                .filter(|p| cells.contains_key(p))
+                .collect();
+            assert_eq!(links, neighbors, "{cell:?}");
+        }
+    }
     let path = mesh
         .find_route([0.5, 0., 0.5], [100.5, 0., 0.5], query(), None)
         .unwrap();
