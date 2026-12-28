@@ -181,3 +181,45 @@ fn a_text_script_sets_hand_foot_hint_and_gaze_goals_through_component_set() {
         (Vec3::new(3., 1.7, 3.) - position(&runtime, "head")).normalize(),
     );
 }
+
+#[test]
+fn a_spring_chain_lags_when_the_entity_that_carries_the_rig_moves_in_the_world() {
+    let body = json!({"id":"body","name":"body","components":{"Transform":{"position":[0,0,0]}}});
+    let dir = fixture(
+        json!({"definition":{}}),
+        json!([]),
+        vec![body, player_entity(json!({}))],
+    );
+    write(
+        dir.path().join("graph.json"),
+        json!({"version":1,"kind":"animation","nodes":[
+            {"id":"clip","node_type":"clip","params":{"clip":"clip"}},
+            {"id":"tail","node_type":"spring_chain","params":{"joints":[4,5,6]}},
+            {"id":"out","node_type":"output"}],
+            "edges":[{"from":{"node":"clip","port":"pose"},"to":{"node":"tail","port":"input"}},
+                {"from":{"node":"tail","port":"pose"},"to":{"node":"out","port":"pose"}}],
+            "variables":[]}),
+    );
+    // Hang the rig below a body entity, which gameplay moves.
+    let path = dir.path().join("scene.json");
+    let mut scene: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    scene["entities"][0]["parent"] = json!("body");
+    write(&path, scene);
+    let mut runtime =
+        Runtime::new(Project::load(dir.path().join("project.json")).unwrap()).unwrap();
+    runtime.start().unwrap();
+    for _ in 0..3 {
+        runtime.tick(0.02, InputSnapshot::default()).unwrap();
+    }
+    let trail = |runtime: &Runtime| position(runtime, "ankle").x - position(runtime, "hip").x;
+    assert!(trail(&runtime).abs() < 0.02);
+    let body = runtime.entity("body").unwrap();
+    runtime
+        .app_mut()
+        .world_mut()
+        .get_mut::<Transform>(body)
+        .unwrap()
+        .position[0] = 0.4;
+    runtime.tick(0.02, InputSnapshot::default()).unwrap();
+    assert!(trail(&runtime) < -0.1, "{}", trail(&runtime));
+}

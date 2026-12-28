@@ -175,6 +175,26 @@ physics, so a trace is cast in the same update and read in the next one. The
 common parent of the bound joints places the skeleton in the world. A native host
 of `GraphPlayer` passes both through `update_in_world`.
 
+## Spring and trail chains
+
+`spring_chain` and `trail` follow through on a chain of 2–32 `joints` (parent to
+child) of a rigged graph. Both simulate in world space, so motion of the rig's
+pose and of its owner both make the chain lag, and both only rotate joints, so
+bone lengths hold.
+
+| Node | Parameters (default) |
+| --- | --- |
+| `spring_chain` | `stiffness` (80; 0–1000, pull to the animated shape per second squared), `damping` (0.1; 0–1, velocity lost per 1/60 s), `gravity` (`[0,-9.81,0]`, world), `angle_limit` (PI; from the animated bone), `radius` (0), `colliders` (at most 16), `weight` |
+| `trail` | `delay` (0.1 s; 0–10, no overshoot), `weight` |
+
+A collider is `{"center": [x,y,z], "radius": r}`, a capsule when it also has
+`end`, in the frame of `joint` when given and else in skeleton space. Colliders
+keep joints out, not the bone between two joints, and win over `angle_limit` when
+both cannot hold. An update simulates at most 0.1 s in fixed substeps; a chain
+root that moves further than twice the chain length in one update restarts at the
+animated shape. Weight zero clears the chain's state. Equal inputs give equal
+poses. Joint indices are checked when the player loads the graph.
+
 ## Project integration
 
 Attach the built-in component to an entity with Transform:
@@ -262,9 +282,9 @@ the entire rig without changing IK target coordinates. Rig hierarchy is checked
 again on every synchronization; reparenting an interior bone fails before the
 next graph pose write. Asset file watching is not implied.
 
-The solver is bounded and analytic; no iterative chain solver, general joint
-constraint system, foot planting or collision-aware IK is claimed. Ragdolls
-consume its result through the same pre-physics pose path as other graph nodes.
+The two-bone solver is bounded and analytic. Iterative chains use `chain_ik` and
+foot planting uses `humanoid_ik` (below). Ragdolls consume the result through the
+same pre-physics pose path as other graph nodes.
 
 ## Verification
 

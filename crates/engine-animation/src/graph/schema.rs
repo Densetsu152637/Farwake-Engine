@@ -161,6 +161,23 @@ fn constraint_nodes(registry: NodeTypeRegistry) -> NodeTypeRegistry {
                 .param(optional("gaze", json!(null)))
                 .param(optional("grounding", json!(null))),
         )
+        .with(
+            filter("spring_chain")
+                .param(param("joints", ParamType::Json))
+                .param(optional("stiffness", json!(80.)))
+                .param(optional("damping", json!(0.1)))
+                .param(optional("gravity", json!([0., -9.81, 0.])))
+                .param(optional("angle_limit", json!(std::f32::consts::PI)))
+                .param(optional("radius", json!(0.)))
+                .param(optional("colliders", json!([])))
+                .param(optional("weight", json!(1.))),
+        )
+        .with(
+            filter("trail")
+                .param(param("joints", ParamType::Json))
+                .param(optional("delay", json!(0.1)))
+                .param(optional("weight", json!(1.))),
+        )
         .with(constraint("position_constraint"))
         .with(constraint("rotation_constraint"))
         .with(constraint("parent_constraint"))

@@ -29,6 +29,8 @@ pub(super) fn compile(
         "parent_constraint" => Constraint::compile(authored, Channels::Parent),
         "bone_override" => Override::compile(authored),
         "humanoid_ik" => super::humanoid::Humanoid::compile(authored),
+        "spring_chain" => super::springs::FollowChain::spring(authored),
+        "trail" => super::springs::FollowChain::trail(authored),
         _ => return None,
     })
 }
