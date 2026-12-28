@@ -244,7 +244,17 @@ fn emit_state(world: &mut World, owner: Entity, graph: &str, event: &StateEvent)
 #[derive(Default)]
 pub(super) struct GraphAnimations {
     players: BTreeMap<Entity, Player>,
+    dropped_updates: u64,
 }
+
+/// Number of `animation.state.update` events skipped for lack of queue space since the
+/// simulation was installed or reset. Returns zero when simulation is disabled.
+pub fn dropped_animation_state_updates(world: &World) -> u64 {
+    world
+        .get_resource::<Services>()
+        .map_or(0, |services| services.graph_animations.dropped_updates)
+}
+
 impl GraphAnimations {
     pub fn sync(&mut self, world: &mut World) -> Result<()> {
         self.players
@@ -288,7 +298,9 @@ impl GraphAnimations {
         }
         Ok(())
     }
-    pub fn step(&mut self, world: &mut World, physics: &Physics, dt: f32) -> Result<()> {
+    /// Advance every graph and return the number of state updates waiting for queue space.
+    pub fn step(&mut self, world: &mut World, physics: &Physics, dt: f32) -> Result<u64> {
+        let mut updates = 0;
         for (owner, player) in &mut self.players {
             let events = update_grounded(world, *owner, player, physics, dt)?;
             write_pose(world, &player.targets, player.player.pose())?;
@@ -305,7 +317,40 @@ impl GraphAnimations {
             }
             let pending = std::mem::take(&mut player.pending);
             for event in pending.iter().chain(player.player.state_events()) {
-                emit_state(world, *owner, &player.config.graph, event)?;
+                if event.phase == StatePhase::Update {
+                    updates += 1;
+                } else {
+                    emit_state(world, *owner, &player.config.graph, event)?;
+                }
+            }
+        }
+        Ok(updates)
+    }
+
+    /// Graph players retain the current tick's events. Revisit them in the same order
+    /// after other simulation events so updates need no second queue.
+    pub(super) fn emit_updates(&mut self, world: &mut World, mut remaining: u64) -> Result<()> {
+        if remaining == 0 {
+            return Ok(());
+        }
+        for (owner, player) in &self.players {
+            for event in player.player.state_events() {
+                if event.phase != StatePhase::Update {
+                    continue;
+                }
+                match emit_state(world, *owner, &player.config.graph, event) {
+                    Ok(()) => remaining -= 1,
+                    Err(error)
+                        if error
+                            .diagnostics
+                            .first()
+                            .is_some_and(|d| d.code == "event.capacity") =>
+                    {
+                        self.dropped_updates = self.dropped_updates.saturating_add(remaining);
+                        return Ok(());
+                    }
+                    Err(error) => return Err(error),
+                }
             }
         }
         Ok(())

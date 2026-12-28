@@ -431,6 +431,30 @@ fn state_update_pressure_preserves_transitions_navigation_and_skinning() {
     let remaining = runtime.delivered_events();
     assert_eq!(remaining.len(), 1);
     assert_eq!(remaining[0].name, "animation.state.update");
+    // Three ticks with no spare slots, then two ticks with one slot for two updates.
+    assert_eq!(
+        simulation::dropped_animation_state_updates(runtime.app().world()),
+        8
+    );
+}
+
+#[test]
+fn state_update_pressure_counts_a_full_queue_and_resets_with_the_scene() {
+    let (_dir, mut runtime) = two_reporting_players();
+    tick(&mut runtime, 0.1);
+    let world = runtime.app_mut().world_mut();
+    assert_eq!(simulation::dropped_animation_state_updates(world), 0);
+    world.insert_resource(EventLimits {
+        queued: 0,
+        ..Default::default()
+    });
+    tick(&mut runtime, 0.1);
+    tick(&mut runtime, 0.1);
+    assert!(runtime.delivered_events().is_empty());
+    let world = runtime.app_mut().world_mut();
+    assert_eq!(simulation::dropped_animation_state_updates(world), 4);
+    simulation::reset(world).unwrap();
+    assert_eq!(simulation::dropped_animation_state_updates(world), 0);
 }
 
 #[test]
