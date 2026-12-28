@@ -201,7 +201,10 @@ A native host can call `EngineApp::start_capture` with its own paths. Each outpu
 distinct file, including the window's `ENGINE_FRAME_TIMING` report. The runner checks the
 opened files before truncating them, so two hard links to one file also fail at startup.
 Native hosts with a separate report can use `EngineApp::start_capture_with_host_output`
-to check and open all three files together.
+to check and open all three files together. The returned `HostOutput` implements
+`std::io::Write`. The app keeps that file reserved across capture replacements until
+the host drops the writer. This also protects the desktop report when a startup hook
+changes the CSV or trace destination.
 
 Replacing a capture finishes its files and starts a fresh interval. A CSV-only interval
 keeps counters without collecting trace events. Manual recording with `Markers::set_enabled`

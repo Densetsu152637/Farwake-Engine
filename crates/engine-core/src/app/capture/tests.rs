@@ -7,6 +7,77 @@ fn lines(path: &Path) -> Vec<String> {
 }
 
 #[test]
+fn a_live_host_report_survives_later_capture_replacements_and_hard_links() {
+    let dir = tempfile::tempdir().unwrap();
+    let report = dir.path().join("report.json");
+    let alias = dir.path().join("alias");
+    let first = dir.path().join("first.csv");
+    let second = dir.path().join("second.csv");
+    let mut app = EngineApp::new();
+    let mut host = app
+        .start_capture_with_host_output(None, None, Some(&report))
+        .unwrap()
+        .unwrap();
+    host.write_all(b"keep").unwrap();
+    std::fs::hard_link(&report, &alias).unwrap();
+    for path in [&report, &alias] {
+        let error = app.start_capture(Some(path), None).unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::InvalidInput);
+        assert!(error.to_string().contains("same file"), "{error}");
+        assert_eq!(std::fs::read(&report).unwrap(), b"keep");
+    }
+    app.start_capture(Some(&first), None).unwrap();
+    app.tick(0.1).unwrap();
+    app.start_capture(Some(&second), None).unwrap();
+    app.tick(0.1).unwrap();
+    assert_eq!(lines(&first).len(), 2);
+    assert!(app.start_capture(Some(&alias), None).is_err());
+    assert_eq!(lines(&second).len(), 2);
+    host.write_all(b" writing").unwrap();
+    assert_eq!(std::fs::read(&report).unwrap(), b"keep writing");
+    drop(host);
+    app.start_capture(Some(&alias), None).unwrap();
+    app.tick(0.1).unwrap();
+    app.shutdown().unwrap();
+    assert_eq!(lines(&report)[0], "frame,frame_ms,cpu_ms,gpu_ms,other");
+}
+
+#[test]
+fn every_live_host_writer_blocks_an_alias_even_after_the_initial_csv_finishes() {
+    let dir = tempfile::tempdir().unwrap();
+    let csv = dir.path().join("first.csv");
+    let report = dir.path().join("host-one");
+    let other = dir.path().join("host-two");
+    let mut app = EngineApp::new();
+    let mut first = app
+        .start_capture_with_host_output(Some(&csv), None, Some(&report))
+        .unwrap()
+        .unwrap();
+    first.write_all(b"first").unwrap();
+    let mut second = app
+        .start_capture_with_host_output(None, None, Some(&other))
+        .unwrap()
+        .unwrap();
+    second.write_all(b"second").unwrap();
+    app.tick(0.1).unwrap();
+    assert!(
+        app.start_capture_with_host_output(None, None, Some(&report))
+            .is_err()
+    );
+    assert!(app.start_capture(Some(&report), None).is_err());
+    #[cfg(feature = "trace-export")]
+    assert!(app.start_capture(None, Some(&other)).is_err());
+    drop(first);
+    app.start_capture(Some(&report), None).unwrap();
+    app.tick(0.1).unwrap();
+    assert!(app.start_capture(Some(&other), None).is_err());
+    assert_eq!(std::fs::read(&other).unwrap(), b"second");
+    assert_eq!(lines(&csv).len(), 2);
+    assert_eq!(lines(&report).len(), 2);
+    app.shutdown().unwrap();
+}
+
+#[test]
 fn delayed_gpu_samples_follow_their_capture_and_submission_order() {
     let dir = tempfile::tempdir().unwrap();
     let first = dir.path().join("first.csv");

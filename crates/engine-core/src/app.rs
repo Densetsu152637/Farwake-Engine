@@ -3,7 +3,7 @@ mod loads;
 mod markers;
 mod tick;
 
-pub use capture::CAPTURE_SIZE_CAP;
+pub use capture::{CAPTURE_SIZE_CAP, HostOutput};
 pub use loads::{LoadTiming, MAX_LOAD_TIMINGS};
 pub use markers::{
     GpuFrame, MAX_COUNTERS, MAX_MARKER_EVENTS, MarkerCapture, MarkerEvent, MarkerKind, MarkerScope,
@@ -187,6 +187,7 @@ pub struct EngineApp {
     markers: Markers,
     /// Open capture files, if the host started a capture.
     capture: Option<Box<Capture>>,
+    host_outputs: capture::HostOutputs,
     /// Process-unique identity, so [`EngineApp::finish_render`] rejects foreign frames.
     id: u64,
     /// Measured duration of a split tick's update half whose extraction is pending.
@@ -231,6 +232,7 @@ impl EngineApp {
             profiler: Profiler::default(),
             markers: Markers::default(),
             capture: None,
+            host_outputs: capture::HostOutputs::default(),
             id: NEXT_APP_ID.fetch_add(1, Ordering::Relaxed),
             pending_extract: None,
             lent: None,
