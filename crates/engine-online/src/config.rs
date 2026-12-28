@@ -727,6 +727,9 @@ pub fn decode_token_text(text: &str) -> Result<Vec<u8>, OnlineError> {
 }
 
 #[cfg(test)]
+mod identity_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 

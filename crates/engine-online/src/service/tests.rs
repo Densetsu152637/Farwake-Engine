@@ -3,6 +3,7 @@ use super::*;
 use crate::{CertificateBinding, OnlineServer};
 use crate::{
     protocol::{Blob, ChatTarget, CreateSession, Credential, JoinTarget, SessionView, TicketSpec},
+    test_dir::Dir,
     token::{
         VerifierConfig,
         provider::testing::{Es256Issuer, SECRET, claims, custom, hs256, openid},
@@ -12,33 +13,11 @@ use engine_network::{
     Delivery, Lane, LinkEvent, LinkStats, MessageEndpoint, PollBudget, TransportKind,
     TransportSecurity,
 };
-use std::{net::SocketAddr, path::PathBuf, sync::Mutex};
+use std::{net::SocketAddr, sync::Mutex};
+
+mod identity;
 
 const UNIX: u64 = 1_800_000_000;
-
-struct Dir(PathBuf);
-impl Dir {
-    fn new(name: &str) -> Self {
-        let nanos = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos();
-        let path = std::env::temp_dir().join(format!(
-            "farwake-online-{name}-{}-{nanos}",
-            std::process::id()
-        ));
-        std::fs::create_dir_all(&path).unwrap();
-        Self(path)
-    }
-    fn file(&self, name: &str) -> PathBuf {
-        self.0.join(name)
-    }
-}
-impl Drop for Dir {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
-}
 
 struct Sim {
     service: OnlineService,
