@@ -197,6 +197,20 @@ fn finite_ribbon_can_turn_behind_its_source_and_keep_sloping_flow() {
 }
 
 #[test]
+fn finite_ribbon_keeps_the_covering_leg_when_a_nearer_leg_misses() {
+    let river = RiverSpline::new(&RiverSettings {
+        points: vec![[0., 0., 0.], [10., 0., 0.], [10., 0., 4.], [0., 0., 4.]],
+        widths: vec![8., 8., 0.5, 0.5],
+        subdivisions: 1,
+        ..Default::default()
+    })
+    .unwrap();
+    // The narrow returning leg is closer, but only the wide source covers p.
+    let p = river.locate(Vec2::new(2., 2.1));
+    assert!(p.inside && p.velocity.x > 0. && p.width == 8., "{p:?}");
+}
+
+#[test]
 fn rejects_invalid_rivers() {
     let mut bad = river();
     bad.points.truncate(1);
