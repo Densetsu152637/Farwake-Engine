@@ -3,10 +3,10 @@
 //! rejects anything behind a solid. The normal passes then draw the foreground.
 use super::FeatureContext;
 use crate::builtin::mesh::{MeshRenderer, MeshViewState, SceneMesh};
-use crate::error::{Context, Result, ensure};
+use crate::error::{Context, Error, Result, bail, ensure};
 use crate::lighting::LightingRenderer;
 use crate::particles::{ParticleSelection, ParticleShared};
-use crate::targets::{DEPTH_FORMAT, HDR_FORMAT, Target};
+use crate::targets::{DEPTH_FORMAT, FrameTargets, HDR_FORMAT, Target};
 
 type MeshDraws<'a> = (&'a MeshRenderer, &'a MeshViewState, &'a [SceneMesh<'a>]);
 
@@ -27,13 +27,56 @@ const SURFACE_USAGE: wgpu::TextureUsages =
 /// Three unorm byte planes pack depth and optical coefficients. A single
 /// sampled array fits even with a fully populated indirect material layout.
 pub(crate) struct Targets {
+    bytes: u64,
     surface: wgpu::TextureView,
     layers: [wgpu::TextureView; 3],
     color: Target,
 }
 
+// Three RGBA8 planes and a single RGBA16F colour attachment per pixel.
+fn split_bytes([width, height]: [u32; 2]) -> Result<u64> {
+    let pixels = u64::from(width) * u64::from(height);
+    pixels
+        .checked_mul(3 * 4 + 8)
+        .context("refraction texture size overflow")
+}
+
+impl FrameTargets {
+    /// Texture payload retained by this view for transparent refraction.
+    #[must_use]
+    pub fn refraction_bytes(&self) -> u64 {
+        self.refraction.as_ref().map_or(0, |s| s.bytes)
+    }
+}
+
 impl Targets {
-    fn new(device: &wgpu::Device, size: [u32; 2]) -> Self {
+    /// Validate even a reused allocation against a changed host budget.
+    /// Capture OOM in addition to the ordinary validation/internal scopes.
+    fn prepare(
+        slot: &mut Option<Self>,
+        device: &wgpu::Device,
+        size: [u32; 2],
+        budget: u64,
+    ) -> Result<()> {
+        let bytes = split_bytes(size)?;
+        if bytes > budget {
+            *slot = None;
+            bail!("refraction needs {bytes} bytes, view budget is {budget}");
+        }
+        if slot.is_none() {
+            let memory = device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
+            let created = crate::scoped(device, || Ok(Self::new(device, size, bytes)));
+            if let Some(error) = pollster::block_on(memory.pop()) {
+                return Err(Error::Fault(format!(
+                    "allocating {bytes} bytes for refraction: {error}"
+                )));
+            }
+            *slot = Some(created?);
+        }
+        Ok(())
+    }
+
+    fn new(device: &wgpu::Device, size: [u32; 2], bytes: u64) -> Self {
         let texture = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("refraction surface"),
             size: wgpu::Extent3d {
@@ -57,6 +100,7 @@ impl Targets {
             })
         });
         Self {
+            bytes,
             surface: texture.create_view(&wgpu::TextureViewDescriptor {
                 dimension: Some(wgpu::TextureViewDimension::D2Array),
                 ..Default::default()
@@ -67,7 +111,7 @@ impl Targets {
                 "submerged transparency",
                 size,
                 HDR_FORMAT,
-                SURFACE_USAGE,
+                SURFACE_USAGE | wgpu::TextureUsages::COPY_SRC,
             ),
         }
     }
@@ -76,12 +120,14 @@ impl Targets {
         &self,
         encoder: &mut wgpu::CommandEncoder,
         depth: &wgpu::TextureView,
-        draw: impl FnOnce(&mut wgpu::RenderPass<'_>),
+        glass: bool,
+        draw: impl FnOnce(&mut wgpu::RenderPass<'_>, bool),
     ) {
-        let layers = self.layers.each_ref().map(|view| Some(clear(view)));
+        let [depth_bits, rg, b] = self.layers.each_ref().map(|view| Some(clear(view)));
+        let layers = [depth_bits, rg, b, glass.then(|| clear(&self.color.view))];
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("refraction surface"),
-            color_attachments: &layers,
+            color_attachments: &layers[..if glass { 4 } else { 3 }],
             depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
                 view: depth,
                 depth_ops: Some(load_depth()),
@@ -89,7 +135,7 @@ impl Targets {
             }),
             ..Default::default()
         });
-        draw(&mut pass);
+        draw(&mut pass, glass);
     }
 }
 
@@ -118,15 +164,19 @@ impl FeatureContext<'_> {
     /// `opaque_depth` is a renderable copy of the current scene depth.
     /// `mark` writes the nearest surface to scene depth and three RGBA8
     /// attachments (packed depth + 1, half-float absorption RG and B).
+    /// A true second argument requests a fourth RGBA16F output, the background
+    /// before foreground air but after absorption, for refracting glass.
     /// The callback is skipped and `None` returned when no draws qualify.
     ///
     /// # Errors
     /// Returns an error outside the transparent stage, on a duplicate capture,
-    /// incompatible depth input or failure preparing the selected draws.
+    /// incompatible depth input, allocation above `budget` bytes or failure
+    /// preparing the selected draws. No separator depth is written on these errors.
     pub fn capture_transparency(
         &mut self,
         opaque_depth: &wgpu::TextureView,
-        mark: impl FnOnce(&mut wgpu::RenderPass<'_>),
+        budget: u64,
+        mark: impl FnOnce(&mut wgpu::RenderPass<'_>, bool),
     ) -> Result<Option<wgpu::TextureView>> {
         let inputs = self
             .transparent
@@ -145,9 +195,6 @@ impl FeatureContext<'_> {
             return Ok(None);
         }
         let device = &self.gpu.device;
-        if let Some((renderer, state, meshes)) = mesh {
-            renderer.prepare_submerged(device, state, meshes)?;
-        }
         let targets = self
             .io
             .targets
@@ -164,10 +211,23 @@ impl FeatureContext<'_> {
             "refraction needs a distinct, single-sampled render-size depth copy"
         );
         let size = targets.render_size;
+        Targets::prepare(&mut targets.refraction, device, size, budget)?;
+        if let Some((renderer, state, meshes)) = mesh {
+            renderer.prepare_submerged(device, state, meshes)?;
+        }
         let scratch = targets
             .refraction
-            .get_or_insert_with(|| Targets::new(device, size));
-        scratch.mark(self.encoder, &targets.depth.view, mark);
+            .as_ref()
+            .context("missing prepared refraction targets")?;
+        // Temporarily reuse the still-empty overlay for the corrected glass
+        // background. The packed snapshot keeps the unmodified opaque depth.
+        let glass = mesh
+            .map(|(_, state, _)| state)
+            .filter(|state| state.glass_snapshot_active());
+        scratch.mark(self.encoder, &targets.depth.view, glass.is_some(), mark);
+        if let Some(state) = glass {
+            state.capture_glass_color(self.encoder, &scratch.color.texture);
+        }
         let group = self
             .shadows
             .context("missing refraction lighting")?
@@ -196,7 +256,25 @@ impl FeatureContext<'_> {
             *self.stats += shared.draw_refracted(&mut pass, selected, opaque_depth)?;
         }
         drop(pass);
+        if let Some(state) = glass {
+            state.capture_glass_color(
+                self.encoder,
+                &targets.scene_color(self.io.scene_index).texture,
+            );
+        }
         self.io.refraction = Some(Capture { particles });
         Ok(Some(scratch.color.view.clone()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::split_bytes;
+
+    #[test]
+    fn refraction_target_accounting_checks_overflow() {
+        assert_eq!(split_bytes([160, 120]).unwrap(), 384_000);
+        assert_eq!(split_bytes([7680, 4320]).unwrap(), 663_552_000);
+        assert!(split_bytes([u32::MAX; 2]).is_err());
     }
 }

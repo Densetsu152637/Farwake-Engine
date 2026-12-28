@@ -71,8 +71,9 @@ struct Output {
         }
     }
     let mr = textureSample(metallic_roughness_map, image_sampler, input.uv);
+    let opacity = color.a;
     let cutoff = engine_alpha_cutoff();
-    if cutoff >= 0.0 && color.a < cutoff { discard; }
+    if cutoff >= 0.0 && opacity < cutoff { discard; }
     var surface: EngineSurface;
     surface.albedo = color.rgb;
     surface.metallic = material.options.y * select(1.0, mr.b, maps.z > 0.5);
@@ -92,13 +93,9 @@ struct Output {
         result = engine_aerial_perspective(result, input.world, input.position.xy);
         result = engine_surface_fog(result, input.world, input.position.xy);
     }
-    if maps.w > 0.5 {
-        var blended = vec4<f32>(result, color.a);
-        if glass.z > 0.0 {
-            blended = engine_glass_result(blended, input.world, input.position.xyz, n, v, glass.z);
-        }
-        return engine_submerged(blended, input.position.xyz);
+    if maps.w > 0.5 && glass.z > 0.0 {
+        return engine_glass_result(vec4<f32>(result, opacity), input.world, input.position.xyz, n, v, glass.z);
     }
     if cutoff >= 0.0 { return vec4<f32>(result, 1.0); }
-    return vec4<f32>(result, color.a);
+    return vec4<f32>(result, opacity);
 }

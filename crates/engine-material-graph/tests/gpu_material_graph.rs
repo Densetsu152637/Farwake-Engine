@@ -111,10 +111,7 @@ fn reference_override(physical: bool) -> String {
             "select(shaded, color.rgb, material.options.x > 0.5)",
             "select(shaded, vec3<f32>(0.8, 0.1, 0.2), material.options.x > 0.5)",
         )
-        .replace(
-            "return vec4<f32>(result, color.a);",
-            "return vec4<f32>(result, 0.35);",
-        );
+        .replace("let opacity = color.a;", "let opacity = 0.35;");
     if physical {
         source = source
             .replace(

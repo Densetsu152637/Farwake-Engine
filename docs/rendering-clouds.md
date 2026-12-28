@@ -332,10 +332,12 @@ lookup table.
   are well-formed `scene * T + S` compositions; this one matches the nearest-
   medium-last rule the fog slice adopted, and a readback test pins that the order
   is observable.
-- **Water and underwater.** The desktop adapter sets no clouds
-  for a view whose camera is under a water surface (the water pass owns the
-  view), using the same `camera_underwater` test. Pinned by the desktop test
-  `a_submerged_camera_gets_no_clouds`.
+- **Water and underwater.** When underwater rendering is enabled, the desktop
+  adapter suppresses clouds for an immersed camera. It shares the fog adapter's
+  `camera_underwater_with_effects` query. A raised crest can cover a camera,
+  a trough can expose it and a dry hull keeps the sky visible unless another
+  body covers the camera. The desktop tests include
+  `crests_troughs_and_hulls_select_the_same_medium_for_fog_and_clouds`.
 - **Large worlds.** Camera position is summed in `f64` (`absolute_position`);
   the camera height above the layer base and the wrapped noise origin are
   computed in `f64` before narrowing, and altitudes are absolute.

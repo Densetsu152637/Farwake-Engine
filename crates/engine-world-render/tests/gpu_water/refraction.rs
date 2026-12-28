@@ -5,6 +5,11 @@ use engine_render_pipeline::{names as engine_names, particles::ParticleBudget};
 use engine_water::{ExclusionBox, WaterEffects};
 use glam::Vec4;
 
+#[path = "refraction_optics.rs"]
+mod optics;
+#[path = "refraction_visibility.rs"]
+mod visibility;
+
 const ROW: u32 = SIZE[1] / 2;
 const LEFT: u32 = SIZE[0] / 2 - 32;
 const RIGHT: u32 = SIZE[0] / 2 + 32;
@@ -388,5 +393,47 @@ fn a_submerged_pane_gets_air_fog_once_at_the_surface() -> Result<()> {
     let dir = pixel_dir(&v, 80, ROW);
     let expected = through_air(thick_air(), eye, dir, eye.y / -dir.y, clear)?;
     close_hdr(fogged.pixel(80, ROW), expected, 0.03, "submerged pane");
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn the_refraction_budget_precedes_marking_and_releases_unused_targets() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let mut v = overhead()?;
+    let scene = [pane(&r.gpu, -4.0)?];
+    let mut world = tilted(1.0);
+    let retained = |r: &Renderer| {
+        r.pipeline
+            .targets(ViewId::MAIN)
+            .map_or(0, |t| t.refraction_bytes())
+    };
+    let bytes = 20 * u64::from(SIZE[0]) * u64::from(SIZE[1]);
+    world.insert_resource(water::WaterRefractionBudget { bytes: bytes - 1 });
+    let rejected = frame(&mut r, &v, &scene, Some(&world)).unwrap_err();
+    assert!(
+        format!("{rejected:#}").contains("view budget"),
+        "{rejected:#}"
+    );
+    assert_eq!(retained(&r), 0);
+    world.insert_resource(water::WaterRefractionBudget { bytes });
+    let good = frame(&mut r, &v, &scene, Some(&world))?;
+    red(&good, 80, 0.49);
+    assert_eq!(retained(&r), bytes);
+    assert_eq!(frame(&mut r, &v, &scene, Some(&world))?, good);
+    v.render_size = [SIZE[0] / 2, SIZE[1] / 2];
+    frame(&mut r, &v, &scene, Some(&world))?;
+    assert_eq!(retained(&r), bytes / 4);
+    world.insert_resource(water::WaterRefractionBudget { bytes: 0 });
+    assert!(frame(&mut r, &v, &scene, Some(&world)).is_err());
+    assert_eq!(retained(&r), 0);
+    frame(&mut r, &v, &[], Some(&world))?;
+    assert_eq!(retained(&r), 0);
+    world.insert_resource(water::WaterRefractionBudget { bytes });
+    frame(&mut r, &v, &scene, Some(&world))?;
+    assert_eq!(retained(&r), bytes / 4);
+    v.features.set(engine_names::TRANSPARENT, false);
+    frame(&mut r, &v, &scene, Some(&world))?;
+    assert_eq!(retained(&r), 0);
     Ok(())
 }

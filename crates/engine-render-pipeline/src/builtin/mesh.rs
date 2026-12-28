@@ -312,7 +312,7 @@ struct Program {
     id: u64,
     opaque: wgpu::RenderPipeline,
     transparent: wgpu::RenderPipeline,
-    /// Only custom fragment programs need a wrapper to clip their output.
+    /// The replay wrapper owns the one depth test and attenuation for all materials.
     submerged: std::sync::OnceLock<wgpu::RenderPipeline>,
     /// Surface-material variant of the built-in lit program, built the first
     /// time a view runs screen-space reflections. Custom shaders never have one.

@@ -54,7 +54,7 @@ fn settings(authored: &Clouds3D) -> CloudSettings {
 /// Store (or clear) this view's clouds. The camera position is absolute: the
 /// applied floating origin plus the origin-relative camera, summed in `f64`;
 /// the wind reads the scene clock of the frame, never the wall clock. A camera
-/// below a water surface gets no clouds (the water's own medium owns the view,
+/// inside the displaced water and outside dry volumes gets no clouds (the water owns the view,
 /// as for the air fog). `view.features` must already hold the camera's
 /// effective overrides. The controls of the renderer follow the view's
 /// atmosphere, which gives the clouds their planet and the sunlight at their

@@ -30,6 +30,11 @@ fn engine_glass_result(surface: vec4<f32>, world: vec3<f32>, frag: vec3<f32>,
         let exit_world = world + ray * distance;
         let background = engine_opaque_snapshot(frag, exit_world);
         if background.a > 0.0 {
+            if engine_refracting() {
+                // Only light from the pane itself still needs its water path.
+                engine_water_transmission = background.rgb * through;
+                return surface;
+            }
             return vec4<f32>(surface.rgb + background.rgb * through, surface.a);
         }
     }

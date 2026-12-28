@@ -462,7 +462,7 @@ pub(crate) fn lit_geometry_source() -> Result<String> {
 /// that the surface-material variant replaces.
 const SURFACE_SIGNATURE: &str = "@fragment fn fs_main(input: Output, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {";
 const SURFACE_TAIL_START: &str = "    let sun = engine_sun_contact(";
-const SURFACE_TAIL_END: &str = "    return vec4<f32>(result, color.a);";
+const SURFACE_TAIL_END: &str = "    return vec4<f32>(result, opacity);";
 
 /// The third output of the built-in surface pass.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -858,7 +858,7 @@ mod tests {
         assert!(plain.contains("vec4<f32>(surface.normal, surface.roughness)"));
         assert!(!plain.contains("engine_direct_lighting"));
         assert!(plain.contains("engine_material_indirect_specular(surface, v)"));
-        assert!(!plain.contains("return vec4<f32>(result, color.a);"));
+        assert!(!plain.contains(SURFACE_TAIL_END));
         assert!(lit_surface_source("fn fs_main() {}", SurfaceOutput::Specular).is_err());
     }
 

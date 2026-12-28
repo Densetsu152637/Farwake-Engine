@@ -103,7 +103,25 @@ fn separator_pipeline(
     surface_pipeline(device, layout, module, "fs_separator", &targets)
 }
 
-// Both passes must rasterize the same displaced surface and depth.
+fn glass_separator_pipeline(
+    device: &wgpu::Device,
+    layout: &wgpu::PipelineLayout,
+    module: &wgpu::ShaderModule,
+) -> wgpu::RenderPipeline {
+    let [depth, rg, b] = [(); 3].map(|_| Some(wgpu::TextureFormat::Rgba8Unorm.into()));
+    let targets = [depth, rg, b, Some(HDR_FORMAT.into())];
+    surface_pipeline(device, layout, module, "fs_glass_separator", &targets)
+}
+
+fn uncut_depth_pipeline(
+    device: &wgpu::Device,
+    layout: &wgpu::PipelineLayout,
+    module: &wgpu::ShaderModule,
+) -> wgpu::RenderPipeline {
+    surface_pipeline(device, layout, module, "fs_uncut_depth", &[])
+}
+
+// All passes must rasterize the same displaced surface and depth.
 fn surface_pipeline(
     device: &wgpu::Device,
     layout: &wgpu::PipelineLayout,
@@ -315,6 +333,15 @@ fn blanks(setup: &FeatureSetup<'_>) -> Blanks {
     }
 }
 
+fn fog_buffer<T: bytemuck::Pod>(device: &wgpu::Device, label: &str) -> wgpu::Buffer {
+    device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some(label),
+        size: std::mem::size_of::<T>() as u64,
+        usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    })
+}
+
 /// Creates every device object of the water features.
 pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
     let device = &setup.gpu.device;
@@ -352,11 +379,28 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         bind_group_layouts: &[Some(&setup.layouts.view), Some(&fog_layout)],
         immediate_size: 0,
     });
-    let [water, separator, shadow, underwater] = setup.create_concurrently(
+    let [
+        water,
+        separator,
+        glass_separator,
+        uncut_depth,
+        shadow,
+        underwater,
+    ] = setup.create_concurrently(
         [
             (water_pipeline as PipelineOf, &water_layout, &water_module),
             (
                 separator_pipeline as PipelineOf,
+                &water_layout,
+                &water_module,
+            ),
+            (
+                glass_separator_pipeline as PipelineOf,
+                &water_layout,
+                &water_module,
+            ),
+            (
+                uncut_depth_pipeline as PipelineOf,
                 &water_layout,
                 &water_module,
             ),
@@ -380,23 +424,15 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         ..Default::default()
     });
     let blanks = blanks(setup);
-    let fog_uniform = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("world.water.underwater"),
-        size: std::mem::size_of::<FogUniform>() as u64,
-        usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
-        mapped_at_creation: false,
-    });
-    let fog_effects = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("world.water.underwater effects"),
-        size: std::mem::size_of::<EffectsUniform>() as u64,
-        usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
-        mapped_at_creation: false,
-    });
+    let fog_uniform = fog_buffer::<FogUniform>(device, "world.water.underwater");
+    let fog_effects = fog_buffer::<EffectsUniform>(device, "world.water.underwater effects");
     Ok(Prepared {
         layout,
         fog_layout,
         water: water?,
         separator: separator?,
+        glass_separator: glass_separator?,
+        uncut_depth: uncut_depth?,
         shadow: shadow?,
         shadow_indices,
         shadow_index_stride,
