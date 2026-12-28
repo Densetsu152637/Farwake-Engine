@@ -5,7 +5,6 @@
 #### Added
 
 - Choose from ten camera weather presets with timed transitions, wind, shelter, adjustable render budgets, optional lightning and generated delayed thunder.
-
 - GPU acoustic backends can opt into reusing completed trace, probe and readback buffers with `GpuBackend::with_buffer_reuse()`.
 - Package static textures and mesh LODs with verified, independently readable mip and buffer ranges while retaining the original assets.
 - Import embedded and external JPEG textures in glTF scenes and set a custom macOS bundle identifier in the Release workflow.
@@ -48,14 +47,40 @@
 - Hosts can opt into byte-limited RAM and disk caches for decoded distant scene meshes across restarts.
 - World partitions can select optional distant mesh levels across camera views and keep the displayed proxy while its replacement loads.
 - Added opt-in indexed world streaming with up to four shared scene readers. Background loads now reuse readers and discard cancelled results.
+- `alpha` Render authored alpha cutouts and glTF MASK materials consistently in colour, depth, shadow, motion and visibility passes. Explicit Rust `MeshMaterial` and `MaterialParams` literals now need `alpha_cutoff`.
+- `camera` Preview progressive path tracing on perspective desktop cameras and screenshots with bounded quality presets, sample counts and raster fallback reasons. [Primary rays ignore the camera clip planes](docs/rendering-scene-paths.md).
+- `geometry` Choose `SubsurfaceQuality::Geometry` to measure thickness in closed meshes and limit diffusion near folds. The [bake limits](docs/rendering-subsurface.md) apply before retained meshes are culled.
+- `glass` Transmit the opaque scene through lit glass with adjustable refraction and absorption, or use lower-cost alpha blending. Explicit Rust material literals can use `glass: None`.
+- `layers` Add dielectric clear coat and tinted fabric sheen to built-in lit meshes. Explicit Rust material literals can use `layers: None`.
+- `maps` Author and import mesh emission and indirect occlusion maps. Explicit Rust mesh and material literals need the new fields documented in the [3D rendering guide](docs/rendering3d.md).
+- `sunrise` Export a separate `ocean-path` sunrise with Fresnel reflections and two scattering events in the clouds.
+- `transport` Trace textured surfaces, alpha cutouts, analytic lights, shadows, glossy metals and glass transmission with the optional progressive scene tracer.
 
 #### Changed
 
 - Ease the Farwake sunrise, diffuse light through all three cloud banks and hold the title alone on black. Add optional sky reuse for faster ocean rendering.
-
 - Desktop DLSS Frame Generation now queues interpolation asynchronously, skips missed presentation slots and supports an optional output FPS cap.
 - World streaming shares persistent Bevy I/O workers with bounded task and byte admission, including before CPU affinity setup.
 - Expand the optimisation roadmap with on-demand asset residency, forced loads and checks for CPU progress during file operations.
 - Update the engine roadmap with rendering test results, release profile measurements and outstanding hardware requirements.
 - Keep fresh fast checks on main and reuse expensive train CI only when the merged source tree matches a successful full run.
 - Desktop 3D scenes reveal more on wider displays through 4:1. Picking follows the full output while the HUD keeps its centred pixel fit. Custom hosts can select `SceneFraming::Fixed` to retain the previous framing.
+- `ocean-volume` Use per-frame cloud volumes to remove fixed grain from the `ocean-path` film. On a Windows RTX 5080 with Vulkan, [measured 4K rendering time](loading-screen/README.md) fell from 249 ms to 11.4–12.0 ms per frame. The repeating noise lattice changes the cloud shapes.
+- `release-trains` Run full checks on the release pull request into `main`. Node pull requests into `release/**` skip hosted checks. [Coverage reuse](docs/testing.md#release-trains) requires a matching tested tree.
+- `shader-validation-cache` Reuse material shader validation across unchanged 2D and 3D frames. Edits trigger validation again. Invalid custom shaders still report the same error on each affected frame.
+
+#### Fixed
+
+- `dx12-kernel-compile-failure` Isolate pipeline compilation failures. Ray tracing and path tracing report fallback reasons. A rejected denoiser leaves the effect noisy. A rejected DLSS composite still fails each frame that needs it.
+- `dx12-shader-compile-failure` Report DirectX 12 shader rejection at the pipeline build that failed in the wgpu backend, render features, GPU skinning and GPU acoustics. Later valid builds can proceed.
+- `native-target-path-limit` Explain Windows path length failures behind linker error `LNK1181` and point to `ENGINE_NATIVE_TARGET_DIR`.
+- `vulkan-lit-device-loss` Use one lighting loop to avoid the native Vulkan device loss observed in lit 3D scenes on an RTX 5080 with driver 621.47.
+
+#### Security
+
+- `zbus-advisory-exception` The Linux accessibility bridge uses `zbus` 5.19.0, which is affected by `RUSTSEC-2026-0724`. A peer on a bus that forwards unknown headers can disrupt D-Bus communication. The [temporary exception](deny.toml) in the dependency check does not patch the library. Remove it when `accesskit_unix` uses `zbus` 6.9.0 or later.
+
+#### Docs
+
+- `feature-gaps` Group the [remaining engine work](docs/plans/feature-gaps/plan.md) by dependency and describe its acceptance checks.
+- `performance-audit` Separate [measured results](docs/optimisation/audit.md) from untested performance hypotheses and track remaining work.
