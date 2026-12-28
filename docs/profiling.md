@@ -65,6 +65,8 @@ browser runtime; the WebAssembly CI job checks compilation only.
 Run `cargo test -p engine-core --test profiling` for actual elapsed-work,
 bounded-retention, resizing, failure, stop and entity-lifetime coverage.
 
+Capture: set `ENGINE_PROFILE_CSV` (one row per tick, 64 MiB cap) or, with the engine-core `trace-export` feature, `ENGINE_PROFILE_TRACE` (Chrome Trace Event Format) to a file path; game markers come from `EngineApp::markers()`.
+
 ## Frame timing of a windowed run
 
 `ENGINE_FRAME_TIMING=<file>` makes the desktop runner time every presented frame and write a
