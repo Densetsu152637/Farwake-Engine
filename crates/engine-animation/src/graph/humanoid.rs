@@ -231,6 +231,12 @@ fn orient(
     Ok(())
 }
 impl Humanoid {
+    /// Whether an authored goal drives this limb in this update.
+    fn has_goal(&self, context: &FilterContext<'_>, limb: usize) -> bool {
+        self.goals[limb]
+            .as_ref()
+            .is_some_and(|goal| goal.weight.get(context.parameters) > 0.)
+    }
     /// Two-bone solve of one limb toward a point, bending toward `hint` or as animated.
     fn reach(
         &self,
@@ -323,7 +329,10 @@ impl Humanoid {
                     rotation: ankle.rotation,
                 })
             });
+            // A binding evaluation takes no time and may not know the world yet, so only a
+            // timed update captures the lock.
             if locked
+                && context.dt > 0.
                 && memory.locks[side].is_none()
                 && let Some(found) = found
             {
@@ -362,20 +371,39 @@ impl Humanoid {
                 lower = Some((delta, *up));
             }
         }
+        // Feet that nothing places keep their animated pose when the pelvis drops.
+        let mut animated = [None; 2];
         if let Some((delta, up)) = lower {
             let offset = delta.clamp(-grounding.max_pelvis, 0.) * weight;
+            if offset < 0. {
+                for (side, foot) in animated.iter_mut().enumerate() {
+                    let Some([_, _, ankle]) = self.chains[FEET + side] else {
+                        continue;
+                    };
+                    if plants[side].is_none() && !self.has_goal(context, FEET + side) {
+                        let ankle = global(context.rig, pose, ankle)?;
+                        *foot = Some((ankle.position, ankle.rotation));
+                    }
+                }
+            }
             let parent = context.rig.parent_of(pose, pelvis)?;
             let position = parent.child(&pose[pelvis])?.position;
             pose[pelvis].translation = parent.local_position(position + up * offset);
+        }
+        for (side, foot) in animated.into_iter().enumerate() {
+            let (Some((position, rotation)), Some([_, _, ankle])) =
+                (foot, self.chains[FEET + side])
+            else {
+                continue;
+            };
+            self.reach(context, pose, FEET + side, position, None, 1.)?;
+            orient(context.rig, pose, ankle, rotation, 1.)?;
         }
         for (side, plant) in plants.iter().enumerate() {
             let (Some((plant, _)), Some([_, _, ankle])) = (plant, self.chains[FEET + side]) else {
                 continue;
             };
-            if self.goals[FEET + side]
-                .as_ref()
-                .is_some_and(|goal| goal.weight.get(context.parameters) > 0.)
-            {
+            if self.has_goal(context, FEET + side) {
                 continue;
             }
             self.reach(context, pose, FEET + side, plant.position, None, weight)?;

@@ -133,7 +133,7 @@ fn load_player(
     let pending = player
         .state_events()
         .iter()
-        .filter(|event| event.phase == StatePhase::Enter)
+        .filter(|event| event.phase != StatePhase::Update)
         .cloned()
         .collect();
     Ok(Player {

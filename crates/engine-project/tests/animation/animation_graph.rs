@@ -374,9 +374,10 @@ fn record_seen(world: &mut World, _: Entity, event: &EngineEvent) -> Result<()> 
     world.resource_mut::<Seen>().0.push(seen);
     Ok(())
 }
+/// A started runtime whose graph player reports its state events to `record_seen` through a
+/// script, with `parameters` authored in the scene.
 #[cfg(feature = "text-scripting")]
-#[test]
-fn graph_state_enter_update_and_exit_events_reach_a_script_handler() {
+fn scripted_state_events(parameters: Value) -> (tempfile::TempDir, Runtime) {
     let dir = fixture();
     write(
         dir.path().join("graph.json"),
@@ -404,7 +405,7 @@ fn graph_state_enter_update_and_exit_events_reach_a_script_handler() {
     });
     patch(&dir, "scene.json", |scene| {
         let player = &mut scene["entities"][3]["components"];
-        player["custom"]["engine.AnimationGraphPlayer"]["data"]["parameters"] = json!({});
+        player["custom"]["engine.AnimationGraphPlayer"]["data"]["parameters"] = parameters;
         player["custom"]["engine.TextScript"] = json!({"version":1,"data":{"script":"states"}});
         player["EventBindings"] =
             json!({"bindings":[{"event":"game.seen","handler":"record_seen"}]});
@@ -417,6 +418,36 @@ fn graph_state_enter_update_and_exit_events_reach_a_script_handler() {
         .insert_resource(Seen::default());
     register_event_handler(runtime.app_mut(), "record_seen", record_seen).unwrap();
     runtime.start().unwrap();
+    (dir, runtime)
+}
+/// The entered and left states the script saw, in order.
+#[cfg(feature = "text-scripting")]
+fn state_changes(seen: &[(String, String)]) -> Vec<(&str, &str)> {
+    seen.iter()
+        .filter(|(kind, _)| kind != "animation.state.update")
+        .map(|(kind, at)| (kind.as_str(), at.as_str()))
+        .collect()
+}
+#[cfg(feature = "text-scripting")]
+#[test]
+fn a_transition_taken_at_load_delivers_the_exit_of_the_initial_state() {
+    let (_dir, mut runtime) = scripted_state_events(json!({"go":true}));
+    for _ in 0..3 {
+        tick(&mut runtime, 0.1);
+    }
+    assert_eq!(
+        state_changes(&runtime.app().world().resource::<Seen>().0),
+        [
+            ("animation.state.enter", "idle"),
+            ("animation.state.exit", "idle"),
+            ("animation.state.enter", "walk"),
+        ]
+    );
+}
+#[cfg(feature = "text-scripting")]
+#[test]
+fn graph_state_enter_update_and_exit_events_reach_a_script_handler() {
+    let (_dir, mut runtime) = scripted_state_events(json!({}));
     for _ in 0..3 {
         tick(&mut runtime, 0.1);
     }
@@ -425,13 +456,8 @@ fn graph_state_enter_update_and_exit_events_reach_a_script_handler() {
         tick(&mut runtime, 0.1);
     }
     let seen = &runtime.app().world().resource::<Seen>().0;
-    let changes: Vec<_> = seen
-        .iter()
-        .filter(|(kind, _)| kind != "animation.state.update")
-        .map(|(kind, at)| (kind.as_str(), at.as_str()))
-        .collect();
     assert_eq!(
-        changes,
+        state_changes(seen),
         [
             ("animation.state.enter", "idle"),
             ("animation.state.exit", "idle"),

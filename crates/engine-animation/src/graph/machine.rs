@@ -117,7 +117,7 @@ pub(super) fn step(
             emit(t.to, StatePhase::Enter);
             enter(&mut states[i], t, active);
             if t.restart {
-                restart(nodes, inputs[t.to], states, &mut step.held);
+                restart(nodes, inputs[t.to], states, &mut step);
             }
         }
         states[i].elapsed = (states[i].elapsed + dt).min(f32::MAX);
@@ -143,17 +143,32 @@ fn enter(state: &mut State, t: &Transition, outgoing: usize) {
         },
     });
 }
-/// Rewinds every clip and machine that feeds `root`.
-fn restart(nodes: &[Node], root: usize, states: &mut [State], held: &mut [bool]) {
+/// Rewinds every clip and machine that feeds `root`. A rewound machine reports that it
+/// leaves its active state; it enters its initial state when it is stepped.
+fn restart(nodes: &[Node], root: usize, states: &mut [State], step: &mut Step) {
     let mut pending = vec![root];
     while let Some(i) = pending.pop() {
-        if std::mem::replace(&mut held[i], true) {
+        if std::mem::replace(&mut step.held[i], true) {
             continue;
         }
         states[i].time = 0.;
         states[i].finished = false;
         states[i].memory = Memory::default();
-        if let Node::Machine { initial, .. } = &nodes[i] {
+        if let Node::Machine {
+            id,
+            names,
+            initial,
+            state_events,
+            ..
+        } = &nodes[i]
+        {
+            if *state_events && states[i].entered {
+                step.events.push(StateEvent {
+                    machine: id.clone(),
+                    state: names[states[i].active].clone(),
+                    phase: StatePhase::Exit,
+                });
+            }
             states[i].active = *initial;
             states[i].elapsed = 0.;
             states[i].fade = None;

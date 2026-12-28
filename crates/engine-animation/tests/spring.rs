@@ -221,3 +221,30 @@ fn follow_chain_bones_parameters_and_counts_are_checked_when_the_graph_loads() {
         assert!(matches!(loaded, Err(Error::Invalid(_))));
     }
 }
+#[test]
+fn a_joint_wedged_between_two_overlapping_colliders_stays_outside_both() {
+    // A level chain whose first joint swings down into the V of two spheres.
+    let level = rig(Vec3::X);
+    let spheres = [-0.5, 0.5].map(|z| Vec3::new(0.5, -1.198, z));
+    let radius = 0.6;
+    let mut wedged = player(
+        spring(json!({"stiffness":0,"damping":0.05,"gravity":[0,-40,0],"colliders":[
+            {"center":spheres[0].to_array(),"radius":radius},
+            {"center":spheres[1].to_array(),"radius":radius}]})),
+        &level,
+    )
+    .unwrap();
+    for update in 0..600 {
+        wedged.update(1. / 60.).unwrap();
+        let joints = points(&level, &wedged);
+        lengths_hold(&joints);
+        for joint in &joints[1..] {
+            for center in spheres {
+                assert!(
+                    joint.distance(center) >= radius - 2e-3,
+                    "update {update}: {joint} is inside {center}"
+                );
+            }
+        }
+    }
+}
