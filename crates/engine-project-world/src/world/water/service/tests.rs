@@ -3,7 +3,7 @@ use super::super::component::{WaterBodyComponent, WaterExclusion, WaterKind, Wav
 use super::query::{query_water, water_at};
 use super::{WaterClock, Waters, install, step_water};
 use crate::Transform;
-use crate::runtime::AuthoredId;
+use crate::runtime::{AuthoredId, EntityLookup};
 use bevy_ecs::prelude::*;
 use engine_water::Deformer;
 use glam::Vec3;
@@ -69,4 +69,29 @@ fn queries_report_no_water_inside_an_exclusion_volume() {
     assert!(world.contains_resource::<Waters>() && world.contains_resource::<WaterClock>());
     let own = query_water(&world, Vec3::new(10.0, -1.0, 0.0), None, Some(""));
     assert!(own.is_some(), "ignoring the volume's owner");
+}
+
+/// A volume that follows a hull moves with it, and a fixed volume stays.
+#[test]
+fn an_exclusion_volume_moves_with_the_entity_it_follows() {
+    let mut world = World::new();
+    install(&mut world);
+    let hold = WaterExclusion {
+        follow: "hull".into(),
+        half_extent: [2.0, 2.0, 2.0],
+        ..WaterExclusion::default()
+    };
+    let hull = world.spawn((id("hull"), Transform::default())).id();
+    let mut lookup = EntityLookup::default();
+    lookup.0.insert("hull".into(), hull);
+    world.insert_resource(lookup);
+    world.spawn((id("lake"), Transform::default(), lake(vec![hold])));
+    let (start, moved) = (Vec3::new(0.0, -1.0, 0.0), Vec3::new(10.0, -1.0, 0.0));
+    step_water(&mut world, 1.0 / 60.0).unwrap();
+    assert!(water_at(&world, start).is_none());
+    assert!(water_at(&world, moved).is_some());
+    world.get_mut::<Transform>(hull).unwrap().position = [10.0, 0.0, 0.0];
+    step_water(&mut world, 1.0 / 60.0).unwrap();
+    assert!(water_at(&world, start).is_some());
+    assert!(water_at(&world, moved).is_none());
 }
