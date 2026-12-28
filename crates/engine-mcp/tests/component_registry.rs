@@ -1,4 +1,5 @@
-//! `component_set` and `component_remove` address a registered component by its name.
+//! Preserve MCP edits for the existing FogVolume component. The registration probe
+//! is available only in engine-project-core's own tests.
 
 mod common;
 
@@ -20,7 +21,7 @@ fn components(root: &Path, id: &str) -> Value {
 }
 
 #[test]
-fn a_registered_component_is_set_and_removed_through_mcp() {
+fn mcp_preserves_fog_volume_set_and_remove() {
     let dir = fixture();
     let root = dir.path();
     let schema = data(root, "component_schema", json!({"component": "FogVolume"}));
