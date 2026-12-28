@@ -307,10 +307,7 @@ impl MeshRenderer {
                 *slot = value.to_bits();
             }
             let indirect_bits = resolved.as_ref().map(|value| {
-                bytemuck::cast_slice::<_, f32>(std::slice::from_ref(&value.uniform))
-                    .iter()
-                    .map(|v| v.to_bits())
-                    .collect::<Vec<_>>()
+                bytemuck::cast_slice::<_, u32>(std::slice::from_ref(&value.uniform)).to_vec()
             });
             let key = MaterialKey {
                 program: programs[i],
@@ -544,10 +541,7 @@ fn build_batches(
         reset_history,
         visibility,
     } = inputs;
-    let split = order
-        .iter()
-        .position(|&i| meshes[i].params.transparent)
-        .unwrap_or(order.len());
+    let split = opaque_len(meshes, order);
     let mut instances = take_scratch(&mut state.staging, meshes.len().max(1));
     state.poses.abort();
     state.prior_vertices.clear();
@@ -641,6 +635,12 @@ fn build_batches(
         state.shadow_base = None;
     }
     (instances, opaque_sources)
+}
+
+/// How many meshes of `order` come before the first transparent one.
+fn opaque_len(meshes: &[SceneMesh<'_>], order: &[usize]) -> usize {
+    let first = order.iter().position(|&i| meshes[i].params.transparent);
+    first.unwrap_or(order.len())
 }
 
 /// The `EngineInstance` of one mesh draw.
