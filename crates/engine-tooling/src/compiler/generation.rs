@@ -5,7 +5,7 @@ use super::process::*;
 use super::{
     BuildArtifact, BuildFailure, CompileRequest, GENERATION_SEQUENCE, cancelled, failure, io_error,
 };
-use crate::play_host::channel::{Accepted, EditorLink};
+use crate::play_host::channel::{Accepted, EditorLink, GameOutput};
 use crate::runtime_entry::play_channel::{NONCE_VARIABLE, Nonce};
 use process_wrap::std::ChildWrapper;
 use serde::{Deserialize, Serialize};
@@ -129,9 +129,9 @@ impl RunningGeneration {
         arguments: &[OsString],
         cancel: &AtomicBool,
         accepted: Accepted,
-        sink: impl Write + Send + 'static,
+        sink: impl Into<GameOutput>,
     ) -> Result<Self, BuildFailure> {
-        let channel: ChannelSetup = (accepted, Box::new(sink));
+        let channel: ChannelSetup = (accepted, sink.into());
         Self::launch(
             GenerationRole::Replaceable,
             artifact,
@@ -167,27 +167,29 @@ impl RunningGeneration {
             (nonce, accepted, sink)
         });
         let mut child = spawn_owned(command)?;
-        let stdin = child.stdin().take();
-        let mut stdout = child.stdout().take();
-        // Forwarding starts before readiness, so that a full pipe cannot block the start.
-        let channel = match (channel, stdout.is_some()) {
-            (Some((nonce, accepted, sink)), true) => stdout
-                .take()
-                .map(|output| EditorLink::new(nonce, accepted, output, sink))
-                .transpose()
-                .map_err(io_error)?,
-            _ => None,
-        };
+        // Acquire ownership before starting the reader so a thread creation
+        // failure still runs the generation's process cleanup.
         let mut result = Self {
             artifact,
+            stdin: child.stdin().take(),
+            stdout: child.stdout().take(),
             child,
-            stdin,
-            stdout,
-            channel,
+            channel: None,
             ready_file,
             stop_file,
             started: false,
         };
+        // Forward before readiness so a full pipe cannot block startup.
+        if let Some((nonce, accepted, sink)) = channel {
+            let stdout = result.stdout.take().ok_or_else(|| {
+                failure(
+                    "process.channel",
+                    "Editor play requires a piped game stdout",
+                )
+            })?;
+            result.channel =
+                Some(EditorLink::new(nonce, accepted, stdout, sink).map_err(io_error)?);
+        }
         let deadline = std::time::Instant::now() + Duration::from_secs(5);
         loop {
             if cancel.load(Ordering::Acquire) {
@@ -351,7 +353,7 @@ impl Drop for RunningGeneration {
 }
 
 /// The accepted kinds and the destination of the game's output of a generation with a channel.
-type ChannelSetup = (Accepted, Box<dyn Write + Send>);
+type ChannelSetup = (Accepted, GameOutput);
 
 /// Gives a generation the nonce of its channel and takes its standard output.
 fn open_channel(command: &mut Command, nonce: Nonce) {
@@ -492,25 +494,14 @@ mod lifecycle_regressions {
     }
 
     #[test]
-    fn only_editor_play_opens_the_channel_and_only_on_the_standard_streams() {
+    fn a_generation_never_inherits_an_existing_play_nonce() {
         let path = Path::new("file");
-        let nonce = |command: &Command| {
-            command
-                .get_envs()
-                .find(|(name, _)| *name == NONCE_VARIABLE)
-                .and_then(|(_, value)| value.map(ToOwned::to_owned))
-        };
         for role in [GenerationRole::SingleRun, GenerationRole::Replaceable] {
-            let mut command = generation_command(role, path, &[], path, path);
-            // Removed, also when the launcher itself has the variable.
             assert!(
-                command
+                generation_command(role, path, &[], path, path)
                     .get_envs()
                     .any(|(name, value)| name == NONCE_VARIABLE && value.is_none())
             );
-            assert_eq!(nonce(&command), None);
-            open_channel(&mut command, Nonce::generate());
-            assert_eq!(nonce(&command).unwrap().len(), 32);
         }
     }
 

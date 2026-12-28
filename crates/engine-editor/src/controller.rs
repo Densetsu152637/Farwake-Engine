@@ -19,10 +19,12 @@ mod selection;
 #[cfg(test)]
 mod tests;
 mod undo_history;
+pub use features::EditorFeature;
 pub use lightmap::{
     LightmapAction, LightmapActivity, LightmapFailure, LightmapPhase, LightmapProgress,
     LightmapQuality, LightmapReport, LightmapRequest, LightmapState, LightmapStatus,
 };
+pub use play_channel::{PlayMessage, PlayRequestId};
 
 /// Native runtime state reported by the compiler/launcher owned by tooling.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -105,7 +107,7 @@ pub trait PlayHost {
     /// # Errors
     ///
     /// Returns the host's refusal; the default refuses every message.
-    fn send_play_message(&mut self, kind: &str, body: serde_json::Value) -> Result<u64> {
+    fn send_play_message(&mut self, kind: &str, body: serde_json::Value) -> Result<PlayRequestId> {
         let _ = (kind, body);
         Err(EditorError::PlayState("this host has no play channel").into())
     }
@@ -124,7 +126,7 @@ pub trait PlayHost {
     /// # Errors
     ///
     /// Returns the host's report of lost messages.
-    fn receive_play_message(&mut self) -> Result<Option<(String, u64, serde_json::Value)>> {
+    fn receive_play_message(&mut self) -> Result<Option<PlayMessage>> {
         Ok(None)
     }
     /// Whether this host can bake lightmaps. A host that says no gets none of the calls below, and

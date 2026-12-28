@@ -1,7 +1,9 @@
 use std::any::{Any, TypeId};
 
 use engine_core::Result;
-use engine_editor::{EditorController, PlayHost, PlayStatus};
+use engine_editor::{
+    EditorController, EditorFeature, PlayHost, PlayMessage, PlayRequestId, PlayStatus,
+};
 use engine_project::Project;
 
 /// A capability that `PlayHost` does not know about.
@@ -103,6 +105,38 @@ fn the_editor_reaches_a_play_channel_only_through_a_host_that_offers_it() {
         talking.receive_play_message().unwrap(),
         Some(("game.go".into(), 1, true.into()))
     );
+}
+
+#[derive(Default)]
+struct Pending(Option<PlayRequestId>);
+impl EditorFeature for Pending {
+    fn project_opened(&mut self) {
+        self.0 = None;
+    }
+}
+
+#[test]
+fn an_external_feature_can_match_a_reply_and_clear_pending_requests_on_project_change() {
+    let mut editor = EditorController::new(Box::new(Talking::default()));
+    let id = editor.send_play_message("game.go", 1.into()).unwrap();
+    editor.feature_mut::<Pending>().0 = Some(id);
+    let reply: PlayMessage = editor.receive_play_message().unwrap().unwrap();
+    assert_eq!(editor.feature_mut::<Pending>().0, Some(reply.1));
+
+    let temp = tempfile::tempdir().unwrap();
+    let manifest = temp.path().join("project.json");
+    std::fs::write(
+        &manifest,
+        r#"{"schema":1,"name":"feature","startup_scene":"main.json","assets":[]}"#,
+    )
+    .unwrap();
+    std::fs::write(
+        temp.path().join("main.json"),
+        r#"{"schema":1,"scene_id":"scene:main","entities":[]}"#,
+    )
+    .unwrap();
+    editor.open(&manifest, false).unwrap();
+    assert_eq!(editor.feature_mut::<Pending>().0, None);
 }
 
 #[test]

@@ -1,0 +1,206 @@
+//! Exercise the production launch paths without compiling a project. The child
+//! is this test executable, restricted to one probe and its own control files.
+use super::*;
+use crate::compiler::{BuildArtifact, GenerationRole};
+use crate::runtime_entry::play_channel::{
+    Decoder, Item, Message, NONCE_VARIABLE, Nonce, PING_KIND, READY_KIND, encode,
+};
+use std::ffi::OsString;
+use std::io::{self, BufRead, Read, Write};
+use std::path::Path;
+use std::time::{Duration, Instant};
+use std::{env, fs};
+
+const TIMEOUT: Duration = Duration::from_secs(10);
+
+fn arguments() -> [OsString; 4] {
+    [
+        "--exact".into(),
+        "play_host::generation_tests::generation_probe".into(),
+        "--ignored".into(),
+        "--nocapture".into(),
+    ]
+}
+
+fn artifact(directory: &Path) -> BuildArtifact {
+    BuildArtifact {
+        directory: directory.to_owned(),
+        executable: env::current_exe().unwrap(),
+        fingerprint: "probe".into(),
+        generation: "probe".into(),
+        diagnostics: Vec::new(),
+    }
+}
+
+#[test]
+#[ignore = "child of the generation launcher tests"]
+fn generation_probe() {
+    let Some(ready) = env::var_os("ENGINE_GENERATION_READY_FILE").map(PathBuf::from) else {
+        return;
+    };
+    let nonce = env::var_os(NONCE_VARIABLE);
+    // Write the observation before readiness so the launcher can't race the write.
+    let observed = if nonce.is_some() { "channel" } else { "plain" };
+    fs::write(ready.with_file_name("observed"), observed).unwrap();
+    fs::write(ready, b"ready").unwrap();
+    let mut input = io::stdin().lock();
+    let mut start = String::new();
+    input.read_line(&mut start).unwrap();
+    assert_eq!(start, "start\n");
+    let Some(nonce) = nonce else {
+        assert_eq!(
+            input.read(&mut [0]).unwrap(),
+            0,
+            "ordinary start must close stdin"
+        );
+        return;
+    };
+    let nonce = Nonce::parse(nonce.to_str().unwrap()).unwrap();
+    let ready = Message {
+        kind: READY_KIND.into(),
+        id: 0,
+        body: Value::Null,
+    };
+    let mut output = io::stdout().lock();
+    output.write_all(&encode(nonce, &ready).unwrap()).unwrap();
+    output.flush().unwrap();
+    let request = read_request(nonce, input);
+    if request.body != "unanswered" {
+        output.write_all(&encode(nonce, &request).unwrap()).unwrap();
+        output.flush().unwrap();
+    }
+    let stop = PathBuf::from(env::var_os("ENGINE_GENERATION_STOP_FILE").unwrap());
+    let deadline = Instant::now() + TIMEOUT;
+    while !stop.exists() {
+        assert!(Instant::now() < deadline, "probe was not stopped");
+        thread::sleep(Duration::from_millis(5));
+    }
+}
+
+fn read_request(nonce: Nonce, mut input: impl Read) -> Message {
+    let mut decoder = Decoder::new(nonce);
+    let mut bytes = [0; 512];
+    loop {
+        let n = input.read(&mut bytes).unwrap();
+        assert_ne!(
+            n, 0,
+            "the editor closed the pipe before sending the request"
+        );
+        if let Some(item) = decoder.push(&bytes[..n]).into_iter().next() {
+            let Item::Message(request) = item else {
+                panic!("invalid frame on stdin: {item:?}");
+            };
+            return request;
+        }
+    }
+}
+
+fn activate(host: &mut NativePlayHost, directory: &Path) {
+    let mut candidate = RunningGeneration::prepare_with_channel(
+        artifact(directory),
+        &arguments(),
+        &AtomicBool::new(false),
+        host.accepted.clone(),
+        io::sink(),
+    )
+    .unwrap();
+    assert_eq!(fs::read(directory.join("observed")).unwrap(), b"channel");
+    assert!(candidate.take_stdout().is_none());
+    assert_eq!(host.activate(candidate), PlayStatus::Running);
+}
+
+fn receive(host: &mut NativePlayHost) -> (String, u64, Value) {
+    let deadline = Instant::now() + TIMEOUT;
+    loop {
+        if let Some(message) = host.receive_play_message().unwrap() {
+            return message;
+        }
+        assert!(Instant::now() < deadline, "no message from the probe");
+        thread::sleep(Duration::from_millis(5));
+    }
+}
+
+#[test]
+fn only_editor_play_opens_the_channel_and_only_on_the_standard_streams() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let cancel = AtomicBool::new(false);
+    for role in [GenerationRole::SingleRun, GenerationRole::Replaceable] {
+        let mut child = match role {
+            GenerationRole::SingleRun => {
+                RunningGeneration::prepare_as(role, artifact(root), &arguments(), &cancel)
+            }
+            GenerationRole::Replaceable => {
+                RunningGeneration::prepare(artifact(root), &arguments(), &cancel)
+            }
+        }
+        .unwrap();
+        assert_eq!(
+            fs::read(root.join("observed")).unwrap(),
+            b"plain",
+            "{role:?}"
+        );
+        assert!(child.channel_mut().is_none());
+        let stdout = child.take_stdout();
+        assert_eq!(stdout.is_some(), role == GenerationRole::SingleRun);
+        child.start().unwrap();
+        let exit = child.stop_with_timeout(TIMEOUT).unwrap();
+        assert_eq!(exit.code, Some(0), "{role:?} {exit:?}");
+    }
+
+    let mut host = NativePlayHost::with_mode(PlayMode::Headless);
+    activate(&mut host, root);
+    let id = host.send_play_message(PING_KIND, 17.into()).unwrap();
+    assert_ne!(id, 0);
+    assert_eq!(receive(&mut host), (READY_KIND.into(), 0, Value::Null));
+    assert_eq!(receive(&mut host), (PING_KIND.into(), id, 17.into()));
+    host.stop().unwrap();
+}
+
+#[test]
+fn a_reply_after_reload_cannot_match_an_unanswered_request_from_the_old_game() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut host = NativePlayHost::with_mode(PlayMode::Headless);
+    activate(&mut host, temp.path());
+    let old = host
+        .send_play_message(PING_KIND, "unanswered".into())
+        .unwrap();
+    assert_eq!(receive(&mut host), (READY_KIND.into(), 0, Value::Null));
+    activate(&mut host, temp.path());
+    let new = host
+        .send_play_message(PING_KIND, "replacement".into())
+        .unwrap();
+    assert_eq!(receive(&mut host), (READY_KIND.into(), 0, Value::Null));
+    let reply = receive(&mut host);
+    host.stop().unwrap();
+    assert_eq!(reply, (PING_KIND.into(), new, "replacement".into()));
+    assert_ne!(
+        reply.1, old,
+        "a new generation reused the previous request number"
+    );
+}
+
+#[test]
+fn refused_requests_do_not_spend_numbers_and_exhaustion_never_reuses_the_event_id() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut host = NativePlayHost::with_mode(PlayMode::Headless);
+    host.last_request = u64::MAX - 1;
+    activate(&mut host, temp.path());
+    let invalid = host.send_play_message("", Value::Null).unwrap_err();
+    assert_eq!(
+        invalid.downcast_ref::<ChannelError>(),
+        Some(&ChannelError::InvalidKind)
+    );
+    assert_eq!(
+        host.send_play_message(PING_KIND, 8.into()).unwrap(),
+        u64::MAX
+    );
+    let exhausted = host.send_play_message(PING_KIND, 9.into()).unwrap_err();
+    assert_eq!(
+        exhausted.downcast_ref::<ChannelError>(),
+        Some(&ChannelError::RequestIdsExhausted)
+    );
+    assert_eq!(receive(&mut host), (READY_KIND.into(), 0, Value::Null));
+    assert_eq!(receive(&mut host), (PING_KIND.into(), u64::MAX, 8.into()));
+    host.stop().unwrap();
+}

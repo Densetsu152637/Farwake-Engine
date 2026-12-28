@@ -13,6 +13,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
+mod output;
+pub(crate) use output::GameOutput;
+
 /// How many kinds the editor can accept from a game.
 const MAX_ACCEPTED_KINDS: usize = 256;
 /// How long the end of a generation waits for the rest of its output.
@@ -61,7 +64,6 @@ pub(crate) struct EditorLink {
     /// Told once the game said that its side of the channel is open.
     ready: Option<Receiver<()>>,
     reader: JoinHandle<()>,
-    requests: u64,
 }
 impl EditorLink {
     /// Forwards `output` of the game to `sink` from now on, without the frames.
@@ -69,7 +71,7 @@ impl EditorLink {
         nonce: Nonce,
         accepted: Accepted,
         output: impl Read + Send + 'static,
-        sink: impl Write + Send + 'static,
+        sink: impl Into<GameOutput>,
     ) -> std::io::Result<Self> {
         let (queue, received) = sync_channel(MAX_QUEUED_MESSAGES);
         let losses = Arc::new(Losses::default());
@@ -80,6 +82,7 @@ impl EditorLink {
             queue,
             losses: losses.clone(),
         };
+        let sink = sink.into();
         let reader = thread::Builder::new()
             .name("play-output".into())
             .spawn(move || forward.run(Decoder::new(nonce), output, sink))?;
@@ -91,7 +94,6 @@ impl EditorLink {
             outbound: None,
             ready: Some(game_ready),
             reader,
-            requests: 0,
         })
     }
 
@@ -109,18 +111,15 @@ impl EditorLink {
         Ok(())
     }
 
-    pub(crate) fn send(&mut self, kind: &str, body: Value) -> Result<u64, ChannelError> {
+    pub(crate) fn send(&self, id: u64, kind: &str, body: Value) -> Result<(), ChannelError> {
         let outbound = self.outbound.as_ref().ok_or(ChannelError::NotRunning)?;
         // The reply has the kind of the request.
         self.accepted.insert(kind)?;
-        let id = self.requests + 1;
         outbound.sender.send(&Message {
             kind: kind.to_owned(),
             id,
             body,
-        })?;
-        self.requests = id;
-        Ok(id)
+        })
     }
 
     pub(crate) fn receive(&mut self) -> Result<Option<Message>, ChannelError> {
@@ -167,11 +166,7 @@ struct Forward {
 }
 impl Forward {
     /// Reads until the game's output ends, also when nobody receives the messages.
-    fn run(&self, mut decoder: Decoder, mut output: impl Read, mut sink: impl Write) {
-        // A closed sink must not stop the reading: the game would block on a full pipe.
-        let mut forward = |bytes: &[u8]| {
-            let _ = sink.write_all(bytes).and_then(|()| sink.flush());
-        };
+    fn run(&self, mut decoder: Decoder, mut output: impl Read, mut sink: GameOutput) {
         let mut buffer = [0; 8192];
         loop {
             let count = match output.read(&mut buffer) {
@@ -182,7 +177,7 @@ impl Forward {
             };
             for item in decoder.push(&buffer[..count]) {
                 match item {
-                    Item::Text(text) => forward(&text),
+                    Item::Text(text) => sink.forward(&text),
                     Item::Message(message) if self.accepted.contains(&message.kind) => {
                         if message.kind == READY_KIND {
                             let _ = self.ready.try_send(());
@@ -196,7 +191,7 @@ impl Forward {
                 }
             }
         }
-        forward(&decoder.finish());
+        sink.finish(&decoder.finish());
     }
 
     /// Counts a refused frame and logs the first of each reason, never its content.
@@ -293,7 +288,7 @@ mod tests {
         // What is no frame of this session is output of the game.
         assert_eq!(forwarded, [&b"one\ntwo\n"[..], &foreign].concat());
         link.attach_input(Sink::default()).unwrap();
-        assert_eq!(link.send("game.event", Value::Null), Ok(1));
+        assert_eq!(link.send(1, "game.event", Value::Null), Ok(()));
     }
 
     #[test]
@@ -315,6 +310,61 @@ mod tests {
         assert_eq!(forwarded, printed);
         for number in 0..40 {
             assert_eq!(link.receive().unwrap().unwrap().body, number);
+        }
+    }
+
+    /// Like the Windows UTF-16 console writer, accept the valid prefix and
+    /// report invalid data only when the next write starts on the bad byte.
+    struct Console(Sink);
+    impl Write for Console {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            match std::str::from_utf8(bytes) {
+                Ok(_) => self.0.write(bytes),
+                Err(e) if e.valid_up_to() > 0 => self.0.write(&bytes[..e.valid_up_to()]),
+                Err(e) => Err(std::io::Error::new(std::io::ErrorKind::InvalidData, e)),
+            }
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            self.0.flush()
+        }
+    }
+
+    #[test]
+    fn a_console_rejecting_a_code_page_byte_still_prints_the_rest_of_the_chunk_once() {
+        let nonce = Nonce::generate();
+        let text = b"prefix \xff remaining text\r\n";
+        let game = [&text[..], &event(nonce, READY_KIND, 0), b"tail"].concat();
+        let console = Sink::default();
+        let mut link = EditorLink::new(
+            nonce,
+            Accepted::default(),
+            Cursor::new(game.clone()),
+            Console(console.clone()),
+        )
+        .unwrap();
+        link.drain();
+        assert_eq!(link.receive().unwrap().unwrap().kind, READY_KIND);
+        assert_eq!(
+            *console.0.lock().unwrap(),
+            "prefix \u{fffd} remaining text\r\ntail".as_bytes()
+        );
+        let (_, redirected) = read_all(nonce, Accepted::default(), game);
+        assert_eq!(redirected, [&text[..], b"tail"].concat());
+    }
+
+    #[test]
+    fn a_windows_console_preserves_characters_split_across_reads_and_replaces_a_truncated_tail() {
+        let bytes = b"ok \xe2\x82\xac \xff \xf0\x9f\x90\x9c \xe2\x82";
+        for split in 0..=bytes.len() {
+            let console = Sink::default();
+            let mut output = GameOutput::console(Console(console.clone()));
+            output.forward(&bytes[..split]);
+            output.finish(&bytes[split..]);
+            assert_eq!(
+                *console.0.lock().unwrap(),
+                "ok \u{20ac} \u{fffd} \u{1f41c} \u{fffd}".as_bytes(),
+                "split at {split}"
+            );
         }
     }
 
@@ -355,7 +405,7 @@ mod tests {
         let mut link =
             EditorLink::new(nonce, Accepted::default(), Feed(output), Sink::default()).unwrap();
         link.attach_input(input.clone()).unwrap();
-        assert_eq!(link.send(PING_KIND, Value::Null), Ok(1));
+        assert_eq!(link.send(1, PING_KIND, Value::Null), Ok(()));
         thread::sleep(Duration::from_millis(100));
         assert!(
             input.0.lock().unwrap().is_empty(),
@@ -374,13 +424,13 @@ mod tests {
         let (resume, stalled) = mpsc::channel();
         let (mut link, _) = read_all(Nonce::generate(), Accepted::default(), Vec::new());
         assert_eq!(
-            link.send(PING_KIND, Value::Null),
+            link.send(1, PING_KIND, Value::Null),
             Err(ChannelError::NotRunning)
         );
         link.attach_input(Stalled(stalled)).unwrap();
         let mut taken = 0;
         let error = loop {
-            match link.send(PING_KIND, Value::Null) {
+            match link.send(taken as u64 + 1, PING_KIND, Value::Null) {
                 Ok(_) => taken += 1,
                 Err(error) => break error,
             }

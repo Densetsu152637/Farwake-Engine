@@ -4,6 +4,13 @@ use super::EditorController;
 use engine_core::Result;
 use serde_json::Value;
 
+/// A request number returned by the host and echoed in its reply.
+/// The number zero identifies unsolicited events.
+pub type PlayRequestId = u64;
+
+/// The message kind, request number and JSON body delivered to the editor.
+pub type PlayMessage = (String, PlayRequestId, Value);
+
 impl EditorController {
     /// Whether the host has a channel to the running game.
     #[must_use]
@@ -16,7 +23,7 @@ impl EditorController {
     /// # Errors
     ///
     /// Returns the host's refusal, such as no running game or a full queue.
-    pub fn send_play_message(&mut self, kind: &str, body: Value) -> Result<u64> {
+    pub fn send_play_message(&mut self, kind: &str, body: Value) -> Result<PlayRequestId> {
         self.host.send_play_message(kind, body)
     }
 
@@ -35,7 +42,7 @@ impl EditorController {
     /// # Errors
     ///
     /// Returns once that messages were lost because they were not received in time.
-    pub fn receive_play_message(&mut self) -> Result<Option<(String, u64, Value)>> {
+    pub fn receive_play_message(&mut self) -> Result<Option<PlayMessage>> {
         self.host.receive_play_message()
     }
 }
