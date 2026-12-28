@@ -30,7 +30,7 @@ pub struct SignInPolicy {
     pub providers: Vec<Provider>,
     /// Most identities stored.
     pub max_identities: usize,
-    /// Guests not seen for this long are removed.
+    /// Idle guest retention. Before the first successful hello this is capped at the token lifetime.
     pub guest_idle_expiry_secs: u64,
     /// Sign-in and deletion attempts one address may make per window.
     pub attempts_per_address: u32,
@@ -76,6 +76,9 @@ struct Record {
     credential_sha256: String,
     created: u64,
     last_seen: u64,
+    /// Older files lack this marker. Preserve their guests as established identities.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    awaiting_hello: bool,
 }
 
 #[derive(Default, Serialize, Deserialize)]
@@ -286,24 +289,32 @@ impl Accounts {
                     credential_sha256: proven.credential_sha256.clone(),
                     created: now_unix,
                     last_seen: now_unix,
+                    awaiting_hello: proven.origin == GUEST,
                 },
             );
         }
         self.dirty = true;
         Ok(())
     }
-    /// Marks a stored identity as seen.
+    /// Marks a stored identity as seen on an authenticated connection.
     pub fn seen(&mut self, subject: &str, now_unix: u64) {
         if let Some(record) = self.file.identities.get_mut(subject) {
+            record.awaiting_hello = false;
             record.last_seen = now_unix;
             self.dirty = true;
         }
     }
     /// Removes guests idle for longer than the policy allows. Sanctions are kept.
     pub fn expire_idle_guests(&mut self, now_unix: u64, connected: &BTreeSet<String>) {
-        let limit = self.policy.guest_idle_expiry_secs;
+        let idle_limit = self.policy.guest_idle_expiry_secs;
+        let pending_limit = idle_limit.min(self.policy.token_ttl_secs);
         let before = self.file.identities.len();
         self.file.identities.retain(|subject, record| {
+            let limit = if record.awaiting_hello {
+                pending_limit
+            } else {
+                idle_limit
+            };
             record.origin != GUEST
                 || connected.contains(subject)
                 || now_unix.saturating_sub(record.last_seen) < limit
@@ -315,10 +326,18 @@ impl Accounts {
     ///
     /// # Errors
     ///
-    /// [`AccountError::Internal`] if the file cannot be written.
+    /// [`AccountError::Internal`] if the file cannot be written. The identity remains available
+    /// for another deletion attempt.
     pub fn delete(&mut self, subject: &str) -> Result<(), AccountError> {
-        self.file.identities.remove(subject);
-        self.save().map_err(|_| AccountError::Internal)
+        let removed = self.file.identities.remove_entry(subject);
+        if self.save().is_err() {
+            // Player data and connected peers change only after a successful save.
+            if let Some((subject, record)) = removed {
+                self.file.identities.insert(subject, record);
+            }
+            return Err(AccountError::Internal);
+        }
+        Ok(())
     }
     /// Periodic work: expiry and delayed writing. `false` when writing failed.
     pub fn tick(&mut self, now_ms: u64, now_unix: u64, connected: &BTreeSet<String>) -> bool {
@@ -348,8 +367,8 @@ impl Accounts {
 impl Drop for Accounts {
     fn drop(&mut self) {
         if self.dirty {
-            // Best effort: a lost write only loses `last_seen`; a lost guest is recreated with the
-            // same subject at its next sign-in.
+            // Best effort for deferred activity and expiry changes. A lost guest is recreated
+            // with the same subject at its next sign-in.
             let _ = self.save();
         }
     }

@@ -184,26 +184,36 @@ A peer that has not said `hello` may send `sign_in` with a credential. The answe
 * **Guest.** `DeviceSecret::load_or_create(path)` generates 32 random bytes and keeps them on the
   device (mode 0600 on Unix). The same secret names the same identity after client and server
   restarts. The server stores only its SHA-256. Whoever holds the file is that player.
-* **Provider.** A compact JWT checked against statically configured keys; **nothing is fetched** and
-  no network request is made, so rotate keys by editing the configuration and restarting. `custom`
-  providers (your account backend) sign with `HS256` (a secret file of at least 32 bytes) or
-  `EdDSA`; `openid` providers with `RS256`, `ES256` or `EdDSA` (copy `n`/`e` or `x`/`y` from the
-  provider's JWKS document). `iss`, `aud`, `sub` and `exp` are required, `nbf` is honoured, the
-  clock skew allowed is 60 s, and the algorithm is taken from the configured key.
+* **Provider.** The server checks a compact JWT against locally configured keys. It fetches
+  nothing from the network. To rotate keys, edit the configuration and restart the server. `custom`
+  providers (your account backend) sign with `HS256` or `EdDSA`. For `HS256`, the server removes
+  one optional final LF (`\n`) or CRLF (`\r\n`) from `secret_file`. The remaining bytes, including
+  spaces and tabs, are the key and must total at least 32 bytes. If the key itself ends in a line
+  break, append one more CRLF to the file to preserve it. `openid` providers sign with `RS256`,
+  `ES256` or `EdDSA` (copy `n`/`e` or `x`/`y` from the provider's JWKS document).
+  The server requires `iss`, `aud`, `sub` and `exp`, honours `nbf` and allows 60 s of clock skew.
+  The configured key determines the algorithm.
 
 A subject looks like `guest-<32 hex>` or `<provider>-<32 hex>` and is derived from the credential
 with a key kept in the identity file, so it reveals neither the secret nor the provider's user id.
 
-**Limits.** Each network address (IPv6: each /64) may make `attempts_per_address` sign-in or deletion
-attempts per `attempt_window_secs` (default 10 per 60 s); peers whose transport reports no address
-share one allowance. At most `max_identities` are stored; guests not seen for
-`guest_idle_expiry_secs` (default 90 days) are removed. Endpoint wrappers must forward
+**Limits.** Each network address (each /64 for IPv6) may make `attempts_per_address` sign-in or deletion
+attempts per `attempt_window_secs` (default 10 per 60 s). Peers whose transport reports no address
+share one allowance. The store holds up to `max_identities` records. Disconnected guests expire
+after `guest_idle_expiry_secs` (default 90 days). Until a new guest completes its first successful
+`hello`, this period is capped at `token_ttl_secs` (default one hour) since the last sign-in.
+The server checks expiry periodically and before refusing a new identity at capacity. The pending
+state survives a restart. Records from older files without that state keep the normal idle period.
+Endpoint wrappers must forward
 `MessageEndpoint::peer_address` (`ConditionedEndpoint` and `AnyEndpoint` do).
 
 **Account deletion.** `delete_account` names a subject and carries that identity's own credential,
 before or after `hello`. It removes the stored identity and player data
-(`PlayerDirectory::forget`) and disconnects the player. Sanctions stay, and because the subject
-derives from the credential they apply again if the same credential signs in anew.
+(`PlayerDirectory::forget`) and disconnects the player. If the identity file cannot be saved, the
+server returns `internal` and keeps the account and player data so the client can retry.
+Sanctions stay, and because the subject derives from the credential they apply again if the same
+credential signs in anew. Deleting and recreating an account also leaves its current join-code
+failure window in effect.
 
 ### Bans and restrictions
 
@@ -366,8 +376,9 @@ the `region` attribute (or the server set it) to the relay it allocates on; with
 fails with `NoRelay` instead of guessing a relay the host may not use.
 
 **Quick join.** `lobby::connect::quick_join` (sans-IO: `lobby::quickjoin::QuickJoin`) lists public
-sessions with space and joins one, moving on when it filled up meanwhile. Private sessions are never
-listed or joinable by id, so only their code gets in.
+sessions with space and tries the next one if a session fills up, disappears or has removed the
+player. A ban or restriction ends the attempt. Private sessions are never listed or joinable by id,
+so only their code gets in.
 
 **Member data.** `set_member_attributes` replaces your own attributes (`player` must be you), at most
 `max_member_attribute_bytes` (128) in total. Every member gets `member_attributes`, and a later joiner
@@ -381,8 +392,9 @@ stored or moderated.
 
 **LAN discovery** is off unless `lan_advertising`. `lobby::discovery::LanResponder` answers probes of
 exactly 256 bytes with a shorter reply, only for private, link-local or loopback sources inside the
-given subnet, with a TTL of 1 and per-source rate limits; other datagrams are dropped silently.
-Replies are unauthenticated, so verify a host when connecting.
+given subnet, with a TTL of 1 and per-source rate limits. At 1,024 sources, the responder reclaims
+entries whose allowances have fully refilled. If all entries are still active it silently drops
+probes from new sources. Replies are unauthenticated, so verify a host when connecting.
 
 **Region probes.** `lobby::regions::RegionProbe` measures the round trip to each region's relay and
 yields the `latencies` of a ticket; `select_region` picks the lowest acceptable one, as matchmaking
@@ -598,9 +610,9 @@ The optional sign-in section (everything in it defaults to off or to the limits 
 * `listen` defaults to `127.0.0.1:0` (loopback, OS-assigned port). Exposing the service is an
   explicit operator decision (`0.0.0.0:7777`, then open that UDP/TCP port in the firewall).
 * `transport` is `quic` (UDP, mutual TLS 1.3, address-validated) or `tcp` (mutual TLS 1.3 over TCP).
-* The three TLS entries are file paths (PEM or DER). `server_key` and `signing_key` are secrets: on
-  Unix the server refuses to start unless they are accessible only by their owner. Nothing in the
-  process prints key or token material, config values or file contents; errors name the path only.
+* The three TLS entries are file paths (PEM or DER). On Unix the server refuses to start unless
+  `server_key`, `signing_key` and each `secret_file` are accessible only by their owner. Nothing in the
+  process prints key or token material, config values or file contents. Errors name the path only.
 * `client_roots` decides who may even connect. Issue client certificates from your CA at
   enrollment, or pin each client's self-signed certificate as a root. The online token then decides
   what that certificate may do.
