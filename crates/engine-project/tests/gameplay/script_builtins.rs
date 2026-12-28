@@ -13,6 +13,9 @@ use engine_script::{Effects, FnSig, NativeCx, ScriptError, Value as Script, Valu
 use serde_json::{Value, json};
 use std::fs;
 
+#[cfg(feature = "text-scripting")]
+mod component_writes;
+
 #[derive(Resource, Default)]
 struct Marks(Vec<i64>);
 
@@ -104,6 +107,30 @@ fn run_once(runtime: &mut Runtime) -> (Vec<i64>, Value) {
         runtime.app().world().resource::<Marks>().0.clone(),
         scripts["instances"][0]["fault"].clone(),
     )
+}
+
+#[test]
+fn native_script_adapters_cannot_register_under_an_alias() {
+    let _declared = probe::declare(probe::builtins);
+    let dir = graph_project(&[]);
+    let mut project = load(&dir).unwrap();
+    let mut graph = scripting::descriptor();
+    graph.name = "game.GraphAlias".into();
+    let mut text = scripting::text_descriptor();
+    text.name = "game.TextAlias".into();
+    project.component_catalog = ComponentCatalog::new(vec![graph, text]).unwrap();
+    let mut runtime = Runtime::new(project).unwrap();
+    for error in [
+        register_component::<scripting::ScriptGraph>(runtime.app_mut(), "game.GraphAlias", 1),
+        register_component::<scripting::TextScript>(runtime.app_mut(), "game.TextAlias", 1),
+    ] {
+        let error = error.unwrap_err();
+        assert_eq!(code_of(&error), "component.schema.invalid");
+        assert_eq!(
+            error.diagnostics[0].message,
+            "Component adapter already registered"
+        );
+    }
 }
 
 #[test]
