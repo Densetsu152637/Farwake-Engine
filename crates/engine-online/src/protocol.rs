@@ -622,7 +622,12 @@ impl ClientEnvelope {
         serde_json::from_slice(payload).map_err(|_| ProtocolError::Malformed)
     }
 
-    pub(crate) fn validate(&self, limits: &OnlineLimits) -> Result<(), ProtocolError> {
+    fn validate(&self, limits: &OnlineLimits) -> Result<(), ProtocolError> {
+        self.validate_version()?;
+        self.body.validate(limits).map_err(ProtocolError::Invalid)
+    }
+
+    pub(crate) fn validate_version(&self) -> Result<(), ProtocolError> {
         if !matches!(self.v, LEGACY_VERSION | PROTOCOL_VERSION)
             || (self.v == LEGACY_VERSION
                 && matches!(
@@ -637,7 +642,7 @@ impl ClientEnvelope {
         {
             return Err(ProtocolError::Version(self.v));
         }
-        self.body.validate(limits).map_err(ProtocolError::Invalid)
+        Ok(())
     }
 }
 impl ServerEnvelope {

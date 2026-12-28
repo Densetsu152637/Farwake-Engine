@@ -21,6 +21,7 @@ mod tokens;
 pub use accounts::{AccountError, Accounts, DEVICE_SECRET_BYTES, Proven, SignInPolicy};
 pub use directory::{InMemoryDirectory, PlayerDirectory};
 pub use sanctions::{MAX_REASON_BYTES, Sanction, SanctionKind, SanctionStore};
+pub(crate) use storage::distinct_store_paths;
 
 use crate::{
     OnlineError,

@@ -248,6 +248,41 @@ fn empty_sanctions_files_are_invalid_and_a_failed_refresh_preserves_bans() {
 }
 
 #[test]
+fn embedded_stores_refuse_aliased_destinations_before_writing() {
+    let dir = Dir::new("embedded-stores");
+    let identity = dir.file("players.json");
+    let sanctions = dir.file("sanctions.json");
+    let open = |path| {
+        Accounts::open(
+            guests(),
+            Some(identity.clone()),
+            SanctionStore::open(path).unwrap(),
+        )
+    };
+    for alias in [
+        identity.clone(),
+        dir.file("./players.json"),
+        dir.file("PLAYERS.json"),
+    ] {
+        assert!(
+            matches!(open(alias), Err(error) if error.kind() == std::io::ErrorKind::InvalidInput)
+        );
+        assert!(!identity.exists());
+    }
+    let mut accounts = open(sanctions.clone()).unwrap();
+    let guest = accounts.prove_guest(&[1; DEVICE_SECRET_BYTES]).unwrap();
+    accounts.admit(&guest, UNIX, &BTreeSet::new()).unwrap();
+    accounts.save().unwrap();
+    drop(accounts);
+    assert!(open(sanctions).unwrap().contains(&guest.subject));
+    let same = dir.file("same.json");
+    let store = SanctionStore::open(&same).unwrap();
+    fs::hard_link(&identity, &same).unwrap();
+    assert!(matches!(Accounts::open(guests(), Some(identity), store),
+        Err(error) if error.kind() == std::io::ErrorKind::InvalidInput));
+}
+
+#[test]
 fn duplicate_provider_names_are_refused_by_the_policy() {
     let policy = SignInPolicy {
         providers: vec![custom(), custom()],

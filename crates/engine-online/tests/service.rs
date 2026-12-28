@@ -213,7 +213,10 @@ fn malformed_pre_auth_traffic_and_wrong_versions_are_fatal() {
     let mut sim = Sim::new(|_| {});
     for (peer, payload) in [
         (1u64, b"not json".to_vec()),
-        (2, br#"{"v":2,"id":1,"body":{"type":"ack"}}"#.to_vec()),
+        (
+            2,
+            br#"{"v":3,"id":1,"body":{"type":"list_sessions","limit":1}}"#.to_vec(),
+        ),
         (3, vec![0u8; 70_000]),
         (
             4,

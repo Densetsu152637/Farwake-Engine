@@ -58,6 +58,10 @@ pub struct SanctionStore {
     write_limit: Option<usize>,
 }
 impl SanctionStore {
+    pub(super) fn file_path(&self) -> Option<&std::path::Path> {
+        self.path.as_deref()
+    }
+
     /// A store kept in memory only.
     #[must_use]
     pub fn in_memory() -> Self {
