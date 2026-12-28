@@ -450,6 +450,19 @@ fn a_character_controller_follows_its_navigation_path() {
     assert_eq!(count(&runtime, "navigation.arrived"), 1);
 }
 
+#[test]
+fn a_query_for_a_missing_navmesh_does_not_fail_later_steps() {
+    let dir = plain(
+        OPEN,
+        vec![agent("a", [1., 0., 5.], go([9., 0., 5.], json!({})))],
+    );
+    let mut runtime = start(&dir);
+    tick(&mut runtime);
+    assert!(navigation_map(runtime.app_mut().world_mut(), "missing").is_err());
+    tick(&mut runtime);
+    navigation_map(runtime.app_mut().world_mut(), "nav").unwrap();
+}
+
 /// A state tree that walks to a smart object tagged `work` and uses it.
 fn use_graph() -> Value {
     let node = |id: &str, ty: &str, p: Value| json!({"id":id,"node_type":ty,"params":p});

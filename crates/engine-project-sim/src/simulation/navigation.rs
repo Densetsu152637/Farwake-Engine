@@ -56,6 +56,7 @@ pub fn navigation_map(world: &mut World, mesh: &str) -> Result<NavigationMap> {
     let mut service = world
         .remove_resource::<NavigationService>()
         .unwrap_or_default();
+    let previous = service.queried.clone();
     if let Some(i) = service.queried.iter().position(|q| q == mesh) {
         service.queried.remove(i);
     }
@@ -73,6 +74,10 @@ pub fn navigation_map(world: &mut World, mesh: &str) -> Result<NavigationMap> {
                 .ok_or_else(|| invalid("Unknown navigation mesh"))
         }),
     });
+    // Every later step loads the queried meshes, so one that did not load must not stay.
+    if service.map(mesh).is_none() {
+        service.queried = previous;
+    }
     world.insert_resource(service);
     result
 }
