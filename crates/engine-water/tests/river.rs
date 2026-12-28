@@ -125,6 +125,78 @@ fn river_end_sections_include_the_corners_and_stop_the_flow() {
 }
 
 #[test]
+fn finite_ribbon_excludes_extensions_of_both_legs_at_a_bend() {
+    let river = RiverSpline::new(&RiverSettings {
+        points: vec![[0., 0., 0.], [10., 0., 0.], [10., 0., 10.]],
+        widths: vec![4.],
+        subdivisions: 1,
+        ..Default::default()
+    })
+    .unwrap();
+    for p in [
+        Vec2::new(30., -1.),
+        Vec2::new(12.01, -0.1),
+        Vec2::new(11., -8.),
+    ] {
+        let point = river.locate(p);
+        assert!(!point.inside, "{p} {point:?}");
+        assert_eq!(point.velocity, glam::Vec3::ZERO);
+    }
+    let first = river.locate(Vec2::new(4., 0.25));
+    let second = river.locate(Vec2::new(11., 7.));
+    assert!(first.inside && first.velocity.x > 0.);
+    assert!(second.inside && second.velocity.z > 0.);
+}
+
+#[test]
+fn finite_ribbon_includes_all_translated_end_corners_only_up_to_the_edge() {
+    let river = RiverSpline::new(&RiverSettings {
+        points: vec![[4096., 0., 4096.], [4120., 0., 4128.]],
+        widths: vec![12.],
+        subdivisions: 1,
+        ..Default::default()
+    })
+    .unwrap();
+    let (vertices, _, _) = river.ribbon(4);
+    let axis = Vec2::new(0.6, 0.8);
+    for (row, outward) in [(0, -axis), (5, axis)] {
+        for (column, side) in [(0, -axis.perp()), (4, axis.perp())] {
+            let v = vertices[row + column];
+            let corner = Vec2::new(v.x, v.z);
+            assert!(river.locate(corner).inside, "corner {corner}");
+            for direction in [outward, side] {
+                let outside = river.locate(corner + 0.01 * direction);
+                assert!(!outside.inside, "{corner} {direction}");
+                assert_eq!(outside.velocity, glam::Vec3::ZERO);
+            }
+        }
+    }
+}
+
+#[test]
+fn finite_ribbon_can_turn_behind_its_source_and_keep_sloping_flow() {
+    let river = RiverSpline::new(&RiverSettings {
+        points: vec![
+            [0., 0., 0.],
+            [10., 0., 0.],
+            [10., 0., 10.],
+            [-10., -10., 10.],
+        ],
+        widths: vec![4., 4., 4., 8.],
+        depths: vec![1., 1., 1., 3.],
+        subdivisions: 1,
+        ..Default::default()
+    })
+    .unwrap();
+    let p = river.locate(Vec2::new(-5., 10.));
+    assert!(p.inside && p.velocity.x < 0. && p.velocity.y < 0.);
+    assert!((p.height + 7.5).abs() < 1e-5);
+    assert!((p.width - 7.).abs() < 1e-5 && (p.depth - 2.5).abs() < 1e-5);
+    assert!((p.velocity.length() - 1.5 * river.discharge() / (7. * 2.5)).abs() < 1e-5);
+    assert!(!river.locate(Vec2::new(-5., 0.)).inside);
+}
+
+#[test]
 fn rejects_invalid_rivers() {
     let mut bad = river();
     bad.points.truncate(1);
