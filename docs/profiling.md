@@ -165,8 +165,14 @@ wgpu's noop backend and fails when a count rises above the committed `BASELINE`:
   Averaging the two middle counts keeps an extra allocation on alternate frames
   visible while limiting the effect of a single allocation spike.
 
-It runs in `cargo test --workspace` and needs no graphics adapter; it fails, never skips, when a
-counter does not work. Alone:
+Both the timing report and the gate check each frame before combining the samples.
+Every scene must submit its full mesh count, issue geometry draws, report at least one
+instance per expected mesh in aggregate, and run all required features. The minimum
+fullscreen draw count is one for `instanced` and `lit-shadows`, and four for
+`screen-effects`. A single aborted or incomplete frame fails the run.
+
+The gate runs in `cargo test --workspace` without a graphics adapter. It fails if a
+counter stops working. To run the gate alone, use the following command.
 
 ```bash
 cargo test -p engine-render-pipeline --test frame_gate -- --nocapture
