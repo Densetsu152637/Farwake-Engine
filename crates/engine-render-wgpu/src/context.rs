@@ -3,7 +3,9 @@
 use crate::backends::WgpuBackends;
 use crate::dx12_compiler::{self, Dx12ShaderCompiler, FxcReason};
 use crate::error::GpuError;
-use crate::requirements::{ComposedDevice, DeviceFeatureReport, GpuRequirements};
+use crate::requirements::{
+    ComposedDevice, DeviceFeatureReport, DeviceFeatureRequest, GpuRequirements,
+};
 use std::sync::{Arc, Mutex, Once};
 
 /// An error that [`capture_errors`] caught.
@@ -291,8 +293,7 @@ impl GpuContext {
         options: &WgpuOptions,
         adapter: &wgpu::Adapter,
     ) -> Result<ComposedDevice, GpuError> {
-        options
-            .requirements
+        with_block_textures(&options.requirements)
             .compose(adapter.features(), &adapter.limits())
             .map_err(GpuError::Requirements)
     }
@@ -553,4 +554,34 @@ async fn dx12_adapters(instance: &wgpu::Instance) -> Vec<wgpu::AdapterInfo> {
         .iter()
         .map(wgpu::Adapter::get_info)
         .collect()
+}
+
+/// The host's requests plus the engine's own optional one for block-compressed textures, which
+/// cooked packs upload where the adapter has them. A host that already filled every request
+/// slot keeps exactly its own.
+fn with_block_textures(requirements: &GpuRequirements) -> GpuRequirements {
+    let mut requirements = requirements.clone();
+    let request = DeviceFeatureRequest::new("engine-render-wgpu block textures")
+        .prefer(wgpu::Features::TEXTURE_COMPRESSION_BC);
+    // Refused only for a full or repeated name, and then the device is the one the host asked
+    // for, which uploads decoded pixels.
+    let _ = requirements.request(request);
+    requirements
+}
+
+#[cfg(test)]
+mod block_texture_tests {
+    use super::*;
+
+    #[test]
+    fn a_default_device_request_takes_block_textures_only_where_the_adapter_has_them() {
+        let requirements = with_block_textures(&GpuRequirements::default());
+        let bc = wgpu::Features::TEXTURE_COMPRESSION_BC;
+        for (adapter, expected) in [(bc, bc), (wgpu::Features::empty(), wgpu::Features::empty())] {
+            let composed = requirements
+                .compose(adapter, &wgpu::Limits::default())
+                .unwrap();
+            assert_eq!(composed.features, expected);
+        }
+    }
 }

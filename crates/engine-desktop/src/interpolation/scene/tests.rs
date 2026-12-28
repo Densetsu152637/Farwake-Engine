@@ -227,3 +227,53 @@ fn a_bumped_interpolation_revision_snaps_the_whole_mesh_pose() {
     let (shown, _) = history.compose(0.5).unwrap();
     assert_eq!(model(&shown, "a"), pose(1.0, 1.0));
 }
+
+#[test]
+fn a_tracked_mesh_that_teleports_in_3d_is_not_blended_by_its_track() {
+    let far = TELEPORT_UNITS_3D + 1.0;
+    let mut world = World::new();
+    let entity = world
+        .spawn((
+            InterpolatePosition::default(),
+            Transform::default(),
+            AuthoredId {
+                id: "a".into(),
+                name: "a".into(),
+            },
+        ))
+        .id();
+    let frame = |at: f32| {
+        let mut frame = scene(pose(0.0, 0.0), &[("a", pose(at, 0.0))]);
+        // A 2D view so wide that the tracks alone would blend this move.
+        frame.sprites.camera.logical_size = [1000, 1000];
+        frame.sprites.camera.pixels_per_unit = 1.0;
+        frame
+    };
+    let mut history = FrameHistory::default();
+    history.record_scene(frame(0.0), 0, &world).unwrap();
+    world.get_mut::<Transform>(entity).unwrap().position[0] = far;
+    history.record_scene(frame(far), 0, &world).unwrap();
+    let (mut shown, _) = history.compose(0.5).unwrap();
+    history.present(&mut shown, 0.5, &mut world);
+    assert_eq!(x(&model(&shown, "a")), far);
+}
+
+#[test]
+fn moves_across_several_ticks_between_kept_frames_do_not_cut() {
+    let mut world = World::new();
+    let mut history = FrameHistory::default();
+    // A slow redraw records the frame three ticks after the one before it.
+    for (tick, at) in [(1, 0.0), (4, 9.0)] {
+        world.insert_resource(Time {
+            tick,
+            ..Time::default()
+        });
+        history
+            .record_scene(scene(pose(at, 0.0), &[("a", pose(at, 0.0))]), 0, &world)
+            .unwrap();
+    }
+    let (shown, cut) = history.compose(0.5).unwrap();
+    assert!(!cut, "3 units per tick is not a camera cut");
+    assert_eq!(x(&eye(&shown)), 4.5);
+    assert_eq!(x(&model(&shown, "a")), 4.5);
+}

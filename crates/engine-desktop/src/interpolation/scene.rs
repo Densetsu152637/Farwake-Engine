@@ -10,7 +10,8 @@
 //! origin change, pause, a requested history reset, a bumped `InterpolatePosition::revision`):
 //!
 //! * a pose that moves more than [`TELEPORT_UNITS_3D`] world units or turns more than a
-//!   quarter turn in one tick is a teleport;
+//!   quarter turn per tick is a teleport: both limits scale with the ticks between the two
+//!   kept frames, and a teleported mesh also loses its `InterpolatePosition` history;
 //! * the camera also cuts when another entity becomes the active camera or the kind of its
 //!   projection changes; a camera cut also discards the temporal history once;
 //! * a draw with no previous draw of the same ID, or with a degenerate or mirrored change of
@@ -21,6 +22,7 @@
 
 use super::{FrameHistory, InterpolationPaused};
 use bevy_ecs::prelude::{Entity, World};
+use engine_core::Time;
 use engine_project::{
     rendering3d::{
         Camera3D, FrameGenerationControl, FrameGenerationSettings, SceneRenderFrame,
@@ -75,6 +77,19 @@ struct Sample {
     frame: SceneRenderFrame,
     camera: Option<Entity>,
     stamp: Stamp,
+    /// The simulation tick the frame was extracted after.
+    tick: u64,
+}
+
+impl Sample {
+    /// The ticks from `previous` to `self`, at least the one a teleport limit is stated for.
+    fn ticks_since(&self, previous: &Self) -> u64 {
+        self.tick.saturating_sub(previous.tick).max(1)
+    }
+}
+
+fn tick_of(world: &World) -> u64 {
+    world.get_resource::<Time>().map_or(0, |time| time.tick)
 }
 
 /// The last two tick scene frames.
@@ -122,13 +137,13 @@ fn decompose(matrix: &Matrix) -> Option<(f32, glam::Vec3, glam::Quat, glam::Vec3
 
 /// The pose `alpha` of the way from `previous` to `current`; `None` keeps `current`, because
 /// nothing moved or the change is not a smooth move.
-fn blend_pose(previous: &Matrix, current: &Matrix, alpha: f32) -> Option<Matrix> {
+fn blend_pose(previous: &Matrix, current: &Matrix, alpha: f32, ticks: u64) -> Option<Matrix> {
     if previous == current {
         return None;
     }
     let (old_sign, old_scale, old_rotation, old_translation) = decompose(previous)?;
     let (sign, scale, rotation, translation) = decompose(current)?;
-    if old_sign != sign || is_teleport(previous, current) {
+    if old_sign != sign || is_teleport(previous, current, ticks) {
         return None;
     }
     Some(
@@ -141,14 +156,16 @@ fn blend_pose(previous: &Matrix, current: &Matrix, alpha: f32) -> Option<Matrix>
     )
 }
 
-fn is_teleport(previous: &Matrix, current: &Matrix) -> bool {
+/// Whether the change over `ticks` ticks is too large to be a move.
+fn is_teleport(previous: &Matrix, current: &Matrix, ticks: u64) -> bool {
     let (Some((_, _, old_rotation, old_translation)), Some((_, _, rotation, translation))) =
         (decompose(previous), decompose(current))
     else {
         return false;
     };
-    old_translation.distance(translation) > TELEPORT_UNITS_3D
-        || old_rotation.angle_between(rotation) > TELEPORT_RADIANS
+    let ticks = ticks as f32;
+    old_translation.distance(translation) > TELEPORT_UNITS_3D * ticks
+        || old_rotation.angle_between(rotation) > TELEPORT_RADIANS * ticks
 }
 
 /// Whether the view cannot move smoothly from `previous` to `current`.
@@ -159,7 +176,7 @@ fn is_camera_cut(previous: &Sample, current: &Sample) -> bool {
     previous.camera != current.camera
         || std::mem::discriminant(&old.camera.projection)
             != std::mem::discriminant(&new.camera.projection)
-        || is_teleport(&old.world, &new.world)
+        || is_teleport(&old.world, &new.world, current.ticks_since(previous))
 }
 
 impl FrameHistory {
@@ -175,6 +192,7 @@ impl FrameHistory {
             frame: scene,
             camera: active_camera(world),
             stamp: Stamp::of(world, revision),
+            tick: tick_of(world),
         };
         let previous = self
             .scenes
@@ -183,6 +201,23 @@ impl FrameHistory {
             .filter(|old| old.stamp.continues(&sample.stamp));
         if let Some(old) = &previous {
             self.scenes.camera_cut |= is_camera_cut(old, &sample);
+            // A tracked mesh that teleported would otherwise still blend its translation,
+            // because the tracks measure jumps against the 2D camera.
+            let ticks = sample.ticks_since(old);
+            let before: HashMap<&str, &Matrix> = old
+                .frame
+                .meshes
+                .iter()
+                .map(|draw| (draw.id.as_str(), &draw.model))
+                .collect();
+            for draw in &sample.frame.meshes {
+                if before
+                    .get(draw.id.as_str())
+                    .is_some_and(|model| is_teleport(model, &draw.model, ticks))
+                {
+                    self.snap_track(&draw.id);
+                }
+            }
         }
         self.scenes.previous = previous;
         self.scenes.current = Some(sample);
@@ -223,6 +258,7 @@ impl FrameHistory {
         let sample = Sample {
             stamp: Stamp::of(world, revision),
             camera: active_camera(world),
+            tick: tick_of(world),
             frame: scene,
         };
         let continuous = self
@@ -255,10 +291,11 @@ impl FrameHistory {
             && alpha < 1.0
         {
             let alpha = alpha.max(0.0) as f32;
+            let ticks = current.ticks_since(previous);
             if let Some(camera) = &mut scene.camera3d
                 && let Some(old) = &previous.frame.camera3d
                 && !is_camera_cut(previous, current)
-                && let Some(world) = blend_pose(&old.world, &camera.world, alpha)
+                && let Some(world) = blend_pose(&old.world, &camera.world, alpha, ticks)
             {
                 camera.world = world;
             }
@@ -273,7 +310,7 @@ impl FrameHistory {
                     continue;
                 }
                 if let Some(old) = before.get(draw.id.as_str())
-                    && let Some(model) = blend_pose(old, &draw.model, alpha)
+                    && let Some(model) = blend_pose(old, &draw.model, alpha, ticks)
                 {
                     draw.model = model;
                 }

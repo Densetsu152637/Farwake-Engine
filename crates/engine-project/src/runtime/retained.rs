@@ -137,7 +137,7 @@ struct Record {
     volatile: bool,
     /// The 3D pass draws it. Without, the record only remembers that it does not.
     draw: Option<MeshDraw3D>,
-    options: Option<MeshDrawOptions3D>,
+    options: Option<Shared<MeshDrawOptions3D>>,
     /// World box for the culling; `None` when the mesh cannot be bounded or has a custom shader.
     bounds: Option<Aabb>,
     local: Option<Aabb>,
@@ -523,10 +523,11 @@ impl Runtime {
             .ok_or_else(|| Error::new("render.mesh.unknown", &renderer.mesh))?
             .clone();
         let model = crate::world_transform(world, entity.id())?.matrix;
-        let id = entity
+        let id: DrawId = entity
             .get::<AuthoredId>()
             .map(|id| id.id.clone())
-            .unwrap_or_else(|| format!("entity:{}", entity.id().to_bits()));
+            .unwrap_or_else(|| format!("entity:{}", entity.id().to_bits()))
+            .into();
         let material = entity.get::<MeshMaterial>().cloned().unwrap_or_default();
         material.validate()?;
         // A custom shader may move its vertices outside the mesh's box: no culling box.
@@ -596,7 +597,9 @@ impl Runtime {
             shader,
             lightmap: lightmap.clone(),
         });
-        record.options = self.draw_options(&entity, &id, lightmap.is_some())?;
+        record.options = self
+            .draw_options(&entity, &id, lightmap.is_some())?
+            .map(Shared::from);
         Ok(record)
     }
     /// The LOD levels and occluder marker of the draw `id`, when the entity authors any.

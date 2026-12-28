@@ -104,8 +104,8 @@ impl SceneUploads {
         if let Some((_, uploaded)) = self.textures.get(&key) {
             return Ok(Some(uploaded.clone()));
         }
-        // BC5 blocks are not uploaded yet: the built-in lit shader reads three
-        // channels of a normal map, so it must rebuild Z first.
+        // BC5 blocks are not uploaded yet, although the built-in lit shader now rebuilds
+        // a normal's Z from two channels.
         let blocks = cooked(source).filter(|blocks| {
             blocks.format == BlockFormat::Bc7
                 && gpu
@@ -434,5 +434,56 @@ mod tests {
             upload(&normal).texture.format(),
             wgpu::TextureFormat::Rgba8UnormSrgb
         );
+    }
+
+    #[test]
+    #[ignore = "needs a GPU with BC texture compression"]
+    fn a_packaged_runtime_load_on_a_default_device_uploads_bc7_base_colour() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        std::fs::write(
+            root.join("mesh.cgmesh"),
+            "CGMESH 1\nvertex -1 -1 0 0 0\nvertex 1 -1 0 1 0\nvertex 0 1 0 0 1\n",
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("scene.json"),
+            r#"{"schema":1,"scene_id":"scene","entities":[
+                {"id":"camera","name":"Camera","components":{
+                    "Transform":{"position":[0,0,4]},"Camera3D":{}}},
+                {"id":"mesh","name":"Mesh","components":{"Transform":{"position":[0,0,0]},
+                    "MeshRenderer":{"mesh":"mesh-asset","texture":"colour"}}}
+            ]}"#,
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("project.json"),
+            r#"{"schema":1,"name":"blocks","startup_scene":"scene.json","assets":[
+                {"id":"mesh-asset","kind":"mesh","path":"mesh.cgmesh"},
+                {"id":"colour","kind":"texture","path":"c.png"}
+            ]}"#,
+        )
+        .unwrap();
+        image::RgbaImage::from_pixel(32, 16, image::Rgba([40, 80, 120, 255]))
+            .save(root.join("c.png"))
+            .unwrap();
+        let project = Project::load(root.join("project.json")).unwrap();
+        cook(&project, "colour").unwrap();
+        let runtime = engine_project::Runtime::new(project).unwrap();
+        let frame = runtime.extract_scene_frame().unwrap();
+
+        let gpu = GpuContext::headless_with_options(&WgpuOptions::default()).unwrap();
+        let drawn = SceneUploads::default()
+            .upload_texture(
+                &gpu,
+                &frame.meshes[0].texture,
+                &HashMap::new(),
+                &mut HashSet::new(),
+                &mut RenderStats::default(),
+            )
+            .unwrap()
+            .unwrap();
+        assert_eq!(drawn.texture.format(), wgpu::TextureFormat::Bc7RgbaUnorm);
+        assert_eq!(drawn.texture.mip_level_count(), 6);
     }
 }

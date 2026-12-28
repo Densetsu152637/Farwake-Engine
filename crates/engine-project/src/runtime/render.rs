@@ -30,9 +30,11 @@ impl Content {
             let path = project.resolve_asset(&asset.id)?;
             match asset.kind.as_str() {
                 "texture" => {
-                    content
-                        .textures
-                        .insert(asset.id.clone(), Arc::new(content::load_texture(&path)?));
+                    let texture = Arc::new(content::load_texture(&path)?);
+                    // A packaged pack's blocks ride along; the renderer uploads them where
+                    // the device takes them and the decoded pixels otherwise.
+                    crate::content::graphics::attach(project, &asset.id, &texture);
+                    content.textures.insert(asset.id.clone(), texture);
                 }
                 "mesh" => {
                     content

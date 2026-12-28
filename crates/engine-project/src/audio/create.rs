@@ -228,12 +228,16 @@ pub fn load_clip(world: &World, id: &str) -> Result<Arc<Clip>> {
     if let Some(clip) = audio.clips.get(id) {
         return Ok(clip.clone());
     }
-    engine_audio::load_resident(
-        project.resolve_asset(id)?,
-        engine_audio::DecodeLimits::default(),
-        64 * 1024 * 1024,
+    let path = project.resolve_asset(id)?;
+    let limits = engine_audio::DecodeLimits::default();
+    // The decoder streams from the file, so the read half is the open and header probe;
+    // the packets are read while they are decoded.
+    engine_core::EngineApp::timed_load(
+        "audio",
+        &path,
+        || engine_audio::AudioDecoder::open(&path, limits).map_err(audio_error),
+        |_probe| engine_audio::load_resident(&path, limits, 64 * 1024 * 1024).map_err(audio_error),
     )
-    .map_err(audio_error)
 }
 
 /// Native streamed file source, sharing regular handles, events, attachments and acoustics.

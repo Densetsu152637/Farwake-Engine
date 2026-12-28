@@ -90,6 +90,15 @@ impl FrameHistory {
             .is_some_and(|position| position.previous.is_none())
     }
 
+    /// Drop the previous position of the tracked draw `id`, so it shows the current tick.
+    pub(super) fn snap_track(&mut self, id: &str) {
+        if self.tracks.positions.contains_key(id)
+            && let Some(position) = Arc::make_mut(&mut self.tracks.positions).get_mut(id)
+        {
+            position.previous = None;
+        }
+    }
+
     pub(crate) fn reset_motion(&mut self) {
         self.scenes.drop_previous();
         for sample in Arc::make_mut(&mut self.tracks.positions).values_mut() {

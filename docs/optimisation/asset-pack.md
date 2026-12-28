@@ -64,18 +64,16 @@ A version 1 pack is rejected as stale; package again.
 
 ## Block textures at run time
 
-`engine_project::content::graphics::attach(&project, id, &texture)` reads the
-blocks of a fresh pack for a decoded `Arc<Texture>`. The 3D renderer then uploads
-an attached BC7 chain when its device has `TEXTURE_COMPRESSION_BC`, and the
-RGBA8 base level otherwise. Two parts are not wired yet, so a packaged game
-still uploads RGBA8 unless its host does both:
+The runtime's content loader calls
+`engine_project::content::graphics::attach(&project, id, &texture)` for every
+declared texture, which reads the blocks of a fresh pack for the decoded
+`Arc<Texture>`. The engine's device request takes `TEXTURE_COMPRESSION_BC`
+where the adapter has it, and the 3D renderer then uploads an attached BC7 chain;
+otherwise it uploads the RGBA8 base level.
 
-- the runtime's content loader does not call `attach`;
-- the engine does not request the device feature. A host asks for it with
-  `DeviceFeatureRequest::new("block textures").prefer(wgpu::Features::TEXTURE_COMPRESSION_BC)`.
-
-BC5 blocks are not uploaded: the built-in lit shader does not yet rebuild the
-normal's Z from two channels. Texture streaming uploads RGBA8.
+BC5 blocks are not uploaded: that filter in the 3D renderer is still closed,
+although the built-in lit shader now rebuilds a normal's Z from two channels.
+Texture streaming uploads RGBA8.
 
 ## Measure a scene
 
