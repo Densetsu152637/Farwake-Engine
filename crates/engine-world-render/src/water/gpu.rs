@@ -409,6 +409,10 @@ impl Shared {
             return Ok(frame);
         };
         let effects = world.get_resource::<WaterEffectsSet>();
+        let budget = world
+            .get_resource::<super::WaterRefractionBudget>()
+            .copied()
+            .unwrap_or_default();
         let drawn = self.sync_bodies(ctx.gpu, set, set.items.iter(), effects, &mut frame);
         if drawn.is_empty() {
             return Ok(frame);
@@ -423,7 +427,7 @@ impl Shared {
         };
         let gpu = ctx.gpu;
         let view_group = ctx.view_bind_group;
-        let submerged = ctx.capture_transparency(&depth_view, |pass| {
+        let submerged = ctx.capture_transparency(&depth_view, budget.bytes, |pass| {
             pass.set_pipeline(&prepared.separator);
             pass.set_bind_group(0, view_group, &[]);
             for id in &drawn {

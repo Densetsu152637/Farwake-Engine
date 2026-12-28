@@ -395,3 +395,45 @@ fn a_submerged_pane_gets_air_fog_once_at_the_surface() -> Result<()> {
     close_hdr(fogged.pixel(80, ROW), expected, 0.03, "submerged pane");
     Ok(())
 }
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn the_refraction_budget_precedes_marking_and_releases_unused_targets() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let mut v = overhead()?;
+    let scene = [pane(&r.gpu, -4.0)?];
+    let mut world = tilted(1.0);
+    let retained = |r: &Renderer| {
+        r.pipeline
+            .targets(ViewId::MAIN)
+            .map_or(0, |t| t.refraction_bytes())
+    };
+    let bytes = 20 * u64::from(SIZE[0]) * u64::from(SIZE[1]);
+    world.insert_resource(water::WaterRefractionBudget { bytes: bytes - 1 });
+    let rejected = frame(&mut r, &v, &scene, Some(&world)).unwrap_err();
+    assert!(
+        format!("{rejected:#}").contains("view budget"),
+        "{rejected:#}"
+    );
+    assert_eq!(retained(&r), 0);
+    world.insert_resource(water::WaterRefractionBudget { bytes });
+    let good = frame(&mut r, &v, &scene, Some(&world))?;
+    red(&good, 80, 0.49);
+    assert_eq!(retained(&r), bytes);
+    assert_eq!(frame(&mut r, &v, &scene, Some(&world))?, good);
+    v.render_size = [SIZE[0] / 2, SIZE[1] / 2];
+    frame(&mut r, &v, &scene, Some(&world))?;
+    assert_eq!(retained(&r), bytes / 4);
+    world.insert_resource(water::WaterRefractionBudget { bytes: 0 });
+    assert!(frame(&mut r, &v, &scene, Some(&world)).is_err());
+    assert_eq!(retained(&r), 0);
+    frame(&mut r, &v, &[], Some(&world))?;
+    assert_eq!(retained(&r), 0);
+    world.insert_resource(water::WaterRefractionBudget { bytes });
+    frame(&mut r, &v, &scene, Some(&world))?;
+    assert_eq!(retained(&r), bytes / 4);
+    v.features.set(engine_names::TRANSPARENT, false);
+    frame(&mut r, &v, &scene, Some(&world))?;
+    assert_eq!(retained(&r), 0);
+    Ok(())
+}
