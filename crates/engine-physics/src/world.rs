@@ -447,10 +447,27 @@ impl World {
         body.apply_impulse(vector(impulse), true);
         Ok(())
     }
+    /// Re-expresses a fixed body at `position` after a change of world origin.
+    /// Queries see the new position immediately. The body keeps its shape and joints.
+    ///
+    /// # Errors
+    /// Returns [`Error::Invalid`] for a non-finite position, [`Error::NotFound`] for
+    /// an unknown body and [`Error::WrongBodyKind`] for a moving body.
+    pub fn rebase_fixed(&mut self, id: u64, position: Position) -> Result<()> {
+        if !crate::finite(&position) {
+            return Err(Error::Invalid("invalid fixed body position"));
+        }
+        let body = self.core.body_mut(id)?;
+        if !body.is_fixed() {
+            return Err(Error::WrongBodyKind("rebase_fixed requires a fixed body"));
+        }
+        body.set_translation(vector(position), false);
+        Ok(())
+    }
     /// Teleports a dynamic or kinematic body to `position`/`orientation` and wakes it. With
     /// `velocity` (linear, angular) the velocities are replaced; with `None` they are kept.
     /// Contacts and joints are not touched, so a joint partner is pulled along by the next
-    /// step. Fixed bodies are moved by rebuilding them, not by this call.
+    /// step. For an origin shift of a fixed body use [`Self::rebase_fixed`].
     ///
     /// # Errors
     ///

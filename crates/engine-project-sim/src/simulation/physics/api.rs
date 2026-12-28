@@ -101,6 +101,37 @@ pub fn body_state(world: &World, entity: Entity) -> Result<BodyState> {
         }
     }
 }
+/// Updates a synced fixed body's local world position during an origin shift.
+/// The coordinates service has already shifted the root transform.
+///
+/// # Errors
+/// Returns an error for a missing or moving body or a non-finite position.
+pub fn rebase_fixed_body(world: &mut World, entity: Entity, position: Vec3) -> Result<()> {
+    if !position.is_finite() {
+        return Err(invalid("Fixed body position must be finite"));
+    }
+    let mut physics = service_mut(world)?;
+    let physics = &mut *physics;
+    let id = body_id(entity);
+    if let Some(record) = physics.bodies.two.get_mut(&entity) {
+        physics
+            .worlds
+            .two
+            .rebase_fixed(id, [position.x, position.y])
+            .map_err(mapped)?;
+        record.pose.2 = position;
+    } else if let Some(record) = physics.bodies.three.get_mut(&entity) {
+        physics
+            .worlds
+            .three
+            .rebase_fixed(id, position.to_array())
+            .map_err(mapped)?;
+        record.pose.2 = position;
+    } else {
+        return Err(invalid("Entity has no synced physics body"));
+    }
+    Ok(())
+}
 /// Teleports a dynamic or kinematic body to the world-space `position`/`rotation` and wakes
 /// it. Plain `Transform` writes are ignored for a dynamic body (the simulated pose wins), so
 /// this is the way to move one. `velocity` is `(linear, angular)`; `None` keeps the current

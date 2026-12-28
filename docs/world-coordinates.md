@@ -102,13 +102,13 @@ A shift from `from` to `to`:
 
 1. refuses (nothing changes) if `|to|` exceeds 1e12 m or ragdoll/deformable physics exists
    ([limits](#limits));
-2. records the pose and velocity of every simulated dynamic and kinematic body;
+2. records the live pose and velocity of every synced rigid body;
 3. moves every root `Transform` by `-delta` in f64 (rounded once); a root whose
    `engine.AbsolutePosition` is still exact gets `position - to` instead. Children keep their
    parent-relative transforms;
 4. teleports every dynamic and kinematic body with `physics::set_body_pose` to its pose minus
-   `delta`, **keeping linear and angular velocity**; fixed bodies follow their `Transform`
-   (the physics sync rebuilds them in place);
+   `delta`, **keeping linear and angular velocity**. Fixed bodies move in place before
+   the new origin is visible to queries. Only moving bodies count toward `ShiftReport.bodies`.
 5. updates `engine.AbsolutePosition` values, sets `WorldOrigin.offset = to`, refreshes world
    transforms, updates `WorldOriginStatus` and emits `world.origin_shifted`.
 
@@ -133,7 +133,7 @@ entities near the anchor move toward the origin, where their f32 value is exact.
 
 | Subsystem | Behaviour across a shift |
 | --------- | ------------------------ |
-| Physics (rigid) | Bodies are teleported through the public API (`set_body_pose`); velocities, rotations and joint frames are unchanged and contacts are found again in the same step. A resting box at 50 km moved 0 m and peaked at 1.6e-6 m/s through three shifts. Fixed bodies (terrain collider tiles) are rebuilt by the physics sync. Character controllers see the `Transform` write as a teleport (their ground state restarts; not separately tested). Every body is woken. |
+| Physics (rigid) | Dynamic and kinematic bodies wake on teleport through `set_body_pose`. Velocities, rotations and joint frames are unchanged. A resting box at 50 km moved 0 m and peaked at 1.6e-6 m/s through three shifts. Fixed bodies, including terrain collider tiles, retain their shapes and move in the live query world. Character controllers see the `Transform` write as a teleport and restart their ground state (not separately tested). |
 | Navigation | Meshes, `target` and `waypoints` are absolute; queries use `offset + local`; each follower walks in the frame of the origin it was planned in and converts when writing its `Transform` (simulation/navigation.rs). |
 | Streaming | Cell roots and HLOD proxies are root entities and shift with everything else; streaming reads the offset only to convert between absolute and local positions (its own rebase step was removed). |
 | Terrain | Chunks and collider tiles are children of the terrain entity; the GPU render set uses the terrain's world matrix every frame. The PCG surface is re-registered with the new matrix, but a matrix that moved by exactly the origin delta (a pure translation) does not bump `PcgVolume.regenerate`: the ground is unchanged in absolute terms. Navigation input is absolute (`offset + local translation`). |
@@ -185,7 +185,7 @@ boundaries.
 | D. f64 physics (rapier `f64` build) | Rejected: physics-owned, slower, and does not help navigation or rendering. |
 | E. Per-tick camera-relative extraction only | Rejected: fixes rendering but not physics, navigation or simulation drift. |
 
-Tradeoffs: a shift costs one pass over root entities and bodies, rebuilds fixed bodies and
+Each shift costs one pass over root entities and bodies and
 re-registers terrain surfaces (PCG volumes on them do not regenerate for a pure translation); it happens only when the
 anchor crosses the threshold. Revisit when a physics shift hook exists (lift the
 ragdoll/deformable restriction), or if an f64 transform hierarchy is ever needed for
@@ -205,10 +205,9 @@ editing worlds larger than 1e12 m.
 - Custom `PcgSurfaceRegistry` surfaces written in local coordinates must be re-registered on
   `world.origin_shifted`. (Generated foliage hashes absolute cells, so regenerating it under
   another origin gives the same forest.)
-- Fixed bodies cannot be teleported (`set_body_pose` accepts dynamic and kinematic bodies
-  only), so every terrain collider tile is rebuilt by the physics sync after a shift: one
-  heightfield construction per tile, a one-off cost per shift that grows with the tile count
-  (up to 1024 per terrain). A cheaper path needs a fixed-body pose hook in the physics crate.
+- `set_body_pose` still accepts only dynamic and kinematic bodies. The coordinates
+  service uses the translation-only `rebase_fixed` hook for fixed bodies. Ordinary
+  authored edits to a fixed body's transform still take effect on the next sync.
 - A due shift that cannot run (an anchor beyond 1e12 m, ragdoll or deformable physics) leaves
   the origin where it is: `WorldOriginStatus.blocked` names the reason, a diagnostic is
   logged and the tick succeeds.
