@@ -50,16 +50,6 @@ impl ReferenceScene {
         if report.aborted {
             return Err(Error::Invalid(format!("{} frame aborted", self.name)));
         }
-        // Submitted meshes count once. Every object must also reach at least
-        // the opaque pass, even when no additional shadow or effect pass runs.
-        let expected = self.objects.len();
-        if report.draws != expected || report.draw_calls == 0 || report.instances < expected {
-            return Err(Error::Invalid(format!(
-                "{} requires {expected} submitted meshes, geometry draws and at least {expected} \
-                 instances, got {} meshes, {} draws and {} instances",
-                self.name, report.draws, report.draw_calls, report.instances
-            )));
-        }
         for &name in self.required_features {
             let activity = report.features.get(name).map(|state| &state.activity);
             if activity != Some(&Activity::Ran) {
@@ -74,6 +64,39 @@ impl ReferenceScene {
             return Err(Error::Invalid(format!(
                 "{} requires at least {} fullscreen draws, got {}",
                 self.name, self.minimum_fullscreen_draws, report.fullscreen_draws
+            )));
+        }
+        self.validate_geometry(report)
+    }
+
+    fn validate_geometry(&self, report: &ViewReport) -> Result<()> {
+        // These scenes use render_view without visibility data. Every caster
+        // draws in all four sun cascades on every frame, without atlas reuse.
+        let shadow_views = if self.required_features.contains(&names::SHADOWS) {
+            const SUN_CASCADES: usize = 4;
+            if !report.lighting.shadows_enabled || report.lighting.shadow_views != SUN_CASCADES {
+                return Err(Error::Invalid(format!(
+                    "{} requires {SUN_CASCADES} active shadow views, got enabled={} and {} views",
+                    self.name, report.lighting.shadows_enabled, report.lighting.shadow_views
+                )));
+            }
+            SUN_CASCADES
+        } else {
+            0
+        };
+        // Count the required passes independently of the reported work. A
+        // shadow draw must never make up for a missing camera batch.
+        let camera_passes = [names::OPAQUE, names::NORMALS, names::SURFACE_MATERIAL]
+            .into_iter()
+            .filter(|name| self.required_features.contains(name))
+            .count();
+        let meshes = self.objects.len();
+        let instances = meshes * (camera_passes + shadow_views);
+        if report.draws != meshes || report.draw_calls == 0 || report.instances != instances {
+            return Err(Error::Invalid(format!(
+                "{} requires {meshes} submitted meshes, geometry draws and {instances} instances, \
+                 got {} meshes, {} draws and {} instances",
+                self.name, report.draws, report.draw_calls, report.instances
             )));
         }
         Ok(())
@@ -155,7 +178,7 @@ pub fn reference_scenes(gpu: &GpuContext, size: [u32; 2]) -> Result<Vec<Referenc
         view: camera(size)?,
         lights: LightList::default(),
         objects: objects(1024, &meshes[..1], true),
-        required_features: &[],
+        required_features: &[names::OPAQUE],
         minimum_fullscreen_draws: 1,
     };
 
@@ -172,7 +195,7 @@ pub fn reference_scenes(gpu: &GpuContext, size: [u32; 2]) -> Result<Vec<Referenc
         view: camera(size)?,
         lights,
         objects: objects(256, &meshes, false),
-        required_features: &[names::SHADOWS],
+        required_features: &[names::SHADOWS, names::OPAQUE],
         minimum_fullscreen_draws: 1,
     };
 
@@ -205,6 +228,9 @@ pub fn reference_scenes(gpu: &GpuContext, size: [u32; 2]) -> Result<Vec<Referenc
             names::POST,
             names::TONEMAP,
             names::DECALS,
+            names::OPAQUE,
+            names::NORMALS,
+            names::SURFACE_MATERIAL,
         ],
         minimum_fullscreen_draws: 4, // Decal, SSR, grading composite and tonemap.
     };
