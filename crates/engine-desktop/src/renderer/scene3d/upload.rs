@@ -350,9 +350,7 @@ mod tests {
             .collect()
     }
 
-    #[test]
-    #[ignore = "needs a GPU with BC texture compression"]
-    fn attached_bc7_blocks_replace_the_rgba8_upload_and_bc5_waits_for_the_shader() {
+    fn block_texture_project() -> (tempfile::TempDir, Project) {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
         std::fs::write(
@@ -377,6 +375,72 @@ mod tests {
             .unwrap();
         }
         let project = Project::load(root.join("project.json")).unwrap();
+        (dir, project)
+    }
+
+    fn gpu_without_bc() -> GpuContext {
+        // The engine's default device enables BC whenever possible. Request a new
+        // device directly so a BC-capable adapter exercises the fallback too.
+        let instance = GpuContext::instance();
+        let adapter = pollster::block_on(GpuContext::request_adapter(
+            &instance,
+            None,
+            &WgpuOptions::default(),
+        ))
+        .unwrap();
+        let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
+            label: Some("texture upload without BC"),
+            required_features: wgpu::Features::empty(),
+            ..Default::default()
+        }))
+        .unwrap();
+        GpuContext::from_device(instance, adapter, device, queue)
+    }
+
+    #[test]
+    #[ignore = "needs a GPU adapter"]
+    fn attached_bc7_falls_back_to_decoded_rgba8_without_device_compression() {
+        let (_dir, project) = block_texture_project();
+        cook(&project, "colour").unwrap();
+        let colour = Arc::new(load_texture(&project.resolve_asset("colour").unwrap()).unwrap());
+        assert!(attach(&project, "colour", &colour));
+        assert_eq!(cooked(&colour).unwrap().format, BlockFormat::Bc7);
+
+        let gpu = gpu_without_bc();
+        assert!(
+            !gpu.device
+                .features()
+                .contains(wgpu::Features::TEXTURE_COMPRESSION_BC)
+        );
+        let uploaded = SceneUploads::default()
+            .upload_texture(
+                &gpu,
+                &Some(colour.clone()),
+                &HashMap::new(),
+                &mut HashSet::new(),
+                &mut RenderStats::default(),
+            )
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            uploaded.texture.format(),
+            wgpu::TextureFormat::Rgba8UnormSrgb
+        );
+        let pixels = engine_render_wgpu::read_texture_rgba(
+            &gpu,
+            &uploaded.texture,
+            colour.width,
+            colour.height,
+        )
+        .unwrap();
+        assert_eq!(pixels, colour.pixels);
+        gpu.check_errors().unwrap();
+    }
+
+    #[test]
+    #[ignore = "needs a GPU with BC texture compression"]
+    fn attached_bc7_blocks_replace_the_rgba8_upload_and_bc5_waits_for_the_shader() {
+        let (_dir, project) = block_texture_project();
         let requirements = GpuRequirements::default()
             .with(
                 DeviceFeatureRequest::new("block textures")
