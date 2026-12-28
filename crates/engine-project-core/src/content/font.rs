@@ -49,12 +49,16 @@ struct GlyphFile {
 /// ID, a bad line height, a duplicate or invalid codepoint or a missing fallback glyph; or a
 /// file read or parse error.
 pub fn load_font(path: &Path) -> Result<FontAtlas> {
-    let raw: FontFile = engine_core::EngineApp::timed_load(
+    engine_core::EngineApp::timed_load(
         "font",
         path,
         || read_bounded(path, 4 * 1024 * 1024),
-        |bytes| Ok(serde_json::from_slice(&bytes)?),
-    )?;
+        |bytes| decode_font(&bytes),
+    )
+}
+
+fn decode_font(bytes: &[u8]) -> Result<FontAtlas> {
+    let raw: FontFile = serde_json::from_slice(bytes)?;
     if raw.schema != 1
         || raw.glyphs.is_empty()
         || raw.glyphs.len() > 65536

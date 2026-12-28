@@ -4,7 +4,10 @@
 #[path = "../examples/prf_dx12_startup.rs"]
 mod example;
 
-use std::process::Command;
+use std::io::{Read, Seek};
+use std::path::Path;
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
 
 /// Set in the child process, which measures and returns.
 const CHILD: &str = "PRF_DX12_STARTUP_CHILD";
@@ -12,22 +15,39 @@ const DXC_PATH: &str = "ENGINE_DXC_PATH";
 const TEST: &str = "first_lit_frame_command_names_its_shader_compiler";
 
 /// The output of a measuring child, with `dxc` as the development opt-in.
-fn child(dxc: Option<&std::ffi::OsStr>) -> String {
-    let mut command = Command::new(std::env::current_exe().unwrap());
+fn child(executable: &Path, dxc: Option<&std::ffi::OsStr>) -> String {
+    let mut command = Command::new(executable);
+    let mut output = tempfile::tempfile().unwrap();
     command
+        .current_dir(executable.parent().unwrap())
+        .stdin(Stdio::null())
+        .stdout(output.try_clone().unwrap())
+        .stderr(Stdio::inherit())
         .args([TEST, "--exact", "--ignored", "--nocapture"])
         .env(CHILD, "1")
         .env_remove(DXC_PATH);
     if let Some(dxc) = dxc {
         command.env(DXC_PATH, dxc);
     }
-    let output = command.output().unwrap();
-    let text = String::from_utf8_lossy(&output.stdout).into_owned();
-    assert!(
-        output.status.success(),
-        "{text}{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
+    let start = Instant::now();
+    let mut process = command.spawn().unwrap();
+    let status = loop {
+        match process.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) if start.elapsed() < Duration::from_secs(300) => {
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            result => {
+                let _ = process.kill();
+                process.wait().unwrap();
+                panic!("DX12 child timed out or failed to report status: {result:?}");
+            }
+        }
+    };
+    let mut text = String::new();
+    output.rewind().unwrap();
+    output.take(1024 * 1024).read_to_string(&mut text).unwrap();
+    assert!(status.success(), "{status}: {text}");
     text
 }
 
@@ -57,12 +77,25 @@ fn first_lit_frame_command_names_its_shader_compiler() {
             .expect("a DirectX 12 adapter is required");
         return;
     }
-    check(&child(None), "FXC (");
-    match std::env::var_os(DXC_PATH) {
-        Some(dxc) => check(
-            &child(Some(&dxc)),
-            "DXC (the development library named by ENGINE_DXC_PATH)",
-        ),
-        None => eprintln!("DXC not measured: {DXC_PATH} names no dxcompiler.dll"),
-    }
+    // The suite may have placed a shipped DXC next to the test binary. Keep
+    // that installation intact and measure both runs beside no sidecars.
+    let original = std::env::current_exe().unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    let executable = directory.path().join(original.file_name().unwrap());
+    std::fs::copy(&original, &executable).unwrap();
+    let dxc = std::env::var_os(DXC_PATH)
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| original.with_file_name("dxcompiler.dll"));
+    check(
+        &child(&executable, None),
+        "FXC (no dxcompiler.dll beside the executable",
+    );
+    assert!(
+        dxc.is_absolute() && dxc.is_file(),
+        "set {DXC_PATH} to a DXC library or install a sidecar"
+    );
+    check(
+        &child(&executable, Some(dxc.as_os_str())),
+        "DXC (the development library named by ENGINE_DXC_PATH)",
+    );
 }
