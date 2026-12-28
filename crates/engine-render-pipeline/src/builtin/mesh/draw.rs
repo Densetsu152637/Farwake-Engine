@@ -24,31 +24,33 @@ pub(super) struct ShadowRun<M = Arc<GpuMesh>> {
 }
 
 impl<M> ShadowRun<M> {
-    /// Add the caster `instance` of the opaque batch `batch`: extend the last
-    /// run when the mesh and material match and no other instance lies
-    /// between, else start a run.
-    pub(super) fn push(
-        runs: &mut Vec<Self>,
+    /// Start a shadow run at one instance of an opaque camera batch.
+    pub(super) fn caster(
         (mesh, mesh_id): (M, u64),
         material: u32,
         batch: usize,
         instance: u32,
-    ) {
-        match runs.last_mut() {
-            Some(run)
-                if run.mesh_id == mesh_id
-                    && run.material == material
-                    && run.instances.end == instance =>
-            {
-                run.instances.end += 1;
-            }
-            _ => runs.push(Self {
-                mesh,
-                mesh_id,
-                material,
-                batch,
-                instances: instance..instance + 1,
-            }),
+    ) -> Self {
+        Self {
+            mesh,
+            mesh_id,
+            material,
+            batch,
+            instances: instance..instance + 1,
+        }
+    }
+
+    /// Merge compatible neighbours only when the camera also permits batching.
+    pub(super) fn push(runs: &mut Vec<Self>, caster: Self, batching: bool) {
+        if batching
+            && let Some(run) = runs.last_mut()
+            && run.mesh_id == caster.mesh_id
+            && run.material == caster.material
+            && run.instances.end == caster.instances.start
+        {
+            run.instances.end = caster.instances.end;
+        } else {
+            runs.push(caster);
         }
     }
 }
@@ -445,8 +447,24 @@ fn shadow_casters_join_runs_by_mesh_and_material() {
         (2, 1, 2, 4),
         (2, 1, 2, 6),
     ] {
-        ShadowRun::push(&mut runs, ((), mesh), material, batch, instance);
+        let caster = ShadowRun::caster(((), mesh), material, batch, instance);
+        ShadowRun::push(&mut runs, caster, true);
     }
     let runs: Vec<_> = runs.into_iter().map(|r| (r.instances, r.batch)).collect();
     assert_eq!(runs, [(0..3, 0), (3..4, 1), (4..5, 2), (6..7, 2)]);
+}
+
+#[test]
+fn reference_shadow_casters_keep_one_draw_per_instance() {
+    let mut runs = Vec::new();
+    for instance in 0..100 {
+        let caster = ShadowRun::caster(((), 1), 0, instance as usize, instance);
+        ShadowRun::push(&mut runs, caster, false);
+    }
+    assert_eq!(runs.len(), 100);
+    for (index, run) in runs.iter().enumerate() {
+        let instance = index as u32;
+        assert_eq!(run.batch, index);
+        assert_eq!(run.instances, instance..instance + 1);
+    }
 }

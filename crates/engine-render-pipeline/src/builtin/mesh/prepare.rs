@@ -539,13 +539,13 @@ fn push_shadow_caster(
         #[allow(clippy::unwrap_used)] // Shadow runs exist only with visibility metadata.
         let shadow = inputs.visibility.unwrap()[source].shadow_mesh.as_ref();
         let shadow = shadow.unwrap_or(&mesh.mesh);
-        ShadowRun::push(
-            runs,
+        let caster = ShadowRun::caster(
             (shadow.clone(), shadow.id()),
             material,
             state.opaque.len(),
             instance,
         );
+        ShadowRun::push(runs, caster, inputs.batching);
     }
 }
 

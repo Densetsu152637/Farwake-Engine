@@ -50,6 +50,16 @@ impl ReferenceScene {
         if report.aborted {
             return Err(Error::Invalid(format!("{} frame aborted", self.name)));
         }
+        // Submitted meshes count once. Every object must also reach at least
+        // the opaque pass, even when no additional shadow or effect pass runs.
+        let expected = self.objects.len();
+        if report.draws != expected || report.draw_calls == 0 || report.instances < expected {
+            return Err(Error::Invalid(format!(
+                "{} requires {expected} submitted meshes, geometry draws and at least {expected} \
+                 instances, got {} meshes, {} draws and {} instances",
+                self.name, report.draws, report.draw_calls, report.instances
+            )));
+        }
         for &name in self.required_features {
             let activity = report.features.get(name).map(|state| &state.activity);
             if activity != Some(&Activity::Ran) {
