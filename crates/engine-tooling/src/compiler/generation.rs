@@ -492,25 +492,14 @@ mod lifecycle_regressions {
     }
 
     #[test]
-    fn only_editor_play_opens_the_channel_and_only_on_the_standard_streams() {
+    fn a_generation_never_inherits_an_existing_play_nonce() {
         let path = Path::new("file");
-        let nonce = |command: &Command| {
-            command
-                .get_envs()
-                .find(|(name, _)| *name == NONCE_VARIABLE)
-                .and_then(|(_, value)| value.map(ToOwned::to_owned))
-        };
         for role in [GenerationRole::SingleRun, GenerationRole::Replaceable] {
-            let mut command = generation_command(role, path, &[], path, path);
-            // Removed, also when the launcher itself has the variable.
             assert!(
-                command
+                generation_command(role, path, &[], path, path)
                     .get_envs()
                     .any(|(name, value)| name == NONCE_VARIABLE && value.is_none())
             );
-            assert_eq!(nonce(&command), None);
-            open_channel(&mut command, Nonce::generate());
-            assert_eq!(nonce(&command).unwrap().len(), 32);
         }
     }
 

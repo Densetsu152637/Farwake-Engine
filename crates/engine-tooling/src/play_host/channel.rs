@@ -318,6 +318,45 @@ mod tests {
         }
     }
 
+    /// Like the Windows UTF-16 console writer, accept the valid prefix and
+    /// report invalid data only when the next write starts on the bad byte.
+    struct Console(Sink);
+    impl Write for Console {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            match std::str::from_utf8(bytes) {
+                Ok(_) => self.0.write(bytes),
+                Err(e) if e.valid_up_to() > 0 => self.0.write(&bytes[..e.valid_up_to()]),
+                Err(e) => Err(std::io::Error::new(std::io::ErrorKind::InvalidData, e)),
+            }
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            self.0.flush()
+        }
+    }
+
+    #[test]
+    fn a_console_rejecting_a_code_page_byte_still_prints_the_rest_of_the_chunk_once() {
+        let nonce = Nonce::generate();
+        let text = b"prefix \xff remaining text\r\n";
+        let game = [&text[..], &event(nonce, READY_KIND, 0), b"tail"].concat();
+        let console = Sink::default();
+        let mut link = EditorLink::new(
+            nonce,
+            Accepted::default(),
+            Cursor::new(game.clone()),
+            Console(console.clone()),
+        )
+        .unwrap();
+        link.drain();
+        assert_eq!(link.receive().unwrap().unwrap().kind, READY_KIND);
+        assert_eq!(
+            *console.0.lock().unwrap(),
+            "prefix \u{fffd} remaining text\r\ntail".as_bytes()
+        );
+        let (_, redirected) = read_all(nonce, Accepted::default(), game);
+        assert_eq!(redirected, [&text[..], b"tail"].concat());
+    }
+
     #[test]
     fn an_editor_that_does_not_receive_keeps_a_bounded_queue_and_learns_of_the_loss() {
         let nonce = Nonce::generate();

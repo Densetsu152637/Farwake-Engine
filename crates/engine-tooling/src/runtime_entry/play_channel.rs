@@ -117,7 +117,7 @@ impl Nonce {
     pub(crate) fn to_hex(self) -> String {
         self.0.iter().map(|byte| format!("{byte:02x}")).collect()
     }
-    fn parse(text: &str) -> Option<Self> {
+    pub(crate) fn parse(text: &str) -> Option<Self> {
         if text.len() != 2 * NONCE_BYTES || !text.bytes().all(|b| b.is_ascii_hexdigit()) {
             return None;
         }
@@ -684,6 +684,9 @@ mod tests {
             // Split so that this list does not find itself.
             for endpoint in [
                 concat!("std::", "net"),
+                concat!("Tcp", "Stream"),
+                concat!("Tcp", "Listener"),
+                concat!("Udp", "Socket"),
                 concat!("Unix", "Stream"),
                 concat!("Unix", "Listener"),
                 concat!("Named", "Pipe"),

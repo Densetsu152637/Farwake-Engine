@@ -18,6 +18,8 @@ use std::sync::{
 use std::thread;
 
 pub(crate) mod channel;
+#[cfg(test)]
+mod generation_tests;
 #[cfg(feature = "lightmap")]
 mod lightmap;
 
