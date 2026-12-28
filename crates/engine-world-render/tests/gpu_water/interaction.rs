@@ -20,7 +20,7 @@ fn scene(field: Option<InteractionField>) -> World {
     with_effects(
         world,
         WaterEffects {
-            interaction: field.map(Arc::new),
+            interaction: field.map(|f| f.frame()),
             ..Default::default()
         },
     )
@@ -60,6 +60,67 @@ fn render(r: &mut Renderer, field: Option<InteractionField>) -> Result<Vec<u8>> 
 
 fn field(settings: InteractionSettings) -> InteractionField {
     InteractionField::new(settings).unwrap()
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn camera_medium_follows_the_rendered_crest_and_trough() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let v = view(Vec3::ZERO, -Vec3::Z)?;
+    let wall = quad(
+        &r.gpu,
+        [
+            Vec3::new(-3.0, -2.0, -5.0),
+            Vec3::new(3.0, -2.0, -5.0),
+            Vec3::new(3.0, 2.0, -5.0),
+            Vec3::new(-3.0, 2.0, -5.0),
+        ],
+    )?;
+    let meshes = [unlit("wall", &wall, [1.0; 4])];
+    for (amplitude, immersed) in [(1.0, true), (-1.0, false)] {
+        let world = scene(Some(field(InteractionSettings {
+            deformers: vec![Deformer {
+                amplitude,
+                half_extent: [12.0; 2],
+                ..Default::default()
+            }],
+            ..settings()
+        })));
+        let (pixels, _) = r.render(&v, &meshes, Some(&world))?;
+        let red = pixel(&pixels, 80, 60)[0];
+        assert_eq!(r.status.get().underwater.is_some(), immersed);
+        if immersed {
+            assert!(red < 225, "crest red {red}");
+        } else {
+            assert!(red >= 250, "trough red {red}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn an_excluded_upper_lake_cannot_hide_a_lower_wet_body() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let mut world = world_with(surface(lake(20.0), Waves::Flat, 0.0), 20.0, 32);
+    let mut lower = world.resource::<WaterRenderSet>().items[0].clone();
+    lower.id = "lower".to_owned();
+    lower.world_from_local = Mat4::from_translation(-Vec3::Y).to_cols_array_2d();
+    world.resource_mut::<WaterRenderSet>().items.push(lower);
+    let world = with_effects(
+        world,
+        WaterEffects {
+            exclusions: vec![engine_water::ExclusionBox {
+                box_from_water: Mat4::IDENTITY,
+                half_extent: Vec3::splat(4.0),
+            }],
+            ..Default::default()
+        },
+    );
+    let eye = -2.0 * Vec3::Y;
+    r.render(&view(eye, eye - Vec3::Z)?, &[], Some(&world))?;
+    assert_eq!(r.status.get().underwater.as_deref(), Some("lower"));
+    Ok(())
 }
 
 /// A calm interaction grid renders like a body without one; ripples and a wake show.
@@ -201,7 +262,7 @@ fn deep_foam_requires_an_unobstructed_water_path() -> Result<()> {
     for _ in 0..30 {
         foam.step(1.0 / 30.0, |_| 0.0);
     }
-    let foam = Arc::new(foam);
+    let foam = foam.frame();
     let v = view(Vec3::new(0.0, 10.0, 12.0), Vec3::ZERO)?;
     for (y, dry, visible) in [
         (-0.25, false, false),

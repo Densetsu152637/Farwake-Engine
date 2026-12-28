@@ -329,6 +329,58 @@ mod tests {
         assert_eq!(beyond.settings.density, 0.02);
     }
 
+    #[test]
+    fn crests_troughs_and_hulls_select_the_same_medium_for_fog_and_clouds() {
+        use engine_project::world::water::WaterEffectsSet;
+        use engine_render_pipeline::clouds::CloudControls;
+        use engine_water::{
+            Deformer, ExclusionBox, InteractionField, InteractionSettings, WaterEffects,
+        };
+        use std::sync::Arc;
+
+        let mut world = World::new();
+        world.insert_resource(lake());
+        let mut camera = fogged_camera();
+        camera.clouds = Some(Default::default());
+        let v = view(11, &camera, Vec3::ZERO);
+        let frame = frame_at(camera, Vec3::ZERO, [0.0; 3], 0.0);
+        let clouds = CloudControls::default();
+        let fog = FogControls::default();
+        for (amplitude, dry, wet) in [(1.0, false, true), (-1.0, false, false), (1.0, true, false)]
+        {
+            let field = InteractionField::new(InteractionSettings {
+                enabled: true,
+                size: [16.0; 2],
+                resolution: 32,
+                deformers: vec![Deformer {
+                    amplitude,
+                    half_extent: [4.0; 2],
+                    ..Default::default()
+                }],
+                ..Default::default()
+            })
+            .unwrap();
+            let mut effects = WaterEffects {
+                interaction: Some(field.frame()),
+                ..Default::default()
+            };
+            if dry {
+                effects.exclusions.push(ExclusionBox {
+                    box_from_water: Mat4::IDENTITY,
+                    half_extent: Vec3::splat(2.0),
+                });
+            }
+            let mut set = WaterEffectsSet::default();
+            set.bodies.insert("lake".into(), Arc::new(effects));
+            world.insert_resource(set);
+            prepare(&fog, &frame, &v, Some(&world)).unwrap();
+            super::super::clouds::prepare(&clouds, &frame, &v, Some(&world)).unwrap();
+            assert_eq!(fog.submerged(v.id).unwrap().is_some(), wet);
+            assert_eq!(fog.get(v.id).unwrap().is_none(), wet);
+            assert_eq!(clouds.get(v.id).unwrap().is_none(), wet);
+        }
+    }
+
     /// A flat lake whose surface is the plane `y = 0`, 1 km across.
     fn lake() -> WaterRenderSet {
         use engine_water::{ShorelineSettings, WaterOptics, WaterShape, WaterSurface, Waves};

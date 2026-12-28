@@ -11,7 +11,7 @@ use engine_render_pipeline::{
     DEPTH_FORMAT, DrawStats, FeatureContext, FeatureSetup, GpuContext, GpuMesh, HDR_FORMAT,
 };
 use engine_water::{
-    InteractionField, MAX_EXCLUSION_VOLUMES, NoGround, Underwater, WaterEffects, WaterSurface,
+    InteractionFrame, MAX_EXCLUSION_VOLUMES, NoGround, Underwater, WaterEffects, WaterSurface,
 };
 use glam::{Mat4, Vec2, Vec3};
 use std::collections::{BTreeMap, HashMap};
@@ -133,7 +133,7 @@ struct GpuBody {
     /// Shore texture and the FNV-1a hash of the uploaded grid.
     shore: Option<(wgpu::Texture, usize)>,
     /// Interaction grid texture and the field whose samples it holds.
-    interaction: Option<(wgpu::Texture, Arc<InteractionField>)>,
+    interaction: Option<(wgpu::Texture, Arc<InteractionFrame>)>,
 }
 
 /// Counts of one water pass.
