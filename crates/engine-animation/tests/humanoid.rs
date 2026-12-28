@@ -131,6 +131,33 @@ fn grounding_places_both_feet_on_a_slope_and_lowers_the_pelvis_within_its_limit(
     }
 }
 #[test]
+fn explicit_foot_target_does_not_plant_or_lower_the_pelvis() {
+    let mut player = player(&document(
+        json!({"definition":definition(),"grounding":{"max_pelvis":0.3,"left_lock":"plant"},
+               "goals":{"left_foot":{"position":"at","weight":"lift"}}}),
+        json!([{"name":"at","type":"vec3","default":[-0.2,0.4,0.2]},
+               {"name":"plant","type":"bool","default":true},
+               {"name":"lift","type":"float","default":1}]),
+    ))
+    .unwrap();
+    let stair = surface(|x| if x < 0. { -0.15 } else { 0. }, Vec3::Y);
+    player
+        .update_in_world(0.1, Mat4::IDENTITY, Some(&stair))
+        .unwrap();
+    close(joint(&player, 0).0, Vec3::Y);
+    close(joint(&player, 3).0, Vec3::new(-0.2, 0.4, 0.2));
+    player
+        .set_parameters(&BTreeMap::from([("lift".into(), json!(0.))]))
+        .unwrap();
+    // The ankle is ten centimetres above the surface in this rig's rest pose.
+    let level = surface(|_| 0., Vec3::Y);
+    player
+        .update_in_world(0.1, Mat4::IDENTITY, Some(&level))
+        .unwrap();
+    close(joint(&player, 3).0, Vec3::new(-0.2, 0.1, 0.));
+}
+
+#[test]
 fn grounding_places_each_foot_on_its_own_stair_step() {
     let ground = surface(|x| if x < 0. { -0.15 } else { 0.1 }, Vec3::Y);
     let mut player = grounded(0.3);

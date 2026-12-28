@@ -198,6 +198,28 @@ fn every_collider_shape_shapes_the_mesh_and_sensors_do_not() {
 }
 
 #[test]
+fn heightfield_holes_must_name_a_cell() {
+    let field = |holes: Value| {
+        body(
+            "field",
+            [5., 2., 5.],
+            json!({"shape":"heightfield","heights":[0,0,0,0],
+            "heightfield_rows":2,"heightfield_columns":2,"heightfield_scale":[2,1,2],
+            "heightfield_holes":holes}),
+        )
+    };
+    let valid = collect(vec![floor(), field(json!([0]))], settings()).unwrap();
+    let intact = collect(vec![floor(), field(json!([]))], settings()).unwrap();
+    assert_eq!(
+        intact.input.triangles.len(),
+        valid.input.triangles.len() + 2
+    );
+    let error = collect(vec![floor(), field(json!([1]))], settings()).unwrap_err();
+    assert_eq!(error.diagnostics[0].code, "simulation.invalid");
+    assert!(error.to_string().contains("heightfield_holes"));
+}
+
+#[test]
 fn modifier_volumes_change_the_area_and_exclude_geometry() {
     let mut areas = settings();
     areas.areas = vec![AreaDefinition {
@@ -365,6 +387,15 @@ fn gap_and_ledge() -> Vec<Value> {
 fn walks(dir: &tempfile::TempDir, from: [f32; 3], to: [f32; 3]) -> bool {
     let mut scene: Value =
         serde_json::from_slice(&fs::read(dir.path().join("scene.json")).unwrap()).unwrap();
+    let path = dir.path().join("project.json");
+    let mut project: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    let assets = project["assets"].as_array_mut().unwrap();
+    if !assets.iter().any(|asset| asset["id"] == "walk") {
+        assets.push(json!({"id":"walk","kind":"graph","path":"walk.graph.json"}));
+        fs::write(path, project.to_string()).unwrap();
+    }
+    let graph = super::navigation_service::move_tree(json!(to));
+    fs::write(dir.path().join("walk.graph.json"), graph.to_string()).unwrap();
     let events = ["navigation.arrived", "navigation.link_entered"];
     let bindings: Vec<Value> = events
         .iter()
@@ -374,7 +405,8 @@ fn walks(dir: &tempfile::TempDir, from: [f32; 3], to: [f32; 3]) -> bool {
         "agent",
         from,
         json!({"EventBindings":{"bindings":bindings},"custom":{"engine.NavigationAgent":
-            {"version":1,"data":{"navmesh":"nav","target":to,"speed":4}}}}),
+            {"version":1,"data":{"speed":4}},
+            "engine.BehaviorTreeAgent":{"version":1,"data":{"graph":"walk","navmesh":"nav"}}}}),
     )]);
     fs::write(dir.path().join("scene.json"), scene.to_string()).unwrap();
     let mut runtime = Runtime::new(load(dir)).unwrap();

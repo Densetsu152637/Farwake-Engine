@@ -211,6 +211,36 @@ impl FollowChain {
             colliders,
         })
     }
+    /// Project into the allowed swing cone, preserving bone length. A collider
+    /// takes priority when its surface and the cone cannot both be satisfied.
+    fn constrain(&self, animated: &Animated, i: usize, parent: Vec3, next: Vec3) -> Vec3 {
+        let Some(axis) = (animated.points[i] - animated.points[i - 1]).try_normalize() else {
+            return parent;
+        };
+        let length = animated.lengths[i - 1];
+        let direction = (next - parent).try_normalize().unwrap_or(axis);
+        let mut point = parent + direction * length;
+        if let Motion::Spring { limit, radius, .. } = &self.motion {
+            // Leaving one collider can push the joint into another.
+            for _ in 0..MAX_COLLIDER_PASSES {
+                let toward = (point - parent).try_normalize().unwrap_or(axis);
+                let clamped = parent + limited(toward, axis, *limit) * length;
+                point = clamped;
+                for &(a, b, size) in &animated.colliders {
+                    // A capsule's closest point moves as the joint swings.
+                    for _ in 0..8 {
+                        let center = closest(a, b, point);
+                        point = swing_out(parent, point, length, center, size + radius);
+                    }
+                }
+                if point.distance(clamped) <= 1e-5 {
+                    break;
+                }
+            }
+        }
+        point
+    }
+
     fn simulate(&self, animated: &Animated, memory: &mut Memory, dt: f32) {
         let frame = dt.min(MAX_FRAME);
         let steps = (frame / MAX_SUBSTEP).ceil().max(1.);
@@ -223,12 +253,7 @@ impl FollowChain {
             for i in 1..count {
                 let parent = memory.points[i - 1];
                 let rest = animated.points[i] - animated.points[i - 1];
-                let length = animated.lengths[i - 1];
                 let current = memory.points[i];
-                let Some(axis) = rest.try_normalize() else {
-                    memory.points[i] = parent;
-                    continue;
-                };
                 let next = match &self.motion {
                     Motion::Spring {
                         stiffness,
@@ -237,7 +262,7 @@ impl FollowChain {
                         ..
                     } => {
                         let kept = (1. - damping).powf(h * 60.);
-                        let velocity = (current - memory.previous[i]) / h * kept
+                        let velocity = memory.velocities[i] * kept
                             + ((parent + rest - current) * *stiffness + *gravity) * h;
                         current + velocity * h
                     }
@@ -250,33 +275,12 @@ impl FollowChain {
                         current.lerp(parent + rest, share)
                     }
                 };
-                let mut direction = (next - parent).try_normalize().unwrap_or(axis);
-                memory.previous[i] = current;
-                if let Motion::Spring { limit, radius, .. } = &self.motion {
-                    direction = limited(direction, axis, *limit);
-                    let mut point = parent + direction * length;
-                    // Leaving one collider can move the joint into another or past the
-                    // angle limit, so repeat until nothing moves it. The colliders are
-                    // applied last and win when both cannot hold.
-                    for _ in 0..MAX_COLLIDER_PASSES {
-                        let toward = (point - parent).try_normalize().unwrap_or(axis);
-                        let clamped = parent + limited(toward, axis, *limit) * length;
-                        point = clamped;
-                        for &(a, b, size) in &animated.colliders {
-                            // A capsule's closest point moves as the joint swings.
-                            for _ in 0..8 {
-                                let center = closest(a, b, point);
-                                point = swing_out(parent, point, length, center, size + radius);
-                            }
-                        }
-                        if point.distance(clamped) <= 1e-5 {
-                            break;
-                        }
-                    }
-                    memory.points[i] = point;
-                } else {
-                    memory.points[i] = parent + direction * length;
+                let point = self.constrain(animated, i, parent, next);
+                // Carry velocity in units per second across changing substep sizes.
+                if h > f32::EPSILON {
+                    memory.velocities[i] = (point - current) / h;
                 }
+                memory.points[i] = point;
             }
         }
     }
@@ -295,6 +299,9 @@ impl Filter for FollowChain {
         self.weight.variable().into_iter().collect()
     }
     fn requires_skeleton(&self) -> bool {
+        true
+    }
+    fn uses_world_space(&self) -> bool {
         true
     }
     fn apply(
@@ -319,7 +326,12 @@ impl Filter for FollowChain {
             || memory.points[0].distance(animated.points[0]) > 2. * reach;
         if restart {
             memory.points.clone_from(&animated.points);
-            memory.previous.clone_from(&animated.points);
+            memory.velocities.resize(self.joints.len(), Vec3::ZERO);
+            memory.velocities.fill(Vec3::ZERO);
+            for i in 1..self.joints.len() {
+                memory.points[i] =
+                    self.constrain(&animated, i, memory.points[i - 1], animated.points[i]);
+            }
         } else if context.dt > 0. {
             self.simulate(&animated, memory, context.dt);
         }
@@ -337,10 +349,26 @@ impl Filter for FollowChain {
                 continue;
             };
             let turned = Quat::from_rotation_arc(from, to) * current.rotation;
-            let blended = current
+            let mut blended = current
                 .rotation
                 .slerp(turned.normalize(), weight)
                 .normalize();
+            // Blending back toward animation can re-enter a collider. Constrain
+            // the displayed child relative to the already blended parent.
+            if weight < 1. && matches!(self.motion, Motion::Spring { .. }) {
+                let parent_world = context.world.transform_point3(current.position);
+                let offsets = blended * (pose[self.joints[i + 1]].translation * current.scale);
+                let next = parent_world + context.world.transform_vector3(offsets);
+                let point = self.constrain(&animated, i + 1, parent_world, next);
+                if let (Some(from), Some(to)) = (
+                    offsets.try_normalize(),
+                    inverse
+                        .transform_vector3(point - parent_world)
+                        .try_normalize(),
+                ) {
+                    blended = (Quat::from_rotation_arc(from, to) * blended).normalize();
+                }
+            }
             pose[joint].rotation = parent.local_rotation(blended);
         }
         Ok(())

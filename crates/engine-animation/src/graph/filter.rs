@@ -216,7 +216,7 @@ pub(super) struct FilterContext<'a> {
 #[derive(Clone, Default)]
 pub(super) struct Memory {
     pub points: Vec<Vec3>,
-    pub previous: Vec<Vec3>,
+    pub velocities: Vec<Vec3>,
     pub locks: [Option<(Vec3, Quat)>; 2],
 }
 /// A node that changes one input pose.
@@ -226,6 +226,9 @@ pub(super) trait Filter: fmt::Debug + Send + Sync {
     /// Float variables that must stay in 0..1.
     fn weights(&self) -> Vec<&str>;
     fn requires_skeleton(&self) -> bool {
+        false
+    }
+    fn uses_world_space(&self) -> bool {
         false
     }
     fn apply(

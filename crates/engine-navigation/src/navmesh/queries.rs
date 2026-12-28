@@ -198,7 +198,7 @@ impl NavMesh {
             return Ok(None);
         };
         let rules = Rules::new(self, filter)?;
-        let c = Vec2::new(from.position[0], from.position[2]);
+        let c = Vec2::new(center[0], center[2]);
         let s = self.settings.cell_size;
         let near: Vec<usize> = self
             .reachable(from.polygon, &rules, query.max_expansions)?
@@ -208,11 +208,11 @@ impl NavMesh {
                 c.clamp(min, min + Vec2::splat(s)).distance(c) <= radius
             })
             .collect();
+        let Some(&fallback) = near.first() else {
+            return Ok(None);
+        };
         let mut state = seed;
         for _ in 0..64 {
-            if near.is_empty() {
-                break;
-            }
             let polygon = near[(splitmix(&mut state) % near.len() as u64) as usize];
             let p = self.cell_min(polygon) + Vec2::new(unit(&mut state), unit(&mut state)) * s;
             if p.distance(c) <= radius {
@@ -222,7 +222,13 @@ impl NavMesh {
                 }));
             }
         }
-        Ok(Some(from))
+        // A small intersection can miss every random sample. Return the
+        // nearest point on a reachable cell intersecting the original disk.
+        let min = self.cell_min(fallback);
+        Ok(Some(NavLocation {
+            polygon: fallback,
+            position: self.polygons[fallback].point(c.clamp(min, min + Vec2::splat(s))),
+        }))
     }
     /// The closest edge of the surface connected to `position`, measured on XZ. `None` when
     /// `position` is off the mesh.

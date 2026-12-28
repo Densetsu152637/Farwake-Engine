@@ -87,7 +87,10 @@ A `NavFilter` (`include`, `exclude`, `costs`; at most 32 entries each) adjusts o
 `NavMesh::find_route_filtered(start, goal, query, overlay, filter, partial)` returns a
 `FilteredRoute`. With `partial`, an unreachable goal yields the route to the reachable
 point closest to it and `partial: true`; an exhausted query budget stays
-`BudgetExceeded`.
+`BudgetExceeded`. An overlay belongs to a single bake and its clones. Passing an
+overlay from another bake to a route query returns `Error::Invalid`, even when the
+polygon counts match. The A* heuristic uses the same thousandth-unit rounding as
+polygon hops.
 
 Spatial queries, each under a filter (dynamic overlay obstacles are not consulted):
 
@@ -95,7 +98,7 @@ Spatial queries, each under a filter (dynamic overlay obstacles are not consulte
 | --- | --- |
 | `project` | closest walkable point within `max_distance` |
 | `raycast` | where a straight XZ walk first leaves the surface, with edge normal |
-| `random_reachable_point` | seeded point in a radius on the connected surface |
+| `random_reachable_point` | seeded connected point within the original XZ radius, or `None` if the disk misses the surface |
 | `distance_to_edge` | closest border of the connected surface |
 | `polygon_corners`, `polygon_area` | baked quads for debug drawing and sampling |
 
@@ -143,7 +146,9 @@ Failed routes stop movement and emit `navigation.failed` with `target` and
 Invalid assets/configuration fail the simulation boundary rather than becoming
 successful routes. Incrementing `repath` retries a failed route.
 
-Navigation meshes, `target` and `waypoints` are **absolute** world coordinates; they equal
+Navigation meshes, `target`, `waypoints` and link endpoints use **absolute** world
+coordinates. The service converts obstacle and link entity transforms to that
+frame on every sync. Absolute positions equal
 local `Transform` coordinates while `WorldOrigin.offset` is zero, so worlds that never rebase
 are unaffected. With [large-world coordinates](world-coordinates.md) the runtime queries the
 mesh at `offset + local`, keeps each follower's path in the local frame of the origin that
@@ -153,9 +158,12 @@ also carries `absolute` (f64). The mesh itself is f32, so a navigation mesh far 
 absolute origin (beyond about 100 km) has the f32 resolution of its coordinates.
 
 Runtime limits are 1,024 followers, 16 cached meshes, 262,144 cached polygons,
-and one million reserved nearest-scan/search operations per sync; exhaustion
-emits a route budget failure. Meshes stay immutable/cached for the scene;
-rebake changed geometry and reset/reload the scene to use it. Native transform
+and one million reserved nearest-scan/search operations per sync. Up to four
+query-only meshes can occupy spare cache space. They yield to active components
+when either cache limit would be exceeded. Failed queries never reserve a slot.
+Environment queries snapshot the overlay and area filter on submission and release
+the mesh when the job completes or fails. Meshes are immutable while cached.
+Rebake changed geometry and reset/reload the scene to use it. Native transform
 writes must respect navigation pose ownership or request a repath. Existing
 kinematic-only physics sharing and parent-transform conversion still apply.
 
@@ -167,7 +175,7 @@ Crowd steering, runtime obstacle carving, off-mesh links and formations are docu
 `simulation::navigation_from_scene(project, settings, obstacles)` (MCP: `navigation_bake`
 with `scene: true`) collects the startup scene's static geometry with parent transforms:
 the colliders of `fixed` `engine.PhysicsBody3D`s (all shapes, compound parts and
-heightfield holes included; sensors ignored) and the meshes of `MeshRenderer`s on entities
+heightfield holes included, sensors ignored) and the meshes of `MeshRenderer`s on entities
 without a body. Entities that move or steer are left out, together with their children. It sets `solid_walls`, so steep
 and vertical triangles block the floor where they rise more than `max_step` above it, and
 overlapping floors are merged. More geometry than the bake input limits (or a convex hull
@@ -185,7 +193,9 @@ two-way jump links across gaps and one-way drop links down ledges from the open 
 the mesh, at most 1,024, about 1 m apart. Every `NavOverlay` routes over them, so
 `move_to`, crowd agents and environment queries use them; `find_path` does not.
 `NavMesh::generated_links` lists them. Links are not checked for headroom along the jump
-arc, and followers cross them in a straight line.
+arc, and followers cross them in a straight line. `set_link` rejects IDs at or
+above `GENERATED_LINK_BASE` to protect the baked links. Heightfield holes must
+name valid cells in the grid or the bake fails.
 
 ## One navigation service
 
@@ -194,9 +204,13 @@ walking), crowd agents and environment queries share one `NavigationService` per
 the baked mesh plus one overlay of carved and cost-raising obstacles and off-mesh links
 (`navigation_map(world, mesh_id)`). Obstacle and link changes are applied incrementally,
 without rebaking, and routed followers replan from where they are (not while on a link).
-A replan emits `navigation.repathed` with `reason: "invalidated"`, or
-`navigation.failed` with `reason: "blocked"`. Followers also emit
-`navigation.link_entered` and `navigation.link_exited`.
+A successful replan emits `navigation.repathed` with `reason: "invalidated"`.
+A blocked replan emits `navigation.failed` with `reason: "blocked"`. New routes
+that exceed the sync budget and searches exceeding an agent's own limits fail
+with `reason: "budget_exceeded"`. An invalidated route awaiting shared planning
+time stops and retries on a later sync, with older revisions first.
+Followers emit `navigation.link_entered` and `navigation.link_exited` only for
+endpoints reached before or at the stopping point.
 
 `engine.NavigationObstacle` with `cost` (`1..=1000`) multiplies the path cost of the
 floor it covers instead of carving it. Optional `engine.NavigationAgent` fields:
@@ -206,7 +220,7 @@ floor it covers instead of carving it. Optional `engine.NavigationAgent` fields:
 | `filter` | `NavFilter` for this agent's routes and environment queries |
 | `acceleration`, `deceleration` | speed change limits (units/s²); braking starts ahead of the stop |
 | `turn_rate` | degrees per second; the agent turns in place until aligned |
-| `stopping_distance` | path length short of the goal at which it stops |
+| `stopping_distance` | distance cut from the end of the planned route, measured on XZ for controllers |
 | `avoidance`, `radius` | ORCA avoidance among avoiding navigation agents of one mesh |
 
 With none of them set, movement is as before. With `avoidance`, ORCA chooses the

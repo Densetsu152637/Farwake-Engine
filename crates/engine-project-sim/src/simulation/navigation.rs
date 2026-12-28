@@ -4,304 +4,18 @@
 use super::physics::CharacterController3D;
 use super::*;
 use crate::runtime::WorldOrigin;
-use engine_navigation::{
-    AgentDesc, AgentId, Crowd, CrowdSettings, DynamicShape, LinkId, NavOverlay, ObstacleId,
-    OffMeshLinkDesc, RouteLink,
-};
-use std::collections::VecDeque;
-use std::sync::Arc;
+use engine_navigation::{AgentDesc, AgentId, Crowd, CrowdSettings, RouteLink};
 
-const MAX_MESHES: usize = 16;
-const MAX_POLYGONS: usize = 262_144;
-const MAX_OBSTACLES: usize = 256;
-const MAX_LINKS: usize = 256;
-/// Meshes kept for queries although no component names them.
-const MAX_QUERIED: usize = 4;
+mod motion;
+mod service;
+pub use service::{NavigationMap, NavigationService, navigation_map};
+
 const DEFAULT_AVOIDANCE_RADIUS: f32 = 0.4;
 /// How close (XZ) a character controller must get to a waypoint.
 const CONTROLLER_TOLERANCE: f32 = 0.05;
 
-/// A snapshot of one navigation mesh and the overlay every route on it honours.
-#[derive(Clone, Debug)]
-pub struct NavigationMap {
-    /// The baked mesh.
-    pub mesh: Arc<NavMesh>,
-    /// Carving, cost obstacles and off-mesh links.
-    pub overlay: Arc<NavOverlay>,
-}
-struct Placed<C> {
-    mesh: String,
-    id: u32,
-    config: C,
-    position: Vec3,
-}
-/// Meshes, obstacles and links of the running scene; a world resource.
-#[derive(Resource, Default)]
-pub struct NavigationService {
-    maps: BTreeMap<String, NavigationMap>,
-    obstacles: BTreeMap<Entity, Placed<NavigationObstacle>>,
-    links: BTreeMap<Entity, Placed<OffMeshLink>>,
-    queried: VecDeque<String>,
-    next_id: u32,
-}
-/// The current mesh and overlay of `mesh`, after mirroring the authored obstacles and links.
-///
-/// # Errors
-/// The asset, load and bake errors, and `simulation.invalid` for invalid obstacles or links
-/// or an exhausted mesh budget.
-///
-/// # Panics
-/// Panics if the mesh has to be loaded and the world has no `ProjectResource`.
-pub fn navigation_map(world: &mut World, mesh: &str) -> Result<NavigationMap> {
-    let mut service = world
-        .remove_resource::<NavigationService>()
-        .unwrap_or_default();
-    let previous = service.queried.clone();
-    if let Some(i) = service.queried.iter().position(|q| q == mesh) {
-        service.queried.remove(i);
-    }
-    service.queried.push_back(mesh.to_owned());
-    if service.queried.len() > MAX_QUERIED {
-        service.queried.pop_front();
-    }
-    let result = service.sync(world).and_then(|()| match service.map(mesh) {
-        Some(map) => Ok(map.clone()),
-        // The sync dropped it; loading again names the reason.
-        None => service.load(world, mesh).and_then(|()| {
-            service
-                .map(mesh)
-                .cloned()
-                .ok_or_else(|| invalid("Unknown navigation mesh"))
-        }),
-    });
-    // Every later step loads the queried meshes, so one that did not load must not stay.
-    if service.map(mesh).is_none() {
-        service.queried = previous;
-    }
-    world.insert_resource(service);
-    result
-}
 fn finite_in(v: f32, lo: f32, hi: f32) -> bool {
     v.is_finite() && (lo..=hi).contains(&v)
-}
-fn check_authored(
-    obstacles: &BTreeMap<Entity, NavigationObstacle>,
-    links: &BTreeMap<Entity, OffMeshLink>,
-) -> Result<()> {
-    if obstacles.len() > MAX_OBSTACLES || links.len() > MAX_LINKS {
-        return Err(invalid("Crowd capacity exceeded"));
-    }
-    for c in obstacles.values() {
-        let ok = c.half_extents.iter().all(|v| finite_in(*v, 0., 10_000.))
-            && finite_in(c.radius, 0., 10_000.)
-            && finite_in(c.half_height, 0., 10_000.)
-            && c.cost.is_none_or(|v| finite_in(v, 1., 1000.));
-        if !ok {
-            return Err(invalid("Invalid navigation obstacle configuration"));
-        }
-    }
-    for c in links.values() {
-        if c.end.iter().any(|v| !v.is_finite())
-            || !finite_in(c.cost, 0., 1e6)
-            || !finite_in(c.snap_distance, 0., 100.)
-        {
-            return Err(invalid("Invalid off-mesh link configuration"));
-        }
-    }
-    Ok(())
-}
-fn shape(c: &NavigationObstacle, position: Vec3) -> DynamicShape {
-    match c.shape {
-        ObstacleShape::Box => DynamicShape::Box {
-            min: (position - Vec3::from(c.half_extents)).to_array(),
-            max: (position + Vec3::from(c.half_extents)).to_array(),
-        },
-        ObstacleShape::Cylinder => DynamicShape::Cylinder {
-            base: (position - Vec3::Y * c.half_height).to_array(),
-            radius: c.radius,
-            height: c.half_height * 2.,
-        },
-    }
-}
-impl NavigationService {
-    /// The loaded map of `mesh`.
-    pub fn map(&self, mesh: &str) -> Option<&NavigationMap> {
-        self.maps.get(mesh)
-    }
-    /// The entity whose `engine.OffMeshLink` is link `link` of `mesh`.
-    pub fn link_entity(&self, mesh: &str, link: LinkId) -> Option<Entity> {
-        self.links
-            .iter()
-            .find(|(_, s)| s.mesh == mesh && s.id == link)
-            .map(|(e, _)| *e)
-    }
-    fn fresh_id(&mut self) -> u32 {
-        self.next_id += 1;
-        self.next_id
-    }
-    /// Loads every referenced mesh and mirrors the authored obstacles and links into it.
-    pub(super) fn sync(&mut self, world: &mut World) -> Result<()> {
-        let obstacles = crate::walk::cloned::<NavigationObstacle>(world);
-        let links = crate::walk::cloned::<OffMeshLink>(world);
-        check_authored(&obstacles, &links)?;
-        let agents = crate::walk::cloned::<NavigationAgent>(world);
-        let crowd = crate::walk::cloned::<CrowdAgent>(world);
-        let formations = crate::walk::cloned::<Formation>(world);
-        let used: BTreeSet<String> = agents
-            .values()
-            .filter_map(|c| c.navmesh.clone())
-            .chain(crowd.values().filter_map(|c| c.navmesh.clone()))
-            .chain(formations.values().filter_map(|c| c.navmesh.clone()))
-            .chain(
-                obstacles
-                    .values()
-                    .filter(|c| c.enabled)
-                    .filter_map(|c| c.navmesh.clone()),
-            )
-            .chain(links.values().filter_map(|c| c.navmesh.clone()))
-            .collect();
-        self.maps
-            .retain(|id, _| used.contains(id) || self.queried.contains(id));
-        for id in &used {
-            self.load(world, id)?;
-        }
-        // A mesh only a query names is forgotten when it cannot load, so it fails that
-        // query alone and no later sync.
-        for id in self.queried.clone() {
-            if self.load(world, &id).is_err() {
-                self.queried.retain(|q| *q != id);
-            }
-        }
-        self.remove_gone(&obstacles, &links);
-        self.sync_obstacles(world, &obstacles)?;
-        self.sync_links(world, &links)
-    }
-    fn load(&mut self, world: &World, id: &str) -> Result<()> {
-        if self.maps.contains_key(id) {
-            return Ok(());
-        }
-        if self.maps.len() >= MAX_MESHES {
-            return Err(invalid("Navigation mesh cache capacity exceeded"));
-        }
-        let project = &world.resource::<crate::runtime::ProjectResource>().0;
-        let mesh = load_navmesh(project, id)?;
-        let cached: usize = self.maps.values().map(|m| m.mesh.polygon_count()).sum();
-        if cached + mesh.polygon_count() > MAX_POLYGONS {
-            return Err(invalid("Navigation cached polygon capacity exceeded"));
-        }
-        let overlay = Arc::new(NavOverlay::new(&mesh));
-        self.maps
-            .insert(id.to_owned(), NavigationMap { mesh, overlay });
-        Ok(())
-    }
-    fn remove_gone(
-        &mut self,
-        obstacles: &BTreeMap<Entity, NavigationObstacle>,
-        links: &BTreeMap<Entity, OffMeshLink>,
-    ) {
-        let maps = &mut self.maps;
-        self.obstacles.retain(|e, s| {
-            let keep = obstacles
-                .get(e)
-                .is_some_and(|c| c.enabled && c.navmesh.as_deref() == Some(s.mesh.as_str()));
-            if !keep && let Some(map) = maps.get_mut(&s.mesh) {
-                Arc::make_mut(&mut map.overlay).remove_obstacle(s.id);
-            }
-            keep
-        });
-        self.links.retain(|e, s| {
-            let keep = links
-                .get(e)
-                .is_some_and(|c| c.navmesh.as_deref() == Some(s.mesh.as_str()));
-            if !keep && let Some(map) = maps.get_mut(&s.mesh) {
-                Arc::make_mut(&mut map.overlay).remove_link(s.id);
-            }
-            keep
-        });
-    }
-    fn sync_obstacles(
-        &mut self,
-        world: &World,
-        obstacles: &BTreeMap<Entity, NavigationObstacle>,
-    ) -> Result<()> {
-        for (e, c) in obstacles {
-            let (Some(mesh), true) = (&c.navmesh, c.enabled) else {
-                continue;
-            };
-            let position = world_pose(world, *e)?.2;
-            if self
-                .obstacles
-                .get(e)
-                .is_some_and(|s| s.config == *c && s.position == position)
-            {
-                continue;
-            }
-            let id: ObstacleId = match self.obstacles.get(e) {
-                Some(s) => s.id,
-                None => self.fresh_id(),
-            };
-            if let Some(map) = self.maps.get_mut(mesh) {
-                let overlay = Arc::make_mut(&mut map.overlay);
-                match c.cost {
-                    Some(cost) => {
-                        overlay.set_cost_obstacle(&map.mesh, id, shape(c, position), cost)
-                    }
-                    None => overlay.set_obstacle(&map.mesh, id, shape(c, position)),
-                }
-                .map_err(mapped)?;
-            }
-            self.obstacles.insert(
-                *e,
-                Placed {
-                    mesh: mesh.clone(),
-                    id,
-                    config: c.clone(),
-                    position,
-                },
-            );
-        }
-        Ok(())
-    }
-    fn sync_links(&mut self, world: &World, links: &BTreeMap<Entity, OffMeshLink>) -> Result<()> {
-        for (e, c) in links {
-            let Some(mesh) = &c.navmesh else { continue };
-            let position = world_pose(world, *e)?.2;
-            if self
-                .links
-                .get(e)
-                .is_some_and(|s| s.config == *c && s.position == position)
-            {
-                continue;
-            }
-            let id: LinkId = match self.links.get(e) {
-                Some(s) => s.id,
-                None => self.fresh_id(),
-            };
-            let desc = OffMeshLinkDesc {
-                start: position.to_array(),
-                end: c.end,
-                cost: c.cost,
-                bidirectional: c.bidirectional,
-                enabled: c.enabled,
-                snap_distance: c.snap_distance,
-            };
-            if let Some(map) = self.maps.get_mut(mesh) {
-                Arc::make_mut(&mut map.overlay)
-                    .set_link(&map.mesh, id, desc)
-                    .map_err(mapped)?;
-            }
-            self.links.insert(
-                *e,
-                Placed {
-                    mesh: mesh.clone(),
-                    id,
-                    config: c.clone(),
-                    position,
-                },
-            );
-        }
-        Ok(())
-    }
 }
 
 /// Navigation meshes, `target` and `waypoints` are absolute world coordinates (equal to local
@@ -316,6 +30,10 @@ struct Follower {
     motion: Motive,
     /// Overlay revision the path was planned against.
     revision: u64,
+    /// The previous route was invalidated before this sync had time to replace it.
+    waiting: bool,
+    /// Original waypoints kept before a possible interpolated stopping point.
+    route_points: usize,
     /// Off-mesh links of the path, and how many enter/exit events were reported.
     links: Vec<RouteLink>,
     reported: usize,
@@ -329,151 +47,6 @@ struct Motive {
     heading: Option<Vec3>,
     /// Whether `desired_velocity` of a character controller was last written non-zero.
     driving: bool,
-}
-impl Follower {
-    fn limited(&self) -> bool {
-        let c = &self.config;
-        c.acceleration.is_some()
-            || c.deceleration.is_some()
-            || c.turn_rate.is_some()
-            || c.stopping_distance.is_some()
-    }
-    fn on_link(&self) -> bool {
-        let next = self.agent.next_index();
-        self.links
-            .iter()
-            .any(|l| next > l.entry_index && next <= l.exit_index)
-    }
-    /// Path length still to walk before the agent stops; `flat` measures on XZ only.
-    fn remaining(&self, from: Vec3, flat: bool) -> f32 {
-        let mut previous = from;
-        let mut length = 0.;
-        for &p in &self.agent.path()[self.agent.next_index()..] {
-            let mut delta = p - previous;
-            if flat {
-                delta.y = 0.;
-            }
-            length += delta.length();
-            previous = p;
-        }
-        (length - self.config.stopping_distance.unwrap_or(0.)).max(0.)
-    }
-    /// The speed after `dt` under the acceleration and braking limits.
-    fn profile(&self, remaining: f32, dt: f32) -> f32 {
-        let mut target = self.config.speed;
-        if let Some(d) = self.config.deceleration {
-            target = target.min((2. * d * remaining).sqrt());
-        }
-        let v = self.motion.speed;
-        let mut next = match self.config.acceleration {
-            Some(a) => target.min(v + a * dt),
-            None => target,
-        };
-        if let Some(d) = self.config.deceleration {
-            next = next.max(v - d * dt).min(self.config.speed);
-        }
-        next.max(0.)
-    }
-    /// Turns towards `wanted` (XZ) at the turn rate; false while still turning.
-    fn turn(&mut self, wanted: Vec3, dt: f32) -> bool {
-        let Some(wanted) = Vec3::new(wanted.x, 0., wanted.z).try_normalize() else {
-            return true;
-        };
-        let (Some(rate), Some(heading)) = (self.config.turn_rate, self.motion.heading) else {
-            self.motion.heading = Some(wanted);
-            return true;
-        };
-        let angle = heading.angle_between(wanted);
-        let step = rate.to_radians() * dt;
-        if angle <= step + 1e-4 {
-            self.motion.heading = Some(wanted);
-            return true;
-        }
-        let sign = if heading.cross(wanted).y < 0. {
-            -1.
-        } else {
-            1.
-        };
-        self.motion.heading = Some(Quat::from_rotation_y(sign * step) * heading);
-        false
-    }
-    /// Walks one tick within the kinematic limits.
-    fn walk(&mut self, dt: f32) -> Result<()> {
-        if !self.limited() {
-            self.agent.advance(dt, self.config.speed).map_err(mapped)?;
-            return Ok(());
-        }
-        let position = self.agent.position();
-        while self
-            .agent
-            .target()
-            .is_some_and(|t| t.distance(position) < 1e-5)
-        {
-            self.agent.skip_waypoint();
-        }
-        let remaining = self.remaining(position, false);
-        let Some(target) = self.agent.target() else {
-            self.motion.speed = 0.;
-            return Ok(());
-        };
-        if remaining <= 1e-3 {
-            return self.stop();
-        }
-        if !self.turn(target - position, dt) {
-            self.motion.speed = 0.;
-            return Ok(());
-        }
-        self.motion.speed = self.profile(remaining, dt);
-        let mut step = (self.motion.speed * dt).min(remaining);
-        if self.config.turn_rate.is_some() {
-            step = step.min(target.distance(position));
-        }
-        // One second at `step` units per second moves exactly `step` along the path.
-        self.agent.advance(1., step).map_err(mapped)?;
-        if self.remaining(self.agent.position(), false) <= 1e-3 {
-            self.stop()?;
-        }
-        Ok(())
-    }
-    /// Ends the path where the agent stands.
-    fn stop(&mut self) -> Result<()> {
-        while !self.agent.arrived() {
-            self.agent.skip_waypoint();
-        }
-        self.motion.speed = 0.;
-        Ok(())
-    }
-    /// Steers a character controller along the path: returns its `desired_velocity`.
-    fn steer(&mut self, position: Vec3, dt: f32) -> Result<Vec3> {
-        self.agent.set_position(position).map_err(mapped)?;
-        let passing = CONTROLLER_TOLERANCE.max(self.motion.speed * dt);
-        while let Some(t) = self.agent.target() {
-            // Intermediate waypoints may be rounded off; the goal is approached closely.
-            let last = self.agent.next_index() + 1 == self.agent.path().len();
-            let reach = if last { CONTROLLER_TOLERANCE } else { passing };
-            if (t.x - position.x).hypot(t.z - position.z) > reach {
-                break;
-            }
-            self.agent.skip_waypoint();
-        }
-        let remaining = self.remaining(position, true);
-        let Some(target) = self.agent.target() else {
-            self.motion.speed = 0.;
-            return Ok(Vec3::ZERO);
-        };
-        if remaining <= CONTROLLER_TOLERANCE {
-            self.stop()?;
-            return Ok(Vec3::ZERO);
-        }
-        let delta = Vec3::new(target.x - position.x, 0., target.z - position.z);
-        if !self.turn(delta, dt) {
-            self.motion.speed = 0.;
-            return Ok(Vec3::ZERO);
-        }
-        self.motion.speed = self.profile(remaining, dt);
-        let speed = self.motion.speed.min(delta.length() / dt.max(1e-4));
-        Ok(delta.normalize_or_zero() * speed)
-    }
 }
 fn origin(world: &World) -> [f64; 3] {
     world
@@ -599,6 +172,8 @@ impl Navigation {
             frame,
             motion,
             revision: 0,
+            waiting: false,
+            route_points: 0,
             links: Vec::new(),
             reported: 0,
             crowd: previous.and_then(|f| f.crowd),
@@ -620,7 +195,7 @@ impl Navigation {
                 .iter()
                 .map(|w| Vec3::from(reframe(*w, [0.0; 3], frame)))
                 .collect();
-            follower.agent.set_path(points).map_err(mapped)?;
+            follower.set_path(points, false)?;
         }
         self.join_crowd(&mut follower, controlled)?;
         self.followers.insert(entity, follower);
@@ -646,31 +221,49 @@ impl Navigation {
         if revision == follower.revision || follower.on_link() {
             return Ok(());
         }
-        let walking = !follower.agent.arrived();
+        let walking = !follower.agent.arrived() || follower.waiting;
         let failed = follower.agent.path().is_empty();
         if !walking && !failed {
             follower.revision = revision;
             return Ok(());
         }
+        let controlled = world.get::<CharacterController3D>(entity).is_some();
+        if controlled {
+            let at = world_pose(world, entity)?.2;
+            follower
+                .agent
+                .set_position(Vec3::from(reframe(
+                    at.to_array(),
+                    origin(world),
+                    follower.frame,
+                )))
+                .map_err(mapped)?;
+        }
         let position = follower.agent.position();
         let start = reframe(position.to_array(), follower.frame, [0.0; 3]);
         let id = id.clone();
-        match plan(
+        let planned = plan(
             service,
             &id,
             start,
             &follower.config,
             follower.frame,
             query_work,
-        )? {
-            Plan::Path {
+        )?;
+        // Preserve the previous revision while waiting so older requests keep priority.
+        if planned.is_some() {
+            follower.revision = revision;
+        }
+        follower.waiting = planned.is_none() && walking;
+        match planned {
+            Some(Plan::Path {
                 mut points,
                 polygons,
                 mut links,
-            } => {
+            }) => {
                 points.insert(0, position);
                 shift(&mut links);
-                follower.agent.set_path(points).map_err(mapped)?;
+                follower.set_path(points, controlled)?;
                 follower.links = links;
                 follower.reported = 0;
                 follower.notified = false;
@@ -682,28 +275,25 @@ impl Navigation {
                     serde_json::json!({"target":target,"polygons":polygons,"reason":"invalidated"}),
                 )?;
             }
-            // Out of query budget: keep the old path and try again next sync.
-            Plan::Failed("budget_exceeded") => return Ok(()),
-            Plan::Failed(_) => {
-                if walking {
-                    follower.agent.set_path(Vec::new()).map_err(mapped)?;
-                    follower.links.clear();
-                    follower.notified = true;
-                    // The stopped follower is not steered again, so stop its controller.
-                    if std::mem::take(&mut follower.motion.driving) {
-                        set_velocity(world, entity, Vec3::ZERO);
-                    }
+            invalid if walking => {
+                follower.halt(world, entity)?;
+                if let Some(Plan::Failed(reason)) = invalid {
+                    let reason = if reason == "unreachable" {
+                        "blocked"
+                    } else {
+                        reason
+                    };
                     emit(
                         world,
                         entity,
                         None,
                         "navigation.failed",
-                        serde_json::json!({"target":target,"reason":"blocked"}),
+                        serde_json::json!({"target":target,"reason":reason}),
                     )?;
                 }
             }
+            _ => {}
         }
-        follower.revision = revision;
         if let Some((mesh, crowd_id, base)) = &mut follower.crowd
             && let Some(crowd) = self.crowds.get_mut(mesh)
         {
@@ -756,11 +346,7 @@ impl Navigation {
                     position,
                     radius,
                     max_speed: speed,
-                    arrival_radius: follower
-                        .config
-                        .stopping_distance
-                        .unwrap_or(0.)
-                        .clamp(CONTROLLER_TOLERANCE, 100.),
+                    arrival_radius: CONTROLLER_TOLERANCE,
                 })
                 .map_err(mapped)?,
         };
@@ -815,8 +401,12 @@ impl Navigation {
             let Some((mesh, id, _)) = follower.crowd.clone() else {
                 continue;
             };
-            let remaining = follower.remaining(follower.agent.position(), false);
-            follower.motion.speed = follower.profile(remaining, step);
+            follower.motion.speed = if follower.agent.path().is_empty() {
+                0.
+            } else {
+                let remaining = follower.remaining(follower.agent.position(), false);
+                follower.profile(remaining, step)
+            };
             if let Some(crowd) = self.crowds.get_mut(&mesh) {
                 let radius = follower.config.radius.unwrap_or(DEFAULT_AVOIDANCE_RADIUS);
                 crowd
@@ -833,7 +423,20 @@ impl Navigation {
             let Some((mesh, id, base)) = &follower.crowd else {
                 continue;
             };
-            let Some(view) = self.crowds.get(mesh).and_then(|c| c.agent(*id)) else {
+            let Some(crowd) = self.crowds.get_mut(mesh) else {
+                continue;
+            };
+            if follower.agent.path().is_empty() {
+                // Contact resolution can still push a zero-speed crowd member.
+                let at = reframe(
+                    follower.agent.position().to_array(),
+                    follower.frame,
+                    [0.; 3],
+                );
+                crowd.teleport(*id, Vec3::from(at)).map_err(mapped)?;
+                continue;
+            }
+            let Some(view) = crowd.agent(*id) else {
                 continue;
             };
             let position = reframe(view.position.to_array(), [0.0; 3], follower.frame);
@@ -874,7 +477,7 @@ fn route(
         follower.frame,
         query_work,
     )?;
-    match planned {
+    match planned.unwrap_or(Plan::Failed("budget_exceeded")) {
         Plan::Path {
             mut points,
             polygons,
@@ -890,7 +493,7 @@ fn route(
                 crate::transforms::set_world_position(world, entity, first.to_array())?;
                 follower.agent = engine_navigation::Agent::new(first).map_err(mapped)?;
             }
-            follower.agent.set_path(points).map_err(mapped)?;
+            follower.set_path(points, controlled)?;
             follower.links = links;
             follower.notified = false;
             emit(
@@ -925,6 +528,7 @@ fn absolute_path(agent: &engine_navigation::Agent, frame: [f64; 3]) -> Vec<Vec3>
         .collect()
 }
 /// Searches `mesh` for the agent's route from `start`, within the sync's query budget.
+/// `None` defers work that did not fit, distinct from a completed search that exhausted its own limit.
 fn plan(
     service: &NavigationService,
     mesh: &str,
@@ -932,18 +536,20 @@ fn plan(
     config: &NavigationAgent,
     frame: [f64; 3],
     query_work: &mut usize,
-) -> Result<Plan> {
+) -> Result<Option<Plan>> {
     let query = config.query;
     query.validate().map_err(mapped)?;
     let Some(map) = service.map(mesh) else {
         return Err(invalid("Unknown navigation mesh"));
     };
-    *query_work = query_work
-        .saturating_add(map.mesh.polygon_count() * 2)
-        .saturating_add(query.max_expansions);
-    let Some(target) = config.target.filter(|_| *query_work <= 1_000_000) else {
-        return Ok(Plan::Failed("budget_exceeded"));
-    };
+    let work = map.mesh.polygon_count() * 2 + query.max_expansions;
+    if *query_work + work > 1_000_000 {
+        return Ok(None);
+    }
+    *query_work += work;
+    let target = config
+        .target
+        .ok_or_else(|| invalid("Missing navigation target"))?;
     let route = map
         .mesh
         .find_route_filtered(
@@ -956,7 +562,7 @@ fn plan(
         )
         .map_err(mapped)?
         .route;
-    Ok(match route.path {
+    Ok(Some(match route.path {
         NavPath::Reached { points, polygons } => Plan::Path {
             points: points
                 .into_iter()
@@ -967,7 +573,7 @@ fn plan(
         },
         NavPath::Unreachable => Plan::Failed("unreachable"),
         NavPath::BudgetExceeded => Plan::Failed("budget_exceeded"),
-    })
+    }))
 }
 /// Emits `navigation.link_entered`/`link_exited` as the follower passes a link's ends.
 fn report_links(
@@ -986,7 +592,7 @@ fn report_links(
         } else {
             link.entry_index
         };
-        if follower.agent.next_index() <= index {
+        if follower.agent.next_index().min(follower.route_points) <= index {
             break;
         }
         let authored = service

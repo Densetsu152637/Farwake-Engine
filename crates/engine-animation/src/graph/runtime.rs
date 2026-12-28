@@ -183,6 +183,11 @@ impl GraphPlayer {
         player.evaluate(0., false, Mat4::IDENTITY, None)?;
         Ok(player)
     }
+    /// Local poses supplied when the player was bound, before sampling any clip.
+    #[must_use]
+    pub fn rest_pose(&self) -> &[LocalPose] {
+        &self.rest
+    }
     /// The output pose of the last evaluation.
     #[must_use]
     pub fn pose(&self) -> &[LocalPose] {

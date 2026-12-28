@@ -154,6 +154,56 @@ fn islands() -> NavMesh {
     bake(&i).unwrap()
 }
 #[test]
+fn baked_link_ids_cannot_be_inserted_or_replaced() {
+    let mut input = input(0.);
+    floor(&mut input, [0., 0., 0.], [4., 0., 4.]);
+    floor(&mut input, [6., 0., 0.], [10., 0., 4.]);
+    input.settings.links = Some(LinkGeneration {
+        max_jump_distance: 3.,
+        ..Default::default()
+    });
+    let mesh = bake(&input).unwrap();
+    let mut overlay = NavOverlay::new(&mesh);
+    let baked = *overlay.link(GENERATED_LINK_BASE).unwrap();
+    let revision = overlay.revision();
+    let mut desc = baked.desc;
+    desc.enabled = false;
+    for id in [GENERATED_LINK_BASE, u32::MAX] {
+        assert!(matches!(
+            overlay.set_link(&mesh, id, desc),
+            Err(Error::Invalid(_))
+        ));
+        assert_eq!(overlay.revision(), revision);
+        assert_eq!(overlay.link(GENERATED_LINK_BASE), Some(&baked));
+        assert!(overlay.link(u32::MAX).is_none());
+    }
+}
+
+#[test]
+fn overlays_accept_mesh_clones_but_reject_equal_sized_other_bakes() {
+    let mesh = open_mesh();
+    let mut overlay = NavOverlay::new(&mesh);
+    let shape = DynamicShape::Cylinder {
+        base: [2., 0., 2.],
+        radius: 1.,
+        height: 1.,
+    };
+    overlay.set_obstacle(&mesh.clone(), 1, shape).unwrap();
+    let revision = overlay.revision();
+    let mut translated = input(0.3);
+    floor(&mut translated, [30., 0., 0.], [50., 0., 20.]);
+    let other = bake(&translated).unwrap();
+    assert_eq!(mesh.polygon_count(), other.polygon_count());
+    assert!(matches!(
+        overlay.set_obstacle(&other, 2, shape),
+        Err(Error::Invalid(_))
+    ));
+    assert_eq!(overlay.revision(), revision);
+    let result = other.find_route([31., 0., 1.], [35., 0., 1.], query(), Some(&overlay));
+    assert!(matches!(result, Err(Error::Invalid(_))));
+}
+
+#[test]
 fn off_mesh_link_connects_islands_with_stated_cost() {
     let mesh = islands();
     let (a, b) = ([1.25, 0., 2.25], [14.75, 0., 2.25]);

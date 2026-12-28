@@ -71,6 +71,7 @@ struct Job {
     querier: Entity,
     name: String,
     mesh: Option<NavigationMap>,
+    filter: NavFilter,
     run: QueryRun,
     outcome: Option<std::result::Result<QueryResult, String>>,
     finished_tick: u64,
@@ -195,40 +196,32 @@ fn navmesh_id(world: &World, querier: Entity, template: &QueryTemplate) -> Optio
 struct WorldQueryHost<'a> {
     world: &'a World,
     querier: Entity,
-    mesh: Option<NavigationMap>,
-}
-impl WorldQueryHost<'_> {
-    /// The area filter of the querier's navigation agent.
-    fn filter(&self) -> NavFilter {
-        self.world
-            .get::<NavigationAgent>(self.querier)
-            .map(|a| a.filter.clone())
-            .unwrap_or_default()
-    }
+    mesh: Option<&'a NavigationMap>,
+    filter: &'a NavFilter,
 }
 
 impl QueryHost for WorldQueryHost<'_> {
     fn project(&mut self, position: [f32; 3], snap: f32) -> Option<[f32; 3]> {
-        let mesh = self.mesh.as_ref()?;
+        let mesh = self.mesh?;
         let settings = QuerySettings {
             max_distance: snap,
             ..QuerySettings::default()
         };
         mesh.mesh
-            .project(position, settings, &self.filter())
+            .project(position, settings, self.filter)
             .ok()
             .flatten()
             .map(|l| l.position)
     }
 
     fn path_length(&mut self, from: [f32; 3], to: [f32; 3]) -> Option<f32> {
-        let mesh = self.mesh.as_ref()?;
+        let mesh = self.mesh?;
         let route = mesh.mesh.find_route_filtered(
             from,
             to,
             QuerySettings::default(),
             Some(&mesh.overlay),
-            &self.filter(),
+            self.filter,
             false,
         );
         match route.map(|r| r.route.path) {
@@ -392,7 +385,8 @@ fn advance(world: &World, service: &mut EnvQueries, job: &mut Job, budget: usize
     let mut host = WorldQueryHost {
         world,
         querier: job.querier,
-        mesh: job.mesh.clone(),
+        mesh: job.mesh.as_ref(),
+        filter: &job.filter,
     };
     let before = job.run.cost();
     match job.run.step(budget, &mut host) {
@@ -400,6 +394,7 @@ fn advance(world: &World, service: &mut EnvQueries, job: &mut Job, budget: usize
         Progress::Done(result) => {
             service.completed += 1;
             record(world, service, job, &result);
+            job.mesh = None;
             job.outcome = Some(Ok(result));
             job.finished_tick = service.tick;
         }
@@ -408,7 +403,8 @@ fn advance(world: &World, service: &mut EnvQueries, job: &mut Job, budget: usize
 }
 
 /// Starts a query for `querier` and runs its first slice. Take the result with
-/// [`take_query`].
+/// [`take_query`]. The job snapshots the mesh, overlay and area filter together.
+/// A later filter edit applies to the next submission.
 ///
 /// # Errors
 /// `env_query.unknown` for an unknown query name, `env_query.querier.invalid` when the
@@ -451,6 +447,17 @@ pub fn submit_query(
                 format!("more than {MAX_JOBS} queries in flight"),
             ));
         }
+        let filter = if template.needs_navmesh()
+            && let Some(agent) = world.get::<NavigationAgent>(querier)
+        {
+            agent
+                .filter
+                .validate()
+                .map_err(|e| Error::new("env_query.start", e.to_string()))?;
+            agent.filter.clone()
+        } else {
+            NavFilter::default()
+        };
         let mesh = mesh_for(world, querier, &template)?;
         let run = QueryRun::new(template, context)
             .map_err(|e| Error::new("env_query.start", e.to_string()))?;
@@ -460,6 +467,7 @@ pub fn submit_query(
             querier,
             name: name.to_owned(),
             mesh,
+            filter,
             run,
             outcome: None,
             finished_tick: 0,
@@ -538,6 +546,7 @@ pub fn step(world: &mut World) -> Result<()> {
             };
             if job.outcome.is_none() && world.get_entity(job.querier).is_err() {
                 service.failed += 1;
+                job.mesh = None;
                 job.outcome = Some(Err("the querier no longer exists".to_owned()));
                 job.finished_tick = service.tick;
             }

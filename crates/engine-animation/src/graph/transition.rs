@@ -49,7 +49,13 @@ pub(super) enum Condition {
     Not(Box<Condition>),
 }
 impl Condition {
-    pub fn holds(&self, parameters: &BTreeMap<String, Value>, finished: bool) -> bool {
+    /// Track only triggers actually read outside `not`, including short-circuit decisions.
+    pub fn holds(
+        &self,
+        parameters: &BTreeMap<String, Value>,
+        finished: bool,
+        mut read: Option<&mut BTreeSet<String>>,
+    ) -> bool {
         match self {
             Self::Always => true,
             Self::Compare {
@@ -57,25 +63,21 @@ impl Condition {
                 op,
                 value,
             } => op.holds(&parameters[parameter], value),
-            Self::Trigger(name) => parameters[name] == Value::Bool(true),
-            Self::ClipFinished => finished,
-            Self::All(terms) => terms.iter().all(|t| t.holds(parameters, finished)),
-            Self::Any(terms) => terms.iter().any(|t| t.holds(parameters, finished)),
-            Self::Not(term) => !term.holds(parameters, finished),
-        }
-    }
-    /// The set triggers this condition reads outside `not`; taking the transition consumes them.
-    pub fn set_triggers(&self, parameters: &BTreeMap<String, Value>, out: &mut BTreeSet<String>) {
-        match self {
-            Self::Trigger(name) if parameters[name] == Value::Bool(true) => {
-                out.insert(name.clone());
-            }
-            Self::All(terms) | Self::Any(terms) => {
-                for term in terms {
-                    term.set_triggers(parameters, out);
+            Self::Trigger(name) => {
+                let raised = parameters[name] == Value::Bool(true);
+                if raised && let Some(read) = read {
+                    read.insert(name.clone());
                 }
+                raised
             }
-            _ => {}
+            Self::ClipFinished => finished,
+            Self::All(terms) => terms
+                .iter()
+                .all(|t| t.holds(parameters, finished, read.as_deref_mut())),
+            Self::Any(terms) => terms
+                .iter()
+                .any(|t| t.holds(parameters, finished, read.as_deref_mut())),
+            Self::Not(term) => !term.holds(parameters, finished, None),
         }
     }
 }

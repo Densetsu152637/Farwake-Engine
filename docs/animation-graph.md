@@ -51,8 +51,9 @@ and size of the whole `transitions` value (`graph.limit.value`).
 | `restart` | Rewinds the clips and nested machines feeding the target state (default false) |
 
 A trigger names a bool variable that defaults to false. The transition that reads
-a set trigger (outside `not`) resets it to false; a graph player component has its
-override reset as well, so setting it again fires it again. `clip_finished` holds
+a set trigger outside `not` resets it and its component override when taken.
+`all` and `any` stop at the first decisive term. Triggers in skipped terms
+stay set for a later transition. `clip_finished` holds
 when every clip that contributed to the source state in the previous update had
 reached its end; a looping clip never finishes.
 
@@ -174,14 +175,19 @@ that plane and turns with the surface normal, and the pelvis lowers to the lowes
 foot, never more than `max_pelvis` and never up. A foot with no hit (or a surface
 steeper than `max_slope`) keeps its animated pose. While a lock variable is true
 the foot holds the world position and rotation it had when the lock began. An
-explicit foot goal replaces grounding for that foot.
+explicit foot goal releases its lock and excludes that foot from grounding and
+pelvis adjustment until the goal is released.
 
 A project graph player traces 3D colliders (sensors, its own entity, its bound
-joints and their common parent are skipped). The animation stage runs before
+joints and their common parent are skipped). Only distinct live 3D bodies count
+toward the exclusion limit of 1,024. Exceeding it returns a query error.
+The animation stage runs before
 physics, so a trace hits the colliders as the physics stage of the previous update
 left them. The
 common parent of the bound joints places the skeleton in the world. A native host
-of `GraphPlayer` passes both through `update_in_world`.
+of `GraphPlayer` passes both through `update_in_world`. `Graph::uses_world_space`
+identifies graphs that need the owner transform. Clip-only graphs evaluate in
+local space even when they have a rig.
 
 ## Spring and trail chains
 
@@ -198,9 +204,11 @@ bone lengths hold.
 A collider is `{"center": [x,y,z], "radius": r}`, a capsule when it also has
 `end`, in the frame of `joint` when given and else in skeleton space. Colliders
 keep joints out, not the bone between two joints, and win over `angle_limit` when
-both cannot hold. An update simulates at most 0.1 s in fixed substeps; a chain
-root that moves further than twice the chain length in one update restarts at the
-animated shape. Weight zero clears the chain's state. Equal inputs give equal
+both cannot hold. An update simulates at most 0.1 s in steps of at most 1/120 s.
+Each step carries velocity into the next. A chain root that moves further than
+twice the chain length in one update restarts at the animated shape. Constraints
+apply on the first timed step, after a restart and after blending at positive
+weights. Weight zero clears the chain's state. Equal inputs give equal
 poses. Joint indices are checked when the player loads the graph.
 
 ## Project integration
@@ -226,8 +234,10 @@ must match every clip's complete node list, as with `engine.AnimationPlayer`.
 Prefab instantiation remaps these bindings. Project load validates graph assets
 and their referenced animation assets. Runtime validates binding and parameter
 compatibility. Native systems can edit `AnimationGraphPlayer.parameters` before
-the animation stage. Changing graph, rig or bindings rebuilds the player; parameter
-changes preserve it. File watching/hot reload is outside this component.
+the animation stage. Changing the graph, rig, bindings or clip overrides rebuilds
+the player. When rig and bindings match, the player keeps its original local rest
+pose (`GraphPlayer::rest_pose`) for unkeyed channels. Parameter changes preserve
+the player. File watching and hot reload are outside this component.
 
 `clips` replaces animation assets for one player: `{"walk_clip": "limp_clip"}`
 plays `limp_clip` wherever this player's graph names `walk_clip`. A key the graph

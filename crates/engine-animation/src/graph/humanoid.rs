@@ -292,6 +292,12 @@ impl Humanoid {
         let (_, turn, _) = context.world.to_scale_rotation_translation();
         let mut plants = [None; 2];
         for (side, plant) in plants.iter_mut().enumerate() {
+            if self.has_goal(context, FEET + side) {
+                // An explicit goal takes ownership until released. A stale lock must
+                // not pull the foot back to the surface it was lifted from.
+                memory.locks[side] = None;
+                continue;
+            }
             let Some([_, _, ankle]) = self.chains[FEET + side] else {
                 continue;
             };
@@ -403,9 +409,6 @@ impl Humanoid {
             let (Some((plant, _)), Some([_, _, ankle])) = (plant, self.chains[FEET + side]) else {
                 continue;
             };
-            if self.has_goal(context, FEET + side) {
-                continue;
-            }
             self.reach(context, pose, FEET + side, plant.position, None, weight)?;
             orient(context.rig, pose, ankle, plant.rotation, weight)?;
         }
@@ -441,6 +444,9 @@ impl Filter for Humanoid {
     }
     fn requires_skeleton(&self) -> bool {
         true
+    }
+    fn uses_world_space(&self) -> bool {
+        self.grounding.is_some()
     }
     fn apply(
         &self,

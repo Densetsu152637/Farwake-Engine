@@ -186,6 +186,8 @@ impl Polygon {
 /// is constructed by validation and baking, never trusted from an asset payload.
 #[derive(Clone, Debug)]
 pub struct NavMesh {
+    /// Overlays belong to this bake and its clones, even for equal-sized grids.
+    identity: std::sync::Arc<()>,
     polygons: Vec<Polygon>,
     settings: BakeSettings,
     links: Vec<GeneratedLink>,
