@@ -589,7 +589,7 @@ fn distant_caster_fixture() -> ([Arc<Mesh>; 3], SceneRenderFrame) {
             normal_texture: None,
             emissive_texture: None,
             occlusion_texture: None,
-            // Ten units away: the screen fraction is far below both thresholds.
+            // At ten units and a 90-degree field of view the sphere covers about 7% of the height.
             model: Mat4::from_translation(glam::Vec3::new(0.0, 0.0, -10.0)).to_cols_array_2d(),
             material: MeshMaterial::default().into(),
             shader: None,
@@ -627,7 +627,7 @@ fn a_distant_caster_casts_the_level_its_shadow_bias_allows() {
             MeshDrawOptions3D {
                 levels: chain[1..].to_vec(),
                 policy: engine_mesh_lod::ScreenSizeLods {
-                    thresholds: vec![0.5, 0.2],
+                    thresholds: vec![0.5, 0.2, 0.05],
                     cull_below: None,
                     hysteresis: 0.1,
                 },
@@ -637,6 +637,14 @@ fn a_distant_caster_casts_the_level_its_shadow_bias_allows() {
             .into(),
         );
         let inputs = uploads.sync(&gpu, &frame, &view).unwrap();
+        let camera = uploads
+            .upload(&gpu, &chain[2], &mut RenderStats::default())
+            .unwrap()
+            .unwrap();
+        assert!(
+            Arc::ptr_eq(&inputs.meshes[0].mesh, &camera),
+            "expected camera level two at bias {bias}"
+        );
         let shadow = inputs.visibility.unwrap().remove(0).shadow_mesh;
         let expected = caster.map(|level: usize| {
             uploads
