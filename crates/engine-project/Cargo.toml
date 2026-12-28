@@ -36,6 +36,7 @@ tempfile = "3"
 glam.workspace = true
 
 [dev-dependencies]
+allocation-counter = "0.8.1"
 divan.workspace = true
 engine-replay.workspace = true
 engine-ai = { path = "../engine-ai" }

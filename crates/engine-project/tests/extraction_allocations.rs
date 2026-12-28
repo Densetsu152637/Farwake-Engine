@@ -1,8 +1,8 @@
 //! What a scene extraction builds per mesh.
 
 use engine_project::{
-    ActionFrame, Project, Runtime,
-    rendering3d::{MeshMaterial, MeshMotion},
+    ActionFrame, AuthoredId, MeshRenderer, Project, Runtime, Transform,
+    rendering3d::{HiZOccluder, MeshMaterial, MeshMotion},
 };
 use serde_json::json;
 use std::fs;
@@ -55,11 +55,7 @@ fn meshes_of_the_3d_pass_skip_the_2d_material_lookup() {
     assert_eq!(error.diagnostics[0].code, "render.shader.unknown");
 }
 
-/// The frame of an unchanged second extraction points at the text, material and options the
-/// first one built, so none of them is allocated once per mesh and frame. The workspace forbids
-/// the unsafe allocator that would count allocations, so the sharing is what is asserted.
-#[test]
-fn an_unchanged_extraction_shares_every_mesh_id_material_and_option() {
+fn mesh_scene(count: usize) -> (Runtime, tempfile::TempDir) {
     let dir = tempfile::tempdir().unwrap();
     fs::write(
         dir.path().join("mesh.cgmesh"),
@@ -68,7 +64,7 @@ fn an_unchanged_extraction_shares_every_mesh_id_material_and_option() {
     .unwrap();
     let mut entities = vec![json!({"id":"camera","name":"Camera","components":{
         "Transform":{"position":[0,0,4]},"Camera3D":{}}})];
-    entities.extend((0..3).map(|i| {
+    entities.extend((0..count).map(|i| {
         let id = format!("mesh-{i}");
         json!({"id":id,"name":id,"components":{
             "Transform":{"position":[0,0,0]},"MeshRenderer":{"mesh":"mesh-asset"},
@@ -88,7 +84,12 @@ fn an_unchanged_extraction_shares_every_mesh_id_material_and_option() {
     )
     .unwrap();
     let project = Project::load(dir.path().join("project.json")).unwrap();
-    let mut runtime = Runtime::new(project).unwrap();
+    (Runtime::new(project).unwrap(), dir)
+}
+
+#[test]
+fn an_unchanged_extraction_shares_every_mesh_id_material_and_option() {
+    let (mut runtime, _dir) = mesh_scene(3);
     let mesh = runtime.entity("mesh-0").unwrap();
     runtime
         .app_mut()
@@ -112,6 +113,56 @@ fn an_unchanged_extraction_shares_every_mesh_id_material_and_option() {
     for (a_id, b_id) in first.mesh_motion.keys().zip(second.mesh_motion.keys()) {
         assert!(std::ptr::eq(a_id.as_str(), b_id.as_str()), "{a_id}");
     }
+}
+
+fn unchanged_allocations(count: usize) -> [u64; 5] {
+    let (mut runtime, _dir) = mesh_scene(0);
+    let world = runtime.app_mut().world_mut();
+    for index in 0..count {
+        world.spawn((
+            AuthoredId {
+                id: format!("mesh-{index}"),
+                name: "mesh".into(),
+            },
+            Transform::default(),
+            MeshRenderer {
+                version: 1,
+                mesh: "mesh-asset".into(),
+                texture: None,
+            },
+            MeshMaterial::default(),
+            HiZOccluder::default(),
+            MeshMotion::default(),
+        ));
+    }
+    let warm = runtime.extract_scene_frame().unwrap();
+    assert_eq!(warm.meshes.len(), count);
+    std::array::from_fn(|_| {
+        let allocations = allocation_counter::measure(|| {
+            let frame = runtime.extract_scene_frame().unwrap();
+            assert_eq!(frame.meshes.len(), count);
+            assert_eq!(frame.mesh_motion.len(), count);
+            assert_eq!(frame.mesh_options.len(), count);
+        });
+        let stats = runtime.extraction_stats();
+        assert_eq!((stats.drawn, stats.changed, stats.copied), (count, 0, 0));
+        allocations.count_total
+    })
+}
+
+#[test]
+fn unchanged_visible_meshes_have_no_per_mesh_allocations() {
+    let small = unchanged_allocations(32);
+    let large = unchanged_allocations(10_000);
+    eprintln!("unchanged extraction allocations for 32 meshes {small:?}, 10,000 meshes {large:?}");
+    assert!(
+        small.iter().all(|&count| count > 0),
+        "allocator is inactive"
+    );
+    // A frame may grow its contiguous draw buffer geometrically. Even a single
+    // temporary string per draw or fresh tree nodes exceed this fixed margin.
+    let limit = small.into_iter().min().unwrap() + 32;
+    assert!(large.into_iter().all(|count| count <= limit));
 }
 
 #[test]
