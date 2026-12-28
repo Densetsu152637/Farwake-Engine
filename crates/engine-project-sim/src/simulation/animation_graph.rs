@@ -46,6 +46,7 @@ struct Player {
     targets: Vec<Entity>,
     player: GraphPlayer,
     rig: Option<RigBinding>,
+    uses_world_space: bool,
     /// State events of the binding evaluation, delivered with the next step.
     pending: Vec<StateEvent>,
 }
@@ -105,6 +106,7 @@ fn load_player(
         .as_deref()
         .map(|id| RigBinding::load(project, id, world, &targets))
         .transpose()?;
+    let uses_world_space = graph.uses_world_space();
     let mut player = if let Some(rig) = &rig {
         let skeleton = Skeleton::new(
             rig.parents.clone(),
@@ -150,6 +152,7 @@ fn load_player(
         targets,
         player,
         rig,
+        uses_world_space,
         pending,
     })
 }
@@ -197,7 +200,7 @@ fn update_grounded(
     physics: &Physics,
     dt: f32,
 ) -> Result<Vec<engine_animation::graph::GraphEvent>> {
-    if player.rig.is_none() {
+    if !player.uses_world_space {
         return player.player.update(dt).map_err(mapped);
     }
     let (space, anchor) = skeleton_space(world, &player.targets)?;

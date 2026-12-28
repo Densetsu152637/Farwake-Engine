@@ -185,7 +185,9 @@ The animation stage runs before
 physics, so a trace hits the colliders as the physics stage of the previous update
 left them. The
 common parent of the bound joints places the skeleton in the world. A native host
-of `GraphPlayer` passes both through `update_in_world`.
+of `GraphPlayer` passes both through `update_in_world`. `Graph::uses_world_space`
+identifies graphs that need the owner transform. Clip-only graphs evaluate in
+local space even when they have a rig.
 
 ## Spring and trail chains
 

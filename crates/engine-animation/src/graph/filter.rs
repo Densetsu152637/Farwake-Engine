@@ -228,6 +228,9 @@ pub(super) trait Filter: fmt::Debug + Send + Sync {
     fn requires_skeleton(&self) -> bool {
         false
     }
+    fn uses_world_space(&self) -> bool {
+        false
+    }
     fn apply(
         &self,
         context: &FilterContext<'_>,

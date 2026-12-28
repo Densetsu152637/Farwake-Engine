@@ -445,6 +445,9 @@ impl Filter for Humanoid {
     fn requires_skeleton(&self) -> bool {
         true
     }
+    fn uses_world_space(&self) -> bool {
+        self.grounding.is_some()
+    }
     fn apply(
         &self,
         context: &FilterContext<'_>,

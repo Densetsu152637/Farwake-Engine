@@ -301,6 +301,9 @@ impl Filter for FollowChain {
     fn requires_skeleton(&self) -> bool {
         true
     }
+    fn uses_world_space(&self) -> bool {
+        true
+    }
     fn apply(
         &self,
         context: &FilterContext<'_>,

@@ -640,22 +640,27 @@ fn clip_override_rebind_keeps_the_authored_rest_pose_for_unkeyed_joints() {
 }
 
 #[test]
-fn a_rigless_graph_ignores_its_parents_small_world_scale() {
-    let dir = fixture();
-    patch(&dir, "scene.json", |scene| {
-        let entities = scene["entities"].as_array_mut().unwrap();
-        entities[0]["parent"] = json!("anchor");
-        entities[1]["parent"] = json!("anchor");
-        entities[2]["components"]["custom"] = json!({});
-        entities.push(json!({"id":"anchor","name":"anchor","components":{
-            "Transform":{"position":[0,0,0],"scale":[0.00001,0.00001,0.00001]}
-        }}));
-    });
-    let mut runtime = runtime(&dir);
-    tick(&mut runtime, 0.1);
-    assert_eq!(bone_x(&runtime, "bone"), 2.5);
+fn clip_only_graphs_ignore_their_parents_small_world_scale() {
+    for rigged in [false, true] {
+        let dir = fixture();
+        patch(&dir, "scene.json", |scene| {
+            let entities = scene["entities"].as_array_mut().unwrap();
+            entities[0]["parent"] = json!("anchor");
+            entities[1]["parent"] = json!("anchor");
+            entities[2]["components"]["custom"] = json!({});
+            if rigged {
+                entities[3]["components"]["custom"]["engine.AnimationGraphPlayer"]["data"]["rig"] =
+                    json!("rig");
+            }
+            entities.push(json!({"id":"anchor","name":"anchor","components":{
+                "Transform":{"position":[0,0,0],"scale":[0.00001,0.00001,0.00001]}
+            }}));
+        });
+        let mut runtime = runtime(&dir);
+        tick(&mut runtime, 0.1);
+        assert_eq!(bone_x(&runtime, "bone"), 2.5);
+    }
 }
-
 #[test]
 fn per_player_clip_overrides_give_two_players_of_one_graph_different_clips() {
     let dir = fixture();

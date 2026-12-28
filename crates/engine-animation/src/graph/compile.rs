@@ -114,6 +114,13 @@ impl Graph {
             _ => false,
         })
     }
+    /// Whether a filter uses the owner's world transform for grounding or chain motion.
+    #[must_use]
+    pub fn uses_world_space(&self) -> bool {
+        self.nodes
+            .iter()
+            .any(|node| matches!(node, Node::Filter { filter, .. } if filter.uses_world_space()))
+    }
     /// Sorted, deduplicated clip asset IDs the graph plays.
     pub fn clip_ids(&self) -> impl Iterator<Item = &str> {
         self.clips.iter().map(String::as_str)
