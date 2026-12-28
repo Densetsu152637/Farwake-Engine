@@ -83,12 +83,26 @@ events with `listen_play_messages` and poll `receive_play_message` for a
 
 The launcher forwards ordinary output unchanged to redirected stdout. On
 Windows consoles it replaces invalid UTF-8 with the replacement character
-and preserves valid characters that span multiple reads.
+and preserves valid characters that span multiple reads. One output writer
+serves all Play generations. If the launcher stops reading, the writer's
+queue holds up to 128 chunks of 8 KiB each. The decoder continues to process
+messages and drops excess output. The next loss report from
+`receive_play_message` includes the number of discarded bytes in
+`ChannelError::OutputOverflow`. After a loss report the next poll delivers
+a queued message if one is available.
+
+Sending a request does not subscribe the editor to events of the same kind.
+Subscriptions survive Reload Game. You can drain queued messages after
+Stop or a natural exit until another game starts or the controller replaces
+the document. A failed project open leaves those messages available. Custom
+hosts that retain messages can implement `PlayHost::discard_play_messages`
+to clear them on a successful document change.
 
 For controller-local state, implement `engine_editor::EditorFeature` and
 `Default`, then call `EditorController::feature_mut` with the feature type.
 Each controller creates that state on first access and keeps it across
 project changes. Use `project_opened` to clear project-specific data.
+`EditorFeature::refuse_changes` can veto both Play and Reload Game.
 
 ## Verification
 

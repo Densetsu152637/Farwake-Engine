@@ -61,6 +61,14 @@ pub enum ChannelError {
         /// How many were discarded.
         dropped: u64,
     },
+    /// The launcher could not keep up with the game's ordinary output.
+    #[error("the launcher lost {dropped_bytes} output bytes and {dropped} play messages")]
+    OutputOverflow {
+        /// Bytes of ordinary output that could not be queued.
+        dropped_bytes: u64,
+        /// Messages that also overflowed since the previous report.
+        dropped: u64,
+    },
     /// The body is larger than [`MAX_BODY_BYTES`].
     #[error("the play channel message is too large")]
     TooLarge,
@@ -230,8 +238,16 @@ impl Decoder {
         true
     }
 
-    /// What is left when the stream ends.
+    /// Keep ambiguous and foreign bytes, but never forward an interrupted
+    /// frame once the complete session nonce identifies it as ours.
     pub(crate) fn finish(&mut self) -> Vec<u8> {
+        if self
+            .buffer
+            .strip_prefix(&MAGIC)
+            .is_some_and(|rest| rest.starts_with(&self.nonce.0))
+        {
+            self.buffer.clear();
+        }
         std::mem::take(&mut self.buffer)
     }
 }
@@ -247,12 +263,14 @@ pub(crate) struct Sender {
 impl Sender {
     /// Queues a message without waiting.
     pub(crate) fn send(&self, message: &Message) -> Result<(), ChannelError> {
-        self.queue
-            .try_send(encode(self.nonce, message)?)
-            .map_err(|error| match error {
-                TrySendError::Full(_) => ChannelError::Full,
-                TrySendError::Disconnected(_) => ChannelError::NotRunning,
-            })
+        self.enqueue(encode(self.nonce, message)?)
+    }
+
+    pub(crate) fn enqueue(&self, frame: Vec<u8>) -> Result<(), ChannelError> {
+        self.queue.try_send(frame).map_err(|error| match error {
+            TrySendError::Full(_) => ChannelError::Full,
+            TrySendError::Disconnected(_) => ChannelError::NotRunning,
+        })
     }
 }
 
@@ -433,12 +451,14 @@ impl Service {
 }
 
 fn announce(sender: &Sender, publish: impl FnOnce(&Sender)) -> Result<(), ChannelError> {
-    publish(sender);
+    // Once published, a concurrent emitter can fill the queue immediately.
     sender.send(&Message {
         kind: READY_KIND.into(),
         id: 0,
         body: Value::Null,
-    })
+    })?;
+    publish(sender);
+    Ok(())
 }
 
 impl HostService for Service {
@@ -739,6 +759,7 @@ mod tests {
             include_str!("../play_host.rs"),
             include_str!("../play_host/channel.rs"),
             include_str!("../play_host/channel/output.rs"),
+            include_str!("../play_host/channel/relay.rs"),
         ] {
             // Split so that this list does not find itself.
             for endpoint in [

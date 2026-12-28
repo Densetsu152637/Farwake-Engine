@@ -2,7 +2,7 @@
 //! frames out of it and queues requests to the game.
 use crate::runtime_entry::play_channel::{
     ChannelError, Decoder, Item, MAX_QUEUED_MESSAGES, Message, Nonce, Outbound, PING_KIND,
-    READY_KIND, REFUSED_KIND, Refusal, check_kind, wait_for,
+    READY_KIND, REFUSED_KIND, Refusal, check_kind, encode, wait_for,
 };
 use serde_json::Value;
 use std::collections::BTreeSet;
@@ -14,14 +14,15 @@ use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 mod output;
-pub(crate) use output::GameOutput;
+mod relay;
+pub(crate) use relay::OutputRelay;
 
 /// How many kinds the editor can accept from a game.
 const MAX_ACCEPTED_KINDS: usize = 256;
 /// How long the end of a generation waits for the rest of its output.
 const DRAIN_TIMEOUT: Duration = Duration::from_secs(1);
 
-/// The kinds that the editor takes from a game. It outlives the generations.
+/// A bounded set of event subscriptions or of expected reply kinds.
 #[derive(Clone)]
 pub(crate) struct Accepted(Arc<Mutex<BTreeSet<String>>>);
 impl Default for Accepted {
@@ -33,10 +34,20 @@ impl Default for Accepted {
 impl Accepted {
     pub(crate) fn insert(&self, kind: &str) -> Result<(), ChannelError> {
         check_kind(kind)?;
+        self.insert_after(kind, || Ok(()))
+    }
+    /// Hold the table only for a nonblocking enqueue and registration, so
+    /// even an immediate reply cannot race a successful send.
+    fn insert_after(
+        &self,
+        kind: &str,
+        enqueue: impl FnOnce() -> Result<(), ChannelError>,
+    ) -> Result<(), ChannelError> {
         let mut kinds = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         if kinds.len() >= MAX_ACCEPTED_KINDS && !kinds.contains(kind) {
             return Err(ChannelError::Full);
         }
+        enqueue()?;
         kinds.insert(kind.to_owned());
         Ok(())
     }
@@ -51,19 +62,24 @@ impl Accepted {
 struct Losses {
     /// Messages that arrived while the queue was full, since the last report.
     dropped: AtomicU64,
+    /// Ordinary output discarded while the launcher was unable to drain it.
+    dropped_bytes: AtomicU64,
     /// Refused frames by [`Refusal`].
     refused: [AtomicU64; 4],
 }
 
 pub(crate) struct EditorLink {
     nonce: Nonce,
-    accepted: Accepted,
+    /// A successful request accepts replies only in this generation. Events
+    /// still require an explicit subscription on the host.
+    replies: Accepted,
     received: Receiver<Message>,
     losses: Arc<Losses>,
     outbound: Option<Outbound>,
     /// Told once the game said that its side of the channel is open.
     ready: Option<Receiver<()>>,
     reader: JoinHandle<()>,
+    deliver_next: bool,
 }
 impl EditorLink {
     /// Forwards `output` of the game to `sink` from now on, without the frames.
@@ -71,29 +87,31 @@ impl EditorLink {
         nonce: Nonce,
         accepted: Accepted,
         output: impl Read + Send + 'static,
-        sink: impl Into<GameOutput>,
+        sink: OutputRelay,
     ) -> std::io::Result<Self> {
         let (queue, received) = sync_channel(MAX_QUEUED_MESSAGES);
         let losses = Arc::new(Losses::default());
         let (ready, game_ready) = sync_channel(1);
+        let replies = Accepted::default();
         let forward = Forward {
             ready,
-            accepted: accepted.clone(),
+            events: accepted,
+            replies: replies.clone(),
             queue,
             losses: losses.clone(),
         };
-        let sink = sink.into();
         let reader = thread::Builder::new()
             .name("play-output".into())
             .spawn(move || forward.run(Decoder::new(nonce), output, sink))?;
         Ok(Self {
             nonce,
-            accepted,
+            replies,
             received,
             losses,
             outbound: None,
             ready: Some(game_ready),
             reader,
+            deliver_next: false,
         })
     }
 
@@ -113,20 +131,39 @@ impl EditorLink {
 
     pub(crate) fn send(&self, id: u64, kind: &str, body: Value) -> Result<(), ChannelError> {
         let outbound = self.outbound.as_ref().ok_or(ChannelError::NotRunning)?;
-        // The reply has the kind of the request.
-        self.accepted.insert(kind)?;
-        outbound.sender.send(&Message {
-            kind: kind.to_owned(),
-            id,
-            body,
-        })
+        let frame = encode(
+            self.nonce,
+            &Message {
+                kind: kind.to_owned(),
+                id,
+                body,
+            },
+        )?;
+        self.replies
+            .insert_after(kind, || outbound.sender.enqueue(frame))
     }
 
     pub(crate) fn receive(&mut self) -> Result<Option<Message>, ChannelError> {
-        match self.losses.dropped.swap(0, Ordering::Relaxed) {
-            0 => Ok(self.received.try_recv().ok()),
-            dropped => Err(ChannelError::Overflow { dropped }),
+        // Continuing losses must not prevent a caller freeing a queue slot.
+        if std::mem::take(&mut self.deliver_next)
+            && let Ok(message) = self.received.try_recv()
+        {
+            return Ok(Some(message));
         }
+        let dropped = self.losses.dropped.swap(0, Ordering::Relaxed);
+        let dropped_bytes = self.losses.dropped_bytes.swap(0, Ordering::Relaxed);
+        if dropped_bytes > 0 {
+            self.deliver_next = true;
+            return Err(ChannelError::OutputOverflow {
+                dropped_bytes,
+                dropped,
+            });
+        }
+        if dropped > 0 {
+            self.deliver_next = true;
+            return Err(ChannelError::Overflow { dropped });
+        }
+        Ok(self.received.try_recv().ok())
     }
 
     /// Closes the direction to an ended game. What the game sent can still be received.
@@ -160,14 +197,22 @@ impl<W: Write> Write for AfterReady<W> {
 
 struct Forward {
     ready: SyncSender<()>,
-    accepted: Accepted,
+    events: Accepted,
+    replies: Accepted,
     queue: SyncSender<Message>,
     losses: Arc<Losses>,
 }
 impl Forward {
+    fn accepts(&self, message: &Message) -> bool {
+        if message.id == 0 {
+            self.events.contains(&message.kind)
+        } else {
+            self.replies.contains(&message.kind)
+        }
+    }
     /// Reads until the game's output ends, also when nobody receives the messages.
-    fn run(&self, mut decoder: Decoder, mut output: impl Read, mut sink: GameOutput) {
-        let mut buffer = [0; 8192];
+    fn run(&self, mut decoder: Decoder, mut output: impl Read, sink: OutputRelay) {
+        let mut buffer = [0; relay::CHUNK_BYTES];
         loop {
             let count = match output.read(&mut buffer) {
                 Ok(0) => break,
@@ -177,9 +222,9 @@ impl Forward {
             };
             for item in decoder.push(&buffer[..count]) {
                 match item {
-                    Item::Text(text) => sink.forward(&text),
-                    Item::Message(message) if self.accepted.contains(&message.kind) => {
-                        if message.kind == READY_KIND {
+                    Item::Text(text) => self.forward(&sink, &text),
+                    Item::Message(message) if self.accepts(&message) => {
+                        if message.kind == READY_KIND && message.id == 0 {
                             let _ = self.ready.try_send(());
                         }
                         if self.queue.try_send(message).is_err() {
@@ -191,7 +236,17 @@ impl Forward {
                 }
             }
         }
-        sink.finish(&decoder.finish());
+        self.forward(&sink, &decoder.finish());
+        sink.finish();
+    }
+
+    fn forward(&self, sink: &OutputRelay, text: &[u8]) {
+        let dropped = sink.forward(text);
+        if dropped > 0 {
+            self.losses
+                .dropped_bytes
+                .fetch_add(dropped, Ordering::Relaxed);
+        }
     }
 
     /// Counts a refused frame and logs the first of each reason, never its content.
@@ -204,8 +259,9 @@ impl Forward {
 
 #[cfg(test)]
 mod tests {
+    use super::output::GameOutput;
     use super::*;
-    use crate::runtime_entry::play_channel::{HEADER_BYTES, MAX_BODY_BYTES, encode};
+    use crate::runtime_entry::play_channel::{HEADER_BYTES, MAX_BODY_BYTES};
     use std::io::Cursor;
     use std::sync::mpsc;
     use std::time::Instant;
@@ -246,7 +302,13 @@ mod tests {
     /// A link that has read all of `output`.
     fn read_all(nonce: Nonce, accepted: Accepted, output: Vec<u8>) -> (EditorLink, Vec<u8>) {
         let sink = Sink::default();
-        let link = EditorLink::new(nonce, accepted, Cursor::new(output), sink.clone()).unwrap();
+        let link = EditorLink::new(
+            nonce,
+            accepted,
+            Cursor::new(output),
+            OutputRelay::isolated(sink.clone()),
+        )
+        .unwrap();
         let deadline = Instant::now() + Duration::from_secs(20);
         while !link.reader.is_finished() {
             assert!(Instant::now() < deadline);
@@ -339,7 +401,7 @@ mod tests {
             nonce,
             Accepted::default(),
             Cursor::new(game.clone()),
-            Console(console.clone()),
+            OutputRelay::isolated(Console(console.clone())),
         )
         .unwrap();
         link.drain();
@@ -389,8 +451,13 @@ mod tests {
     fn an_overloaded_editor_makes_progress_between_loss_reports() {
         let nonce = Nonce::generate();
         let (game, output) = mpsc::channel();
-        let mut link =
-            EditorLink::new(nonce, Accepted::default(), Feed(output), Sink::default()).unwrap();
+        let mut link = EditorLink::new(
+            nonce,
+            Accepted::default(),
+            Feed(output),
+            OutputRelay::isolated(Sink::default()),
+        )
+        .unwrap();
         for n in 0..MAX_QUEUED_MESSAGES {
             game.send(event(nonce, READY_KIND, n as u64)).unwrap();
         }
@@ -436,6 +503,14 @@ mod tests {
         }
         assert_eq!(subscriptions.insert("game.event"), Ok(()));
         drop(release);
+        let deadline = Instant::now() + Duration::from_secs(2);
+        loop {
+            match link.send(2000, "game.real", Value::Null) {
+                Ok(()) => break,
+                Err(ChannelError::Full) if Instant::now() < deadline => thread::yield_now(),
+                Err(error) => panic!("failed sends exhausted the reply table: {error}"),
+            }
+        }
     }
 
     #[test]
@@ -457,7 +532,7 @@ mod tests {
             nonce,
             Accepted::default(),
             Cursor::new(output),
-            Stalled(blocked),
+            OutputRelay::isolated(Stalled(blocked)),
         )
         .unwrap();
         link.drain();
@@ -466,6 +541,65 @@ mod tests {
         assert!(finished, "a stalled sink blocked the decoder");
         assert_eq!(link.receive().unwrap().unwrap().kind, READY_KIND);
         assert_eq!(link.receive().unwrap(), Some(reply));
+    }
+
+    #[test]
+    fn launcher_backpressure_reports_lost_bytes_and_preserves_the_following_event() {
+        let nonce = Nonce::generate();
+        let (release, blocked) = mpsc::channel();
+        let mut output = vec![b'x'; 2 * 1024 * 1024];
+        output.extend(event(nonce, READY_KIND, 0));
+        let mut link = EditorLink::new(
+            nonce,
+            Accepted::default(),
+            Cursor::new(output),
+            OutputRelay::isolated(Stalled(blocked)),
+        )
+        .unwrap();
+        wait_for(&link.reader, Duration::from_secs(20));
+        assert!(link.reader.is_finished());
+        let loss = link.receive();
+        drop(release);
+        let Err(ChannelError::OutputOverflow {
+            dropped_bytes,
+            dropped: 0,
+        }) = loss
+        else {
+            panic!("missing output loss report: {loss:?}");
+        };
+        // The writer may already have taken one chunk from the one MiB queue.
+        let queued = 1024 * 1024;
+        assert!((queued - relay::CHUNK_BYTES as u64..=queued).contains(&dropped_bytes));
+        assert_eq!(link.receive().unwrap().unwrap().kind, READY_KIND);
+        assert_eq!(link.receive().unwrap(), None);
+    }
+
+    #[test]
+    fn a_request_allows_its_reply_without_subscribing_to_same_kind_events() {
+        let nonce = Nonce::generate();
+        let (game, output) = mpsc::channel();
+        let mut link = EditorLink::new(
+            nonce,
+            Accepted::default(),
+            Feed(output),
+            OutputRelay::isolated(std::io::sink()),
+        )
+        .unwrap();
+        link.attach_input(Sink::default()).unwrap();
+        link.send(3, "game.check", Value::Null).unwrap();
+        let reply = Message {
+            kind: "game.check".into(),
+            id: 3,
+            body: 7.into(),
+        };
+        game.send(event(nonce, READY_KIND, 0)).unwrap();
+        game.send(event(nonce, "game.check", 1)).unwrap();
+        game.send(encode(nonce, &reply).unwrap()).unwrap();
+        drop(game);
+        link.drain();
+        assert_eq!(link.receive().unwrap().unwrap().kind, READY_KIND);
+        assert_eq!(link.receive().unwrap(), Some(reply));
+        assert_eq!(link.receive().unwrap(), None);
     }
 
     /// Gives what the test sends, and ends when the test drops the other end.
@@ -485,8 +619,13 @@ mod tests {
         let nonce = Nonce::generate();
         let (game, output) = mpsc::channel();
         let input = Sink::default();
-        let mut link =
-            EditorLink::new(nonce, Accepted::default(), Feed(output), Sink::default()).unwrap();
+        let mut link = EditorLink::new(
+            nonce,
+            Accepted::default(),
+            Feed(output),
+            OutputRelay::isolated(Sink::default()),
+        )
+        .unwrap();
         link.attach_input(input.clone()).unwrap();
         assert_eq!(link.send(1, PING_KIND, Value::Null), Ok(()));
         thread::sleep(Duration::from_millis(100));

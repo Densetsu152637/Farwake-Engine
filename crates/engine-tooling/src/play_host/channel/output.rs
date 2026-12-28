@@ -44,7 +44,7 @@ impl GameOutput {
         }
     }
 
-    pub(super) fn finish(mut self, bytes: &[u8]) {
+    pub(super) fn finish(&mut self, bytes: &[u8]) {
         self.forward(bytes);
         if self.text.take().is_some_and(|suffix| !suffix.is_empty()) {
             self.forward("\u{fffd}".as_bytes());

@@ -68,8 +68,8 @@ impl EditorController {
     /// # Errors
     ///
     /// Returns [`EditorError::PlayState`] unless a game is running with no reload
-    /// pending, the failure to validate the scene, or the host's failure to
-    /// accept the replacement.
+    /// pending, a feature's refusal to play, the failure to validate the
+    /// scene, or the host's failure to accept the replacement.
     pub fn reload_play(&mut self) -> Result<()> {
         let result = (|| -> Result<()> {
             if !self.can_reload_play() {
@@ -78,7 +78,7 @@ impl EditorController {
                 )
                 .into());
             }
-            let document = self.document.as_ref().ok_or(EditorError::NoProject)?;
+            let document = self.document_mut()?;
             let mut project = document.project().clone();
             project.scene = document.snapshot().clone();
             project.validate_scene(&project.scene)?;

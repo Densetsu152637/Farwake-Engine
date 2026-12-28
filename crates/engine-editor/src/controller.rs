@@ -125,10 +125,13 @@ pub trait PlayHost {
     ///
     /// # Errors
     ///
-    /// Returns the host's report of lost messages.
+    /// Returns the host's report of dropped messages or game output.
     fn receive_play_message(&mut self) -> Result<Option<PlayMessage>> {
         Ok(None)
     }
+    /// Discards messages and subscriptions tied to a replaced document.
+    /// Hosts that retain events after Stop should release them here.
+    fn discard_play_messages(&mut self) {}
     /// Whether this host can bake lightmaps. A host that says no gets none of the calls below, and
     /// the editor does not show the action.
     fn offers_lightmaps(&self) -> bool {

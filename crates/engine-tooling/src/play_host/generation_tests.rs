@@ -62,9 +62,13 @@ fn generation_probe() {
         body: Value::Null,
     };
     let mut output = io::stdout().lock();
+    output.write_all(b"game startup\n").unwrap();
     output.write_all(&encode(nonce, &ready).unwrap()).unwrap();
     output.flush().unwrap();
     let request = read_request(nonce, input);
+    if request.body == "exit" {
+        return;
+    }
     if request.body != "unanswered" {
         output.write_all(&encode(nonce, &request).unwrap()).unwrap();
         output.flush().unwrap();
@@ -96,12 +100,16 @@ fn read_request(nonce: Nonce, mut input: impl Read) -> Message {
 }
 
 fn activate(host: &mut NativePlayHost, directory: &Path) {
+    activate_with_output(host, directory, channel::OutputRelay::isolated(io::sink()));
+}
+
+fn activate_with_output(host: &mut NativePlayHost, directory: &Path, output: channel::OutputRelay) {
     let mut candidate = RunningGeneration::prepare_with_channel(
         artifact(directory),
         &arguments(),
         &AtomicBool::new(false),
         host.accepted.clone(),
-        io::sink(),
+        output,
     )
     .unwrap();
     assert_eq!(fs::read(directory.join("observed")).unwrap(), b"channel");
@@ -210,10 +218,15 @@ fn cleanup_failure_of_an_exited_game_blocks_replacement_until_cleanup_succeeds()
     let temp = tempfile::tempdir().unwrap();
     let mut host = NativePlayHost::with_mode(PlayMode::Headless);
     activate(&mut host, temp.path());
-    host.send_play_message(PING_KIND, 1.into()).unwrap();
+    host.send_play_message(PING_KIND, "exit".into()).unwrap();
+    assert_eq!(receive(&mut host), (READY_KIND.into(), 0, Value::Null));
     let old = host.active.as_mut().unwrap();
     let old_id = old.id();
-    assert!(old.stop_with_timeout(TIMEOUT).unwrap().success);
+    let deadline = Instant::now() + TIMEOUT;
+    while old.try_wait().unwrap().is_none() {
+        assert!(Instant::now() < deadline);
+        thread::sleep(Duration::from_millis(5));
+    }
     old.fail_cleanup_once_for_test();
     let candidate =
         RunningGeneration::prepare(artifact(temp.path()), &arguments(), &AtomicBool::new(false))
@@ -240,9 +253,63 @@ fn a_cooperative_stop_does_not_report_success_before_descendant_cleanup() {
     let mut host = NativePlayHost::with_mode(PlayMode::Headless);
     activate(&mut host, temp.path());
     host.send_play_message(PING_KIND, 1.into()).unwrap();
-    let running = host.active.as_mut().unwrap();
-    running.fail_cleanup_once_for_test();
-    let failure = running.stop_with_timeout(TIMEOUT).unwrap_err();
-    assert_eq!(failure.code, "process.cleanup");
+    host.active.as_mut().unwrap().fail_cleanup_once_for_test();
+    let failure = host.stop().unwrap_err();
+    assert_eq!(
+        failure.downcast_ref::<BuildFailure>().unwrap().code,
+        "process.cleanup"
+    );
+    assert!(host.active.is_some());
     host.stop().unwrap();
+    assert!(host.active.is_none());
+}
+
+struct BlockedOutput {
+    started: Option<std::sync::mpsc::SyncSender<()>>,
+    release: std::sync::mpsc::Receiver<()>,
+    resumed: std::sync::mpsc::SyncSender<bool>,
+}
+
+impl Write for BlockedOutput {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        if let Some(started) = self.started.take() {
+            started.send(()).unwrap();
+            let released = self.release.recv_timeout(Duration::from_secs(30)).is_ok();
+            let _ = self.resumed.try_send(released);
+        }
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+#[test]
+fn stop_and_restart_keep_exchanging_frames_with_the_same_blocked_launcher() {
+    let temp = tempfile::tempdir().unwrap();
+    let (started, entered) = std::sync::mpsc::sync_channel(1);
+    let (release, wait) = std::sync::mpsc::sync_channel(1);
+    let (resumed, completed) = std::sync::mpsc::sync_channel(1);
+    let output = channel::OutputRelay::isolated(BlockedOutput {
+        started: Some(started),
+        release: wait,
+        resumed,
+    });
+    let mut host = NativePlayHost::with_mode(PlayMode::Headless);
+    for number in 1..=3 {
+        activate_with_output(&mut host, temp.path(), output.clone());
+        let id = host.send_play_message(PING_KIND, number.into()).unwrap();
+        if number == 1 {
+            entered.recv_timeout(TIMEOUT).unwrap();
+        }
+        assert_eq!(receive(&mut host), (READY_KIND.into(), 0, Value::Null));
+        assert_eq!(receive(&mut host), (PING_KIND.into(), id, number.into()));
+        host.stop().unwrap();
+    }
+    release.send(()).unwrap();
+    assert!(
+        completed.recv_timeout(TIMEOUT).unwrap(),
+        "writer timed out before release"
+    );
 }

@@ -5,7 +5,7 @@ use super::process::*;
 use super::{
     BuildArtifact, BuildFailure, CompileRequest, GENERATION_SEQUENCE, cancelled, failure, io_error,
 };
-use crate::play_host::channel::{Accepted, EditorLink, GameOutput};
+use crate::play_host::channel::{Accepted, EditorLink, OutputRelay};
 use crate::runtime_entry::play_channel::{NONCE_VARIABLE, Nonce};
 use process_wrap::std::ChildWrapper;
 use serde::{Deserialize, Serialize};
@@ -62,6 +62,7 @@ pub struct RunningGeneration {
     ready_file: PathBuf,
     stop_file: PathBuf,
     started: bool,
+    tree_released: bool,
     #[cfg(test)]
     fail_cleanup_once: bool,
 }
@@ -131,9 +132,9 @@ impl RunningGeneration {
         arguments: &[OsString],
         cancel: &AtomicBool,
         accepted: Accepted,
-        sink: impl Into<GameOutput>,
+        sink: OutputRelay,
     ) -> Result<Self, BuildFailure> {
-        let channel: ChannelSetup = (accepted, sink.into());
+        let channel: ChannelSetup = (accepted, sink);
         Self::launch(
             GenerationRole::Replaceable,
             artifact,
@@ -180,6 +181,7 @@ impl RunningGeneration {
             ready_file,
             stop_file,
             started: false,
+            tree_released: false,
             #[cfg(test)]
             fail_cleanup_once: false,
         };
@@ -270,6 +272,11 @@ impl RunningGeneration {
     }
 
     fn release_descendants(&mut self) -> Result<(), BuildFailure> {
+        // A later Stop or Drop must not signal a process group again once
+        // this generation released it. The OS can reuse the group number.
+        if self.tree_released {
+            return Ok(());
+        }
         #[cfg(test)]
         if std::mem::take(&mut self.fail_cleanup_once) {
             return Err(failure(
@@ -277,7 +284,9 @@ impl RunningGeneration {
                 "injected descendant cleanup failure",
             ));
         }
-        terminate_tree(&mut self.child)
+        terminate_tree(&mut self.child)?;
+        self.tree_released = true;
+        Ok(())
     }
     /// The operating system process ID.
     pub fn id(&self) -> u32 {
@@ -325,6 +334,9 @@ impl RunningGeneration {
             let deadline = std::time::Instant::now() + timeout;
             while std::time::Instant::now() < deadline {
                 if let Some(mut exit) = self.try_wait()? {
+                    // Descendants can retain the game's stdout after a
+                    // cooperative exit. Release them before draining it.
+                    self.release_descendants()?;
                     exit.cancelled = true;
                     return Ok(exit);
                 }
@@ -333,6 +345,7 @@ impl RunningGeneration {
         }
         terminate_tree(&mut self.child)?;
         let status = reap(&mut self.child)?;
+        self.tree_released = true;
         Ok(GenerationExit {
             success: false,
             code: status.code(),
@@ -359,7 +372,7 @@ impl RunningGeneration {
 }
 impl Drop for RunningGeneration {
     fn drop(&mut self) {
-        if self.stop().is_err() {
+        if !self.tree_released && self.stop().is_err() {
             let _ = terminate_tree(&mut self.child);
             let _ = reap(&mut self.child);
         }
@@ -373,7 +386,7 @@ impl Drop for RunningGeneration {
 }
 
 /// The accepted kinds and the destination of the game's output of a generation with a channel.
-type ChannelSetup = (Accepted, GameOutput);
+type ChannelSetup = (Accepted, OutputRelay);
 
 /// Gives a generation the nonce of its channel and takes its standard output.
 fn open_channel(command: &mut Command, nonce: Nonce) {
