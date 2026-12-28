@@ -32,6 +32,8 @@ struct Follower {
     revision: u64,
     /// The previous route was invalidated before this sync had time to replace it.
     waiting: bool,
+    /// First sync on which this route could not reserve planning work.
+    deferred_since: Option<u64>,
     /// Original waypoints kept before a possible interpolated stopping point.
     route_points: usize,
     /// Off-mesh links of the path, and how many enter/exit events were reported.
@@ -48,13 +50,13 @@ struct Motive {
     /// Whether `desired_velocity` of a character controller was last written non-zero.
     driving: bool,
 }
-fn origin(world: &World) -> [f64; 3] {
+pub(super) fn origin(world: &World) -> [f64; 3] {
     world
         .get_resource::<WorldOrigin>()
         .map_or([0.0; 3], |o| o.offset)
 }
 /// `point` (in the frame `from`) expressed in the frame `to`, rounded once.
-fn reframe(point: [f32; 3], from: [f64; 3], to: [f64; 3]) -> [f32; 3] {
+pub(super) fn reframe(point: [f32; 3], from: [f64; 3], to: [f64; 3]) -> [f32; 3] {
     std::array::from_fn(|i| (f64::from(point[i]) + from[i] - to[i]) as f32)
 }
 fn check_agent(c: &NavigationAgent) -> Result<()> {
@@ -91,6 +93,7 @@ enum Plan {
 }
 #[derive(Default)]
 pub(super) struct Navigation {
+    sync_index: u64,
     followers: BTreeMap<Entity, Follower>,
     crowds: BTreeMap<String, Crowd>,
 }
@@ -107,13 +110,17 @@ impl Navigation {
             check_agent(config)?;
         }
         service.sync(world)?;
+        self.sync_index = self.sync_index.saturating_add(1);
         let mut query_work = 0usize;
         // New and edited agents plan first; replans then take what is left of the query
         // budget, the longest waiting first, so none is starved by entity order.
         let mut stale = Vec::new();
         for (entity, config) in configs {
             match self.followers.get(&entity) {
-                Some(f) if f.config == config => stale.push((f.revision, entity)),
+                Some(f) if f.config == config => {
+                    // Revision counters are local to each mesh, never a global clock.
+                    stale.push((f.deferred_since.unwrap_or(self.sync_index), entity));
+                }
                 _ => self.follow(world, service, entity, config, &mut query_work)?,
             }
         }
@@ -173,6 +180,7 @@ impl Navigation {
             motion,
             revision: 0,
             waiting: false,
+            deferred_since: None,
             route_points: 0,
             links: Vec::new(),
             reported: 0,
@@ -250,9 +258,11 @@ impl Navigation {
             follower.frame,
             query_work,
         )?;
-        // Preserve the previous revision while waiting so older requests keep priority.
         if planned.is_some() {
             follower.revision = revision;
+            follower.deferred_since = None;
+        } else {
+            follower.deferred_since.get_or_insert(self.sync_index);
         }
         follower.waiting = planned.is_none() && walking;
         match planned {
@@ -404,8 +414,8 @@ impl Navigation {
             follower.motion.speed = if follower.agent.path().is_empty() {
                 0.
             } else {
-                let remaining = follower.remaining(follower.agent.position(), false);
-                follower.profile(remaining, step)
+                let remaining = follower.remaining(follower.agent.position(), true);
+                follower.profile(remaining, step, CONTROLLER_TOLERANCE)
             };
             if let Some(crowd) = self.crowds.get_mut(&mesh) {
                 let radius = follower.config.radius.unwrap_or(DEFAULT_AVOIDANCE_RADIUS);

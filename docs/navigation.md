@@ -208,7 +208,8 @@ A successful replan emits `navigation.repathed` with `reason: "invalidated"`.
 A blocked replan emits `navigation.failed` with `reason: "blocked"`. New routes
 that exceed the sync budget and searches exceeding an agent's own limits fail
 with `reason: "budget_exceeded"`. An invalidated route awaiting shared planning
-time stops and retries on a later sync, with older revisions first.
+time stops and retries on a later sync. The longest waiting replans across all
+meshes go first after new and edited targets. Mesh revisions only signal changes.
 Followers emit `navigation.link_entered` and `navigation.link_exited` only for
 endpoints reached before or at the stopping point.
 
@@ -218,7 +219,7 @@ floor it covers instead of carving it. Optional `engine.NavigationAgent` fields:
 | Field | Meaning |
 | --- | --- |
 | `filter` | `NavFilter` for this agent's routes and environment queries |
-| `acceleration`, `deceleration` | speed change limits (units/s²); braking starts ahead of the stop |
+| `acceleration`, `deceleration` | speed change limits (units/s²) with braking to the driver's arrival radius and any required in-place turn |
 | `turn_rate` | degrees per second; the agent turns in place until aligned |
 | `stopping_distance` | distance cut from the end of the planned route, measured on XZ for controllers |
 | `avoidance`, `radius` | ORCA avoidance among avoiding navigation agents of one mesh |

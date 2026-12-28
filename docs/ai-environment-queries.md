@@ -52,6 +52,11 @@ query), `"target"` (the position given to the query), `{"key": "name"}` (a `vec3
 querier's tree blackboard) or a literal `[x, y, z]`. References are resolved once at the
 start. At most 512 items are generated.
 
+Position literals, targets, position keys and query results use absolute world
+coordinates, in the same frame as navigation goals. The host converts entity
+transforms and smart object slots to that frame. Sight tests convert the start
+of each ray to the current local physics frame, including across query slices.
+
 ### Tests
 
 Tests run in the order written and an item rejected by one skips the rest, so put cheap
