@@ -589,20 +589,23 @@ fn origin_rebase_keeps_link_and_carving_in_absolute_mesh_space() {
 
 #[test]
 fn an_invalidated_path_that_exceeds_the_agent_budget_stops_and_reports_once() {
+    // The point budget also counts portal crossings. Start in adjacent half-unit
+    // cells, then carve the target's cell so it projects onto the far side.
+    let target = [1.875, 0., 5.25];
     for (avoidance, controlled) in [(false, false), (true, false), (false, true)] {
         let mut walker = agent(
             "walker",
-            [1., if controlled { 1. } else { 0. }, 5.],
+            [1., if controlled { 1. } else { 0. }, 5.25],
             go(
-                [9., 0., 5.],
+                target,
                 json!({"avoidance":avoidance,"query":{"max_points":2}}),
             ),
         );
         let mut entities = vec![one(
             "block",
-            [5., 0., 5.],
+            [1.65, 0., 5.25],
             "engine.NavigationObstacle",
-            json!({"navmesh":"nav","half_extents":[0.5,1,2],"enabled":false}),
+            json!({"navmesh":"nav","half_extents":[0.1,1,2],"enabled":false}),
         )];
         if controlled {
             let custom = &mut walker["components"]["custom"];
@@ -621,18 +624,28 @@ fn an_invalidated_path_that_exceeds_the_agent_budget_stops_and_reports_once() {
         let mut runtime = start(&dir);
         tick(&mut runtime);
         let before = pos(&runtime, "walker");
-        assert!(before[0] > 1.);
+        assert!(
+            before[0] > 1. && before[0] < 1.5,
+            "avoidance={avoidance}, controlled={controlled}, before={before:?}"
+        );
+        assert_eq!(count(&runtime, "navigation.failed"), 0);
         change::<NavigationObstacle>(&mut runtime, "block", |o| o.enabled = true);
         for _ in 0..20 {
             tick(&mut runtime);
+            assert_eq!(
+                pos(&runtime, "walker"),
+                before,
+                "avoidance={avoidance}, controlled={controlled}"
+            );
         }
-        assert_eq!(
-            pos(&runtime, "walker"),
-            before,
-            "avoidance={avoidance}, controlled={controlled}"
-        );
         assert_eq!(count(&runtime, "navigation.failed"), 1);
         assert_eq!(count(&runtime, "navigation.arrived"), 0);
+        let map = navigation_map(runtime.app_mut().world_mut(), "nav").unwrap();
+        let detour = map
+            .mesh
+            .find_route(before, target, QuerySettings::default(), Some(&map.overlay))
+            .unwrap();
+        assert!(matches!(detour.path, NavPath::Reached { points, .. } if points.len() > 2));
     }
 }
 
