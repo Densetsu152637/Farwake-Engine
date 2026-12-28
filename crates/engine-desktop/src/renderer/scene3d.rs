@@ -45,7 +45,7 @@ pub(crate) struct SceneUploads {
     meshes: HashMap<usize, (Arc<Mesh>, Option<Arc<GpuMesh>>)>,
     /// Local bounds of every mesh of a drawn LOD chain, by `Arc` address.
     bounds: HashMap<usize, (Arc<Mesh>, Option<LocalBounds>)>,
-    textures: HashMap<usize, (Arc<Texture>, Arc<GpuTexture>)>,
+    textures: HashMap<usize, upload::CachedTexture>,
     maps: HashMap<usize, (Arc<Texture>, Arc<GpuMaterialMap>)>,
     residency: Option<residency::Cache<Arc<GpuTexture>>>,
     lods: LodSelections,

@@ -208,7 +208,8 @@ pub struct SceneMesh<'a> {
     pub base_color: Option<Arc<GpuTexture>>,
     /// Metallic-roughness texture.
     pub metallic_roughness: Option<Arc<GpuTexture>>,
-    /// Tangent-space normal map.
+    /// Tangent-space normal map. The built-in shader reconstructs positive Z
+    /// for BC5 RG textures and reads all three components for RGB textures.
     pub normal_map: Option<Arc<GpuTexture>>,
     /// Optional sRGB emission asset.
     pub emissive_map: Option<Arc<GpuMaterialMap>>,
@@ -458,6 +459,16 @@ impl GpuInstance {
     }
 }
 
+// Keep the existing 0/1 presence flag for custom materials. Only the built-in
+// shader gets the extra encoding tag for a two-channel normal.
+fn normal_map_tag(format: Option<wgpu::TextureFormat>, shader: Option<&str>) -> f32 {
+    match (format, shader) {
+        (None, _) => 0.0,
+        (Some(wgpu::TextureFormat::Bc5RgUnorm), None) => 2.0,
+        (Some(_), _) => 1.0,
+    }
+}
+
 /// `EngineMaterial` (tint, options) and `maps` of a mesh.
 fn material_values(mesh: &SceneMesh<'_>) -> ([f32; 40], [f32; 4]) {
     let p = &mesh.params;
@@ -518,7 +529,10 @@ fn material_values(mesh: &SceneMesh<'_>) -> ([f32; 40], [f32; 4]) {
     (
         material,
         [
-            flag(mesh.normal_map.is_some()),
+            normal_map_tag(
+                mesh.normal_map.as_ref().map(|t| t.texture.format()),
+                mesh.shader,
+            ),
             p.normal_scale,
             flag(mesh.metallic_roughness.is_some()),
             flag(p.transparent),
@@ -612,8 +626,19 @@ pub fn id_hash(id: &str) -> u32 {
 
 #[cfg(test)]
 mod tests {
-    use super::ProgramVariant;
+    use super::{ProgramVariant, normal_map_tag};
     use std::collections::HashSet;
+
+    #[test]
+    fn only_a_builtin_bc5_normal_requests_z_reconstruction() {
+        use wgpu::TextureFormat::{Bc5RgUnorm, Bc7RgbaUnorm, Rgba8UnormSrgb};
+        assert_eq!(normal_map_tag(None, None), 0.0);
+        assert_eq!(normal_map_tag(Some(Bc5RgUnorm), None), 2.0);
+        assert_eq!(normal_map_tag(Some(Bc5RgUnorm), Some("custom")), 1.0);
+        for format in [Rgba8UnormSrgb, Bc7RgbaUnorm] {
+            assert_eq!(normal_map_tag(Some(format), None), 1.0);
+        }
+    }
 
     /// Slots of the three program caches a frame can fill or prune.
     fn slots(surface: bool) -> [usize; 5] {

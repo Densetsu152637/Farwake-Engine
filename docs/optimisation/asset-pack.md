@@ -68,12 +68,17 @@ The runtime's content loader calls
 `engine_project::content::graphics::attach(&project, id, &texture)` for every
 declared texture, which reads the blocks of a fresh pack for the decoded
 `Arc<Texture>`. The engine's device request takes `TEXTURE_COMPRESSION_BC`
-where the adapter has it, and the 3D renderer then uploads an attached BC7 chain;
-otherwise it uploads the RGBA8 base level.
+where the adapter has it. The eager 3D renderer uploads attached BC7 mip chains
+for base colour, metallic-roughness and normal maps when the device enables BC.
 
-BC5 blocks are not uploaded: that filter in the 3D renderer is still closed,
-although the built-in lit shader now rebuilds a normal's Z from two channels.
-Texture streaming uploads RGBA8.
+Only a built-in lit 3D normal binding uses an attached BC5 mip chain. It reads
+linear red and green and reconstructs positive Z. RGB maps keep the stored
+blue channel, including zero. If a script binds the same BC5 asset as a colour,
+metallic-roughness map or custom shader input, that binding uses the decoded
+RGBA8 base level. The renderer caches both representations while both are in use.
+
+Missing blocks and devices without BC support also use the decoded RGBA8 base
+level. Texture streaming continues to use RGBA8.
 
 ## Measure a scene
 

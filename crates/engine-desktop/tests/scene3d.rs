@@ -534,11 +534,46 @@ fn material_maps_leave_direct_light_and_emission_unoccluded() -> anyhow::Result<
     assert_eq!(sample(&s)?, [0, 0, 255, 255]);
     Ok(())
 }
+
+fn normal_map_project() -> anyhow::Result<(tempfile::TempDir, engine_project::Project)> {
+    let dir = tempfile::tempdir()?;
+    let root = dir.path();
+    std::fs::write(
+        root.join("project.json"),
+        r#"{"schema":1,"name":"lighting","startup_scene":"scene.json","assets":[
+            {"id":"normal-map","path":"normal.png","kind":"texture"}
+        ]}"#,
+    )?;
+    std::fs::write(
+        root.join("scene.json"),
+        r#"{"schema":1,"scene_id":"scene","entities":[]}"#,
+    )?;
+    std::fs::write(
+        root.join("material.json"),
+        r#"{"normal_texture":"normal-map"}"#,
+    )?;
+    image::RgbaImage::from_pixel(4, 4, image::Rgba([200, 128, 0, 255]))
+        .save(root.join("normal.png"))?;
+    let project = engine_project::Project::load(root.join("project.json"))?;
+    engine_project::content::graphics::cook(&project, "normal-map")?;
+    Ok((dir, project))
+}
+
 #[test]
-#[ignore = "requires a native GPU adapter"]
+#[ignore = "requires a native GPU adapter with BC texture compression"]
 fn gpu_a_two_channel_normal_map_lights_like_one_with_its_z_stored() -> anyhow::Result<()> {
+    use engine_project::content::graphics::{BlockFormat, attach, cooked};
     let mut renderer =
         OffscreenSprites::wgpu(WgpuBackends::Primary, 64, 64, RenderLimits::default())?;
+    assert!(
+        renderer
+            .gpu_renderer()
+            .unwrap()
+            .gpu
+            .device
+            .features()
+            .contains(wgpu::Features::TEXTURE_COMPRESSION_BC)
+    );
     let mut s = scene();
     s.lights = vec![sun([0.3, 0.0, 1.0], DirectionalLight::default())];
     s.meshes.push(quad("surface", -3.0, 1.5));
@@ -547,8 +582,14 @@ fn gpu_a_two_channel_normal_map_lights_like_one_with_its_z_stored() -> anyhow::R
     s.meshes[0].normal_texture = Some(texel([200, 128, 232, 255]));
     renderer.render_scene(&s)?;
     let stored = renderer.read_rgba()?;
-    // What sampling BC5 gives: the same X and Y with blue 0.
-    s.meshes[0].normal_texture = Some(texel([200, 128, 0, 255]));
+    let (_dir, project) = normal_map_project()?;
+    let compressed = Arc::new(engine_project::content::load_texture(
+        &project.resolve_asset("normal-map")?,
+    )?);
+    assert!(attach(&project, "normal-map", &compressed));
+    assert_eq!(cooked(&compressed).unwrap().format, BlockFormat::Bc5);
+    let rgba = Arc::new((*compressed).clone());
+    s.meshes[0].normal_texture = Some(compressed);
     renderer.render_scene(&s)?;
     let rebuilt = renderer.read_rgba()?;
     assert!(
@@ -557,6 +598,15 @@ fn gpu_a_two_channel_normal_map_lights_like_one_with_its_z_stored() -> anyhow::R
             .zip(&rebuilt)
             .all(|(a, b)| a.abs_diff(*b) <= 2),
         "a two-channel normal map must light like the three-channel one"
+    );
+    // An ordinary RGBA map with exactly the same bytes has a stored Z of -1.
+    s.meshes[0].normal_texture = Some(rgba);
+    renderer.render_scene(&s)?;
+    let blue_zero = renderer.read_rgba()?;
+    let centre = (32 * 64 + 32) * 4;
+    assert!(
+        rebuilt[centre] > blue_zero[centre].saturating_add(15),
+        "a real blue value of zero must not select two-channel decoding"
     );
     Ok(())
 }

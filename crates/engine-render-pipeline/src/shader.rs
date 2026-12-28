@@ -843,8 +843,16 @@ mod tests {
             };
             assert_eq!(members.len(), 3);
         }
-        // The shading body is the lit material's: normal-map logic stays shared.
-        assert!(plain.contains("let sampled_normal = textureSample(normal_map"));
+        // Both variants sample the stored normal and reconstruct Z only for BC5.
+        for source in [&plain, &lightmapped] {
+            assert!(source.contains("let sampled_normal = textureSample(normal_map"));
+            assert!(source.contains("var normal_z = sampled_normal.z;"));
+            assert!(source.contains("if maps.x > 1.5 {"));
+            assert!(source.contains(
+                "normal_z = sqrt(max(1.0 - dot(sampled_normal.xy, sampled_normal.xy), 0.0));"
+            ));
+            assert!(source.contains("vec3<f32>(sampled_normal.xy * maps.y, normal_z)"));
+        }
         // So is the response of the decals, which reflections therefore see.
         assert!(plain.contains("surface = engine_decal_surface(surface, input.position.xy);"));
         assert!(plain.contains("vec4<f32>(surface.normal, surface.roughness)"));
