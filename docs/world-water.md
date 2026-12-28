@@ -104,7 +104,8 @@ every wave amplitude and the horizontal displacement) and shore foam
 `1 - smoothstep(0, foam_depth, depth)`. Without ground (`NoGround`) water is open.
 `GroundHeight` is implemented for closures `Fn(f32, f32) -> Option<f32>`. Crest foam is
 `clamp((foam_threshold - det) / foam_threshold, 0, 1)` from the horizontal Jacobian
-determinant.
+determinant when the threshold is positive. A zero threshold gives full foam
+where the determinant is zero or negative and no crest foam elsewhere.
 
 ## `engine.WaterBody`
 
@@ -426,7 +427,8 @@ per side over `size` metres around `center` (water-local). Outside it nothing is
   Contact occurs when its vertical extent overlaps the undisturbed surface
   sampled at the collider centre. The larger horizontal half-extent sets the wake
   radius. Custom shapes use a fixed approximation. A moving body wakes the
-  highest eligible wave surface at its centre unless it names a water body.
+  highest wave surface that overlaps the collider at its centre. Naming a water
+  body restricts contact to that body, even if another lake is within reach.
   Exclusions at the contact point suppress the wake except for the body's own
   hull. Wake contact ignores prior interaction heights to avoid feedback.
 - **Deformers** (at most 16): an elliptic `bump` (bow wave; a negative `amplitude` lowers), a
@@ -445,8 +447,11 @@ fallback mesh does not show interaction. The grid resets when the body's compone
 `Arc<InteractionFrame>`. A disturbance becomes visible after the next step.
 For standalone deformer queries, handle the validation result from `Deformer::height`.
 
-For a wave-bearing river with interaction, breaking foam and a positive foam
-threshold, the cost limit is 4,194,304 segment checks per river per tick.
+For a river with interaction and breaking foam, crest sampling is limited to
+4,194,304 segment checks per river per tick. At zero `foam_threshold`,
+Gerstner waves skip sampling because they cannot fold. Choppy FFT waves can
+fold and leave surface and deep foam at a nonpositive determinant, so the
+limit still applies to them.
 The estimate is `resolution² × (points.len() − 1) × subdivisions`. Flat water,
 empty Gerstner sets and inactive breaking foam skip this work. Exceeding
 the limit skips that river and reports `water.interaction.river_foam_budget`
