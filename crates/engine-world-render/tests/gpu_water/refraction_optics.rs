@@ -38,12 +38,9 @@ fn graph_alpha_applies_to_dry_foreground_and_submerged_blends() -> Result<()> {
     glass.params.tint = [1.0; 4];
     glass.shader = Some(&graph);
     let wet = absorbing(0.0);
-    red(&frame(&mut r, &v, &[glass.clone()], None)?, 80, 0.35);
-    red(
-        &frame(&mut r, &v, &[glass.clone()], Some(&wet))?,
-        80,
-        0.35 * 0.98,
-    );
+    let scene = std::slice::from_ref(&glass);
+    red(&frame(&mut r, &v, scene, None)?, 80, 0.35);
+    red(&frame(&mut r, &v, scene, Some(&wet))?, 80, 0.35 * 0.98);
     glass.world_from_local = Mat4::from_translation(Vec3::Y * 6.0);
     red(&frame(&mut r, &v, &[glass], Some(&wet))?, 80, 0.35);
     Ok(())
@@ -87,6 +84,12 @@ fn transmitted_floor_keeps_its_water_path_and_gets_air_fog_once() -> Result<()> 
     glass.params.tint = [0.0, 0.0, 0.0, 1.0];
     let fog = FogFrame::new(thick_air(), v.camera_position().as_dvec3().to_array(), 0.0)?;
     controls.set(v.id, Some(fog))?;
+    let snapshots = r.gpu.device.limits().max_storage_buffers_per_shader_stage >= 8
+        && r.gpu
+            .adapter
+            .get_downlevel_capabilities()
+            .flags
+            .contains(wgpu::DownlevelFlags::DEPTH_TEXTURE_AND_BUFFER_COPIES);
     for air in [false, true] {
         v.features.set(FOG_FEATURE, air);
         let bare = frame(&mut r, &v, std::slice::from_ref(&floor), Some(&wet))?;
@@ -125,7 +128,15 @@ fn transmitted_floor_keeps_its_water_path_and_gets_air_fog_once() -> Result<()> 
         let scene = [floor.clone(), foreground];
         let dry = frame(&mut r, &v, &scene, None)?;
         let above = frame(&mut r, &v, &scene, Some(&wet))?;
-        assert_eq!(above.pixel(80, ROW), dry.pixel(80, ROW));
+        if snapshots {
+            assert_eq!(above.pixel(80, ROW), dry.pixel(80, ROW));
+        } else {
+            // Without a snapshot, ordinary scalar alpha blends the pane into
+            // the current water colour. Its own fogged radiance is unchanged.
+            let dry_floor = frame(&mut r, &v, std::slice::from_ref(&floor), None)?;
+            let delta = 0.35 * (expected[0] - dry_floor.pixel(80, ROW)[0]);
+            red(&above, 80, dry.pixel(80, ROW)[0] + delta);
+        }
     }
     Ok(())
 }
