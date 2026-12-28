@@ -346,7 +346,14 @@ fn slow_but_cooperative_shutdown_is_not_forced() {
 
 #[test]
 fn in_flight_cargo_cancellation_terminates_build_script_tree_and_retains_last_good() {
-    let fixture = Fixture::new();
+    let mut fixture = Fixture::new();
+    // Link the build script outside the nested generation cache. Both builds
+    // need the same target, but concurrent cancellation tests must not share it.
+    let target = tempfile::Builder::new()
+        .prefix("bc-")
+        .tempdir_in(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target"))
+        .unwrap();
+    fixture.request.target_dir = Some(target.path().to_owned());
     let mut compiler = compiler();
     let good = compiler.compile(&fixture.request, &uncancelled()).unwrap();
     let game = fixture.request.project_manifest.parent().unwrap();
@@ -432,6 +439,8 @@ fn external_game_uses_real_public_ecs_components_bundles_and_system_sets() {
     let mut request = fixture.request.clone();
     request.engine_root = root.clone();
     request.cache_root = root.join("target/native-core-generations");
+    // Preserve the generation cache while leaving room for MSVC's object names.
+    request.target_dir = Some(root.join("target/nc"));
     request.main_source="fn main(){ let mut app=engine_core::EngineApp::new(); gameplay::configure(&mut app).unwrap(); app.startup().unwrap(); app.tick(1.0/60.0).unwrap(); app.shutdown().unwrap(); }".into();
     let artifact = compiler().compile(&request, &uncancelled()).unwrap();
     assert!(run_built(&artifact.executable));
