@@ -108,6 +108,12 @@ impl OnlineService {
                 now,
             );
         };
+        if self.refuse_banned(peer, id, &subject, now) {
+            return;
+        }
+        if let Some(accounts) = self.accounts.as_mut() {
+            accounts.seen(&subject, now.unix_secs);
+        }
         if self.directory.is_banned(&subject) {
             self.stats.auth_failures = self.stats.auth_failures.saturating_add(1);
             return self.reject(peer, id, ErrorCode::Forbidden, "account not permitted", now);
@@ -132,6 +138,12 @@ impl OnlineService {
             rate_violations: 0,
             malformed: 0,
             rtt_ms: None,
+            chat_bucket: TokenBucket::new(
+                limits.chat_messages_per_second,
+                limits.chat_burst,
+                now.mono_ms,
+            ),
+            muted: std::collections::BTreeSet::new(),
         });
         self.stats.auth_success = self.stats.auth_success.saturating_add(1);
         self.push_send(

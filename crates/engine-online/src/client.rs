@@ -2,9 +2,60 @@
 use crate::{
     OnlineError,
     limits::OnlineLimits,
-    protocol::{Blob, ClientBody, ClientEnvelope, PROTOCOL_VERSION, ServerBody, ServerEnvelope},
+    protocol::{
+        Blob, ClientBody, ClientEnvelope, Credential, PROTOCOL_VERSION, ServerBody, ServerEnvelope,
+    },
+    service::DEVICE_SECRET_BYTES,
 };
 use engine_network::{Delivery, Lane, LinkEvent, MessageEndpoint, PollBudget, SERVER_PEER};
+use ring::rand::{SecureRandom, SystemRandom};
+use std::{io::Write, path::Path};
+use zeroize::Zeroizing;
+
+/// A guest's identity: random bytes generated on the device and kept in a file. Whoever has
+/// them is that guest, so they are never printed, and the server stores only a hash.
+pub struct DeviceSecret(Zeroizing<Vec<u8>>);
+impl DeviceSecret {
+    /// Reads the secret at `path`, or generates it and stores it there (mode 0600 on Unix).
+    ///
+    /// # Errors
+    ///
+    /// [`OnlineError::Io`] if the file cannot be read or created; [`OnlineError::Invalid`] if it
+    /// does not hold a device secret or the random generator fails.
+    pub fn load_or_create(path: &Path) -> Result<Self, OnlineError> {
+        match std::fs::read(path) {
+            Ok(bytes) => {
+                let bytes = Zeroizing::new(bytes);
+                if bytes.len() != DEVICE_SECRET_BYTES {
+                    return Err(OnlineError::Invalid("device secret file"));
+                }
+                Ok(Self(bytes))
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                let mut bytes = Zeroizing::new(vec![0; DEVICE_SECRET_BYTES]);
+                SystemRandom::new()
+                    .fill(&mut bytes)
+                    .map_err(|_| OnlineError::Invalid("no randomness"))?;
+                let mut options = std::fs::OpenOptions::new();
+                options.write(true).create_new(true);
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::OpenOptionsExt;
+                    options.mode(0o600);
+                }
+                options.open(path)?.write_all(&bytes)?;
+                Ok(Self(bytes))
+            }
+            Err(error) => Err(error.into()),
+        }
+    }
+    /// The credential to sign in or delete the account with.
+    pub fn credential(&self) -> Credential {
+        Credential::Guest {
+            secret: Blob(self.0.to_vec()),
+        }
+    }
+}
 
 /// What [`OnlineClient::poll`] reports.
 #[derive(Clone, Debug, PartialEq)]
@@ -84,6 +135,31 @@ impl<E: MessageEndpoint> OnlineClient<E> {
     pub fn hello(&mut self, token: &[u8]) -> Result<u32, OnlineError> {
         self.request(ClientBody::Hello {
             token: Blob(token.to_vec()),
+        })
+    }
+
+    /// Exchanges a guest secret or provider token for a connect token; the answer is
+    /// `ServerBody::SignedIn`, whose token goes to [`hello`](Self::hello).
+    ///
+    /// # Errors
+    ///
+    /// As [`request`](Self::request).
+    pub fn sign_in(&mut self, credential: Credential) -> Result<u32, OnlineError> {
+        self.request(ClientBody::SignIn { credential })
+    }
+    /// Deletes the identity `subject`, proven by its own credential.
+    ///
+    /// # Errors
+    ///
+    /// As [`request`](Self::request).
+    pub fn delete_account(
+        &mut self,
+        subject: &str,
+        credential: Credential,
+    ) -> Result<u32, OnlineError> {
+        self.request(ClientBody::DeleteAccount {
+            subject: subject.to_owned(),
+            credential,
         })
     }
 

@@ -25,6 +25,8 @@ impl OnlineService {
             LobbyError::StaleEpoch => (ErrorCode::StaleEpoch, "stale host epoch"),
             LobbyError::Kicked => (ErrorCode::Forbidden, "removed from this session"),
             LobbyError::Invalid(why) => (ErrorCode::BadRequest, why),
+            LobbyError::CodeExpired => (ErrorCode::Expired, "join code expired"),
+            LobbyError::NotYours => (ErrorCode::Forbidden, "only your own attributes"),
             LobbyError::Internal => (ErrorCode::Internal, "internal error"),
         };
         self.error(peer, id, code, message);
@@ -72,6 +74,11 @@ impl OnlineService {
             return;
         };
         match body {
+            body @ (ClientBody::SignIn { .. }
+            | ClientBody::DeleteAccount { .. }
+            | ClientBody::SetMemberAttributes { .. }
+            | ClientBody::Chat { .. }
+            | ClientBody::SetMuted { .. }) => self.dispatch_extra(peer, id, body, now),
             ClientBody::Hello { token } => self.handle_hello(peer, id, &token, now),
             ClientBody::CreateSession(spec) => {
                 self.handle_create_session(peer, id, &actor, &spec, now);
@@ -154,6 +161,32 @@ impl OnlineService {
                     self.error(peer, id, ErrorCode::NotFound, "not found");
                 }
             }
+        }
+    }
+
+    fn dispatch_extra(&mut self, peer: PeerId, id: u32, body: ClientBody, now: Now) {
+        match body {
+            ClientBody::SignIn { credential } => self.handle_sign_in(peer, id, &credential, now),
+            ClientBody::DeleteAccount {
+                subject,
+                credential,
+            } => self.handle_delete_account(peer, id, &subject, &credential, now),
+            ClientBody::SetMemberAttributes {
+                session_id,
+                player,
+                attributes,
+            } => {
+                let result =
+                    self.lobby
+                        .set_member_attributes(peer, session_id, &player, &attributes);
+                self.ack(peer, id, result);
+            }
+            ClientBody::Chat { target, text } => self.handle_chat(peer, id, target, text, now),
+            ClientBody::SetMuted { player, muted } => {
+                self.handle_set_muted(peer, id, player, muted);
+            }
+            // Only the variants above are routed here.
+            _ => self.error(peer, id, ErrorCode::Internal, "internal error"),
         }
     }
 

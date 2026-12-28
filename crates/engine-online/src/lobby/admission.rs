@@ -58,6 +58,7 @@ impl Lobby {
                 rtt_ms: None,
                 team: None,
                 game_fingerprint: None,
+                attributes: Attributes::new(),
             },
         );
         self.sessions.insert(
@@ -68,6 +69,7 @@ impl Lobby {
                 capacity: spec.capacity,
                 private: spec.private,
                 code,
+                code_issued_ms: self.now_ms,
                 hosting: Hosting::Player,
                 host: Some(who.peer),
                 epoch: 1,
@@ -127,6 +129,7 @@ impl Lobby {
                     rtt_ms: member.rtt_ms,
                     team: Some(member.team),
                     game_fingerprint: None,
+                    attributes: Attributes::new(),
                 },
             );
             self.memberships.entry(member.peer).or_default().insert(id);
@@ -139,6 +142,7 @@ impl Lobby {
                 capacity: count as u16,
                 private: true,
                 code: None,
+                code_issued_ms: self.now_ms,
                 hosting: matched.hosting,
                 host,
                 epoch: 1,
@@ -175,7 +179,11 @@ impl Lobby {
             }
             JoinTarget::Code { code } => {
                 let code = normalize_code(code).ok_or(LobbyError::NotFound)?;
-                self.find_by_code(&code).ok_or(LobbyError::NotFound)?
+                let id = self.find_by_code(&code).ok_or(LobbyError::NotFound)?;
+                if self.code_expired(id) {
+                    return Err(LobbyError::CodeExpired);
+                }
+                id
             }
         };
         if self
@@ -206,8 +214,23 @@ impl Lobby {
             rtt_ms: None,
             team: None,
             game_fingerprint: None,
+            attributes: Attributes::new(),
         };
         let view = session.member_view(who.peer, &member);
+        // The joiner learns what the others already set, right after its `Joined` reply.
+        let existing: Vec<LobbyEvent> = session
+            .members
+            .values()
+            .filter(|m| !m.attributes.is_empty())
+            .map(|m| LobbyEvent {
+                recipients: vec![who.peer],
+                body: ServerBody::MemberAttributes {
+                    session_id: id,
+                    player: m.subject.clone(),
+                    attributes: m.attributes.clone(),
+                },
+            })
+            .collect();
         session.members.insert(who.peer, member);
         self.memberships.entry(who.peer).or_default().insert(id);
         self.events.push(LobbyEvent {
@@ -217,6 +240,7 @@ impl Lobby {
                 member: view,
             },
         });
+        self.events.extend(existing);
         Ok(id)
     }
 }

@@ -116,6 +116,9 @@ impl<E: MessageEndpoint> OnlineServer<E> {
                 LinkEvent::Authenticated(_) => {}
                 LinkEvent::Connected(peer) => {
                     let fingerprint = self.binding.take(peer);
+                    if let Some(address) = self.endpoint.peer_address(peer) {
+                        self.service.set_peer_address(peer, address.ip());
+                    }
                     self.service.on_connected(peer, fingerprint, now);
                 }
                 LinkEvent::Disconnected { peer, .. } => {

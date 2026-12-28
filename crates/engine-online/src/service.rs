@@ -4,14 +4,23 @@
 //! time and drain [`Action`]s to send or disconnect. It never touches a socket or a clock, so the
 //! whole control plane is deterministic under test; [`crate::OnlineServer`] drives it over any
 //! [`engine_network::MessageEndpoint`].
+mod accounts;
 mod admission;
+mod chat;
 mod directory;
 mod dispatch;
+mod identity;
 mod join;
 mod queue;
+mod sanctions;
+mod storage;
+#[cfg(test)]
+mod tests;
 mod tokens;
 
+pub use accounts::{AccountError, Accounts, DEVICE_SECRET_BYTES, Proven, SignInPolicy};
 pub use directory::{InMemoryDirectory, PlayerDirectory};
+pub use sanctions::{MAX_REASON_BYTES, Sanction, SanctionKind, SanctionStore};
 
 use crate::{
     OnlineError,
@@ -28,7 +37,11 @@ use crate::{
     token::{CertFingerprint, Scope, TokenIssuer, TokenVerifier},
 };
 use engine_network::PeerId;
-use std::{collections::BTreeMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    net::IpAddr,
+    sync::Arc,
+};
 
 /// Settings of an [`OnlineService`].
 #[derive(Clone, Debug)]
@@ -112,6 +125,8 @@ pub struct ServiceStats {
     pub tickets_expired: u64,
     /// Disconnects the service asked for.
     pub forced_disconnects: u64,
+    /// Failed writes of the identity file.
+    pub store_failures: u64,
 }
 
 struct PeerState {
@@ -121,6 +136,9 @@ struct PeerState {
     rate_violations: u32,
     malformed: u32,
     rtt_ms: Option<u32>,
+    chat_bucket: TokenBucket,
+    /// Subjects whose chat this peer does not want to receive.
+    muted: BTreeSet<String>,
 }
 
 /// The sans-IO control plane; see the crate example.
@@ -139,6 +157,9 @@ pub struct OnlineService {
     /// Server-wide failed-guess count; telemetry only (see `join_code_failures_global`).
     global_code_failures: FailureWindow,
     next_match_ms: u64,
+    accounts: Option<Box<Accounts>>,
+    addresses: BTreeMap<PeerId, IpAddr>,
+    next_accounts_ms: u64,
     actions: Vec<Action>,
     stats: ServiceStats,
 }
@@ -195,6 +216,9 @@ impl OnlineService {
             by_subject: BTreeMap::new(),
             guessers: BTreeMap::new(),
             next_match_ms: 0,
+            accounts: None,
+            addresses: BTreeMap::new(),
+            next_accounts_ms: 0,
             actions: Vec::new(),
             stats: ServiceStats::default(),
         })
@@ -288,19 +312,37 @@ impl OnlineService {
         };
         self.stats.requests = self.stats.requests.saturating_add(1);
         let id = envelope.id;
+        self.lobby.set_now(now.mono_ms);
         if !admitted {
             match envelope.body {
                 ClientBody::Hello { token } => self.handle_hello(peer, id, &token, now),
+                ClientBody::SignIn { credential } => {
+                    self.handle_sign_in(peer, id, &credential, now);
+                }
+                ClientBody::DeleteAccount {
+                    subject,
+                    credential,
+                } => self.handle_delete_account(peer, id, &subject, &credential, now),
                 _ => self.reject(peer, id, ErrorCode::Unauthorized, "authenticate first", now),
             }
             return;
         }
-        self.dispatch(peer, id, envelope.body, now);
+        let entering = matches!(
+            envelope.body,
+            ClientBody::CreateSession(_)
+                | ClientBody::JoinSession { .. }
+                | ClientBody::EnqueueTicket(_)
+        );
+        if !entering || !self.refuse_restricted(peer, id, now) {
+            self.dispatch(peer, id, envelope.body, now);
+        }
         self.flush_lobby_events(now);
     }
 
     /// Periodic work: deadlines, token expiry, matchmaking. Call at least every few hundred ms.
     pub fn tick(&mut self, now: Now) {
+        self.lobby.set_now(now.mono_ms);
+        self.tick_accounts(now);
         for (peer, why) in self.gate.expired(now) {
             self.expire_peer(peer, why, now);
         }
@@ -390,10 +432,14 @@ impl OnlineService {
 
     fn drop_peer(&mut self, peer: PeerId, now: Now) {
         self.gate.peer_gone(peer);
+        self.addresses.remove(&peer);
         if let Some(state) = self.peers.remove(&peer)
             && self.by_subject.get(&state.subject) == Some(&peer)
         {
             self.by_subject.remove(&state.subject);
+            if let Some(accounts) = self.accounts.as_mut() {
+                accounts.seen(&state.subject, now.unix_secs);
+            }
         }
         self.matchmaker.peer_gone(peer);
         self.lobby.peer_gone(peer);

@@ -49,7 +49,7 @@ impl OnlineService {
                 self.session_reply(peer, id, session, false, now);
             }
             Err(error) => {
-                if by_code && error == LobbyError::NotFound {
+                if by_code && matches!(error, LobbyError::NotFound | LobbyError::CodeExpired) {
                     self.stats.join_code_failures = self.stats.join_code_failures.saturating_add(1);
                     self.record_guess_failure(&actor.subject, now.mono_ms);
                     self.note_global_code_failure(now.mono_ms);

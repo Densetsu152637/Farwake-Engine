@@ -94,7 +94,7 @@ mod text;
 pub mod token;
 
 pub use binding::CertificateBinding;
-pub use client::{ClientEvent, OnlineClient};
+pub use client::{ClientEvent, DeviceSecret, OnlineClient};
 pub use gate::{GateConfig, GateError, Identity, Now, SessionGate};
 pub use limits::OnlineLimits;
 pub use lobby::{Lobby, LobbyError, PairIntro};

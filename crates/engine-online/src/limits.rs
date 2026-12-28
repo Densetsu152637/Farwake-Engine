@@ -69,6 +69,26 @@ pub struct OnlineLimits {
     pub match_interval_ms: u64,
     /// Oldest tickets examined as match anchors per mode per pass (bounds tick cost).
     pub max_anchors_per_tick: usize,
+    /// How long a join code works after it was issued or rotated.
+    pub join_code_ttl_ms: u64,
+    /// Total key and value bytes of one member's attributes.
+    pub max_member_attribute_bytes: usize,
+    /// Whether lobby and direct chat are relayed. Off by default.
+    pub chat_enabled: bool,
+    /// Longest chat text in bytes.
+    pub max_chat_bytes: usize,
+    /// Sustained chat messages per second per peer.
+    pub chat_messages_per_second: u32,
+    /// Chat messages a peer may send at once.
+    pub chat_burst: u32,
+    /// Players one connection may mute.
+    pub max_muted_per_peer: usize,
+    /// Whether a host may answer LAN discovery. Off by default.
+    pub lan_advertising: bool,
+    /// Sustained LAN discovery replies per second per source address.
+    pub lan_replies_per_second: u32,
+    /// Replies one source address may get at once.
+    pub lan_reply_burst: u32,
 }
 impl Default for OnlineLimits {
     fn default() -> Self {
@@ -102,6 +122,16 @@ impl Default for OnlineLimits {
             max_latency_entries: 8,
             match_interval_ms: 1_000,
             max_anchors_per_tick: 256,
+            join_code_ttl_ms: 24 * 3600 * 1000,
+            max_member_attribute_bytes: 128,
+            chat_enabled: false,
+            max_chat_bytes: 256,
+            chat_messages_per_second: 2,
+            chat_burst: 5,
+            max_muted_per_peer: 64,
+            lan_advertising: false,
+            lan_replies_per_second: 2,
+            lan_reply_burst: 4,
         }
     }
 }
@@ -143,6 +173,14 @@ impl OnlineLimits {
             && self.max_latency_entries <= 32
             && self.match_interval_ms > 0
             && self.max_anchors_per_tick > 0
+            && self.join_code_ttl_ms > 0
+            && self.max_member_attribute_bytes <= 1024
+            && (1..=2048).contains(&self.max_chat_bytes)
+            && self.chat_messages_per_second > 0
+            && self.chat_burst > 0
+            && self.max_muted_per_peer <= 1024
+            && self.lan_replies_per_second > 0
+            && self.lan_reply_burst > 0
             && self.worst_case_session_bytes() < self.max_message_bytes
             && self.worst_case_state_bytes() < self.max_message_bytes
             && self.worst_case_list_bytes() < self.max_message_bytes;
