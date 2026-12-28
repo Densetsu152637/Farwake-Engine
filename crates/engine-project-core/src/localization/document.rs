@@ -77,27 +77,31 @@ pub fn load_string_table(path: &Path) -> Result<StringTable> {
         )
         .at(path, ""));
     }
-    let bytes = read_bounded(path, MAX_STRING_TABLE_BYTES).map_err(|error| {
-        if error
-            .diagnostics
-            .first()
-            .is_some_and(|d| d.code == "project.file.too_large")
-        {
-            Error::new(
-                "locale.resource_too_large",
-                format!("String table exceeds {MAX_STRING_TABLE_BYTES} bytes"),
-            )
-            .at(path, "")
-        } else {
-            error
-        }
-    })?;
-    parse_string_table(&bytes).map_err(|error| {
-        let first = error.diagnostics.first().cloned();
-        match first {
-            Some(d) => Error::new(&d.code, d.message).at(path, ""),
-            None => error,
-        }
+    let read = || {
+        read_bounded(path, MAX_STRING_TABLE_BYTES).map_err(|error| {
+            if error
+                .diagnostics
+                .first()
+                .is_some_and(|d| d.code == "project.file.too_large")
+            {
+                Error::new(
+                    "locale.resource_too_large",
+                    format!("String table exceeds {MAX_STRING_TABLE_BYTES} bytes"),
+                )
+                .at(path, "")
+            } else {
+                error
+            }
+        })
+    };
+    engine_core::EngineApp::timed_load("string_table", path, read, |bytes| {
+        parse_string_table(&bytes).map_err(|error| {
+            let first = error.diagnostics.first().cloned();
+            match first {
+                Some(d) => Error::new(&d.code, d.message).at(path, ""),
+                None => error,
+            }
+        })
     })
 }
 

@@ -127,6 +127,19 @@ fn load_clip_returns_declared_audio_assets() {
 }
 
 #[test]
+fn an_audio_clip_load_records_read_and_decode_time() {
+    engine_core::EngineApp::set_load_timing(true);
+    let mut r = rig();
+    let path = std::fs::canonicalize(r._project.dir.path().join("sfx.wav")).unwrap();
+    audio::load_clip(r.world(), "sfx").unwrap();
+    let records = engine_core::EngineApp::load_timings();
+    let found: Vec<_> = records.iter().filter(|t| t.path == path).collect();
+    assert_eq!(found.len(), 1, "{}", path.display());
+    assert_eq!((found[0].kind, found[0].succeeded), ("audio", true));
+    assert!(found[0].read_ns > 0 && found[0].decode_ns > 0);
+}
+
+#[test]
 fn load_clip_rejects_assets_of_other_kinds() {
     let mut r = rig();
     expect_code(audio::load_clip(r.world(), "texture"), "project.asset.kind");

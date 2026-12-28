@@ -18,8 +18,12 @@ pub fn mapped(error: engine_tilemap::Error) -> Error {
 pub fn load_tileset(project: &Project, id: &str) -> Result<(Tileset, [u32; 2])> {
     let asset = project.require_asset(id, "tileset")?;
     let path = crate::confined_file(&project.root, &asset.path)?;
-    let tileset = Tileset::from_json(&crate::schema::read_bounded(&path, MAX_ASSET_BYTES)?)
-        .map_err(mapped)?;
+    let tileset = engine_core::EngineApp::timed_load(
+        "tileset",
+        &path,
+        || crate::schema::read_bounded(&path, MAX_ASSET_BYTES),
+        |bytes| Tileset::from_json(&bytes).map_err(mapped),
+    )?;
     let size = texture_size(project, tileset.texture())?;
     tileset.validate_texture(size[0], size[1]).map_err(mapped)?;
     Ok((tileset, size))
@@ -48,9 +52,10 @@ pub fn texture_size(project: &Project, texture: &str) -> Result<[u32; 2]> {
 pub fn load_tilemap(project: &Project, id: &str, tileset: &Tileset) -> Result<Tilemap> {
     let asset = project.require_asset(id, "tilemap")?;
     let path = crate::confined_file(&project.root, &asset.path)?;
-    Tilemap::from_json(
-        &crate::schema::read_bounded(&path, MAX_ASSET_BYTES)?,
-        Some(tileset),
+    engine_core::EngineApp::timed_load(
+        "tilemap",
+        &path,
+        || crate::schema::read_bounded(&path, MAX_ASSET_BYTES),
+        |bytes| Tilemap::from_json(&bytes, Some(tileset)).map_err(mapped),
     )
-    .map_err(mapped)
 }

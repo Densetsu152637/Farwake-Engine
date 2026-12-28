@@ -30,6 +30,8 @@ pub mod indirect;
 pub mod input;
 pub mod lighting2d;
 pub mod lights;
+#[cfg(test)]
+mod load_timing_tests;
 pub mod localization;
 pub mod model_import;
 pub mod networking;
