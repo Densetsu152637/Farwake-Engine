@@ -115,7 +115,15 @@ pub(super) fn render_pipeline(
         fragment: Some(wgpu::FragmentState {
             module,
             entry_point: Some(fragment),
-            compilation_options: Default::default(),
+            compilation_options: wgpu::PipelineCompilationOptions {
+                // Additive blending leaves destination alpha and fog intact.
+                // Only the full-resolution additive billboard needs an override.
+                constants: match blend {
+                    ParticleBlend::Additive => &[("particle_fog_coverage", 0.0)],
+                    ParticleBlend::Alpha => &[],
+                },
+                ..Default::default()
+            },
             targets: &[Some(wgpu::ColorTargetState {
                 format: HDR_FORMAT,
                 blend: Some(blend_state(blend)),

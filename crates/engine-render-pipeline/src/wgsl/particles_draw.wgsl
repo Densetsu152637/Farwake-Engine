@@ -5,6 +5,10 @@
 #import engine::view
 #import engine::submerged
 
+// The additive pipeline still attenuates the emitted RGB along the air path.
+// It covers none of the background, so its share of air in-scatter is zero.
+override particle_fog_coverage: f32 = 1.0;
+
 struct Emitter {
     origin: vec4<f32>,
     axis: vec4<f32>,
@@ -117,7 +121,7 @@ fn fs(in: Out) -> @location(0) vec4<f32> {
         discard;
     }
     let color = vec4<f32>(in.color.rgb * in.color.a, in.color.a);
-    return engine_replay_color(color, in.position.xyz, color.a);
+    return engine_replay_color(color, in.position.xyz, color.a * particle_fog_coverage);
 }
 
 // 0 where the scene surface behind the fragment touches the billboard, 1 from the
@@ -178,7 +182,7 @@ fn shade_billboard(in: ShadedOut) -> vec4<f32> {
 @fragment
 fn fs_shaded(in: ShadedOut) -> @location(0) vec4<f32> {
     let color = shade_billboard(in);
-    return engine_replay_color(color, in.position.xyz, color.a);
+    return engine_replay_color(color, in.position.xyz, color.a * particle_fog_coverage);
 }
 
 // No depth attachment at half resolution. Match the full-resolution LessEqual
