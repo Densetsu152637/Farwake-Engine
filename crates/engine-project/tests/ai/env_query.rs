@@ -232,6 +232,61 @@ fn a_query_that_cannot_run_fails_with_a_reason() {
     );
 }
 
+fn sliced_path_query() -> (tempfile::TempDir, Runtime, Entity) {
+    let list = json!([{"name":"paths","navmesh":"nav",
+        "generator":{"type":"circle","center":[2,0,2],"radius":0.2,"count":64},
+        "tests":[{"type":"reachable"}],"select":{"top_n":16}}]);
+    let dir = project(&[], vec![queries(list), guard(vec![])]);
+    let runtime = started(&dir);
+    let guard = runtime.entity("guard").unwrap();
+    (dir, runtime, guard)
+}
+
+#[test]
+fn a_sliced_path_query_uses_one_filter_and_releases_the_finished_overlay() {
+    use engine_project::simulation::{NavigationAgent, navigation_map};
+    use std::sync::Arc;
+    let (_dir, mut runtime, guard) = sliced_path_query();
+    let world = runtime.app_mut().world_mut();
+    let expected = run_query(world, guard, "paths", None).unwrap();
+    assert_eq!((expected.generated, expected.rejected), (64, 0));
+    let map = navigation_map(world, "nav").unwrap();
+    let baseline = Arc::strong_count(&map.overlay);
+    let handle = submit_query(world, guard, "paths", None).unwrap();
+    assert_eq!(take_query(world, handle), Poll::Pending);
+    assert_eq!(Arc::strong_count(&map.overlay), baseline + 1);
+    world
+        .get_mut::<NavigationAgent>(guard)
+        .unwrap()
+        .filter
+        .exclude
+        .push(0);
+    engine_project::ai::env_query::step(world).unwrap();
+    assert_eq!(Arc::strong_count(&map.overlay), baseline);
+    let Poll::Ready(result) = take_query(world, handle) else {
+        panic!("query did not finish")
+    };
+    assert_eq!(result.rejected, expected.rejected);
+    assert_eq!(result.items, expected.items);
+    let fresh = run_query(world, guard, "paths", None).unwrap();
+    assert_eq!((fresh.generated, fresh.rejected), (64, 64));
+}
+
+#[test]
+fn a_despawned_querier_releases_its_overlay_before_polling() {
+    use std::sync::Arc;
+    let (_dir, mut runtime, guard) = sliced_path_query();
+    let world = runtime.app_mut().world_mut();
+    let map = simulation::navigation_map(world, "nav").unwrap();
+    let baseline = Arc::strong_count(&map.overlay);
+    let handle = submit_query(world, guard, "paths", None).unwrap();
+    assert_eq!(take_query(world, handle), Poll::Pending);
+    assert!(world.despawn(guard));
+    engine_project::ai::env_query::step(world).unwrap();
+    assert_eq!(Arc::strong_count(&map.overlay), baseline);
+    assert!(matches!(take_query(world, handle), Poll::Failed(_)));
+}
+
 #[test]
 fn a_big_query_spreads_over_ticks_and_can_be_cancelled() {
     let list = json!([

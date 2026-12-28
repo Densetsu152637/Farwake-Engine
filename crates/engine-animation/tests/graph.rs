@@ -631,6 +631,31 @@ fn any_state_transitions_apply_from_every_other_state() {
     }
 }
 #[test]
+fn a_short_circuited_trigger_remains_available_for_the_next_transition() {
+    let document = machine(
+        0.,
+        true,
+        json!([
+            {"from":"idle","to":"walk","duration":0,"condition":{"any":[
+                {"parameter":"ready","op":"eq","value":true},
+                {"all":[{"parameter":"ready","op":"eq","value":false},{"trigger":"jump"}]}
+            ]}},
+            {"from":"walk","to":"hurt","duration":0,"condition":{"trigger":"jump"}}
+        ]),
+        json!([{"name":"jump","type":"bool"},{"name":"ready","type":"bool"}]),
+    );
+    let mut player = new_player(&document);
+    set(&mut player, json!({"ready":true,"jump":true}));
+    player.update(0.1).unwrap();
+    assert_eq!(x(&player), 10.);
+    assert!(player.consumed_triggers().is_empty());
+    assert_eq!(player.parameters()["jump"], json!(true));
+    player.update(0.1).unwrap();
+    assert_eq!(x(&player), 20.);
+    assert!(player.consumed_triggers().contains("jump"));
+}
+
+#[test]
 fn triggers_are_consumed_by_the_transition_that_reads_them() {
     let document = machine(
         0.,

@@ -175,6 +175,40 @@ fn at(p: [f32; 3], q: [f32; 2]) -> bool {
     (p[0] - q[0]).hypot(p[2] - q[1]) < 0.2
 }
 
+pub(super) fn move_tree(target: Value) -> Value {
+    json!({"version":1,"kind":"behavior_tree","variables":[],
+        "nodes":[{"id":"root","node_type":"root"},
+                 {"id":"move","node_type":"move_to","params":{"target":target}}],
+        "edges":[{"from":{"node":"root","port":"child"},"to":{"node":"move","port":"parent"}}]})
+}
+
+// Only a behavior tree requests the move. The component starts without a route.
+fn move_project(
+    floors: &[([f32; 2], [f32; 2])],
+    areas: (Vec<AreaDefinition>, Vec<AreaVolume>),
+    mut entities: Vec<Value>,
+) -> tempfile::TempDir {
+    let mut graphs = Vec::new();
+    for (i, entity) in entities.iter_mut().enumerate() {
+        let custom = &mut entity["components"]["custom"];
+        let Some(agent) = custom.get_mut("engine.NavigationAgent") else {
+            continue;
+        };
+        let data = agent["data"].as_object_mut().unwrap();
+        let target = data.remove("target").unwrap();
+        let mesh = data.remove("navmesh").unwrap();
+        let graph = format!("walk{i}");
+        custom["engine.BehaviorTreeAgent"] =
+            json!({"version":1,"data":{"graph":graph,"navmesh":mesh}});
+        graphs.push((graph, move_tree(target)));
+    }
+    let assets: Vec<_> = graphs
+        .iter()
+        .map(|(id, graph)| (id.as_str(), graph.clone()))
+        .collect();
+    project(floors, areas, &assets, entities)
+}
+
 #[test]
 fn move_to_and_path_queries_cross_an_authored_off_mesh_link() {
     let mut entities = vec![
@@ -187,7 +221,7 @@ fn move_to_and_path_queries_cross_an_authored_off_mesh_link() {
         ),
     ];
     entities.extend(scout());
-    let dir = plain(ISLANDS, entities);
+    let dir = move_project(ISLANDS, (vec![], vec![]), entities);
     let mut runtime = start(&dir);
     tick(&mut runtime);
     assert_eq!(found(&mut runtime, "reach"), 4);
@@ -214,7 +248,7 @@ fn move_to_and_path_queries_honour_an_obstacle_placed_and_moved_during_play() {
         ),
     ];
     entities.extend(scout());
-    let dir = plain(OPEN, entities);
+    let dir = move_project(OPEN, (vec![], vec![]), entities);
     let mut runtime = start(&dir);
     for _ in 0..5 {
         tick(&mut runtime);
@@ -258,7 +292,7 @@ fn a_cost_obstacle_reroutes_move_to_and_path_queries_without_a_rebuild() {
         ),
     ];
     entities.extend(scout());
-    let dir = plain(OPEN, entities);
+    let dir = move_project(OPEN, (vec![], vec![]), entities);
     let mut runtime = start(&dir);
     tick(&mut runtime);
     let before = navigation_map(runtime.app_mut().world_mut(), "nav").unwrap();
@@ -306,7 +340,7 @@ fn agents_with_different_area_filters_take_different_routes() {
             ),
         ),
     ];
-    let dir = project(OPEN, areas, &[], entities);
+    let dir = move_project(OPEN, areas, entities);
     let mut runtime = start(&dir);
     let mut entered = [false; 3];
     for _ in 0..80 {
@@ -371,14 +405,26 @@ fn a_rejected_seventeenth_mesh_is_loaded_only_on_an_explicit_retry() {
     assert!(pos(&runtime, "walker0")[0] > 1.);
     let world = runtime.app_mut().world_mut();
     assert!(world.resource::<NavigationService>().map("nav").is_none());
-    navigation_map(world, "nav").unwrap();
+    let snapshot = navigation_map(world, "nav").unwrap();
+    // A valid query in the free slot must yield it when the sixteenth agent returns.
+    world.entity_mut(last).insert(NavigationAgent {
+        navmesh: Some("floor15".into()),
+        target: Some([9., 0., 5.]),
+        ..Default::default()
+    });
+    tick(&mut runtime);
+    let service = runtime.app().world().resource::<NavigationService>();
+    assert!(service.map("floor15").is_some());
+    assert!(service.map("nav").is_none());
+    assert!(snapshot.mesh.polygon_count() > 0);
 }
 
 /// Smallest distance between the two agents crossing at (5, 5), and whether both arrived.
 fn crossing(avoidance: bool) -> (f32, bool) {
     let extra = json!({"avoidance":avoidance,"radius":0.4});
-    let dir = plain(
+    let dir = move_project(
         OPEN,
+        (vec![], vec![]),
         vec![
             agent("a", [1., 0., 5.], go([9., 0., 5.], extra.clone())),
             agent("b", [5., 0., 1.], go([5., 0., 9.], extra)),
@@ -422,15 +468,112 @@ fn kinematic_limits_bound_speed_braking_and_the_stopping_point() {
         let next = (x - before) / 0.1;
         assert!(next <= 4. + 1e-3, "{next}");
         assert!(next - speed <= 0.2 + 1e-3, "{speed} -> {next}");
-        if 8.5 - x > 0.2 {
-            assert!(speed - next <= 0.4 + 1e-3, "{speed} -> {next} at {x}");
-        }
+        assert!(speed - next <= 0.4 + 1e-3, "{speed} -> {next} at {x}");
         speed = next;
         top = top.max(next);
     }
     assert!(top > 3., "{top}");
     assert!((pos(&runtime, "a")[0] - 8.5).abs() < 0.01);
     assert_eq!(count(&runtime, "navigation.arrived"), 1);
+}
+
+#[test]
+fn stopping_short_only_reports_link_ends_actually_crossed() {
+    for (distance, entered) in [(6., 0), (4., 1)] {
+        for avoidance in [false, true] {
+            let dir = plain(
+                ISLANDS,
+                vec![
+                    agent(
+                        "walker",
+                        [1., 0., 5.],
+                        go([9., 0., 5.], json!({"avoidance":avoidance})),
+                    ),
+                    one(
+                        "link",
+                        [3.75, 0., 5.],
+                        "engine.OffMeshLink",
+                        json!({"navmesh":"nav","end":[6.25,0,5]}),
+                    ),
+                ],
+            );
+            let mut runtime = start(&dir);
+            tick(&mut runtime);
+            change::<NavigationAgent>(&mut runtime, "walker", |agent| {
+                agent.stopping_distance = Some(distance)
+            });
+            for _ in 0..60 {
+                tick(&mut runtime);
+            }
+            let p = pos(&runtime, "walker");
+            assert!(at(p, [9. - distance, 5.]), "avoidance {avoidance}: {p:?}");
+            assert_eq!(count(&runtime, "navigation.arrived"), 1);
+            assert_eq!(count(&runtime, "navigation.link_entered"), entered);
+            assert_eq!(count(&runtime, "navigation.link_exited"), 0);
+        }
+    }
+}
+
+#[test]
+fn origin_rebase_keeps_link_and_carving_in_absolute_mesh_space() {
+    let dir = plain(
+        ISLANDS,
+        vec![
+            one(
+                "link",
+                [3.75, 0., 5.],
+                "engine.OffMeshLink",
+                json!({"navmesh":"nav","end":[6.25,0,5]}),
+            ),
+            one(
+                "box",
+                [1., 0., 1.],
+                "engine.NavigationObstacle",
+                json!({"navmesh":"nav","half_extents":[0.5,1,0.5]}),
+            ),
+        ],
+    );
+    let mut runtime = start(&dir);
+    let world = runtime.app_mut().world_mut();
+    let before = navigation_map(world, "nav").unwrap();
+    assert!(before.overlay.blocked_polygons() > 0);
+    engine_project::world::coordinates::rebase_now(world, [128., 0., 0.]).unwrap();
+    let after = navigation_map(world, "nav").unwrap();
+    assert_eq!(
+        after.overlay.blocked_polygons(),
+        before.overlay.blocked_polygons()
+    );
+    assert_eq!(after.overlay.revision(), before.overlay.revision());
+}
+
+#[test]
+fn an_invalidated_path_that_exceeds_the_agent_budget_stops_and_reports_once() {
+    let dir = plain(
+        OPEN,
+        vec![
+            agent(
+                "walker",
+                [1., 0., 5.],
+                go([9., 0., 5.], json!({"query":{"max_points":2}})),
+            ),
+            one(
+                "block",
+                [5., 0., 5.],
+                "engine.NavigationObstacle",
+                json!({"navmesh":"nav","half_extents":[0.5,1,2],"enabled":false}),
+            ),
+        ],
+    );
+    let mut runtime = start(&dir);
+    tick(&mut runtime);
+    let before = pos(&runtime, "walker");
+    assert!(before[0] > 1.);
+    change::<NavigationObstacle>(&mut runtime, "block", |o| o.enabled = true);
+    for _ in 0..20 {
+        tick(&mut runtime);
+    }
+    assert_eq!(pos(&runtime, "walker"), before);
+    assert_eq!(count(&runtime, "navigation.failed"), 1);
 }
 
 #[test]
@@ -667,12 +810,22 @@ fn every_walker_replans_within_the_shared_query_budget_and_new_targets_go_first(
         .1
         .clear();
     for step in 0..8 {
+        let before: Vec<_> = ids.iter().map(|id| pos(&runtime, id)).collect();
         let z = if step % 2 == 0 { 8.5 } else { 9.5 };
         change::<Transform>(&mut runtime, "crate", |t| t.position[2] = z);
         if step == 3 {
             change::<NavigationAgent>(&mut runtime, "w19", |a| a.target = Some([9., 0., 1.]));
         }
         tick(&mut runtime);
+        let moving = ids
+            .iter()
+            .zip(before)
+            .filter(|(id, at)| pos(&runtime, id) != *at)
+            .count();
+        assert!(
+            (1..=15).contains(&moving),
+            "{moving} walked on a changed overlay"
+        );
     }
     assert_eq!(count(&runtime, "navigation.failed"), 0);
     for id in &ids {

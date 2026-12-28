@@ -109,6 +109,44 @@ fn a_trail_follows_a_moving_root_with_delay_and_converges() {
     assert!(rest < 0.01, "{rest}");
 }
 #[test]
+fn spring_constraints_survive_startup_teleport_and_partial_weight() {
+    let rig = rig(Vec3::X);
+    for weight in [1., 0.25] {
+        let mut player = player(
+            spring(json!({"weight":weight,"gravity":[0,0,0],
+                  "colliders":[{"joint":0,"center":[1,0,0],"radius":0.25}]})),
+            &rig,
+        )
+        .unwrap();
+        for x in [0., 0., 100.] {
+            move_root(&mut player, Vec3::X * x);
+            player.update(1. / 60.).unwrap();
+            let pose = points(&rig, &player);
+            lengths_hold(&pose);
+            assert!(pose[1].distance(Vec3::X * (x + 1.)) >= 0.249, "{pose:?}");
+        }
+    }
+}
+
+#[test]
+fn spring_velocity_uses_the_previous_timestep() {
+    let rig = rig(Vec3::X);
+    let mut player = player(
+        spring(json!({"gravity":[0,-50,0],"stiffness":0,"damping":0})),
+        &rig,
+    )
+    .unwrap();
+    for _ in 0..3 {
+        player.update(1. / 60.).unwrap();
+    }
+    let moving = points(&rig, &player)[1];
+    assert!(moving.y < -0.01);
+    player.update(1e-6).unwrap();
+    let next = points(&rig, &player)[1];
+    assert!(moving.distance(next) < 1e-4, "{moving} -> {next}");
+}
+
+#[test]
 fn spring_angle_limits_hold_and_joints_stay_out_of_sphere_and_capsule_colliders() {
     let hanging = rig(-Vec3::Y);
     let mut limited = player(

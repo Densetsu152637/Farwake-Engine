@@ -620,6 +620,43 @@ fn a_consumed_graph_trigger_is_cleared_in_the_player_component() {
     assert_eq!(bone_x(&runtime, "bone"), 0.);
 }
 #[test]
+fn clip_override_rebind_keeps_the_authored_rest_pose_for_unkeyed_joints() {
+    let dir = fixture();
+    patch(&dir, "a.json", |a| a["tracks"] = json!([]));
+    let mut runtime = runtime(&dir);
+    weight(&mut runtime, 1.);
+    tick(&mut runtime, 0.1);
+    assert_eq!(bone_x(&runtime, "bone"), 10.);
+    let owner = runtime.entity("player").unwrap();
+    runtime
+        .app_mut()
+        .world_mut()
+        .get_mut::<AnimationGraphPlayer>(owner)
+        .unwrap()
+        .clips
+        .insert("b".into(), "a".into());
+    tick(&mut runtime, 0.1);
+    assert_eq!(bone_x(&runtime, "bone"), 0.);
+}
+
+#[test]
+fn a_rigless_graph_ignores_its_parents_small_world_scale() {
+    let dir = fixture();
+    patch(&dir, "scene.json", |scene| {
+        let entities = scene["entities"].as_array_mut().unwrap();
+        entities[0]["parent"] = json!("anchor");
+        entities[1]["parent"] = json!("anchor");
+        entities[2]["components"]["custom"] = json!({});
+        entities.push(json!({"id":"anchor","name":"anchor","components":{
+            "Transform":{"position":[0,0,0],"scale":[0.00001,0.00001,0.00001]}
+        }}));
+    });
+    let mut runtime = runtime(&dir);
+    tick(&mut runtime, 0.1);
+    assert_eq!(bone_x(&runtime, "bone"), 2.5);
+}
+
+#[test]
 fn per_player_clip_overrides_give_two_players_of_one_graph_different_clips() {
     let dir = fixture();
     write(

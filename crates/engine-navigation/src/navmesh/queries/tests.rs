@@ -210,6 +210,37 @@ fn raycast_stops_at_the_first_edge() {
 }
 
 #[test]
+fn a_star_respects_the_rounded_cost_of_a_long_detour() {
+    let mut input = input(&[([0., 0.], [101., 3.])]);
+    input.settings.cell_size = 1.;
+    input.settings.areas.push(area(0, 0.01049, false));
+    with_area(&mut input, area(1, 1., true), [1., 1.], [100., 2.]);
+    with_area(&mut input, area(2, 0.051, false), [99., 0.], [100., 1.]);
+    let mesh = bake(&input).unwrap();
+    let path = mesh
+        .find_route([0.5, 0., 0.5], [100.5, 0., 0.5], query(), None)
+        .unwrap();
+    // The upper route is 104 cheap steps. The lower is 99 cheap steps plus 0.051.
+    assert!((path.cost - 1.04).abs() < 1e-6, "{path:?}");
+    assert!(max_z(&points(path.path)) > 1.9);
+}
+
+#[test]
+fn a_reachable_sample_never_exceeds_the_unprojected_radius() {
+    let mesh = bake(&open()).unwrap();
+    let center = [-0.25, 0., 5.];
+    let sample = |radius, seed| {
+        mesh.random_reachable_point(center, radius, seed, query(), &NavFilter::default())
+            .unwrap()
+    };
+    assert!(sample(0.1, 5).is_none());
+    for seed in 0..20 {
+        let p = sample(0.3, seed).unwrap().position;
+        assert!((p[0] - center[0]).hypot(p[2] - center[2]) <= 0.3, "{p:?}");
+    }
+}
+
+#[test]
 fn seeded_random_points_are_reachable_and_inside_the_radius() {
     let mesh = islands();
     let sample = |seed, radius| {

@@ -36,3 +36,51 @@ impl Physics {
             .map(|hit| (Vec3::from(hit.point), Vec3::from(hit.normal))))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn add_body(physics: &mut Physics, entity: Entity) {
+        physics
+            .worlds
+            .three
+            .insert(
+                body_id(entity),
+                dim3::BodyDesc::default(),
+                dim3::Shape::Ball { radius: 0.5 },
+                engine_physics::Material::default(),
+            )
+            .unwrap();
+    }
+
+    #[test]
+    fn foot_trace_excludes_a_body_after_many_transform_only_joints() {
+        let mut world = World::new();
+        let mut physics = Physics::new(Default::default()).unwrap();
+        let targets: Vec<_> = (0..=dim3::MAX_QUERY_EXCLUDES)
+            .map(|_| world.spawn_empty().id())
+            .collect();
+        add_body(&mut physics, targets[dim3::MAX_QUERY_EXCLUDES]);
+        let cast = |exclude: &[Entity]| physics.ground_ray(Vec3::Y, -Vec3::Y, 2., exclude).unwrap();
+        assert!(cast(&[]).is_some());
+        assert!(cast(&targets).is_none());
+    }
+
+    #[test]
+    fn foot_trace_rejects_too_many_distinct_body_exclusions() {
+        let mut world = World::new();
+        let mut physics = Physics::new(Default::default()).unwrap();
+        let mut targets = Vec::new();
+        for _ in 0..=dim3::MAX_QUERY_EXCLUDES {
+            let entity = world.spawn_empty().id();
+            add_body(&mut physics, entity);
+            targets.push(entity);
+        }
+        let error = physics
+            .ground_ray(Vec3::Y, -Vec3::Y, 2., &targets)
+            .unwrap_err();
+        assert_eq!(error.diagnostics[0].code, "simulation.invalid");
+        assert!(error.to_string().contains("1024"));
+    }
+}
