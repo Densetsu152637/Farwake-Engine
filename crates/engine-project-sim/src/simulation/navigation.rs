@@ -63,11 +63,15 @@ pub fn navigation_map(world: &mut World, mesh: &str) -> Result<NavigationMap> {
     if service.queried.len() > MAX_QUERIED {
         service.queried.pop_front();
     }
-    let result = service.sync(world).and_then(|()| {
-        service
-            .map(mesh)
-            .cloned()
-            .ok_or_else(|| invalid("Unknown navigation mesh"))
+    let result = service.sync(world).and_then(|()| match service.map(mesh) {
+        Some(map) => Ok(map.clone()),
+        // The sync dropped it; loading again names the reason.
+        None => service.load(world, mesh).and_then(|()| {
+            service
+                .map(mesh)
+                .cloned()
+                .ok_or_else(|| invalid("Unknown navigation mesh"))
+        }),
     });
     world.insert_resource(service);
     result
@@ -153,8 +157,15 @@ impl NavigationService {
             .collect();
         self.maps
             .retain(|id, _| used.contains(id) || self.queried.contains(id));
-        for id in used.iter().chain(&self.queried.clone()) {
+        for id in &used {
             self.load(world, id)?;
+        }
+        // A mesh only a query names is forgotten when it cannot load, so it fails that
+        // query alone and no later sync.
+        for id in self.queried.clone() {
+            if self.load(world, &id).is_err() {
+                self.queried.retain(|q| *q != id);
+            }
         }
         self.remove_gone(&obstacles, &links);
         self.sync_obstacles(world, &obstacles)?;

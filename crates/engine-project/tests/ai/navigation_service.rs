@@ -320,6 +320,19 @@ fn agents_with_different_area_filters_take_different_routes() {
 }
 
 /// Smallest distance between the two agents crossing at (5, 5), and whether both arrived.
+#[test]
+fn a_failed_navigation_query_leaves_the_next_step_and_query_working() {
+    let dir = plain(
+        OPEN,
+        vec![agent("a", [1., 0., 5.], go([9., 0., 5.], json!({})))],
+    );
+    let mut runtime = start(&dir);
+    assert!(navigation_map(runtime.app_mut().world_mut(), "nav_typo").is_err());
+    // `tick` unwraps, so a step that still loads the unknown mesh fails here.
+    tick(&mut runtime);
+    assert!(navigation_map(runtime.app_mut().world_mut(), "nav").is_ok());
+}
+
 fn crossing(avoidance: bool) -> (f32, bool) {
     let extra = json!({"avoidance":avoidance,"radius":0.4});
     let dir = plain(
