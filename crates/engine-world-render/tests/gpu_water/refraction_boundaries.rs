@@ -90,8 +90,12 @@ fn ribbon(points: [[f32; 3]; 2], waves: Waves) -> World {
         ..Default::default()
     })
     .unwrap();
+    river_world(river, waves, 256)
+}
+
+fn river_world(river: RiverSpline, waves: Waves, grid: u32) -> World {
     let surface = medium(WaterShape::River(Arc::new(river)), waves);
-    let mut world = world_with(surface, 40.0, 256);
+    let mut world = world_with(surface, 40.0, grid);
     world.resource_mut::<WaterRenderSet>().items[0].kind = WaterKind::River;
     world
 }
@@ -189,5 +193,41 @@ fn fft_river_exit_matches_the_inverted_wave_at_a_ribbon_vertex() -> Result<()> {
     )?;
     let wet = ribbon(STRAIGHT, Waves::Ocean(Arc::new(ocean.frame(0.0)?)));
     check_river_exit(&wet, 0.0, -2.0)?;
-    Ok(())
+
+    // Two quads along and across. Every vertex, including the centre, is a
+    // whole FFT period from its neighbours. Forward displacement translates
+    // this entire sheet at the raw height, so interpolation cannot hide it.
+    let period = ocean.settings().patch_length;
+    let river = RiverSpline::new(&RiverSettings {
+        points: vec![[0.0, 0.0, -period], [0.0, 0.0, period]],
+        widths: vec![2.0 * period],
+        subdivisions: 2,
+        ..Default::default()
+    })?;
+    // Pick by CPU physics alone. For heights within a metre of zero the
+    // slope of exp(-0.2 * (h + 2)) has magnitude >= 0.109. A 12.5 cm gap
+    // therefore moves red by more than three times the 0.004 tolerance.
+    for seed in 2..=65 {
+        let settings = OceanSettings {
+            seed,
+            amplitude: 4.0,
+            ..ocean.settings().clone()
+        };
+        let frame = OceanSpectrum::new(&settings, GRAVITY)?.frame(0.0)?;
+        let (wave, inverse) = frame.sample(Vec2::ZERO);
+        let height = wave.offset.y;
+        let raw = frame.at_rest(Vec2::ZERO).offset.y;
+        if inverse.converged
+            && wave.determinant > 0.5
+            && (0.125..=1.0).contains(&height.abs())
+            && raw.abs() <= 1.0
+            && (height - raw).abs() >= 0.125
+        {
+            eprintln!("FFT seed={seed}, inverted height={height}, raw height={raw}");
+            let wet = river_world(river, Waves::Ocean(Arc::new(frame)), 16);
+            check_river_exit(&wet, 0.0, -2.0)?;
+            return Ok(());
+        }
+    }
+    panic!("no converged FFT sample separated the inverted height from raw and flat water")
 }
