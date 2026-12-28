@@ -1,5 +1,5 @@
 use super::*;
-use crate::protocol::{CreateSession, JoinTarget, LeaveReason};
+use crate::protocol::{ClientBody, CreateSession, JoinTarget, LeaveReason};
 
 fn actor(peer: PeerId, name: &str) -> Actor {
     Actor {
@@ -696,4 +696,89 @@ fn session_count_is_bounded() {
         Err(LobbyError::LimitExceeded)
     );
     assert!(!l.has_capacity_for_session());
+}
+
+#[test]
+fn join_codes_are_sixteen_symbols_of_five_random_bits() {
+    // 80 bits from the operating system's generator (`ring::rand::SystemRandom`).
+    assert_eq!((CODE_LEN, ALPHABET.len()), (16, 32));
+    let lobby = lobby();
+    let codes: BTreeSet<[u8; CODE_LEN]> = (0..256).map(|_| lobby.random_code().unwrap()).collect();
+    assert_eq!(codes.len(), 256);
+    assert!(codes.iter().flatten().all(|b| ALPHABET.contains(b)));
+    // Every position takes many values: no position is fixed or derived from a counter.
+    for i in 0..CODE_LEN {
+        let seen: BTreeSet<u8> = codes.iter().map(|c| c[i]).collect();
+        assert!(seen.len() > 24, "position {i}: {}", seen.len());
+    }
+}
+
+#[test]
+fn quick_join_skips_a_session_that_filled_up_and_never_picks_a_private_one() {
+    use super::quickjoin::{QuickJoin, QuickJoinStep};
+    use crate::protocol::ErrorCode;
+    let mut l = lobby();
+    let public: Vec<SessionId> = (1..=2)
+        .map(|p| {
+            l.create(&actor(p, &format!("p{p}")), &spec("open", false, 2))
+                .unwrap()
+        })
+        .collect();
+    let private = l.create(&actor(3, "p3"), &spec("hidden", true, 4)).unwrap();
+    let mut quick = QuickJoin::new(SessionFilter::default());
+    let mut body = quick.start();
+    let mut raced = None;
+    let joined = loop {
+        let answer = match body {
+            ClientBody::ListSessions {
+                filter,
+                after,
+                limit,
+            } => {
+                let (sessions, next) = l.list(&filter, after, usize::from(limit));
+                ServerBody::SessionList { sessions, next }
+            }
+            ClientBody::JoinSession { target, .. } => {
+                let JoinTarget::Id { session_id } = target else {
+                    panic!("quick join joins by id");
+                };
+                assert_ne!(session_id, private);
+                if raced.is_none() {
+                    // Somebody else takes the last slot between the list and the join.
+                    l.join(&actor(4, "p4"), &by_id(session_id), None).unwrap();
+                    raced = Some(session_id);
+                }
+                match l.join(&actor(5, "p5"), &by_id(session_id), None) {
+                    Ok(id) => ServerBody::Joined {
+                        session: l.view(id, Some(5)).unwrap(),
+                        join_token: Blob(vec![0]),
+                    },
+                    Err(error) => {
+                        assert_eq!(error, LobbyError::Full);
+                        ServerBody::Error {
+                            code: ErrorCode::Full,
+                            message: "full".into(),
+                        }
+                    }
+                }
+            }
+            other => panic!("unexpected {other:?}"),
+        };
+        match quick.on_response(answer) {
+            QuickJoinStep::Send(next) => body = next,
+            QuickJoinStep::Joined { session, .. } => break session.id,
+            other => panic!("{other:?}"),
+        }
+    };
+    assert!(public.contains(&joined) && Some(joined) != raced);
+    // The private lobby stays joinable by code, and only by code.
+    let code = code_of(&l, private, 3);
+    assert_eq!(
+        l.join(&actor(6, "p6"), &by_id(private), None),
+        Err(LobbyError::NotFound)
+    );
+    assert_eq!(
+        l.join(&actor(6, "p6"), &JoinTarget::Code { code }, None),
+        Ok(private)
+    );
 }

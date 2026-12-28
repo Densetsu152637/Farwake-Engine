@@ -62,6 +62,47 @@ impl Lobby {
         Ok(())
     }
 
+    /// Replaces a member's own attributes and tells every member, itself included.
+    ///
+    /// # Errors
+    ///
+    /// [`LobbyError::NotFound`] unless `peer` is a member of the session;
+    /// [`LobbyError::NotYours`] if `player` is another name; [`LobbyError::Invalid`] above
+    /// `max_member_attribute_bytes`.
+    pub fn set_member_attributes(
+        &mut self,
+        peer: PeerId,
+        id: SessionId,
+        player: &str,
+        attributes: &Attributes,
+    ) -> Result<(), LobbyError> {
+        let max = self.limits.max_member_attribute_bytes;
+        let session = self.member_session(peer, id)?;
+        let member = session.members.get_mut(&peer).ok_or(LobbyError::NotFound)?;
+        if member.subject != player {
+            return Err(LobbyError::NotYours);
+        }
+        if attributes
+            .iter()
+            .map(|(k, v)| k.len() + v.len())
+            .sum::<usize>()
+            > max
+        {
+            return Err(LobbyError::Invalid("member attributes size"));
+        }
+        member.attributes = attributes.clone();
+        let recipients: Vec<PeerId> = session.members.keys().copied().collect();
+        self.events.push(LobbyEvent {
+            recipients,
+            body: ServerBody::MemberAttributes {
+                session_id: id,
+                player: player.to_owned(),
+                attributes: attributes.clone(),
+            },
+        });
+        Ok(())
+    }
+
     /// Replaces the member's connectivity candidates and tells the others.
     ///
     /// # Errors

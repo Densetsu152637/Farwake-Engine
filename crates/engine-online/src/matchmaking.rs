@@ -150,7 +150,8 @@ pub enum MatchError {
 pub struct MatchResult {
     /// Mode of the match.
     pub mode: String,
-    /// Smallest region acceptable to every ticket.
+    /// Region acceptable to every ticket with the lowest worst latency; ties go to the smallest
+    /// name.
     pub region: String,
     /// Who runs the matched session.
     pub hosting: Hosting,
@@ -474,7 +475,8 @@ fn try_form(
 
 fn build_result(rules: &ModeRules, tickets: Vec<Ticket>, now_ms: u64) -> MatchResult {
     let refs: Vec<&Ticket> = tickets.iter().collect();
-    // Region: smallest acceptable to everyone (non-empty by construction).
+    // Region: lowest worst-case latency among those acceptable to everyone (non-empty by
+    // construction). A home region without a measurement counts as the mode's bound.
     let mut common: Option<BTreeSet<&str>> = None;
     for t in &refs {
         let set = acceptable_regions(t, rules);
@@ -483,8 +485,18 @@ fn build_result(rules: &ModeRules, tickets: Vec<Ticket>, now_ms: u64) -> MatchRe
             Some(c) => c.intersection(&set).copied().collect(),
         });
     }
+    let worst = |region: &str| {
+        refs.iter()
+            .map(|t| {
+                t.latencies
+                    .get(region)
+                    .copied()
+                    .unwrap_or(rules.max_latency_ms)
+            })
+            .max()
+    };
     let region = common
-        .and_then(|c| c.first().map(|r| (*r).to_owned()))
+        .and_then(|c| c.into_iter().min_by_key(|r| worst(r)).map(str::to_owned))
         .unwrap_or_default();
     let assignment = assign_teams(rules, &refs).unwrap_or_else(|| vec![0; refs.len()]);
     let min = tickets.iter().map(|t| t.rating).min().unwrap_or(0);

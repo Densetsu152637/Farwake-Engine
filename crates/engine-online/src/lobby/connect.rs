@@ -1,0 +1,614 @@
+//! One-call client flows: a join code into a connected relayed QUIC session, and quick join.
+//!
+//! The calls block until done or until their timeout. Each pass calls `idle`, which an
+//! application can use to sleep, or to pump other endpoints of the same thread.
+use super::{
+    quickjoin::{QuickJoin, QuickJoinStep},
+    regions::{Region, select_region, udp_for},
+};
+use crate::{
+    OnlineError,
+    client::{ClientEvent, OnlineClient},
+    protocol::{
+        Blob, ClientBody, ErrorCode, JoinTarget, ServerBody, SessionFilter, SessionView, TokenKind,
+    },
+};
+use engine_net_nat::{
+    AllocationId, AllocationStatus, RelayFailure, RelaySocket, RelaySocketConfig,
+};
+use engine_net_quic::{QuicClient, QuicClientConfig, QuicClientSecurity};
+use engine_network::{LinkEvent, MessageEndpoint, PollBudget};
+use std::{
+    collections::BTreeMap,
+    fmt,
+    net::{SocketAddr, UdpSocket},
+    time::{Duration, Instant},
+};
+
+/// Session attribute naming the region whose relay the session uses.
+pub const REGION_ATTRIBUTE: &str = "region";
+
+/// Why a one-call flow failed.
+#[derive(Debug)]
+#[non_exhaustive]
+pub enum ConnectError {
+    /// The server refused: an unknown code is `NotFound`, an expired one `Expired`, too many
+    /// guesses `RateLimited`.
+    Refused {
+        /// Machine-readable reason.
+        code: ErrorCode,
+        /// Human-readable reason.
+        message: String,
+    },
+    /// The online or game connection ended.
+    Disconnected(String),
+    /// The deadline passed.
+    Timeout,
+    /// The session has no player host to connect to.
+    NoHost,
+    /// No relay serves the session's region.
+    NoRelay,
+    /// The caller gave no TLS configuration for this host.
+    NoSecurity,
+    /// The relay refused the allocation.
+    Relay(RelayFailure),
+    /// A transport or setup failure.
+    Failed(OnlineError),
+}
+impl fmt::Display for ConnectError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Refused { code, message } => write!(f, "refused ({code:?}): {message}"),
+            Self::Disconnected(why) => write!(f, "disconnected: {why}"),
+            Self::Timeout => f.write_str("timed out"),
+            Self::NoHost => f.write_str("the session has no host"),
+            Self::NoRelay => f.write_str("no relay for the session's region"),
+            Self::NoSecurity => f.write_str("no TLS configuration for the host"),
+            Self::Relay(failure) => write!(f, "relay: {failure:?}"),
+            Self::Failed(error) => write!(f, "{error}"),
+        }
+    }
+}
+impl std::error::Error for ConnectError {}
+impl From<OnlineError> for ConnectError {
+    fn from(error: OnlineError) -> Self {
+        Self::Failed(error)
+    }
+}
+impl From<engine_network::Error> for ConnectError {
+    fn from(error: engine_network::Error) -> Self {
+        Self::Failed(error.into())
+    }
+}
+
+struct Flow<'a, E: MessageEndpoint> {
+    client: &'a mut OnlineClient<E>,
+    idle: &'a mut dyn FnMut(),
+    deadline: Instant,
+    notifications: Vec<ServerBody>,
+}
+impl<E: MessageEndpoint> Flow<'_, E> {
+    fn pause(&mut self) -> Result<(), ConnectError> {
+        if Instant::now() >= self.deadline {
+            return Err(ConnectError::Timeout);
+        }
+        (self.idle)();
+        Ok(())
+    }
+    /// Sends `body` and waits for its answer; an error answer is `Ok`.
+    fn exchange(&mut self, body: ClientBody) -> Result<ServerBody, ConnectError> {
+        let id = self.client.request(body)?;
+        loop {
+            let mut answer = None;
+            for event in self.client.poll()? {
+                match event {
+                    ClientEvent::Response { id: of, body } if of == id => answer = Some(body),
+                    ClientEvent::Notification(body) => self.notifications.push(body),
+                    ClientEvent::Disconnected(why) => {
+                        return Err(ConnectError::Disconnected(why));
+                    }
+                    _ => {}
+                }
+            }
+            if let Some(answer) = answer {
+                return Ok(answer);
+            }
+            self.pause()?;
+        }
+    }
+    /// Waits until the host has allocated its side of the channel.
+    fn counterpart(
+        &mut self,
+        socket: &mut RelaySocket<UdpSocket>,
+        allocation: AllocationId,
+    ) -> Result<SocketAddr, ConnectError> {
+        loop {
+            socket
+                .poll_control()
+                .map_err(|e| ConnectError::Failed(e.into()))?;
+            match socket.status(allocation) {
+                Some(AllocationStatus::Ready { peer }) => return Ok(peer),
+                Some(AllocationStatus::Failed(failure)) => {
+                    return Err(ConnectError::Relay(failure));
+                }
+                _ => self.pause()?,
+            }
+        }
+    }
+    fn connect(&mut self, quic: &mut QuicClient) -> Result<(), ConnectError> {
+        loop {
+            for event in quic.poll(PollBudget::default())? {
+                match event {
+                    LinkEvent::Connected(_) => return Ok(()),
+                    LinkEvent::Disconnected { reason, .. } => {
+                        return Err(ConnectError::Disconnected(reason));
+                    }
+                    _ => {}
+                }
+            }
+            for event in self.client.poll()? {
+                if let ClientEvent::Notification(body) = event {
+                    self.notifications.push(body);
+                }
+            }
+            self.pause()?;
+        }
+    }
+    fn call(&mut self, body: ClientBody) -> Result<ServerBody, ConnectError> {
+        match self.exchange(body)? {
+            ServerBody::Error { code, message } => Err(ConnectError::Refused { code, message }),
+            other => Ok(other),
+        }
+    }
+}
+fn unexpected() -> ConnectError {
+    ConnectError::Refused {
+        code: ErrorCode::Internal,
+        message: "unexpected answer".into(),
+    }
+}
+
+/// Binds a socket and starts an allocation on `relay` with a relay credential. A host hands the
+/// socket to `QuicServer::with_socket`; poll it until [`RelaySocket::status`] is ready otherwise.
+///
+/// # Errors
+///
+/// [`ConnectError::Failed`] if the socket or allocation cannot be set up.
+pub fn relay_socket(
+    relay: SocketAddr,
+    credential: &[u8],
+) -> Result<(RelaySocket<UdpSocket>, AllocationId), ConnectError> {
+    let invalid = |_| ConnectError::Failed(OnlineError::Invalid("relay allocation"));
+    let mut socket =
+        RelaySocket::new(udp_for(relay)?, relay, RelaySocketConfig::default()).map_err(invalid)?;
+    let id = socket.allocate(credential).map_err(invalid)?;
+    Ok((socket, id))
+}
+
+/// What [`join_by_code`] needs besides the signed-in client.
+pub struct JoinOptions<'a> {
+    /// The code the host shared.
+    pub code: &'a str,
+    /// The relays per region.
+    pub relays: &'a [Region],
+    /// Measured latencies, used when the session names no region.
+    pub latencies: &'a BTreeMap<String, u16>,
+    /// QUIC settings.
+    pub quic: QuicClientConfig,
+    /// Deadline of the whole call.
+    pub timeout: Duration,
+}
+
+/// A joined session with its connected game link.
+pub struct RelayedSession {
+    /// Connected to the host through the relay.
+    pub quic: QuicClient,
+    /// The joined session.
+    pub session: SessionView,
+    /// Join token to present to the host.
+    pub join_token: Blob,
+    /// The region whose relay carries the link.
+    pub region: String,
+    /// Notifications that arrived during the call.
+    pub notifications: Vec<ServerBody>,
+}
+
+fn relay_for<'a>(
+    session: &SessionView,
+    options: &JoinOptions<'a>,
+) -> Result<&'a Region, ConnectError> {
+    let chosen = match session.attributes.get(REGION_ATTRIBUTE) {
+        Some(name) => options.relays.iter().find(|r| r.name == *name),
+        None if options.relays.len() == 1 => options.relays.first(),
+        None => select_region(options.relays, options.latencies, u16::MAX),
+    };
+    chosen.ok_or(ConnectError::NoRelay)
+}
+
+/// Joins the session of `options.code` and returns a connected, relayed QUIC session to its
+/// host. `security` builds the TLS configuration for that host, for example by pinning
+/// `SessionView::host_fingerprint`. The host must allocate its side of the relay channel when
+/// the member joins (see [`relay_socket`]).
+///
+/// # Errors
+///
+/// The [`ConnectError`] of the step that failed; unknown and expired codes are
+/// [`ConnectError::Refused`] with `NotFound` and `Expired`.
+pub fn join_by_code<E: MessageEndpoint>(
+    client: &mut OnlineClient<E>,
+    options: JoinOptions<'_>,
+    security: impl FnOnce(&SessionView) -> Option<QuicClientSecurity>,
+    idle: &mut dyn FnMut(),
+) -> Result<RelayedSession, ConnectError> {
+    let mut flow = Flow {
+        client,
+        idle,
+        deadline: Instant::now() + options.timeout,
+        notifications: Vec::new(),
+    };
+    let ServerBody::Joined {
+        session,
+        join_token,
+    } = flow.call(ClientBody::JoinSession {
+        target: JoinTarget::Code {
+            code: options.code.to_owned(),
+        },
+        candidates: None,
+    })?
+    else {
+        return Err(unexpected());
+    };
+    let host = session.host.clone().ok_or(ConnectError::NoHost)?;
+    let region = relay_for(&session, &options)?;
+    let ServerBody::Token {
+        kind: TokenKind::Relay,
+        token,
+        ..
+    } = flow.call(ClientBody::RequestRelayToken {
+        session_id: session.id,
+        peer: host,
+    })?
+    else {
+        return Err(unexpected());
+    };
+    let security = security(&session).ok_or(ConnectError::NoSecurity)?;
+    let (mut socket, allocation) = relay_socket(region.relay, &token.0)?;
+    let peer = flow.counterpart(&mut socket, allocation)?;
+    let mut quic = QuicClient::with_socket(socket, peer, options.quic.clone(), security)?;
+    flow.connect(&mut quic)?;
+    Ok(RelayedSession {
+        quic,
+        region: region.name.clone(),
+        session,
+        join_token,
+        notifications: flow.notifications,
+    })
+}
+
+/// Joins the first public session matching `filter` that still has room; `None` if none does.
+///
+/// # Errors
+///
+/// [`ConnectError::Refused`], [`ConnectError::Disconnected`] or [`ConnectError::Timeout`].
+pub fn quick_join<E: MessageEndpoint>(
+    client: &mut OnlineClient<E>,
+    filter: SessionFilter,
+    timeout: Duration,
+    idle: &mut dyn FnMut(),
+) -> Result<Option<(SessionView, Blob)>, ConnectError> {
+    let mut flow = Flow {
+        client,
+        idle,
+        deadline: Instant::now() + timeout,
+        notifications: Vec::new(),
+    };
+    let mut quick = QuickJoin::new(filter);
+    let mut body = quick.start();
+    loop {
+        match quick.on_response(flow.exchange(body)?) {
+            QuickJoinStep::Send(next) => body = next,
+            QuickJoinStep::Joined {
+                session,
+                join_token,
+            } => return Ok(Some((session, join_token))),
+            QuickJoinStep::NoMatch => return Ok(None),
+            QuickJoinStep::Failed { code, message } => {
+                return Err(ConnectError::Refused { code, message });
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        CertificateBinding, OnlineServer, OnlineService, ServiceConfig, TokenIssuer, TokenVerifier,
+        limits::OnlineLimits,
+        protocol::{Attributes, CreateSession},
+        relay::relay_authorizer,
+        token::{Scope, TokenRequest, VerifierConfig, fingerprint},
+    };
+    use engine_net_nat::{RelayLimits, RelayServer, RelayService};
+    use engine_net_quic::{QuicServer, QuicServerConfig, QuicServerSecurity};
+    use engine_network::{CertificateDer, Delivery, Lane, PrivateKeyDer, SERVER_PEER};
+    use rcgen::{CertifiedKey, KeyPair, generate_simple_self_signed};
+    use std::{sync::Arc, time::SystemTime};
+
+    struct Identity {
+        cert: CertificateDer<'static>,
+        key: PrivateKeyDer<'static>,
+    }
+    fn identity(name: &str) -> Identity {
+        let CertifiedKey { cert, signing_key }: CertifiedKey<KeyPair> =
+            generate_simple_self_signed(vec![name.into()]).unwrap();
+        Identity {
+            cert: cert.der().clone(),
+            key: PrivateKeyDer::Pkcs8(signing_key.serialize_der().into()),
+        }
+    }
+    fn loopback() -> SocketAddr {
+        SocketAddr::from(([127, 0, 0, 1], 0))
+    }
+    fn client_security(id: &Identity, server: &Identity, name: &str) -> QuicClientSecurity {
+        QuicClientSecurity::new(
+            name,
+            [server.cert.clone()],
+            vec![id.cert.clone()],
+            id.key.clone_key(),
+        )
+        .unwrap()
+    }
+
+    /// Online service, relay and the host player with its game server, pumped on one thread.
+    struct World {
+        server: OnlineServer<QuicServer>,
+        relay: RelayService<UdpSocket>,
+        host: OnlineClient<QuicClient>,
+        responses: Vec<(u32, ServerBody)>,
+        session: u64,
+        relay_request: Option<u32>,
+        game: Option<QuicServer>,
+        heard: Vec<(Lane, Vec<u8>)>,
+        ids: [Identity; 3],
+    }
+    impl World {
+        fn pump(&mut self) {
+            self.server.poll().unwrap();
+            self.relay.poll(256).unwrap();
+            for event in self.host.poll().unwrap() {
+                match event {
+                    ClientEvent::Response { id, body } => {
+                        if Some(id) == self.relay_request
+                            && let ServerBody::Token { token, .. } = &body
+                        {
+                            let [game, _, joiner] = &self.ids;
+                            let security = QuicServerSecurity::new(
+                                vec![game.cert.clone()],
+                                game.key.clone_key(),
+                                [joiner.cert.clone()],
+                                |_, _| true,
+                            )
+                            .unwrap();
+                            let addr = self.relay.local_addr().unwrap();
+                            let (socket, _) = relay_socket(addr, &token.0).unwrap();
+                            self.game = Some(
+                                QuicServer::with_socket(
+                                    socket,
+                                    QuicServerConfig::default(),
+                                    security,
+                                )
+                                .unwrap(),
+                            );
+                        } else {
+                            self.responses.push((id, body));
+                        }
+                    }
+                    ClientEvent::Notification(ServerBody::MemberJoined { member, .. }) => {
+                        let request = ClientBody::RequestRelayToken {
+                            session_id: self.session,
+                            peer: member.player,
+                        };
+                        self.relay_request = Some(self.host.request(request).unwrap());
+                    }
+                    _ => {}
+                }
+            }
+            if let Some(game) = &mut self.game {
+                for event in game.poll(PollBudget::default()).unwrap() {
+                    if let LinkEvent::Message { lane, payload, .. } = event {
+                        self.heard.push((lane, payload));
+                    }
+                }
+            }
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        fn until(&mut self, mut done: impl FnMut(&mut Self) -> bool) {
+            let start = Instant::now();
+            while !done(self) {
+                assert!(start.elapsed() < Duration::from_secs(20), "timed out");
+                self.pump();
+            }
+        }
+        fn call(&mut self, body: ClientBody) -> ServerBody {
+            let id = self.host.request(body).unwrap();
+            self.until(|w| w.responses.iter().any(|(of, _)| *of == id));
+            let at = self.responses.iter().position(|(of, _)| *of == id).unwrap();
+            self.responses.remove(at).1
+        }
+    }
+
+    /// The world, the joiner's still connecting client, its connect tokens and the server
+    /// identities.
+    struct Setup {
+        world: World,
+        joiner: OnlineClient<QuicClient>,
+        joiner_token: Vec<u8>,
+        host_token: Vec<u8>,
+    }
+    fn setup() -> Setup {
+        let online = identity("localhost");
+        // The host's certificate (also its game server's) and the joiner's.
+        let ids = [
+            identity("game-host"),
+            identity("game-host"),
+            identity("joiner"),
+        ];
+        let key = TokenIssuer::generate_pkcs8().unwrap();
+        let issuer = || TokenIssuer::from_pkcs8("k1", "test", &key, 3600).unwrap();
+        let verifier = Arc::new(
+            TokenVerifier::new(VerifierConfig::default(), [issuer().trusted_key()]).unwrap(),
+        );
+        let binding = CertificateBinding::new(16, Duration::from_secs(30));
+        let security = QuicServerSecurity::new(
+            vec![online.cert.clone()],
+            online.key.clone_key(),
+            ids.iter().map(|i| i.cert.clone()),
+            binding.authorize_verified(),
+        )
+        .unwrap();
+        let endpoint = QuicServer::bind(loopback(), QuicServerConfig::default(), security).unwrap();
+        let addr = endpoint.local_addr().unwrap();
+        let cfg = ServiceConfig {
+            relay_audience: Some("engine-relay".into()),
+            ..ServiceConfig::default()
+        };
+        let service = OnlineService::new(cfg, issuer(), verifier.clone()).unwrap();
+        let udp = UdpSocket::bind(loopback()).unwrap();
+        udp.set_nonblocking(true).unwrap();
+        let relay = RelayServer::new(
+            Instant::now(),
+            RelayLimits::default(),
+            relay_authorizer(verifier, "engine-relay"),
+        )
+        .unwrap();
+        let connect = |id: &Identity| {
+            let security = client_security(id, &online, "localhost");
+            let link = QuicClient::connect(addr, QuicClientConfig::default(), security).unwrap();
+            OnlineClient::new(link, OnlineLimits::default()).unwrap()
+        };
+        let token = |id: &Identity, subject: &str| {
+            let now = SystemTime::now()
+                .duration_since(SystemTime::UNIX_EPOCH)
+                .unwrap()
+                .as_secs();
+            issuer()
+                .issue(
+                    &TokenRequest {
+                        audience: "engine-online",
+                        subject,
+                        session: None,
+                        cert_sha256: fingerprint(id.cert.as_ref()),
+                        lifetime_secs: 600,
+                        scopes: vec![Scope::Connect],
+                    },
+                    now,
+                )
+                .unwrap()
+        };
+        let host = connect(&ids[0]);
+        let joiner = connect(&ids[2]);
+        let joiner_token = token(&ids[2], "bob");
+        let host_token = token(&ids[0], "alice");
+        let world = World {
+            server: OnlineServer::new(endpoint, service, binding),
+            relay: RelayService::new(udp, relay),
+            host,
+            responses: Vec::new(),
+            session: 0,
+            relay_request: None,
+            game: None,
+            heard: Vec::new(),
+            ids,
+        };
+        Setup {
+            world,
+            joiner,
+            joiner_token,
+            host_token,
+        }
+    }
+
+    #[test]
+    fn one_call_turns_a_join_code_into_a_relayed_quic_session_carrying_the_voice_lane() {
+        let Setup {
+            mut world,
+            mut joiner,
+            joiner_token,
+            host_token,
+        } = setup();
+        world.until(|w| w.host.endpoint().connected_peers().contains(&SERVER_PEER));
+        world.call(ClientBody::Hello {
+            token: Blob(host_token),
+        });
+        let ServerBody::SessionCreated { session, .. } =
+            world.call(ClientBody::CreateSession(CreateSession {
+                name: "room".into(),
+                mode: "duel".into(),
+                capacity: 4,
+                private: true,
+                attributes: Attributes::new(),
+                candidates: None,
+            }))
+        else {
+            panic!("create failed");
+        };
+        world.session = session.id;
+        let start = Instant::now();
+        while !joiner.endpoint().connected_peers().contains(&SERVER_PEER) {
+            assert!(start.elapsed() < Duration::from_secs(20), "timed out");
+            joiner.poll().unwrap();
+            world.pump();
+        }
+        joiner.hello(&joiner_token).unwrap();
+
+        let relays = [Region {
+            name: "eu".into(),
+            relay: world.relay.local_addr().unwrap(),
+        }];
+        let latencies = BTreeMap::new();
+        let [game, _, _] = &world.ids;
+        let game = Identity {
+            cert: game.cert.clone(),
+            key: game.key.clone_key(),
+        };
+        let me = Identity {
+            cert: world.ids[2].cert.clone(),
+            key: world.ids[2].key.clone_key(),
+        };
+        let code = session.code.clone().unwrap();
+        let mut joined = join_by_code(
+            &mut joiner,
+            JoinOptions {
+                code: &code,
+                relays: &relays,
+                latencies: &latencies,
+                quic: QuicClientConfig::default(),
+                timeout: Duration::from_secs(20),
+            },
+            |_| Some(client_security(&me, &game, "game-host")),
+            &mut || world.pump(),
+        )
+        .unwrap();
+        assert_eq!(joined.session.id, session.id);
+        assert_eq!(joined.region, "eu");
+
+        // An uplink voice packet as the session voice layer sends it: unreliable, on its lane.
+        let start = Instant::now();
+        while world.heard.is_empty() {
+            assert!(start.elapsed() < Duration::from_secs(20), "no voice");
+            joined
+                .quic
+                .send(
+                    SERVER_PEER,
+                    Lane::VOICE,
+                    Delivery::Unreliable,
+                    b"voice frame",
+                )
+                .unwrap();
+            joined.quic.poll(PollBudget::default()).unwrap();
+            world.pump();
+        }
+        assert_eq!(world.heard[0], (Lane::VOICE, b"voice frame".to_vec()));
+    }
+}
