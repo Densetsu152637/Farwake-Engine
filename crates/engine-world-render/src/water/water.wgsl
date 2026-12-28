@@ -226,7 +226,12 @@ fn water_output(position: vec3<f32>, follow: bool) -> Output {
     return out;
 }
 
-@fragment fn fs_shadow(input: Output) {}
+@fragment fn fs_shadow(input: Output) {
+    // The surface removed by an exclusion volume casts no shadow either.
+    if excluded(input.world) {
+        discard;
+    }
+}
 
 fn world_at(uv: vec2<f32>, depth: f32) -> vec3<f32> {
     let ndc = vec2<f32>(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);

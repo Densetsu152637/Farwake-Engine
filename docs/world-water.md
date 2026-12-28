@@ -325,7 +325,7 @@ authored fields of `engine.WaterBody` below reach the renderer as `WaterEffectsS
 | `reflections` | Screen-space reflection of the opaque scene; where the trace misses, the sky's environment map (when the sky lights surfaces, else the ambient sky). |
 | `scattering` (0..=8) | Sun light scattered toward the eye, strongest looking toward the sun, on top of Beer-Lambert absorption. |
 | `lod` | `kind: ocean` only: a camera-centred grid, fine within `near_extent` and coarsening out to `reach`. One lattice, so no cracks; waves fade between 2 and 8 `near_extent`. |
-| `exclusions` (at most 8) | Boxes without water: no surface, no underwater fog along the path through them, no height or buoyancy inside. |
+| `exclusions` (at most 8) | Boxes without water: no surface or surface shadow, no underwater fog along the path through them, no height or buoyancy inside. |
 
 An exclusion box is fixed in the water body's frame, or moves with the entity named in
 `follow` (a hull). A floating body ignores the boxes that follow itself. Errors:

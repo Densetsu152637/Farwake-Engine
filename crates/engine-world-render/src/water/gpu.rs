@@ -10,7 +10,9 @@ use engine_project::world::water::{WaterEffectsSet, WaterRenderItem, WaterRender
 use engine_render_pipeline::{
     DEPTH_FORMAT, DrawStats, FeatureContext, FeatureSetup, GpuContext, GpuMesh, HDR_FORMAT,
 };
-use engine_water::{MAX_EXCLUSION_VOLUMES, NoGround, Underwater, WaterEffects, WaterSurface};
+use engine_water::{
+    InteractionField, MAX_EXCLUSION_VOLUMES, NoGround, Underwater, WaterEffects, WaterSurface,
+};
 use glam::{Mat4, Vec2, Vec3};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
@@ -128,8 +130,8 @@ struct GpuBody {
     ocean: Option<(usize, wgpu::Texture, wgpu::Texture, usize)>,
     /// Shore texture and the FNV-1a hash of the uploaded grid.
     shore: Option<(wgpu::Texture, usize)>,
-    /// Interaction grid texture and the revision of the uploaded samples.
-    interaction: Option<(wgpu::Texture, u64)>,
+    /// Interaction grid texture and the field whose samples it holds.
+    interaction: Option<(wgpu::Texture, Arc<InteractionField>)>,
 }
 
 /// Counts of one water pass.

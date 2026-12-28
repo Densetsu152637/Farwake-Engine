@@ -1,20 +1,25 @@
 //! Authored water -> Runtime with the world renderer installed -> render world extract, no
 //! CPU surface mesh (no double draw), feature registration and ordering.
-use engine_project::world::water::{self, WaterRenderSet};
+use engine_project::world::water::{self, WaterEffectsSet, WaterRenderSet};
 use engine_project::{InputSnapshot, Project, Runtime};
 use engine_render_pipeline::{PipelineFeatures, Stage};
 use engine_world_render::names;
-use serde_json::json;
+use serde_json::{Value, json};
 use std::fs;
 
 fn project(render_mode: &str) -> (tempfile::TempDir, Project) {
+    project_with(json!({"kind":"lake","render_mode":render_mode}))
+}
+
+/// A camera and one water body `lake` with the component data `water`.
+fn project_with(water: Value) -> (tempfile::TempDir, Project) {
     let dir = tempfile::tempdir().unwrap();
     fs::write(
         dir.path().join("scene.json"),
         json!({"schema":1,"scene_id":"main","entities":[
             {"id":"camera","name":"camera","components":{"Transform":{"position":[0,10,20]},"Camera3D":{}}},
             {"id":"lake","name":"lake","components":{"Transform":{"position":[0,0,0]},
-                "custom":{"engine.WaterBody":{"version":1,"data":{"kind":"lake","render_mode":render_mode}}}}}
+                "custom":{"engine.WaterBody":{"version":1,"data":water}}}}
         ]})
         .to_string(),
     )
@@ -67,6 +72,23 @@ fn installed_renderer_extracts_water_and_suppresses_the_cpu_mesh() {
             .render_path,
         "gpu-feature"
     );
+}
+
+/// The effects of the tick (here the interaction grid) are copied into the render world.
+#[test]
+fn effects_reach_the_render_world() {
+    let (_dir, project) =
+        project_with(json!({"kind":"lake","render_mode":"auto","interaction":{"enabled":true}}));
+    let mut runtime = Runtime::new(project).unwrap();
+    engine_world_render::install(runtime.app_mut());
+    runtime.start().unwrap();
+    runtime.tick(0.02, InputSnapshot::default()).unwrap();
+    let effects = runtime
+        .app()
+        .render_world()
+        .get_resource::<WaterEffectsSet>()
+        .expect("extracted");
+    assert!(effects.bodies["lake"].interaction.is_some());
 }
 
 #[test]
