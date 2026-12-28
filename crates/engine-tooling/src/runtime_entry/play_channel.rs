@@ -340,6 +340,23 @@ impl Handlers {
 static REGISTERED: Mutex<Handlers> = Mutex::new(Handlers(BTreeMap::new()));
 static EVENTS: Mutex<Option<Sender>> = Mutex::new(None);
 
+fn replace_registered(handlers: Handlers) -> Handlers {
+    let mut registered = REGISTERED.lock().unwrap_or_else(PoisonError::into_inner);
+    std::mem::replace(&mut *registered, handlers)
+}
+
+/// Browser Play configures one game at a time in a dedicated process. It has
+/// no editor service to take the handlers when a configuration attempt ends.
+pub(crate) fn configure_without_channel(
+    configure: impl FnOnce() -> engine_core::Result<()>,
+) -> engine_core::Result<()> {
+    let previous = replace_registered(Handlers::default());
+    let result = configure();
+    // Drop captured gameplay state outside the mutex, including on failure.
+    drop(replace_registered(previous));
+    result
+}
+
 /// Registers the handler of a kind of request. Call it from the game's `configure`; the handler
 /// runs before a tick. Without a channel it is never called.
 ///
@@ -376,7 +393,7 @@ pub fn emit(kind: &str, body: Value) -> Result<(), ChannelError> {
 /// started the process; a plain run and a packaged game have neither that nor the nonce.
 pub(crate) fn service(nonce: Option<OsString>, launched: bool) -> Option<Service> {
     let nonce = Nonce::parse(nonce?.to_str()?).filter(|_| launched)?;
-    let handlers = std::mem::take(&mut *REGISTERED.lock().unwrap_or_else(PoisonError::into_inner));
+    let handlers = replace_registered(Handlers::default());
     let streams: Streams = (engine_cpu::idle_stdin(), Box::new(std::io::stdout()));
     Some(Service {
         nonce,
