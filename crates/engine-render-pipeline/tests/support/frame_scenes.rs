@@ -4,9 +4,9 @@
 //! the gate (docs/profiling.md).
 
 use engine_render_pipeline::{
-    Decal, EngineVertex, GpuContext, GpuMesh, Light, LightList, MaterialParams, NoHost,
-    OutputTarget, PostSettings, Result, SceneFrame, SceneMesh, ScenePipeline, ShadowSettings,
-    SsrSettings, ViewData, ViewId, ViewReport, Viewport,
+    Activity, Decal, EngineVertex, Error, GpuContext, GpuMesh, GradingSettings, Light, LightList,
+    MaterialParams, NoHost, OutputTarget, PostSettings, Result, SceneFrame, SceneMesh,
+    ScenePipeline, ShadowSettings, SsrSettings, ViewData, ViewId, ViewReport, Viewport, names,
 };
 use glam::{Mat4, Vec3};
 use std::sync::Arc;
@@ -21,6 +21,8 @@ pub struct ReferenceScene {
     pub view: ViewData,
     lights: LightList,
     objects: Vec<Object>,
+    required_features: &'static [&'static str],
+    minimum_fullscreen_draws: usize,
 }
 
 struct Object {
@@ -31,8 +33,38 @@ struct Object {
 }
 
 impl ReferenceScene {
-    /// Render one frame of the scene into `target`.
+    /// Render one frame into `target`, rejecting incomplete workloads in both
+    /// the work gate and the timing report.
     pub fn render(
+        &self,
+        pipeline: &mut ScenePipeline,
+        target: &OutputTarget,
+    ) -> Result<ViewReport> {
+        let report = self.render_variant(pipeline, target)?;
+        if report.aborted {
+            return Err(Error::Invalid(format!("{} frame aborted", self.name)));
+        }
+        for &name in self.required_features {
+            let activity = report.features.get(name).map(|state| &state.activity);
+            if activity != Some(&Activity::Ran) {
+                return Err(Error::Invalid(format!(
+                    "{} requires {name} to run, got {activity:?}",
+                    self.name
+                )));
+            }
+        }
+        // An enabled feature may return from encode without issuing a draw.
+        if report.fullscreen_draws < self.minimum_fullscreen_draws {
+            return Err(Error::Invalid(format!(
+                "{} requires at least {} fullscreen draws, got {}",
+                self.name, self.minimum_fullscreen_draws, report.fullscreen_draws
+            )));
+        }
+        Ok(report)
+    }
+
+    /// Render a control that deliberately omits reference passes.
+    pub(super) fn render_variant(
         &self,
         pipeline: &mut ScenePipeline,
         target: &OutputTarget,
@@ -107,6 +139,8 @@ pub fn reference_scenes(gpu: &GpuContext, size: [u32; 2]) -> Result<Vec<Referenc
         view: camera(size)?,
         lights: LightList::default(),
         objects: objects(1024, &meshes[..1], true),
+        required_features: &[],
+        minimum_fullscreen_draws: 1,
     };
 
     // 256 lit meshes of four kinds under a shadowed sun and eight point lights.
@@ -122,11 +156,21 @@ pub fn reference_scenes(gpu: &GpuContext, size: [u32; 2]) -> Result<Vec<Referenc
         view: camera(size)?,
         lights,
         objects: objects(256, &meshes, false),
+        required_features: &[names::SHADOWS],
+        minimum_fullscreen_draws: 1,
     };
 
     // Post-processing, screen-space reflections and a decal.
     let mut view = camera(size)?;
-    view.post = Some(PostSettings::default());
+    // Neutral defaults only tonemap. Grading also encodes the post composite.
+    view.post = Some(PostSettings {
+        grading: GradingSettings {
+            enabled: true,
+            saturation: 0.8,
+            ..Default::default()
+        },
+        ..Default::default()
+    });
     view.ssr = Some(SsrSettings::default());
     view.decals = vec![Decal {
         center: Vec3::new(0.0, 0.0, -10.0),
@@ -139,6 +183,14 @@ pub fn reference_scenes(gpu: &GpuContext, size: [u32; 2]) -> Result<Vec<Referenc
             lights: vec![sun()],
         },
         objects: objects(16, &meshes, false),
+        required_features: &[
+            names::SHADOWS,
+            names::SSR,
+            names::POST,
+            names::TONEMAP,
+            names::DECALS,
+        ],
+        minimum_fullscreen_draws: 4, // Decal, SSR, grading composite and tonemap.
     };
 
     Ok(vec![instanced, lit, effects])

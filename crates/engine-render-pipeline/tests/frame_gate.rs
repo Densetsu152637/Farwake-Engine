@@ -13,9 +13,11 @@ mod frame_scenes;
 use engine_render_pipeline::shader::composition_count;
 use engine_render_pipeline::{
     BloomSettings, GpuContext, PostSettings, ScenePipeline, ShaderComposer, ViewData, ViewReport,
+    names,
 };
 use engine_render_wgpu::WgpuOptions;
 use frame_scenes::{ReferenceScene, SCENE_NAMES, reference_scenes, target};
+use std::fmt::Display;
 use std::hint::black_box;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -34,7 +36,7 @@ fn composing() -> MutexGuard<'static, ()> {
 }
 
 /// The work of one reference scene.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug)]
 struct Counts {
     /// Shader compositions from creating the pipeline to the last warm-up frame.
     setup_compositions: u64,
@@ -45,9 +47,8 @@ struct Counts {
     draw_calls: usize,
     /// Most instances of one counted frame.
     instances: usize,
-    /// Fewest heap allocations of the rendering thread in one counted frame, so
-    /// that a one-off growth of a map does not count.
-    frame_allocations: u64,
+    /// Median heap allocations of the rendering thread per counted frame.
+    frame_allocations: f64,
 }
 
 /// The committed counts per scene. A count above its baseline fails. `None` fails
@@ -60,38 +61,39 @@ const BASELINE: [(&str, Option<Counts>); 3] = [
 
 /// One line per count of `measured` that is above `baseline`.
 fn growth(baseline: Counts, measured: Counts) -> Vec<String> {
-    let pairs = [
-        (
+    fn increase<T: PartialOrd + Display>(name: &str, committed: T, now: T) -> Option<String> {
+        (now > committed).then(|| format!("{name} grew from {committed} to {now}"))
+    }
+    [
+        increase(
             "setup_compositions",
             baseline.setup_compositions,
             measured.setup_compositions,
         ),
-        (
+        increase(
             "frame_compositions",
             baseline.frame_compositions,
             measured.frame_compositions,
         ),
-        (
-            "draw_calls",
-            baseline.draw_calls as u64,
-            measured.draw_calls as u64,
-        ),
-        (
-            "instances",
-            baseline.instances as u64,
-            measured.instances as u64,
-        ),
-        (
+        increase("draw_calls", baseline.draw_calls, measured.draw_calls),
+        increase("instances", baseline.instances, measured.instances),
+        increase(
             "frame_allocations",
             baseline.frame_allocations,
             measured.frame_allocations,
         ),
-    ];
-    pairs
-        .into_iter()
-        .filter(|(_, committed, now)| now > committed)
-        .map(|(name, committed, now)| format!("{name} grew from {committed} to {now}"))
-        .collect()
+    ]
+    .into_iter()
+    .flatten()
+    .collect()
+}
+
+/// Keep half allocations so one extra allocation every other frame is visible.
+fn median_allocations(mut samples: [u64; FRAMES]) -> f64 {
+    samples.sort_unstable();
+    let lower = samples[(FRAMES - 1) / 2];
+    let upper = samples[FRAMES / 2];
+    f64::midpoint(lower as f64, upper as f64)
 }
 
 /// A context on wgpu's noop backend: full API validation and shader checks on
@@ -155,26 +157,28 @@ fn measure(gpu: &GpuContext, scene: &ReferenceScene) -> Counts {
         frame_compositions: 0,
         draw_calls: 0,
         instances: 0,
-        frame_allocations: u64::MAX,
+        frame_allocations: 0.0,
     };
-    for _ in 0..FRAMES {
+    let mut samples = [0; FRAMES];
+    for sample in &mut samples {
         let mut report = None;
         let allocations = allocation_counter::measure(|| {
             report = Some(scene.render(&mut pipeline, &output));
         });
         wait(gpu);
         let report = report.expect("measured frame").expect("rendered frame");
-        assert!(!report.aborted, "{}: the frame was aborted", scene.name);
         counts.draw_calls = counts
             .draw_calls
             .max(report.draw_calls + report.fullscreen_draws);
         counts.instances = counts.instances.max(report.instances);
-        counts.frame_allocations = counts.frame_allocations.min(allocations.count_total);
+        *sample = allocations.count_total;
     }
     counts.frame_compositions = composition_count() - before_frames;
+    counts.frame_allocations = median_allocations(samples);
+    println!("{} allocations per frame: {samples:?}", scene.name);
     gpu.check_errors().expect("valid work");
     assert!(
-        counts.setup_compositions > 0 && counts.draw_calls > 0 && counts.frame_allocations > 0,
+        counts.setup_compositions > 0 && counts.draw_calls > 0 && !samples.contains(&0),
         "{}: nothing was counted: {counts:?}",
         scene.name
     );
@@ -225,11 +229,13 @@ fn screen_effects_report(gpu: &GpuContext, change: fn(&mut ViewData)) -> ViewRep
     let output = target(gpu, SIZE);
     let mut pipeline = ScenePipeline::new(gpu.clone()).expect("scene pipeline");
     for _ in 0..WARM_UP_FRAMES {
-        scene.render(&mut pipeline, &output).expect("warm-up frame");
+        scene
+            .render_variant(&mut pipeline, &output)
+            .expect("warm-up control");
         wait(gpu);
     }
     let report = scene
-        .render(&mut pipeline, &output)
+        .render_variant(&mut pipeline, &output)
         .expect("rendered frame");
     wait(gpu);
     gpu.check_errors().expect("valid work");
@@ -250,11 +256,11 @@ fn frame_gate_counts_the_fullscreen_draws_of_each_screen_effect() {
     let draws = |change: fn(&mut ViewData)| screen_effects_report(&gpu, change).fullscreen_draws;
     // The output pass alone.
     assert_eq!(draws(without_effects), 1);
-    // The tonemap replaces the output pass.
+    // Neutral post settings only replace the output pass with the tonemap.
     assert_eq!(
         draws(|view| {
-            view.ssr = None;
-            view.decals.clear();
+            without_effects(view);
+            view.post = Some(PostSettings::default());
         }),
         1
     );
@@ -288,13 +294,88 @@ fn frame_gate_counts_the_fullscreen_draws_of_each_screen_effect() {
         }) >= 3,
         "the post and bloom passes are not counted"
     );
-    // The reference scene: tonemap, SSR and the decal, all part of the gate's
-    // draw calls.
+    // Grading adds a real post composite to the tonemap, SSR and decal.
     let report = screen_effects_report(&gpu, |_| {});
-    assert_eq!(report.fullscreen_draws, 3);
+    assert_eq!(report.fullscreen_draws, 4);
     let scenes = reference_scenes(&gpu, SIZE).expect("reference scenes");
     let effects = measure(&gpu, scenes.last().expect("screen-effects"));
-    assert_eq!(effects.draw_calls, report.draw_calls + 3);
+    assert_eq!(effects.draw_calls, report.draw_calls + 4);
+}
+
+#[test]
+fn frame_gate_rejects_disabled_and_idle_reference_passes() {
+    let _composing = composing();
+    let gpu = noop_gpu();
+    let output = target(&gpu, SIZE);
+    let mut pipeline = ScenePipeline::new(gpu.clone()).expect("scene pipeline");
+    let mut scenes = reference_scenes(&gpu, SIZE).expect("reference scenes");
+    for (index, feature) in [
+        (1, names::SHADOWS),
+        (2, names::SHADOWS),
+        (2, names::SSR),
+        (2, names::POST),
+        (2, names::TONEMAP),
+        (2, names::DECALS),
+    ] {
+        let scene = &mut scenes[index];
+        scene.view.features.set(feature, false);
+        let error = scene
+            .render(&mut pipeline, &output)
+            .expect_err("a disabled pass must invalidate the reference")
+            .to_string();
+        wait(&gpu);
+        assert!(
+            error.contains(&format!("requires {feature} to run")),
+            "{error}"
+        );
+        scene.view.features = Default::default();
+    }
+    let effects = &mut scenes[2];
+    effects.view.ssr.as_mut().expect("SSR settings").intensity = 0.0;
+    let error = effects
+        .render(&mut pipeline, &output)
+        .expect_err("enabled but idle SSR must invalidate the reference")
+        .to_string();
+    wait(&gpu);
+    assert!(
+        error.contains(names::SSR) && error.contains("Idle"),
+        "{error}"
+    );
+
+    effects.view.ssr = Some(Default::default());
+    effects.view.post = Some(PostSettings::default());
+    let error = effects
+        .render(&mut pipeline, &output)
+        .expect_err("an enabled post pass without its composite must fail")
+        .to_string();
+    wait(&gpu);
+    assert!(error.contains("fullscreen draws"), "{error}");
+    gpu.check_errors().expect("valid control frames");
+}
+
+#[test]
+fn frame_gate_detects_alternating_allocations_and_ignores_a_single_spike() {
+    let base = Counts {
+        setup_compositions: 1,
+        frame_compositions: 0,
+        draw_calls: 1,
+        instances: 1,
+        frame_allocations: 50.0,
+    };
+    let compare = |samples| {
+        growth(
+            base,
+            Counts {
+                frame_allocations: median_allocations(samples),
+                ..base
+            },
+        )
+    };
+    assert!(compare([50, 50, 50, 500, 50, 50, 50, 50]).is_empty());
+    assert_eq!(
+        compare([50, 51, 50, 51, 50, 51, 50, 51]),
+        ["frame_allocations grew from 50 to 50.5"]
+    );
 }
 
 #[test]
@@ -304,12 +385,12 @@ fn frame_gate_reports_every_count_that_grew_and_no_other() {
         frame_compositions: 0,
         draw_calls: 10,
         instances: 100,
-        frame_allocations: 50,
+        frame_allocations: 50.0,
     };
     assert!(growth(base, base).is_empty());
     let less = Counts {
         draw_calls: 9,
-        frame_allocations: 1,
+        frame_allocations: 1.0,
         ..base
     };
     assert!(growth(base, less).is_empty());
@@ -318,7 +399,7 @@ fn frame_gate_reports_every_count_that_grew_and_no_other() {
         frame_compositions: 1,
         draw_calls: 11,
         instances: 101,
-        frame_allocations: 51,
+        frame_allocations: 51.0,
     };
     assert_eq!(growth(base, more).len(), 5);
     assert_eq!(
