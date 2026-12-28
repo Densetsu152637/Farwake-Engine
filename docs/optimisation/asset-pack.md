@@ -36,7 +36,7 @@ The filename is `graphics-<BLAKE3 of full UTF-8 ID>.pack`.
    fallback and cooking require full source decode. The pack API owns no
    scheduler, GPU storage or residency policy.
 
-## Version 1
+## Version 2
 
 A 1,024-byte header holds a 32-byte BLAKE3 checksum of the remaining
 space-padded JSON, which contains version, source digest and layout. Bounds
@@ -50,6 +50,42 @@ validated dimensions, strides and the fixed window. Payloads follow in order.
   mip halves each dimension rounded down to at least one pixel. Center
   sampling from the original matches desktop material residency. Select
   linear or sRGB views according to the material.
+- A texture whose sides are both multiples of four stores the same mip chain a
+  second time as 16-byte 4x4 blocks, after the RGBA8 levels, in rows padded to
+  multiples of 256 bytes. The layout names the format. `Bc7` keeps four
+  channels. `Bc5` keeps red and green and is chosen only when the project's JSON
+  documents name the texture as a `normal_texture` and nowhere else; references
+  from scripts or native code are not seen. Partial blocks of small mips repeat
+  the edge texels. Other sizes stay RGBA8 only.
+- Blocks come from the 8-bit PNG and PPM decoders. A float (HDR, EXR) texture
+  must use an uncompressed float layout and never BC7 or BC5.
+
+A version 1 pack is rejected as stale; package again.
+
+## Block textures at run time
+
+`engine_project::content::graphics::attach(&project, id, &texture)` reads the
+blocks of a fresh pack for a decoded `Arc<Texture>`. The 3D renderer then uploads
+an attached BC7 chain when its device has `TEXTURE_COMPRESSION_BC`, and the
+RGBA8 base level otherwise. Two parts are not wired yet, so a packaged game
+still uploads RGBA8 unless its host does both:
+
+- the runtime's content loader does not call `attach`;
+- the engine does not request the device feature. A host asks for it with
+  `DeviceFeatureRequest::new("block textures").prefer(wgpu::Features::TEXTURE_COMPRESSION_BC)`.
+
+BC5 blocks are not uploaded: the built-in lit shader does not yet rebuild the
+normal's Z from two channels. Texture streaming uploads RGBA8.
+
+## Measure a scene
+
+```text
+cargo run --release --locked -p engine-desktop --example prf_block_textures -- path/to/project.json
+```
+
+For each declared texture of the project it prints the GPU texel bytes and the
+packed upload bytes of the RGBA8 and block chains, and the root mean square and
+largest error of the base level. It compresses in memory and writes nothing.
 
 The trailer contains one BLAKE3 digest per chunk and a final digest covering
 header and digest table. Opening checks exact length and the index. Payload

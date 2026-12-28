@@ -7,6 +7,7 @@ use super::{LocalBounds, SceneInputs, SceneUploads, motion, screen_fraction, wor
 use crate::error::Result;
 use crate::renderer::RenderStats;
 use crate::renderer::cache::address;
+use engine_project::content::graphics::{BlockFormat, cooked};
 use engine_project::content::{Mesh, Texture};
 use engine_project::rendering3d::{
     MeshDraw3D, MeshDrawOptions3D, SceneRenderFrame, StreamFrame, TextureStreamMode,
@@ -103,13 +104,32 @@ impl SceneUploads {
         if let Some((_, uploaded)) = self.textures.get(&key) {
             return Ok(Some(uploaded.clone()));
         }
-        let uploaded = GpuTexture::rgba8(
-            &gpu.device,
-            &gpu.queue,
-            "engine texture",
-            [source.width, source.height],
-            &source.pixels,
-        )?;
+        // BC5 blocks are not uploaded yet: the built-in lit shader reads three
+        // channels of a normal map, so it must rebuild Z first.
+        let blocks = cooked(source).filter(|blocks| {
+            blocks.format == BlockFormat::Bc7
+                && gpu
+                    .device
+                    .features()
+                    .contains(wgpu::Features::TEXTURE_COMPRESSION_BC)
+        });
+        let uploaded = match blocks {
+            Some(blocks) => GpuTexture::block_compressed(
+                &gpu.device,
+                &gpu.queue,
+                "engine texture",
+                wgpu::TextureFormat::Bc7RgbaUnorm,
+                blocks.size,
+                &blocks.levels,
+            )?,
+            None => GpuTexture::rgba8(
+                &gpu.device,
+                &gpu.queue,
+                "engine texture",
+                [source.width, source.height],
+                &source.pixels,
+            )?,
+        };
         self.textures
             .insert(key, (source.clone(), uploaded.clone()));
         stats.texture_uploads += 1;
@@ -279,5 +299,140 @@ impl SceneUploads {
             by_address.insert(address(&frame.texture), texture);
         }
         Ok(by_address)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{DeviceFeatureRequest, GpuRequirements, WgpuOptions};
+    use engine_project::Project;
+    use engine_project::content::graphics::{attach, cook};
+    use engine_project::content::load_texture;
+
+    fn read_level_zero(gpu: &GpuContext, texture: &wgpu::Texture, blocks: [u32; 2]) -> Vec<u8> {
+        let pitch = (blocks[0] * 16).next_multiple_of(256);
+        let buffer = gpu.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("block readback"),
+            size: u64::from(pitch * blocks[1]),
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
+        let mut encoder = gpu.device.create_command_encoder(&Default::default());
+        encoder.copy_texture_to_buffer(
+            texture.as_image_copy(),
+            wgpu::TexelCopyBufferInfo {
+                buffer: &buffer,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(pitch),
+                    rows_per_image: Some(blocks[1]),
+                },
+            },
+            wgpu::Extent3d {
+                width: blocks[0] * 4,
+                height: blocks[1] * 4,
+                depth_or_array_layers: 1,
+            },
+        );
+        gpu.queue.submit([encoder.finish()]);
+        buffer.map_async(wgpu::MapMode::Read, .., |result| result.unwrap());
+        gpu.device
+            .poll(wgpu::PollType::wait_indefinitely())
+            .unwrap();
+        let mapped = buffer.get_mapped_range(..).unwrap();
+        mapped
+            .chunks(pitch as usize)
+            .flat_map(|row| row[..blocks[0] as usize * 16].iter().copied())
+            .collect()
+    }
+
+    #[test]
+    #[ignore = "needs a GPU with BC texture compression"]
+    fn attached_bc7_blocks_replace_the_rgba8_upload_and_bc5_waits_for_the_shader() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        std::fs::write(
+            root.join("scene.json"),
+            r#"{"schema":1,"scene_id":"scene","entities":[]}"#,
+        )
+        .unwrap();
+        std::fs::write(root.join("material.json"), r#"{"normal_texture":"normal"}"#).unwrap();
+        std::fs::write(
+            root.join("project.json"),
+            r#"{"schema":1,"name":"blocks","startup_scene":"scene.json","assets":[
+                {"id":"colour","path":"c.png","kind":"texture"},
+                {"id":"normal","path":"n.png","kind":"texture"}
+            ]}"#,
+        )
+        .unwrap();
+        for name in ["c.png", "n.png"] {
+            image::RgbaImage::from_fn(32, 16, |x, y| {
+                image::Rgba([x as u8 * 8, y as u8 * 16, 200, 255])
+            })
+            .save(root.join(name))
+            .unwrap();
+        }
+        let project = Project::load(root.join("project.json")).unwrap();
+        let requirements = GpuRequirements::default()
+            .with(
+                DeviceFeatureRequest::new("block textures")
+                    .prefer(wgpu::Features::TEXTURE_COMPRESSION_BC),
+            )
+            .unwrap();
+        let gpu = GpuContext::headless_with_options(&WgpuOptions {
+            requirements,
+            ..Default::default()
+        })
+        .unwrap();
+        assert!(
+            gpu.device
+                .features()
+                .contains(wgpu::Features::TEXTURE_COMPRESSION_BC),
+            "this test needs an adapter with BC compression"
+        );
+        let mut uploads = SceneUploads::default();
+        let mut upload = |source: &Arc<Texture>| {
+            uploads
+                .upload_texture(
+                    &gpu,
+                    &Some(source.clone()),
+                    &HashMap::new(),
+                    &mut HashSet::new(),
+                    &mut RenderStats::default(),
+                )
+                .unwrap()
+                .unwrap()
+        };
+        let decode =
+            |id: &str| Arc::new(load_texture(&project.resolve_asset(id).unwrap()).unwrap());
+        let plain = decode("colour");
+        assert_eq!(
+            upload(&plain).texture.format(),
+            wgpu::TextureFormat::Rgba8UnormSrgb
+        );
+
+        cook(&project, "colour").unwrap();
+        cook(&project, "normal").unwrap();
+        let colour = decode("colour");
+        assert!(attach(&project, "colour", &colour));
+        let gpu_colour = upload(&colour);
+        assert_eq!(
+            gpu_colour.texture.format(),
+            wgpu::TextureFormat::Bc7RgbaUnorm
+        );
+        assert_eq!(gpu_colour.texture.mip_level_count(), 6);
+        assert_eq!(
+            read_level_zero(&gpu, &gpu_colour.texture, [8, 4]),
+            cooked(&colour).unwrap().levels[0]
+        );
+
+        let normal = decode("normal");
+        assert!(attach(&project, "normal", &normal));
+        assert_eq!(cooked(&normal).unwrap().format, BlockFormat::Bc5);
+        assert_eq!(
+            upload(&normal).texture.format(),
+            wgpu::TextureFormat::Rgba8UnormSrgb
+        );
     }
 }
