@@ -157,7 +157,9 @@ pub(super) fn sync_interaction(
     };
     let side = field.settings().resolution;
     let current = body.interaction.as_ref().filter(|(t, _)| t.width() == side);
-    if current.is_some_and(|(_, revision)| *revision == field.revision()) {
+    // By identity: revisions of separate fields repeat. Holding the `Arc` also makes a
+    // later step write to a new one (`Arc::make_mut`).
+    if current.is_some_and(|(_, uploaded)| Arc::ptr_eq(uploaded, field)) {
         return 0;
     }
     let data = current.map_or_else(
@@ -178,7 +180,7 @@ pub(super) fn sync_interaction(
         16,
         bytemuck::cast_slice(field.texels()),
     );
-    body.interaction = Some((data, field.revision()));
+    body.interaction = Some((data, field.clone()));
     1
 }
 

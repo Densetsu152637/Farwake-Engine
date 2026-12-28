@@ -98,7 +98,7 @@ fn missed_reflections_show_the_environment_map() -> Result<()> {
 }
 
 /// Scattering adds light that depends on the sun's direction, and deep water still absorbs
-/// red.
+/// red: a light bottom 8 m down is darker than one 1.5 m down and lost more red than blue.
 #[test]
 #[ignore = "requires a native GPU adapter"]
 fn scattering_follows_the_sun_direction() -> Result<()> {
@@ -130,6 +130,146 @@ fn scattering_follows_the_sun_direction() -> Result<()> {
     }
     assert!(gain[0] > 0.005, "{gain:?}");
     assert!(gain[0] > 1.5 * gain[1], "{gain:?}");
+    // The same scattering water over a light bottom at two depths.
+    let down = view(Vec3::new(0.0, 10.0, 3.0), Vec3::ZERO)?;
+    let mut over = |depth: f32| -> Result<[u8; 4]> {
+        let bottom = quad(
+            &r.gpu,
+            [
+                Vec3::new(-30.0, -depth, 30.0),
+                Vec3::new(30.0, -depth, 30.0),
+                Vec3::new(30.0, -depth, -30.0),
+                Vec3::new(-30.0, -depth, -30.0),
+            ],
+        )?;
+        let meshes = [unlit("bottom", &bottom, [0.8, 0.8, 0.8, 1.0])];
+        let (pixels, _) = r.render_with_lights(&down, &meshes, Some(&world), &lights(-1.0))?;
+        Ok(pixel(&pixels, SIZE[0] / 2, SIZE[1] / 2))
+    };
+    let (shallow, deep) = (over(1.5)?, over(8.0)?);
+    eprintln!("bottom 1.5 m {shallow:?}, 8 m {deep:?}");
+    assert!(
+        luminance(deep) < luminance(shallow) - 0.1,
+        "{shallow:?} {deep:?}"
+    );
+    let lost = |c: usize| linear(shallow[c]) - linear(deep[c]);
+    assert!(lost(0) > lost(2) + 0.1, "{shallow:?} {deep:?}");
+    Ok(())
+}
+
+/// Refraction shifts opaque geometry below a tilted surface: the edge of a white floor on the
+/// left half of the view appears further right than through the same water without it.
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn refraction_shifts_geometry_below_the_surface() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let v = view(Vec3::new(0.0, 15.0, 1.0), Vec3::ZERO)?;
+    let floor = quad(
+        &r.gpu,
+        [
+            Vec3::new(-30.0, -8.0, 30.0),
+            Vec3::new(0.0, -8.0, 30.0),
+            Vec3::new(0.0, -8.0, -30.0),
+            Vec3::new(-30.0, -8.0, -30.0),
+        ],
+    )?;
+    let meshes = [unlit("floor", &floor, [1.0, 1.0, 1.0, 1.0])];
+    // Clear, foamless water tilted 20 degrees about Z.
+    let tilted = |refraction: f32| {
+        let mut water = surface(lake(12.0), Waves::Flat, 0.0);
+        water.optics.absorption = [0.0; 3];
+        water.optics.foam_intensity = 0.0;
+        water.optics.refraction = refraction;
+        let mut world = world_with(water, 12.0, 32);
+        world.resource_mut::<WaterRenderSet>().items[0].world_from_local =
+            Mat4::from_rotation_z(20f32.to_radians()).to_cols_array_2d();
+        world
+    };
+    // The first dark column right of the floor in the middle row.
+    let mut edge = |refraction: f32| -> Result<u32> {
+        let (pixels, _) = r.render(&v, &meshes, Some(&tilted(refraction)))?;
+        let row = SIZE[1] / 2;
+        assert!(luminance(pixel(&pixels, SIZE[0] / 2 - 20, row)) > 0.3);
+        Ok((SIZE[0] / 2 - 20..SIZE[0])
+            .find(|&x| luminance(pixel(&pixels, x, row)) < 0.3)
+            .unwrap_or(SIZE[0]))
+    };
+    let (straight, refracted) = (edge(0.0)?, edge(1.0)?);
+    eprintln!("floor edge column {straight} -> {refracted}");
+    assert!(straight.abs_diff(SIZE[0] / 2) <= 2, "{straight}");
+    // Column offset: sin(20 degrees) * refraction * 0.05 of the width, about 3 pixels.
+    assert!(refracted >= straight + 2, "{straight} -> {refracted}");
+    Ok(())
+}
+
+/// The surface an exclusion volume removes casts no shadow: under it the floor is as lit as
+/// without water, and beside it the water still shadows the floor.
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn cast_shadows_leave_no_shadow_inside_an_exclusion_volume() -> Result<()> {
+    let mut r = Renderer::new()?;
+    // A lit receiver: `quad` has no normals.
+    let corner = |x: f32, z: f32| EngineVertex {
+        position: [x, 0.0, z],
+        uv: [0.0; 2],
+        color: [1.0; 4],
+        normal: Vec3::Y.to_array(),
+    };
+    let floor = GpuMesh::from_engine_vertices(
+        &r.gpu.device,
+        "exclusion shadow receiver",
+        &[
+            corner(-20.0, -20.0),
+            corner(-20.0, 20.0),
+            corner(20.0, 20.0),
+            corner(20.0, -20.0),
+        ],
+        &[0, 1, 2, 0, 2, 3],
+    )?;
+    let meshes = [SceneMesh {
+        params: MaterialParams::default(),
+        ..unlit("floor", &floor, [1.0; 4])
+    }];
+    let light = LightList {
+        lights: vec![
+            Light::directional(Vec3::new(-1.0, -1.0, 0.0).normalize(), Vec3::ONE, 1.0)
+                .with_shadow(ShadowSettings::default()),
+        ],
+    };
+    // Looking from the side the light comes from the other way, past the lake's edge.
+    let v = view(Vec3::new(-20.0, 20.0, 0.0), Vec3::new(-5.0, 0.0, 0.0))?;
+    // A flat lake 5 m up, without water on its -Z half.
+    let mut world = with_effects(
+        world_with(surface(lake(4.0), Waves::Flat, 0.0), 4.0, 64),
+        WaterEffects {
+            exclusions: vec![ExclusionBox {
+                box_from_water: Mat4::from_translation(Vec3::new(0.0, 0.0, 4.0)),
+                half_extent: Vec3::new(5.0, 1.0, 4.0),
+            }],
+            ..Default::default()
+        },
+    );
+    {
+        let mut set = world.resource_mut::<WaterRenderSet>();
+        set.items[0].world_from_local =
+            Mat4::from_translation(Vec3::new(0.0, 5.0, 0.0)).to_cols_array_2d();
+        set.items[0].cast_shadows = true;
+    }
+    let (bare, _) = r.render_with_lights(&v, &meshes, None, &light)?;
+    let (cast, _) = r.render_with_lights(&v, &meshes, Some(&world), &light)?;
+    for x in [-7.0, -5.0, -3.0] {
+        let lit = |pixels: &[u8], z: f32| {
+            let (column, row) = pixel_of(&v, Vec3::new(x, 0.0, z));
+            luminance(pixel(pixels, column, row))
+        };
+        let (dry, wet) = (lit(&bare, -2.0), lit(&cast, -2.0));
+        assert!(dry > 0.02 && (dry - wet).abs() < 0.01, "x {x}: {dry} {wet}");
+        let (dry, wet) = (lit(&bare, 2.0), lit(&cast, 2.0));
+        assert!(
+            wet < dry * 0.8,
+            "no shadow beside the volume, x {x}: {dry} {wet}"
+        );
+    }
     Ok(())
 }
 
