@@ -440,6 +440,27 @@ where this is faster has not been measured.
 A blended fragment or water fragment behind the clouds costs a full march, water up to two;
 overlapping blended surfaces each pay it.
 
+## Choosing the resolution from measurements
+
+`downscale` defaults to 1. It changes only after the pass time and the image difference of
+the three resolutions are recorded here.
+
+```sh
+cargo run --release -p engine-render-pipeline --example prf_cloud_quality
+```
+
+The command renders two fixed scenes at 3840 x 2160 (a cloudy sky, and the same behind dark
+pillars) with `downscale` 1, 2 and 4, each with a still and a moving camera, after 16 frames
+of warm-up. It prints one JSON object per line: `pass_ms`, the median GPU time of the
+`engine.clouds` passes over 32 frames, and `mean_difference` and `max_difference`, the
+absolute difference of the last frame's linear HDR luminance from the full resolution frame at
+the same camera. `--width`, `--height` and `--frames` change the run. The time lies between
+two timestamps written around the pass; an adapter without `TIMESTAMP_QUERY` reports
+`null`. The graphics test `cloud_quality_command_reports_pass_time_and_difference_for_every_downscale`
+runs the same code at 320 x 180.
+
+No measurement at 3840 x 2160 has been recorded yet, so the default is unchanged.
+
 ## Limits (honest list)
 
 - **Curvature** bends the layer, not the scene: the ground of a game world stays flat,

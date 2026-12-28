@@ -19,6 +19,7 @@ use crate::visibility::{HiZIndirect, VisibilityReport};
 use engine_render_hiz::{HiZKernel, HiZView};
 use engine_render_wgpu::GpuContext;
 use std::collections::HashMap;
+use std::sync::Mutex;
 
 mod host;
 mod presentation;
@@ -155,6 +156,191 @@ impl ViewState {
     }
 }
 
+/// Run `job` on every item, on several threads when there is more than one item, and
+/// return the results in the order of the items. A panic of a job is passed on.
+fn concurrently<I: Send, T: Send>(items: Vec<I>, job: impl Fn(I) -> T + Sync) -> Vec<T> {
+    if items.len() < 2 {
+        return items.into_iter().map(job).collect();
+    }
+    // At least two, so that a machine with one core still overlaps the waits.
+    let workers = std::thread::available_parallelism()
+        .map_or(2, std::num::NonZero::get)
+        .clamp(2, items.len());
+    let queue = Mutex::new(items.into_iter().enumerate());
+    let next = || {
+        queue
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .next()
+    };
+    let mut done: Vec<(usize, T)> = std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..workers)
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut done = Vec::new();
+                    while let Some((index, item)) = next() {
+                        done.push((index, job(item)));
+                    }
+                    done
+                })
+            })
+            .collect();
+        handles.into_iter().flat_map(joined).collect()
+    });
+    done.sort_unstable_by_key(|(index, _)| *index);
+    done.into_iter().map(|(_, result)| result).collect()
+}
+
+/// The result of a scoped thread; its panic continues on this one.
+fn joined<T>(handle: std::thread::ScopedJoinHandle<'_, T>) -> T {
+    handle
+        .join()
+        .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+}
+
+/// Create one device object for each item, each on its own thread. wgpu keeps error
+/// scopes per thread, so each has its own and no error reaches the scope of another.
+pub(crate) fn create_concurrently<I: Send, T: Send, const N: usize>(
+    device: &wgpu::Device,
+    items: [I; N],
+    create: impl Fn(&wgpu::Device, I) -> T + Sync,
+) -> [Result<T>; N] {
+    let create = &create;
+    std::thread::scope(|scope| {
+        items
+            .map(|item| scope.spawn(move || crate::scoped(device, || Ok(create(device, item)))))
+            .map(joined)
+    })
+}
+
+impl FeatureSetup<'_> {
+    /// Create the pipelines of a feature on one thread each, so that the shader compiler
+    /// works on all of them at once. A rejected one is the `Err` in its place: errors
+    /// on those threads do not reach an error scope of the caller's thread, so every
+    /// result has to be looked at.
+    pub fn create_concurrently<I: Send, T: Send, const N: usize>(
+        &self,
+        items: [I; N],
+        create: impl Fn(&wgpu::Device, I) -> T + Sync,
+    ) -> [Result<T>; N] {
+        create_concurrently(&self.gpu.device, items, create)
+    }
+}
+
+/// Move the implementations that `from` holds into their places in `into`.
+fn adopt(into: &mut FeatureRegistry, from: FeatureRegistry) {
+    for registered in from.features {
+        if registered.prepared
+            && let Some(slot) = into
+                .features
+                .iter_mut()
+                .find(|r| r.descriptor.name == registered.descriptor.name)
+        {
+            *slot = registered;
+        }
+    }
+}
+
+/// The built-in passes of a new pipeline.
+struct BuiltIns {
+    mesh: MeshRenderer,
+    hiz: Option<(HiZKernel, HiZIndirect)>,
+    output: OutputPass,
+    composite_copy: OutputPass,
+    upscale: UpscalePass,
+    ssr: SsrPass,
+    particles: std::sync::Arc<crate::particles::ParticleShared>,
+    lighting: LightingRenderer,
+}
+
+impl BuiltIns {
+    /// Create the built-in passes and put the built-in features into `registry`. Each
+    /// compiles its shaders on a thread of its own, because DX12's compiler takes seconds
+    /// per pipeline. A thread has its own error scopes, so a rejected shader is still
+    /// reported against the part that owns it. `started` is called on each thread.
+    fn new(
+        setup: &FeatureSetup<'_>,
+        registry: &mut FeatureRegistry,
+        post: &std::sync::Arc<crate::post::PostShared>,
+        decals: &std::sync::Arc<crate::decals::DecalShared>,
+        started: &(dyn Fn() + Sync),
+    ) -> Result<Self> {
+        let (gpu, layouts) = (setup.gpu, setup.layouts);
+        let device = &gpu.device;
+        std::thread::scope(|scope| {
+            let mesh = spawn(scope, started, || {
+                MeshRenderer::new(gpu, layouts).context("creating the built-in mesh path")
+            });
+            let hiz = spawn(scope, started, || -> Option<(HiZKernel, HiZIndirect)> {
+                let kernel = HiZKernel::new(gpu).ok()?;
+                Some((kernel, HiZIndirect::new(gpu).ok()?))
+            });
+            let output = spawn(scope, started, || OutputPass::new(device));
+            let composite_copy = spawn(scope, started, || OutputPass::new(device));
+            let upscale = spawn(scope, started, || UpscalePass::new(device));
+            let ssr = spawn(scope, started, || {
+                SsrPass::new(device, &layouts.view)
+                    .context("creating the screen-space reflection pass")
+            });
+            let post_part = spawn(scope, started, || {
+                installed(|own| crate::post::install(own, setup, post.clone()))
+                    .context("creating the post-processing stack")
+            });
+            let decal_part = spawn(scope, started, || {
+                installed(|own| crate::decals::install(own, setup, decals.clone()))
+                    .context("creating the decal passes")
+            });
+            let particles = spawn(scope, started, || {
+                crate::scoped(device, || crate::particles::ParticleShared::new(setup))
+                    .context("creating the particle passes")
+            });
+            let lighting = spawn(scope, started, || {
+                LightingRenderer::new(gpu).context("creating the lighting passes")
+            });
+            // Joined in the order of creation, so that the first failure is reported.
+            let mesh = joined(mesh)?;
+            let output = joined(output)?;
+            let composite_copy = joined(composite_copy)?;
+            let upscale = joined(upscale)?;
+            let ssr = joined(ssr)?;
+            adopt(registry, joined(post_part)?);
+            adopt(registry, joined(decal_part)?);
+            let particles = std::sync::Arc::new(joined(particles)?);
+            crate::particles::install(registry, particles.clone())
+                .context("registering the particle pass")?;
+            Ok(Self {
+                mesh,
+                hiz: joined(hiz),
+                output,
+                composite_copy,
+                upscale,
+                ssr,
+                particles,
+                lighting: joined(lighting)?,
+            })
+        })
+    }
+}
+
+/// Spawn `job` on `scope`, calling `started` on its thread first.
+fn spawn<'scope, T: Send + 'scope>(
+    scope: &'scope std::thread::Scope<'scope, '_>,
+    started: &'scope (dyn Fn() + Sync),
+    job: impl FnOnce() -> T + Send + 'scope,
+) -> std::thread::ScopedJoinHandle<'scope, T> {
+    scope.spawn(move || {
+        started();
+        job()
+    })
+}
+
+/// The built-in descriptors with what `install` put into them.
+fn installed(install: impl FnOnce(&mut FeatureRegistry) -> Result<()>) -> Result<FeatureRegistry> {
+    let mut registry = builtin_registry()?;
+    install(&mut registry)?;
+    Ok(registry)
+}
+
 /// View id of the overlay-only state used for frames without a 3D view.
 const OVERLAY_ONLY: ViewId = ViewId(u64::MAX);
 
@@ -193,6 +379,9 @@ pub struct ScenePipeline {
     shadow_timing: bool,
     presentation_sequence: bool,
     presentation_sequence_features: Vec<usize>,
+    /// The threads that created the built-in pipelines, for tests.
+    #[cfg(test)]
+    start_threads: std::collections::HashSet<std::thread::ThreadId>,
 }
 
 impl ScenePipeline {
@@ -205,54 +394,37 @@ impl ScenePipeline {
     pub fn new(gpu: GpuContext) -> Result<Self> {
         let device = &gpu.device;
         let layouts = layouts(device);
-        let mesh = MeshRenderer::new(&gpu, &layouts).context("creating the built-in mesh path")?;
-        let hiz = HiZKernel::new(&gpu).ok().and_then(|kernel| {
-            HiZIndirect::new(&gpu)
-                .ok()
-                .map(|indirect| (kernel, indirect))
-        });
-        let output = OutputPass::new(device)?;
-        let composite_copy = OutputPass::new(device)?;
-        let upscale = UpscalePass::new(device)?;
-        let ssr = SsrPass::new(device, &layouts.view)
-            .context("creating the screen-space reflection pass")?;
         let mut registry = builtin_registry()?;
         let composer = ShaderComposer::new();
         let post = std::sync::Arc::new(crate::post::PostShared::default());
-        crate::post::install(
-            &mut registry,
-            &FeatureSetup {
-                gpu: &gpu,
-                layouts: &layouts,
-                composer: &composer,
-            },
-            post.clone(),
-        )
-        .context("creating the post-processing stack")?;
         let decals = std::sync::Arc::new(crate::decals::DecalShared::default());
-        crate::decals::install(
-            &mut registry,
-            &FeatureSetup {
-                gpu: &gpu,
-                layouts: &layouts,
-                composer: &composer,
-            },
-            decals.clone(),
-        )
-        .context("creating the decal passes")?;
-        let particles = std::sync::Arc::new(
-            crate::scoped(&gpu.device, || {
-                crate::particles::ParticleShared::new(&FeatureSetup {
-                    gpu: &gpu,
-                    layouts: &layouts,
-                    composer: &composer,
-                })
-            })
-            .context("creating the particle passes")?,
-        );
-        crate::particles::install(&mut registry, particles.clone())
-            .context("registering the particle pass")?;
-        let lighting = LightingRenderer::new(&gpu).context("creating the lighting passes")?;
+        #[cfg(test)]
+        let start_threads = Mutex::new(std::collections::HashSet::new());
+        let record_thread = || {
+            #[cfg(test)]
+            if let Ok(mut threads) = start_threads.lock() {
+                threads.insert(std::thread::current().id());
+            }
+        };
+        let setup = FeatureSetup {
+            gpu: &gpu,
+            layouts: &layouts,
+            composer: &composer,
+        };
+        let BuiltIns {
+            mesh,
+            hiz,
+            output,
+            composite_copy,
+            upscale,
+            ssr,
+            particles,
+            lighting,
+        } = BuiltIns::new(&setup, &mut registry, &post, &decals, &record_thread)?;
+        #[cfg(test)]
+        let start_threads = start_threads
+            .into_inner()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let shadow_alignment = device.limits().min_uniform_buffer_offset_alignment.max(16);
         Ok(Self {
             gpu,
@@ -278,6 +450,8 @@ impl ScenePipeline {
             shadow_timing: false,
             presentation_sequence: false,
             presentation_sequence_features: Vec::new(),
+            #[cfg(test)]
+            start_threads,
         })
     }
 
@@ -355,6 +529,8 @@ impl ScenePipeline {
     }
 
     /// Prepare every feature of `features` on this device, then add them.
+    /// Several features are prepared at the same time on several threads, so a
+    /// `prepare` must not depend on the `prepare` of another one having run.
     /// Fails without changes on a preparation error or a name conflict.
     /// During presentation, scene-only features may still be appended (for
     /// example lazy RT prepasses). Existing participant indices remain stable;
@@ -379,14 +555,29 @@ impl ScenePipeline {
             layouts: &self.layouts,
             composer: &self.composer,
         };
-        for registered in &mut features.features {
-            if let FeatureBody::Owned(feature) = &mut registered.body {
-                let name = registered.descriptor.name.clone();
-                crate::scoped(&self.gpu.device, || Ok(feature.prepare(&setup)?))
-                    .with_context(|| format!("preparing render feature {name}"))?;
-                registered.prepared = true;
-            }
-        }
+        let owned: Vec<_> = features
+            .features
+            .iter_mut()
+            .filter_map(|registered| match &mut registered.body {
+                FeatureBody::Owned(feature) => Some((
+                    &registered.descriptor.name,
+                    &mut registered.prepared,
+                    feature,
+                )),
+                _ => None,
+            })
+            .collect();
+        let device = &self.gpu.device;
+        // Features prepare at the same time, each in the error scopes of its thread.
+        // The first failure in registration order is the one reported.
+        concurrently(owned, |(name, prepared, feature)| -> Result<()> {
+            crate::scoped(device, || Ok(feature.prepare(&setup)?))
+                .with_context(|| format!("preparing render feature {name}"))?;
+            *prepared = true;
+            Ok(())
+        })
+        .into_iter()
+        .collect::<Result<()>>()?;
         self.registry.absorb(features)
     }
 
@@ -674,5 +865,136 @@ impl ScenePipeline {
         host: &mut dyn HostStages,
     ) -> Result<ViewReport> {
         self.render_view_with_visibility(frame, target, host, None)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::context::FeatureContext;
+    use crate::error::BoxResult;
+    use crate::feature::FeatureDescriptor;
+    use std::sync::{Arc, Condvar};
+    use std::time::Duration;
+
+    #[test]
+    fn jobs_run_at_the_same_time_and_keep_their_order() {
+        let here = std::thread::current().id();
+        let met = Meeting::default();
+        let results = concurrently(vec![1, 2], |value| (value, met.both(), thread_id()));
+        assert_eq!(results.len(), 2);
+        assert_eq!((results[0].0, results[1].0), (1, 2));
+        assert!(results[0].1 && results[1].1, "the jobs did not overlap");
+        assert_ne!(results[0].2, results[1].2);
+        assert_eq!(
+            concurrently(vec![7], |value| (value, thread_id())),
+            [(7, here)]
+        );
+    }
+
+    fn thread_id() -> std::thread::ThreadId {
+        std::thread::current().id()
+    }
+
+    /// Where two jobs wait for each other; one that runs alone gives up.
+    #[derive(Clone, Default)]
+    struct Meeting(Arc<(Mutex<u32>, Condvar)>);
+
+    impl Meeting {
+        fn both(&self) -> bool {
+            let (count, arrived) = &*self.0;
+            let mut count = count.lock().unwrap();
+            *count += 1;
+            arrived.notify_all();
+            let (count, _) = arrived
+                .wait_timeout_while(count, Duration::from_secs(30), |count| *count < 2)
+                .unwrap();
+            *count >= 2
+        }
+    }
+
+    /// A feature whose `prepare` waits for the other one, then creates `shader`.
+    struct Probe {
+        name: &'static str,
+        shader: &'static str,
+        met: Meeting,
+    }
+
+    impl PipelineFeature for Probe {
+        fn descriptor(&self) -> FeatureDescriptor {
+            FeatureDescriptor::new(self.name, Stage::Prepare)
+        }
+
+        fn prepare(&mut self, setup: &FeatureSetup<'_>) -> BoxResult<()> {
+            if !self.met.both() {
+                return Err("prepared alone".into());
+            }
+            setup
+                .gpu
+                .device
+                .create_shader_module(wgpu::ShaderModuleDescriptor {
+                    label: Some(self.name),
+                    source: wgpu::ShaderSource::Wgsl(self.shader.into()),
+                });
+            Ok(())
+        }
+
+        fn encode(&mut self, _ctx: &mut FeatureContext<'_>) -> BoxResult<()> {
+            Ok(())
+        }
+    }
+
+    fn probes(first: &'static str, second: &'static str) -> FeatureRegistry {
+        let met = Meeting::default();
+        let mut registry = FeatureRegistry::default();
+        for (name, shader) in [("test.first", first), ("test.second", second)] {
+            registry
+                .register(Probe {
+                    name,
+                    shader,
+                    met: met.clone(),
+                })
+                .unwrap();
+        }
+        registry
+    }
+
+    #[test]
+    #[ignore = "needs a graphics card"]
+    fn built_in_pipelines_are_created_on_several_threads_at_start() {
+        let gpu = pollster::block_on(GpuContext::headless()).unwrap();
+        let pipeline = ScenePipeline::new(gpu).unwrap();
+        assert!(
+            pipeline.start_threads.len() > 1,
+            "{:?}",
+            pipeline.start_threads
+        );
+        assert!(!pipeline.start_threads.contains(&thread_id()));
+        pipeline.gpu().check_errors().unwrap();
+    }
+
+    #[test]
+    #[ignore = "needs a graphics card"]
+    fn features_prepare_together_and_a_rejected_shader_names_its_own_feature() {
+        const GOOD: &str = "@compute @workgroup_size(1) fn main() {}";
+        const BAD: &str = "fn broken( {";
+        let gpu = pollster::block_on(GpuContext::headless()).unwrap();
+        let mut pipeline = ScenePipeline::new(gpu).unwrap();
+        for (first, second, rejected, accepted) in [
+            (BAD, GOOD, "test.first", "test.second"),
+            (GOOD, BAD, "test.second", "test.first"),
+        ] {
+            let error = pipeline.add_features(probes(first, second)).unwrap_err();
+            let error = format!("{error:#}");
+            assert!(
+                error.contains(&format!("preparing render feature {rejected}")),
+                "{error}"
+            );
+            assert!(!error.contains(accepted), "{error}");
+            assert!(!error.contains("prepared alone"), "{error}");
+        }
+        // Nothing was added, and no error escaped the threads' scopes.
+        pipeline.add_features(probes(GOOD, GOOD)).unwrap();
+        pipeline.gpu().check_errors().unwrap();
     }
 }

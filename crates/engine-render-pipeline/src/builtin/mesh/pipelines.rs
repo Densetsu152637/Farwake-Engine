@@ -4,6 +4,7 @@
 use super::{MeshRenderer, PassPipelines, Program, ProgramVariant};
 use crate::context::PipelineLayouts;
 use crate::error::{Context, Result, ensure};
+use crate::pipeline::create_concurrently;
 use crate::resources::{ENGINE_UV2_LAYOUT, ENGINE_VERTEX_LAYOUT, GpuTexture};
 use crate::scoped;
 use crate::shader::{
@@ -340,40 +341,97 @@ fn program_source(
     }
 }
 
-/// The opaque and transparent pipelines of a composed material program.
+/// The opaque and transparent pipelines of a composed material program, created at the
+/// same time.
 fn material_pipelines(
     device: &wgpu::Device,
     layout: &wgpu::PipelineLayout,
     composed: &str,
     uv2: bool,
 ) -> Result<(wgpu::RenderPipeline, wgpu::RenderPipeline)> {
+    let compile = || -> Result<_> {
+        let module = scoped(device, || Ok(module(device, "engine material", composed)))?;
+        let [opaque, transparent] = create_concurrently(
+            device,
+            [
+                ("engine opaque material", None, true),
+                (
+                    "engine transparent material",
+                    Some(wgpu::BlendState::ALPHA_BLENDING),
+                    false,
+                ),
+            ],
+            |device, (label, blend, depth_write)| {
+                mesh_pipeline(
+                    device,
+                    MeshPipeline {
+                        label,
+                        layout,
+                        module: &module,
+                        target: Some((HDR_FORMAT, blend)),
+                        depth_write,
+                        masked: false,
+                        uv2,
+                        entry: "vs_main",
+                    },
+                )
+            },
+        );
+        Ok((opaque?, transparent?))
+    };
+    compile().context("creating the material pipeline")
+}
+
+/// The pipeline layouts of the shadow and prepass pipelines.
+fn pass_layouts(
+    device: &wgpu::Device,
+    layouts: &PipelineLayouts,
+    shadow_layout: &wgpu::BindGroupLayout,
+    coverage: &wgpu::BindGroupLayout,
+) -> (wgpu::PipelineLayout, wgpu::PipelineLayout) {
+    let shadow = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some("engine shadow layout"),
+        bind_group_layouts: &[
+            Some(&layouts.view),
+            Some(shadow_layout),
+            Some(coverage),
+            Some(&layouts.instances),
+        ],
+        immediate_size: 0,
+    });
+    let prepass = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+        label: Some("engine prepass layout"),
+        bind_group_layouts: &[
+            Some(&layouts.view),
+            None,
+            Some(coverage),
+            Some(&layouts.instances),
+        ],
+        immediate_size: 0,
+    });
+    (shadow, prepass)
+}
+
+/// The shadow, motion, normals, occluder-depth and diagnostic modules.
+fn pass_modules(device: &wgpu::Device) -> Result<[wgpu::ShaderModule; 5]> {
+    let composer = ShaderComposer::new();
     scoped(device, || {
-        let module = module(device, "engine material", composed);
-        let pipeline = |label, blend, depth_write| {
-            mesh_pipeline(
+        Ok([
+            module(device, "engine shadow", &composer.compose(SHADOW_WGSL)?),
+            module(device, "engine motion", &composer.compose(MOTION_WGSL)?),
+            module(device, "engine normals", &composer.compose(NORMALS_WGSL)?),
+            module(
                 device,
-                MeshPipeline {
-                    label,
-                    layout,
-                    module: &module,
-                    target: Some((HDR_FORMAT, blend)),
-                    depth_write,
-                    masked: false,
-                    uv2,
-                    entry: "vs_main",
-                },
-            )
-        };
-        Ok((
-            pipeline("engine opaque material", None, true),
-            pipeline(
-                "engine transparent material",
-                Some(wgpu::BlendState::ALPHA_BLENDING),
-                false,
+                "engine hiz depth",
+                &composer.compose(include_str!("../../wgsl/hiz_depth.wgsl"))?,
             ),
-        ))
+            module(
+                device,
+                "engine hiz diagnostic",
+                &composer.compose(include_str!("../../wgsl/hiz_diagnostic.wgsl"))?,
+            ),
+        ])
     })
-    .context("creating the material pipeline")
 }
 
 pub(super) fn pass_pipelines(
@@ -386,86 +444,82 @@ pub(super) fn pass_pipelines(
     // Keep group 2 present in both variants. Dropping it invalidates the
     // Vulkan descriptor set at group 3 even when the instance data is unchanged.
     let masked = solid_depth.is_some();
-    let composer = ShaderComposer::new();
-    let shadow_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-        label: Some("engine shadow layout"),
-        bind_group_layouts: &[
-            Some(&layouts.view),
-            Some(shadow_layout),
-            Some(coverage),
-            Some(&layouts.instances),
-        ],
-        immediate_size: 0,
-    });
-    let prepass_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-        label: Some("engine prepass layout"),
-        bind_group_layouts: &[
-            Some(&layouts.view),
-            None,
-            Some(coverage),
-            Some(&layouts.instances),
-        ],
-        immediate_size: 0,
-    });
-    scoped(device, || {
-        let shadow_module = module(device, "engine shadow", &composer.compose(SHADOW_WGSL)?);
-        let motion_module = module(device, "engine motion", &composer.compose(MOTION_WGSL)?);
-        let normals_module = module(device, "engine normals", &composer.compose(NORMALS_WGSL)?);
-        let occluder_module = module(
+    let (shadow_pipeline_layout, prepass_layout) =
+        pass_layouts(device, layouts, shadow_layout, coverage);
+    let modules = pass_modules(device)?;
+    let [
+        shadow_module,
+        motion_module,
+        normals_module,
+        occluder_module,
+        diagnostic_module,
+    ] = &modules;
+    let prepass = |label, module, target| MeshPipeline {
+        label,
+        layout: &prepass_layout,
+        module,
+        target,
+        depth_write: true,
+        masked,
+        uv2: false,
+        entry: "vs_main",
+    };
+    let motion = |entry| {
+        mesh_pipeline(
             device,
-            "engine hiz depth",
-            &composer.compose(include_str!("../../wgsl/hiz_depth.wgsl"))?,
-        );
-        let diagnostic_module = module(
-            device,
-            "engine hiz diagnostic",
-            &composer.compose(include_str!("../../wgsl/hiz_diagnostic.wgsl"))?,
-        );
-        let prepass = |label, module, target| MeshPipeline {
-            label,
-            layout: &prepass_layout,
-            module,
-            target,
-            depth_write: true,
-            masked,
-            uv2: false,
-            entry: "vs_main",
-        };
-        let motion = |entry| {
+            MeshPipeline {
+                entry,
+                ..prepass("engine motion", motion_module, Some((MOTION_FORMAT, None)))
+            },
+        )
+    };
+    let jobs: [&(dyn Fn() -> wgpu::RenderPipeline + Sync); 7] = [
+        &|| {
             mesh_pipeline(
-                device,
-                MeshPipeline {
-                    entry,
-                    ..prepass("engine motion", &motion_module, Some((MOTION_FORMAT, None)))
-                },
-            )
-        };
-        Ok(PassPipelines {
-            shadow: mesh_pipeline(
                 device,
                 MeshPipeline {
                     layout: &shadow_pipeline_layout,
                     entry: if masked { "vs_masked" } else { "vs_main" },
-                    ..prepass("engine shadow", &shadow_module, None)
+                    ..prepass("engine shadow", shadow_module, None)
                 },
-            ),
-            motion: motion("vs_main"),
-            deformed: motion("vs_deformed"),
-            reset_motion: motion("vs_reset"),
-            normals: mesh_pipeline(
+            )
+        },
+        &|| motion("vs_main"),
+        &|| motion("vs_deformed"),
+        &|| motion("vs_reset"),
+        &|| {
+            mesh_pipeline(
                 device,
                 prepass(
                     "engine normals",
-                    &normals_module,
+                    normals_module,
                     Some((NORMALS_FORMAT, None)),
                 ),
-            ),
-            occluder_depth: match solid_depth {
-                Some(solid) => solid.clone(),
-                None => mesh_pipeline(device, prepass("engine hiz depth", &occluder_module, None)),
-            },
-            diagnostic: diagnostic_pipeline(device, &prepass_layout, &diagnostic_module, masked),
-        })
+            )
+        },
+        &|| match solid_depth {
+            Some(solid) => solid.clone(),
+            None => mesh_pipeline(device, prepass("engine hiz depth", occluder_module, None)),
+        },
+        &|| diagnostic_pipeline(device, &prepass_layout, diagnostic_module, masked),
+    ];
+    let [
+        shadow,
+        motion,
+        deformed,
+        reset_motion,
+        normals,
+        occluder_depth,
+        diagnostic,
+    ] = create_concurrently(device, jobs, |_, create| create());
+    Ok(PassPipelines {
+        shadow: shadow?,
+        motion: motion?,
+        deformed: deformed?,
+        reset_motion: reset_motion?,
+        normals: normals?,
+        occluder_depth: occluder_depth?,
+        diagnostic: diagnostic?,
     })
 }
 

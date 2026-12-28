@@ -130,7 +130,8 @@ impl GpuContext {
     /// and may return more with them; it must not configure the surface.
     ///
     /// Without DX12 among the backends, or without [`crate::DXC_FILE`] beside the
-    /// running executable, `open` runs once. With the library, `open` first gets an
+    /// running executable and without the `ENGINE_DXC_PATH` opt-in of a program that is
+    /// not a package, `open` runs once. With the library, `open` first gets an
     /// instance that uses DXC. When that fails, or when DXC hides an adapter that wgpu
     /// could have chosen with FXC, everything `open` returned is dropped and it runs
     /// again on an instance that uses FXC. So the adapter is the one FXC gives, and a

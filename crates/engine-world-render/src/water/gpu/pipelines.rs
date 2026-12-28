@@ -178,6 +178,10 @@ fn underwater_pipeline(
     })
 }
 
+/// One of the three pipeline constructors above.
+type PipelineOf =
+    fn(&wgpu::Device, &wgpu::PipelineLayout, &wgpu::ShaderModule) -> wgpu::RenderPipeline;
+
 fn shadow_index_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
         label: Some("world.water shadow index"),
@@ -297,7 +301,6 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         bind_group_layouts: &[Some(&setup.layouts.view), Some(&layout)],
         immediate_size: 0,
     });
-    let water = water_pipeline(device, &water_layout, &water_module);
     let shadow_index_layout = shadow_index_layout(device);
     let shadow_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some("world.water.shadow"),
@@ -308,7 +311,6 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         ],
         immediate_size: 0,
     });
-    let shadow = shadow_pipeline(device, &shadow_pipeline_layout, &water_module);
     let (shadow_indices, shadow_index_stride, shadow_index_buffer) =
         shadow_indices(setup, &shadow_index_layout);
     let fog_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
@@ -316,7 +318,22 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         bind_group_layouts: &[Some(&setup.layouts.view), Some(&fog_layout)],
         immediate_size: 0,
     });
-    let underwater = underwater_pipeline(device, &fog_pipeline_layout, &fog_module);
+    let [water, shadow, underwater] = setup.create_concurrently(
+        [
+            (water_pipeline as PipelineOf, &water_layout, &water_module),
+            (
+                shadow_pipeline as PipelineOf,
+                &shadow_pipeline_layout,
+                &water_module,
+            ),
+            (
+                underwater_pipeline as PipelineOf,
+                &fog_pipeline_layout,
+                &fog_module,
+            ),
+        ],
+        |device, (create, layout, module)| create(device, layout, module),
+    );
     let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
         label: Some("world.water"),
         mag_filter: wgpu::FilterMode::Linear,
@@ -333,12 +350,12 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
     Ok(Prepared {
         layout,
         fog_layout,
-        water,
-        shadow,
+        water: water?,
+        shadow: shadow?,
         shadow_indices,
         shadow_index_stride,
         _shadow_index_buffer: shadow_index_buffer,
-        underwater,
+        underwater: underwater?,
         sampler,
         blank_rgba: blanks.rgba,
         blank_rg: blanks.rg,
