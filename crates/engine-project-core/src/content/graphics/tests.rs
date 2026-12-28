@@ -373,8 +373,10 @@ fn failed_refresh_retires_the_previous_mips_on_the_same_texture() {
                 // Same pixels, a different encoded source digest.
                 let pixels = source
                     .pixels
-                    .chunks_exact(4)
-                    .map(|p| format!("{} {} {} ", p[0], p[1], p[2]))
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .map(|[r, g, b, _]| format!("{r} {g} {b} "))
                     .collect::<String>();
                 fs::write(&path, format!("P3 64 64 255 {pixels}")).unwrap();
                 assert_eq!(load_texture(&path).unwrap(), *source);

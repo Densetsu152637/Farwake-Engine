@@ -390,15 +390,11 @@ fn step_inner(world: &mut World, state: &mut Perceptions, dt: f32) -> Result<()>
     gather_damages(world, state, &mut input);
     state.noises = input.noises.len();
 
-    let mask = if state.settings.occlusion_layers.is_empty() {
+    let layers = &state.settings.occlusion_layers;
+    let mask = if layers.is_empty() {
         u32::MAX
     } else {
-        let names: Vec<&str> = state
-            .settings
-            .occlusion_layers
-            .iter()
-            .map(String::as_str)
-            .collect();
+        let names: Vec<&str> = layers.iter().map(String::as_str).collect();
         crate::simulation::physics::layer_mask(world, &names).map_err(|e| {
             Error::new(
                 "perception.occlusion.layers",
