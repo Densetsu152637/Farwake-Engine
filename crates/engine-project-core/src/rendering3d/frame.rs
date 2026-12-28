@@ -150,6 +150,8 @@ pub struct MeshDrawOptions3D {
     pub policy: engine_mesh_lod::ScreenSizeLods,
     /// Whether the draw is requested as a trusted-depth occluder.
     pub occluder: bool,
+    /// The authored `MeshLods` shadow bias; 0 keeps shadows at level zero.
+    pub shadow_bias: u32,
 }
 /// Attach to an opaque mesh entity to track presented vertex motion.
 #[derive(bevy_ecs::prelude::Component, Clone, Debug, Default)]
