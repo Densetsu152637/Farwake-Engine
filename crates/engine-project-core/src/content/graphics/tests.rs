@@ -162,7 +162,7 @@ fn block_fixture() -> (tempfile::TempDir, Project) {
         r#"{"schema":1,"name":"blocks","startup_scene":"scene.json","assets":[
             {"id":"colour","path":"colour.png","kind":"texture"},
             {"id":"normal","path":"normal.png","kind":"texture"},
-            {"id":"shared","path":"colour.png","kind":"texture"}
+            {"id":"shared","path":"shared.png","kind":"texture"}
         ]}"#,
     )
     .unwrap();
@@ -171,6 +171,7 @@ fn block_fixture() -> (tempfile::TempDir, Project) {
     })
     .save(root.join("colour.png"))
     .unwrap();
+    fs::copy(root.join("colour.png"), root.join("shared.png")).unwrap();
     image::RgbaImage::from_fn(64, 64, |x, y| {
         let n = [(x as f32 * 0.2).sin() * 0.3, (y as f32 * 0.2).cos() * 0.3];
         let z = (1.0 - n[0] * n[0] - n[1] * n[1]).sqrt();

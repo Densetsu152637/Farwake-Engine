@@ -780,4 +780,78 @@ mod tests {
         assert!(decode_public_key("AAAA").is_err());
         assert!(decode_public_key("not base64!").is_err());
     }
+
+    /// Every transport of the reference server names the address of an admitted peer, which the
+    /// per-address sign-in limit counts by.
+    #[test]
+    fn each_server_transport_reports_the_address_of_an_admitted_peer() {
+        use engine_net_quic::{QuicClient, QuicClientConfig, QuicClientSecurity};
+        use engine_network::{CertificateDer, Client, ClientConfig, ClientSecurity, PrivateKeyDer};
+        use std::time::Instant;
+
+        let identity = |name: &str| {
+            let rcgen::CertifiedKey { cert, signing_key } =
+                rcgen::generate_simple_self_signed(vec![name.into()]).unwrap();
+            let key = PrivateKeyDer::Pkcs8(signing_key.serialize_der().into());
+            (CertificateDer::from(cert.der().to_vec()), key)
+        };
+        let (server_cert, server_key) = identity("localhost");
+        let (client_cert, client_key) = identity("player");
+        let loopback = SocketAddr::from(([127, 0, 0, 1], 0));
+        let check = |mut server: AnyEndpoint, client: &mut dyn MessageEndpoint| {
+            let start = Instant::now();
+            let peer = 'connected: loop {
+                assert!(start.elapsed() < Duration::from_secs(20), "timed out");
+                client.poll(PollBudget::default()).unwrap();
+                for event in server.poll(PollBudget::default()).unwrap() {
+                    if let LinkEvent::Connected(peer) = event {
+                        break 'connected peer;
+                    }
+                }
+                std::thread::sleep(Duration::from_millis(1));
+            };
+            let address = server
+                .peer_address(peer)
+                .expect("an admitted peer's address");
+            assert_eq!(address.ip(), loopback.ip());
+            assert_eq!(server.peer_address(peer + 1), None);
+        };
+
+        let security = QuicServerSecurity::new(
+            vec![server_cert.clone()],
+            server_key.clone_key(),
+            [client_cert.clone()],
+            |_, _| true,
+        )
+        .unwrap();
+        let server = QuicServer::bind(loopback, QuicServerConfig::default(), security).unwrap();
+        let addr = server.local_addr().unwrap();
+        let security = QuicClientSecurity::new(
+            "localhost",
+            [server_cert.clone()],
+            vec![client_cert.clone()],
+            client_key.clone_key(),
+        )
+        .unwrap();
+        let mut client = QuicClient::connect(addr, QuicClientConfig::default(), security).unwrap();
+        check(AnyEndpoint::Quic(Box::new(server)), &mut client);
+
+        let security = ServerSecurity::new(
+            vec![server_cert.clone()],
+            server_key.clone_key(),
+            [client_cert.clone()],
+            |_, _| true,
+        )
+        .unwrap();
+        let config = TcpServerConfig {
+            bind_addr: loopback,
+            ..TcpServerConfig::default()
+        };
+        let server = Server::bind_secure(config, security).unwrap();
+        let addr = server.local_addr().unwrap();
+        let security =
+            ClientSecurity::new("localhost", [server_cert], vec![client_cert], client_key).unwrap();
+        let mut client = Client::connect_secure(ClientConfig::new(addr), security).unwrap();
+        check(AnyEndpoint::Tcp(Box::new(server)), &mut client);
+    }
 }

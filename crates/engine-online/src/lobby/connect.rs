@@ -4,7 +4,7 @@
 //! application can use to sleep, or to pump other endpoints of the same thread.
 use super::{
     quickjoin::{QuickJoin, QuickJoinStep},
-    regions::{Region, select_region, udp_for},
+    regions::{Region, udp_for},
 };
 use crate::{
     OnlineError,
@@ -46,7 +46,8 @@ pub enum ConnectError {
     Timeout,
     /// The session has no player host to connect to.
     NoHost,
-    /// No relay serves the session's region.
+    /// No relay serves the session's region, or several are configured and the session names
+    /// none.
     NoRelay,
     /// The caller gave no TLS configuration for this host.
     NoSecurity,
@@ -191,7 +192,8 @@ pub struct JoinOptions<'a> {
     pub code: &'a str,
     /// The relays per region.
     pub relays: &'a [Region],
-    /// Measured latencies, used when the session names no region.
+    /// Measured latencies. They do not choose the relay: the host allocates on the relay of the
+    /// session's region, which a guess from this side cannot know.
     pub latencies: &'a BTreeMap<String, u16>,
     /// QUIC settings.
     pub quic: QuicClientConfig,
@@ -220,7 +222,7 @@ fn relay_for<'a>(
     let chosen = match session.attributes.get(REGION_ATTRIBUTE) {
         Some(name) => options.relays.iter().find(|r| r.name == *name),
         None if options.relays.len() == 1 => options.relays.first(),
-        None => select_region(options.relays, options.latencies, u16::MAX),
+        None => None,
     };
     chosen.ok_or(ConnectError::NoRelay)
 }
@@ -228,7 +230,9 @@ fn relay_for<'a>(
 /// Joins the session of `options.code` and returns a connected, relayed QUIC session to its
 /// host. `security` builds the TLS configuration for that host, for example by pinning
 /// `SessionView::host_fingerprint`. The host must allocate its side of the relay channel when
-/// the member joins (see [`relay_socket`]).
+/// the member joins (see [`relay_socket`]). With more than one relay the session must carry the
+/// [`REGION_ATTRIBUTE`] attribute, set by the host (or the server), naming the relay the host
+/// allocates on; without it the call fails with [`ConnectError::NoRelay`].
 ///
 /// # Errors
 ///
@@ -325,13 +329,17 @@ mod tests {
     use crate::{
         CertificateBinding, OnlineServer, OnlineService, ServiceConfig, TokenIssuer, TokenVerifier,
         limits::OnlineLimits,
-        protocol::{Attributes, CreateSession},
+        protocol::{Attributes, CreateSession, Hosting},
         relay::relay_authorizer,
         token::{Scope, TokenRequest, VerifierConfig, fingerprint},
     };
     use engine_net_nat::{RelayLimits, RelayServer, RelayService};
     use engine_net_quic::{QuicServer, QuicServerConfig, QuicServerSecurity};
-    use engine_network::{CertificateDer, Delivery, Lane, PrivateKeyDer, SERVER_PEER};
+    use engine_net_voice::{
+        JitterConfig, RawPcmCodec, VOICE_DELIVERY, VOICE_LANE, VoiceCodec, VoiceLimits,
+        VoiceReceiver, VoiceRouter, VoiceRouting, VoiceSender,
+    };
+    use engine_network::{CertificateDer, Lane, PrivateKeyDer, SERVER_PEER};
     use rcgen::{CertifiedKey, KeyPair, generate_simple_self_signed};
     use std::{sync::Arc, time::SystemTime};
 
@@ -346,6 +354,9 @@ mod tests {
             cert: cert.der().clone(),
             key: PrivateKeyDer::Pkcs8(signing_key.serialize_der().into()),
         }
+    }
+    fn pcm_codec() -> engine_net_voice::Result<Box<dyn VoiceCodec>> {
+        Ok(Box::new(RawPcmCodec::new(8_000, 20)?))
     }
     fn loopback() -> SocketAddr {
         SocketAddr::from(([127, 0, 0, 1], 0))
@@ -593,22 +604,77 @@ mod tests {
         assert_eq!(joined.session.id, session.id);
         assert_eq!(joined.region, "eu");
 
-        // An uplink voice packet as the session voice layer sends it: unreliable, on its lane.
+        // Session voice as the joiner sends it.
+        let limits = VoiceLimits::default();
+        let mut sender = VoiceSender::new(pcm_codec().unwrap(), limits.clone(), 0).unwrap();
+        let frame: Vec<i16> = (0..160).map(|i| i * 100).collect();
         let start = Instant::now();
         while world.heard.is_empty() {
             assert!(start.elapsed() < Duration::from_secs(20), "no voice");
+            let packet = sender.encode_frame(&frame, None, true).unwrap();
             joined
                 .quic
-                .send(
-                    SERVER_PEER,
-                    Lane::VOICE,
-                    Delivery::Unreliable,
-                    b"voice frame",
-                )
+                .send(SERVER_PEER, VOICE_LANE, VOICE_DELIVERY, &packet)
                 .unwrap();
             joined.quic.poll(PollBudget::default()).unwrap();
             world.pump();
         }
-        assert_eq!(world.heard[0], (Lane::VOICE, b"voice frame".to_vec()));
+        // The game server routes it to its own listener, whose receiver plays it out.
+        let (lane, uplink) = world.heard[0].clone();
+        assert_eq!(lane, VOICE_LANE);
+        let (listener, speaker) = (1, 2);
+        let mut router = VoiceRouter::new(limits.clone(), VoiceRouting::Global).unwrap();
+        router.add_peer(listener);
+        router.add_peer(speaker);
+        let routed = router.route(speaker, &uplink, 0.0).unwrap();
+        assert_eq!(routed.len(), 1);
+        assert_eq!(routed[0].0, listener);
+        let mut receiver =
+            VoiceReceiver::new(limits, JitterConfig::default(), Box::new(pcm_codec)).unwrap();
+        receiver.receive(&routed[0].1, 0.0).unwrap();
+        // One frame interval later, the jitter buffer's starting delay.
+        let played = receiver.pull(20.0);
+        assert_eq!(played.len(), 1);
+        assert_eq!(played[0].speaker, speaker);
+        assert!(!played[0].concealed);
+        assert_eq!(played[0].pcm, frame);
+    }
+
+    #[test]
+    fn a_relay_is_never_guessed_from_latencies_when_several_are_configured() {
+        let relays = ["eu", "us"].map(|name| Region {
+            name: name.into(),
+            relay: loopback(),
+        });
+        let latencies = BTreeMap::from([("eu".to_owned(), 90), ("us".to_owned(), 10)]);
+        let options = JoinOptions {
+            code: "",
+            relays: &relays,
+            latencies: &latencies,
+            quic: QuicClientConfig::default(),
+            timeout: Duration::from_secs(1),
+        };
+        let mut session = SessionView {
+            id: 1,
+            name: "room".into(),
+            mode: "duel".into(),
+            capacity: 4,
+            private: true,
+            hosting: Hosting::Player,
+            epoch: 1,
+            host: Some("alice".into()),
+            host_fingerprint: None,
+            attributes: Attributes::new(),
+            members: Vec::new(),
+            code: None,
+        };
+        assert!(matches!(
+            relay_for(&session, &options),
+            Err(ConnectError::NoRelay)
+        ));
+        session
+            .attributes
+            .insert(REGION_ATTRIBUTE.into(), "eu".into());
+        assert_eq!(relay_for(&session, &options).unwrap().name, "eu");
     }
 }

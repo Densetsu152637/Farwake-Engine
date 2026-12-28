@@ -156,16 +156,30 @@ impl ViewState {
     }
 }
 
-/// Run `job` on every item, on several threads when there is more than one item, and
-/// return the results in the order of the items. A panic of a job is passed on.
-fn concurrently<I: Send, T: Send>(items: Vec<I>, job: impl Fn(I) -> T + Sync) -> Vec<T> {
-    if items.len() < 2 {
-        return items.into_iter().map(job).collect();
+/// The threads to create `items` device objects on. wgpu's GL backend takes one context
+/// lock for every device call, holds it while it compiles and links, and panics when a
+/// thread has waited about a second for it, so GL creates everything on one thread.
+fn workers(backend: wgpu::Backend, items: usize) -> usize {
+    if backend == wgpu::Backend::Gl || items < 2 {
+        return 1;
     }
     // At least two, so that a machine with one core still overlaps the waits.
-    let workers = std::thread::available_parallelism()
+    std::thread::available_parallelism()
         .map_or(2, std::num::NonZero::get)
-        .clamp(2, items.len());
+        .clamp(2, items)
+}
+
+/// Run `job` on every item, on several threads when `backend` allows it, and return the
+/// results in the order of the items. A panic of a job is passed on.
+fn concurrently<I: Send, T: Send>(
+    backend: wgpu::Backend,
+    items: Vec<I>,
+    job: impl Fn(I) -> T + Sync,
+) -> Vec<T> {
+    let workers = workers(backend, items.len());
+    if workers == 1 {
+        return items.into_iter().map(job).collect();
+    }
     let queue = Mutex::new(items.into_iter().enumerate());
     let next = || {
         queue
@@ -198,19 +212,20 @@ fn joined<T>(handle: std::thread::ScopedJoinHandle<'_, T>) -> T {
         .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
 }
 
-/// Create one device object for each item, each on its own thread. wgpu keeps error
-/// scopes per thread, so each has its own and no error reaches the scope of another.
+/// Create one device object for each item, each on its own thread (on GL one after
+/// another, see [`workers`]). wgpu keeps error scopes per thread and nests them, so each
+/// item has its own and no error reaches the scope of another.
 pub(crate) fn create_concurrently<I: Send, T: Send, const N: usize>(
     device: &wgpu::Device,
     items: [I; N],
     create: impl Fn(&wgpu::Device, I) -> T + Sync,
 ) -> [Result<T>; N] {
     let create = &create;
-    std::thread::scope(|scope| {
-        items
-            .map(|item| scope.spawn(move || crate::scoped(device, || Ok(create(device, item)))))
-            .map(joined)
-    })
+    let one = move |item: I| crate::scoped(device, || Ok(create(device, item)));
+    if workers(device.adapter_info().backend, N) == 1 {
+        return items.map(one);
+    }
+    std::thread::scope(|scope| items.map(|item| scope.spawn(move || one(item))).map(joined))
 }
 
 impl FeatureSetup<'_> {
@@ -267,71 +282,101 @@ impl BuiltIns {
     ) -> Result<Self> {
         let (gpu, layouts) = (setup.gpu, setup.layouts);
         let device = &gpu.device;
+        let serial = workers(gpu.adapter.get_info().backend, 2) == 1;
         std::thread::scope(|scope| {
-            let mesh = spawn(scope, started, || {
+            let spawner = Spawner {
+                scope,
+                started,
+                serial,
+            };
+            let mesh = spawner.spawn(|| {
                 MeshRenderer::new(gpu, layouts).context("creating the built-in mesh path")
             });
-            let hiz = spawn(scope, started, || -> Option<(HiZKernel, HiZIndirect)> {
+            let hiz = spawner.spawn(|| -> Option<(HiZKernel, HiZIndirect)> {
                 let kernel = HiZKernel::new(gpu).ok()?;
                 Some((kernel, HiZIndirect::new(gpu).ok()?))
             });
-            let output = spawn(scope, started, || OutputPass::new(device));
-            let composite_copy = spawn(scope, started, || OutputPass::new(device));
-            let upscale = spawn(scope, started, || UpscalePass::new(device));
-            let ssr = spawn(scope, started, || {
+            let output = spawner.spawn(|| OutputPass::new(device));
+            let composite_copy = spawner.spawn(|| OutputPass::new(device));
+            let upscale = spawner.spawn(|| UpscalePass::new(device));
+            let ssr = spawner.spawn(|| {
                 SsrPass::new(device, &layouts.view)
                     .context("creating the screen-space reflection pass")
             });
-            let post_part = spawn(scope, started, || {
+            let post_part = spawner.spawn(|| {
                 installed(|own| crate::post::install(own, setup, post.clone()))
                     .context("creating the post-processing stack")
             });
-            let decal_part = spawn(scope, started, || {
+            let decal_part = spawner.spawn(|| {
                 installed(|own| crate::decals::install(own, setup, decals.clone()))
                     .context("creating the decal passes")
             });
-            let particles = spawn(scope, started, || {
+            let particles = spawner.spawn(|| {
                 crate::scoped(device, || crate::particles::ParticleShared::new(setup))
                     .context("creating the particle passes")
             });
-            let lighting = spawn(scope, started, || {
-                LightingRenderer::new(gpu).context("creating the lighting passes")
-            });
+            let lighting = spawner
+                .spawn(|| LightingRenderer::new(gpu).context("creating the lighting passes"));
             // Joined in the order of creation, so that the first failure is reported.
-            let mesh = joined(mesh)?;
-            let output = joined(output)?;
-            let composite_copy = joined(composite_copy)?;
-            let upscale = joined(upscale)?;
-            let ssr = joined(ssr)?;
-            adopt(registry, joined(post_part)?);
-            adopt(registry, joined(decal_part)?);
-            let particles = std::sync::Arc::new(joined(particles)?);
+            let mesh = mesh.join()?;
+            let output = output.join()?;
+            let composite_copy = composite_copy.join()?;
+            let upscale = upscale.join()?;
+            let ssr = ssr.join()?;
+            adopt(registry, post_part.join()?);
+            adopt(registry, decal_part.join()?);
+            let particles = std::sync::Arc::new(particles.join()?);
             crate::particles::install(registry, particles.clone())
                 .context("registering the particle pass")?;
             Ok(Self {
                 mesh,
-                hiz: joined(hiz),
+                hiz: hiz.join(),
                 output,
                 composite_copy,
                 upscale,
                 ssr,
                 particles,
-                lighting: joined(lighting)?,
+                lighting: lighting.join()?,
             })
         })
     }
 }
 
-/// Spawn `job` on `scope`, calling `started` on its thread first.
-fn spawn<'scope, T: Send + 'scope>(
-    scope: &'scope std::thread::Scope<'scope, '_>,
+/// Starts the jobs of the built-in passes, calling `started` on the thread of each.
+struct Spawner<'scope, 'env> {
+    scope: &'scope std::thread::Scope<'scope, 'env>,
     started: &'scope (dyn Fn() + Sync),
-    job: impl FnOnce() -> T + Send + 'scope,
-) -> std::thread::ScopedJoinHandle<'scope, T> {
-    scope.spawn(move || {
-        started();
-        job()
-    })
+    /// Run each job at once on this thread.
+    serial: bool,
+}
+
+impl<'scope> Spawner<'scope, '_> {
+    fn spawn<T: Send + 'scope>(&self, job: impl FnOnce() -> T + Send + 'scope) -> Job<'scope, T> {
+        let started = self.started;
+        if self.serial {
+            started();
+            return Job::Done(job());
+        }
+        Job::Running(self.scope.spawn(move || {
+            started();
+            job()
+        }))
+    }
+}
+
+/// One job of [`Spawner`].
+enum Job<'scope, T> {
+    Done(T),
+    Running(std::thread::ScopedJoinHandle<'scope, T>),
+}
+
+impl<T> Job<'_, T> {
+    fn join(self) -> T {
+        match self {
+            Self::Done(value) => value,
+            Self::Running(handle) => joined(handle),
+        }
+    }
 }
 
 /// The built-in descriptors with what `install` put into them.
@@ -570,7 +615,8 @@ impl ScenePipeline {
         let device = &self.gpu.device;
         // Features prepare at the same time, each in the error scopes of its thread.
         // The first failure in registration order is the one reported.
-        concurrently(owned, |(name, prepared, feature)| -> Result<()> {
+        let backend = self.gpu.adapter.get_info().backend;
+        concurrently(backend, owned, |(name, prepared, feature)| -> Result<()> {
             crate::scoped(device, || Ok(feature.prepare(&setup)?))
                 .with_context(|| format!("preparing render feature {name}"))?;
             *prepared = true;
@@ -878,16 +924,35 @@ mod tests {
     use std::time::Duration;
 
     #[test]
+    fn gl_creates_on_the_calling_thread_and_other_backends_on_several() {
+        assert_eq!(workers(wgpu::Backend::Gl, 16), 1);
+        for backend in [
+            wgpu::Backend::Dx12,
+            wgpu::Backend::Vulkan,
+            wgpu::Backend::Metal,
+        ] {
+            assert!(workers(backend, 16) >= 2, "{backend:?}");
+            assert_eq!(workers(backend, 1), 1, "{backend:?}");
+        }
+        let results = concurrently(wgpu::Backend::Gl, vec![1, 2, 3], |value| {
+            (value, thread_id())
+        });
+        assert_eq!(results, [1, 2, 3].map(|value| (value, thread_id())));
+    }
+
+    #[test]
     fn jobs_run_at_the_same_time_and_keep_their_order() {
         let here = std::thread::current().id();
         let met = Meeting::default();
-        let results = concurrently(vec![1, 2], |value| (value, met.both(), thread_id()));
+        let results = concurrently(wgpu::Backend::Dx12, vec![1, 2], |value| {
+            (value, met.both(), thread_id())
+        });
         assert_eq!(results.len(), 2);
         assert_eq!((results[0].0, results[1].0), (1, 2));
         assert!(results[0].1 && results[1].1, "the jobs did not overlap");
         assert_ne!(results[0].2, results[1].2);
         assert_eq!(
-            concurrently(vec![7], |value| (value, thread_id())),
+            concurrently(wgpu::Backend::Dx12, vec![7], |value| (value, thread_id())),
             [(7, here)]
         );
     }
@@ -970,6 +1035,57 @@ mod tests {
             pipeline.start_threads
         );
         assert!(!pipeline.start_threads.contains(&thread_id()));
+        pipeline.gpu().check_errors().unwrap();
+    }
+
+    /// Builds a compute pipeline from a module that fails validation, on the pipeline
+    /// threads of its setup.
+    struct BrokenModule;
+
+    impl PipelineFeature for BrokenModule {
+        fn descriptor(&self) -> FeatureDescriptor {
+            FeatureDescriptor::new("test.broken-module", Stage::Prepare)
+        }
+
+        fn prepare(&mut self, setup: &FeatureSetup<'_>) -> BoxResult<()> {
+            let module = setup
+                .gpu
+                .device
+                .create_shader_module(wgpu::ShaderModuleDescriptor {
+                    label: Some("broken"),
+                    source: wgpu::ShaderSource::Wgsl(
+                        "@compute @workgroup_size(1) fn main() { let x = undeclared_marker; }"
+                            .into(),
+                    ),
+                });
+            let [pipeline] = setup.create_concurrently([&module], |device, module| {
+                device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                    label: None,
+                    layout: None,
+                    module,
+                    entry_point: Some("main"),
+                    compilation_options: wgpu::PipelineCompilationOptions::default(),
+                    cache: None,
+                })
+            });
+            pipeline?;
+            Ok(())
+        }
+
+        fn encode(&mut self, _ctx: &mut FeatureContext<'_>) -> BoxResult<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    #[ignore = "needs a graphics card"]
+    fn a_broken_module_is_reported_with_its_diagnostic_not_by_its_pipelines() {
+        let gpu = pollster::block_on(GpuContext::headless()).unwrap();
+        let mut pipeline = ScenePipeline::new(gpu).unwrap();
+        let mut registry = FeatureRegistry::default();
+        registry.register(BrokenModule).unwrap();
+        let error = format!("{:#}", pipeline.add_features(registry).unwrap_err());
+        assert!(error.contains("undeclared_marker"), "{error}");
         pipeline.gpu().check_errors().unwrap();
     }
 

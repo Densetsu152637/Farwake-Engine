@@ -2,7 +2,7 @@
 use super::OnlineService;
 use crate::{
     gate::Now,
-    lobby::{Actor, LobbyError},
+    lobby::{Actor, LobbyError, quickjoin::REMOVED_MESSAGE},
     protocol::{Blob, ClientBody, CreateSession, ErrorCode, ServerBody, SessionId, TokenKind},
 };
 use engine_network::PeerId;
@@ -23,7 +23,7 @@ impl OnlineService {
             LobbyError::Conflict => (ErrorCode::Conflict, "conflict"),
             LobbyError::LimitExceeded => (ErrorCode::LimitExceeded, "limit exceeded"),
             LobbyError::StaleEpoch => (ErrorCode::StaleEpoch, "stale host epoch"),
-            LobbyError::Kicked => (ErrorCode::Forbidden, "removed from this session"),
+            LobbyError::Kicked => (ErrorCode::Forbidden, REMOVED_MESSAGE),
             LobbyError::Invalid(why) => (ErrorCode::BadRequest, why),
             LobbyError::CodeExpired => (ErrorCode::Expired, "join code expired"),
             LobbyError::NotYours => (ErrorCode::Forbidden, "only your own attributes"),

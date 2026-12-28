@@ -1,12 +1,16 @@
 //! Quick join: list public sessions with a free slot and join the first that still has one.
 //!
 //! Sans-IO: send [`QuickJoin::start`], then feed every answer to [`QuickJoin::on_response`]. A
-//! session that filled up (or vanished) between the list and the join is skipped. Private
+//! session that filled up (or vanished) between the list and the join is skipped, as is one
+//! whose host removed this player. Private
 //! sessions are never listed and cannot be joined by id, so quick join cannot choose one.
 use crate::protocol::{
     Blob, ClientBody, ErrorCode, JoinTarget, ServerBody, SessionFilter, SessionId, SessionView,
 };
 use std::collections::VecDeque;
+
+/// The message of the `Forbidden` answer to a player the host removed from a session.
+pub(crate) const REMOVED_MESSAGE: &str = "removed from this session";
 
 /// Times the list is read again after every listed session refused.
 const ROUNDS: u32 = 3;
@@ -41,6 +45,8 @@ pub struct QuickJoin {
     queue: VecDeque<SessionId>,
     next_page: Option<SessionId>,
     rounds: u32,
+    /// Whether the last request sent was a join.
+    joining: bool,
 }
 impl QuickJoin {
     /// Looks for sessions matching `filter` that have space.
@@ -52,6 +58,7 @@ impl QuickJoin {
             queue: VecDeque::new(),
             next_page: None,
             rounds: ROUNDS,
+            joining: false,
         }
     }
     /// The first request.
@@ -66,7 +73,9 @@ impl QuickJoin {
         }
     }
     fn advance(&mut self) -> QuickJoinStep {
+        self.joining = false;
         if let Some(session_id) = self.queue.pop_front() {
+            self.joining = true;
             return QuickJoinStep::Send(ClientBody::JoinSession {
                 target: JoinTarget::Id { session_id },
                 candidates: None,
@@ -104,6 +113,10 @@ impl QuickJoin {
                 code: ErrorCode::Full | ErrorCode::NotFound,
                 ..
             } => self.advance(),
+            ServerBody::Error {
+                code: ErrorCode::Forbidden,
+                ref message,
+            } if self.joining && message == REMOVED_MESSAGE => self.advance(),
             ServerBody::Error { code, message } => QuickJoinStep::Failed { code, message },
             _ => QuickJoinStep::Failed {
                 code: ErrorCode::Internal,

@@ -146,14 +146,15 @@ pub use view::{
 };
 
 /// Run `body` inside validation and internal error scopes; a captured GPU
-/// error fails the call.
+/// error fails the call. It is reported in preference to an error of `body`, which it
+/// preceded and usually caused: a pipeline thread only sees that a module of its caller
+/// is invalid, not why.
 pub(crate) fn scoped<T>(device: &wgpu::Device, body: impl FnOnce() -> Result<T>) -> Result<T> {
     use engine_render_wgpu::ScopedError;
     let (result, captured) = engine_render_wgpu::capture_errors(device, body);
-    let value = result?;
     match captured {
         Some(ScopedError::Validation(error)) => Err(Error::Validation(error.to_string())),
         Some(ScopedError::Fault(error)) => Err(Error::Fault(error.to_string())),
-        None => Ok(value),
+        None => result,
     }
 }

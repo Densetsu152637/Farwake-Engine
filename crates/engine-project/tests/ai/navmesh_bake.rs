@@ -44,7 +44,20 @@ fn project(entities: Vec<Value>) -> tempfile::TempDir {
         "indices":[0,1,2,0,2,3]});
     fs::write(dir.path().join("wall.mesh"), wall.to_string()).unwrap();
     // The asset must exist before a test writes the baked document over it.
-    fs::write(dir.path().join("navigation.json"), "{}").unwrap();
+    let placeholder = NavMeshDocument {
+        version: 1,
+        input: BakeInput {
+            vertices: vec![[0., 0., 0.], [1., 0., 0.], [1., 0., 1.], [0., 0., 1.]],
+            triangles: vec![[0, 1, 2], [0, 2, 3]],
+            obstacles: vec![],
+            settings: BakeSettings::default(),
+        },
+    };
+    fs::write(
+        dir.path().join("navigation.json"),
+        serde_json::to_vec(&placeholder).unwrap(),
+    )
+    .unwrap();
     fs::write(
         dir.path().join("project.json"),
         json!({"schema":1,"name":"bake","startup_scene":"scene.json","assets":[

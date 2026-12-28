@@ -361,7 +361,9 @@ including `Lane::VOICE` for session voice, then runs over it. Unknown and expire
 `ConnectError::Refused` with `not_found` and `expired`; guesses are throttled as above. The host, on
 `member_joined`, sends `request_relay_token` for the new member and passes the token to
 `lobby::connect::relay_socket` and the socket to `QuicServer::with_socket`. The relay is the one of
-the session attribute `region`, else the only configured one, else the lowest-latency one.
+the session attribute `region`, else the only configured one. With several relays the host must set
+the `region` attribute (or the server set it) to the relay it allocates on; without it `join_by_code`
+fails with `NoRelay` instead of guessing a relay the host may not use.
 
 **Quick join.** `lobby::connect::quick_join` (sans-IO: `lobby::quickjoin::QuickJoin`) lists public
 sessions with space and joins one, moving on when it filled up meanwhile. Private sessions are never

@@ -39,6 +39,13 @@ struct EngineMaterial {
     options: vec4<f32>,
 }
 
+// Sprites have no reflection probes; the shared lit source carries the weights anyway.
+var<private> engine_instance_probe: vec3<f32>;
+
+fn engine_instance_probe_weights(instance: u32) -> vec2<f32> {
+    return vec2<f32>(0.0);
+}
+
 fn engine_previous_world_from_local(instance: u32) -> mat4x4<f32> {
     return engine_world_from_local(instance);
 }
