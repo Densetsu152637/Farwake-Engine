@@ -15,8 +15,17 @@ pub fn failure(world: &World, entity: Entity) -> Option<String> {
         .cloned()
 }
 
-fn query_body(ground: &Ground, entity: Entity, body: &Body, point: Vec3) -> Option<WaterQuery> {
+fn query_body(
+    ground: &Ground,
+    entity: Entity,
+    body: &Body,
+    point: Vec3,
+    ignore: Option<&str>,
+) -> Option<WaterQuery> {
     let local = body.local_from_world.transform_point3(point);
+    if body.excluded(local, ignore) {
+        return None;
+    }
     let sampler = local_ground(ground, body);
     let sample: SurfaceSample = body.surface.sample(Vec2::new(local.x, local.z), &sampler)?;
     let surface =
@@ -50,13 +59,23 @@ fn query_body(ground: &Ground, entity: Entity, body: &Body, point: Vec3) -> Opti
 /// The water at world `point`: among the bodies whose surface covers the point horizontally
 /// (optionally only the one with authored id `only`), the one with the highest surface.
 pub fn water_at_filtered(world: &World, point: Vec3, only: Option<&str>) -> Option<WaterQuery> {
+    query_water(world, point, only, None)
+}
+
+/// [`water_at_filtered`] that leaves out the exclusion volumes moving with entity `ignore`.
+pub(super) fn query_water(
+    world: &World,
+    point: Vec3,
+    only: Option<&str>,
+    ignore: Option<&str>,
+) -> Option<WaterQuery> {
     let waters = world.get_resource::<Waters>()?;
     let mut best: Option<WaterQuery> = None;
     for (entity, body) in &waters.bodies {
         if only.is_some_and(|id| id != body.id) {
             continue;
         }
-        if let Some(q) = query_body(&waters.ground, *entity, body, point)
+        if let Some(q) = query_body(&waters.ground, *entity, body, point, ignore)
             && best
                 .as_ref()
                 .is_none_or(|b| q.surface_height > b.surface_height)

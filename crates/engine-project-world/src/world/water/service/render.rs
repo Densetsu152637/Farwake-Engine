@@ -3,8 +3,8 @@ use super::super::component::{WaterRenderMode, WaveModel};
 use super::mesh::{shore_grid, surface_mesh};
 use super::query::water_at;
 use super::{
-    Body, Ground, UnderwaterView, WaterClock, WaterGpuRenderer, WaterMesh, WaterRenderItem,
-    WaterRenderSet, Waters, authored_id,
+    Body, Ground, UnderwaterView, WaterClock, WaterEffectsSet, WaterGpuRenderer, WaterMesh,
+    WaterRenderItem, WaterRenderSet, Waters, authored_id, place_effects,
 };
 use crate::rendering3d::{Camera3D, MeshMaterial};
 use crate::runtime::AuthoredId;
@@ -49,15 +49,22 @@ pub fn update_water_render(world: &mut World) -> Result<()> {
     };
     let owners: Vec<Entity> = world.resource::<Waters>().bodies.keys().copied().collect();
     let ground = world.resource::<Waters>().ground.clone();
+    // Transforms are final here: move the volumes with what they follow.
+    place_effects(world);
+    let mut effects = WaterEffectsSet::default();
     for entity in owners {
         let Some(mut body) = world.resource_mut::<Waters>().bodies.remove(&entity) else {
             continue;
         };
         set.items
             .extend(draw_body(world, &ground, entity, &mut body, gpu_installed));
+        if !body.effects.is_off() {
+            effects.bodies.insert(body.id.clone(), body.effects.clone());
+        }
         world.resource_mut::<Waters>().bodies.insert(entity, body);
     }
     world.insert_resource(set);
+    world.insert_resource(effects);
     let view = match active_camera_position(world) {
         Some(camera) => match water_at(world, camera) {
             Some(q) => UnderwaterView {
@@ -147,6 +154,12 @@ fn update_cpu_mesh(world: &mut World, entity: Entity, body: &mut Body, shore: Op
     if body.component.cast_shadows {
         body.notes.push(
             "cast_shadows requires the GPU water renderer; transparent CPU surface meshes cannot write the engine shadow atlas"
+                .into(),
+        );
+    }
+    if !body.component.exclusions.is_empty() || body.component.reflections {
+        body.notes.push(
+            "exclusion volumes are not cut out of, and reflections not drawn on, the CPU surface mesh"
                 .into(),
         );
     }

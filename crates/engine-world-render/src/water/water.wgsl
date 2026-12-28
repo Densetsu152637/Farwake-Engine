@@ -9,6 +9,7 @@
 // surface are treated the same way. From below, with the camera under
 // water, it is applied to the refracted scene by the path beyond the surface.
 #import engine::view
+#import engine::lighting
 #import engine::fog
 
 struct WaterUniform {
@@ -44,6 +45,7 @@ struct WaterUniform {
 @group(1) @binding(4) var scene_color: texture_2d<f32>;
 @group(1) @binding(5) var scene_depth: texture_depth_2d;
 @group(1) @binding(6) var linear_clamp: sampler;
+@group(1) @binding(7) var<uniform> effects: Effects;
 @group(2) @binding(0) var<uniform> shadow_index: vec4<u32>;
 
 struct Output {
@@ -119,18 +121,33 @@ fn crest_foam(det: f32) -> f32 {
     return clamp((threshold - det) / threshold, 0.0, 1.0);
 }
 
+// Camera-relative offset of grid coordinate u in -1..1 (engine_water::LodGrid::offset).
+fn lod_offset(u: vec2<f32>) -> vec2<f32> {
+    let far = max(effects.lod.y - effects.lod.x, 0.0);
+    let u2 = u * u;
+    return u * effects.lod.x + sign(u) * far * u2 * u2 * u2;
+}
+
 // position: unit grid vertex (x, z in 0..1) or, for rivers, the local ribbon vertex.
-fn water_output(position: vec3<f32>) -> Output {
+// `follow`: draw the camera-centred level-of-detail grid when the body has one.
+fn water_output(position: vec3<f32>, follow: bool) -> Output {
     let mode = u32(water.params.w);
     var local = position;
     var normal = vec3<f32>(0.0, 1.0, 0.0);
     var foam = 0.0;
     if mode != 3u {
         let half = water.params.xy;
-        let x0 = -half + 2.0 * half * position.xz;
+        var x0 = -half + 2.0 * half * position.xz;
         var scale = 1.0;
         var shore_foam = 0.0;
-        if water.shore.y > 0.5 {
+        let lod = follow && effects.lod.y > 0.0;
+        if lod {
+            let camera = (effects.local_from_world * vec4<f32>(engine_camera_position(), 1.0)).xz;
+            let snap = effects.lod.z;
+            x0 = floor(camera / snap + vec2<f32>(0.5)) * snap + lod_offset(position.xz * 2.0 - vec2<f32>(1.0));
+            // Waves the coarse cells cannot resolve flatten out with distance.
+            scale = 1.0 - smoothstep(effects.lod.x * 2.0, effects.lod.x * 8.0, distance(x0, camera));
+        } else if water.shore.y > 0.5 {
             let cell = vec2<i32>(round(position.xz * water.params.z));
             let s = textureLoad(shore_grid, cell, 0).xy;
             scale = s.x;
@@ -159,15 +176,20 @@ fn water_output(position: vec3<f32>) -> Output {
     out.world = world.xyz;
     out.normal = normalize((water.world_from_local * vec4<f32>(normal, 0.0)).xyz);
     out.foam = foam;
+    // The level-of-detail grid reaches past the far plane: keep it just in front, so the
+    // ocean meets the horizon.
+    if follow && effects.lod.y > 0.0 && out.position.w > 0.0 {
+        out.position.z = min(out.position.z, out.position.w * 0.999999);
+    }
     return out;
 }
 
 @vertex fn vs_main(@location(0) position: vec3<f32>) -> Output {
-    return water_output(position);
+    return water_output(position, true);
 }
 
 @vertex fn vs_shadow(@location(0) position: vec3<f32>) -> Output {
-    var out = water_output(position);
+    var out = water_output(position, false);
     out.position = engine_shadows[shadow_index.x].clip_from_world * vec4<f32>(out.world, 1.0);
     return out;
 }
@@ -200,7 +222,39 @@ fn without_scene_fog(scene: vec3<f32>, frag: vec2<f32>, depth: f32, in_front: f3
     return min(max(scene - fog.rgb, vec3<f32>(0.0)) / transmittance, vec3<f32>(MAX_RADIANCE));
 }
 
+// Screen-space trace of the reflected ray through the opaque scene's depth: rgb of the
+// hit, a = 1; a = 0 where it leaves the screen or finds nothing.
+fn traced_reflection(origin: vec3<f32>, direction: vec3<f32>) -> vec4<f32> {
+    let camera = engine_camera_position();
+    var step_length = 0.25;
+    var travelled = step_length;
+    for (var i = 0u; i < 48u; i++) {
+        let p = origin + direction * travelled;
+        let clip = engine_view.clip_from_world * vec4<f32>(p, 1.0);
+        if clip.w <= 0.0 {
+            break;
+        }
+        let uv = vec2<f32>(clip.x / clip.w * 0.5 + 0.5, 0.5 - clip.y / clip.w * 0.5);
+        if any(uv < vec2<f32>(0.0)) || any(uv > vec2<f32>(1.0)) {
+            break;
+        }
+        let depth = depth_at(uv);
+        if depth < 1.0 {
+            let behind = distance(camera, p) - distance(camera, world_at(uv, depth));
+            if behind > 0.0 && behind < max(step_length * 2.0, 0.5) {
+                return vec4<f32>(textureSampleLevel(scene_color, linear_clamp, uv, 0.0).rgb, 1.0);
+            }
+        }
+        step_length *= 1.12;
+        travelled += step_length;
+    }
+    return vec4<f32>(0.0);
+}
+
 @fragment fn fs_main(input: Output, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
+    if excluded(input.world) {
+        discard;
+    }
     let camera = engine_camera_position();
     var n = normalize(input.normal);
     if !front {
@@ -222,7 +276,10 @@ fn without_scene_fog(scene: vec3<f32>, frag: vec2<f32>, depth: f32, in_front: f3
     }
     var scene = textureSampleLevel(scene_color, linear_clamp, suv, 0.0).rgb;
     let sky = depth >= 1.0;
-    let thickness = select(distance(behind, input.world), 1000.0, sky);
+    var thickness = select(distance(behind, input.world), 1000.0, sky);
+    if !sky {
+        thickness = max(thickness - excluded_length(input.world, behind), 0.0);
+    }
     let fog = engine_media_in_front_of(input.world, input.position.xy);
     if engine_fog_reaches_camera() || engine_clouds_exist() {
         scene = without_scene_fog(scene, suv * size, depth, fog.a);
@@ -258,8 +315,23 @@ fn without_scene_fog(scene: vec3<f32>, frag: vec2<f32>, depth: f32, in_front: f3
     let cos_v = clamp(dot(n, v), 0.0, 1.0);
     let fresnel = 0.02 + 0.98 * pow(1.0 - cos_v, 5.0);
     let r = reflect(-v, n);
-    let sky_reflection = ambient * (1.0 + max(r.y, 0.0));
+    var sky_reflection = ambient * (1.0 + max(r.y, 0.0));
     let roughness = max(water.deep.w, 0.01);
+    if effects.flags.y > 0.5 {
+        if engine_sky.environment.x > 0.5 {
+            sky_reflection = engine_sky_reflection(r, roughness);
+        }
+        let hit = traced_reflection(input.world, r);
+        sky_reflection = mix(sky_reflection, hit.rgb, hit.a);
+    }
+    if effects.flags.z > 0.0 {
+        // Light scattered toward the eye: strongest looking toward the sun (Henyey-
+        // Greenstein, g = 0.6), on top of the absorbed scene.
+        let cos_sun = dot(-v, to_sun);
+        let phase = 0.64 / pow(1.36 - 1.2 * cos_sun, 1.5);
+        body += effects.flags.z * 0.25 * phase * water.shallow.rgb * sun * max(to_sun.y, 0.0)
+            * (1.0 - mean_t);
+    }
     let exponent = 2.0 / (roughness * roughness) - 2.0;
     let h = normalize(to_sun + v);
     let highlight = sun * pow(max(dot(n, h), 0.0), exponent) * (exponent + 8.0) / 25.1327

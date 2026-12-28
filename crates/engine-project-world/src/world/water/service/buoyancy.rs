@@ -1,6 +1,6 @@
 //! Buoyancy: sample points, drag and the impulses applied to dynamic bodies.
 use super::super::component::{BuoyancyComponent, WaterBodyComponent};
-use super::query::water_at_filtered;
+use super::query::query_water;
 use super::{BuoyancyStatus, MAX_BUOYANT_BODIES, Waters, authored_id};
 use crate::Result;
 use crate::simulation::physics::{self, Motion, PhysicsBody3D, Shape};
@@ -193,8 +193,9 @@ fn float_body(
         gravity,
     };
     let only = (!component.water.is_empty()).then_some(component.water.as_str());
+    let own_id = authored_id(world, entity);
     let impulse = buoyancy_impulse(&points, &motion, &params, dt, |p| {
-        let q = water_at_filtered(world, p, only)?;
+        let q = query_water(world, p, only, Some(&own_id))?;
         let density = world
             .get::<WaterBodyComponent>(q.entity)
             .map_or(1.0, |w| w.density);

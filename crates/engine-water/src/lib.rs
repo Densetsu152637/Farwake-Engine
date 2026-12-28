@@ -11,6 +11,7 @@
 //! * [`surface`]: water bodies (ocean, lake, river) as queryable surfaces, optics, underwater
 //!   fog, and shoreline attenuation over a [`GroundHeight`] sampler.
 //! * [`buoyancy`]: buoyancy and drag impulses for a body sampled at points.
+//! * [`effects`]: exclusion volumes and the settings of the opt-in render features.
 //!
 //! See docs/world-water.md for the formulas, bounds and how `engine-project` and
 //! `engine-world-render` use the model.
@@ -39,6 +40,7 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 pub mod buoyancy;
 pub mod displace;
+pub mod effects;
 mod error;
 pub mod fft;
 pub mod gerstner;
@@ -53,6 +55,7 @@ pub use buoyancy::{
     submerged_fraction,
 };
 pub use displace::{INVERSE_MAX_ITERATIONS, INVERSE_TOLERANCE, Inversion, invert_horizontal};
+pub use effects::{ExclusionBox, LodGrid, MAX_EXCLUSION_VOLUMES, WaterEffects};
 pub use error::{Error, Result};
 pub use fft::Complex;
 pub use gerstner::{

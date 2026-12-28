@@ -1,6 +1,6 @@
 //! GPU data of the water bodies: grid and river meshes, ocean frame and shore textures, and the
 //! per-body uniform.
-use super::{GPU_WAVES, GpuBody, Shared, WaterUniform};
+use super::{EffectsUniform, GPU_WAVES, GpuBody, Shared, WaterUniform};
 use engine_core::Result;
 use engine_project::world::water::WaterRenderItem;
 use engine_render_pipeline::{EngineVertex, GpuContext, GpuMesh};
@@ -128,9 +128,16 @@ fn new_body(
         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         mapped_at_creation: false,
     });
+    let effects = gpu.device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("world.water effects"),
+        size: std::mem::size_of::<EffectsUniform>() as u64,
+        usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
     Ok(GpuBody {
         revision: item.revision,
         uniform,
+        effects,
         mesh,
         ocean: None,
         shore: None,

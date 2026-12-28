@@ -313,3 +313,27 @@ Bodies and buoyancy are authored with `component_set` (`engine.WaterBody`,
 - `cargo test -p engine-mcp --test water`: `component_set` editability and rejection,
   `water_sample` (a raft floating at the lake surface, confirmed by `physics_query`),
   `water_spectrum`.
+
+## Opt-in effects
+
+Every option is off by default; a body without them renders and samples as before. The
+authored fields of `engine.WaterBody` below reach the renderer as `WaterEffectsSet` (one
+`engine_water::WaterEffects` per body that has any).
+
+| Field | Effect |
+| --- | --- |
+| `reflections` | Screen-space reflection of the opaque scene; where the trace misses, the sky's environment map (when the sky lights surfaces, else the ambient sky). |
+| `scattering` (0..=8) | Sun light scattered toward the eye, strongest looking toward the sun, on top of Beer-Lambert absorption. |
+| `lod` | `kind: ocean` only: a camera-centred grid, fine within `near_extent` and coarsening out to `reach`. One lattice, so no cracks; waves fade between 2 and 8 `near_extent`. |
+| `exclusions` (at most 8) | Boxes without water: no surface, no underwater fog along the path through them, no height or buoyancy inside. |
+
+An exclusion box is fixed in the water body's frame, or moves with the entity named in
+`follow` (a hull). A floating body ignores the boxes that follow itself. Errors:
+`water.exclusion.count`, `water.exclusion.invalid`, `water.scattering.invalid`,
+`water.lod.invalid`.
+
+Limits: the CPU fallback mesh draws none of these; the level-of-detail grid ignores the
+per-vertex terrain shore texture; prefab instancing does not remap `follow`; overlapping
+boxes count their shared path twice in fog. Transparent meshes and particles below the
+surface are not refracted: they draw after the water (`engine.transparent`), so refraction
+covers opaque geometry only.

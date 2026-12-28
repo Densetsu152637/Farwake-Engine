@@ -1,7 +1,7 @@
 //! The tick: clock, terrain snapshot, water body rebuild and wave evaluation.
 use super::super::component::{WaterBodyComponent, WaterKind, WaveModel};
 use super::buoyancy::apply_buoyancy;
-use super::{Body, Ground, MAX_WATER_BODIES, WaterClock, Waters, authored_id};
+use super::{Body, Ground, MAX_WATER_BODIES, WaterClock, Waters, authored_id, place_effects};
 use crate::runtime::RuntimeLog;
 use crate::world::terrain::TerrainComponent;
 use crate::{Error, Result};
@@ -101,6 +101,8 @@ fn build(component: &WaterBodyComponent, id: String, revision: u64) -> Result<Bo
         render_path: "hidden",
         notes: Vec::new(),
         wave_time: 0.0,
+        effects: Arc::default(),
+        exclusion_owners: Vec::new(),
     })
 }
 
@@ -247,5 +249,6 @@ pub fn step_water(world: &mut World, dt: f32) -> Result<()> {
         waters.ground = ground;
         waters.failures = failures;
     }
+    place_effects(world);
     apply_buoyancy(world, dt)
 }

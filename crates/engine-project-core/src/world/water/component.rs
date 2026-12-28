@@ -2,8 +2,10 @@
 use crate::{ComponentDescriptor, Error, Project, Result, Scene};
 use bevy_ecs::prelude::*;
 use engine_water::{
-    GerstnerWave, MAX_GERSTNER_WAVES, OceanSettings, RiverSettings, ShorelineSettings, WaterOptics,
+    ExclusionBox, GerstnerWave, LodGrid, MAX_EXCLUSION_VOLUMES, MAX_GERSTNER_WAVES, OceanSettings,
+    RiverSettings, ShorelineSettings, WaterEffects, WaterOptics,
 };
+use glam::{Mat4, Vec3};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -142,6 +144,51 @@ impl WaterShoreline {
     }
 }
 
+/// A box without water, such as a hull interior or a dry cave.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct WaterExclusion {
+    /// Authored id of the entity the box moves with; empty: fixed in the water body's frame.
+    pub follow: String,
+    /// Centre in the frame of `follow`, or of the water body when `follow` is empty.
+    pub center: [f32; 3],
+    /// Half size (m, 0.01..=10000).
+    pub half_extent: [f32; 3],
+    /// Rotation about Y within that frame.
+    pub yaw_degrees: f32,
+}
+impl Default for WaterExclusion {
+    fn default() -> Self {
+        Self {
+            follow: String::new(),
+            center: [0.0; 3],
+            half_extent: [1.0; 3],
+            yaw_degrees: 0.0,
+        }
+    }
+}
+
+/// The camera-centred level-of-detail grid of an ocean.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct WaterLod {
+    /// Whether the ocean follows the camera with a grid that coarsens with distance.
+    pub enabled: bool,
+    /// Half size of the finely spaced area around the camera (m, 1..=10000).
+    pub near_extent: f32,
+    /// Distance to the grid's edge (m, near_extent..=100000).
+    pub reach: f32,
+}
+impl Default for WaterLod {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            near_extent: 64.0,
+            reach: 10_000.0,
+        }
+    }
+}
+
 /// Authored `engine.WaterBody`. The entity's `Transform` places the local frame: local `y = 0`
 /// is the mean surface (rivers: their centreline heights are local `y`). Keep it upright
 /// (rotation about Y only, unit scale) so heights and buoyancy stay vertical.
@@ -171,6 +218,14 @@ pub struct WaterBodyComponent {
     /// Opt into opaque depth-only shadows from the water surface. Depth shadows cannot
     /// represent optical transmission; disabled by default for transparent water.
     pub cast_shadows: bool,
+    /// Volumes without water (at most 8).
+    pub exclusions: Vec<WaterExclusion>,
+    /// Screen-space reflections with the sky environment map as the fallback.
+    pub reflections: bool,
+    /// Strength of the sun-direction-dependent in-scattered light (0..=8, 0 = off).
+    pub scattering: f32,
+    /// Camera-centred level of detail (`kind: ocean` only).
+    pub lod: WaterLod,
 }
 impl Default for WaterBodyComponent {
     fn default() -> Self {
@@ -186,6 +241,10 @@ impl Default for WaterBodyComponent {
             grid_resolution: 64,
             visible: true,
             cast_shadows: false,
+            exclusions: Vec::new(),
+            reflections: false,
+            scattering: 0.0,
+            lod: WaterLod::default(),
         }
     }
 }
@@ -235,7 +294,75 @@ impl WaterBodyComponent {
         if !(8..=256).contains(&self.grid_resolution) {
             return Err(invalid("grid_resolution must be within 8..=256"));
         }
+        self.validate_effects()?;
         Ok(())
+    }
+}
+
+impl WaterBodyComponent {
+    /// The effects with every exclusion placed by `frame`, which maps a box's `follow` id to
+    /// the transform from that frame into water-local space (`None` leaves the box out).
+    #[must_use]
+    pub fn effects(&self, frame: impl Fn(&str) -> Option<Mat4>) -> WaterEffects {
+        let exclusions = self
+            .exclusions
+            .iter()
+            .filter_map(|e| {
+                let water_from_frame = if e.follow.is_empty() {
+                    Mat4::IDENTITY
+                } else {
+                    frame(&e.follow)?
+                };
+                let water_from_box = water_from_frame
+                    * Mat4::from_translation(Vec3::from(e.center))
+                    * Mat4::from_rotation_y(e.yaw_degrees.to_radians());
+                Some(ExclusionBox {
+                    box_from_water: water_from_box.inverse(),
+                    half_extent: Vec3::from(e.half_extent),
+                })
+            })
+            .collect();
+        WaterEffects {
+            exclusions,
+            reflections: self.reflections,
+            scattering: self.scattering,
+            lod: (self.lod.enabled && self.kind == WaterKind::Ocean).then_some(LodGrid {
+                near_extent: self.lod.near_extent,
+                reach: self.lod.reach,
+            }),
+        }
+    }
+
+    fn validate_effects(&self) -> Result<()> {
+        if self.exclusions.len() > MAX_EXCLUSION_VOLUMES {
+            return Err(Error::new(
+                "water.exclusion.count",
+                format!("at most {MAX_EXCLUSION_VOLUMES} exclusion volumes per water body"),
+            ));
+        }
+        let finite = |v: &[f32; 3]| v.iter().all(|c| c.is_finite() && c.abs() <= 100_000.0);
+        for e in &self.exclusions {
+            if e.follow.len() > 128
+                || !finite(&e.center)
+                || !e.yaw_degrees.is_finite()
+                || !e.half_extent.iter().all(|h| (0.01..=10_000.0).contains(h))
+            {
+                return Err(Error::new(
+                    "water.exclusion.invalid",
+                    "exclusion volumes need a finite centre and yaw, half_extent within 0.01..=10000 and follow ids of at most 128 bytes",
+                ));
+            }
+        }
+        let lod = &self.lod;
+        if !((1.0..=10_000.0).contains(&lod.near_extent)
+            && (lod.near_extent..=100_000.0).contains(&lod.reach))
+        {
+            return Err(Error::new(
+                "water.lod.invalid",
+                "lod near_extent must be within 1..=10000 m and reach within near_extent..=100000 m",
+            ));
+        }
+        self.effects(|_| None).validate().map_err(mapped)
     }
 }
 
@@ -343,6 +470,14 @@ fn fft_schema() -> Value {
         "seed":{"type":"integer","minimum":0,"maximum":4294967295u64}
     }})
 }
+fn exclusion_schema() -> Value {
+    json!({"type":"object","additionalProperties":false,"properties":{
+        "follow":{"type":"string","maxLength":128,"description":"entity the box moves with; empty = fixed to the water"},
+        "center":vector(3, -100000.0, 100000.0),
+        "half_extent":vector(3, 0.01, 10000.0),
+        "yaw_degrees":{"type":"number"}
+    }})
+}
 fn optics_schema() -> Value {
     json!({"type":"object","additionalProperties":false,"properties":{
         "shallow_color":color(),"deep_color":color(),
@@ -400,7 +535,16 @@ fn water_descriptor() -> ComponentDescriptor {
             "render_mode":{"type":"string","enum":["auto","cpu","gpu"]},
             "grid_resolution":{"type":"integer","minimum":8,"maximum":256},
             "visible":{"type":"boolean"},
-            "cast_shadows":{"type":"boolean","description":"opaque depth-only water shadows; cannot transmit light"}
+            "cast_shadows":{"type":"boolean","description":"opaque depth-only water shadows; cannot transmit light"},
+            "exclusions":{"type":"array","maxItems":MAX_EXCLUSION_VOLUMES,"items":exclusion_schema(),
+                "description":"boxes without water, such as hull interiors and dry caves"},
+            "reflections":{"type":"boolean","description":"screen-space reflections with the sky environment map as fallback"},
+            "scattering":number(0.0, 8.0, "sun-direction-dependent in-scattering; 0 = off"),
+            "lod":{"type":"object","additionalProperties":false,"properties":{
+                "enabled":{"type":"boolean","description":"ocean only: camera-centred grid coarsening with distance"},
+                "near_extent":number(1.0, 10000.0, "half size of the fine area, metres"),
+                "reach":number(1.0, 100000.0, "distance to the grid edge, metres")
+            }}
         }}),
         defaults: serde_json::to_value(WaterBodyComponent::default()).expect("finite defaults"),
         requires: vec!["Transform".into()],
