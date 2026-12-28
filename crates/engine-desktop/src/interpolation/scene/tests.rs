@@ -5,6 +5,7 @@ use engine_project::{
     content::{Mesh, sprite_quad},
     rendering3d::{CameraInstance3D, MeshDraw3D, MeshMaterial, Projection3D},
 };
+use glam::Mat4;
 use std::sync::Arc;
 
 fn geometry() -> Arc<Mesh> {
@@ -89,6 +90,109 @@ fn history(world: &World, frames: [SceneRenderFrame; 2]) -> FrameHistory {
         history.record_scene(frame, 0, world).unwrap();
     }
     history
+}
+
+#[test]
+fn a_translating_sheared_pose_keeps_its_basis_and_snaps_changes() {
+    let shear = |scale| {
+        (Mat4::from_scale(glam::vec3(scale, 1.0, 1.0))
+            * Mat4::from_rotation_z(std::f32::consts::FRAC_PI_4))
+        .to_cols_array_2d()
+    };
+    let world = World::new();
+    let start = shear(2.0);
+    let mut end = start;
+    end[3][0] = 1.0;
+    let mut history = history(
+        &world,
+        [scene(start, &[("a", start)]), scene(end, &[("a", end)])],
+    );
+    for alpha in [0.0, 0.5, 1.0] {
+        let (shown, cut) = history.compose(alpha).unwrap();
+        let mut expected = start;
+        expected[3][0] = alpha as f32;
+        assert!(!cut);
+        assert_eq!(model(&shown, "a"), expected);
+        assert_eq!(eye(&shown), expected);
+    }
+    let changed = shear(3.0);
+    history
+        .record_scene(scene(end, &[("a", changed)]), 0, &world)
+        .unwrap();
+    assert_eq!(model(&history.compose(0.5).unwrap().0, "a"), changed);
+
+    let mut far = end;
+    far[3][0] += TELEPORT_UNITS_3D + 1.0;
+    history.record_scene(scene(far, &[]), 0, &world).unwrap();
+    assert!(history.compose(0.5).unwrap().1);
+}
+
+#[test]
+fn camera_cuts_survive_pause_and_resume_once_each() {
+    let mut world = World::new();
+    let first = world.spawn(Camera3D::default()).id();
+    let mut history = FrameHistory::default();
+    history
+        .record_scene(scene(pose(0.0, 0.0), &[]), 0, &world)
+        .unwrap();
+    world.insert_resource(InterpolationPaused);
+    world.despawn(first);
+    world.spawn(Camera3D::default());
+    history
+        .record_scene(scene(pose(1.0, 0.0), &[]), 0, &world)
+        .unwrap();
+    let (shown, cut) = history.compose(0.5).unwrap();
+    assert_eq!(eye(&shown), pose(1.0, 0.0));
+    assert!(cut);
+    assert!(!history.compose(0.5).unwrap().1);
+
+    world.remove_resource::<InterpolationPaused>();
+    let mut resumed = scene(pose(2.0, 0.0), &[]);
+    resumed.camera3d.as_mut().unwrap().camera.projection = Projection3D::Orthographic {
+        height: 10.0,
+        near: 0.1,
+        far: 100.0,
+    };
+    history.record_scene(resumed, 0, &world).unwrap();
+    let (shown, cut) = history.compose(0.5).unwrap();
+    assert_eq!(eye(&shown), pose(2.0, 0.0));
+    assert!(cut);
+    assert!(!history.compose(0.5).unwrap().1);
+}
+
+#[test]
+fn a_first_visible_mesh_snaps_its_track_without_resetting_other_tracks() {
+    let mut world = World::new();
+    let entities = ["a", "independent"].map(|id| {
+        world
+            .spawn((
+                InterpolatePosition::default(),
+                Transform::default(),
+                AuthoredId {
+                    id: id.into(),
+                    name: id.into(),
+                },
+            ))
+            .id()
+    });
+    let mut history = FrameHistory::default();
+    history
+        .record_scene(scene(pose(0.0, 0.0), &[]), 0, &world)
+        .unwrap();
+    let far = TELEPORT_UNITS_3D + 1.0;
+    for entity in entities {
+        world.get_mut::<Transform>(entity).unwrap().position[0] = far;
+    }
+    let mut frame = scene(pose(0.0, 0.0), &[("a", pose(far, 0.0))]);
+    frame.sprites.camera.logical_size = [1000, 1000];
+    frame.sprites.camera.pixels_per_unit = 1.0;
+    history.record_scene(frame, 0, &world).unwrap();
+    let (mut shown, _) = history.compose(0.5).unwrap();
+    history.present(&mut shown, 0.5, &mut world);
+    let motion = world.resource::<engine_render_pipeline::PresentationInterpolation>();
+    assert_eq!(motion.position("independent"), Some([far * 0.5, 0.0, 0.0]));
+    assert_eq!(motion.position("a"), Some([far, 0.0, 0.0]));
+    assert_eq!(model(&shown, "a"), pose(far, 0.0));
 }
 
 #[test]

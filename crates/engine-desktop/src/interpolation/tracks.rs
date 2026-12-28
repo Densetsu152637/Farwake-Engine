@@ -29,6 +29,21 @@ pub(super) struct Tracks {
     paused: bool,
 }
 
+impl Tracks {
+    pub(super) fn is_empty(&self) -> bool {
+        self.positions.is_empty()
+    }
+
+    /// Drop the previous position of this draw, so it shows the current tick.
+    pub(super) fn snap(&mut self, id: &str) {
+        if self.positions.contains_key(id)
+            && let Some(position) = Arc::make_mut(&mut self.positions).get_mut(id)
+        {
+            position.previous = None;
+        }
+    }
+}
+
 impl FrameHistory {
     pub(crate) fn record(
         &mut self,
@@ -88,15 +103,6 @@ impl FrameHistory {
             .positions
             .get(id)
             .is_some_and(|position| position.previous.is_none())
-    }
-
-    /// Drop the previous position of the tracked draw `id`, so it shows the current tick.
-    pub(super) fn snap_track(&mut self, id: &str) {
-        if self.tracks.positions.contains_key(id)
-            && let Some(position) = Arc::make_mut(&mut self.tracks.positions).get_mut(id)
-        {
-            position.previous = None;
-        }
     }
 
     pub(crate) fn reset_motion(&mut self) {

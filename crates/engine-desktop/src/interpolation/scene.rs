@@ -15,7 +15,8 @@
 //! * the camera also cuts when another entity becomes the active camera or the kind of its
 //!   projection changes; a camera cut also discards the temporal history once;
 //! * a draw with no previous draw of the same ID, or with a degenerate or mirrored change of
-//!   its matrix, shows the current tick.
+//!   its matrix, shows the current tick. A sheared basis stays intact during translation.
+//!   If that basis changes, the whole pose snaps, including any translation track.
 //!
 //! Renderers derive motion vectors from the poses of consecutive presented frames, so they
 //! follow the blended poses. Lights and everything else stay at the tick's values.
@@ -31,13 +32,13 @@ use engine_project::{
     runtime::{AuthoredId, RenderFrame},
     world::coordinates::render_origin,
 };
-use glam::Mat4;
+use pose::{blend_pose, discontinuous};
 use std::collections::HashMap;
+
+mod pose;
 
 /// A one-tick 3D move larger than this many world units is a teleport.
 pub(super) const TELEPORT_UNITS_3D: f32 = 8.0;
-/// A one-tick turn larger than this many radians is a teleport.
-const TELEPORT_RADIANS: f32 = std::f32::consts::FRAC_PI_2;
 
 type Matrix = [[f32; 4]; 4];
 
@@ -123,51 +124,6 @@ fn active_camera(world: &World) -> Option<Entity> {
     first.map(|(_, entity)| entity)
 }
 
-/// The scale, rotation and translation of a matrix that can be blended; `None` for a
-/// degenerate or non-finite one.
-fn decompose(matrix: &Matrix) -> Option<(f32, glam::Vec3, glam::Quat, glam::Vec3)> {
-    let matrix = Mat4::from_cols_array_2d(matrix);
-    let determinant = matrix.determinant();
-    if !matrix.is_finite() || !determinant.is_finite() || determinant == 0.0 {
-        return None;
-    }
-    let (scale, rotation, translation) = matrix.to_scale_rotation_translation();
-    Some((determinant.signum(), scale, rotation, translation))
-}
-
-/// The pose `alpha` of the way from `previous` to `current`; `None` keeps `current`, because
-/// nothing moved or the change is not a smooth move.
-fn blend_pose(previous: &Matrix, current: &Matrix, alpha: f32, ticks: u64) -> Option<Matrix> {
-    if previous == current {
-        return None;
-    }
-    let (old_sign, old_scale, old_rotation, old_translation) = decompose(previous)?;
-    let (sign, scale, rotation, translation) = decompose(current)?;
-    if old_sign != sign || is_teleport(previous, current, ticks) {
-        return None;
-    }
-    Some(
-        Mat4::from_scale_rotation_translation(
-            old_scale.lerp(scale, alpha),
-            old_rotation.slerp(rotation, alpha),
-            old_translation.lerp(translation, alpha),
-        )
-        .to_cols_array_2d(),
-    )
-}
-
-/// Whether the change over `ticks` ticks is too large to be a move.
-fn is_teleport(previous: &Matrix, current: &Matrix, ticks: u64) -> bool {
-    let (Some((_, _, old_rotation, old_translation)), Some((_, _, rotation, translation))) =
-        (decompose(previous), decompose(current))
-    else {
-        return false;
-    };
-    let ticks = ticks as f32;
-    old_translation.distance(translation) > TELEPORT_UNITS_3D * ticks
-        || old_rotation.angle_between(rotation) > TELEPORT_RADIANS * ticks
-}
-
 /// Whether the view cannot move smoothly from `previous` to `current`.
 fn is_camera_cut(previous: &Sample, current: &Sample) -> bool {
     let (Some(old), Some(new)) = (&previous.frame.camera3d, &current.frame.camera3d) else {
@@ -176,10 +132,33 @@ fn is_camera_cut(previous: &Sample, current: &Sample) -> bool {
     previous.camera != current.camera
         || std::mem::discriminant(&old.camera.projection)
             != std::mem::discriminant(&new.camera.projection)
-        || is_teleport(&old.world, &new.world, current.ticks_since(previous))
+        || discontinuous(&old.world, &new.world, current.ticks_since(previous))
 }
 
 impl FrameHistory {
+    // A track may outlive a culled mesh and its 2D jump limit can exceed the 3D limit.
+    // Restrict snaps to current draws so independent tracks keep their history.
+    fn snap_discontinuous_tracks(&mut self, sample: &Sample) {
+        if self.tracks.is_empty() {
+            return;
+        }
+        let previous = self.scenes.previous.as_ref();
+        let ticks = previous.map_or(1, |old| sample.ticks_since(old));
+        let before: HashMap<_, _> = previous
+            .into_iter()
+            .flat_map(|old| &old.frame.meshes)
+            .map(|draw| (draw.id.as_str(), &draw.model))
+            .collect();
+        for draw in &sample.frame.meshes {
+            if before
+                .get(draw.id.as_str())
+                .is_none_or(|model| discontinuous(model, &draw.model, ticks))
+            {
+                self.tracks.snap(&draw.id);
+            }
+        }
+    }
+
     /// Record the scene frame extracted after a tick, and its sprites for the 2D blend.
     pub(crate) fn record_scene(
         &mut self,
@@ -194,32 +173,13 @@ impl FrameHistory {
             stamp: Stamp::of(world, revision),
             tick: tick_of(world),
         };
-        let previous = self
-            .scenes
-            .current
-            .take()
-            .filter(|old| old.stamp.continues(&sample.stamp));
+        let previous = self.scenes.current.take();
         if let Some(old) = &previous {
+            // Pausing breaks the blend, but a changed view still invalidates temporal history.
             self.scenes.camera_cut |= is_camera_cut(old, &sample);
-            // A tracked mesh that teleported would otherwise still blend its translation,
-            // because the tracks measure jumps against the 2D camera.
-            let ticks = sample.ticks_since(old);
-            let before: HashMap<&str, &Matrix> = old
-                .frame
-                .meshes
-                .iter()
-                .map(|draw| (draw.id.as_str(), &draw.model))
-                .collect();
-            for draw in &sample.frame.meshes {
-                if before
-                    .get(draw.id.as_str())
-                    .is_some_and(|model| is_teleport(model, &draw.model, ticks))
-                {
-                    self.snap_track(&draw.id);
-                }
-            }
         }
-        self.scenes.previous = previous;
+        self.scenes.previous = previous.filter(|old| old.stamp.continues(&sample.stamp));
+        self.snap_discontinuous_tracks(&sample);
         self.scenes.current = Some(sample);
         self.scenes.stale = false;
         Ok(())
@@ -274,6 +234,7 @@ impl FrameHistory {
         if let Some(old) = &self.scenes.current {
             self.scenes.camera_cut |= is_camera_cut(old, &sample);
         }
+        self.snap_discontinuous_tracks(&sample);
         self.scene_revision = revision;
         self.current = Some(sample.frame.sprites.clone());
         self.scenes.current = Some(sample);
