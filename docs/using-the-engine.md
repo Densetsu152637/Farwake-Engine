@@ -9,7 +9,7 @@ behaviour. No git submodule is needed.
 
 ```toml
 [dependencies]
-engine = { git = "https://github.com/Densetsu152637/Farwake-Engine.git", tag = "v0.12.0-experimental.1" }
+engine = { git = "https://github.com/Densetsu152637/Farwake-Engine.git", tag = "v0.13.0-experimental.1" }
 ```
 
 The first release tag is `v0.1.0`. Nothing is published on crates.io yet. Releases are git tags `vX.Y.Z` that match the

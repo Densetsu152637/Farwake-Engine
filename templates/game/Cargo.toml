@@ -1,6 +1,6 @@
 [package]
 name = "my-game"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 edition = "2024"
 rust-version = "1.99"
 
@@ -10,7 +10,7 @@ rust-version = "1.99"
 
 [dependencies]
 # Pin the engine by release tag. The tag must match the engine's workspace version.
-engine = { git = "https://github.com/Densetsu152637/Farwake-Engine.git", tag = "v0.12.0-experimental.1" }
+engine = { git = "https://github.com/Densetsu152637/Farwake-Engine.git", tag = "v0.13.0-experimental.1" }
 
 # Engine co-development: uncomment to build against a local engine checkout instead.
 # [patch."https://github.com/Densetsu152637/Farwake-Engine.git"]
