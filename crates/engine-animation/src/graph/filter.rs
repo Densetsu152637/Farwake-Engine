@@ -216,7 +216,7 @@ pub(super) struct FilterContext<'a> {
 #[derive(Clone, Default)]
 pub(super) struct Memory {
     pub points: Vec<Vec3>,
-    pub previous: Vec<Vec3>,
+    pub velocities: Vec<Vec3>,
     pub locks: [Option<(Vec3, Quat)>; 2],
 }
 /// A node that changes one input pose.

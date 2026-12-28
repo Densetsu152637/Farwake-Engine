@@ -55,6 +55,7 @@ fn load_player(
     world: &World,
     config: &AnimationGraphPlayer,
     targets: Vec<Entity>,
+    previous: Option<&Player>,
 ) -> Result<Player> {
     let project = &world.resource::<crate::runtime::ProjectResource>().0;
     let document = crate::graphs::load_graph(project, &config.graph)?;
@@ -78,19 +79,27 @@ fn load_player(
             Ok((id.to_owned(), load_clip(project, asset)?))
         })
         .collect::<Result<_>>()?;
-    let rest = targets
-        .iter()
-        .map(|target| {
-            let transform = world
-                .get::<Transform>(*target)
-                .expect("validated graph binding");
-            LocalPose {
-                translation: Vec3::from(transform.position),
-                rotation: Quat::from_array(transform.rotation).normalize(),
-                scale: Vec3::from(transform.scale),
-            }
-        })
-        .collect();
+    let rest = if let Some(previous) =
+        previous.filter(|p| p.config.rig == config.rig && p.targets == targets)
+    {
+        // A clip override may leave a joint unkeyed. Its current transform is the
+        // previous clip's output, not the pose originally bound to this skeleton.
+        previous.player.rest_pose().to_vec()
+    } else {
+        targets
+            .iter()
+            .map(|target| {
+                let transform = world
+                    .get::<Transform>(*target)
+                    .expect("validated graph binding");
+                LocalPose {
+                    translation: Vec3::from(transform.position),
+                    rotation: Quat::from_array(transform.rotation).normalize(),
+                    scale: Vec3::from(transform.scale),
+                }
+            })
+            .collect()
+    };
     let rig = config
         .rig
         .as_deref()
@@ -188,6 +197,9 @@ fn update_grounded(
     physics: &Physics,
     dt: f32,
 ) -> Result<Vec<engine_animation::graph::GraphEvent>> {
+    if player.rig.is_none() {
+        return player.player.update(dt).map_err(mapped);
+    }
     let (space, anchor) = skeleton_space(world, &player.targets)?;
     let inverse = space.inverse();
     // The traces pass through the player's own entities.
@@ -265,7 +277,8 @@ impl GraphAnimations {
                 continue;
             };
             let targets = bindings(world, entity.id(), config)?;
-            let rebuild = self.players.get(&entity.id()).is_none_or(|p| {
+            let previous = self.players.get(&entity.id());
+            let rebuild = previous.is_none_or(|p| {
                 p.config.graph != config.graph
                     || p.config.rig != config.rig
                     || p.config.bindings != config.bindings
@@ -273,7 +286,7 @@ impl GraphAnimations {
                     || p.targets != targets
             });
             if rebuild {
-                let player = load_player(world, config, targets)?;
+                let player = load_player(world, config, targets, previous)?;
                 self.players.insert(entity.id(), player);
                 bound.push(entity.id());
             } else if let Some(player) = self.players.get_mut(&entity.id()) {

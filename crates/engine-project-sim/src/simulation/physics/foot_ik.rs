@@ -17,10 +17,18 @@ impl Physics {
         length: f32,
         exclude: &[Entity],
     ) -> Result<Option<(Vec3, Vec3)>> {
+        // A large rig may bind thousands of transforms and only one collider. Only
+        // distinct live bodies count against the physics filter's exclusion limit.
+        let mut exclude: Vec<_> = exclude
+            .iter()
+            .map(|e| body_id(*e))
+            .filter(|id| self.worlds.three.contains(*id))
+            .collect();
+        exclude.sort_unstable();
+        exclude.dedup();
         let filter = dim3::QueryFilter {
             mask: u32::MAX,
-            // A query filter takes at most 1024 bodies.
-            exclude: exclude.iter().take(1024).map(|e| body_id(*e)).collect(),
+            exclude,
             sensors: dim3::SensorFilter::Exclude,
             kinds: dim3::KindFilter {
                 fixed: true,

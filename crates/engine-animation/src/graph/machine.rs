@@ -105,14 +105,16 @@ pub(super) fn step(
             emit(states[i].active, StatePhase::Enter);
         }
         let active = states[i].active;
+        let mut read = BTreeSet::new();
         let taken = transitions.iter().find(|t| {
+            read.clear();
             t.from.map_or(t.to != active, |from| from == active)
                 && t.exit_time.is_none_or(|exit| states[i].elapsed >= exit)
                 && t.condition
-                    .holds(parameters, states[inputs[active]].finished)
+                    .holds(parameters, states[inputs[active]].finished, Some(&mut read))
         });
         if let Some(t) = taken {
-            t.condition.set_triggers(parameters, &mut step.consumed);
+            step.consumed.append(&mut read);
             emit(active, StatePhase::Exit);
             emit(t.to, StatePhase::Enter);
             enter(&mut states[i], t, active);
