@@ -36,12 +36,12 @@ use engine_render_pipeline::{
 use gpu::Shared;
 use std::sync::{Arc, Mutex};
 
-/// Per-view cap for the extra GPU targets used to split transparent fragments.
+/// Per-view cap for the extra GPU targets and dry-box data used to split transparent fragments.
 /// Insert this resource in the render world to override the default 320 MiB.
 /// Exceeding it fails that render before any water depth is written.
 #[derive(bevy_ecs::prelude::Resource, Clone, Copy, Debug)]
 pub struct WaterRefractionBudget {
-    /// Texture payload bytes, excluding driver-specific allocation overhead.
+    /// Texture and buffer payload bytes, excluding driver-specific allocation overhead.
     pub bytes: u64,
 }
 

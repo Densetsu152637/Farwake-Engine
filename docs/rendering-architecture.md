@@ -286,6 +286,13 @@ XR eyes use `LEFT_EYE`/`RIGHT_EYE`.
 | 16 | `var<uniform> engine_fog: EngineFog` (the fog, its volumes and the clouds in front of blended surfaces, 2960 bytes, zero without them) |
 | 17 | `var engine_fog_light: texture_3d<f32>` (froxel grid of the fog, 1x1x1 placeholder until `engine.fog` has filled it) |
 
+The [water refraction pass](world-water.md#refraction-at-the-waterline) uses a
+private group for transparent fragments. Binding 15 carries three separator
+planes there. If the water has dry boxes, binding 4 holds a copy of the
+64-byte cluster header and 3,456 counts followed by the box transforms and
+half sizes. Lighting reads the same count indices in both groups. The replay
+keeps the live grid and decal bindings unchanged for subsequent passes.
+
 Bindings 11-15 are declared by `engine::lighting`, which reads them through
 `engine_indirect_lighting`, `engine_decal_surface`
 ([rendering-decals.md](rendering-decals.md#normal-and-roughness-response)),

@@ -94,7 +94,12 @@ discharge is fixed by the first section, `Q = flow_speed width_0 depth_0`; the m
 along the 3D tangent. Integrating the profile over 37 sections of a river whose width
 (3..9 m) and depth (0.6..2 m) vary gives `Q` within 0.1 %. `locate(p)` returns arc length,
 signed lateral offset, height, width, depth, flow and whether `p` is between the banks;
-`ribbon(across)` is the surface mesh.
+`ribbon(across)` supplies the reference surface. GPU rendering adds the
+Gerstner or FFT displacement to each ribbon vertex, then samples the
+interaction grid once at its displaced horizontal position. The colour,
+shadow and underwater depth passes use the same displaced ribbon. Camera
+immersion samples the wave field continuously, so choose enough subdivisions
+along the river and enough `grid_resolution` across it to resolve the waves.
 
 ### Shoreline attenuation and foam
 
@@ -260,10 +265,13 @@ last underwater body, notes).
 
   The pass works on render-size HDR before upscaling. Light travelling distance
   `d` through water contributes `mix(fog_color, scene exp(-absorption d), exp(-fog_density d))`.
-  For bodies with exclusion boxes, an extra depth-only draw puts the full displaced
-  surface into the private depth copy. Rays stop there or at a nearer solid before
+  For bodies with exclusion boxes, or when the visible surface is disabled, an
+  extra depth-only draw puts the full displaced surface into the private depth
+  copy. Rays stop there or at a nearer solid before
   the shader subtracts dry intervals. From an open hull, the sky through the
   opening stays clear while a ray crossing the side can still encounter water.
+  Each active water pass drops cached bodies absent from the render set,
+  including when only underwater fog runs.
 - **`world.water.shadow`** (`Shadow`, after `engine.shadows`): when `cast_shadows` is true,
   draws the same displaced grid or river ribbon into every allocated shared shadow tile.
   Its wave time, ocean frame and shoreline attenuation match the colour surface. The atlas
@@ -287,26 +295,39 @@ or billboard without moving its dry edge.
 
 Mesh batches retain their back-to-front order. Submerged refracting glass uses
 the water layer's empty colour target to prepare a temporary opaque background
-with the floor's absorption and scattering. The pane's own contribution travels
-only its distance to the surface. The final surface applies foreground air once.
+with the floor's absorption and scattering. A straight glass ray with scalar
+transmission preserves the already refracted floor through blending. This keeps
+a fully transmitting, zero-thickness pane invisible on tilted water. The pane's
+own contribution travels only its distance to the surface. The final surface
+applies foreground air once.
 The renderer restores the original glass snapshot before drawing the foreground.
 Particles follow meshes, with the same emitter budget, draw order, alpha
 and additive blending as the ordinary pass. Each submerged fragment absorbs light
-over its own path to the surface. The water shader samples the resulting layer at
-the same offset as the opaque scene. If any contributing bilinear tap contains
+over its own path to the surface, minus dry box intervals clipped at the fragment.
+Looking out of water, the scene beyond the exit uses air fog alone. The
+underwater pass applies water absorption once on the camera side of the exit.
+The water shader samples the resulting layer at the same offset as the opaque
+scene. If any contributing bilinear tap contains
 a solid in front, both layers use the original pixel. Reflection traces still
 see only opaque geometry. Normal transparent draws
 use the final water depth for the foreground. The replay never advances simulation.
 
 The separator uses three RGBA8 planes in the private view's opaque decal slot.
-They hold the exact depth bits and half-precision RGB absorption. The ordinary
-view retains its decals. The premultiplied RGBA16F layer adds one sampled texture
+They hold the exact depth bits, half-precision RGB absorption and either a dry-box
+range or an exit into air. The ordinary view retains its decals.
+The premultiplied RGBA16F layer adds one sampled texture
 to the water shader, bringing it to 16. Together the additional targets cost 20 bytes
 per render pixel, about 158 MiB at 3840 × 2160 before allocation overhead. The view
 reuses them at the same size and releases them when it no longer needs the split.
 Views without eligible draws use the existing single surface draw per body.
 
-The default cap is 320 MiB of texture data per view. For example, a split at
+Only a split view with exclusions adds a private buffer. It costs 13,888 bytes
+for a copy of the cluster grid plus 80 bytes per dry box, at most 54,848 bytes
+for 64 bodies with eight boxes each. Removing all boxes releases this buffer.
+The renderer checks both the device buffer size and storage binding limits
+before drawing. It uses the existing bindings and device limits.
+
+The default cap is 320 MiB of texture and buffer data per view. A split at
 7680 × 4320 would require about 633 MiB. Insert a `WaterRefractionBudget { bytes }`
 resource in the render world to set a different cap. A size overflow, an
 over-budget request or a GPU allocation error fails the render before the

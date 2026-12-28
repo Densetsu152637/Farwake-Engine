@@ -336,8 +336,10 @@ lookup table.
   adapter suppresses clouds for an immersed camera. It shares the fog adapter's
   `camera_underwater_with_effects` query. A raised crest can cover a camera,
   a trough can expose it and a dry hull keeps the sky visible unless another
-  body covers the camera. The desktop tests include
-  `crests_troughs_and_hulls_select_the_same_medium_for_fog_and_clouds`.
+  body covers the camera. River ribbons also follow the wave model and the
+  interaction height. The desktop tests include
+  `crests_troughs_and_hulls_select_the_same_medium_for_fog_and_clouds` and
+  `river_crests_and_troughs_switch_both_air_and_clouds`.
 - **Large worlds.** Camera position is summed in `f64` (`absolute_position`);
   the camera height above the layer base and the wrapped noise origin are
   computed in `f64` before narrowing, and altitudes are absolute.

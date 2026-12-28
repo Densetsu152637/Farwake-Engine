@@ -233,8 +233,8 @@ impl FeatureContext<'_> {
     /// `mark` writes the nearest surface to scene depth and three RGBA8
     /// attachments (packed depth + 1, half-float absorption RG and B).
     /// The upper 16 bits of the B plane identify the dry boxes in `exclusions`
-    /// as (first << 4) | count, with at most eight per body and 512 per view.
-    /// A value of 0xffff marks an exit into air.
+    /// as `(first << 4) | count`, with at most eight per body and 512 per view.
+    /// A value of `0xffff` marks an exit into air.
     /// A true second argument requests a fourth RGBA16F output, the background
     /// before foreground air but after absorption, for refracting glass.
     /// The callback is skipped and `None` returned when no draws qualify.

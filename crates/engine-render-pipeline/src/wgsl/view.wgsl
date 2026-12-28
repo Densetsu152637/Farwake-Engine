@@ -82,6 +82,8 @@ struct EngineClusterGrid {
     tile: vec4<f32>,
     // x 0 clustered / 1 all lights, y first local light, z light count.
     params: vec4<u32>,
+    // One count per cluster. Only the private replay copy appends
+    // RefractionBox records after the last count (see submerged.wgsl).
     counts: array<u32>,
 }
 

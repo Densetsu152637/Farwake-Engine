@@ -276,9 +276,9 @@ blended meshes and water, behind the fog.
   surface and the ground lets less than an eighth of the light through: the 11-bit
   colour no longer holds the scene there, and the ground looks too dark instead of noisy.
 - **Under water** the water's own fog (`world.water.underwater`) fills the space in front
-  of the camera and the air fog stays off there. What is seen through the surface from
-  below is fogged by the air between the surface and the object, before the water
-  absorbs it.
+  of the camera and the air fog stays off there. Looking out through the surface,
+  air fog covers the distance from the surface to each opaque object, pane or
+  particle. Water absorption applies once, between the camera and the surface.
 - **Screen-space reflections** (`engine.ssr`) fog the hit colour along the reflected ray,
   from the reflecting surface to the hit. `engine.fog` then adds the fog between the
   camera and the surface, so a reflection is fogged by its whole path. The froxel grid
@@ -331,7 +331,8 @@ meshes, water or screen-space reflections. Projects without fog render as before
   the air fog beyond the water surface and skips full-screen air fog.
   A camera inside a dry hull keeps ordinary air fog unless another water body
   covers it. The water fog pass limits the ray to the displaced water exit
-  before subtracting the dry path through a box. See
+  before subtracting the dry path through a box. This exit still limits water
+  fog when the view disables the visible surface. See
   [water rendering](world-water.md#gpu-rendering),
   `renderer::fog::tests::a_submerged_camera_gets_no_air_fog` and the desktop
   readback `a_submerged_camera_is_not_fogged_twice`.
