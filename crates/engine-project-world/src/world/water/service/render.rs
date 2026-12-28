@@ -148,24 +148,32 @@ fn render_item(owner: Entity, body: &Body, shore: Option<Arc<Vec<[f32; 2]>>>) ->
     }
 }
 
-/// Spawns or refreshes the body's CPU surface mesh entity.
-fn update_cpu_mesh(world: &mut World, entity: Entity, body: &mut Body, shore: Option<&[[f32; 2]]>) {
-    body.render_path = "cpu-mesh";
-    if body.component.cast_shadows {
+fn note_cpu_effects(body: &mut Body) {
+    let settings = &body.component;
+    if settings.cast_shadows {
         body.notes.push(
             "cast_shadows requires the GPU water renderer; transparent CPU surface meshes cannot write the engine shadow atlas"
                 .into(),
         );
     }
-    if !body.component.exclusions.is_empty()
-        || body.component.reflections
-        || body.component.interaction.enabled
-    {
-        body.notes.push(
-            "exclusion volumes, reflections and interaction are not drawn on the CPU surface mesh"
-                .into(),
-        );
+    for (enabled, effect) in [
+        (!settings.exclusions.is_empty(), "exclusion volumes"),
+        (settings.reflections, "reflections"),
+        (settings.scattering > 0.0, "scattering"),
+        (settings.lod.enabled, "the LOD grid"),
+        (settings.interaction.enabled, "interaction"),
+    ] {
+        if enabled {
+            body.notes
+                .push(format!("The CPU surface mesh does not draw {effect}"));
+        }
     }
+}
+
+/// Spawns or refreshes the body's CPU surface mesh entity.
+fn update_cpu_mesh(world: &mut World, entity: Entity, body: &mut Body, shore: Option<&[[f32; 2]]>) {
+    body.render_path = "cpu-mesh";
+    note_cpu_effects(body);
     let mesh = surface_mesh(body, shore);
     body.mesh_counts = (mesh.vertices.len(), mesh.indices.len() / 3);
     let geometry = GeometryOverride(Arc::new(mesh));
