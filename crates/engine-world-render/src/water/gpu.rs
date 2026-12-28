@@ -255,18 +255,24 @@ impl Shared {
             .ok_or(WorldRenderError::not_prepared(feature))
     }
 
-    /// Syncs every body of `items` (dropping bodies no longer in `set`); returns the ids of
+    // Surface, shadow and underwater features can each run alone. Prune before
+    // any early return, including an empty world or a camera in air.
+    fn live_set<'a>(&mut self, ctx: &FeatureContext<'a>) -> Option<&'a WaterRenderSet> {
+        let set = ctx.world.and_then(|w| w.get_resource::<WaterRenderSet>());
+        self.bodies
+            .retain(|id, _| set.is_some_and(|live| live.items.iter().any(|item| item.id == *id)));
+        set
+    }
+
+    /// Syncs every body of `items` and returns the ids of
     /// the bodies that synced and notes the others in `frame`.
     fn sync_bodies<'a>(
         &mut self,
         gpu: &GpuContext,
-        set: &WaterRenderSet,
         items: impl Iterator<Item = &'a WaterRenderItem>,
         effects: Option<&WaterEffectsSet>,
         frame: &mut FrameDraw,
     ) -> Vec<String> {
-        let live: Vec<&str> = set.items.iter().map(|i| i.id.as_str()).collect();
-        self.bodies.retain(|id, _| live.contains(&id.as_str()));
         let mut drawn = Vec::new();
         for item in items {
             match self.sync_body(gpu, item) {
@@ -362,13 +368,14 @@ impl Shared {
     pub(crate) fn draw_water(&mut self, ctx: &mut FeatureContext<'_>) -> Result<FrameDraw> {
         self.prepared(crate::names::WATER)?;
         let mut frame = FrameDraw::default();
+        let live = self.live_set(ctx);
         let Some(world) = ctx.world else {
             frame
                 .notes
                 .push("the host supplied no extracted world".into());
             return Ok(frame);
         };
-        let Some(set) = world.get_resource::<WaterRenderSet>() else {
+        let Some(set) = live else {
             frame.notes.push(
                 "no WaterRenderSet in the extracted world (call engine_world_render::install)"
                     .into(),
@@ -380,7 +387,7 @@ impl Shared {
             .get_resource::<super::WaterRefractionBudget>()
             .copied()
             .unwrap_or_default();
-        let drawn = self.sync_bodies(ctx.gpu, set, set.items.iter(), effects, &mut frame);
+        let drawn = self.sync_bodies(ctx.gpu, set.items.iter(), effects, &mut frame);
         if drawn.is_empty() {
             return Ok(frame);
         }
@@ -438,16 +445,16 @@ impl Shared {
     ) -> Result<(FrameDraw, DrawStats)> {
         self.prepared(crate::names::WATER)?;
         let mut frame = FrameDraw::default();
+        let Some(set) = self.live_set(ctx) else {
+            return Ok((frame, Default::default()));
+        };
         let views = ctx.shadow_views()?.to_vec();
         if views.is_empty() {
             return Ok((frame, Default::default()));
         }
-        let Some(set) = ctx.world.and_then(|w| w.get_resource::<WaterRenderSet>()) else {
-            return Ok((frame, Default::default()));
-        };
         let casters = set.items.iter().filter(|i| i.cast_shadows);
         let effects = ctx.world.and_then(|w| w.get_resource::<WaterEffectsSet>());
-        let drawn = self.sync_bodies(ctx.gpu, set, casters, effects, &mut frame);
+        let drawn = self.sync_bodies(ctx.gpu, casters, effects, &mut frame);
         if drawn.is_empty() {
             return Ok((frame, Default::default()));
         }

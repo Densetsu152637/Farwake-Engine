@@ -384,6 +384,53 @@ mod tests {
         }
     }
 
+    #[test]
+    fn river_crests_and_troughs_switch_both_air_and_clouds() {
+        use engine_render_pipeline::clouds::CloudControls;
+        use engine_water::{
+            GerstnerSet, GerstnerWave, RiverSettings, RiverSpline, WaterShape, Waves,
+        };
+        use std::sync::Arc;
+
+        let mut world = World::new();
+        let mut camera = fogged_camera();
+        camera.clouds = Some(Default::default());
+        let eye = Vec3::Y * 0.1;
+        let v = view(13, &camera, eye);
+        let frame = frame_at(camera, eye, [0.0; 3], 0.0);
+        let clouds = CloudControls::default();
+        let fog = FogControls::default();
+        let ribbon = Arc::new(
+            RiverSpline::new(&RiverSettings {
+                points: vec![[0.0, 0.0, -12.0], [0.0, 0.0, 12.0]],
+                ..Default::default()
+            })
+            .unwrap(),
+        );
+        for crest in [true, false] {
+            let phase = std::f32::consts::FRAC_PI_2;
+            let waves = GerstnerSet::deep(&[GerstnerWave {
+                wavelength: 32.0,
+                amplitude: 0.5,
+                steepness: 0.0,
+                phase: if crest { phase } else { -phase },
+                ..Default::default()
+            }])
+            .unwrap();
+            let mut set = lake();
+            set.items[0].kind = engine_project::world::water::WaterKind::River;
+            let surface = Arc::make_mut(&mut set.items[0].surface);
+            surface.shape = WaterShape::River(ribbon.clone());
+            surface.waves = Waves::Gerstner(Arc::new(waves));
+            world.insert_resource(set);
+            prepare(&fog, &frame, &v, Some(&world)).unwrap();
+            super::super::clouds::prepare(&clouds, &frame, &v, Some(&world)).unwrap();
+            assert_eq!(fog.submerged(v.id).unwrap().is_some(), crest);
+            assert_eq!(fog.get(v.id).unwrap().is_none(), crest);
+            assert_eq!(clouds.get(v.id).unwrap().is_none(), crest);
+        }
+    }
+
     /// A flat lake whose surface is the plane `y = 0`, 1 km across.
     fn lake() -> WaterRenderSet {
         use engine_water::{ShorelineSettings, WaterOptics, WaterShape, WaterSurface, Waves};

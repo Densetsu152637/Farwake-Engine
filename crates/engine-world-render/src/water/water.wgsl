@@ -14,7 +14,7 @@
 
 struct WaterUniform {
     world_from_local: mat4x4<f32>,
-    // x, y: half extent; z: grid cells per side; w: mode (0 flat, 1 Gerstner, 2 ocean, 3 river).
+    // xy half extent, z grid cells per side, w wave model (0 flat, 1 Gerstner, 2 ocean).
     params: vec4<f32>,
     // x: wave time; y: Gerstner wave count; z: ocean patch length; w: ocean grid side.
     params2: vec4<f32>,
@@ -28,7 +28,7 @@ struct WaterUniform {
     foam: vec4<f32>,
     // rgb fog colour, w fog density.
     fog: vec4<f32>,
-    // x: shore foam depth; y: 1 with a per-vertex shore texture.
+    // x shore foam depth, y per-vertex shore texture, z river ribbon.
     shore: vec4<f32>,
     // Gerstner: [dir.x, dir.z, k, omega] and [amplitude, chop, phase, 0].
     waves_a: array<vec4<f32>, 16>,
@@ -158,14 +158,15 @@ fn field_sample(p: vec2<f32>) -> vec4<f32> {
 // `follow`: draw the camera-centred level-of-detail grid when the body has one.
 fn water_output(position: vec3<f32>, follow: bool) -> Output {
     let mode = u32(water.params.w);
+    // A ribbon supplies the river's reference surface height and rest XZ directly.
+    // Its wave model is independent of the choice of mesh.
     var local = position;
-    var normal = vec3<f32>(0.0, 1.0, 0.0);
-    var foam = 0.0;
-    if mode != 3u {
+    var x0 = position.xz;
+    var scale = 1.0;
+    var shore_foam = 0.0;
+    if water.shore.z < 0.5 {
         let half = water.params.xy;
-        var x0 = -half + 2.0 * half * position.xz;
-        var scale = 1.0;
-        var shore_foam = 0.0;
+        x0 = -half + 2.0 * half * position.xz;
         let lod = follow && effects.lod.y > 0.0;
         if lod {
             let camera = (effects.local_from_world * vec4<f32>(engine_camera_position(), 1.0)).xz;
@@ -179,23 +180,24 @@ fn water_output(position: vec3<f32>, follow: bool) -> Output {
             scale = s.x;
             shore_foam = s.y;
         }
-        var d: Displaced;
-        d.offset = vec3<f32>(0.0);
-        d.normal = vec3<f32>(0.0, 1.0, 0.0);
-        d.det = 1.0;
-        if mode == 1u {
-            d = gerstner(x0, scale);
-        } else if mode == 2u {
-            let t = ocean_sample(ocean_displacement, x0);
-            d.offset = t.xyz * scale;
-            d.det = 1.0 + (t.w - 1.0) * scale;
-            let n = ocean_sample(ocean_normal, x0).xyz;
-            d.normal = normalize(mix(vec3<f32>(0.0, 1.0, 0.0), n, scale));
-        }
-        local = vec3<f32>(x0.x + d.offset.x, d.offset.y, x0.y + d.offset.z);
-        normal = d.normal;
-        foam = max(crest_foam(d.det), shore_foam);
+        local = vec3<f32>(x0.x, 0.0, x0.y);
     }
+    var d: Displaced;
+    d.offset = vec3<f32>(0.0);
+    d.normal = vec3<f32>(0.0, 1.0, 0.0);
+    d.det = 1.0;
+    if mode == 1u {
+        d = gerstner(x0, scale);
+    } else if mode == 2u {
+        let t = ocean_sample(ocean_displacement, x0);
+        d.offset = t.xyz * scale;
+        d.det = 1.0 + (t.w - 1.0) * scale;
+        let n = ocean_sample(ocean_normal, x0).xyz;
+        d.normal = normalize(mix(vec3<f32>(0.0, 1.0, 0.0), n, scale));
+    }
+    local += d.offset;
+    var normal = d.normal;
+    let foam = max(crest_foam(d.det), shore_foam);
     if effects.field_info.x > 0.0 {
         // Ripples, wakes and deformers raise the surface and tilt its normal.
         let at = local.xz;

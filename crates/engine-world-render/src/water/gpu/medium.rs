@@ -91,7 +91,7 @@ impl Shared {
         ctx: &mut FeatureContext<'_>,
     ) -> Result<Option<String>> {
         self.prepared(crate::names::WATER_UNDERWATER)?;
-        let Some(set) = ctx.world.and_then(|w| w.get_resource::<WaterRenderSet>()) else {
+        let Some(set) = self.live_set(ctx) else {
             return Ok(None);
         };
         let all = ctx.world.and_then(|w| w.get_resource::<WaterEffectsSet>());
@@ -105,7 +105,10 @@ impl Shared {
             .map_or(&none, |e| e.as_ref());
         let effects = effects_uniform(item, own);
         let (color, depth) = self.copy_scene(ctx)?;
-        if !own.exclusions.is_empty() {
+        if !own.exclusions.is_empty()
+            || ctx.view.features.get(crate::names::WATER) == Some(false)
+            || !self.bodies.contains_key(&item.id)
+        {
             self.cap_water_depth(ctx, item, own, &depth)?;
         }
         self.apply_fog(ctx, &item.surface.optics, &effects, &color, &depth)?;
