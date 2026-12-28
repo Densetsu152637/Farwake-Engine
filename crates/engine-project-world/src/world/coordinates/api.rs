@@ -2,7 +2,7 @@
 use super::WorldOrigin;
 use super::component::{AbsolutePosition, MAX_ABSOLUTE};
 use super::service::{self, ShiftCause, ShiftReport, WorldOriginStatus};
-use crate::simulation::physics::{self, Motion, PhysicsBody2D, PhysicsBody3D};
+use crate::simulation::physics::{self, Motion};
 use crate::{Error, Parent, Result, Transform};
 use bevy_ecs::prelude::*;
 use glam::Vec3;
@@ -37,16 +37,6 @@ pub fn absolute_position(world: &World, entity: Entity) -> Result<[f64; 3]> {
     Ok(origin.absolute(local))
 }
 
-fn moving_body(world: &World, entity: Entity) -> bool {
-    let moving = world
-        .get::<PhysicsBody3D>(entity)
-        .is_some_and(|b| b.motion != Motion::Fixed)
-        || world
-            .get::<PhysicsBody2D>(entity)
-            .is_some_and(|b| b.motion != Motion::Fixed);
-    moving && physics::body_state(world, entity).is_ok()
-}
-
 /// Places `entity` at the absolute f64 `position`. A dynamic or kinematic body is teleported
 /// with its velocities kept (`set_body_pose`); anything else gets its `Transform` written. A
 /// root entity also gets (or updates) `engine.AbsolutePosition`, so the f64 value survives
@@ -76,7 +66,7 @@ pub fn set_absolute_position(world: &mut World, entity: Entity, position: [f64; 
     };
     let local = origin.local(position);
     let root = world.get::<Parent>(entity).is_none();
-    if moving_body(world, entity) {
+    if physics::synced_motion(world, entity).is_some_and(|motion| motion != Motion::Fixed) {
         let rotation = physics::body_state(world, entity)?.rotation;
         physics::set_body_pose(world, entity, Vec3::from(local), rotation, None)?;
     } else if root {

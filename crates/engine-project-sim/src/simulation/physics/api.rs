@@ -4,7 +4,7 @@
 //! entity spawned during the current tick reports "no synced physics body" until the next
 //! step. Body IDs in engine-physics are `Entity::to_bits()`.
 use super::super::{invalid, mapped, write_world_pose};
-use super::{service, service_mut};
+use super::{Motion, Services, service, service_mut};
 use crate::Result;
 use bevy_ecs::prelude::*;
 use engine_physics::{World2D, World3D};
@@ -67,6 +67,34 @@ fn dimension_of(world: &World, entity: Entity) -> Result<Dimension> {
         Err(invalid("Entity has no synced physics body"))
     }
 }
+/// Motion of the live body, or `None` if it has not been synced. Authored
+/// component edits take effect at the next physics sync.
+pub fn synced_motion(world: &World, entity: Entity) -> Option<Motion> {
+    let bodies = &world.get_resource::<Services>()?.physics.bodies;
+    bodies
+        .two
+        .get(&entity)
+        .map(|record| record.config.motion)
+        .or_else(|| bodies.three.get(&entity).map(|record| record.config.motion))
+}
+
+/// Captures all synced rigid bodies before a coordinate frame change.
+/// Disabled simulation has no bodies. Pending edits do not change this snapshot.
+///
+/// # Errors
+/// Returns an error if a synced record has no matching live physics state.
+pub fn synced_bodies(world: &World) -> Result<Vec<(Entity, Motion, BodyState)>> {
+    let Some(services) = world.get_resource::<Services>() else {
+        return Ok(Vec::new());
+    };
+    let bodies = &services.physics.bodies;
+    let two = bodies.two.iter().map(|(&e, r)| (e, r.config.motion));
+    let three = bodies.three.iter().map(|(&e, r)| (e, r.config.motion));
+    two.chain(three)
+        .map(|(entity, motion)| Ok((entity, motion, body_state(world, entity)?)))
+        .collect()
+}
+
 /// Simulated state of the body of `entity`.
 ///
 /// # Errors
