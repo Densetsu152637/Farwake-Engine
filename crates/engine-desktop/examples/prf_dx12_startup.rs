@@ -64,8 +64,7 @@ pub fn measure() -> anyhow::Result<Option<Measurement>> {
         .gpu_renderer()
         .ok_or_else(|| anyhow::anyhow!("not a GPU renderer"))?;
     let mut features = PipelineFeatures::default();
-    engine_world_render::register_all(&mut features)
-        .map_err(|error| anyhow::anyhow!("{error}"))?;
+    engine_world_render::register_all(&mut features).map_err(|error| anyhow::anyhow!("{error}"))?;
     gpu_renderer
         .set_features(features)
         .map_err(|error| anyhow::anyhow!("{error}"))?;
