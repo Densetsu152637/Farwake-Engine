@@ -54,9 +54,36 @@ struct Counts {
 /// The committed counts per scene. A count above its baseline fails. `None` fails
 /// too: it marks a scene whose counts were never recorded.
 const BASELINE: [(&str, Option<Counts>); 3] = [
-    ("instanced", None),
-    ("lit-shadows", None),
-    ("screen-effects", None),
+    (
+        "instanced",
+        Some(Counts {
+            setup_compositions: 21,
+            frame_compositions: 0,
+            draw_calls: 4,
+            instances: 1024,
+            frame_allocations: 448.0,
+        }),
+    ),
+    (
+        "lit-shadows",
+        Some(Counts {
+            setup_compositions: 21,
+            frame_compositions: 0,
+            draw_calls: 23,
+            instances: 1280,
+            frame_allocations: 501.0,
+        }),
+    ),
+    (
+        "screen-effects",
+        Some(Counts {
+            setup_compositions: 22,
+            frame_compositions: 0,
+            draw_calls: 34,
+            instances: 112,
+            frame_allocations: 663.0,
+        }),
+    ),
 ];
 
 /// One line per count of `measured` that is above `baseline`.
