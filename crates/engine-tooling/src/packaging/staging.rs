@@ -91,11 +91,7 @@ pub(super) fn stage(inputs: &Inputs<'_>, staging: &Path) -> Result<()> {
         fs::copy(game.join(manifest_name), game.join("project.json"))?;
     }
     let staged = Project::load(game.join("project.json"))?;
-    for asset in staged.assets.values() {
-        if matches!(asset.kind.as_str(), "mesh" | "texture") {
-            engine_project::content::graphics::cook(&staged, &asset.id)?;
-        }
-    }
+    engine_project::content::graphics::cook_all(&staged)?;
     fs::copy(&artifact.executable, &runtime)?;
     if let Some(steam) = libraries.steam {
         fs::create_dir_all(&library)?;

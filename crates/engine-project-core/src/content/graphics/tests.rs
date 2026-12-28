@@ -1,6 +1,7 @@
 use super::*;
 use crate::content::{load_mesh, load_texture};
 use std::fs;
+use std::sync::Arc;
 
 const TRIANGLE: &str = "CGMESH 1\nvertex 0 0 0 0 0\nvertex 1 0 0 1 0\nvertex 0 1 0 0 1";
 
@@ -139,4 +140,118 @@ fn stale_missing_truncated_and_corrupt_packs_never_deliver_bad_ranges() {
     fs::write(project.resolve_asset(id).unwrap(), TRIANGLE).unwrap();
     assert!(Pack::open(&project, id).is_err());
     assert!(load_mesh(&project.resolve_asset(id).unwrap()).is_ok());
+}
+
+// A colour ramp, a smooth tangent-space normal map and a ramp used both ways.
+fn block_fixture() -> (tempfile::TempDir, Project) {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    fs::write(
+        root.join("scene.json"),
+        r#"{"schema":1,"scene_id":"scene","entities":[]}"#,
+    )
+    .unwrap();
+    fs::write(
+        root.join("materials.json"),
+        r#"[{"texture":"colour","normal_texture":"normal"},
+            {"texture":"shared","normal_texture":"shared"}]"#,
+    )
+    .unwrap();
+    fs::write(
+        root.join("project.json"),
+        r#"{"schema":1,"name":"blocks","startup_scene":"scene.json","assets":[
+            {"id":"colour","path":"colour.png","kind":"texture"},
+            {"id":"normal","path":"normal.png","kind":"texture"},
+            {"id":"shared","path":"colour.png","kind":"texture"}
+        ]}"#,
+    )
+    .unwrap();
+    image::RgbaImage::from_fn(64, 64, |x, y| {
+        image::Rgba([((x + y) * 2) as u8, (x + y) as u8, 200, 255])
+    })
+    .save(root.join("colour.png"))
+    .unwrap();
+    image::RgbaImage::from_fn(64, 64, |x, y| {
+        let n = [(x as f32 * 0.2).sin() * 0.3, (y as f32 * 0.2).cos() * 0.3];
+        let z = (1.0 - n[0] * n[0] - n[1] * n[1]).sqrt();
+        let byte = |v: f32| (v * 127.5 + 127.5).round() as u8;
+        image::Rgba([byte(n[0]), byte(n[1]), byte(z), 255])
+    })
+    .save(root.join("normal.png"))
+    .unwrap();
+    let project = Project::load(root.join("project.json")).unwrap();
+    (dir, project)
+}
+
+#[test]
+fn cooked_block_textures_report_memory_upload_bytes_and_bounded_image_error() {
+    const RMSE_BOUND: f64 = 2.0;
+    let (_dir, project) = block_fixture();
+    for (id, format) in [("colour", BlockFormat::Bc7), ("normal", BlockFormat::Bc5)] {
+        let report = measure(&project, id).unwrap().unwrap();
+        println!("{id}: {report:?}");
+        assert_eq!(report.format, format);
+        assert_eq!([report.rgba8_memory, report.block_memory], [21_844, 5_488]);
+        assert_eq!([report.rgba8_upload, report.block_upload], [32_512, 8_448]);
+        assert!(report.rmse <= RMSE_BOUND, "{id}: {report:?}");
+
+        // The cooked pack holds the same blocks: decode them against the source.
+        cook(&project, id).unwrap();
+        let source = Arc::new(load_texture(&project.resolve_asset(id).unwrap()).unwrap());
+        assert!(attach(&project, id, &source));
+        let blocks = cooked(&source).unwrap();
+        assert_eq!((blocks.format, blocks.size), (format, [64, 64]));
+        assert_eq!(blocks.levels.len(), 7);
+        let decoded = super::block::decode_base(format, &source, &blocks.levels[0]);
+        let channels = format.channels();
+        let squares: u64 = source
+            .pixels
+            .chunks_exact(4)
+            .zip(decoded.chunks_exact(4))
+            .flat_map(|(a, b)| (0..channels).map(move |c| u64::from(a[c].abs_diff(b[c])).pow(2)))
+            .sum();
+        let rmse = (squares as f64 / (64 * 64 * channels) as f64).sqrt();
+        assert_eq!(rmse, report.rmse, "{id}");
+    }
+}
+
+#[test]
+fn packaging_cooks_bc5_only_for_textures_used_solely_as_normal_maps() {
+    let (_dir, project) = block_fixture();
+    cook_all(&project).unwrap();
+    let layout = |id| Pack::open(&project, id).unwrap().layout();
+    let size = |layout| match layout {
+        Layout::Bc7 { width, height } => (BlockFormat::Bc7, width, height),
+        Layout::Bc5 { width, height } => (BlockFormat::Bc5, width, height),
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(size(layout("colour")), (BlockFormat::Bc7, 64, 64));
+    assert_eq!(size(layout("normal")), (BlockFormat::Bc5, 64, 64));
+    assert_eq!(size(layout("shared")), (BlockFormat::Bc7, 64, 64));
+    // The RGBA8 chain stays in front of the blocks as the fallback.
+    let pack = Pack::open(&project, "colour").unwrap();
+    let first_block = pack
+        .chunks()
+        .iter()
+        .position(|c| matches!(c.stream, Stream::Block { .. }))
+        .unwrap();
+    assert!(
+        pack.chunks()[..first_block]
+            .iter()
+            .any(|c| matches!(c.stream, Stream::Mip { level: 6, .. }))
+    );
+}
+
+#[test]
+fn textures_without_a_usable_pack_keep_their_rgba8_pixels() {
+    let (_dir, project) = block_fixture();
+    let decode = |id: &str| Arc::new(load_texture(&project.resolve_asset(id).unwrap()).unwrap());
+    let source = decode("colour");
+    assert!(!attach(&project, "colour", &source), "no pack");
+    cook(&project, "colour").unwrap();
+    image::RgbaImage::new(64, 64)
+        .save(project.resolve_asset("colour").unwrap())
+        .unwrap();
+    assert!(!attach(&project, "colour", &decode("colour")), "stale pack");
+    assert!(cooked(&source).is_none());
 }

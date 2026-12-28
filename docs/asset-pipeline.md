@@ -114,6 +114,13 @@ changes, malformed accessors, invalid skin/index/key data, unsupported required
 extensions, traversal/remote references, byte/entity/vertex/index/key/image limits,
 and transactional reload/stale handles. No hardware or editor is required.
 
+## Cooked textures
+
+Packaging cooks every declared texture into a graphics pack with an RGBA8 mip
+chain, and adds BC7 or BC5 blocks when both sides are multiples of four. The
+[graphics pack reference](optimisation/asset-pack.md) gives the format choice,
+the RGBA8 fallback, what the renderer uploads and how to measure it.
+
 ## Project, CLI and MCP import
 
 The shared authoring entry point is

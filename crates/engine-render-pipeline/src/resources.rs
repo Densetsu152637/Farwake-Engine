@@ -344,16 +344,16 @@ impl GpuMesh {
     }
 }
 
-/// A sampled RGBA8 texture with an sRGB view (colour) and a linear view
-/// (data such as normal and metallic-roughness maps).
+/// A sampled texture (RGBA8, or immutable BC7 or BC5 blocks) with a colour view
+/// and a linear view (data such as normal and metallic-roughness maps).
 #[derive(Debug)]
 pub struct GpuTexture {
     id: u64,
     /// The texture.
     pub texture: wgpu::Texture,
-    /// `Rgba8UnormSrgb` view: colour sampling decodes sRGB.
+    /// sRGB view: colour sampling decodes sRGB (BC5 has none, so it is linear).
     pub view: wgpu::TextureView,
-    /// `Rgba8Unorm` view of the same texels: data sampling stays linear.
+    /// Unorm view of the same texels: data sampling stays linear.
     pub linear_view: wgpu::TextureView,
     /// Width and height in pixels.
     pub size: [u32; 2],
@@ -399,6 +399,120 @@ impl GpuTexture {
             format: Some(wgpu::TextureFormat::Rgba8Unorm),
             ..Default::default()
         });
+        Ok(Arc::new(Self {
+            id: next_id(),
+            texture,
+            view,
+            linear_view,
+            size,
+        }))
+    }
+
+    /// An immutable block-compressed texture with a mip chain: `format` is
+    /// `Bc7RgbaUnorm` (`view` samples it as sRGB, `linear_view` as data) or
+    /// `Bc5RgUnorm` (both views sample two linear channels). `levels` holds the
+    /// tightly packed block rows of each level, the base first. It is not a
+    /// target for [`Self::write`] or rendering.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::Invalid`](crate::Error::Invalid) if the device lacks BC
+    /// compression, `format` is another one, a side is not a nonzero multiple of
+    /// four within the device limit, or a level has the wrong length or there
+    /// are too many.
+    pub fn block_compressed(
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        label: &str,
+        format: wgpu::TextureFormat,
+        size: [u32; 2],
+        levels: &[Vec<u8>],
+    ) -> Result<Arc<Self>> {
+        ensure!(
+            device
+                .features()
+                .contains(wgpu::Features::TEXTURE_COMPRESSION_BC),
+            "the device has no BC texture compression"
+        );
+        let srgb = match format {
+            wgpu::TextureFormat::Bc7RgbaUnorm => true,
+            wgpu::TextureFormat::Bc5RgUnorm => false,
+            _ => return Err(crate::Error::Invalid("unsupported block format".into())),
+        };
+        let max = device.limits().max_texture_dimension_2d;
+        ensure!(
+            size.iter()
+                .all(|&side| side > 0 && side <= max && side.is_multiple_of(4)),
+            "block texture sides must be multiples of four up to {max}"
+        );
+        let full = size[0].max(size[1]).ilog2() as usize + 1;
+        ensure!(
+            (1..=full).contains(&levels.len()),
+            "block texture needs 1 to {full} levels"
+        );
+        let blocks = |level: usize| {
+            [
+                (size[0] >> level).max(1).div_ceil(4),
+                (size[1] >> level).max(1).div_ceil(4),
+            ]
+        };
+        for (level, data) in levels.iter().enumerate() {
+            let [across, down] = blocks(level);
+            ensure!(
+                data.len() == across as usize * down as usize * 16,
+                "block level {level} has {} bytes",
+                data.len()
+            );
+        }
+        let view_formats: &[wgpu::TextureFormat] = if srgb {
+            &[wgpu::TextureFormat::Bc7RgbaUnormSrgb]
+        } else {
+            &[]
+        };
+        let texture = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some(label),
+            size: wgpu::Extent3d {
+                width: size[0],
+                height: size[1],
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: levels.len() as u32,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING
+                | wgpu::TextureUsages::COPY_DST
+                | wgpu::TextureUsages::COPY_SRC,
+            view_formats,
+        });
+        for (level, data) in levels.iter().enumerate() {
+            let [across, down] = blocks(level);
+            queue.write_texture(
+                wgpu::TexelCopyTextureInfo {
+                    texture: &texture,
+                    mip_level: level as u32,
+                    origin: wgpu::Origin3d::ZERO,
+                    aspect: wgpu::TextureAspect::All,
+                },
+                data,
+                wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(across * 16),
+                    rows_per_image: Some(down),
+                },
+                // Copies of compressed formats cover whole blocks.
+                wgpu::Extent3d {
+                    width: across * 4,
+                    height: down * 4,
+                    depth_or_array_layers: 1,
+                },
+            );
+        }
+        let view = texture.create_view(&wgpu::TextureViewDescriptor {
+            format: srgb.then_some(wgpu::TextureFormat::Bc7RgbaUnormSrgb),
+            ..Default::default()
+        });
+        let linear_view = texture.create_view(&Default::default());
         Ok(Arc::new(Self {
             id: next_id(),
             texture,

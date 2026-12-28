@@ -15,6 +15,22 @@ pub enum Layout {
         /// Base height.
         height: u32,
     },
+    /// The [`Layout::Rgba8`] mip chain followed by the same chain as BC7 blocks.
+    /// Both sides are multiples of four.
+    Bc7 {
+        /// Base width.
+        width: u32,
+        /// Base height.
+        height: u32,
+    },
+    /// The [`Layout::Rgba8`] mip chain followed by the red and green channels as
+    /// BC5 blocks. Both sides are multiples of four.
+    Bc5 {
+        /// Base width.
+        width: u32,
+        /// Base height.
+        height: u32,
+    },
     /// Indexed triangles with slot zero in EngineVertex order.
     Mesh {
         /// Vertex count.
@@ -48,6 +64,15 @@ pub enum Stream {
         /// Bytes per padded row.
         pitch: u32,
     },
+    /// One level of BC7 or BC5 blocks, as the layout names.
+    Block {
+        /// Level number.
+        level: u32,
+        /// Full level extent in pixels.
+        size: [u32; 2],
+        /// Bytes per padded row of blocks.
+        pitch: u32,
+    },
 }
 
 /// One independently verified copy, aligned to whole records or padded rows.
@@ -70,6 +95,15 @@ impl Layout {
                 width: 1..=8192,
                 height: 1..=8192,
             } if kind == "texture" => Ok(()),
+            Self::Bc7 { width, height } | Self::Bc5 { width, height }
+                if kind == "texture"
+                    && (4..=8192).contains(&width)
+                    && (4..=8192).contains(&height)
+                    && width.is_multiple_of(4)
+                    && height.is_multiple_of(4) =>
+            {
+                Ok(())
+            }
             Self::Mesh {
                 vertices: 1..=1_000_000,
                 indices,
@@ -91,7 +125,8 @@ impl Layout {
     }
 
     // The validated source limits bound all products below 2^32 and the
-    // number of levels to 14. No offsets or chunk counts come from disk.
+    // number of levels of one chain to 14. No offsets or chunk counts come
+    // from disk.
     pub(super) fn chunks(self) -> Vec<Chunk> {
         let mut chunks = Vec::new();
         let mut file_offset = super::HEADER as u64;
@@ -122,11 +157,26 @@ impl Layout {
                 }
                 add(Stream::Indices, indices, 4);
             }
-            Self::Rgba8 { width, height } => {
-                for level in 0..=width.max(height).ilog2() {
-                    let size = [(width >> level).max(1), (height >> level).max(1)];
+            Self::Rgba8 { width, height }
+            | Self::Bc7 { width, height }
+            | Self::Bc5 { width, height } => {
+                let levels = 0..=width.max(height).ilog2();
+                let extent = |level: u32| [(width >> level).max(1), (height >> level).max(1)];
+                for level in levels.clone() {
+                    let size = extent(level);
                     let pitch = (size[0] * 4).next_multiple_of(256);
                     add(Stream::Mip { level, size, pitch }, size[1], pitch);
+                }
+                if !matches!(self, Self::Rgba8 { .. }) {
+                    for level in levels {
+                        let size = extent(level);
+                        let pitch = (size[0].div_ceil(4) * 16).next_multiple_of(256);
+                        add(
+                            Stream::Block { level, size, pitch },
+                            size[1].div_ceil(4),
+                            pitch,
+                        );
+                    }
                 }
             }
         }

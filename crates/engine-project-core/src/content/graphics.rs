@@ -1,6 +1,9 @@
 //! Versioned GPU-ready ranges. Call from an I/O worker, outside device submission.
+mod block;
+mod cooked;
 mod encode;
 mod layout;
+mod usage;
 
 use crate::{Error, Project, Result, schema::confined_file};
 use serde::{Deserialize, Serialize};
@@ -8,11 +11,13 @@ use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::PathBuf;
 
-pub use encode::cook;
+pub use block::BlockFormat;
+pub use cooked::{CookedTexture, Measurement, attach, cooked, measure};
+pub use encode::{cook, cook_all};
 pub use layout::{Chunk, Layout, Stream, WINDOW};
 
 const HEADER: usize = 1024;
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
