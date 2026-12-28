@@ -30,6 +30,10 @@ struct Follower {
     motion: Motive,
     /// Overlay revision the path was planned against.
     revision: u64,
+    /// The previous route was invalidated before this sync had time to replace it.
+    waiting: bool,
+    /// Original waypoints kept before a possible interpolated stopping point.
+    route_points: usize,
     /// Off-mesh links of the path, and how many enter/exit events were reported.
     links: Vec<RouteLink>,
     reported: usize,
@@ -168,6 +172,8 @@ impl Navigation {
             frame,
             motion,
             revision: 0,
+            waiting: false,
+            route_points: 0,
             links: Vec::new(),
             reported: 0,
             crowd: previous.and_then(|f| f.crowd),
@@ -189,7 +195,7 @@ impl Navigation {
                 .iter()
                 .map(|w| Vec3::from(reframe(*w, [0.0; 3], frame)))
                 .collect();
-            follower.agent.set_path(points).map_err(mapped)?;
+            follower.set_path(points, false)?;
         }
         self.join_crowd(&mut follower, controlled)?;
         self.followers.insert(entity, follower);
@@ -215,31 +221,49 @@ impl Navigation {
         if revision == follower.revision || follower.on_link() {
             return Ok(());
         }
-        let walking = !follower.agent.arrived();
+        let walking = !follower.agent.arrived() || follower.waiting;
         let failed = follower.agent.path().is_empty();
         if !walking && !failed {
             follower.revision = revision;
             return Ok(());
         }
+        let controlled = world.get::<CharacterController3D>(entity).is_some();
+        if controlled {
+            let at = world_pose(world, entity)?.2;
+            follower
+                .agent
+                .set_position(Vec3::from(reframe(
+                    at.to_array(),
+                    origin(world),
+                    follower.frame,
+                )))
+                .map_err(mapped)?;
+        }
         let position = follower.agent.position();
         let start = reframe(position.to_array(), follower.frame, [0.0; 3]);
         let id = id.clone();
-        match plan(
+        let planned = plan(
             service,
             &id,
             start,
             &follower.config,
             follower.frame,
             query_work,
-        )? {
-            Plan::Path {
+        )?;
+        // Preserve the previous revision while waiting so older requests keep priority.
+        if planned.is_some() {
+            follower.revision = revision;
+        }
+        follower.waiting = planned.is_none() && walking;
+        match planned {
+            Some(Plan::Path {
                 mut points,
                 polygons,
                 mut links,
-            } => {
+            }) => {
                 points.insert(0, position);
                 shift(&mut links);
-                follower.agent.set_path(points).map_err(mapped)?;
+                follower.set_path(points, controlled)?;
                 follower.links = links;
                 follower.reported = 0;
                 follower.notified = false;
@@ -251,28 +275,25 @@ impl Navigation {
                     serde_json::json!({"target":target,"polygons":polygons,"reason":"invalidated"}),
                 )?;
             }
-            // Out of query budget: keep the old path and try again next sync.
-            Plan::Failed("budget_exceeded") => return Ok(()),
-            Plan::Failed(_) => {
-                if walking {
-                    follower.agent.set_path(Vec::new()).map_err(mapped)?;
-                    follower.links.clear();
-                    follower.notified = true;
-                    // The stopped follower is not steered again, so stop its controller.
-                    if std::mem::take(&mut follower.motion.driving) {
-                        set_velocity(world, entity, Vec3::ZERO);
-                    }
+            invalid if walking => {
+                follower.halt(world, entity)?;
+                if let Some(Plan::Failed(reason)) = invalid {
+                    let reason = if reason == "unreachable" {
+                        "blocked"
+                    } else {
+                        reason
+                    };
                     emit(
                         world,
                         entity,
                         None,
                         "navigation.failed",
-                        serde_json::json!({"target":target,"reason":"blocked"}),
+                        serde_json::json!({"target":target,"reason":reason}),
                     )?;
                 }
             }
+            _ => {}
         }
-        follower.revision = revision;
         if let Some((mesh, crowd_id, base)) = &mut follower.crowd
             && let Some(crowd) = self.crowds.get_mut(mesh)
         {
@@ -325,11 +346,7 @@ impl Navigation {
                     position,
                     radius,
                     max_speed: speed,
-                    arrival_radius: follower
-                        .config
-                        .stopping_distance
-                        .unwrap_or(0.)
-                        .clamp(CONTROLLER_TOLERANCE, 100.),
+                    arrival_radius: CONTROLLER_TOLERANCE,
                 })
                 .map_err(mapped)?,
         };
@@ -384,8 +401,12 @@ impl Navigation {
             let Some((mesh, id, _)) = follower.crowd.clone() else {
                 continue;
             };
-            let remaining = follower.remaining(follower.agent.position(), false);
-            follower.motion.speed = follower.profile(remaining, step);
+            follower.motion.speed = if follower.agent.path().is_empty() {
+                0.
+            } else {
+                let remaining = follower.remaining(follower.agent.position(), false);
+                follower.profile(remaining, step)
+            };
             if let Some(crowd) = self.crowds.get_mut(&mesh) {
                 let radius = follower.config.radius.unwrap_or(DEFAULT_AVOIDANCE_RADIUS);
                 crowd
@@ -402,7 +423,20 @@ impl Navigation {
             let Some((mesh, id, base)) = &follower.crowd else {
                 continue;
             };
-            let Some(view) = self.crowds.get(mesh).and_then(|c| c.agent(*id)) else {
+            let Some(crowd) = self.crowds.get_mut(mesh) else {
+                continue;
+            };
+            if follower.agent.path().is_empty() {
+                // Contact resolution can still push a zero-speed crowd member.
+                let at = reframe(
+                    follower.agent.position().to_array(),
+                    follower.frame,
+                    [0.; 3],
+                );
+                crowd.teleport(*id, Vec3::from(at)).map_err(mapped)?;
+                continue;
+            }
+            let Some(view) = crowd.agent(*id) else {
                 continue;
             };
             let position = reframe(view.position.to_array(), [0.0; 3], follower.frame);
@@ -443,7 +477,7 @@ fn route(
         follower.frame,
         query_work,
     )?;
-    match planned {
+    match planned.unwrap_or(Plan::Failed("budget_exceeded")) {
         Plan::Path {
             mut points,
             polygons,
@@ -459,7 +493,7 @@ fn route(
                 crate::transforms::set_world_position(world, entity, first.to_array())?;
                 follower.agent = engine_navigation::Agent::new(first).map_err(mapped)?;
             }
-            follower.agent.set_path(points).map_err(mapped)?;
+            follower.set_path(points, controlled)?;
             follower.links = links;
             follower.notified = false;
             emit(
@@ -494,6 +528,7 @@ fn absolute_path(agent: &engine_navigation::Agent, frame: [f64; 3]) -> Vec<Vec3>
         .collect()
 }
 /// Searches `mesh` for the agent's route from `start`, within the sync's query budget.
+/// `None` defers work that did not fit, distinct from a completed search that exhausted its own limit.
 fn plan(
     service: &NavigationService,
     mesh: &str,
@@ -501,18 +536,20 @@ fn plan(
     config: &NavigationAgent,
     frame: [f64; 3],
     query_work: &mut usize,
-) -> Result<Plan> {
+) -> Result<Option<Plan>> {
     let query = config.query;
     query.validate().map_err(mapped)?;
     let Some(map) = service.map(mesh) else {
         return Err(invalid("Unknown navigation mesh"));
     };
-    *query_work = query_work
-        .saturating_add(map.mesh.polygon_count() * 2)
-        .saturating_add(query.max_expansions);
-    let Some(target) = config.target.filter(|_| *query_work <= 1_000_000) else {
-        return Ok(Plan::Failed("budget_exceeded"));
-    };
+    let work = map.mesh.polygon_count() * 2 + query.max_expansions;
+    if *query_work + work > 1_000_000 {
+        return Ok(None);
+    }
+    *query_work += work;
+    let target = config
+        .target
+        .ok_or_else(|| invalid("Missing navigation target"))?;
     let route = map
         .mesh
         .find_route_filtered(
@@ -525,7 +562,7 @@ fn plan(
         )
         .map_err(mapped)?
         .route;
-    Ok(match route.path {
+    Ok(Some(match route.path {
         NavPath::Reached { points, polygons } => Plan::Path {
             points: points
                 .into_iter()
@@ -536,7 +573,7 @@ fn plan(
         },
         NavPath::Unreachable => Plan::Failed("unreachable"),
         NavPath::BudgetExceeded => Plan::Failed("budget_exceeded"),
-    })
+    }))
 }
 /// Emits `navigation.link_entered`/`link_exited` as the follower passes a link's ends.
 fn report_links(
@@ -555,7 +592,7 @@ fn report_links(
         } else {
             link.entry_index
         };
-        if follower.agent.next_index() <= index {
+        if follower.agent.next_index().min(follower.route_points) <= index {
             break;
         }
         let authored = service

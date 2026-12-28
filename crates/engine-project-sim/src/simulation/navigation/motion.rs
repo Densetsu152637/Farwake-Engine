@@ -2,6 +2,49 @@
 use super::*;
 
 impl Follower {
+    /// Cut the route once so every driver stops at the same point. The last
+    /// point can be inside a segment, before an unvisited link endpoint.
+    pub(super) fn set_path(&mut self, mut points: Vec<Vec3>, flat: bool) -> Result<()> {
+        let mut stop = self.config.stopping_distance.unwrap_or(0.);
+        let start = self.agent.position();
+        self.route_points = points.len();
+        while stop > 0. && !points.is_empty() {
+            let i = points.len() - 1;
+            let previous = if i > 0 { points[i - 1] } else { start };
+            let last = points[i];
+            // Discarded endpoints must still meet Agent::set_path's input bounds.
+            if !last.is_finite() || last.abs().max_element() > 1e8 {
+                return Err(invalid("Invalid navigation path"));
+            }
+            let length = distance(previous, last, flat);
+            self.route_points = i;
+            if stop < length {
+                points[i] = last.lerp(previous, stop / length);
+                break;
+            }
+            points.pop();
+            stop -= length;
+            if points.is_empty() {
+                // An immediate arrival is distinct from a failed (empty) route.
+                points.push(start);
+                break;
+            }
+        }
+        self.agent.set_path(points).map_err(mapped)
+    }
+
+    /// A rejected or deferred replacement cannot leave any driver on the old route.
+    pub(super) fn halt(&mut self, world: &mut World, entity: Entity) -> Result<()> {
+        self.agent.set_path(Vec::new()).map_err(mapped)?;
+        self.links.clear();
+        self.motion.speed = 0.;
+        self.notified = true;
+        if std::mem::take(&mut self.motion.driving) {
+            set_velocity(world, entity, Vec3::ZERO);
+        }
+        Ok(())
+    }
+
     fn limited(&self) -> bool {
         let c = &self.config;
         c.acceleration.is_some()
@@ -10,7 +53,7 @@ impl Follower {
             || c.stopping_distance.is_some()
     }
     pub(super) fn on_link(&self) -> bool {
-        let next = self.agent.next_index();
+        let next = self.agent.next_index().min(self.route_points);
         self.links
             .iter()
             .any(|l| next > l.entry_index && next <= l.exit_index)
@@ -20,20 +63,26 @@ impl Follower {
         let mut previous = from;
         let mut length = 0.;
         for &p in &self.agent.path()[self.agent.next_index()..] {
-            let mut delta = p - previous;
-            if flat {
-                delta.y = 0.;
-            }
-            length += delta.length();
+            length += distance(previous, p, flat);
             previous = p;
         }
-        (length - self.config.stopping_distance.unwrap_or(0.)).max(0.)
+        length
     }
     /// The speed after `dt` under the acceleration and braking limits.
     pub(super) fn profile(&self, remaining: f32, dt: f32) -> f32 {
         let mut target = self.config.speed;
-        if let Some(d) = self.config.deceleration {
-            target = target.min((2. * d * remaining).sqrt());
+        if let Some(d) = self.config.deceleration.filter(|_| dt > 0.) {
+            // For n moving ticks the shortest legal stop from v takes
+            // dt * (n * v - d * dt * n * (n - 1) / 2). Invert this sum so
+            // even the step into the final position can brake to zero.
+            let h = f64::from(dt);
+            let drop = f64::from(d) * h;
+            let travel = f64::from(remaining) / h;
+            let n = (((1. + 8. * travel / drop).sqrt() - 1.) * 0.5)
+                .ceil()
+                .max(1.);
+            let limit = travel / n + drop * (n - 1.) * 0.5;
+            target = target.min(limit as f32);
         }
         let v = self.motion.speed;
         let mut next = match self.config.acceleration {
@@ -82,36 +131,23 @@ impl Follower {
         {
             self.agent.skip_waypoint();
         }
-        let remaining = self.remaining(position, false);
         let Some(target) = self.agent.target() else {
             self.motion.speed = 0.;
             return Ok(());
         };
-        if remaining <= 1e-3 {
-            return self.stop();
-        }
         if !self.turn(target - position, dt) {
             self.motion.speed = 0.;
             return Ok(());
         }
+        let remaining = if self.config.turn_rate.is_some() {
+            target.distance(position)
+        } else {
+            self.remaining(position, false)
+        };
         self.motion.speed = self.profile(remaining, dt);
-        let mut step = (self.motion.speed * dt).min(remaining);
-        if self.config.turn_rate.is_some() {
-            step = step.min(target.distance(position));
-        }
+        let step = (self.motion.speed * dt).min(remaining);
         // One second at `step` units per second moves exactly `step` along the path.
         self.agent.advance(1., step).map_err(mapped)?;
-        if self.remaining(self.agent.position(), false) <= 1e-3 {
-            self.stop()?;
-        }
-        Ok(())
-    }
-    /// Ends the path where the agent stands.
-    fn stop(&mut self) -> Result<()> {
-        while !self.agent.arrived() {
-            self.agent.skip_waypoint();
-        }
-        self.motion.speed = 0.;
         Ok(())
     }
     /// Steers a character controller along the path: returns its `desired_velocity`.
@@ -132,10 +168,6 @@ impl Follower {
             self.motion.speed = 0.;
             return Ok(Vec3::ZERO);
         };
-        if remaining <= CONTROLLER_TOLERANCE {
-            self.stop()?;
-            return Ok(Vec3::ZERO);
-        }
         let delta = Vec3::new(target.x - position.x, 0., target.z - position.z);
         if !self.turn(delta, dt) {
             self.motion.speed = 0.;
@@ -144,5 +176,14 @@ impl Follower {
         self.motion.speed = self.profile(remaining, dt);
         let speed = self.motion.speed.min(delta.length() / dt.max(1e-4));
         Ok(delta.normalize_or_zero() * speed)
+    }
+}
+
+fn distance(a: Vec3, b: Vec3, flat: bool) -> f32 {
+    let delta = b - a;
+    if flat {
+        delta.x.hypot(delta.z)
+    } else {
+        delta.length()
     }
 }

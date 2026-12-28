@@ -46,28 +46,9 @@ pub fn navigation_map(world: &mut World, mesh: &str) -> Result<NavigationMap> {
     let mut service = world
         .remove_resource::<NavigationService>()
         .unwrap_or_default();
-    let previous = service.queried.clone();
-    if let Some(i) = service.queried.iter().position(|q| q == mesh) {
-        service.queried.remove(i);
-    }
-    service.queried.push_back(mesh.to_owned());
-    if service.queried.len() > MAX_QUERIED {
-        service.queried.pop_front();
-    }
-    let result = service.sync(world).and_then(|()| match service.map(mesh) {
-        Some(map) => Ok(map.clone()),
-        // The sync dropped it; loading again names the reason.
-        None => service.load(world, mesh).and_then(|()| {
-            service
-                .map(mesh)
-                .cloned()
-                .ok_or_else(|| invalid("Unknown navigation mesh"))
-        }),
-    });
-    // Every later step loads the queried meshes, so one that did not load must not stay.
-    if service.map(mesh).is_none() {
-        service.queried = previous;
-    }
+    let result = service
+        .sync(world)
+        .and_then(|()| service.query(world, mesh));
     world.insert_resource(service);
     result
 }
@@ -122,6 +103,24 @@ impl NavigationService {
             .find(|(_, s)| s.mesh == mesh && s.id == link)
             .map(|(e, _)| *e)
     }
+    fn query(&mut self, world: &World, id: &str) -> Result<NavigationMap> {
+        let cached = self.maps.contains_key(id);
+        self.load(world, id)?;
+        // Only completed loads enter the query queue. Active meshes need no
+        // queue entry and always take priority over query-only snapshots.
+        if !cached || self.queried.iter().any(|q| q == id) {
+            self.queried.retain(|q| q != id);
+            self.queried.push_back(id.to_owned());
+            if self.queried.len() > MAX_QUERIED
+                && let Some(oldest) = self.queried.pop_front()
+            {
+                self.maps.remove(&oldest);
+            }
+        }
+        self.map(id)
+            .cloned()
+            .ok_or_else(|| invalid("Unknown navigation mesh"))
+    }
     fn fresh_id(&mut self) -> u32 {
         self.next_id += 1;
         self.next_id
@@ -147,17 +146,11 @@ impl NavigationService {
             )
             .chain(links.values().filter_map(|c| c.navmesh.clone()))
             .collect();
+        self.queried.retain(|id| !used.contains(id));
         self.maps
             .retain(|id, _| used.contains(id) || self.queried.contains(id));
         for id in &used {
             self.load(world, id)?;
-        }
-        // A mesh only a query names is forgotten when it cannot load, so it fails that
-        // query alone and no later sync.
-        for id in self.queried.clone() {
-            if self.load(world, &id).is_err() {
-                self.queried.retain(|q| *q != id);
-            }
         }
         self.remove_gone(&obstacles, &links);
         self.sync_obstacles(world, &obstacles)?;
@@ -167,14 +160,33 @@ impl NavigationService {
         if self.maps.contains_key(id) {
             return Ok(());
         }
-        if self.maps.len() >= MAX_MESHES {
+        if self.maps.len().saturating_sub(self.queried.len()) >= MAX_MESHES {
             return Err(invalid("Navigation mesh cache capacity exceeded"));
         }
         let project = &world.resource::<crate::runtime::ProjectResource>().0;
         let mesh = load_navmesh(project, id)?;
-        let cached: usize = self.maps.values().map(|m| m.mesh.polygon_count()).sum();
-        if cached + mesh.polygon_count() > MAX_POLYGONS {
+        // Check both budgets without touching a usable snapshot on a failed load.
+        let mut polygons = mesh.polygon_count()
+            + self
+                .maps
+                .values()
+                .map(|m| m.mesh.polygon_count())
+                .sum::<usize>();
+        let mut evict = 0;
+        for key in &self.queried {
+            if self.maps.len() - evict < MAX_MESHES && polygons <= MAX_POLYGONS {
+                break;
+            }
+            if let Some(map) = self.maps.get(key) {
+                polygons -= map.mesh.polygon_count();
+                evict += 1;
+            }
+        }
+        if polygons > MAX_POLYGONS {
             return Err(invalid("Navigation cached polygon capacity exceeded"));
+        }
+        for key in self.queried.drain(..evict) {
+            self.maps.remove(&key);
         }
         let overlay = Arc::new(NavOverlay::new(&mesh));
         self.maps
@@ -215,7 +227,11 @@ impl NavigationService {
             let (Some(mesh), true) = (&c.navmesh, c.enabled) else {
                 continue;
             };
-            let position = world_pose(world, *e)?.2;
+            let position = Vec3::from(reframe(
+                world_pose(world, *e)?.2.to_array(),
+                origin(world),
+                [0.; 3],
+            ));
             if self
                 .obstacles
                 .get(e)
@@ -252,7 +268,11 @@ impl NavigationService {
     fn sync_links(&mut self, world: &World, links: &BTreeMap<Entity, OffMeshLink>) -> Result<()> {
         for (e, c) in links {
             let Some(mesh) = &c.navmesh else { continue };
-            let position = world_pose(world, *e)?.2;
+            let position = Vec3::from(reframe(
+                world_pose(world, *e)?.2.to_array(),
+                origin(world),
+                [0.; 3],
+            ));
             if self
                 .links
                 .get(e)
