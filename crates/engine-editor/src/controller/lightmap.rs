@@ -4,7 +4,7 @@
 //! A bake rewrites the scene file. So from its start until the project has been read again, the
 //! document cannot be edited, saved or played: the edits would be made on a scene that is replaced.
 //! Changes by other programs are caught by the save itself; the comparison here only shows them early.
-use super::EditorController;
+use super::{EditorController, features::EditorFeature};
 use crate::EditorError;
 use engine_core::Result;
 use std::path::PathBuf;
@@ -251,6 +251,21 @@ impl Lightmaps {
     }
 }
 
+impl EditorFeature for Lightmaps {
+    fn project_opened(&mut self) {
+        self.forget();
+    }
+    fn scene_saved(&mut self) {
+        Lightmaps::scene_saved(self);
+    }
+    fn refuse_replace(&self) -> Result<()> {
+        self.refuse_busy()
+    }
+    fn refuse_changes(&self) -> Result<()> {
+        Lightmaps::refuse_changes(self)
+    }
+}
+
 impl EditorController {
     /// Whether the host can bake lightmaps.
     #[must_use]
@@ -328,7 +343,7 @@ impl EditorController {
             Some(BUSY)
         } else if self.lightmaps.outdated {
             Some(OUTDATED)
-        } else if self.playing {
+        } else if self.is_playing() {
             Some("stop the game first: a bake changes files that the game reads")
         } else if self.is_dirty() {
             Some("save the scene first: a bake reads the scene from disk")
@@ -437,7 +452,7 @@ impl EditorController {
             if self.document.is_none() {
                 return Err(EditorError::NoProject.into());
             }
-            if self.playing {
+            if self.is_playing() {
                 return Err(EditorError::Lightmap("stop the game first").into());
             }
             if self.is_dirty() {

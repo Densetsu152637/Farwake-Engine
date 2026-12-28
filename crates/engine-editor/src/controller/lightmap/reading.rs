@@ -68,7 +68,7 @@ impl EditorController {
                 file.display()
             )
         };
-        if self.playing || self.is_dirty() {
+        if self.is_playing() || self.is_dirty() {
             self.record_error(&message);
             self.lightmaps.fail(LightmapFailure {
                 code: LightmapFailure::CHANGED.into(),
