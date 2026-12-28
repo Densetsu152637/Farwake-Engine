@@ -1,7 +1,9 @@
 //! `world.water` and `world.water.underwater`: GPU water surfaces and underwater fog.
 //!
 //! `world.water` (`Transparent` stage, before `engine.transparent`) copies the HDR colour and
-//! depth of the opaque scene, then draws every body of
+//! depth of the opaque scene. With transparent meshes or particles it splits
+//! their fragments at the displaced surface before refracting the submerged
+//! layer. It draws every body of
 //! `engine_project::world::water::WaterRenderSet` as one grid (oceans and lakes) or ribbon
 //! (rivers) draw: the vertex shader displaces the grid analytically (Gerstner) or from the
 //! uploaded FFT ocean frame (`Rgba32Float` displacement and normal textures, periodic
@@ -13,7 +15,7 @@
 //! fog (`engine.fog`, docs/rendering-fog.md) covers the air in front of the surface, or beyond
 //! it when the camera is under water.
 //!
-//! `world.water.underwater` (`Transparent` stage, after `engine.transparent` and
+//! `world.water.underwater` (`Transparent` stage, after `engine.particles` and
 //! `world.water`) checks the view camera against the CPU surfaces and, when it is below one,
 //! fogs every pixel by its distance: `mix(fog, scene exp(-absorption d), exp(-density d))`.
 //! It is a Transparent-stage pass instead of a PostProcess one because it needs render-size
@@ -39,9 +41,9 @@ use std::sync::{Arc, Mutex};
 pub struct WaterRenderStatus {
     /// Views encoded since registration (surface pass).
     pub views: u64,
-    /// Water bodies drawn in the last view (one draw call each).
+    /// Water bodies drawn in the last view.
     pub bodies: usize,
-    /// Draw calls of the surface pass in the last view.
+    /// Surface and separator draws in the last view.
     pub draw_calls: usize,
     /// Ocean frame and shore grid texture uploads since registration.
     pub uploads: u64,
@@ -109,7 +111,9 @@ impl WaterFeature {
 
 impl PipelineFeature for WaterFeature {
     fn descriptor(&self) -> FeatureDescriptor {
-        FeatureDescriptor::new(names::WATER, Stage::Transparent).before(engine_names::TRANSPARENT)
+        FeatureDescriptor::new(names::WATER, Stage::Transparent)
+            .before(engine_names::TRANSPARENT)
+            .before(engine_names::PARTICLES)
     }
     fn prepare(&mut self, setup: &FeatureSetup<'_>) -> engine_render_pipeline::BoxResult<()> {
         Ok(lock(&self.shared)?.prepare(setup)?)
@@ -117,13 +121,13 @@ impl PipelineFeature for WaterFeature {
     fn encode(&mut self, ctx: &mut FeatureContext<'_>) -> engine_render_pipeline::BoxResult<()> {
         let frame = lock(&self.shared)?.draw_water(ctx)?;
         ctx.record_draws(engine_render_pipeline::DrawStats {
-            draw_calls: frame.bodies,
-            instances: frame.bodies,
+            draw_calls: frame.draw_calls,
+            instances: frame.draw_calls,
         });
         self.status.update(|s| {
             s.views += 1;
             s.bodies = frame.bodies;
-            s.draw_calls = frame.bodies;
+            s.draw_calls = frame.draw_calls;
             s.uploads += frame.uploads;
             s.notes = frame.notes;
         });
@@ -150,6 +154,7 @@ impl PipelineFeature for UnderwaterFeature {
     fn descriptor(&self) -> FeatureDescriptor {
         FeatureDescriptor::new(names::WATER_UNDERWATER, Stage::Transparent)
             .after(engine_names::TRANSPARENT)
+            .after(engine_names::PARTICLES)
             .after(names::WATER)
     }
     fn prepare(&mut self, setup: &FeatureSetup<'_>) -> engine_render_pipeline::BoxResult<()> {

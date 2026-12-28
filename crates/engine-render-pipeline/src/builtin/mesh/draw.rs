@@ -1,7 +1,7 @@
 //! Draw encoding of the mesh path: opaque, transparent, surface-material,
 //! shadow, prepass, occluder-depth and visibility-diagnostic passes.
 
-use super::{Batch, MeshRenderer, MeshViewState};
+use super::{Batch, ColorPass, MeshRenderer, MeshViewState};
 use crate::context::PipelineLayouts;
 use crate::error::{Context, Result};
 use crate::indirect::MaterialArena;
@@ -231,7 +231,7 @@ impl MeshRenderer {
         view: &wgpu::BindGroup,
         state: &MeshViewState,
         batches: &[Batch],
-        transparent: bool,
+        kind: ColorPass,
     ) -> DrawStats {
         let mut stats = DrawStats::default();
         let (Some((_, _, instances)), Some((_, _, params))) = (&state.instances, &state.params)
@@ -242,7 +242,7 @@ impl MeshRenderer {
         pass.set_bind_group(3, instances, &[]);
         let mut current = None;
         for batch in batches {
-            let Some(pipeline) = self.pipeline(batch.program, transparent) else {
+            let Some(pipeline) = self.pipeline(batch.program, kind) else {
                 continue;
             };
             if current != Some(batch.program) {
@@ -267,7 +267,7 @@ impl MeshRenderer {
         state: &MeshViewState,
     ) -> Result<DrawStats> {
         let Some(output) = &state.indirect_output else {
-            return Ok(self.draw_batches(pass, view, state, &state.opaque, false));
+            return Ok(self.draw_batches(pass, view, state, &state.opaque, ColorPass::Opaque));
         };
         let Some((_, _, params)) = &state.params else {
             return Ok(DrawStats::default());
@@ -276,7 +276,7 @@ impl MeshRenderer {
         pass.set_bind_group(0, view, &[]);
         let mut current = None;
         for (batch, segments) in state.opaque.iter().zip(&state.indirect_ranges) {
-            let Some(pipeline) = self.pipeline(batch.program, false) else {
+            let Some(pipeline) = self.pipeline(batch.program, ColorPass::Opaque) else {
                 continue;
             };
             if current != Some(batch.program) {
@@ -301,7 +301,22 @@ impl MeshRenderer {
         view: &wgpu::BindGroup,
         state: &MeshViewState,
     ) -> DrawStats {
-        self.draw_batches(pass, view, state, &state.transparent, true)
+        self.draw_batches(
+            pass,
+            view,
+            state,
+            &state.transparent,
+            ColorPass::Transparent,
+        )
+    }
+
+    pub(crate) fn draw_submerged(
+        &self,
+        pass: &mut wgpu::RenderPass<'_>,
+        view: &wgpu::BindGroup,
+        state: &MeshViewState,
+    ) -> DrawStats {
+        self.draw_batches(pass, view, state, &state.transparent, ColorPass::Submerged)
     }
 
     /// Depth-only casters into one atlas tile.

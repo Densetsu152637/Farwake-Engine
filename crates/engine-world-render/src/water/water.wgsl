@@ -48,10 +48,13 @@ struct WaterUniform {
 @group(1) @binding(7) var<uniform> effects: Effects;
 // The interaction grid: (height, foam, deep foam, 0) per sample.
 @group(1) @binding(8) var interaction: texture_2d<f32>;
+// Premultiplied submerged meshes and particles. A transparent 1x1 placeholder
+// keeps the ordinary opaque-only path free of additional render-size targets.
+@group(1) @binding(9) var submerged: texture_2d<f32>;
 @group(2) @binding(0) var<uniform> shadow_index: vec4<u32>;
 
 struct Output {
-    @builtin(position) position: vec4<f32>,
+    @builtin(position) @invariant position: vec4<f32>,
     @location(0) world: vec3<f32>,
     @location(1) normal: vec3<f32>,
     @location(2) foam: f32,
@@ -233,6 +236,28 @@ fn water_output(position: vec3<f32>, follow: bool) -> Output {
     }
 }
 
+struct Separator {
+    @location(0) depth: vec4<f32>,
+    @location(1) absorption_rg: vec4<f32>,
+    @location(2) absorption_b: vec4<f32>,
+}
+
+// Three RGBA8 planes occupy a single array binding in the private transparent
+// view. Preserve all Depth32Float bits for the complementary fragment tests.
+// Zero encodes a hole in the surface, including a hull or a cave.
+@fragment fn fs_separator(input: Output, @builtin(front_facing) front: bool) -> Separator {
+    if excluded(input.world) { discard; }
+    let word = bitcast<u32>(input.position.z) + 1u;
+    // From below the surface the transmitted layer is in air. The underwater
+    // pass handles the path from the camera to the interface.
+    let sigma = select(vec3<f32>(0.0), min(water.absorption.rgb, vec3<f32>(65504.0)), front);
+    return Separator(
+        unpack4x8unorm(word),
+        unpack4x8unorm(pack2x16float(sigma.rg)),
+        unpack4x8unorm(pack2x16float(vec2<f32>(sigma.b, 0.0)))
+    );
+}
+
 fn world_at(uv: vec2<f32>, depth: f32) -> vec3<f32> {
     let ndc = vec2<f32>(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
     let p = engine_view.world_from_clip * vec4<f32>(ndc, depth, 1.0);
@@ -288,16 +313,17 @@ fn traced_reflection(origin: vec3<f32>, direction: vec3<f32>) -> vec4<f32> {
     return vec4<f32>(0.0);
 }
 
-@fragment fn fs_main(input: Output, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
-    if excluded(input.world) {
-        discard;
-    }
+struct RefractedScene {
+    uv: vec2<f32>,
+    color: vec3<f32>,
+    fog: vec4<f32>,
+    behind: vec3<f32>,
+    sky: bool,
+    thickness: f32,
+}
+
+fn refracted_scene(input: Output, n: vec3<f32>, v: vec3<f32>, front: bool) -> RefractedScene {
     let camera = engine_camera_position();
-    var n = normalize(input.normal);
-    if !front {
-        n = -n;
-    }
-    let v = normalize(camera - input.world);
     let size = vec2<f32>(textureDimensions(scene_depth));
     let uv = input.position.xy / size;
     let water_distance = distance(camera, input.world);
@@ -330,6 +356,25 @@ fn traced_reflection(origin: vec3<f32>, direction: vec3<f32>) -> vec4<f32> {
         let air = engine_fog_path(input.world, beyond, reach);
         scene = scene * air.a + air.rgb;
     }
+    return RefractedScene(suv, scene, fog, behind, sky, thickness);
+}
+
+@fragment fn fs_main(input: Output, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
+    if excluded(input.world) {
+        discard;
+    }
+    let camera = engine_camera_position();
+    var n = normalize(input.normal);
+    if !front {
+        n = -n;
+    }
+    let v = normalize(camera - input.world);
+    let refracted = refracted_scene(input, n, v, front);
+    let scene = refracted.color;
+    let thickness = refracted.thickness;
+    let fog = refracted.fog;
+    let sky = refracted.sky;
+    let behind = refracted.behind;
     // Lighting: ambient plus the first directional light.
     let ambient = engine_ambient();
     var sun = vec3<f32>(0.0);
@@ -368,6 +413,13 @@ fn traced_reflection(origin: vec3<f32>, direction: vec3<f32>) -> vec4<f32> {
         let phase = 0.64 / pow(1.36 - 1.2 * cos_sun, 1.5);
         body += effects.flags.z * 0.25 * phase * water.shallow.rgb * sun * max(to_sun.y, 0.0)
             * (1.0 - mean_t);
+    }
+    if all(textureDimensions(submerged) == textureDimensions(scene_color)) {
+        // The same accepted UV as the opaque scene. Absorption for these draws
+        // ends at each fragment, not at the floor or the sky behind it. An
+        // additive particle contributes RGB even when the layer alpha is zero.
+        let layer = textureSampleLevel(submerged, linear_clamp, refracted.uv, 0.0);
+        body = layer.rgb + (1.0 - layer.a) * body;
     }
     let exponent = 2.0 / (roughness * roughness) - 2.0;
     let h = normalize(to_sun + v);

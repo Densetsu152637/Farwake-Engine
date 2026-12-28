@@ -408,10 +408,42 @@ fn engine_cluster_index(frag: vec2<f32>, depth: f32) -> u32 {
 // normal. Layer 1: r and a the same for the roughness.
 @group(0) @binding(15) var engine_decal_material: texture_2d_array<f32>;
 
+// Opaque decals always have two layers. The private replay group uses this
+// slot for three planes instead, leaving even the 16-texture IBL path intact.
+fn engine_refracting() -> bool {
+    return textureNumLayers(engine_decal_material) == 3u;
+}
+
+fn engine_surface_word(texel: vec2<i32>, layer: i32) -> u32 {
+    return pack4x8unorm(textureLoad(engine_decal_material, texel, layer, 0));
+}
+
+// Called after derivatives and implicit texture samples. The hardware tests
+// the far bound against the opaque copy. Equality at the near bound belongs
+// to the ordinary LessEqual foreground draw, including crossing triangles.
+fn engine_submerged(color: vec4<f32>, frag: vec3<f32>) -> vec4<f32> {
+    if !engine_refracting() { return color; }
+    let texel = vec2<i32>(frag.xy);
+    let word = engine_surface_word(texel, 0);
+    let surface = bitcast<f32>(word - 1u);
+    if word == 0u || frag.z <= surface { discard; }
+    let sigma = vec3<f32>(
+        unpack2x16float(engine_surface_word(texel, 1)),
+        unpack2x16float(engine_surface_word(texel, 2)).x
+    );
+    let ndc = (frag.xy * engine_view.render_size.zw) * vec2<f32>(2.0, -2.0) + vec2<f32>(-1.0, 1.0);
+    let a = engine_view.view_from_clip * vec4<f32>(ndc, surface, 1.0);
+    let b = engine_view.view_from_clip * vec4<f32>(ndc, frag.z, 1.0);
+    let path = distance(a.xyz / max(abs(a.w), 1e-8), b.xyz / max(abs(b.w), 1e-8));
+    // A billboard over the sky travels only its own distance in water.
+    return vec4<f32>(color.rgb * exp(-sigma * path), color.a);
+}
+
 // `surface` with the normal and roughness of the decals on render pixel `frag`,
 // unchanged where there are none. For opaque surfaces: the texel belongs to the
 // surface in the depth prepass, not to a blended one in front of it.
 fn engine_decal_surface(surface: EngineSurface, frag: vec2<f32>) -> EngineSurface {
+    if engine_refracting() { return surface; }
     let texel = engine_screen_texel(frag, textureDimensions(engine_decal_material));
     let normal = textureLoad(engine_decal_material, texel, 0, 0);
     let roughness = textureLoad(engine_decal_material, texel, 1, 0);

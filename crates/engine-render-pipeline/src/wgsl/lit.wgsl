@@ -88,12 +88,16 @@ struct Output {
     let shaded = (direct + ambient * engine_occlusion(input.uv)) * glass.y;
     var result = select(shaded, color.rgb, material.options.x > 0.5) + engine_emission(input.uv);
     // Blended meshes are drawn after the full-screen aerial perspective and fog.
-    if maps.w > 0.5 {
+    if maps.w > 0.5 && !engine_refracting() {
         result = engine_aerial_perspective(result, input.world, input.position.xy);
         result = engine_surface_fog(result, input.world, input.position.xy);
     }
-    if glass.z > 0.0 {
-        return engine_glass_result(vec4<f32>(result, color.a), input.world, input.position.xyz, n, v, glass.z);
+    if maps.w > 0.5 {
+        var blended = vec4<f32>(result, color.a);
+        if glass.z > 0.0 {
+            blended = engine_glass_result(blended, input.world, input.position.xyz, n, v, glass.z);
+        }
+        return engine_submerged(blended, input.position.xyz);
     }
     if cutoff >= 0.0 { return vec4<f32>(result, 1.0); }
     return vec4<f32>(result, color.a);

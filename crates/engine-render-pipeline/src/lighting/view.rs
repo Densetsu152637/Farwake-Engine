@@ -167,6 +167,27 @@ impl ViewLighting {
         &self.bind_group
     }
 
+    /// The private replay uses the opaque-only decal slot for the separator.
+    /// Ordinary draws keep the original view group and decal texture.
+    pub(crate) fn refraction_group(
+        &self,
+        device: &wgpu::Device,
+        layouts: &PipelineLayouts,
+        renderer: &LightingRenderer,
+        surface: &wgpu::TextureView,
+    ) -> wgpu::BindGroup {
+        let mut parts = self.parts(renderer);
+        parts.decals = surface;
+        let maps = Maps {
+            atlas: &self.atlas,
+            sky: self.sky_volume().unwrap_or(&renderer.sky_default),
+            cloud_shadows: self
+                .cloud_shadow_map()
+                .unwrap_or(&renderer.cloud_shadow_default),
+        };
+        view_group(device, layouts, &parts, &maps)
+    }
+
     /// Bind `screen` (or the placeholders) at `engine::view` 7..=10,
     /// rebuilding the view groups when the textures changed.
     pub fn set_screen(
