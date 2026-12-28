@@ -3,9 +3,7 @@
 use super::WorldOrigin;
 use super::component::{AbsolutePosition, LargeWorld, MAX_ABSOLUTE};
 use crate::runtime::{AuthoredId, RuntimeLog};
-use crate::simulation::physics::{
-    self, BodyState, Cloth, FluidVolume, Motion, PhysicsBody2D, PhysicsBody3D, Ragdoll, SoftBody,
-};
+use crate::simulation::physics::{self, Cloth, FluidVolume, Motion, Ragdoll, SoftBody};
 use crate::{EngineEvent, Error, Parent, Result, Transform};
 use bevy_ecs::prelude::*;
 use glam::Vec3;
@@ -278,18 +276,6 @@ fn invalid(message: impl Into<String>) -> Error {
     Error::new("world.origin.invalid", message)
 }
 
-/// Capture the live poses before changing the coordinate frame.
-fn synced_bodies(world: &mut World) -> Vec<(Entity, Motion, BodyState)> {
-    let mut query = world.query::<(Entity, Option<&PhysicsBody2D>, Option<&PhysicsBody3D>)>();
-    query
-        .iter(world)
-        .filter_map(|(entity, two, three)| {
-            let motion = two.map(|b| b.motion).or_else(|| three.map(|b| b.motion))?;
-            Some((entity, motion, physics::body_state(world, entity).ok()?))
-        })
-        .collect()
-}
-
 /// Moves the origin from `from` to `to`: every root `Transform` moves by `from - to`, roots
 /// with an exact `engine.AbsolutePosition` are recomputed from their f64 value, dynamic and
 /// kinematic bodies are teleported with their velocities kept, world transforms are refreshed
@@ -321,7 +307,7 @@ pub(super) fn shift(
     if let Some(reason) = unsupported(world) {
         return Err(Error::new("world.origin.unsupported", reason));
     }
-    let bodies = synced_bodies(world);
+    let bodies = physics::synced_bodies(world)?;
     // Roots first, so a teleported child body converts its pose against shifted parents.
     let roots: Vec<Entity> = world
         .query_filtered::<Entity, (With<Transform>, Without<Parent>)>()

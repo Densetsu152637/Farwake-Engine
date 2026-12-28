@@ -102,7 +102,7 @@ A shift from `from` to `to`:
 
 1. refuses (nothing changes) if `|to|` exceeds 1e12 m or ragdoll/deformable physics exists
    ([limits](#limits));
-2. records the live pose and velocity of every synced rigid body;
+2. records the motion type, pose and velocity of every synced rigid body;
 3. moves every root `Transform` by `-delta` in f64 (rounded once); a root whose
    `engine.AbsolutePosition` is still exact gets `position - to` instead. Children keep their
    parent-relative transforms;
@@ -111,6 +111,11 @@ A shift from `from` to `to`:
    the new origin is visible to queries. Only moving bodies count toward `ShiftReport.bodies`.
 5. updates `engine.AbsolutePosition` values, sets `WorldOrigin.offset = to`, refreshes world
    transforms, updates `WorldOriginStatus` and emits `world.origin_shifted`.
+
+Changing a physics component's `motion` takes effect at the next physics sync.
+Until then, both `rebase_now` and `set_absolute_position` use the live body's
+motion type. A ray cast immediately after a shift sees the body in the new frame
+even if a script has just changed it from fixed to dynamic or vice versa.
 
 Because every offset produced by the threshold rule is a multiple of a power-of-two `snap`
 below 1e12 m, offsets and deltas are exact in f64 (no drift however many shifts run), and
