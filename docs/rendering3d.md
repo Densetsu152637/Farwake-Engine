@@ -632,11 +632,23 @@ drawing them. Native code adds passes as
 Run `cargo run -p engine-desktop --example pbr_shadows -- output.png`, or use
 `--window`, for the authored scene in `examples/pbr-shadows`.
 
+On a GPU adapter with BC texture compression,
 `cargo test -p engine-desktop --test scene3d -- --include-ignored --nocapture`
 runs real GPU readback assertions for depth, custom WGSL/2D, material factors,
 normal/MR maps and linear channel handling, cascaded shadow occlusion without
-acne, caster/receiver switches, and shadow-map resizing. GPU tests fail if an
-adapter is unavailable. Light and shadow measurements are in
+acne, caster/receiver switches and shadow-map resizing. It also compares
+BC5 normal lighting against stored Z and checks an RGBA normal with zero blue.
+
+On an adapter without BC, use the first command below for all other scene
+checks. Run the second on either adapter type to verify both BC5 and BC7
+fallback readbacks on a device requested without BC.
+
+```text
+cargo test -p engine-desktop --test scene3d -- --include-ignored --nocapture --skip gpu_a_two_channel_normal_map_lights_like_one_with_its_z_stored
+cargo test -p engine-desktop --lib without_device_compression -- --ignored --test-threads=1 --nocapture
+```
+
+GPU tests fail if an adapter is unavailable. Light and shadow measurements are in
 [lights and shadows](rendering-lights.md#measured-results).
 Set `ENGINE_PBR_CAPTURE` to an absolute PNG path to retain the shadow test image.
 Project rendering/import tests cover authored round trips, invalid settings and

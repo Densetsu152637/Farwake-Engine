@@ -464,7 +464,8 @@ fn staging_classifies_a_custom_manifest_before_creating_the_launch_alias() {
 
 #[test]
 fn launch_alias_never_overwrites_the_startup_scene_or_a_declared_texture() {
-    for scene_at_alias in [true, false] {
+    for (scene_at_alias, alternate) in [(true, false), (false, false), (true, true), (false, true)]
+    {
         let mut fixture = package_fixture();
         let game = fixture.project.root.clone();
         let alias = game.join("project.json");
@@ -477,7 +478,9 @@ fn launch_alias_never_overwrites_the_startup_scene_or_a_declared_texture() {
             "color.ppm"
         };
         fs::copy(game.join(referenced), &alias).unwrap();
-        let spelling = if game.join("PROJECT.JSON").try_exists().unwrap() {
+        let spelling = if !alternate {
+            "project.json"
+        } else if game.join("PROJECT.JSON").try_exists().unwrap() {
             "PROJECT.JSON"
         } else {
             "./project.json"
@@ -556,14 +559,41 @@ fn case_only_manifest_spelling_publishes_a_literal_lowercase_launch_alias() {
     assert_eq!(launched.startup_scene, fixture.project.startup_scene);
 }
 
-#[cfg(unix)]
+#[test]
+fn launch_alias_does_not_modify_a_hard_linked_source_texture() {
+    let mut fixture = package_fixture();
+    let root = fixture.project.root.clone();
+    let authored = root.join("authored.json");
+    fs::rename(root.join("project.json"), &authored).unwrap();
+    let texture = root.join("color.ppm");
+    let pixels = fs::read(&texture).unwrap();
+    fs::hard_link(&texture, root.join("project.json")).unwrap();
+    fixture.project = Project::load(&authored).unwrap();
+    let game = package_as(&fixture, "linked-texture", PackageFormat::Dir).join("game");
+    let launch = Project::load(game.join("project.json")).unwrap();
+    assert_eq!(
+        fs::read(launch.resolve_asset("asset:color").unwrap()).unwrap(),
+        pixels
+    );
+    assert_eq!(fs::read(root.join("project.json")).unwrap(), pixels);
+    assert_eq!(fs::read(texture).unwrap(), pixels);
+}
+
+#[cfg(any(unix, windows))]
+#[cfg_attr(
+    windows,
+    ignore = "requires permission to create a Windows file symlink"
+)]
 #[test]
 fn launch_alias_does_not_follow_a_source_symlink() {
     let mut fixture = package_fixture();
     let root = fixture.project.root.clone();
     let authored = root.join("authored.json");
     fs::rename(root.join("project.json"), &authored).unwrap();
-    std::os::unix::fs::symlink("authored.json", root.join("project.json")).unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&authored, root.join("project.json")).unwrap();
+    #[cfg(windows)]
+    std::os::windows::fs::symlink_file(&authored, root.join("project.json")).unwrap();
     fixture.project = Project::load(&authored).unwrap();
     let destination = fixture.root.join("linked-game");
     let error = try_package(&fixture, &destination, PackageFormat::Dir).unwrap_err();
