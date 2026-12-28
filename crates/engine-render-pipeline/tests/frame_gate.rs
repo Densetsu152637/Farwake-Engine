@@ -12,8 +12,8 @@ mod frame_scenes;
 
 use engine_render_pipeline::shader::composition_count;
 use engine_render_pipeline::{
-    BloomSettings, GpuContext, PostSettings, ScenePipeline, ShaderComposer, ViewData, ViewReport,
-    names,
+    BloomSettings, GpuContext, PostSettings, Presentation, ScenePipeline, ShaderComposer, ViewData,
+    ViewReport, names,
 };
 use engine_render_wgpu::WgpuOptions;
 use frame_scenes::{ReferenceScene, SCENE_NAMES, reference_scenes, target};
@@ -254,34 +254,36 @@ fn frame_gate_counts_the_fullscreen_draws_of_each_screen_effect() {
     let _composing = composing();
     let gpu = noop_gpu();
     let draws = |change: fn(&mut ViewData)| screen_effects_report(&gpu, change).fullscreen_draws;
-    // The output pass alone.
-    assert_eq!(draws(without_effects), 1);
+    // The output pass plus the two copies for late presentation.
+    let presented = draws(without_effects);
+    assert_eq!(presented, 3);
     // Neutral post settings only replace the output pass with the tonemap.
     assert_eq!(
         draws(|view| {
             without_effects(view);
             view.post = Some(PostSettings::default());
         }),
-        1
+        presented
     );
     assert_eq!(
         draws(|view| {
             view.post = None;
             view.decals.clear();
         }),
-        2,
-        "the SSR pass is not counted"
+        presented + 1,
+        "SSR must add one fullscreen draw"
     );
     assert_eq!(
         draws(|view| {
             view.post = None;
             view.ssr = None;
         }),
-        2,
-        "the decal pass is not counted"
+        presented + 1,
+        "the decal must add one fullscreen draw"
     );
-    // Bloom draws at least once besides the composite of the post pass.
-    assert!(
+    // Six bloom levels fit at 640 × 360. The prefilter, five downsample
+    // draws and five upsample draws precede the post composite.
+    assert_eq!(
         draws(|view| {
             without_effects(view);
             view.post = Some(PostSettings {
@@ -291,15 +293,60 @@ fn frame_gate_counts_the_fullscreen_draws_of_each_screen_effect() {
                 },
                 ..Default::default()
             });
-        }) >= 3,
-        "the post and bloom passes are not counted"
+        }),
+        presented + 11 + 1,
+        "bloom and its post composite must both count"
     );
     // Grading adds a real post composite to the tonemap, SSR and decal.
     let report = screen_effects_report(&gpu, |_| {});
-    assert_eq!(report.fullscreen_draws, 4);
+    assert_eq!(report.fullscreen_draws, 6);
     let scenes = reference_scenes(&gpu, SIZE).expect("reference scenes");
     let effects = measure(&gpu, scenes.last().expect("screen-effects"));
-    assert_eq!(effects.draw_calls, report.draw_calls + 4);
+    assert_eq!(
+        effects.draw_calls,
+        report.draw_calls + report.fullscreen_draws
+    );
+}
+
+#[test]
+fn frame_gate_requires_exact_fullscreen_counts_with_late_presentation() {
+    let _composing = composing();
+    let gpu = noop_gpu();
+    let output = target(&gpu, SIZE);
+    let mut pipeline = ScenePipeline::new(gpu.clone()).expect("scene pipeline");
+    let scenes = reference_scenes(&gpu, SIZE).expect("reference scenes");
+    for (mut scene, scene_draws) in scenes.into_iter().zip([1, 1, 4]) {
+        let report = scene
+            .render(&mut pipeline, &output)
+            .expect("presented scene");
+        wait(&gpu);
+        let presented = scene_draws + 2;
+        assert_eq!(report.fullscreen_draws, presented, "{}", scene.name);
+        for fullscreen_draws in [presented - 1, presented + 1] {
+            let broken = ViewReport {
+                fullscreen_draws,
+                ..report.clone()
+            };
+            let error = scene
+                .validate_report(&broken)
+                .expect_err("one missing or extra draw must invalidate this frame");
+            assert!(error.to_string().contains("fullscreen draws"), "{error}");
+        }
+
+        // SceneOnly skips the two copies from the retained display to the
+        // composite and from there to the final target.
+        scene.view.presentation = Presentation::SceneOnly;
+        let isolated = scene
+            .render_variant(&mut pipeline, &output)
+            .expect("scene-only control");
+        wait(&gpu);
+        assert_eq!(isolated.fullscreen_draws, scene_draws, "{}", scene.name);
+        let error = scene
+            .validate_report(&isolated)
+            .expect_err("the reference requires late presentation");
+        assert!(error.to_string().contains("fullscreen draws"), "{error}");
+    }
+    gpu.check_errors().expect("valid control frames");
 }
 
 #[test]
