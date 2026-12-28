@@ -14,6 +14,19 @@ use engine_script::codes;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) fn verify_functions(world: &World, state: &ScriptState) -> Result<()> {
+    if let Some(declaration) = state
+        .builtins
+        .iter()
+        .find(|d| state.registry.resolve(d.name).is_none())
+    {
+        return Err(invalid(
+            codes::FUNCTION_UNREGISTERED,
+            format!(
+                "built-in {} is declared but not implemented; call register_builtin_fn before start",
+                declaration.name
+            ),
+        ));
+    }
     let Some(project) = world.get_resource::<ProjectResource>() else {
         return Ok(());
     };
