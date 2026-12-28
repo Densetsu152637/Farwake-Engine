@@ -382,18 +382,14 @@ fn material_pipelines(
     compile().context("creating the material pipeline")
 }
 
-pub(super) fn pass_pipelines(
+/// The pipeline layouts of the shadow and prepass pipelines.
+fn pass_layouts(
     device: &wgpu::Device,
     layouts: &PipelineLayouts,
     shadow_layout: &wgpu::BindGroupLayout,
     coverage: &wgpu::BindGroupLayout,
-    solid_depth: Option<&wgpu::RenderPipeline>,
-) -> Result<PassPipelines> {
-    // Keep group 2 present in both variants. Dropping it invalidates the
-    // Vulkan descriptor set at group 3 even when the instance data is unchanged.
-    let masked = solid_depth.is_some();
-    let composer = ShaderComposer::new();
-    let shadow_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+) -> (wgpu::PipelineLayout, wgpu::PipelineLayout) {
+    let shadow = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some("engine shadow layout"),
         bind_group_layouts: &[
             Some(&layouts.view),
@@ -403,7 +399,7 @@ pub(super) fn pass_pipelines(
         ],
         immediate_size: 0,
     });
-    let prepass_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+    let prepass = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some("engine prepass layout"),
         bind_group_layouts: &[
             Some(&layouts.view),
@@ -413,7 +409,13 @@ pub(super) fn pass_pipelines(
         ],
         immediate_size: 0,
     });
-    let modules = scoped(device, || {
+    (shadow, prepass)
+}
+
+/// The shadow, motion, normals, occluder-depth and diagnostic modules.
+fn pass_modules(device: &wgpu::Device) -> Result<[wgpu::ShaderModule; 5]> {
+    let composer = ShaderComposer::new();
+    scoped(device, || {
         Ok([
             module(device, "engine shadow", &composer.compose(SHADOW_WGSL)?),
             module(device, "engine motion", &composer.compose(MOTION_WGSL)?),
@@ -429,7 +431,22 @@ pub(super) fn pass_pipelines(
                 &composer.compose(include_str!("../../wgsl/hiz_diagnostic.wgsl"))?,
             ),
         ])
-    })?;
+    })
+}
+
+pub(super) fn pass_pipelines(
+    device: &wgpu::Device,
+    layouts: &PipelineLayouts,
+    shadow_layout: &wgpu::BindGroupLayout,
+    coverage: &wgpu::BindGroupLayout,
+    solid_depth: Option<&wgpu::RenderPipeline>,
+) -> Result<PassPipelines> {
+    // Keep group 2 present in both variants. Dropping it invalidates the
+    // Vulkan descriptor set at group 3 even when the instance data is unchanged.
+    let masked = solid_depth.is_some();
+    let (shadow_pipeline_layout, prepass_layout) =
+        pass_layouts(device, layouts, shadow_layout, coverage);
+    let modules = pass_modules(device)?;
     let [
         shadow_module,
         motion_module,

@@ -241,6 +241,106 @@ fn adopt(into: &mut FeatureRegistry, from: FeatureRegistry) {
     }
 }
 
+/// The built-in passes of a new pipeline.
+struct BuiltIns {
+    mesh: MeshRenderer,
+    hiz: Option<(HiZKernel, HiZIndirect)>,
+    output: OutputPass,
+    composite_copy: OutputPass,
+    upscale: UpscalePass,
+    ssr: SsrPass,
+    particles: std::sync::Arc<crate::particles::ParticleShared>,
+    lighting: LightingRenderer,
+}
+
+impl BuiltIns {
+    /// Create the built-in passes and put the built-in features into `registry`. Each
+    /// compiles its shaders on a thread of its own, because DX12's compiler takes seconds
+    /// per pipeline. A thread has its own error scopes, so a rejected shader is still
+    /// reported against the part that owns it. `started` is called on each thread.
+    fn new(
+        setup: &FeatureSetup<'_>,
+        registry: &mut FeatureRegistry,
+        post: &std::sync::Arc<crate::post::PostShared>,
+        decals: &std::sync::Arc<crate::decals::DecalShared>,
+        started: &(dyn Fn() + Sync),
+    ) -> Result<Self> {
+        let (gpu, layouts) = (setup.gpu, setup.layouts);
+        let device = &gpu.device;
+        std::thread::scope(|scope| {
+            let mesh = spawn(scope, started, || {
+                MeshRenderer::new(gpu, layouts).context("creating the built-in mesh path")
+            });
+            let hiz = spawn(scope, started, || -> Option<(HiZKernel, HiZIndirect)> {
+                let kernel = HiZKernel::new(gpu).ok()?;
+                Some((kernel, HiZIndirect::new(gpu).ok()?))
+            });
+            let output = spawn(scope, started, || OutputPass::new(device));
+            let composite_copy = spawn(scope, started, || OutputPass::new(device));
+            let upscale = spawn(scope, started, || UpscalePass::new(device));
+            let ssr = spawn(scope, started, || {
+                SsrPass::new(device, &layouts.view)
+                    .context("creating the screen-space reflection pass")
+            });
+            let post_part = spawn(scope, started, || {
+                installed(|own| crate::post::install(own, setup, post.clone()))
+                    .context("creating the post-processing stack")
+            });
+            let decal_part = spawn(scope, started, || {
+                installed(|own| crate::decals::install(own, setup, decals.clone()))
+                    .context("creating the decal passes")
+            });
+            let particles = spawn(scope, started, || {
+                crate::scoped(device, || crate::particles::ParticleShared::new(setup))
+                    .context("creating the particle passes")
+            });
+            let lighting = spawn(scope, started, || {
+                LightingRenderer::new(gpu).context("creating the lighting passes")
+            });
+            // Joined in the order of creation, so that the first failure is reported.
+            let mesh = joined(mesh)?;
+            let output = joined(output)?;
+            let composite_copy = joined(composite_copy)?;
+            let upscale = joined(upscale)?;
+            let ssr = joined(ssr)?;
+            adopt(registry, joined(post_part)?);
+            adopt(registry, joined(decal_part)?);
+            let particles = std::sync::Arc::new(joined(particles)?);
+            crate::particles::install(registry, particles.clone())
+                .context("registering the particle pass")?;
+            Ok(Self {
+                mesh,
+                hiz: joined(hiz),
+                output,
+                composite_copy,
+                upscale,
+                ssr,
+                particles,
+                lighting: joined(lighting)?,
+            })
+        })
+    }
+}
+
+/// Spawn `job` on `scope`, calling `started` on its thread first.
+fn spawn<'scope, T: Send + 'scope>(
+    scope: &'scope std::thread::Scope<'scope, '_>,
+    started: &'scope (dyn Fn() + Sync),
+    job: impl FnOnce() -> T + Send + 'scope,
+) -> std::thread::ScopedJoinHandle<'scope, T> {
+    scope.spawn(move || {
+        started();
+        job()
+    })
+}
+
+/// The built-in descriptors with what `install` put into them.
+fn installed(install: impl FnOnce(&mut FeatureRegistry) -> Result<()>) -> Result<FeatureRegistry> {
+    let mut registry = builtin_registry()?;
+    install(&mut registry)?;
+    Ok(registry)
+}
+
 /// View id of the overlay-only state used for frames without a 3D view.
 const OVERLAY_ONLY: ViewId = ViewId(u64::MAX);
 
@@ -311,99 +411,16 @@ impl ScenePipeline {
             layouts: &layouts,
             composer: &composer,
         };
-        // Each built-in compiles its shaders on a thread of its own; DX12's compiler
-        // takes seconds per pipeline. A thread has its own error scopes, so a rejected
-        // shader is still reported against the part that owns it.
-        let (
+        let BuiltIns {
             mesh,
             hiz,
             output,
             composite_copy,
             upscale,
             ssr,
-            post_part,
-            decal_part,
-            particle_part,
+            particles,
             lighting,
-        ) = std::thread::scope(|scope| {
-            let mesh = scope.spawn(|| {
-                record_thread();
-                MeshRenderer::new(&gpu, &layouts).context("creating the built-in mesh path")
-            });
-            let hiz = scope.spawn(|| {
-                record_thread();
-                HiZKernel::new(&gpu).ok().and_then(|kernel| {
-                    HiZIndirect::new(&gpu)
-                        .ok()
-                        .map(|indirect| (kernel, indirect))
-                })
-            });
-            let output = scope.spawn(|| {
-                record_thread();
-                OutputPass::new(device)
-            });
-            let composite_copy = scope.spawn(|| {
-                record_thread();
-                OutputPass::new(device)
-            });
-            let upscale = scope.spawn(|| {
-                record_thread();
-                UpscalePass::new(device)
-            });
-            let ssr = scope.spawn(|| {
-                record_thread();
-                SsrPass::new(device, &layouts.view)
-                    .context("creating the screen-space reflection pass")
-            });
-            let post_part = scope.spawn(|| -> Result<FeatureRegistry> {
-                record_thread();
-                let mut own = builtin_registry()?;
-                crate::post::install(&mut own, &setup, post.clone())
-                    .context("creating the post-processing stack")?;
-                Ok(own)
-            });
-            let decal_part = scope.spawn(|| -> Result<FeatureRegistry> {
-                record_thread();
-                let mut own = builtin_registry()?;
-                crate::decals::install(&mut own, &setup, decals.clone())
-                    .context("creating the decal passes")?;
-                Ok(own)
-            });
-            let particle_part = scope.spawn(|| {
-                record_thread();
-                crate::scoped(&gpu.device, || {
-                    crate::particles::ParticleShared::new(&setup)
-                })
-                .context("creating the particle passes")
-            });
-            let lighting = scope.spawn(|| {
-                record_thread();
-                LightingRenderer::new(&gpu).context("creating the lighting passes")
-            });
-            (
-                joined(mesh),
-                joined(hiz),
-                joined(output),
-                joined(composite_copy),
-                joined(upscale),
-                joined(ssr),
-                joined(post_part),
-                joined(decal_part),
-                joined(particle_part),
-                joined(lighting),
-            )
-        });
-        let mesh = mesh?;
-        let output = output?;
-        let composite_copy = composite_copy?;
-        let upscale = upscale?;
-        let ssr = ssr?;
-        adopt(&mut registry, post_part?);
-        adopt(&mut registry, decal_part?);
-        let particles = std::sync::Arc::new(particle_part?);
-        crate::particles::install(&mut registry, particles.clone())
-            .context("registering the particle pass")?;
-        let lighting = lighting?;
+        } = BuiltIns::new(&setup, &mut registry, &post, &decals, &record_thread)?;
         #[cfg(test)]
         let start_threads = start_threads
             .into_inner()
