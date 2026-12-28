@@ -140,8 +140,11 @@ pub(super) fn difference(a: &HdrImage, b: &HdrImage) -> BoxResult<(f64, f64)> {
     };
     let mut sum = 0.0;
     let mut largest = 0.0f64;
-    for (p, q) in a.pixels.iter().zip(&b.pixels) {
+    for (index, (p, q)) in a.pixels.iter().zip(&b.pixels).enumerate() {
         let difference = (luma(p) - luma(q)).abs();
+        if !difference.is_finite() {
+            return Err(format!("nonfinite cloud luminance difference at pixel {index}").into());
+        }
         sum += difference;
         largest = largest.max(difference);
     }
@@ -151,6 +154,26 @@ pub(super) fn difference(a: &HdrImage, b: &HdrImage) -> BoxResult<(f64, f64)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cloud_difference_rejects_nonfinite_rgb_in_either_image() {
+        let reference = HdrImage {
+            size: [2, 1],
+            pixels: vec![[0.0, 0.0, 0.0, 1.0]; 2],
+        };
+        let mut image = reference.clone();
+        image.pixels[0][0] = 2.0;
+        assert_eq!(difference(&image, &reference).unwrap(), (0.2126, 0.4252));
+        assert_eq!(difference(&reference, &image).unwrap(), (0.2126, 0.4252));
+        for channel in 0..3 {
+            for value in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+                let mut invalid = image.clone();
+                invalid.pixels[1][channel] = value;
+                assert!(difference(&invalid, &reference).is_err());
+                assert!(difference(&reference, &invalid).is_err());
+            }
+        }
+    }
 
     #[test]
     fn cloud_target_and_padded_readback_must_fit_the_device() {
