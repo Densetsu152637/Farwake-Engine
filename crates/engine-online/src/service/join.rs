@@ -4,7 +4,7 @@ use crate::{
     gate::Now,
     limiter::FailureWindow,
     lobby::{Actor, LobbyError},
-    protocol::{Blob, ErrorCode, JoinTarget},
+    protocol::{Blob, ErrorCode, JoinTarget, ServerBody},
 };
 use engine_network::PeerId;
 

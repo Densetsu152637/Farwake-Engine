@@ -70,7 +70,9 @@ fn an_audio_clip_load_records_read_and_decode_time() {
         audio::load_clip(runtime.app().world(), "beep")
             .err()
             .unwrap()
+            .diagnostics[0]
             .code
+            .clone()
     };
     EngineApp::set_load_timing(false);
     assert_eq!(rejected(), "audio.decode.file_limit");
