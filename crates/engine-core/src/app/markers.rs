@@ -279,7 +279,7 @@ mod tests {
         app.tick(0.1).unwrap();
 
         let capture = app.markers().take();
-        let find = |name| *capture.events.iter().find(|e| e.name == name).unwrap();
+        let find = |name: &str| *capture.events.iter().find(|e| e.name == name).unwrap();
         let (outer, inner, enemies) = (find("outer"), find("inner"), find("enemies"));
         assert_eq!(capture.threads[&outer.thread], "game-worker");
         assert_eq!(inner.thread, outer.thread);
