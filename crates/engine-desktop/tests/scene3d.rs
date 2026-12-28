@@ -534,8 +534,8 @@ fn material_maps_leave_direct_light_and_emission_unoccluded() -> anyhow::Result<
     assert_eq!(sample(&s)?, [0, 0, 255, 255]);
     Ok(())
 }
-fn two_channel_normal() -> anyhow::Result<Arc<engine_project::content::Texture>> {
-    use engine_project::content::graphics::{BlockFormat, attach, cook, cooked};
+
+fn normal_map_project() -> anyhow::Result<(tempfile::TempDir, engine_project::Project)> {
     let dir = tempfile::tempdir()?;
     let root = dir.path();
     std::fs::write(
@@ -555,18 +555,14 @@ fn two_channel_normal() -> anyhow::Result<Arc<engine_project::content::Texture>>
     image::RgbaImage::from_pixel(4, 4, image::Rgba([200, 128, 0, 255]))
         .save(root.join("normal.png"))?;
     let project = engine_project::Project::load(root.join("project.json"))?;
-    cook(&project, "normal-map")?;
-    let texture = Arc::new(engine_project::content::load_texture(
-        &root.join("normal.png"),
-    )?);
-    assert!(attach(&project, "normal-map", &texture));
-    assert_eq!(cooked(&texture).unwrap().format, BlockFormat::Bc5);
-    Ok(texture)
+    engine_project::content::graphics::cook(&project, "normal-map")?;
+    Ok((dir, project))
 }
 
 #[test]
 #[ignore = "requires a native GPU adapter with BC texture compression"]
 fn gpu_a_two_channel_normal_map_lights_like_one_with_its_z_stored() -> anyhow::Result<()> {
+    use engine_project::content::graphics::{BlockFormat, attach, cooked};
     let mut renderer =
         OffscreenSprites::wgpu(WgpuBackends::Primary, 64, 64, RenderLimits::default())?;
     assert!(
@@ -586,7 +582,12 @@ fn gpu_a_two_channel_normal_map_lights_like_one_with_its_z_stored() -> anyhow::R
     s.meshes[0].normal_texture = Some(texel([200, 128, 232, 255]));
     renderer.render_scene(&s)?;
     let stored = renderer.read_rgba()?;
-    let compressed = two_channel_normal()?;
+    let (_dir, project) = normal_map_project()?;
+    let compressed = Arc::new(engine_project::content::load_texture(
+        &project.resolve_asset("normal-map")?,
+    )?);
+    assert!(attach(&project, "normal-map", &compressed));
+    assert_eq!(cooked(&compressed).unwrap().format, BlockFormat::Bc5);
     let rgba = Arc::new((*compressed).clone());
     s.meshes[0].normal_texture = Some(compressed);
     renderer.render_scene(&s)?;

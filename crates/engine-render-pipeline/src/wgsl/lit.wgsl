@@ -45,11 +45,11 @@ struct Output {
     let tx = uv_dx / uv_scale;
     let ty = uv_dy / uv_scale;
     let determinant = tx.x * ty.y - tx.y * ty.x;
-    var sampled_normal = textureSample(normal_map, image_sampler, input.uv).xyz * 2.0 - vec3<f32>(1.0);
-    // A two-channel (BC5) normal map samples blue as 0, which unpacks to -1. A tangent-space
-    // normal never points straight back, so Z is rebuilt from X and Y.
-    if sampled_normal.z <= -1.0 {
-        sampled_normal.z = sqrt(max(1.0 - dot(sampled_normal.xy, sampled_normal.xy), 0.0));
+    let sampled_normal = textureSample(normal_map, image_sampler, input.uv).xyz * 2.0 - vec3<f32>(1.0);
+    // Only a BC5 binding lacks a Z channel. An RGB normal can store a real zero in blue.
+    var normal_z = sampled_normal.z;
+    if maps.x > 1.5 {
+        normal_z = sqrt(max(1.0 - dot(sampled_normal.xy, sampled_normal.xy), 0.0));
     }
     // Interpolated UVs carry a few f32 rounding steps of error, which the division by uv_scale
     // magnifies close up. The error follows the vertex UVs, not the UV of the pixel, which can be
@@ -66,7 +66,7 @@ struct Output {
         if length(projected) > 0.000001 * length(tangent) {
             let t = normalize(projected);
             let b = cross(n, t) * select(-1.0, 1.0, dot(cross(n, t), bitangent) >= 0.0);
-            let mapped = mat3x3<f32>(t, b, n) * vec3<f32>(sampled_normal.xy * maps.y, sampled_normal.z);
+            let mapped = mat3x3<f32>(t, b, n) * vec3<f32>(sampled_normal.xy * maps.y, normal_z);
             if length(mapped) > 0.000001 { n = normalize(mapped); }
         }
     }

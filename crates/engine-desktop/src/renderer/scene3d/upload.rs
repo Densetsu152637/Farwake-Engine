@@ -7,7 +7,7 @@ use super::{LocalBounds, SceneInputs, SceneUploads, motion, screen_fraction, wor
 use crate::error::Result;
 use crate::renderer::RenderStats;
 use crate::renderer::cache::address;
-use engine_project::content::graphics::{BlockFormat, cooked};
+use engine_project::content::graphics::{BlockFormat, CookedTexture, cooked};
 use engine_project::content::{Mesh, Texture};
 use engine_project::rendering3d::{
     MeshDraw3D, MeshDrawOptions3D, SceneRenderFrame, StreamFrame, TextureStreamMode,
@@ -18,7 +18,105 @@ use engine_render_pipeline::{
 };
 use glam::Mat4;
 use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
+
+#[derive(Clone, Copy)]
+enum TextureBinding {
+    FullChannels,
+    LitNormal,
+}
+
+impl TextureBinding {
+    fn normal(draw: &MeshDraw3D) -> Self {
+        if draw.shader.is_none() && !draw.material.unlit {
+            Self::LitNormal
+        } else {
+            Self::FullChannels
+        }
+    }
+
+    fn block_format(self, format: BlockFormat) -> Option<wgpu::TextureFormat> {
+        match (format, self) {
+            (BlockFormat::Bc7, _) => Some(wgpu::TextureFormat::Bc7RgbaUnorm),
+            (BlockFormat::Bc5, Self::LitNormal) => Some(wgpu::TextureFormat::Bc5RgUnorm),
+            (BlockFormat::Bc5, Self::FullChannels) => None,
+        }
+    }
+}
+
+/// A script can bind a normal-only asset in a four-channel slot in the same frame.
+/// Keep the decoded pixels and compressed mip chain independent under the source key.
+pub(super) struct CachedTexture {
+    source: Arc<Texture>,
+    rgba8: Option<Arc<GpuTexture>>,
+    compressed: Option<(Weak<CookedTexture>, Arc<GpuTexture>)>,
+}
+
+#[derive(Default)]
+struct LiveTexture {
+    blocks: Option<Arc<CookedTexture>>,
+    rgba8: bool,
+    compressed: bool,
+}
+
+impl CachedTexture {
+    fn upload(
+        &mut self,
+        gpu: &GpuContext,
+        binding: TextureBinding,
+        live: &mut LiveTexture,
+        stats: &mut RenderStats,
+    ) -> Result<Arc<GpuTexture>> {
+        let uploaded = if let Some(blocks) = &live.blocks
+            && let Some(format) = binding.block_format(blocks.format)
+        {
+            live.compressed = true;
+            // A new attachment to the same decoded source can replace every mip.
+            let generation = Arc::downgrade(blocks);
+            if let Some((previous, texture)) = &self.compressed
+                && Weak::ptr_eq(previous, &generation)
+            {
+                return Ok(texture.clone());
+            }
+            let texture = GpuTexture::block_compressed(
+                &gpu.device,
+                &gpu.queue,
+                "engine texture",
+                format,
+                blocks.size,
+                &blocks.levels,
+            )?;
+            self.compressed = Some((generation, texture.clone()));
+            texture
+        } else {
+            live.rgba8 = true;
+            if let Some(texture) = &self.rgba8 {
+                return Ok(texture.clone());
+            }
+            let texture = GpuTexture::rgba8(
+                &gpu.device,
+                &gpu.queue,
+                "engine texture",
+                [self.source.width, self.source.height],
+                &self.source.pixels,
+            )?;
+            self.rgba8 = Some(texture.clone());
+            texture
+        };
+        stats.texture_uploads += 1;
+        Ok(uploaded)
+    }
+}
+
+#[derive(Default)]
+struct LiveUploads {
+    streams: HashMap<usize, Arc<GpuTexture>>,
+    meshes: HashSet<usize>,
+    bounds: HashSet<usize>,
+    textures: HashMap<usize, LiveTexture>,
+    maps: HashSet<usize>,
+    stats: RenderStats,
+}
 
 impl SceneUploads {
     pub(super) fn upload(
@@ -82,58 +180,52 @@ impl SceneUploads {
         }
     }
 
-    /// The GPU texture of `source`: the stream's persistent texture, else the
-    /// cached upload (made and counted in `stats` on first use). Cached keys are
-    /// added to `live`.
+    /// Streams take precedence. Eager uploads count each representation once
+    /// and mark just the representations this view needs for retention.
     fn upload_texture(
         &mut self,
         gpu: &GpuContext,
         source: &Option<Arc<Texture>>,
-        streams: &HashMap<usize, Arc<GpuTexture>>,
-        live: &mut HashSet<usize>,
-        stats: &mut RenderStats,
+        binding: TextureBinding,
+        live: &mut LiveUploads,
     ) -> Result<Option<Arc<GpuTexture>>> {
         let Some(source) = source else {
             return Ok(None);
         };
         let key = address(source);
-        if let Some(stream) = streams.get(&key) {
+        if let Some(stream) = live.streams.get(&key) {
             return Ok(Some(stream.clone()));
         }
-        live.insert(key);
-        if let Some((_, uploaded)) = self.textures.get(&key) {
-            return Ok(Some(uploaded.clone()));
-        }
-        // BC5 blocks are not uploaded yet, although the built-in lit shader now rebuilds
-        // a normal's Z from two channels.
-        let blocks = cooked(source).filter(|blocks| {
-            blocks.format == BlockFormat::Bc7
-                && gpu
-                    .device
-                    .features()
-                    .contains(wgpu::Features::TEXTURE_COMPRESSION_BC)
+        // Resolve the attachment once per source per frame, even if several draws
+        // use it. A renderer may be given a device opened without BC support.
+        let active = live.textures.entry(key).or_insert_with(|| LiveTexture {
+            blocks: if gpu
+                .device
+                .features()
+                .contains(wgpu::Features::TEXTURE_COMPRESSION_BC)
+            {
+                cooked(source)
+            } else {
+                None
+            },
+            ..Default::default()
         });
-        let uploaded = match blocks {
-            Some(blocks) => GpuTexture::block_compressed(
-                &gpu.device,
-                &gpu.queue,
-                "engine texture",
-                wgpu::TextureFormat::Bc7RgbaUnorm,
-                blocks.size,
-                &blocks.levels,
-            )?,
-            None => GpuTexture::rgba8(
-                &gpu.device,
-                &gpu.queue,
-                "engine texture",
-                [source.width, source.height],
-                &source.pixels,
-            )?,
-        };
-        self.textures
-            .insert(key, (source.clone(), uploaded.clone()));
-        stats.texture_uploads += 1;
-        Ok(Some(uploaded))
+        match self.textures.entry(key) {
+            std::collections::hash_map::Entry::Occupied(mut entry) => entry
+                .get_mut()
+                .upload(gpu, binding, active, &mut live.stats)
+                .map(Some),
+            std::collections::hash_map::Entry::Vacant(entry) => {
+                let mut cached = CachedTexture {
+                    source: source.clone(),
+                    rgba8: None,
+                    compressed: None,
+                };
+                let texture = cached.upload(gpu, binding, active, &mut live.stats)?;
+                entry.insert(cached);
+                Ok(Some(texture))
+            }
+        }
     }
 
     // Packed maps are immutable, full-resolution catalog textures. Reuse
@@ -175,15 +267,13 @@ impl SceneUploads {
         frame: &'a SceneRenderFrame,
         view: &ViewData,
     ) -> Result<SceneInputs<'a>> {
-        let mut stats = RenderStats::default();
-        let mut streams = self.sync_streams(gpu, &frame.streams)?;
+        let mut live = LiveUploads {
+            streams: self.sync_streams(gpu, &frame.streams)?,
+            ..Default::default()
+        };
         if self.residency.is_some() {
-            self.stream_materials(gpu, frame, view, &mut streams, &mut stats)?;
+            self.stream_materials(gpu, frame, view, &mut live.streams, &mut live.stats)?;
         }
-        let mut live_meshes = HashSet::new();
-        let mut live_bounds = HashSet::new();
-        let mut live_textures = HashSet::new();
-        let mut live_maps = HashSet::new();
         let requested = view.features.get(names::HIZ_VISIBILITY) == Some(true);
         let wants_visibility = requested || !frame.mesh_options.is_empty();
         let previous = self.lods.take(view.id, view.reset_history);
@@ -196,8 +286,8 @@ impl SceneUploads {
                 .chain(options.iter().flat_map(|o| o.levels.iter()))
                 .collect();
             for mesh in &chain {
-                live_meshes.insert(address(mesh));
-                live_bounds.insert(address(mesh));
+                live.meshes.insert(address(mesh));
+                live.bounds.insert(address(mesh));
             }
             let level_bounds: Vec<_> = if wants_visibility {
                 chain.iter().map(|mesh| self.bounds_of(mesh)).collect()
@@ -216,8 +306,8 @@ impl SceneUploads {
             let drawn = chain[level];
             let mut pose = motion::PoseUpload {
                 gpu,
-                stats: &mut stats,
-                live: &mut live_meshes,
+                stats: &mut live.stats,
+                live: &mut live.meshes,
                 uploads: self,
             };
             let Some(mesh) = pose.upload(drawn, level, frame.mesh_motion.get(&draw.id))? else {
@@ -229,16 +319,19 @@ impl SceneUploads {
             let shadow_mesh = if shadow_level == level {
                 None
             } else {
-                self.upload(gpu, chain[shadow_level], &mut stats)?
+                self.upload(gpu, chain[shadow_level], &mut live.stats)?
             };
-            let mut texture = |source: &Option<Arc<Texture>>| {
-                self.upload_texture(gpu, source, &streams, &mut live_textures, &mut stats)
+            let mut texture = |source: &Option<Arc<Texture>>, binding| {
+                self.upload_texture(gpu, source, binding, &mut live)
             };
-            let base_color = texture(&draw.texture)?;
-            let metallic_roughness = texture(&draw.metallic_roughness_texture)?;
-            let normal_map = texture(&draw.normal_texture)?;
+            let base_color = texture(&draw.texture, TextureBinding::FullChannels)?;
+            let metallic_roughness = texture(
+                &draw.metallic_roughness_texture,
+                TextureBinding::FullChannels,
+            )?;
+            let normal_map = texture(&draw.normal_texture, TextureBinding::normal(draw))?;
             let mut map = |source: &Option<Arc<Texture>>| {
-                self.upload_map(gpu, source, &mut live_maps, &mut stats)
+                self.upload_map(gpu, source, &mut live.maps, &mut live.stats)
             };
             meshes.push(SceneMesh {
                 id: &draw.id,
@@ -263,17 +356,35 @@ impl SceneUploads {
             }
         }
         self.lods.store(view.id, selected_levels);
-        self.meshes.retain(|key, _| live_meshes.contains(key));
-        self.bounds.retain(|key, _| live_bounds.contains(key));
-        self.textures.retain(|key, _| live_textures.contains(key));
-        stats.cached_meshes = self.meshes.len();
-        self.maps.retain(|key, _| live_maps.contains(key));
-        stats.cached_textures += self.textures.len() + self.maps.len();
+        let stats = self.retain_live(live);
         Ok(SceneInputs {
             meshes,
             visibility: wants_visibility.then_some(visibility),
             stats,
         })
+    }
+
+    fn retain_live(&mut self, live: LiveUploads) -> RenderStats {
+        let mut stats = live.stats;
+        self.meshes.retain(|key, _| live.meshes.contains(key));
+        self.bounds.retain(|key, _| live.bounds.contains(key));
+        self.maps.retain(|key, _| live.maps.contains(key));
+        self.textures.retain(|key, cached| {
+            let Some(active) = live.textures.get(key) else {
+                return false;
+            };
+            if !active.rgba8 {
+                cached.rgba8 = None;
+            }
+            if !active.compressed {
+                cached.compressed = None;
+            }
+            stats.cached_textures += usize::from(active.rgba8) + usize::from(active.compressed);
+            true
+        });
+        stats.cached_meshes = self.meshes.len();
+        stats.cached_textures += self.maps.len();
+        stats
     }
 
     /// Upload stream frames; returns the stream textures by the address of
@@ -435,9 +546,8 @@ mod tests {
             .upload_texture(
                 &gpu,
                 &Some(colour.clone()),
-                &HashMap::new(),
-                &mut HashSet::new(),
-                &mut RenderStats::default(),
+                TextureBinding::FullChannels,
+                &mut LiveUploads::default(),
             )
             .unwrap()
             .unwrap();
@@ -483,9 +593,8 @@ mod tests {
                 .upload_texture(
                     &gpu,
                     &Some(source.clone()),
-                    &HashMap::new(),
-                    &mut HashSet::new(),
-                    &mut RenderStats::default(),
+                    TextureBinding::FullChannels,
+                    &mut LiveUploads::default(),
                 )
                 .unwrap()
                 .unwrap()
@@ -513,6 +622,8 @@ mod tests {
             cooked(&colour).unwrap().levels[0]
         );
 
+        // This uploader requests all channels, so only a lit normal binding
+        // elsewhere may use the two-channel pack.
         let normal = decode("normal");
         assert!(attach(&project, "normal", &normal));
         assert_eq!(cooked(&normal).unwrap().format, BlockFormat::Bc5);
@@ -522,13 +633,9 @@ mod tests {
         );
     }
 
-    fn shared_normal_frame() -> (SceneRenderFrame, ViewData) {
-        let (_dir, project) = block_texture_project();
-        cook(&project, "normal").unwrap();
+    fn shared_normal_frame(project: &Project) -> (SceneRenderFrame, ViewData) {
         let normal = Arc::new(load_texture(&project.resolve_asset("normal").unwrap()).unwrap());
-        assert!(attach(&project, "normal", &normal));
-        assert_eq!(cooked(&normal).unwrap().format, BlockFormat::Bc5);
-        let runtime = engine_project::Runtime::new(project).unwrap();
+        let runtime = engine_project::Runtime::new(project.clone()).unwrap();
         let mut frame = runtime.extract_scene_frame().unwrap();
         frame.meshes[0].normal_texture = Some(normal.clone());
         let mut custom = frame.meshes[0].clone();
@@ -557,6 +664,77 @@ mod tests {
     }
 
     #[test]
+    fn only_builtin_lit_normal_bindings_accept_two_channel_blocks() {
+        let (_dir, project) = block_texture_project();
+        let (frame, _) = shared_normal_frame(&project);
+        let bindings = frame.meshes.iter().map(TextureBinding::normal);
+        let formats: Vec<_> = bindings
+            .map(|binding| binding.block_format(BlockFormat::Bc5))
+            .collect();
+        assert_eq!(formats, [Some(wgpu::TextureFormat::Bc5RgUnorm), None, None]);
+        for binding in [TextureBinding::LitNormal, TextureBinding::FullChannels] {
+            assert_eq!(
+                binding.block_format(BlockFormat::Bc7),
+                Some(wgpu::TextureFormat::Bc7RgbaUnorm)
+            );
+        }
+    }
+
+    #[test]
+    #[ignore = "needs a GPU with BC texture compression"]
+    fn attached_bc5_refresh_replaces_only_the_compressed_representation() {
+        let gpu = GpuContext::headless_with_options(&WgpuOptions::default()).unwrap();
+        assert!(
+            gpu.device
+                .features()
+                .contains(wgpu::Features::TEXTURE_COMPRESSION_BC)
+        );
+        let (_dir, project) = block_texture_project();
+        let (mut frame, view) = shared_normal_frame(&project);
+        let mut uploads = SceneUploads::default();
+        let source = frame.meshes[0].normal_texture.as_ref().unwrap();
+        let plain = uploads.sync(&gpu, &frame, &view).unwrap();
+        let rgba = plain.meshes[0].normal_map.as_ref().unwrap();
+        assert_eq!(rgba.texture.format(), wgpu::TextureFormat::Rgba8UnormSrgb);
+        cook(&project, "normal").unwrap();
+        assert!(attach(&project, "normal", source));
+        let initial = cooked(source).unwrap();
+        let first = uploads.sync(&gpu, &frame, &view).unwrap();
+        let compressed = first.meshes[0].normal_map.as_ref().unwrap();
+        assert_eq!(compressed.texture.format(), wgpu::TextureFormat::Bc5RgUnorm);
+        assert_eq!(first.stats.texture_uploads, 1);
+        assert_eq!(first.meshes[1].base_color.as_ref().unwrap().id(), rgba.id());
+        assert!(attach(&project, "normal", source));
+        assert!(!Arc::ptr_eq(&initial, &cooked(source).unwrap()));
+        let next = uploads.sync(&gpu, &frame, &view).unwrap();
+        assert_eq!(
+            (next.stats.texture_uploads, next.stats.cached_textures),
+            (1, 2)
+        );
+        assert_ne!(
+            next.meshes[0].normal_map.as_ref().unwrap().id(),
+            compressed.id()
+        );
+        assert_eq!(next.meshes[1].base_color.as_ref().unwrap().id(), rgba.id());
+        frame.streams.push(StreamFrame {
+            name: "live".into(),
+            mode: TextureStreamMode::CpuUpload,
+            size: [source.width, source.height],
+            revision: 1,
+            texture: source.clone(),
+        });
+        let streamed = uploads.sync(&gpu, &frame, &view).unwrap();
+        let stream = streamed.meshes[0].normal_map.as_ref().unwrap();
+        assert_eq!(stream.texture.format(), wgpu::TextureFormat::Rgba8UnormSrgb);
+        assert_eq!(
+            streamed.meshes[1].base_color.as_ref().unwrap().id(),
+            stream.id()
+        );
+        assert_eq!(streamed.stats.cached_textures, 0);
+        gpu.check_errors().unwrap();
+    }
+
+    #[test]
     #[ignore = "needs a GPU with BC texture compression"]
     fn attached_bc5_uploads_every_normal_mip_and_keeps_full_channel_bindings_separate() {
         let gpu = GpuContext::headless_with_options(&WgpuOptions::default()).unwrap();
@@ -565,9 +743,13 @@ mod tests {
                 .features()
                 .contains(wgpu::Features::TEXTURE_COMPRESSION_BC)
         );
-        let (mut frame, view) = shared_normal_frame();
+        let (_dir, project) = block_texture_project();
+        cook(&project, "normal").unwrap();
+        let (mut frame, view) = shared_normal_frame(&project);
         let source = frame.meshes[0].normal_texture.as_ref().unwrap().clone();
+        assert!(attach(&project, "normal", &source));
         let blocks = cooked(&source).unwrap();
+        assert_eq!(blocks.format, BlockFormat::Bc5);
         let mut uploads = SceneUploads::default();
         let inputs = uploads.sync(&gpu, &frame, &view).unwrap();
         let normal = inputs.meshes[0].normal_map.as_ref().unwrap();
@@ -637,10 +819,14 @@ mod tests {
                 .features()
                 .contains(wgpu::Features::TEXTURE_COMPRESSION_BC)
         );
-        let (frame, view) = shared_normal_frame();
+        let (_dir, project) = block_texture_project();
+        cook(&project, "normal").unwrap();
+        let (frame, view) = shared_normal_frame(&project);
+        let source = frame.meshes[0].normal_texture.as_ref().unwrap();
+        assert!(attach(&project, "normal", source));
+        assert_eq!(cooked(source).unwrap().format, BlockFormat::Bc5);
         let mut uploads = SceneUploads::default();
         let inputs = uploads.sync(&gpu, &frame, &view).unwrap();
-        let source = frame.meshes[0].normal_texture.as_ref().unwrap();
         let normal = inputs.meshes[0].normal_map.as_ref().unwrap();
         assert_eq!(normal.texture.format(), wgpu::TextureFormat::Rgba8UnormSrgb);
         assert_eq!(normal.texture.mip_level_count(), 1);
@@ -711,9 +897,8 @@ mod tests {
             .upload_texture(
                 &gpu,
                 &frame.meshes[0].texture,
-                &HashMap::new(),
-                &mut HashSet::new(),
-                &mut RenderStats::default(),
+                TextureBinding::FullChannels,
+                &mut LiveUploads::default(),
             )
             .unwrap()
             .unwrap();
