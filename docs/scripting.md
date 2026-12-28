@@ -46,6 +46,7 @@ script backends:
   `script.function.signature` when a declaration has no matching implementation.
   Every argument is checked (type, finiteness, string and JSON bounds) before the
   native function runs, so invalid script data never reaches game code.
+  Feature modules declare `engine.*` built-ins (`BuiltinDecl`) and implement them with `register_builtin_fn`; a gated one runs only when the script's `capabilities.grants` names its grant, and `Runtime::start` fails for a declaration without an implementation.
 - **Capabilities** are per `engine.ScriptGraph` or `engine.TextScript` component and denied by default:
   `read` and `write` list component names `engine.component_get` and
   `engine.component_set` may touch on the script's own entity (writes must pass the
