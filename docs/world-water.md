@@ -94,9 +94,13 @@ discharge is fixed by the first section, `Q = flow_speed width_0 depth_0`; the m
 along the 3D tangent. Integrating the profile over 37 sections of a river whose width
 (3..9 m) and depth (0.6..2 m) vary gives `Q` within 0.1 %. `locate(p)` returns arc length,
 signed lateral offset, height, width, depth, flow and whether `p` is inside
-the river. The source and outlet close the ribbon with straight cross sections.
-Their corners count as inside. Beyond either end, the river has no flow and
-does not put the camera underwater.
+the river. Each pair of rounded bank rows defines a finite strip using the
+two triangles of `ribbon(1)`. The source, outlet and bank corners are included.
+Where strips overlap, the closest covering centreline supplies the interpolated
+height, width, depth and flow. A returning bend can carry water behind the
+source. Outside every strip the river has zero flow and cannot submerge the
+camera. A sharply folded strip can render differently when subdivided across
+its width. Add centreline samples or soften the bend to avoid folds.
 
 `ribbon(across)` fixes the horizontal position and channel elevation of each
 vertex. For both Gerstner and FFT waves the shader finds the rest point that
