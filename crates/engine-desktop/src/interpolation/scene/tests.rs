@@ -54,7 +54,7 @@ fn scene(camera: Matrix, meshes: &[(&str, Matrix)]) -> SceneRenderFrame {
             emissive_texture: None,
             occlusion_texture: None,
             model: *model,
-            material: MeshMaterial::default().into(),
+            material: MeshMaterial::default(),
             shader: None,
             lightmap: None,
         })
@@ -74,7 +74,7 @@ fn model(scene: &SceneRenderFrame, id: &str) -> Matrix {
     scene
         .meshes
         .iter()
-        .find(|draw| &*draw.id == id)
+        .find(|draw| draw.id == id)
         .unwrap()
         .model
 }

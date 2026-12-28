@@ -270,13 +270,13 @@ impl FrameHistory {
                 .frame
                 .meshes
                 .iter()
-                .map(|draw| (&*draw.id, &draw.model))
+                .map(|draw| (draw.id.as_str(), &draw.model))
                 .collect();
             for draw in &mut scene.meshes {
                 if self.snaps(&draw.id) {
                     continue;
                 }
-                if let Some(old) = before.get(&*draw.id)
+                if let Some(old) = before.get(draw.id.as_str())
                     && let Some(model) = blend_pose(old, &draw.model, alpha)
                 {
                     draw.model = model;

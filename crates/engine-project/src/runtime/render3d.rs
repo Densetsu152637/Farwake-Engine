@@ -124,10 +124,11 @@ impl Runtime {
     fn extract_scene_2d(&self) -> Result<SceneRenderFrame> {
         let world = self.app.world();
         let mut streams = Vec::new();
-        let mut frame = SceneRenderFrame::from(if active_camera3d(world).is_some() {
-            let lit_2d = lighting2d_settings(world).is_some();
-            let fragments_drawn =
-                world.contains_resource::<crate::simulation::physics::FragmentRenderer>();
+        let three_d = active_camera3d(world).is_some();
+        let lit_2d = lighting2d_settings(world).is_some();
+        let fragments_drawn =
+            world.contains_resource::<crate::simulation::physics::FragmentRenderer>();
+        let mut frame = SceneRenderFrame::from(if three_d {
             self.extract_frame_without(
                 |entity| is_drawn_mesh(world, entity, lit_2d, fragments_drawn),
                 &mut streams,
@@ -144,6 +145,14 @@ impl Runtime {
                 .get::<MeshMaterial>()
                 .expect("filtered to MeshMaterial");
             material.validate()?;
+            // A mesh of the 3D pass has no 2D draw to attach the material to, and its record
+            // resolves the shader itself: no lookup IDs are built for it.
+            if three_d
+                && !entity.contains::<SpriteRenderer>()
+                && is_drawn_mesh(world, &entity, lit_2d, fragments_drawn)
+            {
+                continue;
+            }
             let id = entity_key(&entity);
             let shader = self.material_shader(material)?;
             for prefix in ["sprite", "mesh"] {
