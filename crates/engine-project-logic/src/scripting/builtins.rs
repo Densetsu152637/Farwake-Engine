@@ -76,6 +76,7 @@ fn prepare_writes(world: &World) -> Result<Vec<PreparedStaged>> {
                 field,
                 value,
             } => {
+                check_script_field(name, field).map_err(|e| Error::new(e.code, e.message))?;
                 if world.get_entity(*entity).is_err() {
                     continue;
                 }
@@ -288,6 +289,17 @@ fn f_component_get(
         .ok_or_else(|| argument(format!("{name} has no field {field:?}")))
 }
 
+// The native registry permits only one name per type. Keep this list positive:
+// a new script configuration field must be reviewed before a guest can write it.
+fn check_script_field(name: &str, field: &str) -> std::result::Result<(), ScriptError> {
+    if matches!(name, super::SCRIPT_GRAPH | super::TEXT_SCRIPT) && field != "seed" {
+        return Err(denied(format!(
+            "scripts may only change the seed of {name}"
+        )));
+    }
+    Ok(())
+}
+
 fn f_component_set(
     cx: &mut NativeCx<'_, World>,
     args: &[Value],
@@ -304,6 +316,7 @@ fn f_component_set(
     if field.is_empty() {
         return Err(argument("component_set needs a field name"));
     }
+    check_script_field(name, field)?;
     let project = project(cx.world)?;
     let descriptor = project
         .component_catalog

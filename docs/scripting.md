@@ -56,6 +56,9 @@ script backends:
   Use `grants` to authorize gated built-ins. Use `read` and `write` to name
   components that `engine.component_get` and `engine.component_set` may access
   on the script's own entity. Writes must pass the component's schema.
+  For either script component, `engine.component_set` can change only `seed`,
+  even with write access. Use trusted authoring or native code to configure
+  its program, permissions and execution policy.
   `engine.set_position` is denied when physics, animation or navigation owns
   the pose. The `emit` scope defaults to `self_only` and can be set to `any`.
   The reserved `spawn` field must be zero.
@@ -199,7 +202,7 @@ does not run again until its component or asset is replaced or reloaded.
 | `script.call.depth` | More than 16 nested script calls, including through function pointers |
 | `script.host.argument` | A host argument of the wrong type, non-finite, oversize or an invalid handle (the native function is not called), or a bad timer delay |
 | `script.host.failed` | A host function failed, or any other Rhai runtime error: unknown function or namespace, wrong operand types, arithmetic errors |
-| `script.capability.denied` | A gated built-in's required grant is missing from `capabilities.grants`, a read or write exceeds `capabilities`, the target is non-self, the pose is owned during `set_position`, or the emit scope is violated |
+| `script.capability.denied` | A gated built-in lacks its required grant in `capabilities.grants`, a read or write exceeds `capabilities`, a script component write targets a field other than `seed`, the target is non-self, the pose is owned during `set_position`, or the emit scope is violated |
 | `script.value.nonfinite` | A non-finite number reached a boundary |
 | `script.event.limit` | More than 16 emits per instance or 256 in total per tick |
 
