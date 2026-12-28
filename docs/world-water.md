@@ -313,3 +313,52 @@ Bodies and buoyancy are authored with `component_set` (`engine.WaterBody`,
 - `cargo test -p engine-mcp --test water`: `component_set` editability and rejection,
   `water_sample` (a raft floating at the lake surface, confirmed by `physics_query`),
   `water_spectrum`.
+
+## Opt-in effects
+
+Every option is off by default; a body without them renders and samples as before. The
+authored fields of `engine.WaterBody` below reach the renderer as `WaterEffectsSet` (one
+`engine_water::WaterEffects` per body that has any).
+
+| Field | Effect |
+| --- | --- |
+| `reflections` | Screen-space reflection of the opaque scene; where the trace misses, the sky's environment map (when the sky lights surfaces, else the ambient sky). |
+| `scattering` (0..=8) | Sun light scattered toward the eye, strongest looking toward the sun, on top of Beer-Lambert absorption. |
+| `lod` | `kind: ocean` only: a camera-centred grid, fine within `near_extent` and coarsening out to `reach`. One lattice, so no cracks; waves fade between 2 and 8 `near_extent`. |
+| `exclusions` (at most 8) | Boxes without water: no surface, no underwater fog along the path through them, no height or buoyancy inside. |
+
+An exclusion box is fixed in the water body's frame, or moves with the entity named in
+`follow` (a hull). A floating body ignores the boxes that follow itself. Errors:
+`water.exclusion.count`, `water.exclusion.invalid`, `water.scattering.invalid`,
+`water.lod.invalid`.
+
+Limits: the CPU fallback mesh draws none of these; the level-of-detail grid ignores the
+per-vertex terrain shore texture; prefab instancing does not remap `follow`; overlapping
+boxes count their shared path twice in fog. Transparent meshes and particles below the
+surface are not refracted: they draw after the water (`engine.transparent`), so refraction
+covers opaque geometry only.
+
+## Interaction
+
+`engine.WaterBody.interaction` is off unless `enabled`. It puts a grid of `resolution` samples
+per side over `size` metres around `center` (water-local). Outside it nothing is added.
+
+- **Ripples and wakes**: a damped wave equation (`wave_speed`, `damping`) with reflecting
+  edges, sub-stepped to stay stable, deterministic. A dynamic `engine.PhysicsBody3D` with
+  `engine.Buoyancy` that touches the surface raises water ahead of its motion and lowers it
+  behind, scaled by `body_strength`.
+- **Deformers** (at most 16): an elliptic `bump` (bow wave; a negative `amplitude` lowers), a
+  travelling `ridge` (shore wave) or a height `texture` (at most 128 texels per side).
+- **Foam**: `foam_sources` (at most 32) and `breaking_foam` on breaking crests add coverage that
+  decays with `foam_seconds`. A source's `deep` share, and half of the breaking foam, becomes
+  deep foam (`deep_foam_seconds`), drawn `deep_foam_depth` below the surface and dimmed by the
+  water above it.
+
+The added height is part of water queries and buoyancy and of the rendered surface (the same
+samples). The rendered detail is bounded by the body's mesh: keep `half_extent /
+grid_resolution` (or the level-of-detail near cells) near the grid's cell size. The CPU
+fallback mesh does not show interaction. The grid resets when the body's component changes.
+
+Errors: `water.interaction.resolution` (over 256), `water.interaction.deformers`,
+`water.interaction.deformer_texture`, `water.interaction.foam_sources` and
+`water.interaction.invalid`.

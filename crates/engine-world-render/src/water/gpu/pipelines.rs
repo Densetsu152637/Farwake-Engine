@@ -2,7 +2,9 @@
 //! underwater pipelines, the shadow-view index buffer, the sampler, the placeholder textures
 //! and the fog uniform.
 use super::upload::{texture, upload};
-use super::{FogUniform, Prepared, UNDERWATER_SHADER, WATER_SHADER};
+use super::{
+    EFFECTS_SHADER, EffectsUniform, FogUniform, Prepared, UNDERWATER_SHADER, WATER_SHADER,
+};
 use engine_core::Result;
 use engine_render_pipeline::{
     DEPTH_FORMAT, ENGINE_VERTEX_LAYOUT, FeatureSetup, HDR_FORMAT, MAX_SHADOWS,
@@ -61,6 +63,8 @@ fn layouts(device: &wgpu::Device) -> (wgpu::BindGroupLayout, wgpu::BindGroupLayo
                 wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
                 fragment,
             ),
+            entry(7, uniform(), both),
+            entry(8, float_texture(false), both),
         ],
     });
     let fog_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -69,6 +73,7 @@ fn layouts(device: &wgpu::Device) -> (wgpu::BindGroupLayout, wgpu::BindGroupLayo
             entry(0, uniform(), fragment),
             entry(1, float_texture(false), fragment),
             entry(2, depth_texture(), fragment),
+            entry(3, uniform(), fragment),
         ],
     });
     (layout, fog_layout)
@@ -288,7 +293,9 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
     let device = &setup.gpu.device;
     let (layout, fog_layout) = layouts(device);
     let module = |label: &str, source: &str| -> Result<wgpu::ShaderModule> {
-        let source = setup.composer.compose(source)?;
+        let source = setup
+            .composer
+            .compose(&format!("{source}{EFFECTS_SHADER}"))?;
         Ok(device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some(label),
             source: wgpu::ShaderSource::Wgsl(source.into()),
@@ -347,6 +354,12 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         mapped_at_creation: false,
     });
+    let fog_effects = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("world.water.underwater effects"),
+        size: std::mem::size_of::<EffectsUniform>() as u64,
+        usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
     Ok(Prepared {
         layout,
         fog_layout,
@@ -362,5 +375,6 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         blank_color: blanks.color,
         blank_depth: blanks.depth,
         fog_uniform,
+        fog_effects,
     })
 }

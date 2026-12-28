@@ -16,6 +16,7 @@ struct Fog {
 @group(1) @binding(0) var<uniform> fog: Fog;
 @group(1) @binding(1) var scene_color: texture_2d<f32>;
 @group(1) @binding(2) var scene_depth: texture_depth_2d;
+@group(1) @binding(3) var<uniform> effects: Effects;
 
 @vertex fn vs_main(@builtin(vertex_index) index: u32) -> @builtin(position) vec4<f32> {
     return engine_fullscreen_position(index);
@@ -29,7 +30,14 @@ struct Fog {
     let uv = position.xy / size;
     let ndc = vec2<f32>(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
     let p = engine_view.world_from_clip * vec4<f32>(ndc, depth, 1.0);
-    let distance_to = select(distance(engine_camera_position(), p.xyz / p.w), 10000.0, depth >= 1.0);
+    let camera = engine_camera_position();
+    let seen = p.xyz / p.w;
+    var distance_to = select(distance(camera, seen), 10000.0, depth >= 1.0);
+    // The path through exclusion volumes holds no water.
+    if effects.flags.x > 0.0 {
+        let end = camera + normalize(seen - camera) * distance_to;
+        distance_to -= excluded_length(camera, end);
+    }
     let clear = exp(-fog.color_density.w * distance_to);
     let absorbed = color * exp(-fog.absorption.xyz * distance_to);
     return vec4<f32>(mix(fog.color_density.rgb, absorbed, clear), 1.0);

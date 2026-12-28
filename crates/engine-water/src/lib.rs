@@ -11,6 +11,8 @@
 //! * [`surface`]: water bodies (ocean, lake, river) as queryable surfaces, optics, underwater
 //!   fog, and shoreline attenuation over a [`GroundHeight`] sampler.
 //! * [`buoyancy`]: buoyancy and drag impulses for a body sampled at points.
+//! * [`interaction`]: ripples, wakes, local deformers and persistent foam on a bounded grid.
+//! * [`effects`]: exclusion volumes and the settings of the opt-in render features.
 //!
 //! See docs/world-water.md for the formulas, bounds and how `engine-project` and
 //! `engine-world-render` use the model.
@@ -39,9 +41,11 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 pub mod buoyancy;
 pub mod displace;
+pub mod effects;
 mod error;
 pub mod fft;
 pub mod gerstner;
+pub mod interaction;
 pub mod ocean;
 pub mod river;
 mod rng;
@@ -53,11 +57,17 @@ pub use buoyancy::{
     submerged_fraction,
 };
 pub use displace::{INVERSE_MAX_ITERATIONS, INVERSE_TOLERANCE, Inversion, invert_horizontal};
+pub use effects::{ExclusionBox, LodGrid, MAX_EXCLUSION_VOLUMES, WaterEffects};
 pub use error::{Error, Result};
 pub use fft::Complex;
 pub use gerstner::{
     GerstnerSet, GerstnerWave, MAX_AMPLITUDE_RATIO, MAX_GERSTNER_WAVES, MAX_STEEPNESS_SUM,
     WavePoint, angular_frequency,
+};
+pub use interaction::{
+    Deformer, DeformerShape, DeformerTexture, FoamSource, InteractionField, InteractionSample,
+    InteractionSettings, MAX_DEFORMER_TEXTURE, MAX_DEFORMERS, MAX_FOAM_SOURCES,
+    MAX_GRID_RESOLUTION,
 };
 pub use ocean::{OceanFrame, OceanPoint, OceanSpectrum, OceanTexel, WaveStats};
 pub use river::{MAX_RIVER_POINTS, RiverPoint, RiverSettings, RiverSpline};

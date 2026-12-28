@@ -1,13 +1,15 @@
 //! The tick: clock, terrain snapshot, water body rebuild and wave evaluation.
 use super::super::component::{WaterBodyComponent, WaterKind, WaveModel};
 use super::buoyancy::apply_buoyancy;
-use super::{Body, Ground, MAX_WATER_BODIES, WaterClock, Waters, authored_id};
+use super::interaction::step_interaction;
+use super::{Body, Ground, MAX_WATER_BODIES, WaterClock, Waters, authored_id, place_effects};
 use crate::runtime::RuntimeLog;
 use crate::world::terrain::TerrainComponent;
 use crate::{Error, Result};
 use bevy_ecs::prelude::*;
 use engine_water::{
-    GRAVITY, GerstnerSet, OceanSpectrum, RiverSpline, WaterShape, WaterSurface, Waves,
+    GRAVITY, GerstnerSet, InteractionField, OceanSpectrum, RiverSpline, WaterShape, WaterSurface,
+    Waves,
 };
 use glam::{Mat4, Vec2};
 use std::collections::BTreeMap;
@@ -73,6 +75,12 @@ fn build(component: &WaterBodyComponent, id: String, revision: u64) -> Result<Bo
         )),
         _ => None,
     };
+    let interaction = if component.interaction.enabled {
+        let field = InteractionField::new(component.interaction.clone()).map_err(mapped)?;
+        Some(Arc::new(field))
+    } else {
+        None
+    };
     let half = Vec2::from(component.half_extent);
     let shape = match (&component.kind, &river) {
         (WaterKind::River, Some(river)) => WaterShape::River(river.clone()),
@@ -101,6 +109,9 @@ fn build(component: &WaterBodyComponent, id: String, revision: u64) -> Result<Bo
         render_path: "hidden",
         notes: Vec::new(),
         wave_time: 0.0,
+        effects: Arc::default(),
+        exclusion_owners: Vec::new(),
+        interaction,
     })
 }
 
@@ -247,5 +258,8 @@ pub fn step_water(world: &mut World, dt: f32) -> Result<()> {
         waters.ground = ground;
         waters.failures = failures;
     }
+    // The grids advance before buoyancy reads the surface.
+    step_interaction(world, dt);
+    place_effects(world);
     apply_buoyancy(world, dt)
 }

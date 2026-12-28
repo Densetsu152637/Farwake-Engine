@@ -1,10 +1,10 @@
 //! GPU data of the water bodies: grid and river meshes, ocean frame and shore textures, and the
 //! per-body uniform.
-use super::{GPU_WAVES, GpuBody, Shared, WaterUniform};
+use super::{EffectsUniform, GPU_WAVES, GpuBody, Shared, WaterUniform};
 use engine_core::Result;
 use engine_project::world::water::WaterRenderItem;
 use engine_render_pipeline::{EngineVertex, GpuContext, GpuMesh};
-use engine_water::{OceanFrame, RiverSpline, WaterShape, Waves};
+use engine_water::{OceanFrame, RiverSpline, WaterEffects, WaterShape, Waves};
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -128,13 +128,58 @@ fn new_body(
         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         mapped_at_creation: false,
     });
+    let effects = gpu.device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("world.water effects"),
+        size: std::mem::size_of::<EffectsUniform>() as u64,
+        usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
     Ok(GpuBody {
         revision: item.revision,
         uniform,
+        effects,
         mesh,
         ocean: None,
         shore: None,
+        interaction: None,
     })
+}
+
+/// Uploads the interaction grid when its samples changed; returns the number of uploads.
+pub(super) fn sync_interaction(
+    gpu: &GpuContext,
+    body: &mut GpuBody,
+    effects: &WaterEffects,
+) -> u64 {
+    let Some(field) = &effects.interaction else {
+        body.interaction = None;
+        return 0;
+    };
+    let side = field.settings().resolution;
+    let current = body.interaction.as_ref().filter(|(t, _)| t.width() == side);
+    if current.is_some_and(|(_, revision)| *revision == field.revision()) {
+        return 0;
+    }
+    let data = current.map_or_else(
+        || {
+            texture(
+                gpu,
+                "world.water interaction",
+                [side; 2],
+                wgpu::TextureFormat::Rgba32Float,
+            )
+        },
+        |(t, _)| t.clone(),
+    );
+    upload(
+        gpu,
+        &data,
+        [side; 2],
+        16,
+        bytemuck::cast_slice(field.texels()),
+    );
+    body.interaction = Some((data, field.revision()));
+    1
 }
 
 /// Uploads the ocean frame when it changed (recreating the textures when its resolution

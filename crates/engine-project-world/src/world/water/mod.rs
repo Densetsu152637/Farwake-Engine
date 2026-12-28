@@ -18,18 +18,18 @@ mod request;
 mod service;
 
 pub use engine_project_core::world::water::{
-    BUOYANCY, BuoyancyComponent, MAX_BUOYANCY_POINTS, WATER_BODY, WaterBodyComponent, WaterKind,
-    WaterRenderMode, WaterShoreline, WaveModel, WaveSettings, component_descriptors,
-    validate_scene,
+    BUOYANCY, BuoyancyComponent, MAX_BUOYANCY_POINTS, WATER_BODY, WaterBodyComponent,
+    WaterExclusion, WaterKind, WaterLod, WaterRenderMode, WaterShoreline, WaveModel, WaveSettings,
+    component_descriptors, validate_scene,
 };
 #[doc(hidden)]
 pub use request::sample_world;
 pub use request::{SampleReport, SampledBody, SampledFog, SampledPoint};
 pub use service::{
     BuoyancyStatus, MAX_BUOYANT_BODIES, MAX_WATER_BODIES, UnderwaterView, WaterClock,
-    WaterGpuRenderer, WaterMesh, WaterQuery, WaterRenderItem, WaterRenderSet, WaterStatus, Waters,
-    buoyancy_status, failure, grid_point, status, step_water, surface, underwater_at,
-    update_water_render, water_at, water_at_filtered,
+    WaterEffectsSet, WaterGpuRenderer, WaterMesh, WaterQuery, WaterRenderItem, WaterRenderSet,
+    WaterStatus, Waters, buoyancy_status, failure, grid_point, status, step_water, surface,
+    underwater_at, update_water_render, water_at, water_at_filtered,
 };
 
 /// Registers the typed ECS adapters for `engine.WaterBody` and `engine.Buoyancy`.
