@@ -162,6 +162,34 @@ kinematic-only physics sharing and parent-transform conversion still apply.
 Crowd steering, runtime obstacle carving, off-mesh links and formations are documented in
 [Crowds, carving and off-mesh links](ai-crowds.md).
 
+## One navigation service
+
+`engine.NavigationAgent` followers (behaviour and state tree `move_to`, smart object
+walking), crowd agents and environment queries share one `NavigationService` per scene:
+the baked mesh plus one overlay of carved and cost-raising obstacles and off-mesh links
+(`navigation_map(world, mesh_id)`). Obstacle and link changes are applied incrementally,
+without rebaking, and routed followers replan from where they are (not while on a link).
+A replan emits `navigation.repathed` with `reason: "invalidated"`, or
+`navigation.failed` with `reason: "blocked"`. Followers also emit
+`navigation.link_entered` and `navigation.link_exited`.
+
+`engine.NavigationObstacle` with `cost` (`1..=1000`) multiplies the path cost of the
+floor it covers instead of carving it. Optional `engine.NavigationAgent` fields:
+
+| Field | Meaning |
+| --- | --- |
+| `filter` | `NavFilter` for this agent's routes and environment queries |
+| `acceleration`, `deceleration` | speed change limits (units/s²); braking starts ahead of the stop |
+| `turn_rate` | degrees per second; the agent turns in place until aligned |
+| `stopping_distance` | path length short of the goal at which it stops |
+| `avoidance`, `radius` | ORCA avoidance among avoiding navigation agents of one mesh |
+
+With none of them set, movement is as before. With `avoidance`, ORCA chooses the
+direction, so `turn_rate` does not apply; crowd agents and navigation agents do not
+avoid each other. An agent with a `CharacterController3D` writes `desired_velocity`
+instead of the `Transform`; it walks across links but does not jump, and ignores
+`avoidance`. Authored `waypoints` and 2D controllers still cannot share the entity.
+
 ## MCP authoring
 
 With write access, `navigation_bake` accepts `meshes` (asset IDs), `output`

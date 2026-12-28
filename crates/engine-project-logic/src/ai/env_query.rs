@@ -11,9 +11,9 @@ use super::{
 };
 use crate::{
     Error, Result,
-    runtime::{AuthoredId, ProjectResource},
+    runtime::AuthoredId,
     simulation::{
-        NavigationAgent,
+        NavFilter, NavigationAgent, NavigationMap, navigation_map,
         physics::{Dimension, QueryFilter, SensorFilter, ray_cast},
     },
 };
@@ -26,7 +26,7 @@ use engine_ai::{
     perception::AffiliationFilter,
 };
 use engine_core::EngineApp;
-use engine_navigation::{NavMesh, NavPath, QuerySettings};
+use engine_navigation::{NavPath, QuerySettings};
 use glam::Vec3;
 use serde::Serialize;
 use std::{
@@ -48,7 +48,6 @@ const IMMEDIATE_BUDGET: usize = 256;
 const RESULT_TTL_TICKS: u64 = 600;
 /// Recent queries listed in telemetry.
 pub const STATUS_MAX_RECENT: usize = 8;
-const MAX_MESHES: usize = 4;
 
 /// Handle of a submitted query.
 #[must_use]
@@ -71,7 +70,7 @@ pub enum Poll {
 struct Job {
     querier: Entity,
     name: String,
-    mesh: Option<Arc<NavMesh>>,
+    mesh: Option<NavigationMap>,
     run: QueryRun,
     outcome: Option<std::result::Result<QueryResult, String>>,
     finished_tick: u64,
@@ -105,7 +104,6 @@ pub struct RecentQuery {
 pub struct EnvQueries {
     jobs: BTreeMap<u64, Job>,
     next: u64,
-    meshes: BTreeMap<String, Arc<NavMesh>>,
     tick: u64,
     completed: u64,
     failed: u64,
@@ -197,7 +195,16 @@ fn navmesh_id(world: &World, querier: Entity, template: &QueryTemplate) -> Optio
 struct WorldQueryHost<'a> {
     world: &'a World,
     querier: Entity,
-    mesh: Option<Arc<NavMesh>>,
+    mesh: Option<NavigationMap>,
+}
+impl WorldQueryHost<'_> {
+    /// The area filter of the querier's navigation agent.
+    fn filter(&self) -> NavFilter {
+        self.world
+            .get::<NavigationAgent>(self.querier)
+            .map(|a| a.filter.clone())
+            .unwrap_or_default()
+    }
 }
 
 impl QueryHost for WorldQueryHost<'_> {
@@ -207,7 +214,8 @@ impl QueryHost for WorldQueryHost<'_> {
             max_distance: snap,
             ..QuerySettings::default()
         };
-        mesh.nearest(position, settings)
+        mesh.mesh
+            .project(position, settings, &self.filter())
             .ok()
             .flatten()
             .map(|l| l.position)
@@ -215,7 +223,15 @@ impl QueryHost for WorldQueryHost<'_> {
 
     fn path_length(&mut self, from: [f32; 3], to: [f32; 3]) -> Option<f32> {
         let mesh = self.mesh.as_ref()?;
-        match mesh.find_path(from, to, QuerySettings::default()) {
+        let route = mesh.mesh.find_route_filtered(
+            from,
+            to,
+            QuerySettings::default(),
+            Some(&mesh.overlay),
+            &self.filter(),
+            false,
+        );
+        match route.map(|r| r.route.path) {
             Ok(NavPath::Reached { points, .. }) => Some(
                 points
                     .windows(2)
@@ -323,11 +339,10 @@ impl QueryHost for WorldQueryHost<'_> {
 }
 
 fn mesh_for(
-    world: &World,
-    service: &mut EnvQueries,
+    world: &mut World,
     querier: Entity,
     template: &QueryTemplate,
-) -> Result<Option<Arc<NavMesh>>> {
+) -> Result<Option<NavigationMap>> {
     let Some(id) = navmesh_id(world, querier, template) else {
         if template.needs_navmesh() {
             return Err(Error::new(
@@ -343,16 +358,7 @@ fn mesh_for(
     if !template.needs_navmesh() {
         return Ok(None);
     }
-    if let Some(mesh) = service.meshes.get(&id) {
-        return Ok(Some(Arc::clone(mesh)));
-    }
-    if service.meshes.len() >= MAX_MESHES {
-        service.meshes.clear();
-    }
-    let project = &world.resource::<ProjectResource>().0;
-    let mesh = crate::simulation::load_navmesh(project, &id)?;
-    service.meshes.insert(id, Arc::clone(&mesh));
-    Ok(Some(mesh))
+    navigation_map(world, &id).map(Some)
 }
 
 fn with_service<T>(
@@ -445,7 +451,7 @@ pub fn submit_query(
                 format!("more than {MAX_JOBS} queries in flight"),
             ));
         }
-        let mesh = mesh_for(world, service, querier, &template)?;
+        let mesh = mesh_for(world, querier, &template)?;
         let run = QueryRun::new(template, context)
             .map_err(|e| Error::new("env_query.start", e.to_string()))?;
         let id = service.next;

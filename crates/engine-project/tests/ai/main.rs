@@ -3,6 +3,7 @@
 mod behavior_tree;
 mod crowds;
 mod env_query;
+mod navigation_service;
 mod navmesh;
 mod perception;
 mod smart_object;

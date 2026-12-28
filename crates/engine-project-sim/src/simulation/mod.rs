@@ -8,6 +8,7 @@ mod animation_graph;
 mod crowds;
 mod morph;
 mod navigation;
+pub use navigation::{NavigationMap, NavigationService, navigation_map};
 pub mod physics;
 pub mod region_lod;
 /// Optional deformation backend and pose history.
@@ -80,6 +81,7 @@ pub fn install(world: &mut World, config: Option<SimulationConfig>) -> Result<()
     if let Some(previous) = world.remove_resource::<Services>() {
         previous.skins.clear(world);
     }
+    world.remove_resource::<NavigationService>();
     if let Some(services) = services {
         world.insert_resource(services);
     }
@@ -251,17 +253,21 @@ pub fn prepare(world: &mut World) -> Result<()> {
     let Some(mut services) = world.remove_resource::<Services>() else {
         return Ok(());
     };
+    let mut maps = world
+        .remove_resource::<NavigationService>()
+        .unwrap_or_default();
     let result = (|| {
         services.animations.sync(world)?;
         services.graph_animations.sync(world)?;
-        services.navigation.sync(world)?;
-        services.crowds.sync(world)?;
+        services.navigation.sync(world, &mut maps)?;
+        services.crowds.sync(world, &maps)?;
         services.physics.sync(world)?;
         morph::step(world, 0.)?;
         services.skins.sync(world)?;
         services.skins.evaluate(world)
     })();
     world.insert_resource(services);
+    world.insert_resource(maps);
     result
 }
 /// Refresh retained mesh deformation from current transforms and morph state without
@@ -299,15 +305,18 @@ pub fn step(world: &mut World, dt: f32) -> Result<()> {
     let Some(mut services) = world.remove_resource::<Services>() else {
         return Ok(());
     };
+    let mut maps = world
+        .remove_resource::<NavigationService>()
+        .unwrap_or_default();
     let result = (|| {
         services.animations.sync(world)?;
         services.graph_animations.sync(world)?;
-        services.navigation.sync(world)?;
-        services.crowds.sync(world)?;
+        services.navigation.sync(world, &mut maps)?;
+        services.crowds.sync(world, &maps)?;
         services.animations.step(world, dt)?;
         services.graph_animations.step(world, dt)?;
-        services.navigation.step(world, dt)?;
-        services.crowds.step(world, dt)?;
+        services.navigation.step(world, &maps, dt)?;
+        services.crowds.step(world, &maps, dt)?;
         services.physics.sync(world)?;
         services.physics.step(world, dt)?;
         morph::step(world, dt)?;
@@ -315,6 +324,7 @@ pub fn step(world: &mut World, dt: f32) -> Result<()> {
         services.skins.evaluate(world)
     })();
     world.insert_resource(services);
+    world.insert_resource(maps);
     result
 }
 fn emit(
