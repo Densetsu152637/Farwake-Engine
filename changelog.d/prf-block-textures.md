@@ -1,4 +1,4 @@
 ---
 section: Added
 ---
-- Packaging adds BC7 or BC5 mip chains to graphics packs beside the RGBA8 mips (pack version 2; package again), and the 3D renderer uploads attached BC7 textures on devices with BC compression. The runtime loader does not attach them yet (prf-block-textures).
+- Package again to generate version 2 graphics packs. The runtime attaches verified BC7 and BC5 mip chains alongside RGBA8 pixels. On BC-capable devices the eager 3D renderer uses BC7 for four-channel maps and BC5 for built-in lit normals. Other uses of a BC5 source and devices without BC support keep RGBA8. Custom loaders must retain the guard returned by `graphics::attach` (prf-block-textures).

@@ -199,7 +199,7 @@ fn cooked_block_textures_report_memory_upload_bytes_and_bounded_image_error() {
         // The cooked pack holds the same blocks: decode them against the source.
         cook(&project, id).unwrap();
         let source = Arc::new(load_texture(&project.resolve_asset(id).unwrap()).unwrap());
-        assert!(attach(&project, id, &source));
+        let _attachment = attach(&project, id, &source).unwrap();
         let blocks = cooked(&source).unwrap();
         assert_eq!((blocks.format, blocks.size), (format, [64, 64]));
         assert_eq!(blocks.levels.len(), 7);
@@ -215,6 +215,57 @@ fn cooked_block_textures_report_memory_upload_bytes_and_bounded_image_error() {
             .sum();
         let rmse = (squares as f64 / (64 * 64 * channels) as f64).sqrt();
         assert_eq!(rmse, report.rmse, "{id}");
+    }
+}
+
+#[test]
+fn batch_measurement_separates_padded_ranges_from_tight_eager_payloads() {
+    let (_dir, project) = block_fixture();
+    // Repurpose the shared fixture's third texture as an RGBA8-only image.
+    image::RgbaImage::new(7, 5)
+        .save(project.resolve_asset("shared").unwrap())
+        .unwrap();
+    let rows = measure_all(&project).unwrap();
+    assert_eq!(rows.len(), 3);
+    let odd = rows.iter().find(|row| row.id == "shared").unwrap();
+    assert!(odd.blocks.is_none());
+    assert_eq!(
+        [odd.rgba8_base, odd.rgba8_mips, odd.rgba8_pack],
+        [140, 168, 2048]
+    );
+    assert_eq!(odd.eager_bytes(false, false), 140);
+    assert_eq!(odd.eager_bytes(true, true), 140);
+    assert_eq!(rows.iter().map(|row| row.rgba8_pack).sum::<u64>(), 67_072);
+    assert_eq!(
+        rows.iter()
+            .filter_map(|row| row.blocks)
+            .map(|b| b.block_upload)
+            .sum::<u64>(),
+        16_896
+    );
+    let total = |bc, lit| rows.iter().map(|row| row.eager_bytes(bc, lit)).sum::<u64>();
+    assert_eq!(total(false, true), 32_908);
+    assert_eq!(total(true, false), 22_012);
+    assert_eq!(total(true, true), 11_116);
+
+    cook_all(&project).unwrap();
+    for row in rows {
+        let (texture, _guard) = load_for_render(&project, &row.id).unwrap();
+        assert_eq!(row.rgba8_base, texture.pixels.len() as u64);
+        let queued = cooked(&texture).map_or(row.rgba8_base, |mips| {
+            mips.levels.iter().map(|level| level.len() as u64).sum()
+        });
+        assert_eq!(row.eager_bytes(true, true), queued);
+        let packed = Pack::open(&project, &row.id).unwrap();
+        let actual: u64 = packed
+            .chunks()
+            .iter()
+            .map(|chunk| u64::from(chunk.bytes))
+            .sum();
+        assert_eq!(
+            actual,
+            row.rgba8_pack + row.blocks.map_or(0, |b| b.block_upload)
+        );
     }
 }
 
@@ -246,15 +297,168 @@ fn packaging_cooks_bc5_only_for_textures_used_solely_as_normal_maps() {
 }
 
 #[test]
+fn render_load_checks_a_single_decode_and_propagates_source_errors() {
+    let (_dir, mut project) = block_fixture();
+    // Project validation may already have timed the original file while a
+    // different test enabled the process-wide recorder. Use a fresh path.
+    fs::rename(
+        project.resolve_asset("colour").unwrap(),
+        project.root.join("fresh.png"),
+    )
+    .unwrap();
+    project.assets.get_mut("colour").unwrap().path = "fresh.png".into();
+    let path = project.resolve_asset("colour").unwrap();
+    cook(&project, "colour").unwrap();
+    engine_core::EngineApp::set_load_timing(true);
+    let (texture, attachment) = load_for_render(&project, "colour").unwrap();
+    let guard = attachment.unwrap();
+    let records = engine_core::EngineApp::load_timings();
+    assert_eq!(records.iter().filter(|entry| entry.path == path).count(), 1);
+    let blocks = Arc::downgrade(&cooked(&texture).unwrap());
+    drop(guard);
+    assert!(blocks.upgrade().is_none());
+    assert!(cooked(&texture).is_none());
+    fs::write(path, "invalid image").unwrap();
+    assert!(load_for_render(&project, "colour").is_err());
+}
+
+#[test]
+fn replacing_a_valid_pack_with_a_different_size_or_rgba_only_asset_retires_the_guard() {
+    for size in [[32, 16], [7, 5]] {
+        let (_dir, project) = block_fixture();
+        let path = project.resolve_asset("colour").unwrap();
+        cook(&project, "colour").unwrap();
+        let (old, guard) = load_for_render(&project, "colour").unwrap();
+        let _old_guard = guard.unwrap();
+        assert!(cooked(&old).is_some());
+        fs::remove_file(project.root.join(filename("colour"))).unwrap();
+        image::RgbaImage::new(size[0], size[1]).save(path).unwrap();
+        cook(&project, "colour").unwrap();
+        assert!(attach(&project, "colour", &old).is_none());
+        assert!(cooked(&old).is_none());
+        let (new, fresh_guard) = load_for_render(&project, "colour").unwrap();
+        assert_eq!([new.width, new.height], size);
+        assert_eq!(cooked(&new).is_some(), size == [32, 16]);
+        assert_eq!(fresh_guard.is_some(), size == [32, 16]);
+    }
+}
+
+#[test]
+fn same_size_replacement_cannot_attach_to_previous_pixels() {
+    let (_dir, project) = block_fixture();
+    let path = project.resolve_asset("colour").unwrap();
+    let old = Arc::new(load_texture(&path).unwrap());
+    image::RgbaImage::new(64, 64).save(&path).unwrap();
+    cook(&project, "colour").unwrap();
+    assert!(attach(&project, "colour", &old).is_none());
+    assert!(cooked(&old).is_none());
+    let new = Arc::new(load_texture(&path).unwrap());
+    let _new_attachment = attach(&project, "colour", &new).unwrap();
+    assert_eq!(cooked(&new).unwrap().format, BlockFormat::Bc7);
+}
+
+#[test]
+fn failed_refresh_retires_the_previous_mips_on_the_same_texture() {
+    for failure in ["missing", "stale", "corrupt"] {
+        let (_dir, project) = block_fixture();
+        let path = project.resolve_asset("colour").unwrap();
+        let source = Arc::new(load_texture(&path).unwrap());
+        cook(&project, "colour").unwrap();
+        let _attachment = attach(&project, "colour", &source).unwrap();
+        assert!(cooked(&source).is_some());
+        let pack = project.root.join(filename("colour"));
+        match failure {
+            "missing" => fs::remove_file(pack).unwrap(),
+            "stale" => {
+                // Same pixels, a different encoded source digest.
+                let pixels = source
+                    .pixels
+                    .chunks_exact(4)
+                    .map(|p| format!("{} {} {} ", p[0], p[1], p[2]))
+                    .collect::<String>();
+                fs::write(&path, format!("P3 64 64 255 {pixels}")).unwrap();
+                assert_eq!(load_texture(&path).unwrap(), *source);
+            }
+            _ => {
+                let mut bytes = fs::read(&pack).unwrap();
+                let chunk = Pack::open(&project, "colour")
+                    .unwrap()
+                    .chunks()
+                    .last()
+                    .copied()
+                    .unwrap();
+                bytes[chunk.file_offset as usize] ^= 1;
+                fs::write(pack, bytes).unwrap();
+            }
+        }
+        assert!(attach(&project, "colour", &source).is_none(), "{failure}");
+        assert!(
+            cooked(&source).is_none(),
+            "{failure} left old blocks attached"
+        );
+    }
+}
+
+#[test]
+fn colour_use_in_a_declared_scene_with_a_non_json_suffix_rules_out_bc5() {
+    let (_dir, project) = block_fixture();
+    fs::write(
+        project.root.join("level.scene"),
+        r#"{"schema":1,"scene_id":"level","entities":[{"id":"plane","name":"Plane",
+            "components":{"Transform":{"position":[0,0,0]},"SpriteRenderer":{"texture":"normal"}}}]}"#,
+    )
+    .unwrap();
+    let mut manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(&project.manifest).unwrap()).unwrap();
+    manifest["assets"]
+        .as_array_mut()
+        .unwrap()
+        .push(serde_json::json!({
+            "id": "level", "path": "level.scene", "kind": "scene"
+        }));
+    fs::write(&project.manifest, manifest.to_string()).unwrap();
+    let project = Project::load(&project.manifest).unwrap();
+    assert_eq!(
+        measure(&project, "normal").unwrap().unwrap().format,
+        BlockFormat::Bc7
+    );
+    cook_all(&project).unwrap();
+    assert!(matches!(
+        Pack::open(&project, "normal").unwrap().layout(),
+        Layout::Bc7 { .. }
+    ));
+}
+
+#[test]
+fn only_direct_normal_values_and_real_manifest_declarations_qualify_for_bc5() {
+    let (_dir, project) = block_fixture();
+    for other in [
+        r#"{"kind":"metadata","path":"preview","id":"normal"}"#,
+        r#"{"normal_texture":["normal"]}"#,
+        r#"{"texture":"normal""#,
+    ] {
+        fs::write(project.root.join("other.json"), other).unwrap();
+        assert_eq!(
+            measure(&project, "normal").unwrap().unwrap().format,
+            BlockFormat::Bc7,
+            "{other}"
+        );
+    }
+}
+
+#[test]
 fn textures_without_a_usable_pack_keep_their_rgba8_pixels() {
     let (_dir, project) = block_fixture();
     let decode = |id: &str| Arc::new(load_texture(&project.resolve_asset(id).unwrap()).unwrap());
     let source = decode("colour");
-    assert!(!attach(&project, "colour", &source), "no pack");
+    assert!(attach(&project, "colour", &source).is_none(), "no pack");
     cook(&project, "colour").unwrap();
     image::RgbaImage::new(64, 64)
         .save(project.resolve_asset("colour").unwrap())
         .unwrap();
-    assert!(!attach(&project, "colour", &decode("colour")), "stale pack");
+    assert!(
+        attach(&project, "colour", &decode("colour")).is_none(),
+        "stale pack"
+    );
     assert!(cooked(&source).is_none());
 }

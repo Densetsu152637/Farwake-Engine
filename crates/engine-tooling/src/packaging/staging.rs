@@ -87,11 +87,13 @@ pub(super) fn stage(inputs: &Inputs<'_>, staging: &Path) -> Result<()> {
         .manifest
         .file_name()
         .ok_or_else(|| Error::new("package.manifest", "Manifest has no file name"))?;
+    // Classify the same documents as the source project, before making the
+    // launch alias. An existing project.json may itself contain texture uses.
+    let staged = Project::load(game.join(manifest_name))?;
+    engine_project::content::graphics::cook_all(&staged)?;
     if manifest_name != "project.json" {
         fs::copy(game.join(manifest_name), game.join("project.json"))?;
     }
-    let staged = Project::load(game.join("project.json"))?;
-    engine_project::content::graphics::cook_all(&staged)?;
     fs::copy(&artifact.executable, &runtime)?;
     if let Some(steam) = libraries.steam {
         fs::create_dir_all(&library)?;

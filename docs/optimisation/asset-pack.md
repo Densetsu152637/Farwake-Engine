@@ -53,21 +53,42 @@ validated dimensions, strides and the fixed window. Payloads follow in order.
 - A texture whose sides are both multiples of four stores the same mip chain a
   second time as 16-byte 4x4 blocks, after the RGBA8 levels, in rows padded to
   multiples of 256 bytes. The layout names the format. `Bc7` keeps four
-  channels. `Bc5` keeps red and green and is chosen only when the project's JSON
-  documents name the texture as a `normal_texture` and nowhere else; references
-  from scripts or native code are not seen. Partial blocks of small mips repeat
+  channels. `Bc5` keeps red and green and requires an ID used only as the direct
+  string value of `normal_texture`, apart from its asset declaration.
+  References from scripts or native code are not seen. Partial blocks of small mips repeat
   the edge texels. Other sizes stay RGBA8 only.
 - Blocks come from the 8-bit PNG and PPM decoders. A float (HDR, EXR) texture
   must use an uncompressed float layout and never BC7 or BC5.
 
 A version 1 pack is rejected as stale; package again.
 
+Cooking and measurement scan once per batch. They check the manifest, startup
+scene, declared scenes, prefabs, partitions and their cells, material graphs,
+bitmap fonts and tilesets regardless of suffix. They also check standalone JSON
+in the tree that packaging copies, excluding generated folders such as
+`.derived`, `build` and `target`. Packaging scans before creating its launch
+manifest alias. Links and reparse points are never traversed.
+
+The scan allows 32 directory levels, 65,536 visits including explicit
+references, 16 MiB of relative paths and 128 MiB of document input. Standalone
+JSON documents have a 64 MiB cap. Declared documents keep their loader limits.
+An incomplete scan, including a parse error or an exceeded budget, warns once
+and selects BC7 for every aligned texture. Unaligned textures stay RGBA8.
+
 ## Block textures at run time
 
-The runtime's content loader calls
-`engine_project::content::graphics::attach(&project, id, &texture)` for every
-declared texture, which reads the blocks of a fresh pack for the decoded
-`Arc<Texture>`. The engine's device request takes `TEXTURE_COMPRESSION_BC`
+The runtime uses `engine_project::content::graphics::load_for_render` to decode
+each texture once. When a pack exists, its source digest must match the exact
+bytes decoded. The runtime keeps the returned `TextureAttachment` guard alive.
+Frames held beyond runtime teardown still have their decoded RGBA8 pixels.
+
+Loaders that already have pixels can call `graphics::attach(&project, id, &texture)`.
+This re-decodes the file and checks pixel equality. Keep the returned
+`Option<TextureAttachment>` in a named binding for as long as uploads need it.
+A refresh immediately hides the previous chain. Only the latest refresh can
+publish verified blocks, and a failed refresh leaves the source on RGBA8.
+
+The engine's device request takes `TEXTURE_COMPRESSION_BC`
 where the adapter has it. The eager 3D renderer uploads attached BC7 mip chains
 for base colour, metallic-roughness and normal maps when the device enables BC.
 
@@ -80,15 +101,27 @@ RGBA8 base level. The renderer caches both representations while both are in use
 Missing blocks and devices without BC support also use the decoded RGBA8 base
 level. Texture streaming continues to use RGBA8.
 
-## Measure a scene
+## Measure a project's texture payloads
 
 ```text
 cargo run --release --locked -p engine-desktop --example prf_block_textures -- path/to/project.json
 ```
 
-For each declared texture of the project it prints the GPU texel bytes and the
-packed upload bytes of the RGBA8 and block chains, and the root mean square and
-largest error of the base level. It compresses in memory and writes nothing.
+`graphics::measure_all` includes every declared texture. The command compresses
+in memory, writes nothing and reports separate byte counts per texture and in total.
+
+- Padded pack payloads include the full RGBA8 mip chain plus any extra BC
+  ranges. These exclude headers and checksums. The older `measure` API keeps
+  `rgba8_upload` and `block_upload` as names for these padded lengths.
+- The equal-mip comparison uses tightly packed texels for both chains. The
+  base-level error covers the channels retained by each block format, in 8-bit steps.
+- Eager estimates count one upload per asset. With BC disabled each uses the
+  decoded RGBA8 base level. With BC enabled, four-channel bindings can upload
+  BC7 chains. A built-in lit normal can also upload a BC5 chain. A 7×5 texture
+  contributes 140 bytes to every eager total and 2,048 bytes to the padded pack.
+
+These estimates exclude streaming, actual scene use, simultaneous bindings,
+driver overhead and physical memory allocation.
 
 The trailer contains one BLAKE3 digest per chunk and a final digest covering
 header and digest table. Opening checks exact length and the index. Payload

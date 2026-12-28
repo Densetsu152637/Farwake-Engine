@@ -59,7 +59,8 @@ The same text is `adapter.dx12_shader_compiler` in the screenshot report and
 
 ### Development opt-in
 
-A program run from a build folder has no `dxcompiler.dll` beside it. A developer may name one:
+If a build folder has no `dxcompiler.dll` beside the program, a developer can name one
+with the following command.
 
 ```sh
 ENGINE_DXC_PATH='C:\tools\dxc\bin\x64\dxcompiler.dll' cargo run --release -p engine-desktop --example prf_dx12_startup
@@ -69,6 +70,9 @@ ENGINE_DXC_PATH='C:\tools\dxc\bin\x64\dxcompiler.dll' cargo run --release -p eng
   path included, is refused before the file system is asked, and FXC compiles; the log and the
   reports say so.
 - A shipped `dxcompiler.dll` beside the executable wins.
+- Development overrides require confirmed absence of the shipped DLL and both
+  package markers. A failed lookup or an unexpected file type selects FXC and
+  reports that the check failed without logging the path.
 - A package ignores the variable: a program with `PACKAGE.txt` or `game/project.json` beside
   it only ever loads the library that the package ships. Someone who can set the environment
   of a game therefore cannot make it load a library.
@@ -94,8 +98,11 @@ The time to the first lit frame is measured with
 cargo run --release -p engine-desktop --example prf_dx12_startup
 ```
 
-once as it is (FXC) and once with `ENGINE_DXC_PATH` (DXC). No measurement of the parallel
-creation has been recorded yet.
+Run it once without a sidecar or environment override for FXC, then with
+`ENGINE_DXC_PATH` for DXC. The ignored `gpu_prf_dx12_startup` test copies its
+executable to a temporary directory for both runs. It uses the explicit library
+path or the original test binary's adjacent DLL for the DXC run. This keeps
+the FXC control independent of the compiler installed by the graphics suite.
 
 ## Features that DXC unlocks
 

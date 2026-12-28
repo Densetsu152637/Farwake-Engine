@@ -393,6 +393,76 @@ fn directory_export_publishes_readable_graphics_without_changing_the_source() {
 }
 
 #[test]
+fn block_measurement_and_staging_ignore_generated_texture_references() {
+    use engine_project::content::graphics::{BlockFormat, Layout, Pack, measure};
+
+    let fixture = package_fixture();
+    let root = &fixture.project.root;
+    fs::write(
+        root.join("color.ppm"),
+        format!("P3 4 4 255 {}", "128 128 255 ".repeat(16)),
+    )
+    .unwrap();
+    fs::write(
+        root.join("material.json"),
+        r#"{"normal_texture":"asset:color"}"#,
+    )
+    .unwrap();
+    fs::create_dir_all(root.join(".derived")).unwrap();
+    fs::write(
+        root.join(".derived/export.json"),
+        r#"{"texture":"asset:color"}"#,
+    )
+    .unwrap();
+    let source = measure(&fixture.project, "asset:color").unwrap().unwrap();
+    let export = package_as(&fixture, "graphics", PackageFormat::Dir);
+    let staged = Project::load(export.join("game/project.json")).unwrap();
+    assert!(!staged.root.join(".derived").exists());
+    assert!(matches!(
+        Pack::open(&staged, "asset:color").unwrap().layout(),
+        Layout::Bc5 { .. }
+    ));
+    assert_eq!(source.format, BlockFormat::Bc5);
+}
+
+#[test]
+fn staging_classifies_a_custom_manifest_before_creating_the_launch_alias() {
+    use engine_project::content::graphics::{BlockFormat, Layout, Pack, measure};
+
+    for extra_colour_reference in [true, false] {
+        let mut fixture = package_fixture();
+        let root = fixture.project.root.clone();
+        let manifest = root.join("authored.json");
+        fs::rename(root.join("project.json"), &manifest).unwrap();
+        fs::write(
+            root.join("color.ppm"),
+            format!("P3 4 4 255 {}", "128 128 255 ".repeat(16)),
+        )
+        .unwrap();
+        fs::write(
+            root.join("material.json"),
+            r#"{"normal_texture":"asset:color"}"#,
+        )
+        .unwrap();
+        if extra_colour_reference {
+            fs::write(root.join("project.json"), r#"{"texture":"asset:color"}"#).unwrap();
+        }
+        fixture.project = Project::load(manifest).unwrap();
+        let source = measure(&fixture.project, "asset:color").unwrap().unwrap();
+        let export = package_as(&fixture, "graphics", PackageFormat::Dir);
+        let staged = Project::load(export.join("game/project.json")).unwrap();
+        let pack = Pack::open(&staged, "asset:color").unwrap();
+        if extra_colour_reference {
+            assert_eq!(source.format, BlockFormat::Bc7);
+            assert!(matches!(pack.layout(), Layout::Bc7 { .. }));
+        } else {
+            assert_eq!(source.format, BlockFormat::Bc5);
+            assert!(matches!(pack.layout(), Layout::Bc5 { .. }));
+        }
+    }
+}
+
+#[test]
 fn degenerate_archive_names_are_refused_before_any_work() {
     let fixture = package_fixture();
     for (name, format) in [

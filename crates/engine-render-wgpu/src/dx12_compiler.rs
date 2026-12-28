@@ -52,6 +52,8 @@ pub enum FxcReason {
     /// `ENGINE_DXC_PATH` does not name an existing [`DXC_FILE`] by an absolute Unicode
     /// path.
     OptInRejected,
+    /// A shipped library or package marker could not be identified reliably.
+    SidecarUnusable,
 }
 
 impl fmt::Display for Dx12ShaderCompiler {
@@ -66,6 +68,9 @@ impl fmt::Display for Dx12ShaderCompiler {
             Self::Fxc(FxcReason::NotShipped) => {
                 "FXC (no dxcompiler.dll beside the executable; the first frame takes much longer)"
             }
+            Self::Fxc(FxcReason::SidecarUnusable) => {
+                "FXC (the shipped library or package markers could not be checked)"
+            }
             Self::Fxc(FxcReason::PathUnusable) => {
                 "FXC (the executable has no usable absolute path; the first frame takes much \
                  longer)"
@@ -75,6 +80,20 @@ impl fmt::Display for Dx12ShaderCompiler {
                  frame takes much longer)"
             }
         })
+    }
+}
+
+// Only a definite absence may allow a development override. In particular, a
+// directory, dangling symlink or access error must never be treated as missing.
+fn sidecar(path: &Path) -> Result<bool, FxcReason> {
+    classify_sidecar(path.symlink_metadata())
+}
+
+fn classify_sidecar(status: std::io::Result<std::fs::Metadata>) -> Result<bool, FxcReason> {
+    match status {
+        Ok(metadata) if metadata.is_file() => Ok(true),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        _ => Err(FxcReason::SidecarUnusable),
     }
 }
 
@@ -101,20 +120,31 @@ impl Dx12ShaderCompiler {
     /// the file system is asked, so neither the working directory nor the search path
     /// can supply the library.
     fn choose(executable: &Path, opt_in: Option<&OsStr>, is_file: &dyn Fn(&Path) -> bool) -> Self {
-        let shipped = Self::beside(executable);
+        Self::choose_with(executable, opt_in, is_file, &sidecar)
+    }
+
+    fn choose_with(
+        executable: &Path,
+        opt_in: Option<&OsStr>,
+        is_file: &dyn Fn(&Path) -> bool,
+        probe: &dyn Fn(&Path) -> Result<bool, FxcReason>,
+    ) -> Self {
+        let shipped = Self::beside(executable, probe);
         if shipped != Self::Fxc(FxcReason::NotShipped) {
             return shipped;
         }
         let Some(named) = opt_in.filter(|value| !value.is_empty()) else {
             return shipped;
         };
-        let packaged = executable.parent().is_some_and(|directory| {
-            PACKAGE_MARKERS
-                .iter()
-                .any(|marker| directory.join(marker).is_file())
-        });
-        if packaged {
-            return shipped;
+        let Some(directory) = executable.parent() else {
+            return Self::Fxc(FxcReason::PathUnusable);
+        };
+        for marker in PACKAGE_MARKERS {
+            match probe(&directory.join(marker)) {
+                Ok(false) => {}
+                Ok(true) => return shipped,
+                Err(reason) => return Self::Fxc(reason),
+            }
         }
         let path = Path::new(named);
         let is_dxc = path.is_absolute()
@@ -128,15 +158,17 @@ impl Dx12ShaderCompiler {
         }
     }
 
-    fn beside(executable: &Path) -> Self {
+    fn beside(executable: &Path, probe: &dyn Fn(&Path) -> Result<bool, FxcReason>) -> Self {
         // A relative path would be resolved against the working directory or the DLL
         // search path, which other programs can write to.
         if !executable.is_absolute() {
             return Self::Fxc(FxcReason::PathUnusable);
         }
         let library = executable.with_file_name(DXC_FILE);
-        if !library.is_file() {
-            return Self::Fxc(FxcReason::NotShipped);
+        match probe(&library) {
+            Ok(true) => {}
+            Ok(false) => return Self::Fxc(FxcReason::NotShipped),
+            Err(reason) => return Self::Fxc(reason),
         }
         match library.to_str() {
             Some(path) => Self::Dxc(path.to_owned()),
@@ -446,12 +478,12 @@ mod tests {
         let folder = Folder::new("beside");
         let executable = folder.0.join("runtime.exe");
         assert_eq!(
-            Dx12ShaderCompiler::beside(&executable),
+            Dx12ShaderCompiler::beside(&executable, &sidecar),
             Dx12ShaderCompiler::Fxc(FxcReason::NotShipped)
         );
         let library = folder.0.join(DXC_FILE);
         std::fs::write(&library, "fake").unwrap();
-        let compiler = Dx12ShaderCompiler::beside(&executable);
+        let compiler = Dx12ShaderCompiler::beside(&executable, &sidecar);
         let path = library.to_str().unwrap();
         assert_eq!(compiler, Dx12ShaderCompiler::Dxc(path.to_owned()));
         let wgpu::Dx12Compiler::DynamicDxc { dxc_path } = compiler.to_wgpu() else {
@@ -464,14 +496,14 @@ mod tests {
     #[test]
     fn relative_executables_and_directories_never_select_dxc() {
         assert_eq!(
-            Dx12ShaderCompiler::beside(Path::new("runtime.exe")),
+            Dx12ShaderCompiler::beside(Path::new("runtime.exe"), &sidecar),
             Dx12ShaderCompiler::Fxc(FxcReason::PathUnusable)
         );
         let folder = Folder::new("directory");
         std::fs::create_dir(folder.0.join(DXC_FILE)).unwrap();
         assert_eq!(
-            Dx12ShaderCompiler::beside(&folder.0.join("runtime.exe")),
-            Dx12ShaderCompiler::Fxc(FxcReason::NotShipped)
+            Dx12ShaderCompiler::beside(&folder.0.join("runtime.exe"), &sidecar),
+            Dx12ShaderCompiler::Fxc(FxcReason::SidecarUnusable)
         );
     }
 
@@ -545,6 +577,50 @@ mod tests {
     }
 
     #[test]
+    fn uncertain_sidecar_status_prevents_development_library_lookup() {
+        let folder = Folder::new("sidecar-error");
+        let executable = folder.0.join("runtime.exe");
+        let elsewhere = folder.0.join("dxc").join(DXC_FILE);
+        for name in [DXC_FILE, "PACKAGE.txt", "game/project.json"] {
+            let denied = folder.0.join(name);
+            let compiler = Dx12ShaderCompiler::choose_with(
+                &executable,
+                Some(elsewhere.as_os_str()),
+                &|_| panic!("looked for the development library after {name} failed"),
+                &|path| {
+                    let kind = if path == denied {
+                        std::io::ErrorKind::PermissionDenied
+                    } else {
+                        std::io::ErrorKind::NotFound
+                    };
+                    classify_sidecar(Err(kind.into()))
+                },
+            );
+            assert_eq!(
+                compiler,
+                Dx12ShaderCompiler::Fxc(FxcReason::SidecarUnusable)
+            );
+            assert!(!compiler.to_string().contains(name));
+        }
+    }
+
+    #[test]
+    fn non_file_sidecars_never_enable_the_development_opt_in() {
+        for name in [DXC_FILE, "PACKAGE.txt", "game/project.json"] {
+            let folder = Folder::new("non-file-sidecar");
+            std::fs::create_dir_all(folder.0.join(name)).unwrap();
+            let executable = folder.0.join("runtime.exe");
+            let elsewhere = folder.0.join("dxc").join(DXC_FILE);
+            let (compiler, asked) = choose_any(&executable, elsewhere.as_os_str());
+            assert!(
+                matches!(compiler, Dx12ShaderCompiler::Fxc(_)),
+                "{name}: {compiler}"
+            );
+            assert!(asked.is_empty(), "{name}: looked at {asked:?}");
+        }
+    }
+
+    #[test]
     fn a_packaged_game_ignores_the_opt_in() {
         for marker in ["PACKAGE.txt", "game/project.json"] {
             let folder = Folder::new("packaged");
@@ -574,6 +650,7 @@ mod tests {
             FxcReason::PathUnusable,
             FxcReason::DxcRejected,
             FxcReason::OptInRejected,
+            FxcReason::SidecarUnusable,
         ] {
             let compiler = Dx12ShaderCompiler::Fxc(reason);
             assert!(matches!(compiler.to_wgpu(), wgpu::Dx12Compiler::Fxc));
