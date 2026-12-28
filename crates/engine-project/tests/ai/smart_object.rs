@@ -295,6 +295,47 @@ fn claims_are_served_in_entity_order_and_slots_are_released_after_the_duration()
 }
 
 #[test]
+fn slot_target_position_key_and_arrival_survive_rebases() {
+    use engine_project::simulation::NavigationAgent;
+    use engine_project::world::coordinates::rebase_now;
+
+    let params = json!({"tags":["work"],"duration":0.5,"arrive_distance":0.8,
+        "walk":true,"navmesh":"nav","position_key":"spot"});
+    let dir = project(
+        &[("use", use_graph(params))],
+        vec![bench([8., 0., 1.], 10.), user("walker", [1., 0., 1.], true)],
+    );
+    let mut runtime = started(&dir);
+    let walker = runtime.entity("walker").unwrap();
+    for offset in [128., -64.] {
+        rebase_now(runtime.app_mut().world_mut(), [offset, 0., 0.]).unwrap();
+        tick(&mut runtime, 2);
+        let nav = runtime
+            .app()
+            .world()
+            .get::<NavigationAgent>(walker)
+            .unwrap();
+        assert_eq!(nav.target, Some([8., 0., 2.5]));
+        let trees = serde_json::to_value(runtime.try_snapshot().unwrap().state_trees).unwrap();
+        assert_eq!(
+            trees["agents"][0]["blackboard"]["spot"],
+            json!([8., 0., 2.5])
+        );
+        let desk = slot(&runtime, 2);
+        let desk = slot_info(runtime.app_mut().world_mut(), desk)
+            .unwrap()
+            .unwrap();
+        assert_eq!(desk.position, [8. - offset as f32, 0., 2.5]);
+    }
+    tick(&mut runtime, 56);
+    assert_eq!(paths(&runtime)[0].1, json!("done"));
+    let local = world_transform(runtime.app().world(), walker)
+        .unwrap()
+        .position();
+    assert!((local[0] - 72.).hypot(local[2] - 2.5) <= 0.8, "{local:?}");
+}
+
+#[test]
 fn an_agent_walks_to_the_slot_before_occupying_it() {
     let params =
         json!({"tags":["work"],"duration":0.5,"arrive_distance":0.8,"walk":true,"navmesh":"nav"});
