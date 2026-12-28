@@ -177,6 +177,12 @@ function connection(token) {
   };
 }
 
+function alertWriter(element) {
+  return message => {
+    if (element.textContent !== message) element.textContent = message;
+  };
+}
+
 function play() {
   const token = location.hash.slice(1);
   history.replaceState(null, "", "/");
@@ -184,7 +190,7 @@ function play() {
   const canvas = document.querySelector("canvas");
   const context = canvas.getContext("2d", { alpha: false });
   const dialog = document.querySelector("dialog");
-  const report = message => { element("error").textContent = message; };
+  const report = alertWriter(element("error"));
   if (!/^[\w-]{43}$/.test(token)) {
     report("Access link missing. Open the full private URL from the terminal.");
     element("state").textContent = "Disconnected";

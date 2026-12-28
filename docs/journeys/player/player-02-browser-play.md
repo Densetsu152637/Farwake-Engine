@@ -16,7 +16,9 @@ graphics adapter and a desktop browser on the same computer.
 
 If access fails at step 1, use the full URL from the terminal. After
 refreshing the page, reopen that URL. At step 6 a failed load shows an
-alert. Repair the scene, then Reload and Play. Cancel the dialog at step 7
+alert. Check that the screen reader announces the failure once while it
+persists. Repair the scene and Reload to clear the alert. A later failure
+should be announced again. Cancel the dialog at step 7
 and check focus returns to End session before confirming.
 
 For a pointer check at step 3 use a project with two clickable buttons.
@@ -46,3 +48,6 @@ reads the gameplay frame after device and UI filtering.
 in steps 3 and 7.
 
 2026-12-28. Check overlapping mouse buttons and keyboard holds in step 3.
+
+2026-12-28. Check that repeated status polls leave an unchanged alert alone
+in step 6 and a new failure after recovery is announced.
