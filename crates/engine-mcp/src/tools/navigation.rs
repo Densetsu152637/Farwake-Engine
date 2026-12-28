@@ -6,8 +6,7 @@ use crate::{
     registry::{Annotations, Tool, ToolContext, ToolFailure, ToolOutcome, ToolResult},
     schema::{self, Args},
 };
-use engine_navigation::{NavFilter, NavOverlay};
-use engine_project::simulation::{BakeSettings, Obstacle, QuerySettings};
+use engine_project::simulation::{BakeSettings, NavFilter, NavOverlay, Obstacle, QuerySettings};
 use serde_json::{Map, Value, json};
 use std::{io::Write, path::Path};
 
@@ -17,7 +16,7 @@ pub(super) fn tools() -> Vec<Box<dyn Tool>> {
             Spec {
                 name: "navigation_bake",
                 title: "Bake navigation mesh",
-                description: "Bake explicit world-space floor mesh assets and optional solid box obstacles into a new navigation JSON file. Uses bounded layered surface rasterization, slope/step limits and conservative agent clearance. Existing files are never overwritten. Returns the navigation asset entry to add to project.json; does not execute Rust.",
+                description: "Bake explicit world-space floor mesh assets, or the static geometry of the startup scene, and optional solid box obstacles into a new navigation JSON file. Uses bounded layered surface rasterization, slope/step limits and conservative agent clearance. Existing files are never overwritten. Returns the navigation asset entry to add to project.json; does not execute Rust.",
                 input: schema::object(
                     vec![
                         (
@@ -31,6 +30,10 @@ pub(super) fn tools() -> Vec<Box<dyn Tool>> {
                             ),
                         ),
                         (
+                            "scene",
+                            json!({"type":"boolean","default":false,"description":"Bake the startup scene's fixed colliders and meshes instead of listing meshes."}),
+                        ),
+                        (
                             "settings",
                             described(
                                 bake_settings(),
@@ -42,7 +45,7 @@ pub(super) fn tools() -> Vec<Box<dyn Tool>> {
                             json!({"type":"array","maxItems":4096,"items":schema::object(vec![("min",vector("Minimum world-space corner [x, y, z]")),("max",vector("Maximum world-space corner [x, y, z]"))],&["min","max"]),"description":"Optional solid axis-aligned box obstacles in world space."}),
                         ),
                     ],
-                    &["meshes", "output"],
+                    &["output"],
                 ),
                 output: schema::output(vec![
                     ("path", json!({"type":"string"})),
@@ -140,6 +143,31 @@ fn bake_settings() -> Value {
                 "area_volumes",
                 json!({"type":"array","maxItems":4096,"items":schema::object(vec![("area",area_id()),("min",vector("Minimum world-space corner [x, y, z]")),("max",vector("Maximum world-space corner [x, y, z]"))],&["area","min","max"])}),
             ),
+            (
+                "exclude_volumes",
+                json!({"type":"array","maxItems":4096,"items":schema::object(vec![("min",vector("Minimum world-space corner [x, y, z]")),("max",vector("Maximum world-space corner [x, y, z]"))],&["min","max"])}),
+            ),
+            ("solid_walls", json!({"type":"boolean","default":false})),
+            (
+                "links",
+                schema::object(
+                    vec![
+                        (
+                            "max_jump_distance",
+                            json!({"type":"number","minimum":0,"maximum":20,"default":2}),
+                        ),
+                        (
+                            "max_drop_height",
+                            json!({"type":"number","minimum":0,"maximum":100,"default":3}),
+                        ),
+                        (
+                            "cost",
+                            json!({"type":"number","minimum":0,"maximum":1000,"default":2}),
+                        ),
+                    ],
+                    &[],
+                ),
+            ),
         ],
         &[],
     )
@@ -197,7 +225,11 @@ fn decode<T: serde::de::DeserializeOwned>(value: Value, field: &str) -> Result<T
 }
 fn bake(cx: &ToolContext<'_>, args: &Map<String, Value>) -> ToolOutcome {
     cx.require(AccessLevel::Write)?;
-    let meshes: Vec<String> = decode(args.get("meshes").cloned().unwrap_or(Value::Null), "meshes")?;
+    let scene: bool = decode(args.get("scene").cloned().unwrap_or(json!(false)), "scene")?;
+    let meshes: Vec<String> = decode(args.get("meshes").cloned().unwrap_or(json!([])), "meshes")?;
+    if scene != meshes.is_empty() {
+        return Err(schema::invalid("meshes", "either meshes or scene: true"));
+    }
     let settings: BakeSettings = decode(
         args.get("settings").cloned().unwrap_or(json!({})),
         "settings",
@@ -208,12 +240,12 @@ fn bake(cx: &ToolContext<'_>, args: &Map<String, Value>) -> ToolOutcome {
     )?;
     let output = Args(args).string("output")?;
     check_new_json_target(cx, output)?;
-    let document = engine_project::simulation::navigation_from_meshes(
-        &cx.project()?,
-        &meshes,
-        settings,
-        obstacles,
-    )
+    let project = cx.project()?;
+    let document = if scene {
+        engine_project::simulation::navigation_from_scene(&project, settings, obstacles)
+    } else {
+        engine_project::simulation::navigation_from_meshes(&project, &meshes, settings, obstacles)
+    }
     .map_err(ToolFailure::from)?;
     let polygons = document.bake().map_err(ToolFailure::from)?.polygon_count();
     let bytes = serde_json::to_vec_pretty(&document)

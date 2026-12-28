@@ -139,3 +139,28 @@ fn mcp_query_honours_area_filters_and_partial_paths() {
     let bad = query(json!({"filter":{"costs":[{"area":1,"cost":0}]}}));
     assert_eq!(bad["ok"], false, "{bad}");
 }
+#[test]
+fn mcp_bakes_the_scene_and_requires_exactly_one_source() {
+    let dir = nav_fixture();
+    let scene_path = dir.path().join("scenes/start.json");
+    let mut scene: serde_json::Value =
+        serde_json::from_slice(&fs::read(&scene_path).unwrap()).unwrap();
+    scene["entities"] = json!([
+        {"id":"floor","name":"floor","components":{"Transform":{"position":[5,-0.5,5]},
+            "custom":{"engine.PhysicsBody3D":{"version":1,"data":{"motion":"fixed","half_extents":[5,0.5,5]}}}}}
+    ]);
+    fs::write(&scene_path, scene.to_string()).unwrap();
+    let result = write(
+        dir.path(),
+        "navigation_bake",
+        json!({"scene":true,"output":"assets/nav.json"}),
+    );
+    assert_eq!(result["ok"], true, "{result}");
+    assert!(result["polygons"].as_u64().unwrap() > 0);
+    for args in [
+        json!({"output":"assets/none.json"}),
+        json!({"scene":true,"meshes":["asset:mesh"],"output":"assets/both.json"}),
+    ] {
+        assert_eq!(write(dir.path(), "navigation_bake", args)["ok"], false);
+    }
+}

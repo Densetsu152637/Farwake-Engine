@@ -1,5 +1,8 @@
 use super::*;
-use glam::DVec2;
+use glam::{DVec2, DVec3};
+
+/// Heights the solid walls of each cell span, when `solid_walls` is set.
+pub(super) type Walls = BTreeMap<[i32; 2], Vec<(f32, f32)>>;
 
 #[derive(Clone)]
 struct Fragment {
@@ -126,6 +129,11 @@ pub fn bake(input: &BakeInput) -> Result<NavMesh> {
     let settings = &input.settings;
     let mut work = 0;
     let fragments = rasterize(input, &mut work)?;
+    let walls = if settings.solid_walls {
+        rasterize_walls(input, &mut work)?
+    } else {
+        Walls::new()
+    };
     let mut polygons = Vec::new();
     let mut cells: BTreeMap<[i32; 2], Vec<usize>> = BTreeMap::new();
     for (cell, fragments) in &fragments {
@@ -149,7 +157,8 @@ pub fn bake(input: &BakeInput) -> Result<NavMesh> {
         }
         for group in groups {
             // Positive interior overlap is rejected instead of double-counting coverage.
-            for (i, a) in group.iter().enumerate() {
+            // Solid scene geometry may overlap; coverage subtraction merges it.
+            for (i, a) in group.iter().enumerate().filter(|_| !settings.solid_walls) {
                 for b in &group[i + 1..] {
                     spend(&mut work, 1)?;
                     ensure!(
@@ -162,6 +171,11 @@ pub fn bake(input: &BakeInput) -> Result<NavMesh> {
                 continue;
             }
             let plane = group[0].plane;
+            if excluded(plane, &square, settings)
+                || walled(plane, &square, walls.get(cell), settings)
+            {
+                continue;
+            }
             let Some(ceiling) = clearance(plane, &square, fragments, input, &mut work)? else {
                 continue;
             };
@@ -181,10 +195,107 @@ pub fn bake(input: &BakeInput) -> Result<NavMesh> {
     }
     let mut polygons = erode(polygons, &cells, settings, &mut work)?;
     connect(&mut polygons, settings, &mut work)?;
-    Ok(NavMesh {
+    let mut mesh = NavMesh {
         polygons,
         settings: settings.clone(),
+        links: Vec::new(),
+    };
+    if let Some(options) = &settings.links {
+        mesh.links = links::generate(&mesh, options, &input.obstacles, &walls)?;
+    }
+    Ok(mesh)
+}
+
+/// Whether the box `min`..`max` touches the floor of `plane` in the cell `square`.
+fn touches(plane: [f32; 3], square: &[Vec2; 4], min: [f32; 3], max: [f32; 3]) -> bool {
+    let heights = square.map(|p| height(plane, p));
+    let low = heights.iter().copied().fold(f32::INFINITY, f32::min);
+    let high = heights.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+    min[0] < square[2].x
+        && max[0] > square[0].x
+        && min[2] < square[2].y
+        && max[2] > square[0].y
+        && min[1] <= high + 0.0001
+        && max[1] >= low - 0.0001
+}
+fn excluded(plane: [f32; 3], square: &[Vec2; 4], settings: &BakeSettings) -> bool {
+    settings
+        .exclude_volumes
+        .iter()
+        .any(|v| touches(plane, square, v.min, v.max))
+}
+/// Whether a wall of the cell rises above what an agent on the floor can step over.
+fn walled(
+    plane: [f32; 3],
+    square: &[Vec2; 4],
+    spans: Option<&Vec<(f32, f32)>>,
+    settings: &BakeSettings,
+) -> bool {
+    let heights = square.map(|p| height(plane, p));
+    let low = heights.iter().copied().fold(f32::INFINITY, f32::min);
+    let high = heights.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+    spans.is_some_and(|spans| {
+        spans.iter().any(|&(bottom, top)| {
+            top > low + settings.max_step + 0.0001 && bottom < high + settings.agent_height
+        })
     })
+}
+/// Clips `polygon` to the side of `axis = bound` where `sign * (value - bound) >= 0`.
+fn clip_wall(polygon: &[DVec3], axis: usize, bound: f64, sign: f64) -> Vec<DVec3> {
+    let mut result = Vec::new();
+    for (&p, &q) in polygon.iter().zip(polygon.iter().cycle().skip(1)) {
+        let dp = sign * (p[axis] - bound);
+        let dq = sign * (q[axis] - bound);
+        if dp >= 0. {
+            result.push(p);
+        }
+        if (dp < 0.) != (dq < 0.) {
+            result.push(p + (q - p) * (dp / (dp - dq)));
+        }
+    }
+    result
+}
+/// The heights every unwalkable triangle spans in each cell it crosses.
+fn rasterize_walls(input: &BakeInput, work: &mut usize) -> Result<Walls> {
+    let mut walls = Walls::new();
+    let size = f64::from(input.settings.cell_size);
+    let slope = input.settings.max_slope_degrees.to_radians().cos();
+    for triangle in &input.triangles {
+        // `rasterize` has already rejected bad indices and degenerate triangles.
+        let v = triangle.map(|i| Vec3::from(input.vertices[i as usize]));
+        let normal = (v[1] - v[0]).cross(v[2] - v[0]);
+        if normal.y.abs() / normal.length() + 1e-6 >= slope {
+            continue;
+        }
+        let v = v.map(Vec3::as_dvec3).to_vec();
+        let min = v.iter().copied().fold(DVec3::INFINITY, DVec3::min) / size;
+        let max = v.iter().copied().fold(DVec3::NEG_INFINITY, DVec3::max) / size;
+        let (x0, x1) = (min.x.floor() as i32, max.x.floor() as i32);
+        let (z0, z1) = (min.z.floor() as i32, max.z.floor() as i32);
+        ensure!(
+            i64::from(x1 - x0 + 1) * i64::from(z1 - z0 + 1) <= MAX_POLYGONS as i64,
+            Error::LimitExceeded("navigation raster bounds exceeded")
+        );
+        for z in z0..=z1 {
+            for x in x0..=x1 {
+                spend(work, 1)?;
+                let mut part = clip_wall(&v, 0, f64::from(x) * size, 1.);
+                part = clip_wall(&part, 0, f64::from(x + 1) * size, -1.);
+                part = clip_wall(&part, 2, f64::from(z) * size, 1.);
+                part = clip_wall(&part, 2, f64::from(z + 1) * size, -1.);
+                if part.is_empty() {
+                    continue;
+                }
+                let low = part.iter().map(|p| p.y).fold(f64::INFINITY, f64::min);
+                let high = part.iter().map(|p| p.y).fold(f64::NEG_INFINITY, f64::max);
+                walls
+                    .entry([x, z])
+                    .or_default()
+                    .push((low as f32, high as f32));
+            }
+        }
+    }
+    Ok(walls)
 }
 
 /// The area of the floor of `plane` in the cell `square`: the last volume that touches it.
@@ -290,6 +401,17 @@ fn validate_input(input: &BakeInput) -> Result<()> {
         Error::Invalid("invalid navigation bake settings")
     );
     super::areas::validate_areas(&settings.areas, &settings.area_volumes)?;
+    super::links::validate_links(settings.links.as_ref())?;
+    ensure!(
+        settings.exclude_volumes.len() <= MAX_AREA_VOLUMES,
+        Error::LimitExceeded("navigation exclude volume limit exceeded")
+    );
+    ensure!(
+        settings.exclude_volumes.iter().all(|v| valid_point(v.min)
+            && valid_point(v.max)
+            && v.min.iter().zip(v.max).all(|(a, b)| *a < b)),
+        Error::Invalid("invalid exclude volume")
+    );
     ensure!(
         !input.vertices.is_empty() && !input.triangles.is_empty(),
         Error::Invalid("navigation geometry is empty")

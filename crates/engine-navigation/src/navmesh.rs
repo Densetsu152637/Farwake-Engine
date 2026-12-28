@@ -10,10 +10,12 @@ use std::{
 mod areas;
 mod bake;
 mod funnel;
+mod links;
 mod overlay;
 mod queries;
 pub use areas::*;
 pub use bake::bake;
+pub use links::{GeneratedLink, LinkGeneration, LinkKind, MAX_GENERATED_LINKS};
 pub use overlay::*;
 pub use queries::{NavEdge, NavRaycast};
 
@@ -41,6 +43,16 @@ pub struct BakeSettings {
     /// Boxes that assign area types to floors (at most [`MAX_AREA_VOLUMES`]).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub area_volumes: Vec<AreaVolume>,
+    /// Boxes whose floors are left out of the mesh (at most [`MAX_AREA_VOLUMES`]).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub exclude_volumes: Vec<Obstacle>,
+    /// Treat the input as solid geometry: steep and vertical triangles block the floor they
+    /// stand on, and overlapping floors are merged instead of rejected.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub solid_walls: bool,
+    /// Generate jump and drop links; none when absent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub links: Option<LinkGeneration>,
 }
 impl Default for BakeSettings {
     fn default() -> Self {
@@ -52,11 +64,14 @@ impl Default for BakeSettings {
             max_step: 0.3,
             areas: Vec::new(),
             area_volumes: Vec::new(),
+            exclude_volumes: Vec::new(),
+            solid_walls: false,
+            links: None,
         }
     }
 }
 /// A solid axis-aligned box removed from the walkable area at bake time.
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Obstacle {
     /// Minimum corner; every coordinate must be below the matching `max` one.
@@ -173,11 +188,16 @@ impl Polygon {
 pub struct NavMesh {
     polygons: Vec<Polygon>,
     settings: BakeSettings,
+    links: Vec<GeneratedLink>,
 }
 impl NavMesh {
     /// Number of baked polygons.
     pub fn polygon_count(&self) -> usize {
         self.polygons.len()
+    }
+    /// The jump and drop links the bake generated.
+    pub fn generated_links(&self) -> &[GeneratedLink] {
+        &self.links
     }
     /// The settings the mesh was baked with.
     pub fn settings(&self) -> &BakeSettings {

@@ -34,7 +34,7 @@ endpoint spans. Radius clearance uses conservative square erosion, rounded
 requested horizontal radius against missing/blocked cells, but can reject a
 passage that would fit an exact circular agent. Choose resolution accordingly.
 
-This is a layered, explicit-surface baker, not arbitrary-scene voxelization or
+This is a layered, explicit-surface baker (see Baking from a scene), not voxelization or
 Recast equivalence. Supply wall/solid geometry as obstacle boxes. Vertical input
 triangles have no floor footprint and do not become walls. Triangles meeting at
 different slopes inside a cell can leave a conservative hole; align surface
@@ -161,6 +161,31 @@ kinematic-only physics sharing and parent-transform conversion still apply.
 
 Crowd steering, runtime obstacle carving, off-mesh links and formations are documented in
 [Crowds, carving and off-mesh links](ai-crowds.md).
+
+## Baking from a scene
+
+`simulation::navigation_from_scene(project, settings, obstacles)` (MCP: `navigation_bake`
+with `scene: true`) collects the startup scene's static geometry with parent transforms:
+the colliders of `fixed` `engine.PhysicsBody3D`s (all shapes, compound parts and
+heightfield holes included; sensors ignored) and the meshes of `MeshRenderer`s on entities
+without a body. Entities that move or steer are left out. It sets `solid_walls`, so steep
+and vertical triangles block the floor where they rise more than `max_step` above it, and
+overlapping floors are merged. More geometry than the bake input limits (or a convex hull
+of more than 64 points) is `navigation.capacity`; no partial document is returned.
+
+Round colliders are 12-sided approximations. Mesh and trimesh triangles count from both
+sides. The floor deep inside a solid taller than `agent_height` can remain as a closed-off
+island.
+
+Modifiers are bake settings: `area_volumes` change the area type and `exclude_volumes`
+remove the floors they touch.
+
+`links` (`{"max_jump_distance":2,"max_drop_height":3,"cost":2}`; absent disables) generates
+two-way jump links across gaps and one-way drop links down ledges from the open edges of
+the mesh, at most 1,024, about 1 m apart. Every `NavOverlay` routes over them, so
+`move_to`, crowd agents and environment queries use them; `find_path` does not.
+`NavMesh::generated_links` lists them. Links are not checked for headroom along the jump
+arc, and followers cross them in a straight line.
 
 ## One navigation service
 

@@ -6,7 +6,7 @@
 //! footprint inflated by the carve margin is blocked, so a carved path stays outside the
 //! inflated footprint by construction, with at most one `cell_size` of extra blocked area.
 use super::areas::Rules;
-use super::{NavFilter, NavLocation, NavMesh, NavPath, QuerySettings, valid_point};
+use super::{LinkKind, NavFilter, NavLocation, NavMesh, NavPath, QuerySettings, valid_point};
 use crate::error::{Error, Result, ensure};
 use glam::{Vec2, Vec3};
 use std::{
@@ -21,6 +21,8 @@ pub const MAX_OFF_MESH_LINKS: usize = 1024;
 /// Fixed-point scale: one polygon hop costs 1000 units. Link costs are rounded to this scale.
 const UNIT: u64 = 1000;
 const EPS: f32 = 1e-4;
+/// Ids from here up are the mesh's generated links; callers' ids stay below.
+pub const GENERATED_LINK_BASE: LinkId = 1 << 31;
 
 /// Caller-chosen identifier of a dynamic obstacle.
 pub type ObstacleId = u32;
@@ -258,6 +260,26 @@ impl NavOverlay {
         for (i, p) in mesh.polygons.iter().enumerate() {
             cells.entry(p.cell).or_default().push(i as u32);
         }
+        let links = mesh
+            .links
+            .iter()
+            .zip(GENERATED_LINK_BASE..)
+            .map(|(l, id)| {
+                let location = |polygon, position| NavLocation { polygon, position };
+                let link = OffMeshLink {
+                    desc: OffMeshLinkDesc {
+                        start: l.start,
+                        end: l.end,
+                        cost: l.cost,
+                        bidirectional: l.kind == LinkKind::Jump,
+                        ..Default::default()
+                    },
+                    start: location(l.polygons[0], l.start),
+                    end: location(l.polygons[1], l.end),
+                };
+                (id, link)
+            })
+            .collect();
         Self {
             polygon_count: mesh.polygons.len(),
             margin: mesh.settings.agent_radius,
@@ -268,7 +290,7 @@ impl NavOverlay {
             blocked_total: 0,
             raised: vec![1.; mesh.polygons.len()],
             obstacles: BTreeMap::new(),
-            links: BTreeMap::new(),
+            links,
             revision: 0,
         }
     }
@@ -482,7 +504,8 @@ impl NavOverlay {
     pub fn set_link(&mut self, mesh: &NavMesh, id: LinkId, desc: OffMeshLinkDesc) -> Result<()> {
         self.check_mesh(mesh)?;
         ensure!(
-            self.links.contains_key(&id) || self.links.len() < MAX_OFF_MESH_LINKS,
+            self.links.contains_key(&id)
+                || self.links.range(..GENERATED_LINK_BASE).count() < MAX_OFF_MESH_LINKS,
             Error::LimitExceeded("off-mesh link limit reached")
         );
         ensure!(

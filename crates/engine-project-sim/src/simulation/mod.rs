@@ -17,11 +17,12 @@ mod skinning;
 use engine_project_core::simulation::errors::{invalid, mapped};
 pub use engine_project_core::simulation::{
     AnimationGraphPlayer, AnimationPlayer, AreaCost, AreaDefinition, AreaVolume, BakeInput,
-    BakeSettings, ClipDocument, ClipTrack, CrowdAgent, Event, Formation, MorphPlayer, MorphWeights,
-    NavFilter, NavLocation, NavMesh, NavMeshDocument, NavOverlay, NavPath, NavigationAgent,
-    NavigationObstacle, Obstacle, ObstacleShape, OffMeshLink, QuerySettings, RotationChannel,
-    Sampling, SimulationConfig, SkinBinding, VectorChannel, component_descriptors, imported_clip,
-    imported_skeleton, load_clip, load_navmesh, load_navmesh_file, navigation_from_meshes,
+    BakeSettings, ClipDocument, ClipTrack, CrowdAgent, Event, Formation, GeneratedLink,
+    LinkGeneration, LinkKind, MorphPlayer, MorphWeights, NavFilter, NavLocation, NavMesh,
+    NavMeshDocument, NavOverlay, NavPath, NavigationAgent, NavigationObstacle, Obstacle,
+    ObstacleShape, OffMeshLink, QuerySettings, RotationChannel, Sampling, SimulationConfig,
+    SkinBinding, VectorChannel, component_descriptors, imported_clip, imported_skeleton, load_clip,
+    load_navmesh, load_navmesh_file, navigation_from_meshes, navigation_from_scene,
     remap_animation_bindings, skin_palette,
 };
 pub use morph::EvaluatedMorphWeights;
