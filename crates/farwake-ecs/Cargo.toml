@@ -1,0 +1,11 @@
+[package]
+name = "farwake-ecs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Crate skeleton for Farwake's in-house entity component system"
+
+[lints]
+workspace = true
