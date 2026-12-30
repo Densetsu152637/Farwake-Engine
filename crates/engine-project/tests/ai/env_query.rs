@@ -251,6 +251,8 @@ fn snap_queries() -> Value {
     let point = json!({"type":"grid","center":"target","half_extent":0,"spacing":1});
     queries(json!([
         {"name":"reach","generator":point,"tests":[{"type":"reachable"}]},
+        {"name":"inverted","generator":point,"tests":[{"type":"reachable","invert":true}]},
+        {"name":"projection_only","generator":point,"project_to_navmesh":true,"snap_distance":1.5},
         {"name":"length","navmesh":"nav","generator":point,"tests":[{"type":"path_length","min":0}]},
         {"name":"other","navmesh":"other","generator":point,"tests":[{"type":"reachable"}]},
         {"name":"project","generator":point,"project_to_navmesh":true,"snap_distance":1.5,
@@ -428,6 +430,46 @@ fn path_snap_is_local_to_the_movement_mesh_and_independent_of_projection() {
         .exclude
         .push(0);
     assert!(reach(world).items.is_empty());
+}
+
+#[test]
+fn invalid_path_snap_cannot_pass_an_inverted_reachability_test() {
+    let (_dir, mut runtime, walker) = snap_project();
+    let world = runtime.app_mut().world_mut();
+    let set_snap = |world: &mut World, distance| {
+        world
+            .get_mut::<simulation::NavigationAgent>(walker)
+            .unwrap()
+            .query
+            .max_distance = distance;
+    };
+    for distance in [-1., f32::NAN, 1001.] {
+        set_snap(world, distance);
+        let error = run_query(world, walker, "inverted", Some(GOAL)).unwrap_err();
+        assert_eq!(error_code(error), "env_query.start");
+        for name in ["reach", "length", "project"] {
+            let error = submit_query(world, walker, name, Some(GOAL)).unwrap_err();
+            assert_eq!(error_code(error), "env_query.start", "{name}: {distance}");
+        }
+    }
+    let status = engine_project::ai::env_query::status(world).unwrap();
+    assert_eq!(
+        (status.running, status.finished_untaken, status.completed),
+        (0, 0, 0)
+    );
+
+    // Neither of these queries uses the invalid movement snap distance.
+    let raised = Some([5., 1., 5.]);
+    let projected = run_query(world, walker, "projection_only", raised).unwrap();
+    assert!(near(projected.items[0].item.position, GOAL));
+    let other = run_query(world, walker, "other", raised).unwrap();
+    assert_eq!(other.items.len(), 1);
+
+    set_snap(world, 0.1);
+    let reachable = run_query(world, walker, "reach", Some(GOAL)).unwrap();
+    let inverted = run_query(world, walker, "inverted", Some(GOAL)).unwrap();
+    assert_eq!(reachable.items.len(), 1);
+    assert!(inverted.items.is_empty());
 }
 
 #[test]
