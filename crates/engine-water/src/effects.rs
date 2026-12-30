@@ -1,6 +1,10 @@
-//! Optional per-body effects on top of a [`crate::WaterSurface`]: exclusion volumes (no water
-//! inside them) and the settings of the renderer's opt-in features. Every default is off, so
-//! a body without them behaves as before.
+//! Optional effects for a [`crate::WaterSurface`], including exclusion volumes.
+//!
+//! In 0.13, omitting these settings is equivalent to using `WaterEffects::default()`.
+//! Both leave all optional effects off. The GPU renderer still applies the waterline
+//! corrections to existing scenes. Submerged glass, transparent meshes and particles
+//! can show through the surface. When the camera looks up from underwater, air above
+//! the surface no longer counts toward water absorption.
 use crate::{Error, InteractionFrame, Result};
 use glam::{Mat4, Vec3};
 use std::sync::Arc;
