@@ -379,10 +379,16 @@ pub fn build_localizer(project: &Project) -> Result<Option<(LocaleConfigInfo, Lo
     for entry in &settings.resources {
         for path in &entry.paths {
             let file = confined_file(&project.root, Path::new(&normalize_path(path)))?;
-            let bytes = read_bounded(&file, MAX_STRING_TABLE_BYTES)?;
-            localizer
-                .load_ftl_bytes(&entry.locale, &bytes)
-                .map_err(|error| locale_error(error).at(path, ""))?;
+            engine_core::EngineApp::timed_load(
+                "string_table",
+                &file,
+                || read_bounded(&file, MAX_STRING_TABLE_BYTES),
+                |bytes| {
+                    localizer
+                        .load_ftl_bytes(&entry.locale, &bytes)
+                        .map_err(|error| locale_error(error).at(path, ""))
+                },
+            )?;
         }
     }
     localizer

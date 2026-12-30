@@ -368,12 +368,7 @@ impl Project {
                     crate::world::foliage::assets::load_foliage(self, &asset.id)?;
                 }
                 "tilemap" => {
-                    // A map is validated against the tileset of the entities that use it.
-                    engine_tilemap::Tilemap::from_json(
-                        &read_bounded(&file, 16 * 1024 * 1024)?,
-                        None,
-                    )
-                    .map_err(|e| Error::new(e.code(), e.message()))?;
+                    crate::world::tilemap::assets::load_tilemap_file(&file, None)?;
                 }
                 "gameplay" => {
                     crate::gameplay::component::load_definitions(self, &asset.id)?;
