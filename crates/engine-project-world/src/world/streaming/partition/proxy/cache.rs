@@ -3,10 +3,12 @@ use super::{MAX_MESH_CACHE, codec, storage::Storage};
 use crate::content::{Mesh, Vertex, decode_mesh};
 use crate::{Result, confined_file, schema::read_bounded};
 use bevy_ecs::prelude::Resource;
+use engine_core::EngineApp;
 use engine_streaming::HlodProxy;
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 #[cfg(test)]
 mod tests;
@@ -26,6 +28,41 @@ pub(super) fn evict(cache: &mut MeshCache, pinned: impl Fn(&str) -> bool) -> Opt
         .min_by_key(|(_, (_, used))| *used)
         .map(|(key, _)| key.clone())?;
     cache.remove(&victim).map(|(mesh, _)| mesh)
+}
+
+// Keep the read time with the exact bytes used for the key. A cache hit drops
+// this snapshot without reporting a source decode.
+struct MeshSource<'a> {
+    path: &'a Path,
+    bytes: Vec<u8>,
+    read_time: Option<Duration>,
+}
+
+impl<'a> MeshSource<'a> {
+    fn read(path: &'a Path) -> Result<Self> {
+        let started = EngineApp::load_timing_enabled().then(Instant::now);
+        let bytes = read_bounded(path, 64 * 1024 * 1024);
+        let read_time = started.map(|start| start.elapsed());
+        if let Some(read) = read_time
+            && bytes.is_err()
+        {
+            EngineApp::record_load_timing("mesh", path, read, Duration::ZERO, false);
+        }
+        Ok(Self {
+            path,
+            bytes: bytes?,
+            read_time,
+        })
+    }
+
+    fn decode(self) -> Result<Mesh> {
+        let timing = self.read_time.map(|read| (read, Instant::now()));
+        let mesh = decode_mesh(&self.bytes);
+        if let Some((read, started)) = timing {
+            EngineApp::record_load_timing("mesh", self.path, read, started.elapsed(), mesh.is_ok());
+        }
+        mesh
+    }
 }
 
 /// Cumulative work for one cache lifetime. Bytes exclude filesystem metadata.
@@ -85,6 +122,8 @@ impl ProxyCache {
 
     /// Resolve a cell's selected HLOD level. Recheck source bytes on each
     /// request, including RAM hits. Already displayed proxies need no request.
+    /// Load timing records failed source reads and actual source decodes.
+    /// It excludes scene reads, hashing, cache access and cache hits.
     ///
     /// # Errors
     ///
@@ -98,14 +137,14 @@ impl ProxyCache {
         level: usize,
     ) -> Result<Arc<Mesh>> {
         let file = confined_file(project, Path::new(proxy.level_file(level)))?;
-        let bytes = read_bounded(&file, 64 * 1024 * 1024)?;
-        self.stats.source_bytes += bytes.len() as u64;
+        let source = MeshSource::read(&file)?;
+        self.stats.source_bytes += source.bytes.len() as u64;
         let revision =
             confined_file(project, scene).and_then(|path| read_bounded(&path, 16 * 1024 * 1024));
         let Ok(revision) = revision else {
             self.stats.bypasses += 1;
             self.stats.parses += 1;
-            return decode_mesh(&bytes).map(Arc::new);
+            return source.decode().map(Arc::new);
         };
         self.stats.source_bytes += revision.len() as u64;
         let mut hasher = blake3::Hasher::new();
@@ -114,7 +153,7 @@ impl ProxyCache {
         hasher.update(blake3::hash(scene.as_os_str().as_encoded_bytes()).as_bytes());
         hasher.update(blake3::hash(file.as_os_str().as_encoded_bytes()).as_bytes());
         hasher.update(blake3::hash(&revision).as_bytes());
-        hasher.update(blake3::hash(&bytes).as_bytes());
+        hasher.update(blake3::hash(&source.bytes).as_bytes());
         hasher.update(&serde_json::to_vec(&(proxy, level))?);
         let key = hasher.finalize();
         let name = key.to_string();
@@ -123,12 +162,12 @@ impl ProxyCache {
             self.stats.ram_hits += 1;
             return Ok(mesh);
         }
-        let mesh = Arc::new(self.resolve(key, &bytes)?);
+        let mesh = Arc::new(self.resolve(key, source)?);
         self.retain(name, &mesh);
         Ok(mesh)
     }
 
-    fn resolve(&mut self, key: blake3::Hash, bytes: &[u8]) -> Result<Mesh> {
+    fn resolve(&mut self, key: blake3::Hash, source: MeshSource<'_>) -> Result<Mesh> {
         if let Some(storage) = &self.storage
             && let Ok(entry) = storage.read(key)
         {
@@ -139,7 +178,7 @@ impl ProxyCache {
             }
         }
         self.stats.parses += 1;
-        let mesh = decode_mesh(bytes)?;
+        let mesh = source.decode()?;
         match self.storage.as_ref().map(|disk| disk.write(key, &mesh)) {
             Some(Ok(size)) => self.stats.disk_write_bytes += size,
             _ => self.stats.bypasses += 1,

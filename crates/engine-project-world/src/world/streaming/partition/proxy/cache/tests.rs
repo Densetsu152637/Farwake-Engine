@@ -1,5 +1,4 @@
 use super::*;
-use engine_core::EngineApp;
 use std::fs;
 use std::path::PathBuf;
 use tempfile::{TempDir, tempdir};
@@ -36,16 +35,33 @@ fn entry(disk: &TempDir) -> PathBuf {
         .unwrap()
 }
 
+fn timings_for(path: &Path) -> Vec<engine_core::LoadTiming> {
+    EngineApp::load_timings()
+        .into_iter()
+        .filter(|record| record.path == path)
+        .collect()
+}
+
+// Exercise an open failure after path confinement without racing the filesystem.
+fn assert_failed_source_read(path: &Path) {
+    let Err(error) = MeshSource::read(path) else {
+        panic!("read succeeded for a nonexistent mesh");
+    };
+    assert_eq!(error.diagnostics[0].code, "project.file.io");
+    let records = timings_for(path);
+    assert_eq!(records.len(), 1);
+    let failed = &records[0];
+    assert_eq!(failed.kind, "mesh");
+    assert!(!failed.succeeded);
+    assert!(failed.read_ns > 0);
+    assert_eq!(failed.decode_ns, 0);
+}
+
 #[test]
 fn proxy_mesh_timings_track_source_decodes_but_not_cache_hits() {
     let (project, disk, proxy) = fixture();
     let path = project.path().join(&proxy.file).canonicalize().unwrap();
-    let timings = || {
-        EngineApp::load_timings()
-            .into_iter()
-            .filter(|record| record.path == path)
-            .collect::<Vec<_>>()
-    };
+    let timings = || timings_for(&path);
     // Keep both states of process-wide timing in this one test. Dropping the app
     // releases its capture even if an assertion fails.
     let mut app = EngineApp::new();
@@ -58,10 +74,12 @@ fn proxy_mesh_timings_track_source_decodes_but_not_cache_hits() {
     assert_eq!(initial.len(), 1);
     assert!(Arc::ptr_eq(&first, &load(&mut cold, &project, &proxy)));
     assert_eq!(cold.stats().ram_hits, 1);
+    assert_eq!(cold.stats().parses, 1);
     drop(cold);
     let mut warm = open();
     assert_eq!(load(&mut warm, &project, &proxy), first);
     assert_eq!(warm.stats().disk_hits, 1);
+    assert_eq!(warm.stats().parses, 0);
     assert_eq!(timings(), initial);
 
     fs::remove_file(project.path().join(SCENE)).unwrap();
@@ -79,6 +97,7 @@ fn proxy_mesh_timings_track_source_decodes_but_not_cache_hits() {
         assert_eq!((record.kind, record.succeeded), ("mesh", succeeded));
         assert!(record.read_ns > 0 && record.decode_ns > 0);
     }
+    assert_failed_source_read(&path.with_extension("missing"));
     drop(app);
     assert!(!EngineApp::load_timing_enabled());
     fs::write(&path, MESH).unwrap();
