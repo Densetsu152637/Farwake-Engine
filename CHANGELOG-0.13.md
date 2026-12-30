@@ -21,7 +21,7 @@
 - `prf-block-textures` Repackage projects to generate version 2 graphics packs. Supported devices use BC7 for eligible four-channel maps and BC5 for built-in lit normals. Streaming and unsupported devices keep RGBA8. Custom loaders must retain the optional `TextureAttachment` through upload. Reserve `project.json` for the staged launch manifest.
 - `prf-frame-gate` Compare shader compositions, allocations, draws and instances against recorded counts for three reference scenes. Incomplete frames fail the comparison. Fullscreen counts include two presentation copies. On supported hardware, `prf_frame_gate` reports CPU time and a GPU timing upper bound at 3840 × 2160.
 - `vfx-water-interaction` Enable ripples and wakes around floating bodies. Shape waves with deformers or textures and add surface and deep foam. Water queries and buoyancy sample the resulting height.
-- `vfx-water-surface` Opt into water reflections, sunlight scattering, camera-centred ocean detail and dry volumes. The GPU pass refracts submerged glass, transparent meshes and particles. Its default 320 MiB budget per view covers textures and buffers. CPU fallback reports unsupported effects.
+- `vfx-water-surface` Screen-space reflections, sunlight scattering, camera-centred ocean detail and dry volumes are opt-in. In existing scenes, GPU water can now reveal submerged glass, transparent meshes and particles. Water absorption stops at the surface when looking up into air. The default 320 MiB budget per view covers textures and buffers. CPU fallback reports unsupported effects.
 
 #### Changed
 
