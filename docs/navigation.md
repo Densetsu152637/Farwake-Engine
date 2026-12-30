@@ -22,9 +22,16 @@ The bake clips triangles against a bounded XZ raster, groups coplanar fragments
 into layers, rejects positive-area duplicate/overlapping floor triangles by default,
 and retains only completely covered cells. Coverage uses double-precision
 clipping and polygon subtraction. Any unresolved positive-area remainder
-blocks the cell. Subtraction records the original directed edge that
-cut out each remainder. When an adjacent triangle uses the same boundary, the
-baker skips that redundant cut so rounded intersections cannot open a crack.
+blocks the cell.
+
+Authored documents using only the original bake options repeat each cut at a
+shared triangle edge. Rounding can leave a thin gap there. Repeating the cut
+preserves the cells and routes of existing bakes, including those gaps.
+Scene bakes and documents that enable `solid_walls` or `downward_faces_block_only`,
+provide `links`, or supply nonempty `areas`, `area_volumes` or `exclude_volumes`
+reuse the original edge to avoid that repeat cut. Enabling one of these
+options can restore cells along a shared edge and change a route.
+
 Each retained cell becomes a convex quad on its source plane.
 Quads connect only through shared cell edges whose endpoint height differences
 fit `max_step`. Disconnected floors never acquire arbitrary waypoint links.
@@ -86,8 +93,8 @@ operation ceiling. Queries do not return partial paths on exhaustion.
 `cost` (`0.01..=1000`) multiplies the cost of entering a polygon of the area and
 `blocked` areas are walked only by queries that include them. `area_volumes` (at most
 4,096 boxes, `{"area":1,"min":[..],"max":[..]}`) give the floors they touch an area;
-later volumes win and uncovered floors are area 0. Documents without areas bake and
-route as before. Invalid costs, duplicate ids and undefined ids are `Error::Invalid`;
+later volumes win and uncovered floors are area 0.
+Invalid costs, duplicate ids and undefined ids are `Error::Invalid`;
 too many definitions are `Error::LimitExceeded`.
 
 A `NavFilter` (`include`, `exclude`, `costs`; at most 32 entries each) adjusts one query.

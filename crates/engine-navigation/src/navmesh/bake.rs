@@ -20,9 +20,22 @@ fn height64(plane: [f32; 3], p: DVec2) -> f64 {
 /// Subtract floor fragments instead of accepting a relative area deficit. Even a
 /// tiny remaining positive-area polygon is unsupported. Roundoff can remove a
 /// usable cell, but never deliberately fills an unresolved hole.
-fn covered(square: &[DVec2; 4], floors: &[&Fragment], work: &mut usize) -> Result<bool> {
+fn covered(
+    square: &[DVec2; 4],
+    floors: &[&Fragment],
+    settings: &BakeSettings,
+    work: &mut usize,
+) -> Result<bool> {
     const MAX_REMAINDERS: usize = 1024;
     const MAX_VERTICES: usize = 64;
+    // Legacy documents must repeat every cut to preserve their original gaps,
+    // routes and work charges. New bake features opt into shared-edge reuse.
+    let retain_edges = settings.solid_walls
+        || settings.downward_faces_block_only
+        || !settings.areas.is_empty()
+        || !settings.area_volumes.is_empty()
+        || !settings.exclude_volumes.is_empty()
+        || settings.links.is_some();
     let mut remaining = vec![(square.to_vec(), None)];
     for floor in floors {
         let mut next = Vec::new();
@@ -54,7 +67,7 @@ fn covered(square: &[DVec2; 4], floors: &[&Fragment], work: &mut usize) -> Resul
                     Error::LimitExceeded("navigation coverage vertex capacity exceeded")
                 );
                 if area(&outside) > 0. {
-                    next.push((outside, Some((b, a))));
+                    next.push((outside, retain_edges.then_some((b, a))));
                 }
                 inside = clip(&inside, a, b);
             }
@@ -172,7 +185,7 @@ pub fn bake(input: &BakeInput) -> Result<NavMesh> {
                     );
                 }
             }
-            if !covered(&square64, &group, &mut work)? {
+            if !covered(&square64, &group, settings, &mut work)? {
                 continue;
             }
             let plane = group[0].plane;
