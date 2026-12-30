@@ -9,8 +9,20 @@ use super::{
 use crate::error::{Error, Result, ensure};
 use glam::{Vec2, Vec3};
 
+fn segment_start(a: &CrowdAgent) -> Vec3 {
+    let next = a.follower.next_index();
+    if next == 0 {
+        a.origin
+    } else {
+        a.follower.path()[next - 1]
+    }
+}
+
 /// Hold the final point so an agent pushed away will steer back to it.
 fn hold_destination(a: &mut CrowdAgent, target: Vec3, events: &mut Vec<CrowdEvent>) {
+    // Arrival can leave the agent partway along the final segment. Preserve its
+    // height interpolation before clearing the path, even after a change of floor.
+    a.origin = segment_start(a);
     a.target = Some(target);
     a.follower.clear_path();
     a.links.clear();
@@ -297,7 +309,6 @@ impl Crowd {
             a.link_active = None;
             a.follower.skip_waypoint();
             if a.follower.arrived() {
-                a.origin = target;
                 hold_destination(a, target, events);
             }
         }
@@ -307,19 +318,10 @@ impl Crowd {
     fn settle_height(&mut self, i: usize) -> Result<()> {
         let a = &mut self.agents[i];
         let p = a.follower.position();
-        let (from, to) = if let Some(t) = a.follower.target() {
-            let next = a.follower.next_index();
-            let prev = if next > 0 {
-                a.follower.path()[next - 1]
-            } else {
-                a.origin
-            };
-            (prev, t)
-        } else if let Some(t) = a.target {
-            (a.origin, t)
-        } else {
+        let Some(to) = a.follower.target().or(a.target) else {
             return Ok(());
         };
+        let from = segment_start(a);
         let seg = xz(to) - xz(from);
         let l = seg.length_squared();
         let y = if l > 1e-10 {

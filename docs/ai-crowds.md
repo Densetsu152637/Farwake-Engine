@@ -75,7 +75,8 @@ joined by a cost-3 link, 7 hops before and 9 after, cost 19.0; disabled or remov
 `Unreachable`. Between `LinkEntered` and `LinkExited`, the crowd follower suspends
 avoidance and moves straight along the link. The speed limit applies to the full 3D
 distance, including vertical climbs. A link that ends at the goal reports `LinkExited`
-before `Arrived`.
+before `Arrived`. If a ground segment follows the link, the crowd keeps using that
+final segment to determine height while holding a position inside the arrival radius.
 
 When you plan a route yourself, pass its points and links to
 `Crowd::set_path_with_links`. Each link connects consecutive point indices in travel
