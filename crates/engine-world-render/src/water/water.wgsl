@@ -220,8 +220,8 @@ fn field_sample(p: vec2<f32>) -> vec4<f32> {
 }
 
 // position: unit grid vertex (x, z in 0..1) or, for rivers, the local ribbon vertex.
-// `follow`: draw the camera-centred level-of-detail grid when the body has one.
-fn water_output(position: vec3<f32>, follow: bool) -> Output {
+// Colour and shadow tiles project the same displaced, camera-centred ocean grid.
+fn water_output(position: vec3<f32>, clip_from_world: mat4x4<f32>) -> Output {
     let mode = u32(water.params.w);
     // A ribbon supplies the river's channel elevation and final XZ directly.
     let ribbon = water.shore.z > 0.5;
@@ -232,8 +232,7 @@ fn water_output(position: vec3<f32>, follow: bool) -> Output {
     if !ribbon {
         let half = water.params.xy;
         x0 = -half + 2.0 * half * position.xz;
-        let lod = follow && effects.lod.y > 0.0;
-        if lod {
+        if effects.lod.y > 0.0 {
             let camera = (effects.local_from_world * vec4<f32>(engine_camera_position(), 1.0)).xz;
             let snap = effects.lod.z;
             x0 = floor(camera / snap + vec2<f32>(0.5)) * snap + lod_offset(position.xz * 2.0 - vec2<f32>(1.0));
@@ -277,27 +276,26 @@ fn water_output(position: vec3<f32>, follow: bool) -> Output {
     }
     let world = water.world_from_local * vec4<f32>(local, 1.0);
     var out: Output;
-    out.position = engine_view.clip_from_world * world;
+    out.position = clip_from_world * world;
     out.world = world.xyz;
     out.normal = normalize((water.world_from_local * vec4<f32>(normal, 0.0)).xyz);
     out.foam = foam;
+    return out;
+}
+
+@vertex fn vs_main(@location(0) position: vec3<f32>) -> Output {
+    var out = water_output(position, engine_view.clip_from_world);
     // Keep coverage beyond the far plane. The fragment shader resolves the true
     // depth across triangles straddling it, where interpolating clamped Z would
     // pull the horizon in front of visible geometry.
-    if follow && effects.lod.y > 0.0 && out.position.w > 0.0 {
+    if effects.lod.y > 0.0 && out.position.w > 0.0 {
         out.position.z = min(out.position.z, out.position.w);
     }
     return out;
 }
 
-@vertex fn vs_main(@location(0) position: vec3<f32>) -> Output {
-    return water_output(position, true);
-}
-
 @vertex fn vs_shadow(@location(0) position: vec3<f32>) -> Output {
-    var out = water_output(position, false);
-    out.position = engine_shadows[shadow_index.x].clip_from_world * vec4<f32>(out.world, 1.0);
-    return out;
+    return water_output(position, engine_shadows[shadow_index.x].clip_from_world);
 }
 
 @fragment fn fs_shadow(input: Output) {

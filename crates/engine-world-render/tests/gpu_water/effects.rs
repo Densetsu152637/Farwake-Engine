@@ -205,12 +205,7 @@ fn refraction_shifts_geometry_below_the_surface() -> Result<()> {
     Ok(())
 }
 
-/// The surface an exclusion volume removes casts no shadow: under it the floor is as lit as
-/// without water, and beside it the water still shadows the floor.
-#[test]
-#[ignore = "requires a native GPU adapter"]
-fn cast_shadows_leave_no_shadow_inside_an_exclusion_volume() -> Result<()> {
-    let mut r = Renderer::new()?;
+fn shadow_receiver_and_light(gpu: &GpuContext) -> Result<(Arc<GpuMesh>, LightList)> {
     // A lit receiver: `quad` has no normals.
     let corner = |x: f32, z: f32| EngineVertex {
         position: [x, 0.0, z],
@@ -219,7 +214,7 @@ fn cast_shadows_leave_no_shadow_inside_an_exclusion_volume() -> Result<()> {
         normal: Vec3::Y.to_array(),
     };
     let floor = GpuMesh::from_engine_vertices(
-        &r.gpu.device,
+        &gpu.device,
         "exclusion shadow receiver",
         &[
             corner(-20.0, -20.0),
@@ -229,16 +224,26 @@ fn cast_shadows_leave_no_shadow_inside_an_exclusion_volume() -> Result<()> {
         ],
         &[0, 1, 2, 0, 2, 3],
     )?;
-    let meshes = [SceneMesh {
-        params: MaterialParams::default(),
-        ..unlit("floor", &floor, [1.0; 4])
-    }];
     let light = LightList {
         lights: vec![
             Light::directional(Vec3::new(-1.0, -1.0, 0.0).normalize(), Vec3::ONE, 1.0)
                 .with_shadow(ShadowSettings::default()),
         ],
     };
+    Ok((floor, light))
+}
+
+/// The surface an exclusion volume removes casts no shadow: under it the floor is as lit as
+/// without water, and beside it the water still shadows the floor.
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn cast_shadows_leave_no_shadow_inside_an_exclusion_volume() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let (floor, light) = shadow_receiver_and_light(&r.gpu)?;
+    let meshes = [SceneMesh {
+        params: MaterialParams::default(),
+        ..unlit("floor", &floor, [1.0; 4])
+    }];
     // Looking from the side the light comes from the other way, past the lake's edge.
     let v = view(Vec3::new(-20.0, 20.0, 0.0), Vec3::new(-5.0, 0.0, 0.0))?;
     // A flat lake 5 m up, without water on its -Z half.
@@ -271,6 +276,81 @@ fn cast_shadows_leave_no_shadow_inside_an_exclusion_volume() -> Result<()> {
         assert!(
             wet < dry * 0.8,
             "no shadow beside the volume, x {x}: {dry} {wet}"
+        );
+    }
+    Ok(())
+}
+
+fn ocean_with_shadow_openings(camera_x: &[f32]) -> World {
+    let shape = WaterShape::Ocean {
+        half_extent: Vec2::splat(20.0),
+    };
+    let mut world = world_with(surface(shape, Waves::Flat, 0.0), 20.0, 32);
+    {
+        let mut set = world.resource_mut::<WaterRenderSet>();
+        set.items[0].kind = WaterKind::Ocean;
+        set.items[0].world_from_local = Mat4::from_translation(Vec3::Y * 5.0).to_cols_array_2d();
+    }
+    let effects = WaterEffects {
+        lod: Some(LodGrid {
+            near_extent: 32.0,
+            reach: 5000.0,
+        }),
+        // A fixed opening at each station ends 5 m to the right of the camera.
+        exclusions: camera_x
+            .iter()
+            .map(|&x| ExclusionBox {
+                box_from_water: Mat4::from_translation(Vec3::new(5.0 - x, 0.0, 0.0)),
+                half_extent: Vec3::new(10.0, 1.0, 20.0),
+            })
+            .collect(),
+        ..Default::default()
+    };
+    with_effects(world, effects)
+}
+
+/// View both floor samples through a dry opening. At 45 degrees the light rays cross the
+/// ocean 5 m farther right, on opposite sides of the opening's visible edge.
+#[test]
+#[ignore = "requires a native GPU adapter"]
+fn level_of_detail_ocean_shadows_follow_the_visible_surface() -> Result<()> {
+    let mut r = Renderer::new()?;
+    let (floor, light) = shadow_receiver_and_light(&r.gpu)?;
+    let stations = [0.0, 700.0];
+    let mut world = ocean_with_shadow_openings(&stations);
+    for x in stations {
+        let v = view(Vec3::new(x, 20.0, 0.0), Vec3::new(x, 0.0, -10.0))?;
+        let meshes = [SceneMesh {
+            world_from_local: Mat4::from_translation(Vec3::X * x),
+            params: MaterialParams::default(),
+            ..unlit("floor", &floor, [1.0; 4])
+        }];
+        let sample = |pixels: &[u8], dx: f32, y: f32| {
+            let (column, row) = pixel_of(&v, Vec3::new(x + dx, y, -10.0));
+            pixel(pixels, column, row)
+        };
+        world.resource_mut::<WaterRenderSet>().items[0].cast_shadows = false;
+        let (ocean, _) = r.render(&v, &[], Some(&world))?;
+        assert!(!covered(sample(&ocean, 3.0, 5.0)), "opening at x {x}");
+        assert!(covered(sample(&ocean, 7.0, 5.0)), "ocean at x {x}");
+        let (lit, _) = r.render_with_lights(&v, &meshes, Some(&world), &light)?;
+        world.resource_mut::<WaterRenderSet>().items[0].cast_shadows = true;
+        let (cast, _) = r.render_with_lights(&v, &meshes, Some(&world), &light)?;
+        let floor_light = |pixels: &[u8], dx| luminance(sample(pixels, dx, 0.0));
+        let (dry, wet) = (floor_light(&lit, -2.0), floor_light(&lit, 2.0));
+        assert!(
+            dry > 0.02 && wet > 0.02,
+            "unlit floor at x {x}: {dry} {wet}"
+        );
+        let through = floor_light(&cast, -2.0);
+        let shadow = floor_light(&cast, 2.0);
+        assert!(
+            (through - dry).abs() < 0.01,
+            "opening at x {x}: {dry} {through}"
+        );
+        assert!(
+            shadow < wet * 0.8,
+            "missing ocean shadow at x {x}: {wet} {shadow}"
         );
     }
     Ok(())
