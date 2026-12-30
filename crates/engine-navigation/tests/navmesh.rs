@@ -115,6 +115,60 @@ fn input_empty_corridor() -> BakeInput {
     i
 }
 #[test]
+fn authored_floors_ignore_winding_even_with_solid_walls() {
+    let mut input = base_input();
+    floor(&mut input, [0.; 3], [1., 0., 1.]);
+    input.triangles[1].swap(1, 2);
+    for solid_walls in [false, true] {
+        input.settings.solid_walls = solid_walls;
+        assert_eq!(bake(&input).unwrap().polygon_count(), 4);
+    }
+}
+
+fn ramp_cell() -> BakeInput {
+    let mut input = base_input();
+    input.settings.cell_size = 1.;
+    floor(&mut input, [0.; 3], [1., 0.5, 1.]);
+    input
+}
+
+#[test]
+fn sloped_exclusions_only_remove_cells_at_floor_contact() {
+    // The floor is y = x / 2. Move the same box from above the ramp onto it.
+    let mut input = ramp_cell();
+    for (x, remaining) in [(0., 1), (0.8, 0), (1., 1)] {
+        input.settings.exclude_volumes = vec![Obstacle {
+            min: [x, 0.4, 0.2],
+            max: [x + 0.1, 0.45, 0.8],
+        }];
+        assert_eq!(bake(&input).unwrap().polygon_count(), remaining, "x={x}");
+    }
+}
+
+#[test]
+fn sloped_area_volumes_only_override_at_floor_contact() {
+    let mut input = ramp_cell();
+    input.settings.areas = [1, 2]
+        .map(|id| AreaDefinition {
+            id,
+            cost: 2.,
+            blocked: false,
+        })
+        .to_vec();
+    let volume = |area, x| AreaVolume {
+        area,
+        min: [x, 0.4, 0.2],
+        max: [x + 0.1, 0.45, 0.8],
+    };
+    input.settings.area_volumes = vec![volume(1, 0.)];
+    assert_eq!(bake(&input).unwrap().polygon_area(0), Some(0));
+    input.settings.area_volumes = vec![volume(1, 0.8), volume(2, 0.)];
+    assert_eq!(bake(&input).unwrap().polygon_area(0), Some(1));
+    input.settings.area_volumes.push(volume(2, 0.8));
+    assert_eq!(bake(&input).unwrap().polygon_area(0), Some(2));
+}
+
+#[test]
 fn layered_floors_headroom_steps_and_slopes() {
     let mut input = base_input();
     floor(&mut input, [0., 0., 0.], [4., 0., 4.]);
