@@ -224,6 +224,14 @@ impl InteractionSettings {
             }
         }
     }
+
+    fn wake_weight(&self, center: Vec2, radius: f32) -> f64 {
+        let mut total = 0.0;
+        if center.is_finite() {
+            self.each_near(center, radius, |_, weight| total += f64::from(weight));
+        }
+        total
+    }
 }
 
 /// The simulated grid of one water body. Only the completed frame is shared
@@ -321,8 +329,9 @@ impl InteractionField {
 
     /// A body of `radius` at `p` moving with horizontal `velocity` for `dt` seconds: it
     /// pushes water up ahead of itself and leaves a hollow behind, which the wave equation
-    /// spreads into ripples and a wake. Travel is limited to 20 m/s over the same
-    /// maximum 0.25 s interval as [`Self::step`].
+    /// spreads into ripples and a wake. The bow and stern displace equal volumes
+    /// even at a grid edge. If either covers no samples, there is no transfer.
+    /// Travel is limited to 20 m/s over the same maximum 0.25 s interval as [`Self::step`].
     pub fn move_body(&mut self, p: Vec2, velocity: Vec2, radius: f32, dt: f32) {
         let speed = velocity.length();
         if !(speed.is_finite() && speed > 0.05 && dt.is_finite() && dt > 0.0) {
@@ -332,17 +341,32 @@ impl InteractionField {
         let direction = velocity / speed;
         let ahead = direction * radius * 0.5;
         let amount = settings.body_strength * speed.min(20.0) * dt.min(MAX_STEP_SECONDS);
+        if amount == 0.0 {
+            return;
+        }
+
+        // Clipping and subcell offsets can leave unequal sampled weights. Limit
+        // the transfer to the smaller footprint so neither lobe is amplified.
+        // Sum in f64 and revisit just these cells instead of storing a grid.
+        let (bow, stern) = (p + ahead, p - ahead);
+        let bow_weight = settings.wake_weight(bow, radius);
+        let stern_weight = settings.wake_weight(stern, radius);
+        let transfer = f64::from(amount) * bow_weight.min(stern_weight);
+        if transfer == 0.0 {
+            return;
+        }
+
         // A translating height profile h has vertical velocity -u·grad(h).
         // Starting it at rest sends equal waves forward and backward. Limit
         // transport to the wave speed so it obeys the same Courant bound.
         let transport = direction * speed.min(settings.wave_speed) / (2.0 * settings.cell());
         let n = settings.resolution as usize;
-        for (center, height) in [(p + ahead, amount), (p - ahead, -amount)] {
-            if !center.is_finite() {
-                continue;
-            }
+        for (center, height) in [
+            (bow, transfer / bow_weight),
+            (stern, -transfer / stern_weight),
+        ] {
             settings.each_near(center, radius, |i, weight| {
-                let displacement = height * weight;
+                let displacement = (height * f64::from(weight)) as f32;
                 self.ripple[i] += displacement;
                 add_wake_flux(&mut self.velocity, n, i, transport * displacement);
             });

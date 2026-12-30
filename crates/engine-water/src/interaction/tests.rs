@@ -275,6 +275,100 @@ fn a_fast_wake_reflects_without_pumping_water_into_the_grid() {
     assert!(capped.texels().iter().all(|t| t[1] == 0.0 && t[2] == 0.0));
 }
 
+fn small_pond() -> InteractionSettings {
+    InteractionSettings {
+        enabled: true,
+        size: [4.0; 2],
+        resolution: 8,
+        body_strength: 1.0,
+        ..InteractionSettings::default()
+    }
+}
+
+fn signed_height(field: &InteractionField) -> f64 {
+    field.texels().iter().map(|t| f64::from(t[0])).sum()
+}
+
+#[test]
+fn wake_balance_at_a_wall_applies_to_height_and_transport() {
+    let mut field = InteractionField::new(small_pond()).unwrap();
+    let dt = 1.0 / 60.0;
+    let wall = Vec2::new(1.75, 0.25);
+    field.move_body(wall, Vec2::X * 6.0, 0.5, dt);
+    field.step(dt, calm);
+    let volume = signed_height(&field);
+    assert!(volume.abs() < 1.0e-6, "signed height {volume}");
+    assert!(field.sample(wall).height > 0.0);
+    assert!(field.sample(wall - Vec2::X * 0.5).height < 0.0);
+
+    // The wall receives half the 10 cm push. The stern draws those 5 cm
+    // equally from the last two cells, so their net displacements are
+    // +/-2.5 cm. Their transport cancels at the wall but reaches a third cell.
+    let mut resting = InteractionField::new(small_pond()).unwrap();
+    resting.disturb(wall, 0.5, 0.025);
+    resting.disturb(wall - Vec2::X * 0.5, 0.5, -0.025);
+    resting.step(dt, calm);
+    assert!((field.sample(wall).height - resting.sample(wall).height).abs() < 1.0e-6);
+    assert!(field.sample(wall - Vec2::X).height > resting.sample(wall - Vec2::X).height);
+}
+
+#[test]
+fn wake_balance_survives_clipping_and_subcell_offsets() {
+    let dt = 1.0 / 60.0;
+    for (at, direction, radius) in [
+        (Vec2::new(-1.75, 0.25), -Vec2::X, 0.5),
+        (Vec2::new(0.25, 1.75), Vec2::Y, 0.5),
+        (Vec2::new(0.25, -1.75), -Vec2::Y, 0.5),
+        (Vec2::splat(1.75), Vec2::ONE.normalize(), 0.5),
+        (Vec2::splat(0.125), Vec2::X, 0.25),
+    ] {
+        let mut field = InteractionField::new(small_pond()).unwrap();
+        field.move_body(at, direction * 6.0, radius, dt);
+        field.step(dt, calm);
+        assert!(field.texels().iter().any(|t| t[0].abs() > 1.0e-3), "{at:?}");
+        let launch = signed_height(&field);
+        assert!(launch.abs() < 1.0e-6, "{at:?} launched {launch}");
+        run(&mut field, 30.0);
+        let residual = signed_height(&field);
+        assert!(residual.abs() < 1.0e-5, "{at:?} left {residual}");
+    }
+}
+
+#[test]
+fn wake_balance_keeps_the_existing_level_through_repeated_contacts() {
+    let mut field = InteractionField::new(small_pond()).unwrap();
+    let dt = 1.0 / 60.0;
+    // A direct disturbance intentionally changes the mean water level.
+    field.disturb(Vec2::splat(-1.75), 0.5, 0.25);
+    for _ in 0..120 {
+        field.move_body(Vec2::new(1.75, 0.25), Vec2::X * 6.0, 0.5, dt);
+        field.step(dt, calm);
+    }
+    let forced = signed_height(&field);
+    assert!((forced - 0.25).abs() < 1.0e-4, "during contact {forced}");
+    run(&mut field, 30.0);
+    let settled = signed_height(&field);
+    assert!((settled - 0.25).abs() < 1.0e-4, "after damping {settled}");
+}
+
+#[test]
+fn wake_balance_with_no_sampled_bow_leaves_foam_intact() {
+    let mut field = InteractionField::new(InteractionSettings {
+        foam_sources: vec![FoamSource {
+            center: [1.75, 0.25],
+            radius: 0.5,
+            ..FoamSource::default()
+        }],
+        ..small_pond()
+    })
+    .unwrap();
+    let dt = 1.0 / 60.0;
+    field.move_body(Vec2::new(2.0, 0.25), Vec2::X * 6.0, 0.5, dt);
+    field.step(dt, calm);
+    assert!(field.texels().iter().all(|t| t[0] == 0.0));
+    assert_eq!(field.sample(Vec2::new(1.75, 0.25)).foam, dt);
+}
+
 #[test]
 fn a_moving_body_leaves_ripples_and_a_wake() {
     let mut field = InteractionField::new(settings()).unwrap();
