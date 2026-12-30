@@ -4,7 +4,7 @@ use engine_core::Result;
 use engine_editor::{
     EditorController, EditorError, LightmapAction, LightmapActivity, LightmapFailure,
     LightmapPhase, LightmapProgress, LightmapQuality, LightmapReport, LightmapRequest,
-    LightmapState, LightmapStatus, PlayHost, PlayStatus,
+    LightmapState, LightmapStatus, PlayHost, PlayMessage, PlayStatus,
 };
 use engine_project::{EditOperation, Project};
 use std::cell::RefCell;
@@ -18,7 +18,11 @@ struct Baker {
     status: LightmapStatus,
 }
 
-struct Host(Rc<RefCell<Baker>>);
+struct Host {
+    baker: Rc<RefCell<Baker>>,
+    subscription: Option<String>,
+    unread: Option<PlayMessage>,
+}
 
 impl PlayHost for Host {
     fn start(&mut self, _: Project) -> Result<()> {
@@ -31,20 +35,35 @@ impl PlayHost for Host {
         Ok(())
     }
     fn stop(&mut self) -> Result<()> {
+        self.unread = self.subscription.clone().map(|kind| (kind, 0, 7.into()));
         Ok(())
     }
     fn poll(&mut self) -> Result<PlayStatus> {
         Ok(PlayStatus::Running)
     }
+    fn offers_play_channel(&self) -> bool {
+        true
+    }
+    fn listen_play_messages(&mut self, kind: &str) -> Result<()> {
+        self.subscription = Some(kind.to_owned());
+        Ok(())
+    }
+    fn receive_play_message(&mut self) -> Result<Option<PlayMessage>> {
+        Ok(self.unread.take())
+    }
+    fn discard_play_messages(&mut self) {
+        self.unread = None;
+        self.subscription = None;
+    }
     fn offers_lightmaps(&self) -> bool {
         true
     }
     fn start_lightmaps(&mut self, request: LightmapRequest) -> Result<()> {
-        self.0.borrow_mut().requests.push(request);
+        self.baker.borrow_mut().requests.push(request);
         Ok(())
     }
     fn poll_lightmaps(&mut self) -> Result<LightmapStatus> {
-        Ok(self.0.borrow().status.clone())
+        Ok(self.baker.borrow().status.clone())
     }
     fn cancel_lightmaps(&mut self) -> Result<()> {
         Ok(())
@@ -104,7 +123,11 @@ fn open(project: &Path) -> (EditorController, Rc<RefCell<Baker>>) {
         requests: Vec::new(),
         status: RUNNING,
     }));
-    let mut controller = EditorController::new(Box::new(Host(Rc::clone(&baker))));
+    let mut controller = EditorController::new(Box::new(Host {
+        baker: Rc::clone(&baker),
+        subscription: None,
+        unread: None,
+    }));
     controller
         .open(project.join("project.json"), false)
         .unwrap();
@@ -322,6 +345,74 @@ fn a_bake_that_leaves_the_scene_as_it_is_keeps_the_undo_history() {
     assert_eq!(controller.lightmap_state(), None, "the scene changed");
     controller.redo().unwrap();
     assert_eq!(controller.lightmap_state(), Some(LightmapState::Fresh));
+}
+
+fn leave_final_event_unread(controller: &mut EditorController) {
+    controller.listen_play_messages("game.done").unwrap();
+    controller.play().unwrap();
+    controller.stop().unwrap();
+}
+
+fn assert_previous_play_was_discarded(controller: &mut EditorController) {
+    assert_eq!(controller.receive_play_message().unwrap(), None);
+    // The next game must not inherit the previous document's subscription.
+    controller.play().unwrap();
+    controller.stop().unwrap();
+    assert_eq!(controller.receive_play_message().unwrap(), None);
+}
+
+#[test]
+fn rereading_a_changed_scene_discards_the_previous_play_inbox() {
+    let project = project();
+    let (mut controller, _) = open(project.path());
+    leave_final_event_unread(&mut controller);
+    bake_elsewhere(project.path());
+    controller.read_project_again().unwrap();
+    assert!(settle(&mut controller));
+    assert_previous_play_was_discarded(&mut controller);
+}
+
+#[test]
+fn automatic_refresh_after_an_asset_change_discards_the_previous_play_inbox() {
+    let project = project();
+    let (mut controller, baker) = open(project.path());
+    leave_final_event_unread(&mut controller);
+    controller.bake_lightmaps(false, false).unwrap();
+    let manifest = project.path().join("project.json");
+    let original = fs::read_to_string(&manifest).unwrap();
+    fs::copy(
+        project.path().join("floor.mesh"),
+        project.path().join("new.mesh"),
+    )
+    .unwrap();
+    fs::write(manifest, original.replace("floor.mesh", "new.mesh")).unwrap();
+    baker.borrow_mut().status = finished(Some(LightmapState::Fresh), false);
+    assert!(settle(&mut controller));
+    assert_previous_play_was_discarded(&mut controller);
+}
+
+#[test]
+fn failed_and_unchanged_rereads_preserve_the_previous_play_inbox() {
+    for (contents, succeeds) in [("damaged", false), (SCENE, true)] {
+        let project = project();
+        let (mut controller, _) = open(project.path());
+        leave_final_event_unread(&mut controller);
+        let scene = project.path().join("scene.json");
+        fs::write(&scene, contents).unwrap();
+        controller.read_project_again().unwrap();
+        assert_eq!(settle(&mut controller), succeeds);
+        let event = Some(("game.done".into(), 0, 7.into()));
+        assert_eq!(controller.receive_play_message().unwrap(), event);
+
+        if !succeeds {
+            fs::write(scene, SCENE).unwrap();
+            controller.read_project_again().unwrap();
+            assert!(settle(&mut controller));
+        }
+        controller.play().unwrap();
+        controller.stop().unwrap();
+        assert_eq!(controller.receive_play_message().unwrap(), event);
+    }
 }
 
 #[test]
