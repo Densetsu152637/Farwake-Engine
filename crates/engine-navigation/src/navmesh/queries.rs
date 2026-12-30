@@ -66,13 +66,35 @@ impl NavMesh {
         ]
         .map(|v| self.polygons[polygon].point(v))
     }
-    /// The linked neighbour across side `side` of `polygon` that the rules let a path enter.
-    fn neighbor(&self, polygon: usize, side: [i32; 2], rules: &Rules) -> Option<usize> {
-        let cell = self.polygons[polygon].cell;
-        self.polygons[polygon].links.iter().copied().find(|&n| {
+    /// All permitted layers across this edge, in baked link order.
+    fn neighbors(
+        &self,
+        polygon: usize,
+        side: [i32; 2],
+        rules: &Rules,
+    ) -> impl Iterator<Item = usize> {
+        let source = &self.polygons[polygon];
+        let target = [source.cell[0] + side[0], source.cell[1] + side[1]];
+        source.links.iter().copied().filter(move |&n| {
             let other = &self.polygons[n];
-            other.cell == [cell[0] + side[0], cell[1] + side[1]] && rules.passable(other.area)
+            other.cell == target && rules.passable(other.area)
         })
+    }
+    fn neighbor(&self, polygon: usize, side: [i32; 2], rules: &Rules) -> Option<usize> {
+        self.neighbors(polygon, side, rules).next()
+    }
+    /// Resolve both links together so a second lookup cannot substitute a different layer.
+    fn corner_destination(
+        &self,
+        polygon: usize,
+        [x, z]: [[i32; 2]; 2],
+        rules: &Rules,
+    ) -> Option<usize> {
+        let through = |first, second| {
+            self.neighbors(polygon, first, rules)
+                .find_map(|via| self.neighbor(via, second, rules))
+        };
+        through(x, z).or_else(|| through(z, x))
     }
     /// Polygons connected to `start` under the rules.
     fn reachable(&self, start: usize, rules: &Rules, limit: usize) -> Result<BTreeSet<usize>> {
@@ -112,9 +134,10 @@ impl NavMesh {
     /// `end` and reports where it first leaves the walkable area. `None` when `start` is off
     /// the mesh.
     ///
-    /// At an exact corner, either order of two linked, filter-permitted edges may reach the
-    /// diagonal polygon. Crossing costs two expansions. If neither order works, the first
-    /// blocked edge in X-then-Z order determines the hit normal.
+    /// At an exact corner, the ray takes the first pair of permitted links to the diagonal,
+    /// trying every intermediate layer in baked order for X then Z before trying Z then X.
+    /// Crossing costs two expansions. If neither order works, the first blocked edge in
+    /// X-then-Z order determines the hit normal.
     ///
     /// # Errors
     ///
@@ -142,9 +165,10 @@ impl NavMesh {
         let s = self.settings.cell_size;
         let x = [if delta.x > 0. { 1 } else { -1 }, 0];
         let z = [0, if delta.y > 0. { 1 } else { -1 }];
-        let (x_first, z_first) = ([x, z], [z, x]);
+        let x_then_z = [x, z];
         let mut polygon = from.polygon;
         let mut remaining = query.max_expansions;
+        let exhausted = Error::LimitExceeded("navigation raycast budget exceeded");
         loop {
             let cell = self.polygons[polygon].cell;
             let boundary = |axis: usize| {
@@ -173,21 +197,17 @@ impl NavMesh {
             let tx = before_x * after_z;
             let tz = before_z * after_x;
             let sides = if tx == tz {
-                // Resolve the entire corner before committing to either intermediate cell.
-                let connected = |first, second| {
-                    self.neighbor(polygon, first, &rules)
-                        .and_then(|via| self.neighbor(via, second, &rules))
-                        .is_some()
-                };
-                if connected(x, z) || !connected(z, x) {
-                    &x_first[..]
-                } else {
-                    &z_first[..]
+                if let Some(next) = self.corner_destination(polygon, x_then_z, &rules) {
+                    remaining = remaining.checked_sub(2).ok_or(exhausted)?;
+                    polygon = next;
+                    continue;
                 }
+                // No route connects. Follow the X-first prefix to report its blocked edge.
+                &x_then_z[..]
             } else if tx < tz {
-                &x_first[..1]
+                &x_then_z[..1]
             } else {
-                &z_first[..1]
+                &x_then_z[1..]
             };
             for &side in sides {
                 let Some(next) = self.neighbor(polygon, side, &rules) else {
@@ -203,9 +223,7 @@ impl NavMesh {
                         fraction: t as f32,
                     }));
                 };
-                remaining = remaining
-                    .checked_sub(1)
-                    .ok_or(Error::LimitExceeded("navigation raycast budget exceeded"))?;
+                remaining = remaining.checked_sub(1).ok_or(exhausted)?;
                 polygon = next;
             }
         }
