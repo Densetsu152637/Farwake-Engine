@@ -1,4 +1,5 @@
 use super::*;
+use engine_core::EngineApp;
 use std::fs;
 use std::path::PathBuf;
 use tempfile::{TempDir, tempdir};
@@ -33,6 +34,56 @@ fn entry(disk: &TempDir) -> PathBuf {
         .map(|item| item.unwrap().path())
         .find(|path| path.extension().is_some_and(|ext| ext == "hlod"))
         .unwrap()
+}
+
+#[test]
+fn proxy_mesh_timings_track_source_decodes_but_not_cache_hits() {
+    let (project, disk, proxy) = fixture();
+    let path = project.path().join(&proxy.file).canonicalize().unwrap();
+    let timings = || {
+        EngineApp::load_timings()
+            .into_iter()
+            .filter(|record| record.path == path)
+            .collect::<Vec<_>>()
+    };
+    // Keep both states of process-wide timing in this one test. Dropping the app
+    // releases its capture even if an assertion fails.
+    let mut app = EngineApp::new();
+    app.start_capture(Some(&project.path().join("timings.csv")), None)
+        .unwrap();
+    let open = || ProxyCache::new(disk.path(), 4096, 4096);
+    let mut cold = open();
+    let first = load(&mut cold, &project, &proxy);
+    let initial = timings();
+    assert_eq!(initial.len(), 1);
+    assert!(Arc::ptr_eq(&first, &load(&mut cold, &project, &proxy)));
+    assert_eq!(cold.stats().ram_hits, 1);
+    drop(cold);
+    let mut warm = open();
+    assert_eq!(load(&mut warm, &project, &proxy), first);
+    assert_eq!(warm.stats().disk_hits, 1);
+    assert_eq!(timings(), initial);
+
+    fs::remove_file(project.path().join(SCENE)).unwrap();
+    assert_eq!(load(&mut warm, &project, &proxy), first);
+    assert_eq!(warm.stats().bypasses, 1);
+    assert_eq!(timings().len(), 2);
+    fs::write(&path, format!("{MESH}\nvertex invalid")).unwrap();
+    let error = warm
+        .load(project.path(), Path::new(SCENE), &proxy, 0)
+        .unwrap_err();
+    assert_eq!(error.diagnostics[0].code, "asset.mesh.invalid");
+    let records = timings();
+    assert_eq!(records.len(), 3);
+    for (record, succeeded) in records.iter().zip([true, true, false]) {
+        assert_eq!((record.kind, record.succeeded), ("mesh", succeeded));
+        assert!(record.read_ns > 0 && record.decode_ns > 0);
+    }
+    drop(app);
+    assert!(!EngineApp::load_timing_enabled());
+    fs::write(&path, MESH).unwrap();
+    assert_eq!(load(&mut warm, &project, &proxy), first);
+    assert_eq!(timings(), records);
 }
 
 #[test]
