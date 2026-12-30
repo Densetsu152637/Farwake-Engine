@@ -644,6 +644,42 @@ fn stacked_link_short_ticks_use_actual_elapsed_time_for_motion_and_acceleration(
     }
 }
 
+fn stacked_crowd_project() -> tempfile::TempDir {
+    let walker = one(
+        "walker",
+        LOWER,
+        "engine.CrowdAgent",
+        json!({"navmesh":"nav","target":UPPER,"max_speed":1}),
+    );
+    stacked_floors(vec![walker], &[])
+}
+
+#[test]
+fn stacked_link_authored_crowd_uses_the_supplied_short_tick() {
+    let dir = stacked_crowd_project();
+    let mut runtime = start(&dir);
+    let dt = 0.00005_f32;
+    runtime.tick(dt, InputSnapshot::default()).unwrap();
+    let p = pos(&runtime, "walker");
+    assert!((p[1] - dt).abs() <= dt * 1e-5, "{p:?}");
+    assert_eq!(count(&runtime, "navigation.link_entered"), 1);
+    assert_eq!(count(&runtime, "navigation.link_exited"), 0);
+    assert_eq!(count(&runtime, "navigation.arrived"), 0);
+}
+
+#[test]
+fn stacked_link_authored_crowd_does_not_move_on_a_zero_simulation_tick() {
+    let dir = stacked_crowd_project();
+    let mut runtime = start(&dir);
+    engine_project::simulation::step(runtime.app_mut().world_mut(), 0.).unwrap();
+    assert_eq!(pos(&runtime, "walker"), LOWER);
+    tick(&mut runtime);
+    let climbing = pos(&runtime, "walker");
+    assert!((climbing[1] - 0.1).abs() < 1e-6);
+    engine_project::simulation::step(runtime.app_mut().world_mut(), 0.).unwrap();
+    assert_eq!(pos(&runtime, "walker"), climbing);
+}
+
 // The last 1/32 m fits inside the arrival radius, so the walker holds at the exit.
 fn check_upper_floor_hold(path: Value) {
     let dir = stacked_floors(vec![agent("walker", LOWER, path)], &[]);
