@@ -246,6 +246,52 @@ fn raycast_corner_requires_both_links_even_when_the_first_step_is_walkable() {
 }
 
 #[test]
+fn raycast_corner_follows_the_connected_layer_regardless_of_bake_order() {
+    let lower = [1., 0., 0.];
+    let upper = [1., 0.25, 0.];
+    let a = [0.5, 0.1, 0.5];
+    let b = [1.5, 0.25, 1.5];
+    for [first, second] in [[lower, upper], [upper, lower]] {
+        // Both layers link to A, but the lower ceiling prevents a step up to B.
+        let mut grid = unit_cells(&[[0., 0.1, 0.], first, second, [1., 0.25, 1.]]);
+        grid.settings.agent_height = 0.1;
+        grid.settings.max_step = 0.3;
+        grid.settings.areas.push(area(1, 1., false));
+        grid.settings.area_volumes.push(AreaVolume {
+            area: 1,
+            min: [1.1, 0.2, 0.1],
+            max: [1.9, 0.3, 0.9],
+        });
+        let mesh = bake(&grid).unwrap();
+        let all = NavFilter::default();
+        let exclude_upper = NavFilter {
+            exclude: vec![1],
+            ..Default::default()
+        };
+        for (start, end) in [(a, b), (b, a)] {
+            let cast = |max_expansions, filter: &NavFilter| {
+                let limits = QuerySettings {
+                    max_expansions,
+                    ..query()
+                };
+                mesh.raycast(start, end, limits, filter)
+            };
+            let ray = cast(2, &all).unwrap().unwrap();
+            assert!(!ray.hit, "{start:?} to {end:?}, first {first:?}: {ray:?}");
+            assert_eq!(ray.position, end);
+            assert_eq!(ray.fraction, 1.);
+            assert!(matches!(
+                cast(1, &all),
+                Err(Error::LimitExceeded("navigation raycast budget exceeded"))
+            ));
+            let wall = cast(2, &exclude_upper).unwrap().unwrap();
+            assert!(wall.hit, "{wall:?}");
+            assert_eq!(wall.fraction, 0.5);
+        }
+    }
+}
+
+#[test]
 fn raycast_corner_cannot_enter_an_excluded_diagonal() {
     let mut grid = input(&[([0., 0.], [2., 2.])]);
     grid.settings.cell_size = 1.;
@@ -294,6 +340,54 @@ fn raycast_corner_keeps_nearby_crossings_in_geometric_order() {
     assert_eq!(wall.normal, [-1., 0.]);
     assert_eq!(wall.fraction, 0.5);
     assert!(!cast(1.5 + f32::EPSILON).hit);
+
+    let a = [0.5, 0., 0.5 - f32::EPSILON / 2.];
+    let b = [1.5, 0., 1.5];
+    for (start, end, normal) in [(a, b, [-1., 0.]), (b, a, [0., 1.])] {
+        let wall = mesh
+            .raycast(start, end, query(), &NavFilter::default())
+            .unwrap()
+            .unwrap();
+        assert!(wall.hit, "{start:?} to {end:?}: {wall:?}");
+        assert_eq!(wall.normal, normal);
+    }
+}
+
+#[test]
+fn raycast_corner_preserves_crossing_order_when_f32_fractions_round_together() {
+    // At x = 1 the stored endpoints give z = 0.99999998758..., inside cell (1, 0)
+    // immediately after crossing. Both boundary fractions can round to 0.5.
+    let a = [0.1, 0., 0.2];
+    let b = [1.9, 0., 1.8];
+    let blocked = bake(&unit_cells(&[[0.; 3], [0., 0., 1.], [1., 0., 1.]])).unwrap();
+    let clear = bake(&unit_cells(&[[0.; 3], [1., 0., 0.], [1., 0., 1.]])).unwrap();
+    let filter = NavFilter::default();
+    for (start, end, normal) in [(a, b, [-1., 0.]), (b, a, [0., 1.])] {
+        let cast = |mesh: &NavMesh| mesh.raycast(start, end, query(), &filter).unwrap().unwrap();
+        let wall = cast(&blocked);
+        assert!(wall.hit, "{start:?} to {end:?}: {wall:?}");
+        assert_eq!(wall.normal, normal);
+        assert!((wall.fraction - 0.5).abs() <= f32::EPSILON);
+        let ray = cast(&clear);
+        assert!(!ray.hit, "{start:?} to {end:?}: {ray:?}");
+    }
+}
+
+#[test]
+fn raycast_corner_compares_distances_before_dividing() {
+    // Both forward quotients round to 2/3 even in f64. The X offset still puts the
+    // crossing just inside the missing cell, whichever endpoint starts the ray.
+    let a = [f64::EPSILON as f32, 0., 0.];
+    let b = [1.5, 0., 1.5];
+    let mesh = bake(&unit_cells(&[[0.; 3], [0., 0., 1.], [1., 0., 1.]])).unwrap();
+    for (start, end, normal) in [(a, b, [-1., 0.]), (b, a, [0., 1.])] {
+        let wall = mesh
+            .raycast(start, end, query(), &NavFilter::default())
+            .unwrap()
+            .unwrap();
+        assert!(wall.hit, "{start:?} to {end:?}: {wall:?}");
+        assert_eq!(wall.normal, normal);
+    }
 }
 
 #[test]
