@@ -190,7 +190,12 @@ A single aborted or incomplete frame fails the run, even if its shadow draws
 alone account for more instances than the number of submitted meshes.
 
 The gate runs in `cargo test --workspace` without a graphics adapter. It fails if a
-counter stops working. To run the gate alone, use the following command.
+counter stops working. To match CI, set `RUST_LIB_BACKTRACE=0` for both workspace
+tests and standalone runs of the gate. Otherwise, `RUST_BACKTRACE=1` also enables
+library backtraces, and their allocations count toward the frame budget. CI keeps
+`RUST_BACKTRACE=1` for panic reports.
+
+To run the gate alone, use the following command.
 
 ```bash
 cargo test -p engine-render-pipeline --test frame_gate -- --nocapture
