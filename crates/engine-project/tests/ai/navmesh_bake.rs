@@ -324,6 +324,72 @@ fn scene_geometry_over_each_bake_limit_is_a_typed_error() {
     assert_eq!(code(result), "navigation.capacity");
 }
 
+fn authored_corridor() -> Value {
+    json!({
+        "version": 1,
+        "input": {
+            "vertices": [[0,0,0], [101,0,0], [101,0,3], [0,0,3]],
+            "triangles": [[0,1,2], [0,2,3]],
+            "settings": {"cell_size":1, "agent_radius":0}
+        }
+    })
+}
+
+#[test]
+fn authored_triangle_shared_edge_preserves_legacy_corridors() {
+    let document: NavMeshDocument = serde_json::from_value(authored_corridor()).unwrap();
+    let mesh = document.bake().unwrap();
+    let query = QuerySettings {
+        max_distance: 0.0001,
+        ..Default::default()
+    };
+    let rows = [0.5, 1.5, 2.5].map(|z| {
+        let gaps: Vec<_> = (0..101)
+            .filter(|&x| {
+                mesh.nearest([x as f32 + 0.5, 0., z], query)
+                    .unwrap()
+                    .is_none()
+            })
+            .collect();
+        let path = mesh.find_path([0.5, 0., z], [100.5, 0., z], query).unwrap();
+        let NavPath::Reached { polygons, .. } = path else {
+            panic!("missing corridor at z={z}");
+        };
+        (gaps, polygons)
+    });
+    // Recorded on main (40a8a4cd). Each row takes a two-cell detour.
+    let expected = [
+        (vec![23, 24, 25, 26, 27, 28], 103),
+        (vec![45, 61, 62, 63, 64], 103),
+        (vec![90, 91], 103),
+    ];
+    assert_eq!((mesh.polygon_count(), rows), (290, expected));
+}
+
+#[test]
+fn new_bake_options_retain_the_full_shared_edge() {
+    for (key, value) in [
+        ("areas", json!([{"id":0}])),
+        (
+            "area_volumes",
+            json!([{"area":0,"min":[0,-1,0],"max":[1,1,1]}]),
+        ),
+        ("exclude_volumes", json!([{"min":[-2,-1,0],"max":[-1,1,1]}])),
+        ("solid_walls", json!(true)),
+        ("downward_faces_block_only", json!(true)),
+        ("links", json!({})),
+    ] {
+        let mut source = authored_corridor();
+        source["input"]["settings"][key] = value;
+        if key == "downward_faces_block_only" {
+            // Wind the same two triangles upwards for the one-sided bake.
+            source["input"]["triangles"] = json!([[2, 1, 0], [3, 2, 0]]);
+        }
+        let document: NavMeshDocument = serde_json::from_value(source).unwrap();
+        assert_eq!(document.bake().unwrap().polygon_count(), 303, "{key}");
+    }
+}
+
 #[test]
 fn authored_triangle_exact_headroom_preserves_legacy_layer() {
     let document: NavMeshDocument = serde_json::from_value(json!({
