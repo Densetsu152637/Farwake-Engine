@@ -260,9 +260,10 @@ last underwater body, notes).
   the wave map. The renderer uploads the textures when the frame time changes.
   Grid shoreline attenuation uses an `Rg32Float` grid computed from terrain on the CPU. The fragment
   shader refracts the copied scene colour (offset by the surface slope, rejected when the
-  offset sample is in front of the water), absorbs it with `exp(-absorption thickness)` using
-  the thickness from the copied depth, adds in-scattered shallow-to-deep colour, a Schlick
-  Fresnel (F0 = 0.02) reflection of the ambient sky plus the first directional light's
+  offset sample is in front of the water). For a view from above, it uses the copied
+  depth to calculate water thickness and applies `exp(-absorption thickness)`. It adds
+  in-scattered shallow-to-deep colour, a Schlick Fresnel (F0 = 0.02) reflection
+  of the ambient sky plus the first directional light's
   highlight, and foam (vertex crest/shore foam and scene depth within `foam_depth` below the
   surface). It writes depth, draws both faces (from below: the refracted world above). The
   view's fog covers the air in front of the surface, or beyond it from below
@@ -293,9 +294,21 @@ last underwater body, notes).
 
 ### Refraction at the waterline
 
-The GPU path includes transparent meshes, glass and particle billboards. Set
-`optics.refraction` to zero for a straight view through the surface. Absorption and
-reflection still apply. Disable `world.water` to render without a surface.
+In 0.13 the GPU renderer corrects water visibility in existing scenes even with all
+[optional effects](#opt-in-effects) off. Compare the same views before and after
+upgrading, keeping the camera, lighting and water settings fixed.
+
+- **From above**, check a pane of glass, a transparent mesh or a particle billboard
+  that crosses the waterline. Submerged parts that the surface used to hide can
+  now show through even with `optics.refraction` set to zero. At zero the water
+  leaves the view straight. Absorption and reflection still apply.
+- **From below**, look straight up through flat water at a white ceiling. With
+  the camera 1 m underwater, only that metre contributes to water absorption
+  whether the ceiling is 2 m or 9 m above the surface. Clear air no longer adds
+  a water tint, so distant objects can look brighter. Air fog still varies with distance.
+  Geometry above the surface no longer triggers shoreline foam from below.
+
+Disable `world.water` to render without a surface.
 
 When the view has water and eligible transparent draws, the renderer first records
 the nearest visible water depth and absorption at each pixel. This draw uses the same
@@ -428,9 +441,10 @@ Bodies and buoyancy are authored with `component_set` (`engine.WaterBody`,
 
 ## Opt-in effects
 
-Every option is off by default; a body without them renders and samples as before. The
-authored fields of `engine.WaterBody` below reach the renderer as `WaterEffectsSet` (one
-`engine_water::WaterEffects` per body that has any).
+The `engine.WaterBody` options below default to off. The
+[waterline corrections](#refraction-at-the-waterline) apply independently of these
+options. The renderer receives a `WaterEffectsSet` with one
+`engine_water::WaterEffects` per body with active effects.
 
 | Field | Effect |
 | --- | --- |
