@@ -315,6 +315,44 @@ fn supplied_links_cross_in_order_and_arrive_at_the_last_exit() {
 }
 
 #[test]
+fn supplied_links_hold_the_slope_of_the_final_ground_segment() {
+    let mut crowd = Crowd::new(CrowdSettings {
+        symmetry_nudge: 0.,
+        ..Default::default()
+    })
+    .unwrap();
+    add(&mut crowd, Vec3::ZERO);
+    let points = vec![
+        Vec3::ZERO,
+        Vec3::Y * 3.,
+        Vec3::new(0.5, 3., 0.),
+        Vec3::new(0.5, 3.5, 0.5),
+    ];
+    crowd
+        .set_path_with_links(0, points, vec![path_link(5, 0, 1)])
+        .unwrap();
+    // Six half-metre steps on the link and one to the foot of the ramp.
+    let mut events = Vec::new();
+    for _ in 0..7 {
+        events.extend(crowd.step(0.25, None).unwrap());
+    }
+    // Stop 1/8 m short, inside the 0.15 m arrival radius on the 1:1 ramp.
+    events.extend(crowd.step(0.1875, None).unwrap());
+    let held = Vec3::new(0.5, 3.375, 0.375);
+    assert_eq!(crowd.agent(0).unwrap().position, held);
+    assert_eq!(
+        events,
+        [
+            CrowdEvent::LinkEntered { agent: 0, link: 5 },
+            CrowdEvent::LinkExited { agent: 0, link: 5 },
+            CrowdEvent::Arrived { agent: 0 },
+        ]
+    );
+    assert!(crowd.step(DT, None).unwrap().is_empty());
+    assert_eq!(crowd.agent(0).unwrap().position, held);
+}
+
+#[test]
 fn supplied_links_reject_invalid_replacements_without_interrupting_traversal() {
     let mut crowd = Crowd::new(CrowdSettings::default()).unwrap();
     add(&mut crowd, Vec3::ZERO);

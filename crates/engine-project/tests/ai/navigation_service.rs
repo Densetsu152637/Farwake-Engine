@@ -615,6 +615,42 @@ fn stacked_link_obeys_the_tick_budget_with_and_without_avoidance() {
     }
 }
 
+// The last 1/32 m fits inside the arrival radius, so the walker holds at the exit.
+fn check_upper_floor_hold(path: Value) {
+    let dir = stacked_floors(vec![agent("walker", LOWER, path)], &[]);
+    let mut runtime = start(&dir);
+    for _ in 0..40 {
+        let y = pos(&runtime, "walker")[1];
+        tick(&mut runtime);
+        let p = pos(&runtime, "walker");
+        assert_eq!([p[0], p[2]], [1., 1.]);
+        assert!((0.0..=0.10001).contains(&(p[1] - y)), "{y} -> {p:?}");
+        if count(&runtime, "navigation.arrived") > 0 {
+            assert_eq!(p, UPPER, "at arrival");
+            assert_eq!(count(&runtime, "navigation.link_exited"), 1);
+            tick(&mut runtime);
+            assert_eq!(pos(&runtime, "walker"), UPPER, "holding after arrival");
+            break;
+        }
+    }
+    assert_eq!(count(&runtime, "navigation.link_entered"), 1);
+    assert_eq!(count(&runtime, "navigation.link_exited"), 1);
+    assert_eq!(count(&runtime, "navigation.arrived"), 1);
+}
+
+#[test]
+fn stacked_link_holds_upper_floor_for_a_nearby_goal() {
+    check_upper_floor_hold(go([1.03125, 3., 1.], json!({"speed":1,"avoidance":true})));
+}
+
+#[test]
+fn stacked_link_holds_upper_floor_for_a_shortened_approach() {
+    check_upper_floor_hold(go(
+        [1.5, 3., 1.],
+        json!({"speed":1,"avoidance":true,"stopping_distance":0.46875}),
+    ));
+}
+
 #[test]
 fn stacked_link_at_zero_speed_stays_on_the_lower_floor() {
     let path = go(UPPER, json!({"speed":0,"avoidance":true}));
