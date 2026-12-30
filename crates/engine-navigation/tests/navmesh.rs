@@ -496,6 +496,8 @@ fn link_generation_spends_the_bake_work_budget() {
     // A strip one cell wide has two open sides per cell, each scanned 40 cells over void
     // against 1000 obstacles far from it.
     let mut input = base_input();
+    // This flat strip has no walls. Keep shared-edge clipping identical in both bakes.
+    input.settings.solid_walls = true;
     floor(&mut input, [0., 0., 0.], [200., 0., 0.5]);
     input.obstacles = vec![
         Obstacle {
