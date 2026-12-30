@@ -50,7 +50,7 @@ impl EditorController {
             let revision = document.revision().to_owned();
             let project = document.begin_play(&revision)?;
             if let Err(error) = self.host.start(project) {
-                self.document_mut()?.end_play();
+                self.end_play_session();
                 return Err(error);
             }
             self.session.playing = true;
@@ -110,6 +110,15 @@ impl EditorController {
         )
     }
 
+    // A feature can start refusing edits during host startup. Releasing the
+    // document's play lock must still succeed, including on startup failure.
+    fn end_play_session(&mut self) {
+        self.session = Session::default();
+        if let Some(document) = &mut self.document {
+            document.end_play();
+        }
+    }
+
     /// Ends the play session; does nothing when none is active.
     ///
     /// # Errors
@@ -121,12 +130,7 @@ impl EditorController {
         }
         let result = (|| {
             self.host.stop()?;
-            self.session.playing = false;
-            self.session.runtime_running = false;
-            self.session.reloading = false;
-            if let Some(document) = &mut self.document {
-                document.end_play();
-            }
+            self.end_play_session();
             Ok(())
         })();
         self.finish("Play stopped; runtime state discarded", result)
@@ -172,12 +176,7 @@ impl EditorController {
                 Ok(())
             }
             Ok(PlayStatus::Stopped { success, message }) => {
-                self.session.playing = false;
-                self.session.runtime_running = false;
-                self.session.reloading = false;
-                if let Some(document) = &mut self.document {
-                    document.end_play();
-                }
+                self.end_play_session();
                 if success {
                     self.finish(&format!("Play finished: {message}"), Ok(()))
                 } else {
