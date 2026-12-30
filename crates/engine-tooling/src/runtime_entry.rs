@@ -106,7 +106,14 @@ fn execute(configure: fn(&mut EngineApp) -> engine_core::Result<()>) -> Result<s
         game_location::current_exe_dir().as_deref(),
         Path::is_file,
     )?;
-    let arguments = parse_run(&arguments)?;
+    execute_arguments(&arguments, configure)
+}
+
+fn execute_arguments(
+    arguments: &[std::ffi::OsString],
+    configure: fn(&mut EngineApp) -> engine_core::Result<()>,
+) -> Result<serde_json::Value> {
+    let arguments = parse_run(arguments)?;
     let mut project = Project::load(&arguments.manifest)?;
     validate_actions(&project, &arguments)?;
     if let Some(file) = &arguments.scene_override {
@@ -180,6 +187,9 @@ fn steam_settings(
 ) -> Option<engine_project::SteamManifest> {
     manifest.filter(|_| !editor_generation)
 }
+
+#[cfg(test)]
+mod profile_capture;
 
 #[cfg(test)]
 mod steam_tests {
