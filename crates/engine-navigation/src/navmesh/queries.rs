@@ -3,7 +3,8 @@
 use super::areas::Rules;
 use super::{NavFilter, NavLocation, NavMesh, QuerySettings, valid_point};
 use crate::error::{Error, Result, ensure};
-use glam::Vec2;
+use glam::{DVec2, Vec2};
+use std::cmp::Ordering;
 use std::collections::{BTreeSet, VecDeque};
 
 const SIDES: [[i32; 2]; 4] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -39,6 +40,57 @@ fn splitmix(state: &mut u64) -> u64 {
 /// A fraction in `0..1`.
 fn unit(state: &mut u64) -> f32 {
     (splitmix(state) >> 40) as f32 / (1_u64 << 24) as f32
+}
+
+/// Sign of (corner - start) cross (end - start), using the original f32 coordinates.
+fn exact_orientation(start: DVec2, corner: DVec2, end: DVec2) -> Ordering {
+    // Each product of two widened f32 values fits exactly in f64 (at most 48 bits).
+    // Expanding before subtraction preserves offsets far below the corner's precision.
+    let terms = [
+        start.x * corner.y,
+        -start.y * corner.x,
+        corner.x * end.y,
+        -corner.y * end.x,
+        end.x * start.y,
+        -end.y * start.x,
+    ];
+    let mut expansion = [0.; 6];
+    for (i, mut carry) in terms.into_iter().enumerate() {
+        // TwoSum keeps each addition's exact residual in the lower component.
+        for part in &mut expansion[..i] {
+            let sum = carry + *part;
+            let rounded_part = sum - carry;
+            *part = (carry - (sum - rounded_part)) + (*part - rounded_part);
+            carry = sum;
+        }
+        expansion[i] = carry;
+    }
+    // Non-overlapping components have the sign of the largest nonzero one.
+    expansion
+        .into_iter()
+        .rev()
+        .find(|&part| part != 0.)
+        .map_or(Ordering::Equal, |part| part.total_cmp(&0.))
+}
+
+fn crossing_order(start: DVec2, corner: DVec2, end: DVec2, [tx, tz]: [f64; 2]) -> Ordering {
+    // Two differences and one multiplication per product. A conservative error bound
+    // selects the exact predicate for close values without treating them as ties.
+    const ROUNDING_BOUND: f64 = 8. * f64::EPSILON;
+    let scale = tx.max(tz);
+    if scale == 0. {
+        return Ordering::Equal;
+    }
+    if (tx - tz).abs() > ROUNDING_BOUND * scale {
+        return tx.total_cmp(&tz);
+    }
+    let order = exact_orientation(start, corner, end);
+    // Comparing the X and Z fractions flips the sign if their denominators disagree.
+    if (end.x < start.x) != (end.y < start.y) {
+        order.reverse()
+    } else {
+        order
+    }
 }
 
 impl NavMesh {
@@ -177,13 +229,13 @@ impl NavMesh {
                 let after = (end[axis] - edge) * d.signum();
                 if d == 0. || after <= 0. {
                     // No crossing before the endpoint. Use the fraction 1 / (1 + 0).
-                    return (1., 0.);
+                    return (edge, 1., 0.);
                 }
                 let before = (edge - origin[axis]) * d.signum();
-                (before.max(0.), after)
+                (edge, before.max(0.), after)
             };
-            let (before_x, after_x) = boundary(0);
-            let (before_z, after_z) = boundary(1);
+            let (edge_x, before_x, after_x) = boundary(0);
+            let (edge_z, before_z, after_z) = boundary(1);
             if after_x == 0. && after_z == 0. {
                 return Ok(Some(NavRaycast {
                     hit: false,
@@ -196,7 +248,8 @@ impl NavMesh {
             // Reversing the segment swaps the two products at a shared corner.
             let tx = before_x * after_z;
             let tz = before_z * after_x;
-            let sides = if tx == tz {
+            let order = crossing_order(origin, DVec2::new(edge_x, edge_z), end, [tx, tz]);
+            let sides = if order.is_eq() {
                 if let Some(next) = self.corner_destination(polygon, x_then_z, &rules) {
                     remaining = remaining.checked_sub(2).ok_or(exhausted)?;
                     polygon = next;
@@ -204,14 +257,14 @@ impl NavMesh {
                 }
                 // No route connects. Follow the X-first prefix to report its blocked edge.
                 &x_then_z[..]
-            } else if tx < tz {
+            } else if order.is_lt() {
                 &x_then_z[..1]
             } else {
                 &x_then_z[1..]
             };
             for &side in sides {
                 let Some(next) = self.neighbor(polygon, side, &rules) else {
-                    let t = if tx <= tz {
+                    let t = if order.is_le() {
                         before_x / (before_x + after_x)
                     } else {
                         before_z / (before_z + after_z)
