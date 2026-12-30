@@ -86,11 +86,22 @@ test's `weight`, and summed; the item's score is that sum divided by the total w
 generated item**, so results are deterministic. `select.top_n` (1-16) results are returned,
 `select.min_score` drops weak ones.
 
-`project_to_navmesh` snaps generated points onto the navmesh within `snap_distance` (default
-2) with `NavMesh::nearest`; points that cannot be snapped are rejected. Path and
-reachability tests, and projection, use the template's `navmesh` asset, else the querier's
-`engine.NavigationAgent` navmesh, else its tree agent's `navmesh`; a query that needs one
-and finds none fails with `env_query.navmesh.missing`.
+Projection and path tests use the template's `navmesh` if set. Otherwise they use the
+querier's `engine.NavigationAgent` mesh, falling back to its tree agent's mesh. A query
+that needs a mesh and finds none fails with `env_query.navmesh.missing`.
+
+`project_to_navmesh` first snaps generated points onto the baked mesh within the
+template's `snap_distance` (default 2 metres). Points outside that range are rejected.
+Both projection and path tests respect the querier's area filter.
+
+`reachable` and `path_length` then check a route through the current navigation overlay.
+On the agent's movement mesh, both route endpoints must be within the agent's
+`query.max_distance` of walkable ground, just as for `move_to`. This includes a mesh
+supplied by the tree before movement starts. If an obstacle moves over a goal and the
+nearest open ground is beyond that distance, the goal becomes unreachable. A query
+without a navigation agent or on a different mesh uses the default 2 metres. Path
+search budgets keep their defaults. The query snapshots the mesh, overlay, filter and
+path snap distance at submission, so later changes apply to the next query.
 
 ### Running
 
