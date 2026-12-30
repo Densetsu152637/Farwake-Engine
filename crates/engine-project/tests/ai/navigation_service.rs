@@ -615,6 +615,35 @@ fn stacked_link_obeys_the_tick_budget_with_and_without_avoidance() {
     }
 }
 
+#[test]
+fn stacked_link_short_ticks_use_actual_elapsed_time_for_motion_and_acceleration() {
+    let dt = 0.00005_f32;
+    for avoidance in [false, true] {
+        for acceleration in [None, Some(10.0_f32)] {
+            let mut path = go(UPPER, json!({"speed":1,"avoidance":avoidance}));
+            if let Some(a) = acceleration {
+                path["acceleration"] = json!(a);
+            }
+            let dir = stacked_floors(vec![agent("walker", LOWER, path)], &[]);
+            let mut runtime = start(&dir);
+            for tick in [1., 2.] {
+                let y = pos(&runtime, "walker")[1];
+                runtime.tick(dt, InputSnapshot::default()).unwrap();
+                let p = pos(&runtime, "walker");
+                let travel = (p[0] - LOWER[0]).hypot(p[1] - y).hypot(p[2] - LOWER[2]);
+                let speed = acceleration.map_or(1., |a| a * dt * tick);
+                let expected = speed * dt;
+                assert!(
+                    (travel - expected).abs() <= expected * 1e-5,
+                    "avoidance {avoidance}, acceleration {acceleration:?}, tick {tick}: {travel} m, expected {expected} m"
+                );
+            }
+            assert_eq!(count(&runtime, "navigation.link_exited"), 0);
+            assert_eq!(count(&runtime, "navigation.arrived"), 0);
+        }
+    }
+}
+
 // The last 1/32 m fits inside the arrival radius, so the walker holds at the exit.
 fn check_upper_floor_hold(path: Value) {
     let dir = stacked_floors(vec![agent("walker", LOWER, path)], &[]);

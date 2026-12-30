@@ -409,3 +409,20 @@ fn supplied_links_cannot_snap_the_last_fraction_at_zero_speed() {
     );
     assert_eq!(crowd.agent(id).unwrap().position, Vec3::ZERO);
 }
+
+#[test]
+fn supplied_links_keep_velocity_finite_when_the_tick_reciprocal_overflows() {
+    let mut crowd = Crowd::new(CrowdSettings::default()).unwrap();
+    add(&mut crowd, Vec3::ZERO);
+    crowd
+        .set_path_with_links(0, vec![Vec3::ZERO, Vec3::X], vec![path_link(1, 0, 1)])
+        .unwrap();
+    let dt = f32::from_bits(1);
+    let events = crowd.step(dt, None).unwrap();
+    assert_eq!(events, [CrowdEvent::LinkEntered { agent: 0, link: 1 }]);
+    let view = crowd.agent(0).unwrap();
+    assert_eq!(view.position, Vec3::X * (2. * dt));
+    assert_eq!(view.velocity.to_array(), [2., 0.]);
+    assert!(matches!(crowd.step(0., None), Err(Error::Invalid(_))));
+    assert_eq!(crowd.agent(0), Some(view));
+}
