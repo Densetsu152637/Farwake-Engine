@@ -72,8 +72,21 @@ snaps both endpoints to the nearest mesh location. `find_route` searches polygon
 each) plus enabled links (cost in the same units; with links present the search is Dijkstra). A
 `NavRoute` lists each `RouteLink` with the point indices of entry and exit. Example: two islands
 joined by a cost-3 link, 7 hops before and 9 after, cost 19.0; disabled or removed links give
-`Unreachable`. The crowd follower reports `LinkEntered`/`LinkExited` and moves straight along the
-link at max speed (no avoidance) so gameplay can animate it.
+`Unreachable`. Between `LinkEntered` and `LinkExited`, the crowd follower suspends
+avoidance and moves straight along the link. The speed limit applies to the full 3D
+distance, including vertical climbs. A link that ends at the goal reports `LinkExited`
+before `Arrived`.
+
+When you plan a route yourself, pass its points and links to
+`Crowd::set_path_with_links`. Each link connects consecutive point indices in travel
+order. Links can share an endpoint. Invalid indices, overlapping segments and
+out-of-order links leave the active path intact. Use `Crowd::set_path` for waypoints
+without links. Both methods clear the previous goal and leave replanning to the caller.
+
+Avoiding `engine.NavigationAgent` walkers keep link segments on the initial route and
+after a replan. This includes walks to smart objects. If `stopping_distance` places
+the destination inside a link, the walker stops there and reports `navigation.arrived`
+without reporting `navigation.link_exited`.
 
 ## Authored components
 

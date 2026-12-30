@@ -3,11 +3,22 @@
 use super::orca::{Line, PairConstraint, pair_line, solve};
 use super::spatial::SpatialHash;
 use super::{
-    AgentId, Crowd, CrowdEvent, CrowdStats, FormationAnchor, FormationId, MAX_OBSTACLE_LINES,
-    NavContext, closest_on_segment, nudge, xz,
+    AgentId, Crowd, CrowdAgent, CrowdEvent, CrowdStats, FormationAnchor, FormationId,
+    MAX_OBSTACLE_LINES, NavContext, closest_on_segment, nudge, xz,
 };
 use crate::error::{Error, Result, ensure};
 use glam::{Vec2, Vec3};
+
+/// Hold the final point so an agent pushed away will steer back to it.
+fn hold_destination(a: &mut CrowdAgent, target: Vec3, events: &mut Vec<CrowdEvent>) {
+    a.target = Some(target);
+    a.follower.clear_path();
+    a.links.clear();
+    if !a.arrived {
+        a.arrived = true;
+        events.push(CrowdEvent::Arrived { agent: a.id });
+    }
+}
 
 impl Crowd {
     /// Pops reached waypoints, activates/finishes link traversal. Returns true if on a link.
@@ -16,10 +27,9 @@ impl Crowd {
         let a = &mut self.agents[i];
         loop {
             if a.link_active.is_none()
-                && let Some(k) = a
+                && let Ok(k) = a
                     .links
-                    .iter()
-                    .position(|l| l.exit_index == a.follower.next_index())
+                    .binary_search_by_key(&a.follower.next_index(), |link| link.exit_index)
             {
                 a.link_active = Some(k);
                 events.push(CrowdEvent::LinkEntered {
@@ -39,14 +49,7 @@ impl Crowd {
                 return false;
             }
             if last {
-                // Hold the final point so the agent steers back if pushed away.
-                a.target = Some(t);
-                a.follower.clear_path();
-                a.links.clear();
-                if !a.arrived {
-                    a.arrived = true;
-                    events.push(CrowdEvent::Arrived { agent: a.id });
-                }
+                hold_destination(a, t, events);
                 return false;
             }
             a.follower.skip_waypoint();
@@ -279,7 +282,7 @@ impl Crowd {
         let delta = target - position;
         let d = delta.length();
         let step = a.max_speed * dt;
-        let (next, done) = if d <= step || d <= 1e-6 {
+        let (next, done) = if d <= step {
             (target, true)
         } else {
             (position + delta * (step / d), false)
@@ -293,7 +296,10 @@ impl Crowd {
             });
             a.link_active = None;
             a.follower.skip_waypoint();
-            // Re-evaluates the remaining path (possibly the final point) next advance.
+            if a.follower.arrived() {
+                a.origin = target;
+                hold_destination(a, target, events);
+            }
         }
         Ok(())
     }
