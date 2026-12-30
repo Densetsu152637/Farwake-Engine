@@ -182,6 +182,120 @@ fn projection_snaps_onto_the_walkable_surface() {
     assert_eq!(off.unwrap(), None);
 }
 
+fn unit_cells(cells: &[[f32; 3]]) -> BakeInput {
+    let mut grid = input(&[]);
+    grid.settings.cell_size = 1.;
+    for &[x, height, z] in cells {
+        let first = grid.vertices.len();
+        floor(&mut grid, [x, z], [x + 1., z + 1.]);
+        for vertex in &mut grid.vertices[first..] {
+            vertex[1] = height;
+        }
+    }
+    grid
+}
+
+#[test]
+fn raycast_corner_crosses_either_l_in_both_directions_with_two_expansions() {
+    let a = [0.5, 0., 0.5];
+    let b = [1.5, 0., 1.5];
+    let filter = NavFilter::default();
+    for side in [[0., 0., 1.], [1., 0., 0.]] {
+        let mesh = bake(&unit_cells(&[[0.; 3], side, [1., 0., 1.]])).unwrap();
+        for (start, end) in [(a, b), (b, a)] {
+            let mut limits = query();
+            limits.max_expansions = 2;
+            let ray = mesh.raycast(start, end, limits, &filter).unwrap().unwrap();
+            assert!(!ray.hit, "{start:?} via {side:?}: {ray:?}");
+            assert_eq!(ray.position, end);
+            assert_eq!(ray.fraction, 1.);
+            assert_eq!(ray.normal, [0.; 2]);
+            limits.max_expansions = 1;
+            assert!(matches!(
+                mesh.raycast(start, end, limits, &filter),
+                Err(Error::LimitExceeded("navigation raycast budget exceeded"))
+            ));
+        }
+    }
+}
+
+#[test]
+fn raycast_corner_requires_both_links_even_when_the_first_step_is_walkable() {
+    // The X neighbour is reachable from the start but too low to step up to the diagonal.
+    let mut grid = unit_cells(&[[0.; 3], [1., -0.25, 0.], [0., 0.25, 1.], [1., 0.5, 1.]]);
+    with_area(&mut grid, area(1, 1., false), [0.1, 1.1], [0.9, 1.9]);
+    let mesh = bake(&grid).unwrap();
+    let a = [0.5, 0., 0.5];
+    let b = [1.5, 0.5, 1.5];
+    let filter = NavFilter {
+        exclude: vec![1],
+        ..Default::default()
+    };
+    for (start, end, normal) in [(a, b, [0., -1.]), (b, a, [1., 0.])] {
+        let ray = mesh
+            .raycast(start, end, query(), &NavFilter::default())
+            .unwrap()
+            .unwrap();
+        assert!(!ray.hit, "{ray:?}");
+        assert_eq!(ray.position, end);
+        let blocked = mesh.raycast(start, end, query(), &filter).unwrap().unwrap();
+        assert!(blocked.hit, "{blocked:?}");
+        assert_eq!(blocked.fraction, 0.5);
+        assert_eq!(blocked.normal, normal);
+    }
+}
+
+#[test]
+fn raycast_corner_cannot_enter_an_excluded_diagonal() {
+    let mut grid = input(&[([0., 0.], [2., 2.])]);
+    grid.settings.cell_size = 1.;
+    with_area(&mut grid, area(1, 1., false), [1.1, 1.1], [1.9, 1.9]);
+    let filter = NavFilter {
+        exclude: vec![1],
+        ..Default::default()
+    };
+    let ray = bake(&grid)
+        .unwrap()
+        .raycast([0.5, 0., 0.5], [1.5, 0., 1.5], query(), &filter)
+        .unwrap()
+        .unwrap();
+    assert!(ray.hit);
+    assert_eq!(ray.position, [1., 0., 1.]);
+    assert_eq!(ray.normal, [0., -1.]);
+}
+
+#[test]
+fn raycast_corner_blocks_disconnected_diagonals_in_both_directions() {
+    let mesh = bake(&unit_cells(&[[0.; 3], [1., 0., 1.]])).unwrap();
+    let a = [0.5, 0., 0.5];
+    let b = [1.5, 0., 1.5];
+    for (start, end, normal) in [(a, b, [-1., 0.]), (b, a, [1., 0.])] {
+        let ray = mesh
+            .raycast(start, end, query(), &NavFilter::default())
+            .unwrap()
+            .unwrap();
+        assert!(ray.hit);
+        assert_eq!(ray.position, [1., 0., 1.]);
+        assert_eq!(ray.fraction, 0.5);
+        assert_eq!(ray.normal, normal);
+    }
+}
+
+#[test]
+fn raycast_corner_keeps_nearby_crossings_in_geometric_order() {
+    let mesh = bake(&unit_cells(&[[0.; 3], [0., 0., 1.], [1., 0., 1.]])).unwrap();
+    let cast = |z| {
+        mesh.raycast([0.5, 0., 0.5], [1.5, 0., z], query(), &NavFilter::default())
+            .unwrap()
+            .unwrap()
+    };
+    let wall = cast(1.5 - f32::EPSILON);
+    assert!(wall.hit);
+    assert_eq!(wall.normal, [-1., 0.]);
+    assert_eq!(wall.fraction, 0.5);
+    assert!(!cast(1.5 + f32::EPSILON).hit);
+}
+
 #[test]
 fn raycast_stops_at_the_first_edge() {
     let mesh = bake(&open()).unwrap();
