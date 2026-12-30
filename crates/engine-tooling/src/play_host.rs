@@ -48,7 +48,7 @@ pub struct NativePlayHost {
     accepted: channel::Accepted,
     /// A caller can still be waiting for a reply when the game is replaced.
     last_request: PlayRequestId,
-    /// The channel of the game that ended last, until the next start.
+    /// Keep the last game's inbox until a successor starts or the document changes.
     ended: Option<channel::EditorLink>,
     #[cfg(feature = "lightmap")]
     lightmaps: lightmap::LightmapTask,
@@ -215,6 +215,8 @@ impl NativePlayHost {
         }
         if let Some(mut old) = self.active.take() {
             let teardown = old.stop();
+            // Even a clean teardown can be followed by a failed activation.
+            self.ended = old.take_channel();
             match teardown {
                 Ok(exit) if exit.success && !exit.forced => {}
                 result => {
@@ -229,7 +231,6 @@ impl NativePlayHost {
                             format!("Previous game teardown failed; candidate not started: {error}")
                         }
                     };
-                    self.ended = old.take_channel();
                     return self.stopped(false, message);
                 }
             }
@@ -281,7 +282,6 @@ impl PlayHost for NativePlayHost {
         }
         self.reloading = false;
         self.terminal = None;
-        self.ended = None;
         self.prepare(project);
         Ok(())
     }
