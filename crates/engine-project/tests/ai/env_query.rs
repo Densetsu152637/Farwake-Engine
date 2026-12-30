@@ -261,9 +261,8 @@ fn snap_queries() -> Value {
 }
 
 fn snap_project() -> (tempfile::TempDir, Runtime, Entity) {
-    let mut walker = entity(
-        "walker",
-        [1., 0., 5.],
+    snap_walker(
+        &[("walk", super::navigation_service::move_tree(json!(GOAL)))],
         merged(vec![
             component(
                 "engine.NavigationAgent",
@@ -274,7 +273,14 @@ fn snap_project() -> (tempfile::TempDir, Runtime, Entity) {
                 json!({"graph":"walk","navmesh":"nav"}),
             ),
         ]),
-    );
+    )
+}
+
+fn snap_walker(
+    graphs: &[(&str, Value)],
+    components: Value,
+) -> (tempfile::TempDir, Runtime, Entity) {
+    let mut walker = entity("walker", [1., 0., 5.], components);
     walker["components"]["EventBindings"] = json!({"bindings":[
         {"event":"navigation.repathed","handler":"record"},
         {"event":"navigation.failed","handler":"record"}
@@ -293,7 +299,7 @@ fn snap_project() -> (tempfile::TempDir, Runtime, Entity) {
         ..Default::default()
     };
     let dir = project_on_floor(
-        &[("walk", super::navigation_service::move_tree(json!(GOAL)))],
+        graphs,
         vec![walker, block, snap_queries()],
         &floor(vec![], settings),
         &[("nav", "navigation.json"), ("other", "other.json")],
@@ -339,6 +345,58 @@ fn path_tests_agree_with_move_to_when_a_carve_moves_over_the_goal() {
         "{log:?}"
     );
     assert_eq!(path_results(world), [0, 0]);
+}
+
+#[test]
+fn a_disabled_behavior_tree_does_not_mask_the_state_tree_move_limit() {
+    let state = json!({"version":1,"kind":"state_tree","variables":[],
+        "nodes":[{"id":"root","node_type":"root"},{"id":"walk","node_type":"state","params":{}},
+                 {"id":"move","node_type":"move_to","params":{"target":GOAL}}],
+        "edges":[{"from":{"node":"root","port":"children"},"to":{"node":"walk","port":"parent"}},
+                 {"from":{"node":"walk","port":"tasks"},"to":{"node":"move","port":"owner"}}]});
+    let graphs = [
+        ("st", state),
+        ("bt", super::navigation_service::move_tree(json!(GOAL))),
+    ];
+    for (query, expected, event) in [
+        (json!({}), 1, "navigation.repathed"),
+        (json!({"max_distance":0.1}), 0, "navigation.failed"),
+    ] {
+        let components = merged(vec![
+            component("engine.NavigationAgent", json!({"speed":2,"query":query})),
+            component(
+                "engine.BehaviorTreeAgent",
+                json!({"graph":"bt","enabled":false,"navmesh":"other"}),
+            ),
+            component(
+                "engine.StateTreeAgent",
+                json!({"graph":"st","navmesh":"nav"}),
+            ),
+        ]);
+        let (_dir, mut runtime, walker) = snap_walker(&graphs, components);
+        let block = runtime.entity("block").unwrap();
+        let world = runtime.app_mut().world_mut();
+        let agent = world.get::<simulation::NavigationAgent>(walker).unwrap();
+        assert!(agent.navmesh.is_none() && agent.target.is_none());
+        world.get_mut::<Transform>(block).unwrap().position = GOAL;
+        let counts = ["length", "reach"].map(|name| {
+            run_query(world, walker, name, Some(GOAL))
+                .unwrap()
+                .items
+                .len()
+        });
+        let other = run_query(world, walker, "other", Some([5., 1., 5.])).unwrap();
+
+        tick(&mut runtime, 2);
+        let log = &runtime.app().world().resource::<Log>().0;
+        assert!(
+            log.iter()
+                .any(|(name, data)| name == event && data["target"] == json!(GOAL)),
+            "{log:?}"
+        );
+        assert_eq!(counts, [expected, expected], "{query}");
+        assert_eq!(other.items.len(), 1, "the unrelated mesh keeps its default");
+    }
 }
 
 #[test]
