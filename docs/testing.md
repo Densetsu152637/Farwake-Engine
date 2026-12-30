@@ -10,12 +10,16 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo test --workspace --locked
 cargo test -p engine-core --features trace-export --locked
+cargo test -p engine-desktop --features trace-export --test profile_capture --locked
 cargo deny --locked check
 bash scripts/ci/check-desktop-examples.sh
 ```
 
 Windows, Linux and macOS run the workspace with its default features first.
-The separate trace export run checks the Chrome trace format and size limit.
+The separate core trace export run checks the Chrome trace format and size limit.
+Linux also runs `profile_capture` with trace export enabled. It checks that
+`ENGINE_PROFILE_TRACE` writes update events and startup counters to the requested
+file and that an unwritable destination reports the failing path.
 Each platform also prints the [frame budget measurements](profiling.md) using
 `cargo test --workspace --locked --test frame_gate -- --nocapture --test-threads=1`.
 Only the first run contributes to the workspace test count.
