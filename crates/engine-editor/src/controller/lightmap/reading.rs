@@ -107,6 +107,7 @@ impl EditorController {
         let same = document.adopt(read);
         let mut message = self.lightmaps.notice.take().unwrap_or_default();
         if !same {
+            self.host.discard_play_messages();
             if !message.is_empty() {
                 message.push(' ');
             }

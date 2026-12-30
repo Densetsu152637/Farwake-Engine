@@ -134,6 +134,106 @@ fn receive(host: &mut NativePlayHost) -> (String, u64, Value) {
     }
 }
 
+fn game_with_unread_reply(directory: &Path) -> (NativePlayHost, PlayMessage) {
+    let mut host = NativePlayHost::with_mode(PlayMode::Headless);
+    activate(&mut host, directory);
+    let id = host.send_play_message(PING_KIND, "last".into()).unwrap();
+    assert_eq!(receive(&mut host), (READY_KIND.into(), 0, Value::Null));
+    (host, (PING_KIND.into(), id, "last".into()))
+}
+
+fn plain_candidate(directory: &Path) -> RunningGeneration {
+    RunningGeneration::prepare(artifact(directory), &arguments(), &AtomicBool::new(false)).unwrap()
+}
+
+fn wait_for_stop(host: &mut NativePlayHost) -> (bool, String) {
+    let deadline = Instant::now() + TIMEOUT;
+    loop {
+        if let PlayStatus::Stopped { success, message } = host.poll().unwrap() {
+            return (success, message);
+        }
+        assert!(Instant::now() < deadline, "play did not stop");
+        thread::sleep(Duration::from_millis(5));
+    }
+}
+
+fn project_without_cargo_manifest(directory: &Path) -> Project {
+    let manifest = directory.join("project.json");
+    fs::write(
+        &manifest,
+        r#"{"schema":1,"name":"probe","startup_scene":"main.scene.json","assets":[],"inputActions":{}}"#,
+    )
+    .unwrap();
+    fs::write(
+        directory.join("main.scene.json"),
+        r#"{"schema":1,"scene_id":"scene:main","entities":[]}"#,
+    )
+    .unwrap();
+    Project::load(manifest).unwrap()
+}
+
+#[test]
+fn failed_fresh_play_keeps_the_stopped_games_reply() {
+    let temp = tempfile::tempdir().unwrap();
+    let (mut host, reply) = game_with_unread_reply(temp.path());
+    host.stop().unwrap();
+    host.start(project_without_cargo_manifest(temp.path()))
+        .unwrap();
+    let (success, message) = wait_for_stop(&mut host);
+    assert!(
+        !success && message.contains("project.asset.missing"),
+        "{message}"
+    );
+    assert_eq!(host.receive_play_message().unwrap(), Some(reply));
+    assert_eq!(host.receive_play_message().unwrap(), None);
+}
+
+#[test]
+fn cancelling_fresh_play_keeps_the_exited_games_event() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut host = NativePlayHost::with_mode(PlayMode::Headless);
+    activate(&mut host, temp.path());
+    host.send_play_message(PING_KIND, "exit".into()).unwrap();
+    let (success, message) = wait_for_stop(&mut host);
+    assert!(success, "{message}");
+    host.start(project_without_cargo_manifest(temp.path()))
+        .unwrap();
+    host.stop().unwrap();
+    assert_eq!(
+        host.receive_play_message().unwrap(),
+        Some((READY_KIND.into(), 0, Value::Null))
+    );
+    assert_eq!(host.receive_play_message().unwrap(), None);
+}
+
+#[test]
+fn failed_activation_keeps_the_previous_games_final_reply() {
+    let temp = tempfile::tempdir().unwrap();
+    let (mut host, reply) = game_with_unread_reply(temp.path());
+    let mut candidate = plain_candidate(temp.path());
+    // Hold the child at the barrier through the liveness check and teardown.
+    let start_pipe = candidate.take_start_pipe_for_test().unwrap();
+    assert!(matches!(
+        host.activate(candidate),
+        PlayStatus::Stopped { success: false, message } if message.contains("activation failed")
+    ));
+    drop(start_pipe);
+    assert_eq!(host.receive_play_message().unwrap(), Some(reply));
+    assert_eq!(host.receive_play_message().unwrap(), None);
+}
+
+#[test]
+fn successful_activation_discards_unread_replies_even_without_a_new_channel() {
+    let temp = tempfile::tempdir().unwrap();
+    let (mut host, _) = game_with_unread_reply(temp.path());
+    host.stop().unwrap();
+    // A plain successor has no active channel to mask the previous inbox.
+    let candidate = plain_candidate(temp.path());
+    assert_eq!(host.activate(candidate), PlayStatus::Running);
+    assert_eq!(host.receive_play_message().unwrap(), None);
+    host.stop().unwrap();
+}
+
 #[test]
 fn browser_and_editor_keep_their_own_input_pipe_after_startup() {
     let temp = tempfile::tempdir().unwrap();
