@@ -1,6 +1,7 @@
 //! Loading `tileset` and `tilemap` project assets (shared by the runtime and MCP tools).
 use crate::{Error, Project, Result};
 use engine_tilemap::{Tilemap, Tileset};
+use std::path::Path;
 
 const MAX_ASSET_BYTES: u64 = 16 * 1024 * 1024;
 
@@ -52,10 +53,19 @@ pub fn texture_size(project: &Project, texture: &str) -> Result<[u32; 2]> {
 pub fn load_tilemap(project: &Project, id: &str, tileset: &Tileset) -> Result<Tilemap> {
     let asset = project.require_asset(id, "tilemap")?;
     let path = crate::confined_file(&project.root, &asset.path)?;
+    load_tilemap_file(&path, Some(tileset))
+}
+
+/// Reads a confined map file. Project validation checks the map on its own,
+/// and each entity using the map supplies its tileset for rule resolution.
+///
+/// # Errors
+/// The bounded read and tilemap validation errors.
+pub(crate) fn load_tilemap_file(path: &Path, tileset: Option<&Tileset>) -> Result<Tilemap> {
     engine_core::EngineApp::timed_load(
         "tilemap",
-        &path,
-        || crate::schema::read_bounded(&path, MAX_ASSET_BYTES),
-        |bytes| Tilemap::from_json(&bytes, Some(tileset)).map_err(mapped),
+        path,
+        || crate::schema::read_bounded(path, MAX_ASSET_BYTES),
+        |bytes| Tilemap::from_json(&bytes, tileset).map_err(mapped),
     )
 }
