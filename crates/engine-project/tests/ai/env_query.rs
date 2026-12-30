@@ -402,6 +402,54 @@ fn a_disabled_behavior_tree_does_not_mask_the_state_tree_move_limit() {
 }
 
 #[test]
+fn an_explicit_query_can_use_either_enabled_tree_before_movement() {
+    let idle = json!({"version":1,"kind":"behavior_tree",
+        "nodes":[{"id":"root","node_type":"root"},{"id":"wait","node_type":"wait","params":{"seconds":100.0}}],
+        "edges":[{"from":{"node":"root","port":"child"},"to":{"node":"wait","port":"parent"}}]});
+    let mut seek = seek_graph();
+    seek["variables"][0]["default"] = json!(GOAL);
+    seek["nodes"][2]["params"]["params"]["query"] = json!("length");
+    let components = merged(vec![
+        component(
+            "engine.NavigationAgent",
+            json!({"query":{"max_distance":0.1}}),
+        ),
+        component(
+            "engine.BehaviorTreeAgent",
+            json!({"graph":"idle","navmesh":"other"}),
+        ),
+        component(
+            "engine.StateTreeAgent",
+            json!({"graph":"seek","navmesh":"nav"}),
+        ),
+    ]);
+    let (_dir, mut runtime, walker) = snap_walker(&[("idle", idle), ("seek", seek)], components);
+    let block = runtime.entity("block").unwrap();
+    let world = runtime.app_mut().world_mut();
+    world.get_mut::<Transform>(block).unwrap().position = GOAL;
+    // Only nav has the carve. With no explicit mesh the behavior tree wins.
+    let implicit = run_query(world, walker, "reach", Some(GOAL)).unwrap();
+    assert_eq!(implicit.items.len(), 1);
+    let raised = run_query(world, walker, "other", Some([5., 1., 5.])).unwrap();
+    assert!(raised.items.is_empty());
+
+    // The state tree explicitly asks for a path on nav, and must reject the carve.
+    tick(&mut runtime, 3);
+    let trees = serde_json::to_value(runtime.try_snapshot().unwrap().state_trees).unwrap();
+    assert_eq!(trees["agents"][0]["active_path"], json!(["stuck"]));
+
+    // Once the agent has a movement mesh, it takes precedence over either tree.
+    let world = runtime.app_mut().world_mut();
+    let mut agent = world
+        .get_mut::<simulation::NavigationAgent>(walker)
+        .unwrap();
+    agent.navmesh = Some("other".to_owned());
+    agent.target = Some(GOAL);
+    let unrelated = run_query(world, walker, "length", Some(GOAL)).unwrap();
+    assert_eq!(unrelated.items.len(), 1);
+}
+
+#[test]
 fn path_snap_is_local_to_the_movement_mesh_and_independent_of_projection() {
     let (_dir, mut runtime, walker) = snap_project();
     let observer = runtime.entity("ai").unwrap();
