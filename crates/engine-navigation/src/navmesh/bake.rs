@@ -223,15 +223,22 @@ pub fn bake(input: &BakeInput) -> Result<NavMesh> {
 
 /// Whether the box `min`..`max` touches the floor of `plane` in the cell `square`.
 fn touches(plane: [f32; 3], square: &[Vec2; 4], min: [f32; 3], max: [f32; 3]) -> bool {
-    let heights = square.map(|p| height(plane, p));
+    let start = square[0].max(Vec2::new(min[0], min[2]));
+    let end = square[2].min(Vec2::new(max[0], max[2]));
+    if start.x >= end.x || start.y >= end.y {
+        return false;
+    }
+    // The extrema of a sloped floor occur at corners of the overlap rectangle.
+    let heights = [
+        start,
+        Vec2::new(end.x, start.y),
+        end,
+        Vec2::new(start.x, end.y),
+    ]
+    .map(|p| height(plane, p));
     let low = heights.iter().copied().fold(f32::INFINITY, f32::min);
     let high = heights.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-    min[0] < square[2].x
-        && max[0] > square[0].x
-        && min[2] < square[2].y
-        && max[2] > square[0].y
-        && min[1] <= high + 0.0001
-        && max[1] >= low - 0.0001
+    min[1] <= high + 0.0001 && max[1] >= low - 0.0001
 }
 fn excluded(plane: [f32; 3], square: &[Vec2; 4], settings: &BakeSettings) -> bool {
     settings
@@ -315,21 +322,11 @@ fn rasterize_walls(input: &BakeInput, work: &mut usize) -> Result<Walls> {
 
 /// The area of the floor of `plane` in the cell `square`: the last volume that touches it.
 fn area_of(plane: [f32; 3], square: &[Vec2; 4], settings: &BakeSettings) -> u8 {
-    let heights = square.map(|p| height(plane, p));
-    let low = heights.iter().copied().fold(f32::INFINITY, f32::min);
-    let high = heights.iter().copied().fold(f32::NEG_INFINITY, f32::max);
     settings
         .area_volumes
         .iter()
         .rev()
-        .find(|v| {
-            v.min[0] < square[2].x
-                && v.max[0] > square[0].x
-                && v.min[2] < square[2].y
-                && v.max[2] > square[0].y
-                && v.min[1] <= high + 0.0001
-                && v.max[1] >= low - 0.0001
-        })
+        .find(|v| touches(plane, square, v.min, v.max))
         .map_or(DEFAULT_AREA, |v| v.area)
 }
 
@@ -568,13 +565,22 @@ fn rasterize(input: &BakeInput, work: &mut usize) -> Result<BTreeMap<[i32; 2], V
         if normal.y.abs() <= 1e-8 {
             continue;
         }
-        let walkable = normal.y.abs() / normal.length() + 1e-6
-            >= input.settings.max_slope_degrees.to_radians().cos();
-        let plane = [
-            -normal.x / normal.y,
-            -normal.z / normal.y,
-            normal.dot(vertices[0]) / normal.y,
-        ];
+        // Keep downward fragments in the clearance pass even when only their
+        // upward-facing counterparts can supply floors.
+        let walkable = (!input.settings.downward_faces_block_only || normal.y > 0.)
+            && normal.y.abs() / normal.length() + 1e-6
+                >= input.settings.max_slope_degrees.to_radians().cos();
+        // Multiplying a flat surface's Y by the triangle area and dividing it
+        // back out can round an exact headroom fit down by one float step.
+        let plane = if normal.x == 0. && normal.z == 0. {
+            [0., 0., vertices[0].y]
+        } else {
+            [
+                -normal.x / normal.y,
+                -normal.z / normal.y,
+                normal.dot(vertices[0]) / normal.y,
+            ]
+        };
         let mut footprint = vertices
             .map(|v| DVec2::new(f64::from(v.x), f64::from(v.z)))
             .to_vec();

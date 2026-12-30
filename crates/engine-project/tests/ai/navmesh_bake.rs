@@ -341,6 +341,7 @@ fn authored_triangle_documents_bake_identically() {
         "area_volumes",
         "exclude_volumes",
         "solid_walls",
+        "downward_faces_block_only",
         "links",
     ] {
         assert!(!text.contains(added), "{added}");

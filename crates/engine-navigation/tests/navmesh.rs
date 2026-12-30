@@ -169,6 +169,32 @@ fn sloped_area_volumes_only_override_at_floor_contact() {
 }
 
 #[test]
+fn diagonal_ramp_contact_uses_all_four_corners_of_the_overlap() {
+    let mut input = ramp_cell();
+    // On y = (x - z) / 2, the overlap spans -0.25 to 0.25. Both corners on
+    // the main diagonal have y = 0, while the whole cell spans -0.5 to 0.5.
+    for vertex in &mut input.vertices {
+        vertex[1] -= vertex[2] * 0.5;
+    }
+    for (bottom, top, remaining) in [
+        (-0.4, -0.3, 1),
+        (-0.3, -0.25, 0),
+        (0.25, 0.3, 0),
+        (0.3, 0.4, 1),
+    ] {
+        input.settings.exclude_volumes = vec![Obstacle {
+            min: [0.25, bottom, 0.25],
+            max: [0.75, top, 0.75],
+        }];
+        assert_eq!(
+            bake(&input).unwrap().polygon_count(),
+            remaining,
+            "y={bottom}"
+        );
+    }
+}
+
+#[test]
 fn layered_floors_headroom_steps_and_slopes() {
     let mut input = base_input();
     floor(&mut input, [0., 0., 0.], [4., 0., 4.]);

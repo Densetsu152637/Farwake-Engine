@@ -50,6 +50,10 @@ pub struct BakeSettings {
     /// stand on, and overlapping floors are merged instead of rejected.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub solid_walls: bool,
+    /// Downward-facing triangles limit headroom but never supply a floor. Scene bakes
+    /// enable this for outward-wound solids. Authored floors default to two-sided.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub downward_faces_block_only: bool,
     /// Generate jump and drop links; none when absent.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub links: Option<LinkGeneration>,
@@ -66,6 +70,7 @@ impl Default for BakeSettings {
             area_volumes: Vec::new(),
             exclude_volumes: Vec::new(),
             solid_walls: false,
+            downward_faces_block_only: false,
             links: None,
         }
     }
@@ -80,7 +85,8 @@ pub struct Obstacle {
     pub max: [f32; 3],
 }
 /// Explicit walkable surfaces, plus solid boxes (including ceiling/headroom blockers).
-/// Winding does not matter. No overlapping floors within a layer are permitted.
+/// Winding only matters when [`BakeSettings::downward_faces_block_only`] is set.
+/// Overlapping floors within a layer require [`BakeSettings::solid_walls`].
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BakeInput {

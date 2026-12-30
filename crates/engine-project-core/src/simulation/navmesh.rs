@@ -104,19 +104,20 @@ fn capacity() -> crate::Error {
 struct Soup {
     vertices: Vec<[f32; 3]>,
     triangles: Vec<[u32; 3]>,
-    /// Upward faces needed by the slope limit; a face below this `y` of its normal is a
-    /// floor seen from underneath.
-    underside: f32,
+}
+enum Surface {
+    Solid,
+    TwoSided,
 }
 impl Soup {
-    /// Adds triangles under `to_world`. With `solid`, they wind outwards and undersides are
-    /// left out.
+    /// Wind solids outwards and two-sided surfaces upwards. The bake can then use
+    /// downward faces for clearance without making them walkable.
     fn add(
         &mut self,
         to_world: Mat4,
         points: &[[f32; 3]],
         indices: impl IntoIterator<Item = [u32; 3]>,
-        solid: bool,
+        surface: Surface,
     ) -> Result<()> {
         if self.vertices.len() + points.len() > MAX_VERTICES {
             return Err(capacity());
@@ -128,7 +129,7 @@ impl Soup {
             .collect();
         // A mirroring transform turns the winding inside out.
         let mirrored = to_world.determinant() < 0.;
-        for t in indices {
+        for mut t in indices {
             let Some([a, b, c]) = t
                 .iter()
                 .map(|&i| world.get(i as usize).copied())
@@ -137,11 +138,16 @@ impl Soup {
             else {
                 return Err(invalid("Navigation geometry has an invalid triangle index"));
             };
-            let normal = (b - a).cross(c - a) * if mirrored { -1. } else { 1. };
-            if normal.length_squared() <= 1e-10
-                || (solid && normal.normalize().y <= -self.underside)
-            {
+            let normal = (b - a).cross(c - a);
+            if normal.length_squared() <= 1e-10 {
                 continue;
+            }
+            let reverse = match surface {
+                Surface::Solid => mirrored,
+                Surface::TwoSided => normal.y < 0.,
+            };
+            if reverse {
+                t.swap(1, 2);
             }
             if self.triangles.len() >= MAX_TRIANGLES {
                 return Err(capacity());
@@ -263,7 +269,7 @@ fn add_convex(soup: &mut Soup, to_world: Mat4, c: &Convex<'_>) -> Result<()> {
             return Err(invalid("A compound part must be a convex shape"));
         }
     };
-    soup.add(to_world, &points, triangles, true)
+    soup.add(to_world, &points, triangles, Surface::Solid)
 }
 fn add_heightfield(soup: &mut Soup, to_world: Mat4, body: &PhysicsBody3D) -> Result<()> {
     let (rows, columns) = (body.heightfield_rows, body.heightfield_columns);
@@ -302,7 +308,7 @@ fn add_heightfield(soup: &mut Soup, to_world: Mat4, body: &PhysicsBody3D) -> Res
             let (b, c) = (a + 1, a + columns);
             [[a, c, b], [b, c, c + 1]]
         });
-    soup.add(to_world, &points, triangles, false)
+    soup.add(to_world, &points, triangles, Surface::TwoSided)
 }
 fn add_body(soup: &mut Soup, to_world: Mat4, body: &PhysicsBody3D) -> Result<()> {
     match body.shape {
@@ -310,7 +316,7 @@ fn add_body(soup: &mut Soup, to_world: Mat4, body: &PhysicsBody3D) -> Result<()>
             to_world,
             &body.vertices,
             body.indices.iter().copied(),
-            false,
+            Surface::TwoSided,
         ),
         Shape::HeightField => add_heightfield(soup, to_world, body),
         Shape::Compound => {
@@ -399,8 +405,8 @@ fn moves(entities: &BTreeMap<&str, &SceneEntity>, entity: &SceneEntity) -> Resul
 /// Collects the static geometry of the startup scene into a navigation document: the
 /// colliders of `fixed` 3D bodies (sensors are ignored), and the meshes of `MeshRenderer`s
 /// without a body. Moving entities (other bodies, agents, obstacles) and their children are
-/// left out. The
-/// document is baked with `solid_walls`, so walls need no authored obstacle.
+/// left out. The document uses `solid_walls` for steep sides and `downward_faces_block_only`
+/// so solid undersides limit headroom. Meshes, trimeshes and heightfields remain two-sided.
 ///
 /// # Errors
 /// `navigation.capacity` when the geometry or `obstacles` exceed the bake input limits,
@@ -414,10 +420,8 @@ pub fn navigation_from_scene(
         return Err(capacity());
     }
     settings.solid_walls = true;
-    let mut soup = Soup {
-        underside: settings.max_slope_degrees.to_radians().cos(),
-        ..Default::default()
-    };
+    settings.downward_faces_block_only = true;
+    let mut soup = Soup::default();
     let scene = &project.scene;
     let entities: BTreeMap<&str, &SceneEntity> =
         scene.entities.iter().map(|e| (e.id.as_str(), e)).collect();
@@ -436,7 +440,7 @@ pub fn navigation_from_scene(
             let points: Vec<[f32; 3]> = mesh.vertices.iter().map(|v| v.position).collect();
             let triangles = mesh.indices.as_chunks::<3>().0.iter().copied();
             let to_world = world_matrix(&entities, entity)?;
-            soup.add(to_world, &points, triangles, false)?;
+            soup.add(to_world, &points, triangles, Surface::TwoSided)?;
         }
     }
     let document = NavMeshDocument {
