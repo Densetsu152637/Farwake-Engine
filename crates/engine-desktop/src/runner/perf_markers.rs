@@ -2,8 +2,9 @@
 //! are never read for it (see `docs/profiling.md`).
 use super::timing::{FRAME_TIMING_ENV_VAR, FrameTiming};
 use crate::{DeviceFeatureRequest, GpuRequirements, present_timing::gpu_timer_features};
-use anyhow::{Context, Result};
-use engine_core::EngineApp;
+use anyhow::{Result, ensure};
+use engine_core::{EngineApp, HostOutput, PreparedCapture};
+use engine_project::Runtime;
 use std::{ffi::OsString, path::PathBuf};
 
 /// Environment variable naming the CSV file of a run: one row per tick.
@@ -12,6 +13,80 @@ const CSV_ENV_VAR: &str = "ENGINE_PROFILE_CSV";
 /// `trace-export` feature of `engine-core`.
 const TRACE_ENV_VAR: &str = "ENGINE_PROFILE_TRACE";
 
+/// The runtime carries the checked window report to the runner. Even an empty
+/// report means the environment was already processed before loading.
+#[derive(bevy_ecs::prelude::Resource)]
+struct StartupTiming {
+    headless: bool,
+    timing: FrameTiming,
+}
+
+fn environment(headless: bool) -> impl Fn(&str) -> Option<OsString> {
+    move |name| {
+        if headless && name == FRAME_TIMING_ENV_VAR {
+            None
+        } else {
+            std::env::var_os(name)
+        }
+    }
+}
+
+fn destinations(variable: impl Fn(&str) -> Option<OsString>) -> [Option<PathBuf>; 3] {
+    [CSV_ENV_VAR, TRACE_ENV_VAR, FRAME_TIMING_ENV_VAR].map(|name| {
+        variable(name)
+            .filter(|value| !value.to_string_lossy().trim().is_empty())
+            .map(PathBuf::from)
+    })
+}
+
+fn capture_error(error: engine_core::Error) -> anyhow::Error {
+    anyhow::anyhow!("{error:#}").context(format!(
+        "starting the {CSV_ENV_VAR}, {TRACE_ENV_VAR} and {FRAME_TIMING_ENV_VAR} capture"
+    ))
+}
+
+fn frame_timing(path: Option<PathBuf>, file: Option<HostOutput>) -> FrameTiming {
+    path.zip(file)
+        .map_or_else(FrameTiming::default, |(path, file)| {
+            FrameTiming::to_file(path, file)
+        })
+}
+
+/// Opens the environment's capture outputs before `load` reads the project.
+/// Return a fresh runtime from `load`, then configure it and pass it to
+/// [`crate::run`] or its variants with the same `headless` setting. The runner
+/// reuses these outputs, including a windowed frame report.
+///
+/// # Errors
+///
+/// Returns feature, file opening and alias errors before calling `load`.
+/// Also propagates errors from `load` and [`PreparedCapture::attach`].
+pub fn load_with_capture(
+    headless: bool,
+    load: impl FnOnce() -> Result<Runtime>,
+) -> Result<Runtime> {
+    let [csv, trace, timing] = destinations(environment(headless));
+    let capture = PreparedCapture::new(csv.as_deref(), trace.as_deref(), timing.as_deref())
+        .map_err(capture_error)?;
+    let mut runtime = load()?;
+    let app = runtime.app_mut();
+    let file = capture.attach(app).map_err(capture_error)?;
+    app.world_mut().insert_resource(StartupTiming {
+        headless,
+        timing: frame_timing(timing, file),
+    });
+    Ok(runtime)
+}
+
+fn request_gpu_time(app: &mut EngineApp) -> Result<()> {
+    app.world_mut()
+        .get_resource_or_insert_with(GpuRequirements::default)
+        .request(
+            DeviceFeatureRequest::new("engine-desktop frame capture").prefer(gpu_timer_features()),
+        )?;
+    Ok(())
+}
+
 /// Start the capture the environment asks for; unset or blank variables ask for none.
 ///
 /// # Errors
@@ -19,51 +94,32 @@ const TRACE_ENV_VAR: &str = "ENGINE_PROFILE_TRACE";
 /// Returns an error if a named file cannot be created, or a trace is asked from a
 /// build without the feature.
 pub(super) fn attach(app: &mut EngineApp, headless: bool) -> Result<FrameTiming> {
-    attach_from(app, |name| {
-        if headless && name == FRAME_TIMING_ENV_VAR {
-            None
-        } else {
-            std::env::var_os(name)
+    if let Some(startup) = app.world_mut().remove_resource::<StartupTiming>() {
+        ensure!(headless == startup.headless, "capture and run modes differ");
+        if !startup.timing.is_on() && app.markers().capturing_gpu_time() {
+            request_gpu_time(app)?;
         }
-    })
+        return Ok(startup.timing);
+    }
+    attach_from(app, environment(headless))
 }
 
 pub(super) fn attach_from(
     app: &mut EngineApp,
     variable: impl Fn(&str) -> Option<OsString>,
 ) -> Result<FrameTiming> {
-    let path = |name| {
-        variable(name)
-            .filter(|value| !value.to_string_lossy().trim().is_empty())
-            .map(PathBuf::from)
-    };
-    let (csv, trace) = (path(CSV_ENV_VAR), path(TRACE_ENV_VAR));
-    let timing = path(FRAME_TIMING_ENV_VAR);
+    let [csv, trace, timing] = destinations(variable);
     // The CSV has a GPU time column, so ask for it without `ENGINE_FRAME_TIMING`. An
     // adapter without timestamp queries still runs, with an empty column.
     if timing.is_none()
         && (csv.is_some() || (trace.is_none() && app.markers().capturing_gpu_time()))
     {
-        app.world_mut()
-            .get_resource_or_insert_with(GpuRequirements::default)
-            .request(
-                DeviceFeatureRequest::new("engine-desktop frame capture")
-                    .prefer(gpu_timer_features()),
-            )?;
+        request_gpu_time(app)?;
     }
     let file = app
         .start_capture_with_host_output(csv.as_deref(), trace.as_deref(), timing.as_deref())
-        .map_err(|error| anyhow::anyhow!("{error:#}"))
-        .with_context(|| {
-            format!(
-                "starting the {CSV_ENV_VAR}, {TRACE_ENV_VAR} and {FRAME_TIMING_ENV_VAR} capture"
-            )
-        })?;
-    Ok(timing
-        .zip(file)
-        .map_or_else(FrameTiming::default, |(path, file)| {
-            FrameTiming::to_file(path, file)
-        }))
+        .map_err(capture_error)?;
+    Ok(frame_timing(timing, file))
 }
 
 #[cfg(test)]

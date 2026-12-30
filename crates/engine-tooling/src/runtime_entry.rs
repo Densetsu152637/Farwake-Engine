@@ -106,14 +106,28 @@ fn execute(configure: fn(&mut EngineApp) -> engine_core::Result<()>) -> Result<s
         game_location::current_exe_dir().as_deref(),
         Path::is_file,
     )?;
-    let arguments = parse_run(&arguments)?;
-    let mut project = Project::load(&arguments.manifest)?;
-    validate_actions(&project, &arguments)?;
-    if let Some(file) = &arguments.scene_override {
-        apply_scene_override(&mut project, file)?;
-    }
-    let steam = steam_settings(project.steam.clone(), editor_generation());
-    let mut runtime = Runtime::new(project)?;
+    execute_arguments(&arguments, configure)
+}
+
+fn execute_arguments(
+    arguments: &[std::ffi::OsString],
+    configure: fn(&mut EngineApp) -> engine_core::Result<()>,
+) -> Result<serde_json::Value> {
+    let arguments = parse_run(arguments)?;
+    let load = || -> Result<Runtime> {
+        let mut project = Project::load(&arguments.manifest)?;
+        validate_actions(&project, &arguments)?;
+        if let Some(file) = &arguments.scene_override {
+            apply_scene_override(&mut project, file)?;
+        }
+        Ok(Runtime::new(project)?)
+    };
+    let mut runtime = if arguments.screenshot.is_some() {
+        load()?
+    } else {
+        engine_desktop::load_with_capture(arguments.headless, load)?
+    };
+    let steam = steam_settings(runtime.project().steam.clone(), editor_generation());
     configure(runtime.app_mut()).map_err(into_anyhow)?;
     let monitor = StopMonitor::new();
     if let Some(path) = arguments.screenshot.clone() {
@@ -180,6 +194,9 @@ fn steam_settings(
 ) -> Option<engine_project::SteamManifest> {
     manifest.filter(|_| !editor_generation)
 }
+
+#[cfg(test)]
+mod profile_capture;
 
 #[cfg(test)]
 mod steam_tests {

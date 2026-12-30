@@ -21,6 +21,14 @@ mod trace;
 /// Size cap of each written file, the CSV and the trace: 64 MiB.
 pub const CAPTURE_SIZE_CAP: u64 = 64 * 1024 * 1024;
 
+/// Capture files opened before an app exists, with load timing held for the
+/// whole startup interval. Dropping this value releases the files and timing.
+#[must_use]
+pub struct PreparedCapture {
+    outputs: [Option<outputs::Output>; 3],
+    loads: Option<CaptureLoads>,
+}
+
 /// The open outputs of one capture.
 pub(super) struct Capture {
     csv: Option<Csv>,
@@ -89,32 +97,10 @@ impl EngineApp {
         if csv.is_none() && trace.is_none() {
             return self.host_outputs.host_only(host, self.capture.as_deref());
         }
-        if trace.is_some() && !cfg!(feature = "trace-export") {
-            return Err(Error::new(
-                ErrorKind::InvalidInput,
-                "trace export needs the trace-export feature of engine-core",
-            ));
-        }
+        check_trace_support(trace)?;
         self.finish_capture()?;
-        let [csv, trace, host] = self.host_outputs.open([csv, trace, host])?;
-        let csv = csv.map(|(path, file)| Csv {
-            writer: BufWriter::new(file),
-            path,
-            written: 0,
-            columns: None,
-            last_row: None,
-            rows_omitted: 0,
-            error: None,
-        });
-        self.markers.begin_capture(csv.is_some(), trace.is_some());
-        self.capture = Some(Box::new(Capture {
-            csv,
-            trace,
-            cap,
-            recording: Some(self.markers.clone()),
-            _loads: CaptureLoads::start(),
-        }));
-        Ok(host.map(|output| self.host_outputs.register(output)))
+        let prepared = PreparedCapture::open(&mut self.host_outputs, [csv, trace, host])?;
+        prepared.install(self, cap)
     }
 
     /// Flushes the CSV, writes the trace and closes both. Does nothing without a
@@ -134,6 +120,81 @@ impl EngineApp {
         {
             csv.frame(&self.markers, tick, cpu, capture.cap);
         }
+    }
+}
+
+fn check_trace_support(trace: Option<&Path>) -> Result<()> {
+    if trace.is_some() && !cfg!(feature = "trace-export") {
+        return Err(Error::new(
+            ErrorKind::InvalidInput,
+            "trace export needs the trace-export feature of engine-core",
+        ));
+    }
+    Ok(())
+}
+
+impl PreparedCapture {
+    /// Opens and checks the outputs together, then starts timing loads if the
+    /// CSV or trace is requested. A host report alone does not enable timing.
+    /// New files may be created, but existing files are truncated only on attachment.
+    ///
+    /// # Errors
+    ///
+    /// Returns the destination and feature errors of
+    /// [`EngineApp::start_capture_with_host_output`].
+    pub fn new(csv: Option<&Path>, trace: Option<&Path>, host: Option<&Path>) -> Result<Self> {
+        check_trace_support(trace)?;
+        Self::open(&mut HostOutputs::default(), [csv, trace, host])
+    }
+
+    fn open(live: &mut HostOutputs, paths: [Option<&Path>; 3]) -> Result<Self> {
+        let outputs = live.open(paths)?;
+        let [csv, trace, _] = &outputs;
+        let loads = (csv.is_some() || trace.is_some()).then(CaptureLoads::start);
+        Ok(Self { outputs, loads })
+    }
+
+    /// Moves these files and the load timing request onto the new app without
+    /// reopening any paths. Returns the host writer, if requested.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ErrorKind::InvalidState`] if the app already has live outputs,
+    /// or [`ErrorKind::InvalidInput`] if a file cannot be truncated.
+    /// Use [`EngineApp::start_capture_with_host_output`] for replacements.
+    pub fn attach(self, app: &mut EngineApp) -> Result<Option<HostOutput>> {
+        if app.capture.is_some() || !app.host_outputs.live().is_empty() {
+            return Err(Error::new(
+                ErrorKind::InvalidState,
+                "startup capture needs an app without live outputs",
+            ));
+        }
+        self.install(app, CAPTURE_SIZE_CAP)
+    }
+
+    fn install(self, app: &mut EngineApp, cap: u64) -> Result<Option<HostOutput>> {
+        outputs::truncate(&self.outputs)?;
+        let [csv, trace, host] = self.outputs;
+        if let Some(loads) = self.loads {
+            let csv = csv.map(|(path, file)| Csv {
+                writer: BufWriter::new(file),
+                path,
+                written: 0,
+                columns: None,
+                last_row: None,
+                rows_omitted: 0,
+                error: None,
+            });
+            app.markers.begin_capture(csv.is_some(), trace.is_some());
+            app.capture = Some(Box::new(Capture {
+                csv,
+                trace,
+                cap,
+                recording: Some(app.markers.clone()),
+                _loads: loads,
+            }));
+        }
+        Ok(host.map(|output| app.host_outputs.register(output)))
     }
 }
 

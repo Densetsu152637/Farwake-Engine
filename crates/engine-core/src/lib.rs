@@ -35,7 +35,7 @@ pub use error::{Chain, Context, Error, ErrorKind, IntoStdError, StdErrorAdapter}
 pub use app::{
     AppState, CAPTURE_SIZE_CAP, EngineApp, GpuFrame, HostOutput, LoadTiming, MAX_COUNTERS,
     MAX_LOAD_TIMINGS, MAX_MARKER_EVENTS, MarkerCapture, MarkerEvent, MarkerKind, MarkerScope,
-    Markers, RenderJob, RuntimeControl, Stage, Time,
+    Markers, PreparedCapture, RenderJob, RuntimeControl, Stage, Time,
 };
 pub use profile::{
     CallbackTiming, CallbackTimings, FrameProfile, MAX_PROFILE_CAPACITY, ProfileSnapshot,

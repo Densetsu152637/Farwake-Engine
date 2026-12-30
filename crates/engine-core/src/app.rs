@@ -3,7 +3,7 @@ mod loads;
 mod markers;
 mod tick;
 
-pub use capture::{CAPTURE_SIZE_CAP, HostOutput};
+pub use capture::{CAPTURE_SIZE_CAP, HostOutput, PreparedCapture};
 pub use loads::{LoadTiming, MAX_LOAD_TIMINGS};
 pub use markers::{
     GpuFrame, MAX_COUNTERS, MAX_MARKER_EVENTS, MarkerCapture, MarkerEvent, MarkerKind, MarkerScope,

@@ -6,7 +6,7 @@ use std::{
     sync::{Arc, Weak},
 };
 
-type Output = (PathBuf, File);
+pub(super) type Output = (PathBuf, File);
 
 /// An open host report returned by [`crate::EngineApp::start_capture_with_host_output`].
 /// While this writer is alive, that app rejects capture paths identifying its
@@ -37,7 +37,7 @@ impl HostOutputs {
         HostOutput { inner }
     }
 
-    fn live(&mut self) -> Vec<Arc<Output>> {
+    pub(super) fn live(&mut self) -> Vec<Arc<Output>> {
         self.0.retain(|output| output.strong_count() != 0);
         self.0.iter().filter_map(Weak::upgrade).collect()
     }
@@ -109,9 +109,6 @@ impl HostOutputs {
                 .map(|output| borrowed(output))
                 .chain(outputs.iter().flatten().map(borrowed)),
         )?;
-        for (path, file) in outputs.iter().flatten() {
-            file.set_len(0).map_err(|e| invalid(path, e))?;
-        }
         Ok(outputs)
     }
 
@@ -140,4 +137,12 @@ impl HostOutputs {
         output.1.set_len(0).map_err(|e| invalid(path, e))?;
         Ok(Some(self.register(output)))
     }
+}
+
+/// Keep an existing report intact if project loading fails before attachment.
+pub(super) fn truncate(outputs: &[Option<Output>; 3]) -> Result<()> {
+    for (path, file) in outputs.iter().flatten() {
+        file.set_len(0).map_err(|e| invalid(path, e))?;
+    }
+    Ok(())
 }
