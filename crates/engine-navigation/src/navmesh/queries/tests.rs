@@ -297,6 +297,26 @@ fn raycast_corner_keeps_nearby_crossings_in_geometric_order() {
 }
 
 #[test]
+fn raycast_corner_preserves_crossing_order_when_f32_fractions_round_together() {
+    // At x = 1 the stored endpoints give z = 0.99999998758..., inside cell (1, 0)
+    // immediately after crossing. Both boundary fractions can round to 0.5.
+    let a = [0.1, 0., 0.2];
+    let b = [1.9, 0., 1.8];
+    let blocked = bake(&unit_cells(&[[0.; 3], [0., 0., 1.], [1., 0., 1.]])).unwrap();
+    let clear = bake(&unit_cells(&[[0.; 3], [1., 0., 0.], [1., 0., 1.]])).unwrap();
+    let filter = NavFilter::default();
+    for (start, end, normal) in [(a, b, [-1., 0.]), (b, a, [0., 1.])] {
+        let cast = |mesh: &NavMesh| mesh.raycast(start, end, query(), &filter).unwrap().unwrap();
+        let wall = cast(&blocked);
+        assert!(wall.hit, "{start:?} to {end:?}: {wall:?}");
+        assert_eq!(wall.normal, normal);
+        assert!((wall.fraction - 0.5).abs() <= f32::EPSILON);
+        let ray = cast(&clear);
+        assert!(!ray.hit, "{start:?} to {end:?}: {ray:?}");
+    }
+}
+
+#[test]
 fn raycast_stops_at_the_first_edge() {
     let mesh = bake(&open()).unwrap();
     let cast = |end| {
