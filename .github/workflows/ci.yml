@@ -435,6 +435,8 @@ jobs:
         run: cargo test --workspace --locked --no-fail-fast 2>&1 | tee "$RUNNER_TEMP/workspace.log"
       - name: Test the optional trace exporter
         run: cargo test -p engine-core --features trace-export --locked
+      - name: Test desktop trace capture
+        run: cargo test -p engine-desktop --features trace-export --test profile_capture --locked
       - name: Report frame counts for this platform
         run: cargo test --workspace --locked --test frame_gate -- --nocapture --test-threads=1
       # Packages a real project as tar.gz and zip with the workspace CLI and checks each
