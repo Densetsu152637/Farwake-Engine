@@ -68,11 +68,16 @@ pub enum Poll {
     Unknown,
 }
 
+struct QueryNavigation {
+    map: NavigationMap,
+    filter: NavFilter,
+    path_settings: QuerySettings,
+}
+
 struct Job {
     querier: Entity,
     name: String,
-    mesh: Option<NavigationMap>,
-    filter: NavFilter,
+    navigation: Option<QueryNavigation>,
     run: QueryRun,
     outcome: Option<std::result::Result<QueryResult, String>>,
     finished_tick: u64,
@@ -184,50 +189,48 @@ fn blackboard_of(world: &World, entity: Entity) -> Blackboard {
         .unwrap_or_default()
 }
 
-/// The navmesh asset a query for `querier` should use.
-fn navmesh_id(world: &World, querier: Entity, template: &QueryTemplate) -> Option<String> {
-    template
-        .navmesh
-        .clone()
-        .or_else(|| world.get::<NavigationAgent>(querier)?.navmesh.clone())
+// A tree can run the query before move_to writes its mesh onto the agent.
+fn tree_mesh(world: &World, querier: Entity) -> Option<&str> {
+    world
+        .get::<super::BehaviorTreeAgent>(querier)
+        .and_then(|tree| tree.navmesh.as_deref())
         .or_else(|| {
             world
-                .get::<super::BehaviorTreeAgent>(querier)?
+                .get::<super::StateTreeAgent>(querier)?
                 .navmesh
-                .clone()
+                .as_deref()
         })
-        .or_else(|| world.get::<super::StateTreeAgent>(querier)?.navmesh.clone())
 }
 
 struct WorldQueryHost<'a> {
     world: &'a World,
     querier: Entity,
-    mesh: Option<&'a NavigationMap>,
-    filter: &'a NavFilter,
+    navigation: Option<&'a QueryNavigation>,
 }
 
 impl QueryHost for WorldQueryHost<'_> {
     fn project(&mut self, position: [f32; 3], snap: f32) -> Option<[f32; 3]> {
-        let mesh = self.mesh?;
+        let nav = self.navigation?;
         let settings = QuerySettings {
             max_distance: snap,
             ..QuerySettings::default()
         };
-        mesh.mesh
-            .project(position, settings, self.filter)
+        nav.map
+            .mesh
+            .project(position, settings, &nav.filter)
             .ok()
             .flatten()
             .map(|l| l.position)
     }
 
     fn path_length(&mut self, from: [f32; 3], to: [f32; 3]) -> Option<f32> {
-        let mesh = self.mesh?;
-        let route = mesh.mesh.find_route_filtered(
+        let nav = self.navigation?;
+        let route = nav.map.mesh.find_route_filtered(
             from,
             to,
-            QuerySettings::default(),
-            Some(&mesh.overlay),
-            self.filter,
+            nav.path_settings,
+            Some(&nav.map.overlay),
+            &nav.filter,
             false,
         );
         match route.map(|r| r.route.path) {
@@ -338,27 +341,48 @@ impl QueryHost for WorldQueryHost<'_> {
     }
 }
 
-fn mesh_for(
+fn navigation_for(
     world: &mut World,
     querier: Entity,
     template: &QueryTemplate,
-) -> Result<Option<NavigationMap>> {
-    let Some(id) = navmesh_id(world, querier, template) else {
-        if template.needs_navmesh() {
-            return Err(Error::new(
-                "env_query.navmesh.missing",
-                format!(
-                    "query {:?} needs a navmesh: set `navmesh` on the template or on the querier's navigation agent",
-                    template.name
-                ),
-            ));
-        }
-        return Ok(None);
-    };
+) -> Result<Option<QueryNavigation>> {
     if !template.needs_navmesh() {
         return Ok(None);
     }
-    navigation_map(world, &id).map(Some)
+    let agent = world.get::<NavigationAgent>(querier);
+    let filter = if let Some(agent) = agent {
+        agent
+            .filter
+            .validate()
+            .map_err(|e| Error::new("env_query.start", e.to_string()))?;
+        agent.filter.clone()
+    } else {
+        NavFilter::default()
+    };
+    let movement_mesh = agent
+        .and_then(|agent| agent.navmesh.as_deref())
+        .or_else(|| tree_mesh(world, querier));
+    let Some(id) = template.navmesh.as_deref().or(movement_mesh) else {
+        return Err(Error::new(
+            "env_query.navmesh.missing",
+            format!(
+                "query {:?} needs a navmesh: set `navmesh` on the template or on the querier's navigation agent",
+                template.name
+            ),
+        ));
+    };
+    let mut path_settings = QuerySettings::default();
+    if let Some(agent) = agent
+        && Some(id) == movement_mesh
+    {
+        path_settings.max_distance = agent.query.max_distance;
+    }
+    let id = id.to_owned();
+    Ok(Some(QueryNavigation {
+        map: navigation_map(world, &id)?,
+        filter,
+        path_settings,
+    }))
 }
 
 fn with_service<T>(
@@ -392,8 +416,7 @@ fn advance(world: &World, service: &mut EnvQueries, job: &mut Job, budget: usize
     let mut host = WorldQueryHost {
         world,
         querier: job.querier,
-        mesh: job.mesh.as_ref(),
-        filter: &job.filter,
+        navigation: job.navigation.as_ref(),
     };
     let before = job.run.cost();
     match job.run.step(budget, &mut host) {
@@ -401,7 +424,7 @@ fn advance(world: &World, service: &mut EnvQueries, job: &mut Job, budget: usize
         Progress::Done(result) => {
             service.completed += 1;
             record(world, service, job, &result);
-            job.mesh = None;
+            job.navigation = None;
             job.outcome = Some(Ok(result));
             job.finished_tick = service.tick;
         }
@@ -410,8 +433,8 @@ fn advance(world: &World, service: &mut EnvQueries, job: &mut Job, budget: usize
 }
 
 /// Starts a query for `querier` and runs its first slice. Take the result with
-/// [`take_query`]. The job snapshots the mesh, overlay and area filter together.
-/// A later filter edit applies to the next submission.
+/// [`take_query`]. The job snapshots the mesh, overlay, area filter and path snap
+/// distance together. Later edits apply to the next submission.
 ///
 /// # Errors
 /// `env_query.unknown` for an unknown query name, `env_query.querier.invalid` when the
@@ -454,18 +477,7 @@ pub fn submit_query(
                 format!("more than {MAX_JOBS} queries in flight"),
             ));
         }
-        let filter = if template.needs_navmesh()
-            && let Some(agent) = world.get::<NavigationAgent>(querier)
-        {
-            agent
-                .filter
-                .validate()
-                .map_err(|e| Error::new("env_query.start", e.to_string()))?;
-            agent.filter.clone()
-        } else {
-            NavFilter::default()
-        };
-        let mesh = mesh_for(world, querier, &template)?;
+        let navigation = navigation_for(world, querier, &template)?;
         let run = QueryRun::new(template, context)
             .map_err(|e| Error::new("env_query.start", e.to_string()))?;
         let id = service.next;
@@ -473,8 +485,7 @@ pub fn submit_query(
         let mut job = Job {
             querier,
             name: name.to_owned(),
-            mesh,
-            filter,
+            navigation,
             run,
             outcome: None,
             finished_tick: 0,
@@ -553,7 +564,7 @@ pub fn step(world: &mut World) -> Result<()> {
             };
             if job.outcome.is_none() && world.get_entity(job.querier).is_err() {
                 service.failed += 1;
-                job.mesh = None;
+                job.navigation = None;
                 job.outcome = Some(Err("the querier no longer exists".to_owned()));
                 job.finished_tick = service.tick;
             }
