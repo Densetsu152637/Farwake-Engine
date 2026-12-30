@@ -23,6 +23,7 @@ use engine_ai::{
     BbValue, Blackboard,
     env_query::{
         ActorSource, Item, Progress, QueryContext, QueryHost, QueryResult, QueryRun, QueryTemplate,
+        Test,
     },
     perception::AffiliationFilter,
 };
@@ -189,17 +190,21 @@ fn blackboard_of(world: &World, entity: Entity) -> Blackboard {
         .unwrap_or_default()
 }
 
-// A tree can run the query before move_to writes its mesh onto the agent.
-fn tree_mesh(world: &World, querier: Entity) -> Option<&str> {
-    world
+// Before move_to assigns a mesh, an explicit query can match either enabled tree.
+// With no explicit choice, preserve behavior-tree priority.
+fn tree_mesh<'w>(world: &'w World, querier: Entity, requested: Option<&str>) -> Option<&'w str> {
+    let behavior = world
         .get::<super::BehaviorTreeAgent>(querier)
-        .and_then(|tree| tree.navmesh.as_deref())
-        .or_else(|| {
-            world
-                .get::<super::StateTreeAgent>(querier)?
-                .navmesh
-                .as_deref()
-        })
+        .filter(|tree| tree.enabled)
+        .and_then(|tree| tree.navmesh.as_deref());
+    let state = world
+        .get::<super::StateTreeAgent>(querier)
+        .filter(|tree| tree.enabled)
+        .and_then(|tree| tree.navmesh.as_deref());
+    match requested {
+        Some(id) if state == Some(id) => state,
+        _ => behavior.or(state),
+    }
 }
 
 struct WorldQueryHost<'a> {
@@ -359,10 +364,11 @@ fn navigation_for(
     } else {
         NavFilter::default()
     };
+    let requested = template.navmesh.as_deref();
     let movement_mesh = agent
         .and_then(|agent| agent.navmesh.as_deref())
-        .or_else(|| tree_mesh(world, querier));
-    let Some(id) = template.navmesh.as_deref().or(movement_mesh) else {
+        .or_else(|| tree_mesh(world, querier, requested));
+    let Some(id) = requested.or(movement_mesh) else {
         return Err(Error::new(
             "env_query.navmesh.missing",
             format!(
@@ -374,8 +380,12 @@ fn navigation_for(
     let mut path_settings = QuerySettings::default();
     if let Some(agent) = agent
         && Some(id) == movement_mesh
+        && template.tests.iter().any(Test::needs_navmesh)
     {
         path_settings.max_distance = agent.query.max_distance;
+        path_settings
+            .validate()
+            .map_err(|e| Error::new("env_query.start", e.to_string()))?;
     }
     let id = id.to_owned();
     Ok(Some(QueryNavigation {
@@ -441,7 +451,8 @@ fn advance(world: &World, service: &mut EnvQueries, job: &mut Job, budget: usize
 /// querier has no valid transform, `env_query.unavailable` without the query service,
 /// `env_query.capacity` with [`MAX_JOBS`] queries in flight, `env_query.navmesh.missing`
 /// or the navmesh load errors when the template needs one, and `env_query.start` when the
-/// query cannot start (for example without a required target).
+/// query cannot start (for example without a required target or with an invalid
+/// inherited path snap distance).
 ///
 /// # Panics
 /// If the template needs a navmesh that is not cached and the world has no

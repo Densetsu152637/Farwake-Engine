@@ -87,8 +87,9 @@ generated item**, so results are deterministic. `select.top_n` (1-16) results ar
 `select.min_score` drops weak ones.
 
 Projection and path tests use the template's `navmesh` if set. Otherwise they use the
-querier's `engine.NavigationAgent` mesh, falling back to its tree agent's mesh. A query
-that needs a mesh and finds none fails with `env_query.navmesh.missing`.
+querier's `engine.NavigationAgent` mesh, then an enabled behavior tree's mesh, then
+an enabled state tree's mesh. A query that needs a mesh and finds none fails with
+`env_query.navmesh.missing`.
 
 `project_to_navmesh` first snaps generated points onto the baked mesh within the
 template's `snap_distance` (default 2 metres). Points outside that range are rejected.
@@ -96,12 +97,16 @@ Both projection and path tests respect the querier's area filter.
 
 `reachable` and `path_length` then check a route through the current navigation overlay.
 On the agent's movement mesh, both route endpoints must be within the agent's
-`query.max_distance` of walkable ground, just as for `move_to`. This includes a mesh
-supplied by the tree before movement starts. If an obstacle moves over a goal and the
-nearest open ground is beyond that distance, the goal becomes unreachable. A query
-without a navigation agent or on a different mesh uses the default 2 metres. Path
-search budgets keep their defaults. The query snapshots the mesh, overlay, filter and
-path snap distance at submission, so later changes apply to the next query.
+`query.max_distance` of walkable ground, just as for `move_to`. Before the agent has
+a mesh, an explicit template matching either enabled tree's mesh inherits this limit.
+If an obstacle moves over a goal and the nearest open ground is beyond that distance,
+the goal becomes unreachable. Queries without a navigation agent or on an unrelated
+mesh use the default 2 metres. Path search budgets keep their defaults.
+
+The query snapshots the mesh, overlay, filter and path snap distance at submission.
+Later changes apply to the next query. A path query that inherits an invalid distance
+fails with `env_query.start`, even for an inverted `reachable` test. Projection alone
+uses only the template's `snap_distance`.
 
 ### Running
 

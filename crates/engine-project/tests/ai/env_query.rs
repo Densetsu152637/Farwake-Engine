@@ -251,6 +251,8 @@ fn snap_queries() -> Value {
     let point = json!({"type":"grid","center":"target","half_extent":0,"spacing":1});
     queries(json!([
         {"name":"reach","generator":point,"tests":[{"type":"reachable"}]},
+        {"name":"inverted","generator":point,"tests":[{"type":"reachable","invert":true}]},
+        {"name":"projection_only","generator":point,"project_to_navmesh":true,"snap_distance":1.5},
         {"name":"length","navmesh":"nav","generator":point,"tests":[{"type":"path_length","min":0}]},
         {"name":"other","navmesh":"other","generator":point,"tests":[{"type":"reachable"}]},
         {"name":"project","generator":point,"project_to_navmesh":true,"snap_distance":1.5,
@@ -261,9 +263,8 @@ fn snap_queries() -> Value {
 }
 
 fn snap_project() -> (tempfile::TempDir, Runtime, Entity) {
-    let mut walker = entity(
-        "walker",
-        [1., 0., 5.],
+    snap_walker(
+        &[("walk", super::navigation_service::move_tree(json!(GOAL)))],
         merged(vec![
             component(
                 "engine.NavigationAgent",
@@ -274,7 +275,14 @@ fn snap_project() -> (tempfile::TempDir, Runtime, Entity) {
                 json!({"graph":"walk","navmesh":"nav"}),
             ),
         ]),
-    );
+    )
+}
+
+fn snap_walker(
+    graphs: &[(&str, Value)],
+    components: Value,
+) -> (tempfile::TempDir, Runtime, Entity) {
+    let mut walker = entity("walker", [1., 0., 5.], components);
     walker["components"]["EventBindings"] = json!({"bindings":[
         {"event":"navigation.repathed","handler":"record"},
         {"event":"navigation.failed","handler":"record"}
@@ -293,7 +301,7 @@ fn snap_project() -> (tempfile::TempDir, Runtime, Entity) {
         ..Default::default()
     };
     let dir = project_on_floor(
-        &[("walk", super::navigation_service::move_tree(json!(GOAL)))],
+        graphs,
         vec![walker, block, snap_queries()],
         &floor(vec![], settings),
         &[("nav", "navigation.json"), ("other", "other.json")],
@@ -342,6 +350,106 @@ fn path_tests_agree_with_move_to_when_a_carve_moves_over_the_goal() {
 }
 
 #[test]
+fn a_disabled_behavior_tree_does_not_mask_the_state_tree_move_limit() {
+    let state = json!({"version":1,"kind":"state_tree","variables":[],
+        "nodes":[{"id":"root","node_type":"root"},{"id":"walk","node_type":"state","params":{}},
+                 {"id":"move","node_type":"move_to","params":{"target":GOAL}}],
+        "edges":[{"from":{"node":"root","port":"children"},"to":{"node":"walk","port":"parent"}},
+                 {"from":{"node":"walk","port":"tasks"},"to":{"node":"move","port":"owner"}}]});
+    let graphs = [
+        ("st", state),
+        ("bt", super::navigation_service::move_tree(json!(GOAL))),
+    ];
+    for (query, expected, event) in [
+        (json!({}), 1, "navigation.repathed"),
+        (json!({"max_distance":0.1}), 0, "navigation.failed"),
+    ] {
+        let components = merged(vec![
+            component("engine.NavigationAgent", json!({"speed":2,"query":query})),
+            component(
+                "engine.BehaviorTreeAgent",
+                json!({"graph":"bt","enabled":false,"navmesh":"other"}),
+            ),
+            component(
+                "engine.StateTreeAgent",
+                json!({"graph":"st","navmesh":"nav"}),
+            ),
+        ]);
+        let (_dir, mut runtime, walker) = snap_walker(&graphs, components);
+        let block = runtime.entity("block").unwrap();
+        let world = runtime.app_mut().world_mut();
+        let agent = world.get::<simulation::NavigationAgent>(walker).unwrap();
+        assert!(agent.navmesh.is_none() && agent.target.is_none());
+        world.get_mut::<Transform>(block).unwrap().position = GOAL;
+        let counts = ["length", "reach"].map(|name| {
+            run_query(world, walker, name, Some(GOAL))
+                .unwrap()
+                .items
+                .len()
+        });
+        let other = run_query(world, walker, "other", Some([5., 1., 5.])).unwrap();
+
+        tick(&mut runtime, 2);
+        let log = &runtime.app().world().resource::<Log>().0;
+        assert!(
+            log.iter()
+                .any(|(name, data)| name == event && data["target"] == json!(GOAL)),
+            "{log:?}"
+        );
+        assert_eq!(counts, [expected, expected], "{query}");
+        assert_eq!(other.items.len(), 1, "the unrelated mesh keeps its default");
+    }
+}
+
+#[test]
+fn an_explicit_query_can_use_either_enabled_tree_before_movement() {
+    let idle = json!({"version":1,"kind":"behavior_tree",
+        "nodes":[{"id":"root","node_type":"root"},{"id":"wait","node_type":"wait","params":{"seconds":100.0}}],
+        "edges":[{"from":{"node":"root","port":"child"},"to":{"node":"wait","port":"parent"}}]});
+    let mut seek = seek_graph();
+    seek["variables"][0]["default"] = json!(GOAL);
+    seek["nodes"][2]["params"]["params"]["query"] = json!("length");
+    let components = merged(vec![
+        component(
+            "engine.NavigationAgent",
+            json!({"query":{"max_distance":0.1}}),
+        ),
+        component(
+            "engine.BehaviorTreeAgent",
+            json!({"graph":"idle","navmesh":"other"}),
+        ),
+        component(
+            "engine.StateTreeAgent",
+            json!({"graph":"seek","navmesh":"nav"}),
+        ),
+    ]);
+    let (_dir, mut runtime, walker) = snap_walker(&[("idle", idle), ("seek", seek)], components);
+    let block = runtime.entity("block").unwrap();
+    let world = runtime.app_mut().world_mut();
+    world.get_mut::<Transform>(block).unwrap().position = GOAL;
+    // Only nav has the carve. With no explicit mesh the behavior tree wins.
+    let implicit = run_query(world, walker, "reach", Some(GOAL)).unwrap();
+    assert_eq!(implicit.items.len(), 1);
+    let raised = run_query(world, walker, "other", Some([5., 1., 5.])).unwrap();
+    assert!(raised.items.is_empty());
+
+    // The state tree explicitly asks for a path on nav, and must reject the carve.
+    tick(&mut runtime, 3);
+    let trees = serde_json::to_value(runtime.try_snapshot().unwrap().state_trees).unwrap();
+    assert_eq!(trees["agents"][0]["active_path"], json!(["stuck"]));
+
+    // Once the agent has a movement mesh, it takes precedence over either tree.
+    let world = runtime.app_mut().world_mut();
+    let mut agent = world
+        .get_mut::<simulation::NavigationAgent>(walker)
+        .unwrap();
+    agent.navmesh = Some("other".to_owned());
+    agent.target = Some(GOAL);
+    let unrelated = run_query(world, walker, "length", Some(GOAL)).unwrap();
+    assert_eq!(unrelated.items.len(), 1);
+}
+
+#[test]
 fn path_snap_is_local_to_the_movement_mesh_and_independent_of_projection() {
     let (_dir, mut runtime, walker) = snap_project();
     let observer = runtime.entity("ai").unwrap();
@@ -370,6 +478,46 @@ fn path_snap_is_local_to_the_movement_mesh_and_independent_of_projection() {
         .exclude
         .push(0);
     assert!(reach(world).items.is_empty());
+}
+
+#[test]
+fn invalid_path_snap_cannot_pass_an_inverted_reachability_test() {
+    let (_dir, mut runtime, walker) = snap_project();
+    let world = runtime.app_mut().world_mut();
+    let set_snap = |world: &mut World, distance| {
+        world
+            .get_mut::<simulation::NavigationAgent>(walker)
+            .unwrap()
+            .query
+            .max_distance = distance;
+    };
+    for distance in [-1., f32::NAN, 1001.] {
+        set_snap(world, distance);
+        let error = run_query(world, walker, "inverted", Some(GOAL)).unwrap_err();
+        assert_eq!(error_code(error), "env_query.start");
+        for name in ["reach", "length", "project"] {
+            let error = submit_query(world, walker, name, Some(GOAL)).unwrap_err();
+            assert_eq!(error_code(error), "env_query.start", "{name}: {distance}");
+        }
+    }
+    let status = engine_project::ai::env_query::status(world).unwrap();
+    assert_eq!(
+        (status.running, status.finished_untaken, status.completed),
+        (0, 0, 0)
+    );
+
+    // Neither of these queries uses the invalid movement snap distance.
+    let raised = Some([5., 1., 5.]);
+    let projected = run_query(world, walker, "projection_only", raised).unwrap();
+    assert!(near(projected.items[0].item.position, GOAL));
+    let other = run_query(world, walker, "other", raised).unwrap();
+    assert_eq!(other.items.len(), 1);
+
+    set_snap(world, 0.1);
+    let reachable = run_query(world, walker, "reach", Some(GOAL)).unwrap();
+    let inverted = run_query(world, walker, "inverted", Some(GOAL)).unwrap();
+    assert_eq!(reachable.items.len(), 1);
+    assert!(inverted.items.is_empty());
 }
 
 #[test]
