@@ -61,26 +61,39 @@ fn wall() -> Value {
     )
 }
 
-fn project(graphs: &[(&str, Value)], entities: Vec<Value>) -> tempfile::TempDir {
-    let dir = tempfile::tempdir().unwrap();
-    let document = NavMeshDocument {
+fn floor(obstacles: Vec<Obstacle>, settings: BakeSettings) -> NavMeshDocument {
+    NavMeshDocument {
         version: 1,
         input: BakeInput {
             vertices: vec![[0., 0., 0.], [10., 0., 0.], [10., 0., 10.], [0., 0., 10.]],
             triangles: vec![[0, 1, 2], [0, 2, 3]],
-            obstacles: vec![Obstacle {
-                min: [4., -1., 3.],
-                max: [6., 3., 7.],
-            }],
-            settings: BakeSettings::default(),
+            obstacles,
+            settings,
         },
+    }
+}
+
+fn project(graphs: &[(&str, Value)], entities: Vec<Value>) -> tempfile::TempDir {
+    let obstacle = Obstacle {
+        min: [4., -1., 3.],
+        max: [6., 3., 7.],
     };
-    fs::write(
-        dir.path().join("navigation.json"),
-        serde_json::to_vec(&document).unwrap(),
-    )
-    .unwrap();
-    let mut assets = vec![json!({"id":"nav","kind":"navigation","path":"navigation.json"})];
+    let document = floor(vec![obstacle], BakeSettings::default());
+    project_on_floor(graphs, entities, &document, &[("nav", "navigation.json")])
+}
+
+fn project_on_floor(
+    graphs: &[(&str, Value)],
+    entities: Vec<Value>,
+    document: &NavMeshDocument,
+    meshes: &[(&str, &str)],
+) -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    let mut assets = Vec::new();
+    for (id, file) in meshes {
+        fs::write(dir.path().join(file), serde_json::to_vec(document).unwrap()).unwrap();
+        assets.push(json!({"id":id,"kind":"navigation","path":file}));
+    }
     for (id, graph) in graphs {
         let file = format!("{id}.graph.json");
         fs::write(
@@ -230,6 +243,153 @@ fn a_query_that_cannot_run_fails_with_a_reason() {
         error_code(run_query(w, guard, "needs_key", None).unwrap_err()),
         "env_query.start"
     );
+}
+
+const GOAL: [f32; 3] = [5., 0., 5.];
+
+fn snap_queries() -> Value {
+    let point = json!({"type":"grid","center":"target","half_extent":0,"spacing":1});
+    queries(json!([
+        {"name":"reach","generator":point,"tests":[{"type":"reachable"}]},
+        {"name":"length","navmesh":"nav","generator":point,"tests":[{"type":"path_length","min":0}]},
+        {"name":"other","navmesh":"other","generator":point,"tests":[{"type":"reachable"}]},
+        {"name":"project","generator":point,"project_to_navmesh":true,"snap_distance":1.5,
+         "tests":[{"type":"reachable"}]},
+        {"name":"sliced","generator":{"type":"circle","center":[5,1,5],"radius":0.2,"count":64},
+         "tests":[{"type":"reachable"}]}
+    ]))
+}
+
+fn snap_project() -> (tempfile::TempDir, Runtime, Entity) {
+    let mut walker = entity(
+        "walker",
+        [1., 0., 5.],
+        merged(vec![
+            component(
+                "engine.NavigationAgent",
+                json!({"speed":2,"query":{"max_distance":0.1}}),
+            ),
+            component(
+                "engine.BehaviorTreeAgent",
+                json!({"graph":"walk","navmesh":"nav"}),
+            ),
+        ]),
+    );
+    walker["components"]["EventBindings"] = json!({"bindings":[
+        {"event":"navigation.repathed","handler":"record"},
+        {"event":"navigation.failed","handler":"record"}
+    ]});
+    let block = entity(
+        "block",
+        [5., 0., 8.],
+        component(
+            "engine.NavigationObstacle",
+            json!({"navmesh":"nav","half_extents":[1,1,1]}),
+        ),
+    );
+    let settings = BakeSettings {
+        cell_size: 0.5,
+        agent_radius: 0.,
+        ..Default::default()
+    };
+    let dir = project_on_floor(
+        &[("walk", super::navigation_service::move_tree(json!(GOAL)))],
+        vec![walker, block, snap_queries()],
+        &floor(vec![], settings),
+        &[("nav", "navigation.json"), ("other", "other.json")],
+    );
+    let runtime = started(&dir);
+    let walker = runtime.entity("walker").unwrap();
+    (dir, runtime, walker)
+}
+
+#[test]
+fn path_tests_agree_with_move_to_when_a_carve_moves_over_the_goal() {
+    let (_dir, mut runtime, walker) = snap_project();
+    let block = runtime.entity("block").unwrap();
+    let path_results = |world: &mut World| {
+        ["reach", "length"].map(|name| {
+            let result = run_query(world, walker, name, Some(GOAL)).unwrap();
+            assert_eq!(result.generated, 1);
+            result.items.len()
+        })
+    };
+    tick(&mut runtime, 3);
+    let world = runtime.app_mut().world_mut();
+    let log = &world.resource::<Log>().0;
+    assert!(
+        log.iter().any(|(name, payload)| {
+            name == "navigation.repathed" && payload["target"] == json!(GOAL)
+        }),
+        "{log:?}"
+    );
+    assert_eq!(path_results(world), [1, 1]);
+
+    // The closest open floor is now 1 m away. The walker can only snap 0.1 m.
+    world.get_mut::<Transform>(block).unwrap().position = GOAL;
+    tick(&mut runtime, 2);
+    let world = runtime.app_mut().world_mut();
+    let log = &world.resource::<Log>().0;
+    assert!(
+        log.iter().any(|(name, payload)| {
+            name == "navigation.failed"
+                && payload["target"] == json!(GOAL)
+                && payload["reason"] == "blocked"
+        }),
+        "{log:?}"
+    );
+    assert_eq!(path_results(world), [0, 0]);
+}
+
+#[test]
+fn path_snap_is_local_to_the_movement_mesh_and_independent_of_projection() {
+    let (_dir, mut runtime, walker) = snap_project();
+    let observer = runtime.entity("ai").unwrap();
+    let world = runtime.app_mut().world_mut();
+    // Before move_to starts, the tree supplies the walker's mesh.
+    let raised = Some([5., 1., 5.]);
+    let mut query = |who, name| run_query(world, who, name, raised).unwrap();
+    assert_eq!(query(observer, "length").items.len(), 1);
+    assert_eq!(query(walker, "other").items.len(), 1);
+    assert!(near(query(walker, "project").items[0].item.position, GOAL));
+    assert!(query(walker, "reach").items.is_empty());
+    assert!(query(walker, "length").items.is_empty());
+
+    // EQS keeps its own search budget and honours the agent's area filter.
+    let mut agent = world
+        .get_mut::<simulation::NavigationAgent>(walker)
+        .unwrap();
+    agent.query.max_distance = 1.5;
+    agent.query.max_expansions = 0;
+    let reach = |world: &mut World| run_query(world, walker, "reach", raised).unwrap();
+    assert_eq!(reach(world).items.len(), 1);
+    world
+        .get_mut::<simulation::NavigationAgent>(walker)
+        .unwrap()
+        .filter
+        .exclude
+        .push(0);
+    assert!(reach(world).items.is_empty());
+}
+
+#[test]
+fn a_sliced_path_query_keeps_the_snap_limit_at_submission() {
+    let (_dir, mut runtime, walker) = snap_project();
+    let world = runtime.app_mut().world_mut();
+    let handle = submit_query(world, walker, "sliced", None).unwrap();
+    assert_eq!(take_query(world, handle), Poll::Pending);
+    world
+        .get_mut::<simulation::NavigationAgent>(walker)
+        .unwrap()
+        .query
+        .max_distance = 1.5;
+    engine_project::ai::env_query::step(world).unwrap();
+    let Poll::Ready(result) = take_query(world, handle) else {
+        panic!("query did not finish")
+    };
+    assert_eq!((result.generated, result.rejected), (64, 64));
+    let fresh = run_query(world, walker, "sliced", None).unwrap();
+    assert_eq!((fresh.generated, fresh.rejected), (64, 0));
 }
 
 fn sliced_path_query() -> (tempfile::TempDir, Runtime, Entity) {
