@@ -391,6 +391,38 @@ fn raycast_corner_compares_distances_before_dividing() {
 }
 
 #[test]
+fn raycast_corner_distinguishes_tiny_stored_offsets_from_exact_ties() {
+    // 2^-55 is representable in f32 even though subtracting it from 1 rounds to 1 in f64.
+    let tiny = (f64::EPSILON / 8.) as f32;
+    let filter = NavFilter::default();
+    for (sign, near_z, far_z) in [(1., 0., 1.), (-1., -1., -2.)] {
+        let end = [1.5, 0., 1.5 * sign];
+        let first = [0., 0., near_z];
+        let last = [1., 0., far_z];
+        for (side, offset, forward, reverse) in [
+            ([0., 0., far_z], [tiny, 0., 0.], [-1., 0.], [0., sign]),
+            (
+                [1., 0., near_z],
+                [0., 0., sign * tiny],
+                [0., -sign],
+                [1., 0.],
+            ),
+        ] {
+            let mesh = bake(&unit_cells(&[first, side, last])).unwrap();
+            let cast = |a, b| mesh.raycast(a, b, query(), &filter).unwrap().unwrap();
+            assert!(!cast([0.; 3], end).hit);
+            assert!(!cast(end, [0.; 3]).hit);
+            for (a, b, normal) in [(offset, end, forward), (end, offset, reverse)] {
+                let wall = cast(a, b);
+                assert!(wall.hit, "{a:?} to {b:?}: {wall:?}");
+                assert_eq!(wall.normal, normal);
+                assert_eq!(wall.position, [1., 0., sign]);
+            }
+        }
+    }
+}
+
+#[test]
 fn raycast_stops_at_the_first_edge() {
     let mesh = bake(&open()).unwrap();
     let cast = |end| {
