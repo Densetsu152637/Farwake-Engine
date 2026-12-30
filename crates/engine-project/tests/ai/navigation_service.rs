@@ -76,15 +76,29 @@ fn project(
     graphs: &[(&str, Value)],
     entities: Vec<Value>,
 ) -> tempfile::TempDir {
+    layered_project(
+        floors.iter().map(|&(min, max)| (min, max, 0.)),
+        areas,
+        graphs,
+        entities,
+    )
+}
+
+fn layered_project(
+    floors: impl IntoIterator<Item = ([f32; 2], [f32; 2], f32)>,
+    areas: (Vec<AreaDefinition>, Vec<AreaVolume>),
+    graphs: &[(&str, Value)],
+    entities: Vec<Value>,
+) -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     let (mut vertices, mut triangles) = (vec![], vec![]);
-    for (min, max) in floors {
+    for (min, max, y) in floors {
         let n = vertices.len() as u32;
         vertices.extend([
-            [min[0], 0., min[1]],
-            [max[0], 0., min[1]],
-            [max[0], 0., max[1]],
-            [min[0], 0., max[1]],
+            [min[0], y, min[1]],
+            [max[0], y, min[1]],
+            [max[0], y, max[1]],
+            [min[0], y, max[1]],
         ]);
         triangles.extend([[n, n + 1, n + 2], [n, n + 2, n + 3]]);
     }
@@ -553,6 +567,112 @@ fn stopping_short_only_reports_link_ends_actually_crossed() {
             assert_eq!(count(&runtime, "navigation.link_exited"), 0);
         }
     }
+}
+
+const LOWER: [f32; 3] = [1., 0., 1.];
+const UPPER: [f32; 3] = [1., 3., 1.];
+
+fn stacked_floors(mut entities: Vec<Value>, graphs: &[(&str, Value)]) -> tempfile::TempDir {
+    entities.push(one(
+        "lift",
+        LOWER,
+        "engine.OffMeshLink",
+        json!({"navmesh":"nav","end":UPPER}),
+    ));
+    layered_project(
+        [0., 3.].map(|y| ([0., 0.], [4., 4.], y)),
+        (vec![], vec![]),
+        graphs,
+        entities,
+    )
+}
+
+fn check_climb(runtime: &mut Runtime, stop_y: f32) {
+    for _ in 0..50 {
+        let [x, y, z] = pos(runtime, "walker");
+        tick(runtime);
+        let p = pos(runtime, "walker");
+        let step = (p[0] - x).hypot(p[1] - y).hypot(p[2] - z);
+        assert!(step <= 0.10001, "step {step} m at {p:?} exceeded 1 m/s");
+        if p[1] < stop_y - 1e-5 {
+            assert_eq!(count(runtime, "navigation.link_exited"), 0);
+            assert_eq!(count(runtime, "navigation.arrived"), 0);
+        }
+    }
+    assert!((pos(runtime, "walker")[1] - stop_y).abs() < 1e-5);
+    assert_eq!(count(runtime, "navigation.link_entered"), 1);
+    let exits = usize::from(stop_y == UPPER[1]);
+    assert_eq!(count(runtime, "navigation.link_exited"), exits);
+    assert_eq!(count(runtime, "navigation.arrived"), 1);
+}
+
+#[test]
+fn stacked_link_obeys_the_tick_budget_with_and_without_avoidance() {
+    for avoidance in [false, true] {
+        let path = go(UPPER, json!({"speed":1,"avoidance":avoidance}));
+        let dir = stacked_floors(vec![agent("walker", LOWER, path)], &[]);
+        check_climb(&mut start(&dir), 3.);
+    }
+}
+
+#[test]
+fn stacked_link_at_zero_speed_stays_on_the_lower_floor() {
+    let path = go(UPPER, json!({"speed":0,"avoidance":true}));
+    let dir = stacked_floors(vec![agent("walker", LOWER, path)], &[]);
+    let mut runtime = start(&dir);
+    for _ in 0..5 {
+        tick(&mut runtime);
+        assert_eq!(pos(&runtime, "walker"), LOWER);
+    }
+    assert_eq!(count(&runtime, "navigation.link_entered"), 1);
+    assert_eq!(count(&runtime, "navigation.link_exited"), 0);
+    assert_eq!(count(&runtime, "navigation.arrived"), 0);
+}
+
+#[test]
+fn stacked_link_keeps_its_speed_limit_after_an_overlay_replan() {
+    let path = go(UPPER, json!({"speed":1,"avoidance":true}));
+    let walker = agent("walker", [0.25, 0., 1.], path);
+    let dir = stacked_floors(vec![walker], &[]);
+    let mut runtime = start(&dir);
+    tick(&mut runtime);
+    assert_eq!(count(&runtime, "navigation.link_entered"), 0);
+    change::<OffMeshLink>(&mut runtime, "lift", |link| link.cost += 1.);
+    check_climb(&mut runtime, 3.);
+    assert_eq!(count(&runtime, "navigation.repathed"), 2);
+}
+
+#[test]
+fn stacked_link_brakes_to_an_interpolated_stop_without_reporting_exit() {
+    let path = go(
+        UPPER,
+        json!({"speed":1,"avoidance":true,"deceleration":2,"stopping_distance":1}),
+    );
+    let dir = stacked_floors(vec![agent("walker", LOWER, path)], &[]);
+    check_climb(&mut start(&dir), 2.);
+}
+
+#[test]
+fn stacked_link_bounds_a_smart_object_walk() {
+    let mut walker = agent("walker", LOWER, json!({"speed":1,"avoidance":true}));
+    walker["components"]["custom"]["engine.StateTreeAgent"] =
+        json!({"version":1,"data":{"graph":"use"}});
+    let bench = one(
+        "bench",
+        UPPER,
+        "engine.SmartObject",
+        json!({"slots":[{"name":"desk","offset":[0,0,0],"tags":["work"],"behavior":"type"}]}),
+    );
+    let dir = stacked_floors(vec![walker, bench], &[("use", use_graph())]);
+    let mut runtime = start(&dir);
+    for _ in 0..12 {
+        tick(&mut runtime);
+    }
+    let height = pos(&runtime, "walker")[1];
+    assert!((0.5..=1.20001).contains(&height), "height {height}");
+    assert_eq!(count(&runtime, "navigation.link_entered"), 1);
+    assert_eq!(count(&runtime, "navigation.link_exited"), 0);
+    assert_eq!(count(&runtime, "navigation.arrived"), 0);
 }
 
 #[test]

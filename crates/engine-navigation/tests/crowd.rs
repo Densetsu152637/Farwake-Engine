@@ -273,3 +273,101 @@ fn limits_are_enforced() {
         .is_err()
     );
 }
+
+fn path_link(id: LinkId, entry_index: usize, exit_index: usize) -> RouteLink {
+    RouteLink {
+        link: id,
+        forward: true,
+        entry_index,
+        exit_index,
+    }
+}
+
+#[test]
+fn supplied_links_cross_in_order_and_arrive_at_the_last_exit() {
+    let mut crowd = Crowd::new(CrowdSettings::default()).unwrap();
+    add(&mut crowd, Vec3::ZERO);
+    crowd
+        .set_path_with_links(
+            0,
+            vec![Vec3::ZERO, Vec3::Y, Vec3::Y * 2.],
+            vec![path_link(5, 0, 1), path_link(6, 1, 2)],
+        )
+        .unwrap();
+    let mut events = Vec::new();
+    for height in [0.5, 1., 1.5, 2.] {
+        events.extend(crowd.step(0.25, None).unwrap());
+        let view = crowd.agent(0).unwrap();
+        assert_eq!(view.position, Vec3::Y * height);
+        assert_eq!(view.arrived, height == 2.);
+    }
+    assert_eq!(
+        events,
+        [
+            CrowdEvent::LinkEntered { agent: 0, link: 5 },
+            CrowdEvent::LinkExited { agent: 0, link: 5 },
+            CrowdEvent::LinkEntered { agent: 0, link: 6 },
+            CrowdEvent::LinkExited { agent: 0, link: 6 },
+            CrowdEvent::Arrived { agent: 0 },
+        ]
+    );
+    assert!(crowd.step(DT, None).unwrap().is_empty());
+}
+
+#[test]
+fn supplied_links_reject_invalid_replacements_without_interrupting_traversal() {
+    let mut crowd = Crowd::new(CrowdSettings::default()).unwrap();
+    add(&mut crowd, Vec3::ZERO);
+    crowd
+        .set_path_with_links(0, vec![Vec3::ZERO, Vec3::Y * 3.], vec![path_link(7, 0, 1)])
+        .unwrap();
+    crowd.step(0.25, None).unwrap();
+    let crossing = crowd.agent(0).unwrap();
+    assert_eq!(crossing.on_link, Some(7));
+    for links in [
+        vec![path_link(1, 2, 3)],
+        vec![path_link(1, 0, 2)],
+        vec![path_link(1, 1, 0)],
+        vec![path_link(1, usize::MAX, 0)],
+        vec![path_link(1, 0, 1), path_link(2, 0, 1)],
+        vec![path_link(1, 1, 2), path_link(2, 0, 1)],
+    ] {
+        let result = crowd.set_path_with_links(0, vec![Vec3::ZERO, Vec3::X, Vec3::Z], links);
+        assert!(matches!(result, Err(Error::Invalid(_))));
+        assert_eq!(crowd.agent(0), Some(crossing));
+    }
+    let invalid =
+        crowd.set_path_with_links(0, vec![Vec3::ZERO, Vec3::NAN], vec![path_link(1, 0, 1)]);
+    assert!(matches!(invalid, Err(Error::Invalid(_))));
+    assert!(crowd.step(0.25, None).unwrap().is_empty());
+    assert_eq!(crowd.agent(0).unwrap().position, Vec3::Y);
+    crowd.set_path(0, vec![Vec3::Y]).unwrap();
+    assert_eq!(crowd.agent(0).unwrap().on_link, None);
+    assert_eq!(
+        crowd.step(DT, None).unwrap(),
+        [CrowdEvent::Arrived { agent: 0 }]
+    );
+}
+
+#[test]
+fn supplied_links_cannot_snap_the_last_fraction_at_zero_speed() {
+    let mut crowd = Crowd::new(CrowdSettings::default()).unwrap();
+    let id = crowd
+        .add_agent(AgentDesc {
+            max_speed: 0.,
+            ..Default::default()
+        })
+        .unwrap();
+    crowd
+        .set_path_with_links(
+            id,
+            vec![Vec3::ZERO, Vec3::Y * 5e-7],
+            vec![path_link(1, 0, 1)],
+        )
+        .unwrap();
+    assert_eq!(
+        crowd.step(DT, None).unwrap(),
+        [CrowdEvent::LinkEntered { agent: id, link: 1 }]
+    );
+    assert_eq!(crowd.agent(id).unwrap().position, Vec3::ZERO);
+}

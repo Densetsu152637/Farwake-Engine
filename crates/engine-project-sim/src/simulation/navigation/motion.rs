@@ -33,6 +33,28 @@ impl Follower {
         self.agent.set_path(points).map_err(mapped)
     }
 
+    /// Install the remaining route in mesh coordinates. A stop inside a link still
+    /// needs 3D travel to its clipped endpoint, but only `route_points` count for events.
+    pub(super) fn set_crowd_path(&self, crowd: &mut Crowd, id: AgentId) -> Result<()> {
+        let base = self.agent.next_index();
+        let path = self.agent.path();
+        let points = path[base..]
+            .iter()
+            .map(|p| Vec3::from(reframe(p.to_array(), self.frame, [0.0; 3])))
+            .collect();
+        let links = self
+            .links
+            .iter()
+            .filter(|link| link.entry_index >= base && link.exit_index < path.len())
+            .map(|link| RouteLink {
+                entry_index: link.entry_index - base,
+                exit_index: link.exit_index - base,
+                ..*link
+            })
+            .collect();
+        crowd.set_path_with_links(id, points, links).map_err(mapped)
+    }
+
     /// A rejected or deferred replacement cannot leave any driver on the old route.
     pub(super) fn halt(&mut self, world: &mut World, entity: Entity) -> Result<()> {
         self.agent.set_path(Vec::new()).map_err(mapped)?;
@@ -58,12 +80,17 @@ impl Follower {
             .iter()
             .any(|l| next > l.entry_index && next <= l.exit_index)
     }
-    /// Path length still to walk before the agent stops; `flat` measures on XZ only.
+    /// Ground steering is planar. Crowd link traversal and direct walking use 3D distance.
     pub(super) fn remaining(&self, from: Vec3, flat: bool) -> f32 {
         let mut previous = from;
         let mut length = 0.;
-        for &p in &self.agent.path()[self.agent.next_index()..] {
-            length += distance(previous, p, flat);
+        let next = self.agent.next_index();
+        let first = self.links.partition_point(|link| link.exit_index < next);
+        let mut links = self.links[first..].iter().peekable();
+        for (index, &p) in self.agent.path().iter().enumerate().skip(next) {
+            let crossing =
+                self.crowd.is_some() && links.next_if(|l| l.exit_index == index).is_some();
+            length += distance(previous, p, flat && !crossing);
             previous = p;
         }
         length

@@ -39,8 +39,8 @@ struct Follower {
     /// Off-mesh links of the path, and how many enter/exit events were reported.
     links: Vec<RouteLink>,
     reported: usize,
-    /// Crowd agent of an avoiding follower and the path index its crowd path starts at.
-    crowd: Option<(String, AgentId, usize)>,
+    /// Crowd agent of an avoiding follower.
+    crowd: Option<(String, AgentId)>,
 }
 /// Kinematic state carried across repaths.
 #[derive(Clone, Copy, Default)]
@@ -146,8 +146,8 @@ impl Navigation {
             }
         }
     }
-    fn leave_crowd(&mut self, crowd: Option<&(String, AgentId, usize)>) {
-        if let Some((mesh, id, _)) = crowd
+    fn leave_crowd(&mut self, crowd: Option<&(String, AgentId)>) {
+        if let Some((mesh, id)) = crowd
             && let Some(c) = self.crowds.get_mut(mesh)
         {
             c.remove_agent(*id);
@@ -249,10 +249,9 @@ impl Navigation {
         }
         let position = follower.agent.position();
         let start = reframe(position.to_array(), follower.frame, [0.0; 3]);
-        let id = id.clone();
         let planned = plan(
             service,
-            &id,
+            id,
             start,
             &follower.config,
             follower.frame,
@@ -304,13 +303,10 @@ impl Navigation {
             }
             _ => {}
         }
-        if let Some((mesh, crowd_id, base)) = &mut follower.crowd
+        if let Some((mesh, crowd_id)) = &follower.crowd
             && let Some(crowd) = self.crowds.get_mut(mesh)
         {
-            *base = follower.agent.next_index();
-            crowd
-                .set_path(*crowd_id, absolute_path(&follower.agent, follower.frame))
-                .map_err(mapped)?;
+            follower.set_crowd_path(crowd, *crowd_id)?;
         }
         Ok(())
     }
@@ -346,7 +342,7 @@ impl Navigation {
             [0.0; 3],
         ));
         let id = match follower.crowd.take() {
-            Some((_, id, _)) => {
+            Some((_, id)) => {
                 crowd.set_agent_params(id, radius, speed).map_err(mapped)?;
                 crowd.teleport(id, position).map_err(mapped)?;
                 id
@@ -360,10 +356,8 @@ impl Navigation {
                 })
                 .map_err(mapped)?,
         };
-        crowd
-            .set_path(id, absolute_path(&follower.agent, follower.frame))
-            .map_err(mapped)?;
-        follower.crowd = Some((mesh, id, follower.agent.next_index()));
+        follower.set_crowd_path(crowd, id)?;
+        follower.crowd = Some((mesh, id));
         Ok(())
     }
     pub fn step(&mut self, world: &mut World, service: &NavigationService, dt: f32) -> Result<()> {
@@ -408,7 +402,7 @@ impl Navigation {
     fn step_crowds(&mut self, dt: f32) -> Result<()> {
         let step = dt.clamp(1e-4, 1.);
         for follower in self.followers.values_mut() {
-            let Some((mesh, id, _)) = follower.crowd.clone() else {
+            let Some((mesh, id)) = &follower.crowd else {
                 continue;
             };
             follower.motion.speed = if follower.agent.path().is_empty() {
@@ -417,10 +411,10 @@ impl Navigation {
                 let remaining = follower.remaining(follower.agent.position(), true);
                 follower.profile(remaining, step, CONTROLLER_TOLERANCE)
             };
-            if let Some(crowd) = self.crowds.get_mut(&mesh) {
+            if let Some(crowd) = self.crowds.get_mut(mesh) {
                 let radius = follower.config.radius.unwrap_or(DEFAULT_AVOIDANCE_RADIUS);
                 crowd
-                    .set_agent_params(id, radius, follower.motion.speed.min(1000.))
+                    .set_agent_params(*id, radius, follower.motion.speed.min(1000.))
                     .map_err(mapped)?;
             }
         }
@@ -430,7 +424,7 @@ impl Navigation {
             }
         }
         for follower in self.followers.values_mut() {
-            let Some((mesh, id, base)) = &follower.crowd else {
+            let Some((mesh, id)) = &follower.crowd else {
                 continue;
             };
             let Some(crowd) = self.crowds.get_mut(mesh) else {
@@ -454,9 +448,9 @@ impl Navigation {
                 .agent
                 .set_position(Vec3::from(position))
                 .map_err(mapped)?;
-            // The crowd path starts at `base`; a finished one is cleared by the crowd.
+            // Both drivers have the same route suffix. The crowd clears it at arrival.
             let total = follower.agent.path().len();
-            let done = total.saturating_sub(view.waypoints_remaining).max(*base);
+            let done = total.saturating_sub(view.waypoints_remaining);
             while follower.agent.next_index() < done {
                 follower.agent.skip_waypoint();
             }
@@ -529,13 +523,6 @@ fn shift(links: &mut [RouteLink]) {
         l.entry_index += 1;
         l.exit_index += 1;
     }
-}
-/// The waypoints still ahead, in mesh (absolute) coordinates.
-fn absolute_path(agent: &engine_navigation::Agent, frame: [f64; 3]) -> Vec<Vec3> {
-    agent.path()[agent.next_index()..]
-        .iter()
-        .map(|p| Vec3::from(reframe(p.to_array(), frame, [0.0; 3])))
-        .collect()
 }
 /// Searches `mesh` for the agent's route from `start`, within the sync's query budget.
 /// `None` defers work that did not fit, distinct from a completed search that exhausted its own limit.
