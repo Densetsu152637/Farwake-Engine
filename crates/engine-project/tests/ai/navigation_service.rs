@@ -662,6 +662,9 @@ fn stacked_link_authored_crowd_uses_the_supplied_short_tick() {
     runtime.tick(dt, InputSnapshot::default()).unwrap();
     let p = pos(&runtime, "walker");
     assert!((p[1] - dt).abs() <= dt * 1e-5, "{p:?}");
+    // The simulation queues link entry after this tick's event dispatch.
+    assert_eq!(count(&runtime, "navigation.link_entered"), 0);
+    runtime.tick(dt, InputSnapshot::default()).unwrap();
     assert_eq!(count(&runtime, "navigation.link_entered"), 1);
     assert_eq!(count(&runtime, "navigation.link_exited"), 0);
     assert_eq!(count(&runtime, "navigation.arrived"), 0);
