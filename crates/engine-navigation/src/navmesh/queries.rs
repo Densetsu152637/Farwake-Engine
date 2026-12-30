@@ -112,10 +112,15 @@ impl NavMesh {
     /// `end` and reports where it first leaves the walkable area. `None` when `start` is off
     /// the mesh.
     ///
+    /// At an exact corner, either order of two linked, filter-permitted edges may reach the
+    /// diagonal polygon. Crossing costs two expansions. If neither order works, the first
+    /// blocked edge in X-then-Z order determines the hit normal.
+    ///
     /// # Errors
     ///
-    /// The errors of [`NavMesh::project`]; [`Error::Invalid`] for an invalid `end`;
-    /// [`Error::LimitExceeded`] after more than `query.max_expansions` polygons.
+    /// Propagates errors from [`NavMesh::project`]. Returns [`Error::Invalid`] for an invalid
+    /// `end` and [`Error::LimitExceeded`] if the ray must cross more than `query.max_expansions`
+    /// edges.
     pub fn raycast(
         &self,
         start: [f32; 3],
@@ -134,8 +139,12 @@ impl NavMesh {
         let origin = Vec2::new(from.position[0], from.position[2]);
         let delta = Vec2::new(end[0], end[2]) - origin;
         let s = self.settings.cell_size;
+        let x = [if delta.x > 0. { 1 } else { -1 }, 0];
+        let z = [0, if delta.y > 0. { 1 } else { -1 }];
+        let (x_first, z_first) = ([x, z], [z, x]);
         let mut polygon = from.polygon;
-        for _ in 0..=query.max_expansions {
+        let mut remaining = query.max_expansions;
+        loop {
             let cell = self.polygons[polygon].cell;
             let boundary = |axis: usize| {
                 let d = delta[axis];
@@ -155,24 +164,38 @@ impl NavMesh {
                     fraction: 1.,
                 }));
             }
-            let side = if tx <= tz {
-                [if delta.x > 0. { 1 } else { -1 }, 0]
+            let sides = if tx == tz {
+                // Resolve the entire corner before committing to either intermediate cell.
+                let connected = |first, second| {
+                    self.neighbor(polygon, first, &rules)
+                        .and_then(|via| self.neighbor(via, second, &rules))
+                        .is_some()
+                };
+                if connected(x, z) || !connected(z, x) {
+                    &x_first[..]
+                } else {
+                    &z_first[..]
+                }
+            } else if tx < tz {
+                &x_first[..1]
             } else {
-                [0, if delta.y > 0. { 1 } else { -1 }]
+                &z_first[..1]
             };
-            match self.neighbor(polygon, side, &rules) {
-                Some(next) => polygon = next,
-                None => {
+            for &side in sides {
+                let Some(next) = self.neighbor(polygon, side, &rules) else {
                     return Ok(Some(NavRaycast {
                         hit: true,
                         position: self.polygons[polygon].point(origin + delta * t),
                         normal: [-side[0] as f32, -side[1] as f32],
                         fraction: t,
                     }));
-                }
+                };
+                remaining = remaining
+                    .checked_sub(1)
+                    .ok_or(Error::LimitExceeded("navigation raycast budget exceeded"))?;
+                polygon = next;
             }
         }
-        Err(Error::LimitExceeded("navigation raycast budget exceeded"))
     }
     /// A pseudo-random point within XZ `radius` of `center` on the surface connected to it,
     /// determined by `seed` alone. `None` when `center` is off the mesh.
