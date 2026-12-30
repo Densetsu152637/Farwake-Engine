@@ -325,6 +325,36 @@ fn scene_geometry_over_each_bake_limit_is_a_typed_error() {
 }
 
 #[test]
+fn authored_triangle_exact_headroom_preserves_legacy_layer() {
+    let document: NavMeshDocument = serde_json::from_value(json!({
+        "version": 1,
+        "input": {
+            "vertices": [
+                [0,0,0], [12,0,0], [12,0,12], [0,0,12],
+                [0,1.8,0], [12,1.8,0], [12,1.8,12], [0,1.8,12]
+            ],
+            "triangles": [[0,1,2], [0,2,3], [4,5,6], [4,6,7]],
+            "settings": {"cell_size":12, "agent_radius":0}
+        }
+    }))
+    .unwrap();
+    let baked = document.bake().unwrap();
+    let heights: Vec<_> = baked
+        .polygon_corners()
+        .map(|corners| corners.map(|point| point[1]))
+        .collect();
+    let query = QuerySettings {
+        max_distance: 0.01,
+        ..Default::default()
+    };
+    let lower_walkable = baked.nearest([6., 0., 6.], query).unwrap().is_some();
+    // The v1 bake on main stores the upper quad one f32 step below 1.8 m.
+    // The default agent therefore cannot occupy the lower layer.
+    let legacy_height = f32::from_bits(0x3fe6_6665);
+    assert_eq!((heights, lower_walkable), (vec![[legacy_height; 4]], false));
+}
+
+#[test]
 fn authored_triangle_documents_bake_identically() {
     let input = BakeInput {
         vertices: vec![[0., 0., 0.], [10., 0., 0.], [10., 0., 10.], [0., 0., 10.]],
