@@ -220,7 +220,8 @@ impl Crowd {
             .collect();
         let velocities: Vec<Vec2> = self.agents.iter().map(|a| a.velocity).collect();
         let hash = SpatialHash::build(s.neighbor_distance, positions.iter().copied());
-        let inv_dt = 1. / dt;
+        // Bound the overlap solver's reciprocal without enlarging the integration step.
+        let inv_dt = 1. / dt.max(1e-4);
         let mut new_velocity = vec![Vec2::ZERO; n];
         let mut pairs = 0;
         let mut lines: Vec<Line> = Vec::new();
@@ -299,7 +300,8 @@ impl Crowd {
         } else {
             (position + delta * (step / d), false)
         };
-        a.velocity = Vec2::new(next.x - position.x, next.z - position.z) * (1. / dt);
+        // The displacement quotient can be finite even when the reciprocal overflows.
+        a.velocity = Vec2::new((next.x - position.x) / dt, (next.z - position.z) / dt);
         a.follower.set_position(next)?;
         if done {
             events.push(CrowdEvent::LinkExited {
