@@ -206,14 +206,23 @@ own, so a wgpu upgrade can move them. A row of `None` has never been recorded an
 
 ## Capture of a run
 
-The desktop runner writes a capture while the run goes on, when the environment names a file.
-Project files are never read for it, and unset or blank variables capture nothing. A file that
-cannot be created fails the run before anything loads. Headless and windowed runs both capture.
+The generated game's headless and windowed runs read capture paths from the environment.
+Project files cannot select outputs. Unset or blank variables capture nothing. The game
+opens and checks the files before loading the project or configuring gameplay. An invalid
+destination stops startup there. Existing files are truncated when the new runtime takes
+ownership, so a failed project load leaves earlier reports intact. New files may remain empty.
 
 | Variable | Writes |
 | --- | --- |
 | `ENGINE_PROFILE_CSV=<file>` | One CSV row per tick, streamed during the run |
-| `ENGINE_PROFILE_TRACE=<file>` | A Chrome trace (Trace Event Format, for `chrome://tracing` or Perfetto) of the markers, counters and thread names, written at shutdown. It needs the `trace-export` feature of `engine-core`; without it the run fails at start |
+| `ENGINE_PROFILE_TRACE=<file>` | A Chrome trace (Trace Event Format, for `chrome://tracing` or Perfetto) of the markers, counters and thread names, written at shutdown. It needs the `trace-export` feature of `engine-core`. Both `engine` and `engine-desktop` forward that feature. Without it the run fails at start. |
+
+A native host can pass a closure that loads the project and builds a fresh runtime to
+`engine_desktop::load_with_capture(headless, load)`. Configure the returned runtime and
+pass it to `run` or `run_with_services` with the same headless setting. The runner reuses
+the open files, including the window's frame report. Hosts that pass a prebuilt runtime
+directly to the runner start environment capture there. To time earlier loads, use
+`load_with_capture` or enable `EngineApp::set_load_timing` before project construction.
 
 A native host can call `EngineApp::start_capture` with its own paths. Each output needs a
 distinct file, including the window's `ENGINE_FRAME_TIMING` report. The runner checks the

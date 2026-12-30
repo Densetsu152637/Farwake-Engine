@@ -44,21 +44,28 @@ fn exercise_startup() {
     assert_eq!(atlas_loads(), 0);
 
     std::fs::create_dir("output").unwrap();
+    std::fs::write("output/run.csv", b"previous capture").unwrap();
     let error = execute_arguments(&missing, |_| panic!("configuration ran")).unwrap_err();
     assert!(error.to_string().contains("project.file.io"), "{error:#}");
     assert!(!EngineApp::load_timing_enabled());
+    assert_eq!(
+        std::fs::read("output/run.csv").unwrap(),
+        b"previous capture"
+    );
 
     let report = execute_arguments(&game, |app| {
         assert!(EngineApp::load_timing_enabled());
         // Both manifest validation and eager runtime content construction read the atlas.
         assert_eq!(atlas_loads(), 2, "{:?}", EngineApp::load_timings());
         app.markers().counter("startup", 7.0);
+        std::fs::rename("output/run.csv", "output/original.csv")?;
         Ok(())
     })
     .unwrap();
     assert_eq!(report["ticks"], 1);
     assert!(!EngineApp::load_timing_enabled());
-    let csv = std::fs::read_to_string("output/run.csv").unwrap();
+    assert!(!Path::new("output/run.csv").exists(), "capture reopened");
+    let csv = std::fs::read_to_string("output/original.csv").unwrap();
     assert!(
         csv.lines()
             .next()
@@ -69,9 +76,13 @@ fn exercise_startup() {
     );
     assert_eq!(csv.lines().count(), 2, "{csv}");
 
+    // The failed run must release only its own timing request.
+    EngineApp::set_load_timing(true);
     let error =
         execute_arguments(&game, |_| Err(engine_core::Error::msg("configure failed"))).unwrap_err();
     assert!(error.to_string().contains("configure failed"), "{error:#}");
+    assert!(EngineApp::load_timing_enabled());
+    EngineApp::set_load_timing(false);
     assert!(!EngineApp::load_timing_enabled());
 }
 

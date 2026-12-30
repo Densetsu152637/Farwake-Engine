@@ -1,6 +1,6 @@
 //! The runner starts the capture its environment asks for.
 use engine_core::EngineApp;
-use engine_desktop::{RunOptions, RunReport, run};
+use engine_desktop::{RunOptions, RunReport, load_with_capture, run};
 use engine_project::{Project, Runtime};
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -11,9 +11,16 @@ const CHILD: &str = "PROFILE_CAPTURE_TEST_CHILD";
 const CSV: &str = "ENGINE_PROFILE_CSV";
 const TRACE: &str = "ENGINE_PROFILE_TRACE";
 
-fn run_example() -> anyhow::Result<RunReport> {
+fn load_example() -> anyhow::Result<Runtime> {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/assets/project.json");
-    let runtime = Runtime::new(Project::load(manifest)?)?;
+    Ok(Runtime::new(Project::load(manifest)?)?)
+}
+
+fn run_example() -> anyhow::Result<RunReport> {
+    run_headless(load_example()?)
+}
+
+fn run_headless(runtime: Runtime) -> anyhow::Result<RunReport> {
     let options = RunOptions {
         headless: true,
         ticks: 3,
@@ -38,6 +45,7 @@ fn in_child(test: &str, variables: &[(&str, &str)], check: fn()) {
         .env(CHILD, "1")
         .env_remove(CSV)
         .env_remove(TRACE)
+        .env_remove("ENGINE_FRAME_TIMING")
         .env_remove("ENGINE_RENDER_BACKEND")
         .env("LOCALAPPDATA", directory.path())
         .env("XDG_DATA_HOME", directory.path())
@@ -116,6 +124,25 @@ fn trace_only_writes_update_scopes_or_reports_the_disabled_feature() {
                 .count();
             assert_eq!(updates, 3, "{trace}");
             assert!(!Path::new("run.csv").exists());
+
+            let mut game = load_with_capture(true, load_example).unwrap();
+            assert!(EngineApp::load_timing_enabled());
+            game.app_mut().markers().counter("configured", 7.0);
+            assert_eq!(run_headless(game).unwrap().ticks, 3);
+            let fresh: serde_json::Value =
+                serde_json::from_slice(&std::fs::read("run.json").unwrap()).unwrap();
+            assert!(
+                fresh["traceEvents"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|event| {
+                        event["name"] == "configured"
+                            && event["ph"] == "C"
+                            && event["args"]["value"] == 7.0
+                    }),
+                "{fresh}"
+            );
         },
     );
 }
@@ -126,13 +153,18 @@ fn trace_only_reports_an_unwritable_destination() {
         "trace_only_reports_an_unwritable_destination",
         &[(TRACE, "missing/unwritable.json")],
         || {
-            let error = run_example().err().expect("run unexpectedly succeeded");
-            let message = format!("{error:#}");
-            assert!(message.contains(TRACE), "{message}");
-            assert!(
-                unsupported_trace(&message) || message.contains("missing/unwritable.json"),
-                "{message}"
-            );
+            let early = load_with_capture(true, || panic!("loaded project"))
+                .err()
+                .expect("startup unexpectedly succeeded");
+            let prebuilt = run_example().err().expect("run unexpectedly succeeded");
+            for error in [early, prebuilt] {
+                let message = format!("{error:#}");
+                assert!(message.contains(TRACE), "{message}");
+                assert!(
+                    unsupported_trace(&message) || message.contains("missing/unwritable.json"),
+                    "{message}"
+                );
+            }
             assert!(!Path::new("missing").exists());
         },
     );
@@ -159,7 +191,32 @@ fn project_only_destinations_are_rejected_without_writing_files() {
                 );
                 assert!(!Path::new(file).exists());
             }
-            assert_eq!(run_example().unwrap().ticks, 3);
+            // Valid project data can use the same names. Its paths stay inputs.
+            let atlas = include_bytes!("../examples/assets/atlas.ppm");
+            for file in ["project.csv", "project.trace.json"] {
+                std::fs::write(file, atlas).unwrap();
+            }
+            let manifest = serde_json::json!({
+                "schema": 1, "name": "profile", "startup_scene": "scene.json",
+                "assets": [
+                    {"id": CSV, "kind": "texture", "path": "project.csv"},
+                    {"id": TRACE, "kind": "texture", "path": "project.trace.json"}
+                ]
+            });
+            std::fs::write("project.json", manifest.to_string()).unwrap();
+            std::fs::write(
+                "scene.json",
+                r#"{"schema":1,"scene_id":"main","entities":[]}"#,
+            )
+            .unwrap();
+            let game =
+                load_with_capture(true, || Ok(Runtime::new(Project::load("project.json")?)?))
+                    .unwrap();
+            assert_eq!(run_headless(game).unwrap().ticks, 3);
+            assert!(EngineApp::load_timings().is_empty());
+            for file in ["project.csv", "project.trace.json"] {
+                assert_eq!(std::fs::read(file).unwrap(), atlas);
+            }
         },
     );
 }
@@ -170,8 +227,52 @@ fn blank_variables_do_not_start_a_capture() {
         "blank_variables_do_not_start_a_capture",
         &[(CSV, "  "), (TRACE, "  ")],
         || {
-            assert_eq!(run_example().unwrap().ticks, 3);
+            let loaded = load_with_capture(true, load_example).unwrap();
+            assert!(!EngineApp::load_timing_enabled());
+            assert_eq!(run_headless(loaded).unwrap().ticks, 3);
             assert!(EngineApp::load_timings().is_empty());
+        },
+    );
+}
+
+#[test]
+fn a_window_report_alias_fails_before_project_loading_or_truncation() {
+    in_child(
+        "a_window_report_alias_fails_before_project_loading_or_truncation",
+        &[(CSV, "run.csv"), ("ENGINE_FRAME_TIMING", "frame.json")],
+        || {
+            std::fs::write("run.csv", b"keep").unwrap();
+            std::fs::hard_link("run.csv", "frame.json").unwrap();
+            let error = load_with_capture(false, || panic!("loaded project"))
+                .err()
+                .expect("accepted aliased capture files");
+            assert!(format!("{error:#}").contains("same file"), "{error:#}");
+            assert_eq!(std::fs::read("run.csv").unwrap(), b"keep");
+            // A headless run ignores the frame report and captures only the CSV.
+            let game = load_with_capture(true, load_example).unwrap();
+            assert_eq!(run_headless(game).unwrap().ticks, 3);
+            assert_eq!(
+                std::fs::read_to_string("run.csv").unwrap().lines().count(),
+                4
+            );
+        },
+    );
+}
+
+#[test]
+fn a_prepared_window_report_stays_reserved_across_capture_replacement() {
+    in_child(
+        "a_prepared_window_report_stays_reserved_across_capture_replacement",
+        &[("ENGINE_FRAME_TIMING", "frame.json")],
+        || {
+            let mut game = load_with_capture(false, load_example).unwrap();
+            assert!(!EngineApp::load_timing_enabled());
+            let error = game
+                .app_mut()
+                .start_capture(Some(Path::new("frame.json")), None)
+                .unwrap_err();
+            assert_eq!(error.kind(), engine_core::ErrorKind::InvalidInput);
+            assert!(error.to_string().contains("same file"), "{error}");
         },
     );
 }

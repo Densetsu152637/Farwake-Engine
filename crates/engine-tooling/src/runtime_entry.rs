@@ -114,13 +114,20 @@ fn execute_arguments(
     configure: fn(&mut EngineApp) -> engine_core::Result<()>,
 ) -> Result<serde_json::Value> {
     let arguments = parse_run(arguments)?;
-    let mut project = Project::load(&arguments.manifest)?;
-    validate_actions(&project, &arguments)?;
-    if let Some(file) = &arguments.scene_override {
-        apply_scene_override(&mut project, file)?;
-    }
-    let steam = steam_settings(project.steam.clone(), editor_generation());
-    let mut runtime = Runtime::new(project)?;
+    let load = || -> Result<Runtime> {
+        let mut project = Project::load(&arguments.manifest)?;
+        validate_actions(&project, &arguments)?;
+        if let Some(file) = &arguments.scene_override {
+            apply_scene_override(&mut project, file)?;
+        }
+        Ok(Runtime::new(project)?)
+    };
+    let mut runtime = if arguments.screenshot.is_some() {
+        load()?
+    } else {
+        engine_desktop::load_with_capture(arguments.headless, load)?
+    };
+    let steam = steam_settings(runtime.project().steam.clone(), editor_generation());
     configure(runtime.app_mut()).map_err(into_anyhow)?;
     let monitor = StopMonitor::new();
     if let Some(path) = arguments.screenshot.clone() {
