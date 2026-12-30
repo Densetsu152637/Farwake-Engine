@@ -570,9 +570,10 @@ fn rasterize(input: &BakeInput, work: &mut usize) -> Result<BTreeMap<[i32; 2], V
         let walkable = (!input.settings.downward_faces_block_only || normal.y > 0.)
             && normal.y.abs() / normal.length() + 1e-6
                 >= input.settings.max_slope_degrees.to_radians().cos();
-        // Multiplying a flat surface's Y by the triangle area and dividing it
-        // back out can round an exact headroom fit down by one float step.
-        let plane = if normal.x == 0. && normal.z == 0. {
+        // Preserve the original plane rounding for authored floors. Scene bakes
+        // need the exact Y for flat ceilings at the agent's headroom limit.
+        let flat = normal.x == 0. && normal.z == 0.;
+        let plane = if input.settings.downward_faces_block_only && flat {
             [0., 0., vertices[0].y]
         } else {
             [

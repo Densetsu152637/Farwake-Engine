@@ -14,6 +14,10 @@ Run the obstacle-detour example with
 Coordinates are Y-up. By default, triangle floors accept either winding.
 With `downward_faces_block_only: true`, the bake uses triangles with a downward
 normal to limit headroom and only considers upward faces for floors.
+This mode uses the vertex height directly on flat surfaces. Authored documents
+that omit the setting retain the original plane calculation. At exactly the
+agent's height, rounding in that calculation can still close a passage.
+
 The bake clips triangles against a bounded XZ raster, groups coplanar fragments
 into layers, rejects positive-area duplicate/overlapping floor triangles by default,
 and retains only completely covered cells. Coverage uses double-precision
