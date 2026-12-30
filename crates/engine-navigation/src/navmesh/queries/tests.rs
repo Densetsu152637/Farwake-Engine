@@ -317,6 +317,23 @@ fn raycast_corner_preserves_crossing_order_when_f32_fractions_round_together() {
 }
 
 #[test]
+fn raycast_corner_compares_distances_before_dividing() {
+    // Both forward quotients round to 2/3 even in f64. The X offset still puts the
+    // crossing just inside the missing cell, whichever endpoint starts the ray.
+    let a = [f64::EPSILON as f32, 0., 0.];
+    let b = [1.5, 0., 1.5];
+    let mesh = bake(&unit_cells(&[[0.; 3], [0., 0., 1.], [1., 0., 1.]])).unwrap();
+    for (start, end, normal) in [(a, b, [-1., 0.]), (b, a, [0., 1.])] {
+        let wall = mesh
+            .raycast(start, end, query(), &NavFilter::default())
+            .unwrap()
+            .unwrap();
+        assert!(wall.hit, "{start:?} to {end:?}: {wall:?}");
+        assert_eq!(wall.normal, normal);
+    }
+}
+
+#[test]
 fn raycast_stops_at_the_first_edge() {
     let mesh = bake(&open()).unwrap();
     let cast = |end| {
