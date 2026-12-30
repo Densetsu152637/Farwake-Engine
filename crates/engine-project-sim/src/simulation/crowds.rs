@@ -358,7 +358,10 @@ impl Crowds {
 
     #[allow(clippy::expect_used)] // Invariant: `mesh` is a key of `groups`, which the loop keeps.
     pub fn step(&mut self, world: &mut World, service: &NavigationService, dt: f32) -> Result<()> {
-        let dt = dt.clamp(1e-4, 1.);
+        let dt = dt.clamp(0., 1.);
+        if dt == 0. {
+            return Ok(());
+        }
         let frame = origin(world);
         let ids: Vec<String> = self.groups.keys().cloned().collect();
         for mesh in ids {

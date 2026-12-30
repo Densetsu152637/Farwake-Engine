@@ -9,8 +9,20 @@ use super::{
 use crate::error::{Error, Result, ensure};
 use glam::{Vec2, Vec3};
 
+fn segment_start(a: &CrowdAgent) -> Vec3 {
+    let next = a.follower.next_index();
+    if next == 0 {
+        a.origin
+    } else {
+        a.follower.path()[next - 1]
+    }
+}
+
 /// Hold the final point so an agent pushed away will steer back to it.
 fn hold_destination(a: &mut CrowdAgent, target: Vec3, events: &mut Vec<CrowdEvent>) {
+    // Arrival can leave the agent partway along the final segment. Preserve its
+    // height interpolation before clearing the path, even after a change of floor.
+    a.origin = segment_start(a);
     a.target = Some(target);
     a.follower.clear_path();
     a.links.clear();
@@ -208,7 +220,8 @@ impl Crowd {
             .collect();
         let velocities: Vec<Vec2> = self.agents.iter().map(|a| a.velocity).collect();
         let hash = SpatialHash::build(s.neighbor_distance, positions.iter().copied());
-        let inv_dt = 1. / dt;
+        // Bound the overlap solver's reciprocal without enlarging the integration step.
+        let inv_dt = 1. / dt.max(1e-4);
         let mut new_velocity = vec![Vec2::ZERO; n];
         let mut pairs = 0;
         let mut lines: Vec<Line> = Vec::new();
@@ -287,7 +300,8 @@ impl Crowd {
         } else {
             (position + delta * (step / d), false)
         };
-        a.velocity = Vec2::new(next.x - position.x, next.z - position.z) * (1. / dt);
+        // The displacement quotient can be finite even when the reciprocal overflows.
+        a.velocity = Vec2::new((next.x - position.x) / dt, (next.z - position.z) / dt);
         a.follower.set_position(next)?;
         if done {
             events.push(CrowdEvent::LinkExited {
@@ -297,7 +311,6 @@ impl Crowd {
             a.link_active = None;
             a.follower.skip_waypoint();
             if a.follower.arrived() {
-                a.origin = target;
                 hold_destination(a, target, events);
             }
         }
@@ -307,19 +320,10 @@ impl Crowd {
     fn settle_height(&mut self, i: usize) -> Result<()> {
         let a = &mut self.agents[i];
         let p = a.follower.position();
-        let (from, to) = if let Some(t) = a.follower.target() {
-            let next = a.follower.next_index();
-            let prev = if next > 0 {
-                a.follower.path()[next - 1]
-            } else {
-                a.origin
-            };
-            (prev, t)
-        } else if let Some(t) = a.target {
-            (a.origin, t)
-        } else {
+        let Some(to) = a.follower.target().or(a.target) else {
             return Ok(());
         };
+        let from = segment_start(a);
         let seg = xz(to) - xz(from);
         let l = seg.length_squared();
         let y = if l > 1e-10 {

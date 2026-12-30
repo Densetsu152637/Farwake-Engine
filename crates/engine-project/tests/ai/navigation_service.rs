@@ -616,6 +616,107 @@ fn stacked_link_obeys_the_tick_budget_with_and_without_avoidance() {
 }
 
 #[test]
+fn stacked_link_short_ticks_use_actual_elapsed_time_for_motion_and_acceleration() {
+    let dt = 0.00005_f32;
+    for avoidance in [false, true] {
+        for acceleration in [None, Some(10.0_f32)] {
+            let mut path = go(UPPER, json!({"speed":1,"avoidance":avoidance}));
+            if let Some(a) = acceleration {
+                path["acceleration"] = json!(a);
+            }
+            let dir = stacked_floors(vec![agent("walker", LOWER, path)], &[]);
+            let mut runtime = start(&dir);
+            for tick in [1., 2.] {
+                let y = pos(&runtime, "walker")[1];
+                runtime.tick(dt, InputSnapshot::default()).unwrap();
+                let p = pos(&runtime, "walker");
+                let travel = (p[0] - LOWER[0]).hypot(p[1] - y).hypot(p[2] - LOWER[2]);
+                let speed = acceleration.map_or(1., |a| a * dt * tick);
+                let expected = speed * dt;
+                assert!(
+                    (travel - expected).abs() <= expected * 1e-5,
+                    "avoidance {avoidance}, acceleration {acceleration:?}, tick {tick}: {travel} m, expected {expected} m"
+                );
+            }
+            assert_eq!(count(&runtime, "navigation.link_exited"), 0);
+            assert_eq!(count(&runtime, "navigation.arrived"), 0);
+        }
+    }
+}
+
+fn stacked_crowd_project() -> tempfile::TempDir {
+    let walker = one(
+        "walker",
+        LOWER,
+        "engine.CrowdAgent",
+        json!({"navmesh":"nav","target":UPPER,"max_speed":1}),
+    );
+    stacked_floors(vec![walker], &[])
+}
+
+#[test]
+fn stacked_link_authored_crowd_uses_the_supplied_short_tick() {
+    let dir = stacked_crowd_project();
+    let mut runtime = start(&dir);
+    let dt = 0.00005_f32;
+    runtime.tick(dt, InputSnapshot::default()).unwrap();
+    let p = pos(&runtime, "walker");
+    assert!((p[1] - dt).abs() <= dt * 1e-5, "{p:?}");
+    assert_eq!(count(&runtime, "navigation.link_entered"), 1);
+    assert_eq!(count(&runtime, "navigation.link_exited"), 0);
+    assert_eq!(count(&runtime, "navigation.arrived"), 0);
+}
+
+#[test]
+fn stacked_link_authored_crowd_does_not_move_on_a_zero_simulation_tick() {
+    let dir = stacked_crowd_project();
+    let mut runtime = start(&dir);
+    engine_project::simulation::step(runtime.app_mut().world_mut(), 0.).unwrap();
+    assert_eq!(pos(&runtime, "walker"), LOWER);
+    tick(&mut runtime);
+    let climbing = pos(&runtime, "walker");
+    assert!((climbing[1] - 0.1).abs() < 1e-6);
+    engine_project::simulation::step(runtime.app_mut().world_mut(), 0.).unwrap();
+    assert_eq!(pos(&runtime, "walker"), climbing);
+}
+
+// The last 1/32 m fits inside the arrival radius, so the walker holds at the exit.
+fn check_upper_floor_hold(path: Value) {
+    let dir = stacked_floors(vec![agent("walker", LOWER, path)], &[]);
+    let mut runtime = start(&dir);
+    for _ in 0..40 {
+        let y = pos(&runtime, "walker")[1];
+        tick(&mut runtime);
+        let p = pos(&runtime, "walker");
+        assert_eq!([p[0], p[2]], [1., 1.]);
+        assert!((0.0..=0.10001).contains(&(p[1] - y)), "{y} -> {p:?}");
+        if count(&runtime, "navigation.arrived") > 0 {
+            assert_eq!(p, UPPER, "at arrival");
+            assert_eq!(count(&runtime, "navigation.link_exited"), 1);
+            tick(&mut runtime);
+            assert_eq!(pos(&runtime, "walker"), UPPER, "holding after arrival");
+            break;
+        }
+    }
+    assert_eq!(count(&runtime, "navigation.link_entered"), 1);
+    assert_eq!(count(&runtime, "navigation.link_exited"), 1);
+    assert_eq!(count(&runtime, "navigation.arrived"), 1);
+}
+
+#[test]
+fn stacked_link_holds_upper_floor_for_a_nearby_goal() {
+    check_upper_floor_hold(go([1.03125, 3., 1.], json!({"speed":1,"avoidance":true})));
+}
+
+#[test]
+fn stacked_link_holds_upper_floor_for_a_shortened_approach() {
+    check_upper_floor_hold(go(
+        [1.5, 3., 1.],
+        json!({"speed":1,"avoidance":true,"stopping_distance":0.46875}),
+    ));
+}
+
+#[test]
 fn stacked_link_at_zero_speed_stays_on_the_lower_floor() {
     let path = go(UPPER, json!({"speed":0,"avoidance":true}));
     let dir = stacked_floors(vec![agent("walker", LOWER, path)], &[]);

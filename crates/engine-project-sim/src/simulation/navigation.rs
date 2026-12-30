@@ -400,7 +400,7 @@ impl Navigation {
     }
     /// Moves every avoiding follower: ORCA picks the velocity, the limits bound the speed.
     fn step_crowds(&mut self, dt: f32) -> Result<()> {
-        let step = dt.clamp(1e-4, 1.);
+        let step = dt.clamp(0., 1.);
         for follower in self.followers.values_mut() {
             let Some((mesh, id)) = &follower.crowd else {
                 continue;
