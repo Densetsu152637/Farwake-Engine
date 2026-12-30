@@ -198,6 +198,47 @@ fn every_collider_shape_shapes_the_mesh_and_sensors_do_not() {
 }
 
 #[test]
+fn solid_undersides_limit_headroom_without_becoming_floors() {
+    let query = QuerySettings {
+        max_distance: 0.01,
+        ..Default::default()
+    };
+    // The slab extends beyond the floor, so no side wall can block the lower lane.
+    for (center, scale, bottom, top, clear) in [
+        (2., [1., 1., 1.], 1.5, 2.5, false),
+        (2.3, [1., 1., 1.], 1.8, 2.8, true),
+        (2.5, [1., 1., 1.], 2., 3., true),
+        // A thick mirrored slab would allow a spurious walkable layer on its underside.
+        (3., [-1., 3., 1.], 1.5, 4.5, false),
+    ] {
+        let mut slab = body("slab", [5., center, 5.], json!({"half_extents":[6,0.5,6]}));
+        slab["components"]["Transform"]["scale"] = json!(scale);
+        let document = collect(vec![floor(), slab], settings()).unwrap();
+        let bytes = serde_json::to_vec(&document).unwrap();
+        let restored: NavMeshDocument = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(serde_json::to_vec(&restored).unwrap(), bytes);
+        let baked = restored.bake().unwrap();
+        let floor_at = |y| baked.nearest([5., y, 5.], query).unwrap().is_some();
+        assert!(floor_at(top), "missing slab top at {top}");
+        assert!(!floor_at(bottom), "walkable underside at {bottom}");
+        assert_eq!(floor_at(0.), clear, "headroom {bottom} under slab at {top}");
+    }
+}
+
+#[test]
+fn scene_trimesh_floors_are_walkable_in_both_windings() {
+    // The two triangles of this square intentionally face in opposite directions.
+    let surface = body(
+        "surface",
+        [0.; 3],
+        json!({"shape":"trimesh","vertices":[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],
+            "indices":[[0,1,2],[0,3,2]]}),
+    );
+    let baked = mesh(vec![surface], settings());
+    assert_eq!(baked.polygon_count(), 16);
+}
+
+#[test]
 fn heightfield_holes_must_name_a_cell() {
     let field = |holes: Value| {
         body(
@@ -300,6 +341,7 @@ fn authored_triangle_documents_bake_identically() {
         "area_volumes",
         "exclude_volumes",
         "solid_walls",
+        "downward_faces_block_only",
         "links",
     ] {
         assert!(!text.contains(added), "{added}");

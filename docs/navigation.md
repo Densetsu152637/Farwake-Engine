@@ -11,12 +11,14 @@ Run the obstacle-detour example with
 
 ## Bake contract
 
-Coordinates are Y-up. Triangle winding does not matter. The bake clips triangles
-against a bounded XZ raster, groups coplanar fragments into layers, rejects
-positive-area duplicate/overlapping floor triangles, and retains only completely
-covered cells. Coverage uses double-precision clipping and polygon subtraction,
-not an accepted percentage of missing area: any unresolved positive-area
-remainder blocks the cell. Subtraction records the original directed edge that
+Coordinates are Y-up. By default, triangle floors accept either winding.
+With `downward_faces_block_only: true`, the bake uses triangles with a downward
+normal to limit headroom and only considers upward faces for floors.
+The bake clips triangles against a bounded XZ raster, groups coplanar fragments
+into layers, rejects positive-area duplicate/overlapping floor triangles by default,
+and retains only completely covered cells. Coverage uses double-precision
+clipping and polygon subtraction. Any unresolved positive-area remainder
+blocks the cell. Subtraction records the original directed edge that
 cut out each remainder. When an adjacent triangle uses the same boundary, the
 baker skips that redundant cut so rounded intersections cannot open a crack.
 Each retained cell becomes a convex quad on its source plane.
@@ -36,8 +38,8 @@ requested horizontal radius against missing/blocked cells, but can reject a
 passage that would fit an exact circular agent. Choose resolution accordingly.
 
 This is a layered, explicit-surface baker (see Baking from a scene), not voxelization or
-Recast equivalence. Supply wall/solid geometry as obstacle boxes. Vertical input
-triangles have no floor footprint and do not become walls. Triangles meeting at
+Recast equivalence. Supply wall/solid geometry as obstacle boxes or enable
+`solid_walls` for steep and vertical triangles. Triangles meeting at
 different slopes inside a cell can leave a conservative hole; align surface
 changes/steps with the raster or use smaller cells. Coplanarity/overlap tests
 use small floating-point tolerances; coverage never deliberately fills an
@@ -190,12 +192,17 @@ and vertical triangles block the floor where they rise more than `max_step` abov
 overlapping floors are merged. More geometry than the bake input limits (or a convex hull
 of more than 64 points) is `navigation.capacity`; no partial document is returned.
 
-Round colliders are 12-sided approximations. Mesh and trimesh triangles count from both
-sides. The floor deep inside a solid taller than `agent_height` can remain as a closed-off
-island.
+Scene bakes set `downward_faces_block_only` and store solid faces wound outwards,
+including the undersides of convex compound parts. A slab with 1.5 m of clearance
+blocks a 1.8 m agent below it while its top can still be walkable. Re-bake existing
+scenes to include those underside triangles. Mesh, trimesh and heightfield floors
+accept either source winding. Round colliders are 12-sided approximations.
+The floor deep inside a solid taller than `agent_height` can remain as a closed-off island.
 
-Modifiers are bake settings: `area_volumes` change the area type and `exclude_volumes`
-remove the floors they touch.
+`area_volumes` change the area type and `exclude_volumes` remove the floors they touch.
+Both require positive XZ overlap with the cell. On a slope, only the floor heights
+inside that overlap count toward contact. A box above the low end of a ramp can
+leave the cell unchanged even if the ramp reaches the same height farther uphill.
 
 `links` (`{"max_jump_distance":2,"max_drop_height":3,"cost":2}`; absent disables) generates
 two-way jump links across gaps and one-way drop links down ledges from the open edges of
