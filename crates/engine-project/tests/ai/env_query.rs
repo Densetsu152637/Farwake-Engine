@@ -437,6 +437,13 @@ fn an_explicit_query_can_use_either_enabled_tree_before_movement() {
     tick(&mut runtime, 3);
     let trees = serde_json::to_value(runtime.try_snapshot().unwrap().state_trees).unwrap();
     assert_eq!(trees["agents"][0]["active_path"], json!(["stuck"]));
+    let status = engine_project::ai::env_query::status(runtime.app().world()).unwrap();
+    let path = status
+        .recent
+        .iter()
+        .find(|entry| entry.querier == "walker" && entry.query == "length")
+        .expect("the walker's length query must have completed");
+    assert_eq!((path.generated, path.rejected, path.items), (1, 1, 0));
 
     // Once the agent has a movement mesh, it takes precedence over either tree.
     let world = runtime.app_mut().world_mut();
