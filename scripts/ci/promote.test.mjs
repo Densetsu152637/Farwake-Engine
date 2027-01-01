@@ -89,7 +89,11 @@ function fixture(overrides = {}) {
     },
     async dispatchWorkflow(...args) { calls.push(['dispatchWorkflow', ...args]); return { status: 'dispatched' }; },
     async listWorkflowRuns(...args) { calls.push(['listWorkflowRuns', ...args]); return state.runs; },
-    async getWorkflowRun(...args) { calls.push(['getWorkflowRun', ...args]); return state.runs.find((run) => run.id === args[0]); },
+    async getWorkflowRun(...args) {
+      calls.push(['getWorkflowRun', ...args]);
+      return state.runs.filter((run) => run.id === args[0])
+        .reduce((latest, run) => run.run_attempt > latest.run_attempt ? run : latest);
+    },
     async getWorkflowRunJobs(...args) { calls.push(['getWorkflowRunJobs', ...args]); return state.jobs; },
     async getCheckRun(...args) {
       calls.push(['getCheckRun', ...args]);
@@ -147,7 +151,7 @@ test('valid source creates one exact main PR, dispatches full CI proof, and merg
   assert.equal(count(f.calls, 'createPullRequest'), 1);
   assert.equal(count(f.calls, 'dispatchWorkflow'), 1);
   assert.deepEqual(f.calls.find(([method]) => method === 'dispatchWorkflow')[1], {
-    workflow: '.github/workflows/ci.yml', ref: 'main',
+    workflow: 'ci.yml', ref: 'main',
     inputs: { promotion_pr: '42', promotion_head: experimentalTip, promotion_base: base,
       promotion_tree: tree, promotion_merge_sha: merge },
   });
