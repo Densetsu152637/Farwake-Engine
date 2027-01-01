@@ -293,6 +293,14 @@ runs, pinned action SHAs and the toolchain installed from `rust-toolchain.toml` 
 | Portable library compile (WebAssembly) | `ubuntu-latest` | `cargo check --locked --target wasm32-unknown-unknown -p engine-core -p engine-ecs -p engine-render -p engine-platform`; compilation only, no browser host |
 | Supply chain (cargo-deny) | `ubuntu-latest` | `cargo deny --locked check` against `deny.toml`: RustSec advisories (vulnerable, unmaintained, unsound and yanked crates), allowed licences, wildcard bans and crates.io as the only source. A new advisory can fail it on an unchanged tree |
 
+### Tested experimental promotion
+
+Promotion from `experimental` to `main` validates the exact live pull request,
+branch tips, synthetic merge commit SHA and tree, then runs the complete main suite
+against that immutable candidate. The dynamic proof and retry rules are documented
+in [tested promotion](promotion.md). This path keeps the existing macOS suite and
+app-bundle jobs enabled.
+
 ### Release trains
 
 Node pull requests into `main` would each run the whole expensive set, so CI was
