@@ -235,6 +235,9 @@ test('only one exact, completed, successful CI dispatch can authorize a merge', 
     ['pending run', { runs: [dispatchRun({ status: 'in_progress', conclusion: null })] }, 'run_timeout'],
     ['wrong workflow path', { runs: [dispatchRun({ path: '.github/workflows/experimental.yml' })] }, 'run_timeout'],
     ['latest failed retry cannot reuse an older success', { runs: [dispatchRun(), dispatchRun({ id: runId + 1, status: 'completed', conclusion: 'failure' })] }, 'duplicate_promotion'],
+    ['later successful distinct run ID cannot replace failed run', { runs: [
+      dispatchRun({ conclusion: 'failure' }), dispatchRun({ id: runId + 1, status: 'completed', conclusion: 'success' }),
+    ] }, 'duplicate_promotion'],
     ['overlapping retry is ambiguous', { runs: [dispatchRun({ status: 'in_progress', conclusion: null }), dispatchRun({ id: runId + 1, status: 'in_progress', conclusion: null })] }, 'duplicate_promotion'],
   ];
   for (const [name, state, code] of cases) await t.test(name, async () => {

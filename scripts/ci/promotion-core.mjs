@@ -135,20 +135,18 @@ const findProofRun = async (dispatchTime, inputs, expectedSourceSha, config, dep
         run.path && isWorkflowPath(run.path, config.ciWorkflow.path) &&
         run.event === 'workflow_dispatch' && run.head_branch === config.defaultBranch &&
         run.head_sha === expectedSourceSha
-    }).sort((a, b) => Date.parse(a.created_at ?? '') - Date.parse(b.created_at ?? ''))
-    if (candidates.length > 1) {
-      const earlier = candidates.slice(0, -1)
-      const latestStart = Date.parse(candidates.at(-1).run_started_at ?? candidates.at(-1).created_at ?? '')
-      if (earlier.some((run) => {
-        const completedAt = Date.parse(run.updated_at ?? '')
-        return run.status !== 'completed' || run.conclusion === 'success' ||
-          !Number.isFinite(completedAt) || !Number.isFinite(latestStart) || completedAt > latestStart
-      })) {
-        fail('duplicate_promotion', 'Concurrent or previously successful promotion CI runs make the proof ambiguous.')
-      }
+    })
+    const runIds = new Set(candidates.map((run) => run.id))
+    if (runIds.size > 1) {
+      fail('duplicate_promotion', 'Distinct promotion CI run IDs make the proof ambiguous, regardless of their outcomes.')
     }
-    if (candidates.length === 1) {
-      const latest = candidates[0]
+    if (candidates.length > 0) {
+      const attempts = candidates.map((run) => run.run_attempt)
+      if (attempts.some((attempt) => !Number.isSafeInteger(attempt) || attempt < 1) ||
+          new Set(attempts).size !== attempts.length) {
+        fail('duplicate_promotion', 'Promotion CI retry attempts are missing or ambiguous.')
+      }
+      const latest = candidates.reduce((best, run) => run.run_attempt > best.run_attempt ? run : best)
       if (latest.status === 'completed') {
         if (await verifyRun(latest, inputs, expectedSourceSha, config, deps)) return latest
         fail('proof_missing', 'The latest promotion CI run has no exact successful proof.')
