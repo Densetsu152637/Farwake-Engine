@@ -17,8 +17,7 @@
 #              packaging::appimage::sanitize_id): lowercase ASCII letters and digits, each
 #              other run of characters one "-", at most 64 characters, "game" if empty
 #   version    the tag without a leading "v" on a tag run; "dev-<first 7 characters of SHA>"
-#              otherwise. The project manifest has no version field yet (an unknown key is
-#              rejected), so there is nothing else to read; when it gains one, take it here.
+#              otherwise. Experimental tags must match the engine workspace version.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -83,6 +82,7 @@ PY
 )
 
 if [ "$ref_type" = tag ]; then
+  "$python" -I "$root/scripts/package/release_version.py" --check-tag="$ref_name"
   version=${ref_name#v}
 else
   [ -n "$sha" ] || fail "SHA is required outside tag runs"
