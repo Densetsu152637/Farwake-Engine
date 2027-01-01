@@ -433,6 +433,23 @@ empty, `.` or `..` component and no component starting with `-`, an existing dir
 must be `release` or `dev`. The values reach the scripts and build steps only through
 `env:`, never through `${{ }}` text inside a shell script.
 
+**Experimental tags.** Use `vMAJOR.MINOR.PATCH-experimental`. The part after
+`v` must match `[workspace.package].version` in the root `Cargo.toml`. For
+example, `0.13.1-experimental` requires `v0.13.1-experimental`. Prepare rejects
+an extra counter after `experimental` or a different workspace version.
+
+From the repository root, use Python 3.11 or newer to preview the next tag.
+These commands read the workspace version and leave files and Git refs unchanged.
+
+```sh
+python3 scripts/package/release_version.py --next patch
+python3 scripts/package/release_version.py --next minor
+```
+
+From `0.13.1-experimental`, the patch command prints `v0.13.2-experimental`.
+The minor command resets the patch to zero and prints `v0.14.0-experimental`.
+Update the workspace version and matching pins before tagging the release.
+
 **Jobs.** `prepare` validates and derives the names; four independent package jobs and
 three Steam smoke jobs then run on the runners CI uses; `checksums` needs the four package
 jobs; `publish` needs `checksums` and the three Steam jobs (a failing Steam smoke test

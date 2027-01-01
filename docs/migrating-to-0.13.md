@@ -1,6 +1,6 @@
 # Moving a project from Farwake 0.12 to 0.13
 
-Before upgrading, commit your game’s source and lockfile and back up any online stores. [Pin the engine dependency](using-the-engine.md) to `v0.13.0-experimental.1` when you are ready to test the new version. Keep the previous pin and a compatible server available until you have verified your game. Use copies of your stores for the first run.
+Before upgrading, commit your game’s source and lockfile and back up any online stores. [Pin the engine dependency](using-the-engine.md) to `v0.13.1-experimental` when you are ready to test the new version. Keep the previous pin and a compatible server available until you have verified your game. Use copies of your stores for the first run.
 
 ## Check a game in Browser Play
 

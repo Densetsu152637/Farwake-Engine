@@ -1,6 +1,6 @@
 # Changelog 0.13
 
-### 0.13.0-experimental.1
+### 0.13.1-experimental
 
 #### Added
 
@@ -34,3 +34,7 @@
 - `prf-motion-120` Desktop redraws interpolate 3D cameras and meshes between ticks and reuse unchanged scenes. Teleports, newly visible meshes and changes in shear use the current pose. Camera cuts reset history across pause and resume.
 - `prf-probe-batches` Built-in materials store reflection probe blend weights per instance so compatible meshes can share a batch. Lit sprite shaders compose again.
 - `prf-shadow-batches` Compatible shadow casters stay instanced when another caster changes mesh. Set `MeshLods.shadow_bias` from 0 to 7 to allow coarser shadow meshes up to the camera’s selected level. Zero keeps the finest level. Include `shadow_bias` in explicit `MeshDrawOptions3D` literals.
+
+#### Fixed
+
+- `REL-experimental-version` Experimental releases now increment the numeric patch or minor version. Packaging checks the tag against the engine workspace version.

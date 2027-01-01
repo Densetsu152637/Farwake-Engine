@@ -9,11 +9,13 @@ behaviour. No git submodule is needed.
 
 ```toml
 [dependencies]
-engine = { git = "https://github.com/Densetsu152637/Farwake-Engine.git", tag = "v0.13.0-experimental.1" }
+engine = { git = "https://github.com/Densetsu152637/Farwake-Engine.git", tag = "v0.13.1-experimental" }
 ```
 
-The first release tag is `v0.1.0`. Nothing is published on crates.io yet. Releases are git tags `vX.Y.Z` that match the
-workspace `version` in the engine's root `Cargo.toml`; pin the tag you tested with and
+The first release tag is `v0.1.0`. Nothing is published on crates.io yet.
+Stable tags use `vX.Y.Z`. Experimental tags use `vX.Y.Z-experimental`.
+The full version after `v` must match `[workspace.package].version` in the
+engine's root `Cargo.toml`. Pin the tag you tested with your game and
 bump it deliberately. Most of the engine's third-party dependencies are `=` pinned and
 your game's own `Cargo.lock` records the exact engine commit, so a tag is a reproducible
 engine version.
@@ -184,7 +186,9 @@ pub fn configure(app: &mut EngineApp) -> Result<()> {
 
 ## Versioning
 
-Tags `vX.Y.Z` mark releases of the engine workspace version; the facade has the same
+When upgrading, use `vX.Y.Z` for a stable release or `vX.Y.Z-experimental` for
+an experimental release. The full version after `v`, including any suffix, must
+match the engine workspace version. The facade has the same
 version. Pre-1.0 releases can change any public item, so pin the tag and read the
 commit log when bumping. The facade re-exports whole crates, so its API surface is the
 union of those crates' public APIs.
