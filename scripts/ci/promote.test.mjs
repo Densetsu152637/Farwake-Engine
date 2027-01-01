@@ -9,6 +9,7 @@ const base = '2222222222222222222222222222222222222222';
 const merge = '3333333333333333333333333333333333333333';
 const otherMerge = '6666666666666666666666666666666666666666';
 const tree = '4444444444444444444444444444444444444444';
+const mainTree = '7777777777777777777777777777777777777777';
 const experimentalTip = '5555555555555555555555555555555555555555';
 const runId = 73;
 
@@ -77,7 +78,10 @@ function fixture(overrides = {}) {
       calls.push(['getPullRequest', ...args]);
       return args[0] === state.sourcePr.number ? state.sourcePr : state.currentPr;
     },
-    async getCommit(...args) { calls.push(['getCommit', ...args]); return { sha: args[0], tree: { sha: tree } }; },
+    async getCommit(...args) {
+      calls.push(['getCommit', ...args]);
+      return { sha: args[0], tree: { sha: args[0] === base ? mainTree : tree } };
+    },
     async createPullRequest(...args) {
       calls.push(['createPullRequest', ...args]);
       state.prs = [state.currentPr];
@@ -179,14 +183,14 @@ test('rejects wrong trigger identity before any API effects', async (t) => {
   const variants = [
     ['wrong trigger', (x) => ({ ...x, eventName: 'workflow_run' })],
     ['wrong action', (x) => ({ ...x, action: 'opened' })],
-    ['not merged', (x) => ({ ...x, pull_request: sourcePr({ merged: false }) })],
-    ['wrong base', (x) => ({ ...x, pull_request: sourcePr({ base: { ref: 'main', sha: base, repo: { full_name: repo } } }) })],
+    ['not merged', (x) => ({ ...x, pull_request: sourcePr({ merged: false }) }), 'not_merged'],
+    ['wrong base', (x) => ({ ...x, pull_request: sourcePr({ base: { ref: 'main', sha: base, repo: { full_name: repo } } }) }), 'not_merged'],
     ['missing merge commit', (x) => ({ ...x, pull_request: sourcePr({ merge_commit_sha: null }) })],
-    ['foreign source', (x) => ({ ...x, pull_request: sourcePr({ head: { ref: 'topic', sha: head, repo: { full_name: 'other/fork' } } }) })],
+    ['foreign source', (x) => ({ ...x, pull_request: sourcePr({ head: { ref: 'topic', sha: head, repo: { full_name: 'other/fork' } } }) }), 'foreign_repository'],
   ];
-  for (const [name, mutate] of variants) await t.test(name, async () => {
+  for (const [name, mutate, code = 'invalid_event'] of variants) await t.test(name, async () => {
     const f = fixture();
-    await assert.rejects(run(f, mutate(event())), errorCode('invalid_event'));
+    await assert.rejects(run(f, mutate(event())), errorCode(code));
     assert.equal(f.calls.length, 0);
   });
 });
