@@ -1,0 +1,117 @@
+name: Promote experimental to main
+
+# workflow_run executes this definition from the repository default branch. Every
+# privileged phase explicitly checks out the trusted main helper below.
+on:
+  workflow_run:
+    workflows: [Experimental merge observer]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: experimental-main-promotion
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_branch == 'experimental'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      status: ${{ steps.promote.outputs.status }}
+      promotion_pr: ${{ steps.promote.outputs.promotion_pr }}
+      promotion_head: ${{ steps.promote.outputs.promotion_head }}
+      promotion_base: ${{ steps.promote.outputs.promotion_base }}
+      promotion_tree: ${{ steps.promote.outputs.promotion_tree }}
+      promotion_merge_sha: ${{ steps.promote.outputs.promotion_merge_sha }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+          ref: refs/heads/main
+      - name: Resolve the merged source and exact promotion pull request
+        id: promote
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_API_URL: ${{ github.api_url }}
+          PROMOTION_HELPER_REF: refs/heads/main
+          PROMOTION_STAGE: prepare
+        run: node scripts/ci/promote.mjs
+
+  dispatch:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.status == 'ready' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 220
+    permissions:
+      contents: read
+      actions: write
+      checks: read
+    outputs:
+      proof_run_id: ${{ steps.promote.outputs.proof_run_id }}
+      dispatch_time: ${{ steps.promote.outputs.dispatch_time }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+          ref: refs/heads/main
+      - name: Dispatch and verify exact full main CI
+        id: promote
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_API_URL: ${{ github.api_url }}
+          PROMOTION_HELPER_REF: refs/heads/main
+          PROMOTION_STAGE: dispatch
+          PROMOTION_PR: ${{ needs.prepare.outputs.promotion_pr }}
+          PROMOTION_HEAD: ${{ needs.prepare.outputs.promotion_head }}
+          PROMOTION_BASE: ${{ needs.prepare.outputs.promotion_base }}
+          PROMOTION_TREE: ${{ needs.prepare.outputs.promotion_tree }}
+          PROMOTION_MERGE_SHA: ${{ needs.prepare.outputs.promotion_merge_sha }}
+        run: node scripts/ci/promote.mjs
+
+  merge:
+    needs: [prepare, dispatch]
+    if: ${{ needs.prepare.outputs.status == 'ready' && needs.dispatch.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+      checks: read
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+          ref: refs/heads/main
+      - name: Recheck live candidate and merge through the pull request API
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_API_URL: ${{ github.api_url }}
+          PROMOTION_HELPER_REF: refs/heads/main
+          PROMOTION_STAGE: merge
+          PROMOTION_PR: ${{ needs.prepare.outputs.promotion_pr }}
+          PROMOTION_HEAD: ${{ needs.prepare.outputs.promotion_head }}
+          PROMOTION_BASE: ${{ needs.prepare.outputs.promotion_base }}
+          PROMOTION_TREE: ${{ needs.prepare.outputs.promotion_tree }}
+          PROMOTION_MERGE_SHA: ${{ needs.prepare.outputs.promotion_merge_sha }}
+          PROMOTION_PROOF_RUN_ID: ${{ needs.dispatch.outputs.proof_run_id }}
+          PROMOTION_DISPATCH_TIME: ${{ needs.dispatch.outputs.dispatch_time }}
+        run: node scripts/ci/promote.mjs

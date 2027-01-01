@@ -15,6 +15,24 @@ on:
     # skipped jobs would hide earlier results. ci-retarget.yml handles base changes.
     types: [opened, synchronize, reopened]
     branches-ignore: ['release/**']
+  workflow_dispatch:
+    inputs:
+      promotion_pr:
+        description: Exact open experimental to main PR number
+        required: true
+        type: string
+      promotion_head:
+        description: Current PR head commit SHA
+        required: true
+        type: string
+      promotion_base:
+        description: Current main base commit SHA
+        required: true
+        type: string
+      promotion_tree:
+        description: Current synthetic merge tree SHA
+        required: true
+        type: string
   workflow_call:
 
 permissions:
@@ -64,6 +82,8 @@ jobs:
     outputs:
       tree: ${{ steps.tree.outputs.tree }}
       reuse: ${{ steps.verify.outcome == 'success' && steps.verify.outputs.reuse == 'true' }}
+      promotion: ${{ steps.promotion.outputs.valid }}
+      promotion_ref: ${{ steps.promotion.outputs.merge_sha }}
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         id: checkout
@@ -78,6 +98,12 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           tree=$(git rev-parse 'HEAD^{tree}')
           echo "tree=$tree" >> "$GITHUB_OUTPUT"
+      - name: Exercise promotion identity and gate fixtures
+        if: steps.checkout.outcome == 'success'
+        run: |
+          python3 scripts/ci/test_promotion_candidate.py
+          python3 scripts/ci/test_promotion_gate.py
+          node --test scripts/ci/promote.test.mjs
       - name: Verify merged train using GitHub records
         id: verify
         if: github.event_name == 'push' && github.run_attempt == '1' && steps.tree.outcome == 'success'
@@ -86,6 +112,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CHECKOUT_TREE: ${{ steps.tree.outputs.tree }}
         run: python3 scripts/ci/train_coverage.py
+      - name: Validate exact main promotion candidate
+        id: promotion
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PROMOTION_PR: ${{ inputs.promotion_pr }}
+          PROMOTION_HEAD: ${{ inputs.promotion_head }}
+          PROMOTION_BASE: ${{ inputs.promotion_base }}
+          PROMOTION_TREE: ${{ inputs.promotion_tree }}
+          PROMOTION_WORKFLOW_REF: ${{ github.ref }}
+          PROMOTION_WORKFLOW_SHA: ${{ github.sha }}
+        run: python3 scripts/ci/promotion_candidate.py
 
   lint:
     name: Format and Clippy (Windows)
@@ -101,6 +140,7 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
+          ref: ${{ needs.scope.outputs.promotion_ref || github.sha }}
       - name: Install pinned Rust toolchain
         run: bash scripts/ci/install-toolchain.sh
       - name: Move temporary files to the D drive
@@ -188,6 +228,7 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
+          ref: ${{ needs.scope.outputs.promotion_ref || github.sha }}
       - name: Install pinned Rust toolchain
         run: bash scripts/ci/install-toolchain.sh
       - name: Move temporary files to the D drive
@@ -275,6 +316,7 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
+          ref: ${{ needs.scope.outputs.promotion_ref || github.sha }}
       - name: Install pinned Rust toolchain
         run: bash scripts/ci/install-toolchain.sh
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -337,6 +379,7 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
+          ref: ${{ needs.scope.outputs.promotion_ref || github.sha }}
           sparse-checkout: scripts/ci
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -371,12 +414,15 @@ jobs:
   # proves it. The system packages match linux-tests, plus ripgrep for the guard.
   workspace-check:
     name: Workspace check (Linux)
+    needs: scope
+    if: ${{ github.event_name != 'workflow_dispatch' || needs.scope.outputs.promotion == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
+          ref: ${{ needs.scope.outputs.promotion_ref || github.sha }}
       - name: Install system packages
         run: |
           sudo apt-get update
@@ -417,6 +463,7 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
+          ref: ${{ needs.scope.outputs.promotion_ref || github.sha }}
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
@@ -547,6 +594,7 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
+          ref: ${{ needs.scope.outputs.promotion_ref || github.sha }}
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
@@ -615,6 +663,7 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
+          ref: ${{ needs.scope.outputs.promotion_ref || github.sha }}
       - name: Install pinned Rust toolchain
         run: bash scripts/ci/install-toolchain.sh
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -695,6 +744,7 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
+          ref: ${{ needs.scope.outputs.promotion_ref || github.sha }}
       - name: Install pinned Rust toolchain
         run: bash scripts/ci/install-toolchain.sh
       - name: Install both Apple Rust targets
@@ -744,12 +794,15 @@ jobs:
 
   wasm-portable-check:
     name: Portable library compile (WebAssembly)
+    needs: scope
+    if: ${{ github.event_name != 'workflow_dispatch' || needs.scope.outputs.promotion == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
+          ref: ${{ needs.scope.outputs.promotion_ref || github.sha }}
       - name: Install pinned Rust toolchain
         run: bash scripts/ci/install-toolchain.sh
       - name: Install WebAssembly target
@@ -768,12 +821,15 @@ jobs:
   # ignore to deny.toml.
   supply-chain:
     name: Supply chain (cargo-deny)
+    needs: scope
+    if: ${{ github.event_name != 'workflow_dispatch' || needs.scope.outputs.promotion == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
+          ref: ${{ needs.scope.outputs.promotion_ref || github.sha }}
       - name: Install pinned Rust toolchain
         run: bash scripts/ci/install-toolchain.sh
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -811,3 +867,66 @@ jobs:
     timeout-minutes: 2
     steps:
       - run: echo 'Full train coverage completed for this checkout.'
+
+  promotion-gate:
+    name: Promotion gate
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && needs.scope.outputs.promotion == 'true' }}
+    needs:
+      - scope
+      - lint
+      - workspace-tests
+      - example-tests
+      - test-count-gate
+      - workspace-check
+      - linux-tests
+      - appimage
+      - macos-tests
+      - macos-app
+      - wasm-portable-check
+      - supply-chain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+          ref: ${{ needs.scope.outputs.promotion_ref || github.sha }}
+      - name: Require each enabled main suite job to succeed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          PROMOTION_MERGE_SHA: ${{ needs.scope.outputs.promotion_ref }}
+        run: python3 scripts/ci/promotion_gate.py
+
+  promotion-proof:
+    name: promotion proof pr=${{ inputs.promotion_pr }} head=${{ inputs.promotion_head }} base=${{ inputs.promotion_base }} tree=${{ inputs.promotion_tree }}
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && needs.scope.outputs.promotion == 'true' }}
+    needs:
+      - scope
+      - lint
+      - workspace-tests
+      - example-tests
+      - test-count-gate
+      - workspace-check
+      - linux-tests
+      - appimage
+      - macos-tests
+      - macos-app
+      - wasm-portable-check
+      - supply-chain
+      - promotion-gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+          ref: ${{ needs.scope.outputs.promotion_ref || github.sha }}
+      - name: Recheck every full suite result and Promotion gate
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          INCLUDE_PROMOTION_GATE: "true"
+          PROMOTION_MERGE_SHA: ${{ needs.scope.outputs.promotion_ref }}
+        run: |
+          echo "Tested immutable promotion merge candidate: $PROMOTION_MERGE_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 scripts/ci/promotion_gate.py
