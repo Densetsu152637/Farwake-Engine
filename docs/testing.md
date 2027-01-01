@@ -296,7 +296,7 @@ runs, pinned action SHAs and the toolchain installed from `rust-toolchain.toml` 
 ### Tested experimental promotion
 
 Promotion from `experimental` to `main` validates the exact live pull request,
-branch tips, synthetic merge commit and tree, then runs the complete main suite
+branch tips, synthetic merge commit SHA and tree, then runs the complete main suite
 against that immutable candidate. The dynamic proof and retry rules are documented
 in [tested promotion](promotion.md). This path keeps the existing macOS suite and
 app-bundle jobs enabled.

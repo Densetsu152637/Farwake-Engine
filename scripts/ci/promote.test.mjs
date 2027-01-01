@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { runPromotion, validateHelperRef } from './promote.mjs';
+import { runPromotion, sourcePullRequestForExperimentalPush, validateHelperRef } from './promote.mjs';
 
 const repo = 'Densetsu152637/Farwake-Engine';
 const head = '1111111111111111111111111111111111111111';
@@ -31,7 +31,7 @@ const pr = (overrides = {}) => ({
   ...overrides,
 });
 
-const proofName = () => `promotion proof pr=42 head=${experimentalTip} base=${base} tree=${tree}`;
+const proofName = () => `promotion proof pr=42 head=${experimentalTip} base=${base} tree=${tree} merge=${merge}`;
 const requiredNames = [
   'Promotion gate', 'Format and Clippy (Windows)', 'Workspace tests (Windows)',
   'Example tests (desktop-2d)', 'Example tests (first-project)',
@@ -118,6 +118,25 @@ test('trusted helper is bound to main and fails closed when absent', () => {
   assert.throws(() => validateHelperRef(undefined), (error) => error.code === 'untrusted_helper');
 });
 
+test('successful experimental push resolves exactly one same-repository merged PR by merge SHA', () => {
+  const run = { event: 'push', head_branch: 'experimental', head_sha: experimentalTip,
+    head_repository: { full_name: repo } };
+  const source = sourcePullRequestForExperimentalPush(run, repo, [sourcePr()], 'experimental');
+  assert.equal(source.number, 17);
+  assert.equal(source.merged, true);
+  for (const [badRun, prs] of [
+    [{ ...run, event: 'pull_request' }, [sourcePr()]],
+    [{ ...run, head_branch: 'feature/topic' }, [sourcePr()]],
+    [{ ...run, head_repository: { full_name: 'fork/repo' } }, [sourcePr()]],
+    [run, [sourcePr({ merge_commit_sha: otherMerge })]],
+    [run, [sourcePr(), sourcePr({ number: 18 })]],
+    [run, []],
+  ]) {
+    assert.throws(() => sourcePullRequestForExperimentalPush(badRun, repo, prs, 'experimental'),
+      (error) => error.code === 'invalid_event');
+  }
+});
+
 test('valid source creates one exact main PR, dispatches full CI proof, and merges at the expected head', async () => {
   const f = fixture({ prs: [] });
   await run(f);
@@ -125,7 +144,8 @@ test('valid source creates one exact main PR, dispatches full CI proof, and merg
   assert.equal(count(f.calls, 'dispatchWorkflow'), 1);
   assert.deepEqual(f.calls.find(([method]) => method === 'dispatchWorkflow')[1], {
     workflow: '.github/workflows/ci.yml', ref: 'main',
-    inputs: { promotion_pr: '42', promotion_head: experimentalTip, promotion_base: base, promotion_tree: tree },
+    inputs: { promotion_pr: '42', promotion_head: experimentalTip, promotion_base: base,
+      promotion_tree: tree, promotion_merge_sha: merge },
   });
   assert.deepEqual(f.calls.find(([method]) => method === 'mergePullRequest').slice(1), [42, { sha: experimentalTip, method: 'merge' }]);
 });
@@ -237,6 +257,7 @@ test('missing, failed, or skipped required proof, gate, and lane jobs cannot mer
   const cases = [
     ['missing exact proof job', (jobs) => jobs.filter((job) => !job.name.startsWith('promotion proof')), 'proof_missing'],
     ['proof for another resulting tree', (jobs) => jobs.map((job) => job.name.startsWith('promotion proof') ? { ...job, name: job.name.replace(tree, base) } : job), 'proof_missing'],
+    ['proof for another merge commit', (jobs) => jobs.map((job) => job.name.startsWith('promotion proof') ? { ...job, name: job.name.replace(merge, otherMerge) } : job), 'proof_missing'],
     ['failed proof job', (jobs) => jobs.map((job) => job.name.startsWith('promotion proof') ? { ...job, conclusion: 'failure' } : job), 'proof_failed'],
     ['missing gate', (jobs) => jobs.filter((job) => job.name !== 'Promotion gate'), 'proof_missing'],
     ['failed gate', (jobs) => jobs.map((job) => job.name === 'Promotion gate' ? { ...job, conclusion: 'failure' } : job), 'proof_failed'],

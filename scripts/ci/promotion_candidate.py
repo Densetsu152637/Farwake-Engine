@@ -29,6 +29,7 @@ def validate_candidate(inputs: dict[str, str], repo: str, workflow_ref: str,
     head = _sha(inputs.get("promotion_head"), "promotion head")
     base = _sha(inputs.get("promotion_base"), "promotion base")
     tree = _sha(inputs.get("promotion_tree"), "promotion tree")
+    requested_merge_sha = _sha(inputs.get("promotion_merge_sha"), "promotion merge SHA")
     _sha(workflow_sha, "workflow SHA")
     if workflow_ref != "refs/heads/main" or workflow_sha != base:
         raise CandidateError("trusted CI workflow must run from the exact main base")
@@ -42,7 +43,8 @@ def validate_candidate(inputs: dict[str, str], repo: str, workflow_ref: str,
     if branch_heads.get("experimental") != head or branch_heads.get("main") != base:
         raise CandidateError("a promotion branch advanced after dispatch")
     merge_sha = _sha(pr.get("merge_commit_sha"), "synthetic merge commit")
-    if merge_commit.get("sha") != merge_sha or merge_commit.get("tree", {}).get("sha") != tree:
+    if (merge_sha != requested_merge_sha or merge_commit.get("sha") != merge_sha or
+            merge_commit.get("tree", {}).get("sha") != tree):
         raise CandidateError("synthetic merge commit or tree changed")
     return merge_sha
 
@@ -57,10 +59,10 @@ def _api(endpoint: str) -> dict[str, Any]:
 
 def main() -> None:
     inputs = {name: os.environ.get(name.upper(), "") for name in (
-        "promotion_pr", "promotion_head", "promotion_base", "promotion_tree")}
+        "promotion_pr", "promotion_head", "promotion_base", "promotion_tree", "promotion_merge_sha")}
     if not re.fullmatch(r"[1-9][0-9]*", inputs["promotion_pr"]):
         raise CandidateError("promotion PR number is invalid")
-    for field in ("promotion_head", "promotion_base", "promotion_tree"):
+    for field in ("promotion_head", "promotion_base", "promotion_tree", "promotion_merge_sha"):
         _sha(inputs[field], field.replace("_", " "))
     repo = os.environ["REPO"]
     pr = _api(f"pulls/{inputs['promotion_pr']}")

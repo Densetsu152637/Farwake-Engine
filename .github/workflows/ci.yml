@@ -33,6 +33,10 @@ on:
         description: Current synthetic merge tree SHA
         required: true
         type: string
+      promotion_merge_sha:
+        description: Current synthetic merge commit SHA
+        required: true
+        type: string
   workflow_call:
 
 permissions:
@@ -122,6 +126,7 @@ jobs:
           PROMOTION_HEAD: ${{ inputs.promotion_head }}
           PROMOTION_BASE: ${{ inputs.promotion_base }}
           PROMOTION_TREE: ${{ inputs.promotion_tree }}
+          PROMOTION_MERGE_SHA: ${{ inputs.promotion_merge_sha }}
           PROMOTION_WORKFLOW_REF: ${{ github.ref }}
           PROMOTION_WORKFLOW_SHA: ${{ github.sha }}
         run: python3 scripts/ci/promotion_candidate.py
@@ -898,7 +903,7 @@ jobs:
         run: python3 scripts/ci/promotion_gate.py
 
   promotion-proof:
-    name: promotion proof pr=${{ inputs.promotion_pr }} head=${{ inputs.promotion_head }} base=${{ inputs.promotion_base }} tree=${{ inputs.promotion_tree }}
+    name: promotion proof pr=${{ inputs.promotion_pr }} head=${{ inputs.promotion_head }} base=${{ inputs.promotion_base }} tree=${{ inputs.promotion_tree }} merge=${{ inputs.promotion_merge_sha }}
     if: ${{ always() && github.event_name == 'workflow_dispatch' && needs.scope.outputs.promotion == 'true' }}
     needs:
       - scope

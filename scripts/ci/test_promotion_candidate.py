@@ -18,7 +18,7 @@ def fixture():
         "base": {"ref": "main", "sha": BASE, "repo": {"full_name": REPO}},
     }
     inputs = {"promotion_pr": "42", "promotion_head": HEAD,
-              "promotion_base": BASE, "promotion_tree": TREE}
+              "promotion_base": BASE, "promotion_tree": TREE, "promotion_merge_sha": MERGE}
     branches = {"experimental": HEAD, "main": BASE}
     commit = {"sha": MERGE, "tree": {"sha": TREE}}
     return inputs, pr, branches, commit
@@ -55,6 +55,14 @@ class PromotionCandidateTests(unittest.TestCase):
         with self.assertRaises(CandidateError):
             validate_candidate({**inputs, "promotion_tree": BASE}, REPO,
                                "refs/heads/main", BASE, pr, branches, commit)
+        with self.assertRaises(CandidateError):
+            validate_candidate({**inputs, "promotion_merge_sha": TREE}, REPO,
+                               "refs/heads/main", BASE, pr, branches, commit)
+        changed_merge = {**pr, "merge_commit_sha": TREE}
+        changed_merge_commit = {"sha": TREE, "tree": {"sha": TREE}}
+        with self.assertRaises(CandidateError):
+            validate_candidate(inputs, REPO, "refs/heads/main", BASE,
+                               changed_merge, branches, changed_merge_commit)
 
 
 if __name__ == "__main__":

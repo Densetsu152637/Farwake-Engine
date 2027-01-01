@@ -18,7 +18,7 @@ jobs:
   prepare:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'experimental'
     runs-on: ubuntu-24.04
     timeout-minutes: 10

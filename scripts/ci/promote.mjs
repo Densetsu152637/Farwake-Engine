@@ -3,9 +3,10 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import {
-  dispatchPromotion, fail, isSha, mergePromotion, preparePromotion, sameRepository, validateHelperRef,
+  dispatchPromotion, fail, isSha, mergePromotion, preparePromotion, validateHelperRef,
+  sourcePullRequestForExperimentalPush,
 } from './promotion-core.mjs'
-export { runPromotion, validateHelperRef } from './promotion-core.mjs'
+export { runPromotion, sourcePullRequestForExperimentalPush, validateHelperRef } from './promotion-core.mjs'
 
 const apiClient = ({ repository, token, apiUrl, config }) => {
   const root = `${apiUrl}/repos/${repository}`
@@ -98,19 +99,12 @@ async function main() {
   if (process.env.GITHUB_EVENT_NAME === 'workflow_run') {
     const run = payload.workflow_run
     if (payload.action !== 'completed' || run?.name !== 'Experimental merge observer' ||
-        run.event !== 'pull_request' || run.head_branch !== config.experimentalBranch ||
-        run.conclusion !== 'success' || !sameRepository(run.head_repository?.full_name, repository) || !isSha(run.head_sha)) {
-      fail('invalid_event', 'Trusted writer requires a successful same-repository experimental merge observer run.')
+        run.conclusion !== 'success' || !isSha(run.head_sha)) {
+      fail('invalid_event', 'Trusted writer requires a successful same-repository experimental push observer run.')
     }
     const prs = await github.getPullRequestsForCommit(run.head_sha)
-    if (prs.length >= 100) fail('invalid_event', 'Source PR lookup may be incomplete; refusing ambiguous event identity.')
-    const sources = prs.filter((pr) => pr.state === 'closed' && !!pr.merged_at &&
-      pr.base?.ref === config.experimentalBranch &&
-      sameRepository(pr.base?.repo?.full_name, repository) && sameRepository(pr.head?.repo?.full_name, repository) &&
-      (pr.merge_commit_sha === run.head_sha || pr.head?.sha === run.head_sha))
-    if (sources.length !== 1) fail('invalid_event', `Expected one live merged source PR for observer SHA; found ${sources.length}.`)
     event = { eventName: 'pull_request', action: 'closed', repository: payload.repository,
-      pull_request: { ...sources[0], merged: true } }
+      pull_request: sourcePullRequestForExperimentalPush(run, repository, prs, config.experimentalBranch) }
   } else {
     event = {
       eventName: process.env.GITHUB_EVENT_NAME,

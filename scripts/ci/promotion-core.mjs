@@ -24,6 +24,20 @@ export const validateHelperRef = (ref) => {
   if (ref !== 'refs/heads/main') fail('untrusted_helper', 'Promotion helper must be checked out from refs/heads/main.')
 }
 
+export const sourcePullRequestForExperimentalPush = (run, repository, prs, experimentalBranch) => {
+  if (run?.event !== 'push' || run.head_branch !== experimentalBranch ||
+      !sameRepository(run.head_repository?.full_name, repository) || !isSha(run.head_sha)) {
+    fail('invalid_event', 'Trusted writer requires a same-repository push to experimental.')
+  }
+  if (prs.length >= 100) fail('invalid_event', 'Source PR lookup may be incomplete; refusing ambiguous event identity.')
+  const sources = prs.filter((pr) => pr.state === 'closed' && !!pr.merged_at &&
+    pr.base?.ref === experimentalBranch &&
+    sameRepository(pr.base?.repo?.full_name, repository) && sameRepository(pr.head?.repo?.full_name, repository) &&
+    pr.merge_commit_sha === run.head_sha)
+  if (sources.length !== 1) fail('invalid_event', `Expected one live merged source PR for push SHA; found ${sources.length}.`)
+  return { ...sources[0], merged: true }
+}
+
 const validateTrigger = (event, repository, config) => {
   if (event?.eventName !== 'pull_request' || event.action !== 'closed' || !event.pull_request) {
     fail('invalid_event', 'Promotion requires a closed pull request event.')
@@ -73,7 +87,7 @@ const getPreparedPromotionPr = async (number, repository, config, headSha, baseS
 }
 
 const proofJobName = (inputs, config) =>
-  `${config.promotionProofPrefix} pr=${inputs.promotion_pr} head=${inputs.promotion_head} base=${inputs.promotion_base} tree=${inputs.promotion_tree}`
+  `${config.promotionProofPrefix} pr=${inputs.promotion_pr} head=${inputs.promotion_head} base=${inputs.promotion_base} tree=${inputs.promotion_tree} merge=${inputs.promotion_merge_sha}`
 
 const requireSuccessfulJob = (jobs, name, missingCode, failedCode) => {
   const matches = jobs.filter((job) => job.name === name)
@@ -222,8 +236,11 @@ export async function preparePromotion(event, deps) {
     promotion_head: firstPr.head.sha,
     promotion_base: firstPr.base.sha,
     promotion_tree: candidate.tree?.sha ?? '',
+    promotion_merge_sha: firstPr.merge_commit_sha,
   }
-  if (!isSha(inputs.promotion_tree)) fail('no_merge_candidate', 'GitHub did not provide the promotion merge tree.')
+  if (!isSha(inputs.promotion_tree) || !isSha(inputs.promotion_merge_sha) || candidate.sha !== inputs.promotion_merge_sha) {
+    fail('no_merge_candidate', 'GitHub did not provide the exact promotion merge commit and tree.')
+  }
   return {
     status: 'ready', pr: firstPr.number, head: inputs.promotion_head, base: inputs.promotion_base,
     tree: inputs.promotion_tree, mergeSha: firstPr.merge_commit_sha,
@@ -236,12 +253,14 @@ export async function dispatchPromotion(prepared, deps) {
   const livePr = await getPreparedPromotionPr(prepared.pr, deps.repository, config, prepared.head, prepared.base, deps)
   const candidate = await deps.github.getCommit(livePr.merge_commit_sha)
   if (current[config.experimentalBranch] !== prepared.head || current[config.defaultBranch] !== prepared.base ||
-      livePr.merge_commit_sha !== prepared.mergeSha || candidate.tree?.sha !== prepared.tree) {
+      livePr.merge_commit_sha !== prepared.mergeSha || candidate.sha !== prepared.mergeSha ||
+      candidate.tree?.sha !== prepared.tree) {
     fail('stale_candidate', 'Promotion candidate changed before CI dispatch.')
   }
   const inputs = {
     promotion_pr: String(prepared.pr), promotion_head: prepared.head,
     promotion_base: prepared.base, promotion_tree: prepared.tree,
+    promotion_merge_sha: prepared.mergeSha,
   }
   // GitHub's `created` query and workflow run timestamps have one-second precision.
   const dispatchTime = Math.floor(deps.now() / 1000) * 1000
@@ -259,9 +278,11 @@ export async function mergePromotion(prepared, proofRunId, dispatchTime, deps) {
   const inputs = {
     promotion_pr: String(prepared.pr), promotion_head: prepared.head,
     promotion_base: prepared.base, promotion_tree: prepared.tree,
+    promotion_merge_sha: prepared.mergeSha,
   }
   if (current[config.experimentalBranch] !== prepared.head || current[config.defaultBranch] !== prepared.base ||
-      firstPr.merge_commit_sha !== prepared.mergeSha || candidate.tree?.sha !== prepared.tree) {
+      firstPr.merge_commit_sha !== prepared.mergeSha || candidate.sha !== prepared.mergeSha ||
+      candidate.tree?.sha !== prepared.tree) {
     fail('merge_race', 'A branch or merge-candidate change invalidated the successful CI proof.')
   }
   const proofRun = await deps.github.getWorkflowRun(proofRunId)

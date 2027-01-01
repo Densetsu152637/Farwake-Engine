@@ -1,10 +1,10 @@
 name: Experimental merge observer
 
-# This workflow is intentionally read-only. The trusted workflow_run consumer
-# validates its run and resolves the merged PR from GitHub's live commit records.
+# This workflow is intentionally read-only. A successful push signal runs on the
+# experimental branch; the trusted workflow_run consumer resolves its merged PR
+# from GitHub's live commit records and exact pushed merge SHA.
 on:
-  pull_request:
-    types: [closed]
+  push:
     branches: [experimental]
 
 permissions:
@@ -12,10 +12,6 @@ permissions:
 
 jobs:
   observe:
-    if: >-
-      github.event.pull_request.merged == true &&
-      github.event.pull_request.base.repo.full_name == github.repository &&
-      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     permissions:
       contents: read

@@ -1,12 +1,13 @@
 # Tested experimental to main promotion
 
-When a same-repository pull request closes as merged into `experimental`, including
-a documentation-only change, `.github/workflows/promotion-observer.yml` records a
-read-only observer run. `.github/workflows/promote.yml` consumes its completed
+When a merge pushes to `experimental`, including a documentation-only PR,
+`.github/workflows/promotion-observer.yml` records a read-only successful push
+run. `.github/workflows/promote.yml` consumes its completed
 `workflow_run` from the repository default branch and explicitly checks out the
 promotion helper from `refs/heads/main`. The trusted helper resolves the observer
-SHA to exactly one live merged source PR and confirms that its merge commit is
-still the `experimental` tip. It creates or reuses exactly one open, non-draft,
+SHA through GitHub's associated-PR API to exactly one live, same-repository merged
+source PR. The PR merge SHA must equal the pushed SHA and still be the
+`experimental` tip. It creates or reuses exactly one open, non-draft,
 same-repository pull request from `experimental` to `main`. A fork, stale tip,
 conflicting pull request, or ambiguous duplicate stops promotion.
 
@@ -18,14 +19,14 @@ falls back to experimental or an incoming branch.
 The promotion writer reads that pull request's current head and base, synthetic
 merge commit, and merge tree. It dispatches `.github/workflows/ci.yml` from
 `main` with the exact `promotion_pr`, `promotion_head`, `promotion_base`, and
-`promotion_tree` tuple. CI rejects any workflow run whose definition ref is not
+`promotion_tree`, and `promotion_merge_sha` tuple. CI rejects any workflow run whose definition ref is not
 `refs/heads/main` or whose workflow SHA differs from the exact main base. It
 re-reads the live pull request, both branch tips, and merge tree before checking
 out the immutable synthetic merge commit for the full main suite. Experimental
 workflow files cannot define or fake the promotion proof.
 
 The final dynamic proof is named `promotion proof pr=<n> head=<sha> base=<sha>
-tree=<tree>`. It depends on every enabled full job, including Windows and Linux
+tree=<tree> merge=<sha>`. It depends on every enabled full job, including Windows and Linux
 workspace checks, all example tests, the test-count gate, the macOS tests and app
 bundle, WebAssembly, AppImage, and supply-chain checks. `Promotion gate` explicitly
 fails on missing, failed, skipped, or cancelled suite evidence. The writer checks
