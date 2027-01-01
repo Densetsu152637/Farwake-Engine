@@ -66,7 +66,10 @@ const assertPromotionPullRequest = (pr, repository, config, headSha, baseSha) =>
   if (!sameRepository(pr.head?.repo?.full_name, repository) || !sameRepository(pr.base?.repo?.full_name, repository)) {
     fail('fork', 'The promotion pull request must use branches in this repository.')
   }
-  if (pr.head.ref !== config.experimentalBranch || pr.base.ref !== config.defaultBranch) {
+  if (pr.head.ref !== config.experimentalBranch) {
+    fail('wrong_head', `The promotion pull request must use ${config.experimentalBranch} as its head.`)
+  }
+  if (pr.base.ref !== config.defaultBranch) {
     fail('wrong_base', `The promotion pull request must target ${config.defaultBranch} from ${config.experimentalBranch}.`)
   }
   if (pr.head.sha !== headSha || pr.base.sha !== baseSha) {

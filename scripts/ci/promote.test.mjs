@@ -20,8 +20,8 @@ const sourcePr = (overrides = {}) => ({
   base: { ref: 'experimental', sha: base, repo: { full_name: repo } },
   ...overrides,
 });
-const event = () => ({
-  eventName: 'pull_request', action: 'closed', repository: { full_name: repo, fork: false },
+const event = (repository = { full_name: repo, fork: false }) => ({
+  eventName: 'pull_request', action: 'closed', repository,
   pull_request: sourcePr(),
 });
 
@@ -46,7 +46,7 @@ const successfulJobs = () => [proofName(), ...requiredNames].map((name) => ({
   ...(name.startsWith('promotion proof') ? { check_run_url: 'check-proof-1' } : {}),
 }));
 const dispatchRun = (overrides = {}) => ({
-  id: runId, head_sha: base, event: 'workflow_dispatch', branch: 'main',
+  id: runId, head_sha: base, event: 'workflow_dispatch', branch: 'main', head_branch: 'main',
   status: 'completed', conclusion: 'success', path: '.github/workflows/ci.yml', run_attempt: 1,
   created_at: new Date(Date.parse('2027-01-01T00:00:01Z') + ((overrides.id ?? runId) - runId) * 10000).toISOString(),
   run_started_at: new Date(Date.parse('2027-01-01T00:00:01Z') + ((overrides.id ?? runId) - runId) * 10000).toISOString(),
@@ -112,7 +112,7 @@ function fixture(overrides = {}) {
     sleep: async (ms) => calls.push(['sleep', ms]), log: () => {} } };
 }
 
-const run = (f, input = event()) => runPromotion(input, f.deps);
+const run = (f, input = event(f.state.repository)) => runPromotion(input, f.deps);
 const errorCode = (code) => (error) => error?.code === code;
 const count = (calls, name) => calls.filter(([method]) => method === name).length;
 
@@ -197,7 +197,9 @@ test('rejects wrong trigger identity before any API effects', async (t) => {
 
 test('a newer experimental head superseding the successful source run blocks PR creation', async () => {
   const f = fixture({ branchExperimental: { name: 'experimental', sha: base } });
-  await assert.rejects(run(f), errorCode('stale_candidate'));
+  assert.deepEqual(await run(f), {
+    status: 'stale', reason: 'experimental advanced after the source pull request merged.',
+  });
   assert.equal(count(f.calls, 'createPullRequest'), 0);
   assert.equal(count(f.calls, 'dispatchWorkflow'), 0);
   assert.equal(count(f.calls, 'mergePullRequest'), 0);
@@ -214,7 +216,7 @@ test('the live source PR must still match the merged event identity', async () =
 test('foreign, forked, wrong-base/head, draft, ambiguous, or candidate-less PRs cannot dispatch', async (t) => {
   const cases = [
     ['foreign repository', { repository: { full_name: 'other/repo', fork: false } }, 'foreign_repository'],
-    ['fork', { repository: { full_name: repo, fork: true } }, 'fork'],
+    ['fork', { repository: { full_name: repo, fork: true } }, 'foreign_repository'],
     ['wrong base', { currentPr: pr({ base: { ref: 'release/0.2.1', sha: base, repo: { full_name: repo } } }) }, 'wrong_base'],
     ['wrong head', { currentPr: pr({ head: { ref: 'dependency', sha: head, repo: { full_name: repo } } }) }, 'wrong_head'],
     ['draft', { currentPr: pr({ draft: true }) }, 'draft'],
@@ -233,7 +235,7 @@ test('only one exact, completed, successful CI dispatch can authorize a merge', 
   const cases = [
     ['missing run', { runs: [] }, 'run_timeout'],
     ['wrong SHA', { runs: [dispatchRun({ head_sha: experimentalTip })] }, 'run_timeout'],
-    ['candidate-branch workflow cannot prove promotion', { runs: [dispatchRun({ branch: 'experimental', head_sha: experimentalTip })] }, 'run_timeout'],
+    ['candidate-branch workflow cannot prove promotion', { runs: [dispatchRun({ branch: 'experimental', head_branch: 'experimental', head_sha: experimentalTip })] }, 'run_timeout'],
     ['duplicate runs', { runs: [dispatchRun(), dispatchRun({ id: runId + 1 })] }, 'duplicate_promotion'],
     ['failed run', { runs: [dispatchRun({ conclusion: 'failure' })] }, 'run_failed'],
     ['pending run', { runs: [dispatchRun({ status: 'in_progress', conclusion: null })] }, 'run_timeout'],
