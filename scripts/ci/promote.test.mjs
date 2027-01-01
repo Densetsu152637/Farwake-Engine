@@ -101,7 +101,7 @@ function fixture(overrides = {}) {
   const config = {
     experimentalBranch: 'experimental', defaultBranch: 'main',
     ciWorkflow: { file: 'ci.yml', path: '.github/workflows/ci.yml' },
-    gateJobName: 'Promotion gate', promotionProofPrefix: 'promotion proof', requiredJobNames,
+    gateJobName: 'Promotion gate', promotionProofPrefix: 'promotion proof', requiredJobNames: requiredNames,
   };
   return { calls, state, deps: { repository: repo, config, github,
     now: () => Date.parse('2027-01-01T00:00:00Z'),
