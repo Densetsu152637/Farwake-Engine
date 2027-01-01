@@ -205,7 +205,15 @@ jobs:
       # Tests marked #[ignore] (real GPU, audio device, interactive native UI)
       # are deliberately not run: hosted runners have no such devices.
       - name: cargo test --workspace
+        env:
+          RUST_LIB_BACKTRACE: '0'
         run: cargo test --workspace --locked --no-fail-fast 2>&1 | tee "$RUNNER_TEMP/workspace.log"
+      - name: Test the optional trace exporter
+        run: cargo test -p engine-core --features trace-export --locked
+      - name: Report frame counts for this platform
+        env:
+          RUST_LIB_BACKTRACE: '0'
+        run: cargo test --workspace --locked --test frame_gate -- --nocapture --test-threads=1
       # examples/pbr-shadows is a data project (no Cargo crate) rendered by the
       # workspace engine-desktop example, which cargo test --workspace builds.
       - name: Validate PBR shadows example project
@@ -428,7 +436,17 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: cargo test --workspace
+        env:
+          RUST_LIB_BACKTRACE: '0'
         run: cargo test --workspace --locked --no-fail-fast 2>&1 | tee "$RUNNER_TEMP/workspace.log"
+      - name: Test the optional trace exporter
+        run: cargo test -p engine-core --features trace-export --locked
+      - name: Test desktop trace capture
+        run: cargo test -p engine-desktop --features trace-export --test profile_capture --locked
+      - name: Report frame counts for this platform
+        env:
+          RUST_LIB_BACKTRACE: '0'
+        run: cargo test --workspace --locked --test frame_gate -- --nocapture --test-threads=1
       # Packages a real project as tar.gz and zip with the workspace CLI and checks each
       # from a fresh extraction on Linux (scripts/package/smoke-archive.sh, shared with
       # the release workflow): the exec bit must survive, and the runtime must start with
@@ -606,7 +624,15 @@ jobs:
         if: ${{ always() }}
         run: df -h
       - name: cargo test --workspace
+        env:
+          RUST_LIB_BACKTRACE: '0'
         run: cargo test --workspace --locked --no-fail-fast 2>&1 | tee "$RUNNER_TEMP/workspace.log"
+      - name: Test the optional trace exporter
+        run: cargo test -p engine-core --features trace-export --locked
+      - name: Report frame counts for this platform
+        env:
+          RUST_LIB_BACKTRACE: '0'
+        run: cargo test --workspace --locked --test frame_gate -- --nocapture --test-threads=1
       - name: Check standalone desktop entry points
         if: ${{ !cancelled() }}
         run: bash scripts/ci/check-desktop-examples.sh

@@ -12,7 +12,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node prf-motion-120, and built there.",
   "depends": [],
   "forest": "F-extraction-copies",
   "group": "frame",
@@ -29,7 +29,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "blocked",
   "title": "Blend 3D cameras and meshes between ticks",
   "tree": "extraction-copies"
 }

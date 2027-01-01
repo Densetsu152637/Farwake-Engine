@@ -2,6 +2,7 @@
 use super::{Presented, Presenter, Statuses};
 use crate::{
     GpuContext, GpuRenderer, PipelineFeatures,
+    renderer::perf_markers::CaptureSource,
     runner::timing::{PresentEnd, PresentSample},
     window::{RendererParts, SurfaceOwner, Swapchain},
 };
@@ -65,9 +66,11 @@ impl SurfacePresenter {
         parts: RendererParts,
         features: PipelineFeatures,
         window: RenderThreadWindow,
+        capture: CaptureSource,
     ) -> Result<Self> {
         let (mut renderer, swapchain) = parts.build()?;
         renderer.set_features(features)?;
+        renderer.set_capture_source(capture);
         Ok(Self {
             renderer,
             swapchain,

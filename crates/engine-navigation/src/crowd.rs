@@ -473,15 +473,42 @@ impl Crowd {
     /// [`Error::NotFound`] when no agent has id `id`; [`Error::Invalid`] when the
     /// waypoints fail [`Agent::set_path`].
     pub fn set_path(&mut self, id: AgentId, waypoints: Vec<Vec3>) -> Result<()> {
+        self.set_path_with_links(id, waypoints, Vec::new())
+    }
+    /// Follows an explicit path, crossing the segments named by `links` in 3D.
+    /// Each [`RouteLink`] names consecutive waypoints in travel order. Success
+    /// clears any goal. The caller owns replanning for this path.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::NotFound`] for an unknown agent or [`Error::Invalid`]
+    /// for invalid waypoints, out-of-range or nonadjacent indices, overlapping
+    /// segments or links out of order. Errors leave the current path intact.
+    pub fn set_path_with_links(
+        &mut self,
+        id: AgentId,
+        waypoints: Vec<Vec3>,
+        links: Vec<RouteLink>,
+    ) -> Result<()> {
         let i = self
             .index(id)
             .ok_or(Error::NotFound("unknown crowd agent"))?;
+        let mut previous_exit = 0;
+        for link in &links {
+            ensure!(
+                link.entry_index >= previous_exit
+                    && link.entry_index.checked_add(1) == Some(link.exit_index)
+                    && link.exit_index < waypoints.len(),
+                Error::Invalid("invalid crowd path link")
+            );
+            previous_exit = link.exit_index;
+        }
         let a = &mut self.agents[i];
         a.follower.set_path(waypoints)?;
         a.origin = a.follower.position();
         a.goal = None;
         a.target = None;
-        a.links.clear();
+        a.links = links;
         a.link_active = None;
         a.arrived = false;
         a.failed = false;

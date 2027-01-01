@@ -281,6 +281,28 @@ fn a_wall_blocks_sight_and_a_clear_line_lets_the_state_tree_chase() {
 }
 
 #[test]
+fn perception_writes_absolute_position_keys_for_live_and_lost_targets() {
+    use engine_project::world::coordinates::rebase_now;
+
+    let dir = project(vec![guard(sensor()), target("intruder", [0., 0., -6.], 2)]);
+    let mut runtime = started(&dir);
+    let guard = runtime.entity("guard").unwrap();
+    for (offset, visible) in [(128., true), (-64., false)] {
+        rebase_now(runtime.app_mut().world_mut(), [offset, 0., 0.]).unwrap();
+        if !visible {
+            move_to(&mut runtime, "intruder", [64., 0., 20.]);
+        }
+        tick(&mut runtime, 2, 0.1);
+        let trees = serde_json::to_value(runtime.try_snapshot().unwrap().state_trees).unwrap();
+        let board = &trees["agents"][0]["blackboard"];
+        assert_eq!(board["seen"], visible, "{board}");
+        assert_eq!(board["last_pos"], json!([0., 0., -6.]));
+        let known = runtime.app().world().resource::<Perceptions>().known(guard);
+        assert_eq!(known[0].position, [-offset as f32, 0., -6.]);
+    }
+}
+
+#[test]
 fn losing_sight_remembers_then_forgets_and_the_tree_calms_down() {
     let dir = project(vec![
         guard(sensor()),
@@ -387,6 +409,139 @@ fn hearing_guard() -> Value {
         json!({"team":1,"hearing":{"range":30,"max_age":1,"affiliations":["hostile","neutral"]},
         "blackboard":{"target":"enemy","position":"last_pos","sensed":"seen"}}),
     )
+}
+
+#[test]
+fn queued_native_noise_keeps_its_range_and_local_event_position_after_rebase() {
+    let dir = project(vec![hearing_guard()]);
+    let mut runtime = started(&dir);
+    let world = runtime.app_mut().world_mut();
+    report_noise(world, None, [5., 0., 0.], 1., 10.).unwrap();
+    engine_project::world::coordinates::rebase_now(world, [128., 0., 0.]).unwrap();
+    tick(&mut runtime, 3, 0.1);
+    let events = log(&runtime);
+    let (_, heard) = events
+        .iter()
+        .find(|(name, _)| name == "perception.sensed")
+        .expect("the reported noise remains five metres from the guard");
+    assert_eq!(heard["sense"], "hearing");
+    assert_eq!(heard["position"], json!([-123., 0., 0.]));
+}
+
+#[test]
+fn queued_explicit_noise_keeps_its_emission_frame_across_a_rebase() {
+    let dir = project(vec![
+        hearing_guard(),
+        target("first", [2., 0., 0.], 2),
+        target("fresh", [3., 0., 0.], 2),
+        target("implicit", [4., 0., 0.], 2),
+    ]);
+    let mut runtime = started(&dir);
+    let first = runtime.entity("first").unwrap();
+    let fresh = runtime.entity("fresh").unwrap();
+    let implicit = runtime.entity("implicit").unwrap();
+    let guard = runtime.entity("guard").unwrap();
+    let noise = |source, payload| EngineEvent {
+        name: "perception.noise".into(),
+        source: Some(source),
+        target: None,
+        payload,
+    };
+    let world = runtime.app_mut().world_mut();
+    emit_event(world, noise(first, json!({"range":10,"position":[5,0,0]}))).unwrap();
+    emit_event(world, noise(implicit, json!({"range":10}))).unwrap();
+    // A filtered delivery must not pass its old frame to the next event.
+    let gone = world.spawn_empty().id();
+    let mut skipped = noise(first, json!({"range":10}));
+    skipped.target = Some(gone);
+    emit_event(world, skipped).unwrap();
+    assert!(world.despawn(gone));
+    engine_project::world::coordinates::rebase_now(world, [128., 0., 0.]).unwrap();
+    emit_event(
+        world,
+        noise(fresh, json!({"range":10,"position":[-122,0,0]})),
+    )
+    .unwrap();
+    tick(&mut runtime, 1, 0.1);
+    let observed: Vec<_> = runtime
+        .delivered_events()
+        .iter()
+        .filter(|event| event.name == "perception.noise")
+        .map(|event| event.payload["position"].clone())
+        .collect();
+    assert_eq!(
+        observed,
+        [json!([5, 0, 0]), Value::Null, json!([-122, 0, 0])]
+    );
+    let known = runtime.app().world().resource::<Perceptions>().known(guard);
+    for (source, x) in [(implicit, -124.), (fresh, -122.), (first, -123.)] {
+        let heard = known
+            .iter()
+            .find(|k| k.subject == source.to_bits())
+            .unwrap_or_else(|| panic!("missing noise from {source:?} in {known:?}"));
+        assert_eq!(heard.position, [x, 0., 0.]);
+    }
+}
+
+#[test]
+fn queued_explicit_noise_keeps_its_origin_when_a_prior_target_despawns() {
+    use engine_project::events::{delivered_with_origins, take_events};
+    use engine_project::world::coordinates::WorldOrigin;
+
+    // Change frames directly so no automatic shift event separates the two noises.
+    let mut world = World::new();
+    let gone = world.spawn_empty().id();
+    let live = world.spawn_empty().id();
+    let noise = |target| EngineEvent {
+        name: "perception.noise".into(),
+        source: None,
+        target: Some(target),
+        payload: json!({"position":[5,0,0]}),
+    };
+    world.insert_resource(WorldOrigin::default());
+    emit_event(&mut world, noise(gone)).unwrap();
+    world.insert_resource(WorldOrigin {
+        offset: [128., 0., 0.],
+    });
+    emit_event(&mut world, noise(live)).unwrap();
+    assert!(world.despawn(gone));
+    world.insert_resource(WorldOrigin {
+        offset: [256., 0., 0.],
+    });
+    assert_eq!(take_events(&mut world).len(), 1);
+    let delivered: Vec<_> = delivered_with_origins(&world)
+        .map(|(event, origin)| (event.target, origin.offset))
+        .collect();
+    assert_eq!(delivered, [(Some(live), [128., 0., 0.])]);
+}
+
+#[test]
+fn queued_explicit_damage_uses_the_emission_frame_for_its_fallback() {
+    let dir = project(vec![guard(json!({"team":1,"damage":{"max_age":2},
+        "blackboard":{"position":"last_pos","affiliations":["hostile","neutral"]}}))]);
+    let mut runtime = started(&dir);
+    let guard = runtime.entity("guard").unwrap();
+    let world = runtime.app_mut().world_mut();
+    emit_event(
+        world,
+        EngineEvent {
+            name: "perception.damage".into(),
+            source: None,
+            target: Some(guard),
+            payload: json!({"amount":3,"position":[5,0,0]}),
+        },
+    )
+    .unwrap();
+    engine_project::world::coordinates::rebase_now(world, [128., 0., 0.]).unwrap();
+    tick(&mut runtime, 1, 0.1);
+    let known = runtime.app().world().resource::<Perceptions>().known(guard);
+    assert_eq!(known[0].sense, Sense::Damage);
+    assert_eq!(known[0].position, [-123., 0., 0.]);
+    let trees = serde_json::to_value(runtime.try_snapshot().unwrap().state_trees).unwrap();
+    assert_eq!(
+        trees["agents"][0]["blackboard"]["last_pos"],
+        json!([5., 0., 0.])
+    );
 }
 
 #[test]

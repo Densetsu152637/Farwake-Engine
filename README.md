@@ -2,7 +2,9 @@
 
 An experimental Rust engine for 2D and 3D desktop games. Author a scene in JSON, write gameplay in Rust, then run the same project in a window or simulate it headlessly.
 
-[Run an example](#run-an-example) · [Build a game](docs/using-the-engine.md) · [Open the editor](docs/editor.md) · [Documentation](docs/README.md) · [Changes in v0.12](CHANGELOG-0.12.md)
+[Run an example](#run-an-example) · [Build a game](docs/using-the-engine.md) · [Open the editor](docs/editor.md) · [Documentation](docs/README.md) · [Changes in v0.13](CHANGELOG-0.13.md)
+
+**Upgrading a game from v0.12?** Follow the [migration guide](docs/migrating-to-0.13.md) for Rust API changes, graphics packs and online services. You can also [try a local project in your browser](docs/browser-play.md).
 
 [![Farwake Engine above a rising sun reflected in a still ocean beneath an aurora](docs/showcase/sunrise.jpg)](loading-screen/README.md)
 

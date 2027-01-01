@@ -52,7 +52,7 @@
     "edt-shell-registries",
     "fnd-components-split"
   ],
-  "forest": "F-geo-foliage-rendering",
+  "forest": "F-geo-instance-data",
   "group": "geo",
   "id": "geo-proxy-bake",
   "issues": [],
@@ -82,5 +82,5 @@
   "size": "large",
   "status": "pending",
   "title": "Bake textured HLOD proxies and high-to-low detail maps",
-  "tree": "geo-proxy-bake"
+  "tree": "geo-instance-data"
 }

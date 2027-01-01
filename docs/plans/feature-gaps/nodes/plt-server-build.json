@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show the server run mode advancing fixed ticks at wall-clock rate, without drifting faster or slower than a stated tolerance?",
       "done": false,
-      "origin": "plt-server-build"
+      "origin": "plt-server-build",
+      "text": "Does a test show the server run mode advancing fixed ticks at wall-clock rate, without drifting faster or slower than a stated tolerance?"
     },
     {
-      "text": "Does a test with an injected clock show the server run mode continuing past the 1,000,000-tick and --ticks limits?",
       "done": false,
-      "origin": "plt-server-build"
+      "origin": "plt-server-build",
+      "text": "Does a test with an injected clock show the server run mode continuing past the 1,000,000-tick and --ticks limits?"
     },
     {
-      "text": "Does `cargo test -p engine-tooling server_shutdown_request` run the server as a process and show it stopping cleanly (game cleanup runs) on a shutdown request from game code?",
       "done": false,
-      "origin": "plt-server-build"
+      "origin": "plt-server-build",
+      "text": "Does `cargo test -p engine-tooling server_shutdown_request` run the server as a process and show it stopping cleanly (game cleanup runs) on a shutdown request from game code?"
     },
     {
-      "text": "Does a test build a game from the dedicated-server template and run its server main loop headless with no local player or audio output device?",
       "done": false,
-      "origin": "plt-server-build"
+      "origin": "plt-server-build",
+      "text": "Does a test build a game from the dedicated-server template and run its server main loop headless with no local player or audio output device?"
     },
     {
-      "text": "Does `cargo tree` for a generated dedicated-server game show no wgpu, winit, editor, audio output device or engine-video dependency?",
       "done": false,
-      "origin": "plt-server-build"
+      "origin": "plt-server-build",
+      "text": "Does `cargo tree` for a generated dedicated-server game show no wgpu, winit, editor, audio output device or engine-video dependency?"
     },
     {
-      "text": "Do existing run and packaging tests show plain engine run, --headless and default client packaging behaving as before?",
       "done": false,
-      "origin": "plt-server-build"
+      "origin": "plt-server-build",
+      "text": "Do existing run and packaging tests show plain engine run, --headless and default client packaging behaving as before?"
     }
   ],
   "aliases": [],
@@ -75,5 +75,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add a paced, unbounded headless server run without GPU or window dependencies",
-  "tree": "plt-server-build"
+  "tree": "ast-game-tests"
 }

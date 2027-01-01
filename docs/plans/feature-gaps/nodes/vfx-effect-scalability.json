@@ -46,7 +46,7 @@
     "vfx-effect-instances",
     "vfx-emission-timing"
   ],
-  "forest": "F-lit-translucent-particles",
+  "forest": "F-vfx-effect-instances",
   "group": "vfx",
   "id": "vfx-effect-scalability",
   "issues": [],
@@ -73,5 +73,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add project-driven effect budgets, significance culling, bounds and debug reports",
-  "tree": "vfx-effect-scalability"
+  "tree": "vfx-effect-instances"
 }

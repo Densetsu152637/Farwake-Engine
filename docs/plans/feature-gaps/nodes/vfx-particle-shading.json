@@ -46,10 +46,9 @@
   "depends": [
     "lit-translucent-particles",
     "mat-render-state",
-    "vfx-effect-shaders",
     "vfx-particle-appearance"
   ],
-  "forest": "F-phy-fields-wind",
+  "forest": "F-lit-translucent-particles",
   "group": "vfx",
   "id": "vfx-particle-shading",
   "issues": [],
@@ -80,5 +79,5 @@
   "size": "large",
   "status": "pending",
   "title": "Improve particle lighting, fading, sorting, distortion and motion vectors",
-  "tree": "vfx-particle-shading"
+  "tree": "lit-translucent-particles"
 }

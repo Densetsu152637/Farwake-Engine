@@ -98,22 +98,26 @@ pub fn load_font_face(path: &Path) -> Result<FontFace> {
             path,
         ));
     }
-    let bytes = read_bounded(path, MAX_FONT_FACE_BYTES).map_err(|error| {
-        if error
-            .diagnostics
-            .first()
-            .is_some_and(|d| d.code == "project.file.too_large")
-        {
-            face_error(
-                "asset.font_face.too_large",
-                format!("Font file exceeds {MAX_FONT_FACE_BYTES} bytes"),
-                path,
-            )
-        } else {
-            error
-        }
-    })?;
-    parse_font_face(bytes).map_err(|error| error.at(path, ""))
+    let read = || {
+        read_bounded(path, MAX_FONT_FACE_BYTES).map_err(|error| {
+            if error
+                .diagnostics
+                .first()
+                .is_some_and(|d| d.code == "project.file.too_large")
+            {
+                face_error(
+                    "asset.font_face.too_large",
+                    format!("Font file exceeds {MAX_FONT_FACE_BYTES} bytes"),
+                    path,
+                )
+            } else {
+                error
+            }
+        })
+    };
+    engine_core::EngineApp::timed_load("font", path, read, |bytes| {
+        parse_font_face(bytes).map_err(|error| error.at(path, ""))
+    })
 }
 
 /// Validate font bytes already in memory.

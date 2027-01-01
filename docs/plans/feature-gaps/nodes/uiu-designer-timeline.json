@@ -38,7 +38,7 @@
     "uiu-designer",
     "uiu-events-playback"
   ],
-  "forest": "F-ais-pcg-editor",
+  "forest": "F-uiu-designer",
   "group": "uiu",
   "id": "uiu-designer-timeline",
   "issues": [],
@@ -61,5 +61,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add timeline animation editing and event wiring to the UI designer",
-  "tree": "uiu-designer-timeline"
+  "tree": "uiu-designer"
 }

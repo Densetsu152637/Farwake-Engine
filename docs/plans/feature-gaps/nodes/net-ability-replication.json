@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
-      "text": "Does a two-runtime test show attributes and active effects applied on the server appearing on the client, and effect removal and expiry reaching it, with owner-only data hidden from other peers?",
       "done": false,
-      "origin": "net-ability-replication"
+      "origin": "net-ability-replication",
+      "text": "Does a two-runtime test show attributes and active effects applied on the server appearing on the client, and effect removal and expiry reaching it, with owner-only data hidden from other peers?"
     },
     {
-      "text": "Does a two-runtime test show ability granted, revoked, active, ended and cooldown state reaching the client?",
       "done": false,
-      "origin": "net-ability-replication"
+      "origin": "net-ability-replication",
+      "text": "Does a two-runtime test show ability granted, revoked, active, ended and cooldown state reaching the client?"
     },
     {
-      "text": "Does a test show a cue firing once on relevant clients and a rejected predicted ability being rolled back?",
       "done": false,
-      "origin": "net-ability-replication"
+      "origin": "net-ability-replication",
+      "text": "Does a test show a cue firing once on relevant clients and a rejected predicted ability being rolled back?"
     },
     {
-      "text": "Do tests reject activation for an actor the peer does not own, for an ungranted ability, for an unknown ability and over a stated request rate, and reject malformed and oversized replicated ability data?",
       "done": false,
-      "origin": "net-ability-replication"
+      "origin": "net-ability-replication",
+      "text": "Do tests reject activation for an actor the peer does not own, for an ungranted ability, for an unknown ability and over a stated request rate, and reject malformed and oversized replicated ability data?"
     },
     {
-      "text": "Do single-player and non-networked ability tests pass unchanged?",
       "done": false,
-      "origin": "net-ability-replication"
+      "origin": "net-ability-replication",
+      "text": "Do single-player and non-networked ability tests pass unchanged?"
     }
   ],
   "aliases": [],
@@ -31,7 +31,7 @@
   "depends": [
     "net-replication-objects"
   ],
-  "forest": "F-gam-ability-extensions",
+  "forest": "F-net-replication-objects",
   "group": "net",
   "id": "net-ability-replication",
   "issues": [],
@@ -52,5 +52,5 @@
   "size": "large",
   "status": "pending",
   "title": "Replicate ability state, attributes, effects and cues to clients",
-  "tree": "gam-ability-extensions"
+  "tree": "net-ability-replication"
 }

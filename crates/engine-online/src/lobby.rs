@@ -19,9 +19,13 @@ use std::{
 
 mod admission;
 mod codes;
+pub mod connect;
 mod departure;
+pub mod discovery;
 mod invariants;
 mod members;
+pub mod quickjoin;
+pub mod regions;
 #[cfg(test)]
 mod tests;
 
@@ -52,6 +56,10 @@ pub enum LobbyError {
     StaleEpoch,
     /// The host removed this subject from the session; the ban lasts as long as the session.
     Kicked,
+    /// The join code was valid once and has expired.
+    CodeExpired,
+    /// A member tried to write another member's data.
+    NotYours,
     /// A value was refused; the text says which.
     Invalid(&'static str),
     /// The random generator failed or a counter or lookup was inconsistent.
@@ -135,6 +143,7 @@ struct Member {
     team: Option<u8>,
     /// SHA-256 of the certificate the member's game server would present if it were host.
     game_fingerprint: Option<[u8; 32]>,
+    attributes: Attributes,
 }
 struct Session {
     name: String,
@@ -142,6 +151,7 @@ struct Session {
     capacity: u16,
     private: bool,
     code: Option<[u8; CODE_LEN]>,
+    code_issued_ms: u64,
     hosting: Hosting,
     host: Option<PeerId>,
     epoch: u64,
@@ -187,6 +197,7 @@ pub struct Lobby {
     sessions: BTreeMap<SessionId, Session>,
     memberships: BTreeMap<PeerId, BTreeSet<SessionId>>,
     join_seq: u64,
+    now_ms: u64,
     rng: SystemRandom,
     /// Secret behind per-pair punch secrets; `None` only if the OS RNG failed (pairing then
     /// fails closed).
@@ -212,6 +223,7 @@ impl Lobby {
             sessions: BTreeMap::new(),
             memberships: BTreeMap::new(),
             join_seq: 0,
+            now_ms: 0,
             rng,
             pair_key,
             state,
@@ -219,6 +231,10 @@ impl Lobby {
         }
     }
 
+    /// Sets the monotonic time that join codes are issued at and expire against.
+    pub fn set_now(&mut self, now_ms: u64) {
+        self.now_ms = self.now_ms.max(now_ms);
+    }
     /// Sessions that exist.
     pub fn session_count(&self) -> usize {
         self.sessions.len()
@@ -228,6 +244,12 @@ impl Lobby {
         self.sessions
             .get(&session)
             .is_some_and(|s| s.members.contains_key(&peer))
+    }
+    /// Whether the two peers are members of one session.
+    pub fn share_session(&self, a: PeerId, b: PeerId) -> bool {
+        self.memberships
+            .get(&a)
+            .is_some_and(|ids| ids.iter().any(|&id| self.is_member(b, id)))
     }
     /// Current host epoch of the session.
     pub fn epoch(&self, session: SessionId) -> Option<u64> {

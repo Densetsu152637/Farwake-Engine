@@ -72,14 +72,32 @@ snaps both endpoints to the nearest mesh location. `find_route` searches polygon
 each) plus enabled links (cost in the same units; with links present the search is Dijkstra). A
 `NavRoute` lists each `RouteLink` with the point indices of entry and exit. Example: two islands
 joined by a cost-3 link, 7 hops before and 9 after, cost 19.0; disabled or removed links give
-`Unreachable`. The crowd follower reports `LinkEntered`/`LinkExited` and moves straight along the
-link at max speed (no avoidance) so gameplay can animate it.
+`Unreachable`. Between `LinkEntered` and `LinkExited`, the crowd follower suspends
+avoidance and moves straight along the link. The speed limit applies to the full 3D
+distance, including vertical climbs. A link that ends at the goal reports `LinkExited`
+before `Arrived`. If a ground segment follows the link, the crowd keeps using that
+final segment to determine height while holding a position inside the arrival radius.
+
+When you plan a route yourself, pass its points and links to
+`Crowd::set_path_with_links`. Each link connects consecutive point indices in travel
+order. Links can share an endpoint. Invalid indices, overlapping segments and
+out-of-order links leave the active path intact. Use `Crowd::set_path` for waypoints
+without links. Both methods clear the previous goal and leave replanning to the caller.
+
+Avoiding `engine.NavigationAgent` walkers keep link segments on the initial route and
+after a replan. This includes walks to smart objects. If `stopping_distance` places
+the destination inside a link, the walker stops there and reports `navigation.arrived`
+without reporting `navigation.link_exited`.
 
 ## Authored components
 
 All use `{"version":1,"data":{...}}` in `components.custom`, require `Transform`, and name the
 NavMesh asset in `navmesh`. Agents, obstacles, links and formations that share a `navmesh` share
 one carving overlay and one crowd.
+
+The crowd simulates in the mesh's absolute frame. Goals use absolute coordinates.
+The service converts agent and fixed formation transforms into that frame, then
+writes transforms and arrival positions relative to the current floating origin.
 
 - `engine.CrowdAgent`: `{"navmesh":"nav","target":[x,y,z],"radius":0.4,"max_speed":2,"arrival_radius":0.1,"formation":"<entity id>","repath":0}`.
   Bump `repath` to force a new route. `formation` overrides `target`. Exclusive with

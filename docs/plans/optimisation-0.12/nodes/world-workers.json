@@ -1,7 +1,7 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "world-workers",
       "text": "Replace per-load thread creation with bounded cancellable jobs. Prioritize visible near cells and keep deterministic main-thread world mutations."
     },
@@ -20,14 +20,16 @@
   "id": "world-workers",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #238 into train/v0.12.0 at 8aaefc1d. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #238 into train/v0.12.0 at 8aaefc1d. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) streaming/partition/load.rs visible_cell_wins_the_only_slot_over_a_nearer_cell_behind_the_camera, pending_cell_behind_camera_does_not_block_a_ready_visible_cell; partition/workers.rs cancelled_before_pickup_skips_the_read_and_cannot_replace_a_retry.",
   "paths": [
     "crates/engine-project-world/src/world/streaming/partition/load.rs"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#238"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",

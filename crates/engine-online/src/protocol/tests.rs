@@ -49,8 +49,8 @@ fn rejects_unknown_fields_variants_versions_and_trailing_data() {
         assert!(decode(bad).is_err(), "{bad}");
     }
     assert_eq!(
-        decode(r#"{"v":2,"id":1,"body":{"type":"leave_session","session_id":1}}"#),
-        Err(ProtocolError::Version(2))
+        decode(r#"{"v":3,"id":1,"body":{"type":"leave_session","session_id":1}}"#),
+        Err(ProtocolError::Version(3))
     );
 }
 
@@ -217,4 +217,9 @@ fn worst_case_session_view_fits_the_message_limit() {
         },
     };
     assert!(host_changed.encode(&l).is_ok());
+}
+
+#[test]
+fn protocol_rs_stays_within_800_lines() {
+    assert!(include_str!("../protocol.rs").lines().count() <= 800);
 }

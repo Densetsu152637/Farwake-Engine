@@ -1,24 +1,24 @@
 {
   "acceptance": [
     {
-      "text": "Does a named GPU test show GPU and CPU bakes of reference rooms matching within a stated error for direct and indirect light, emissive colour, emissive texture, directional lightmaps and shadowmask output?",
       "done": false,
-      "origin": "lit-gpu-bake"
+      "origin": "lit-gpu-bake",
+      "text": "Does a named GPU test show GPU and CPU bakes of reference rooms matching within a stated error for direct and indirect light, emissive colour, emissive texture, directional lightmaps and shadowmask output?"
     },
     {
-      "text": "Does a named measurement show the GPU bake faster than the CPU bake of the same scene?",
       "done": false,
-      "origin": "lit-gpu-bake"
+      "origin": "lit-gpu-bake",
+      "text": "Does a named measurement show the GPU bake faster than the CPU bake of the same scene?"
     },
     {
-      "text": "Does a named editor controller test show the GPU bake publishing progressive preview results and cancel leaving no partial bake published?",
       "done": false,
-      "origin": "lit-gpu-bake"
+      "origin": "lit-gpu-bake",
+      "text": "Does a named editor controller test show the GPU bake publishing progressive preview results and cancel leaving no partial bake published?"
     },
     {
-      "text": "Does a named test show the CPU baker still the default and used, with a reported status, when no suitable adapter exists?",
       "done": false,
-      "origin": "lit-gpu-bake"
+      "origin": "lit-gpu-bake",
+      "text": "Does a named test show the CPU baker still the default and used, with a reported status, when no suitable adapter exists?"
     }
   ],
   "aliases": [],
@@ -27,7 +27,7 @@
     "edt-shell-registries",
     "lit-lightmap-shading"
   ],
-  "forest": "F-lit-gpu-bake",
+  "forest": "F-lit-lightmap-shading",
   "group": "lit",
   "id": "lit-gpu-bake",
   "issues": [],

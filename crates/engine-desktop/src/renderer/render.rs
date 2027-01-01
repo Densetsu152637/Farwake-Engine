@@ -81,6 +81,9 @@ impl GpuRenderer {
         target: &wgpu::TextureView,
         world: Option<&World>,
     ) -> Result<RenderStats> {
+        if let Some(result) = self.render_captured(frame, target, world) {
+            return result;
+        }
         if self.hdr.is_none() {
             return self.render_frame(frame, target, world);
         }

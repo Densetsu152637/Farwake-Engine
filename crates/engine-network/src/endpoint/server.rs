@@ -41,6 +41,7 @@ pub struct Server {
     listener: TcpListener,
     limits: Limits,
     peers: BTreeMap<PeerId, Peer>,
+    addresses: BTreeMap<PeerId, SocketAddr>,
     owners: BTreeMap<String, PeerId>,
     next_peer: PeerId,
     last_snapshot_tick: Option<u64>,
@@ -61,6 +62,7 @@ impl Server {
             listener,
             limits: config.limits,
             peers: BTreeMap::new(),
+            addresses: BTreeMap::new(),
             owners: BTreeMap::new(),
             next_peer: 1,
             last_snapshot_tick: None,
@@ -131,6 +133,7 @@ impl Server {
     /// The endpoint retains nothing received from a removed peer.
     pub fn disconnect(&mut self, peer_id: PeerId) -> bool {
         self.owners.retain(|_, owner| *owner != peer_id);
+        self.addresses.remove(&peer_id);
         self.peers.remove(&peer_id).is_some()
     }
     /// Queues atomically for every current peer. QueueFull changes neither queues nor tick.
@@ -190,7 +193,7 @@ impl Server {
     fn accept_pending(&mut self, max_accepts: usize, events: &mut Vec<ServerItem>) -> Result<()> {
         for _ in 0..max_accepts {
             match self.listener.accept() {
-                Ok((stream, _)) => {
+                Ok((stream, address)) => {
                     if self.peers.len() >= self.limits.max_peers {
                         continue;
                     }
@@ -218,6 +221,7 @@ impl Server {
                         queue_welcome(&mut connection, peer_id, &self.limits)?;
                     }
                     self.peers.insert(peer_id, Peer::new(connection, admitted));
+                    self.addresses.insert(peer_id, address);
                     if admitted {
                         events.push(ServerItem::Connected(peer_id));
                     }
@@ -348,6 +352,10 @@ impl MessageEndpoint for Server {
             .get(&peer)
             .filter(|peer| peer.admitted)
             .map(Peer::link_stats)
+    }
+    fn peer_address(&self, peer: PeerId) -> Option<SocketAddr> {
+        self.peers.get(&peer).filter(|peer| peer.admitted)?;
+        self.addresses.get(&peer).copied()
     }
     fn disconnect(&mut self, peer: PeerId) -> bool {
         Server::disconnect(self, peer)

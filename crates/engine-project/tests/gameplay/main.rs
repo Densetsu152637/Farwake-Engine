@@ -8,6 +8,7 @@ mod ml;
 mod parity;
 mod progression;
 mod scheduled_events;
+mod script_builtins;
 mod scripting;
 #[cfg(feature = "text-scripting")]
 mod text_scripting;

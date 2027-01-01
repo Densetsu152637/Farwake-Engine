@@ -1,0 +1,41 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "prf-motion-120",
+      "text": "At 120 Hz with 60 Hz ticks consecutive redraws show distinct camera and mesh poses, with snapping on teleports and cuts."
+    },
+    {
+      "done": false,
+      "origin": "prf-motion-120",
+      "text": "A redraw without a tick does not extract the scene again."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-fnd-scene-extract",
+  "group": "prf",
+  "id": "prf-motion-120",
+  "issues": [],
+  "kind": "pr",
+  "notes": "In runner/desktop.rs record_frame stores only the 2D sprites of the last two ticks, while compose_scene calls extract_scene_frame on every redraw. FrameHistory (interpolation.rs) blends sprites and the 2D camera; tracks.rs moves only translation of entities that opt in with InterpolatePosition; camera and other meshes stay at the tick pose. Keep the two latest tick scene frames and blend the 3D camera and mesh transforms, including rotation. Reuse the existing cut, scene revision, origin change, pause and revision snapping rules, and keep motion vectors consistent with presented poses. Cover in-place and pipelined hosts. Verify with hosted tests at 120 Hz redraws; prf-extraction-copies then shares the records. Moved from plan performance, node motion-120.",
+  "paths": [
+    "crates/engine-desktop/src/interpolation",
+    "crates/engine-desktop/src/interpolation.rs",
+    "crates/engine-desktop/src/runner/desktop",
+    "crates/engine-desktop/src/runner/desktop.rs",
+    "crates/engine-desktop/src/runner/headless.rs",
+    "crates/engine-desktop/src/runner/render_thread.rs",
+    "crates/engine-desktop/tests/interpolated_presentation.rs",
+    "docs/optimisation/interpolation.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Blend 3D cameras and meshes between ticks",
+  "tree": "fnd-scene-extract"
+}

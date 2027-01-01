@@ -34,12 +34,13 @@ preferred GPU has no Vulkan driver, or when DX12 is asked for.
 `GpuContext::open_with` (`crates/engine-render-wgpu/src/context.rs`) decides; the rules are in
 `dx12_compiler.rs` beside it.
 
-1. The only candidate is `dxcompiler.dll` in the directory of the running executable, given
-   to wgpu as an absolute path. The working directory and `PATH` are never searched. wgpu's
+1. The candidate is `dxcompiler.dll` in the directory of the running executable, given
+   to wgpu as an absolute path, or else the file of the [development opt-in](#development-opt-in).
+   The working directory and `PATH` are never searched. wgpu's
    default setting does search them, so no engine instance uses it: every other one names
    FXC. That includes `engine-render-rt`, `engine-acoustics-gpu` and the instance that egui
    makes for the editor window (`window_options` in `crates/engine-editor/src/portable/mod.rs`).
-2. Without the file the instance uses FXC, as before.
+2. Without a candidate the instance uses FXC, as before.
 3. With the file the instance uses DXC. wgpu has no fallback of its own here: a library that
    does not load removes the whole DX12 backend, and adapters limited to shader model 5.1 are
    not listed. So the engine starts again with FXC when no device could be opened, or when
@@ -56,8 +57,52 @@ A DX12 start logs `DX12 shader compiler` once per process, with the reason when 
 The same text is `adapter.dx12_shader_compiler` in the screenshot report and
 `context.dx12_shader_compiler` in the frame timing report.
 
+### Development opt-in
+
+If a build folder has no `dxcompiler.dll` beside the program, a developer can name one
+with the following command.
+
+```sh
+ENGINE_DXC_PATH='C:\tools\dxc\bin\x64\dxcompiler.dll' cargo run --release -p engine-desktop --example prf_dx12_startup
+```
+
+- The value is the absolute path of a file called `dxcompiler.dll`. Anything else, a relative
+  path included, is refused before the file system is asked, and FXC compiles; the log and the
+  reports say so.
+- A shipped `dxcompiler.dll` beside the executable wins.
+- Development overrides require confirmed absence of the shipped DLL and both
+  package markers. A failed lookup or an unexpected file type selects FXC and
+  reports that the check failed without logging the path.
+- A package ignores the variable: a program with `PACKAGE.txt` or `game/project.json` beside
+  it only ever loads the library that the package ships. Someone who can set the environment
+  of a game therefore cannot make it load a library.
+- The reports call it `DXC (the development library named by ENGINE_DXC_PATH)`; the path is
+  not logged.
+
 DXC only has to work for the device to open. A shader that DXC rejects later is an error, as
 it is with FXC; the engine does not change the compiler of an open device.
+
+## Pipelines on several threads
+
+Since roadmap node `prf-dx12-startup` the built-in passes of `ScenePipeline::new`, the features
+of one `add_features` call, and the pipelines of the mesh, terrain, foliage and water paths
+are created on several threads, each in the error scopes of its own thread, so a rejected
+shader is still reported against its feature. The compiler therefore works on several shaders
+at once. A feature's `prepare` must not rely on another feature's `prepare` having run. On the
+GL backend all of this runs on the calling thread: wgpu takes one context lock for every GL call
+and panics when a thread waits about a second for it, which compiling on many threads can cause.
+
+The time to the first lit frame is measured with
+
+```sh
+cargo run --release -p engine-desktop --example prf_dx12_startup
+```
+
+Run it once without a sidecar or environment override for FXC, then with
+`ENGINE_DXC_PATH` for DXC. The ignored `gpu_prf_dx12_startup` test copies its
+executable to a temporary directory for both runs. It uses the explicit library
+path or the original test binary's adjacent DLL for the DXC run. This keeps
+the FXC control independent of the compiler installed by the graphics suite.
 
 ## Features that DXC unlocks
 

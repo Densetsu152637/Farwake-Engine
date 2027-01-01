@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Does a test compile and evaluate a state that contains its own state machine as a sub-graph?",
       "done": false,
-      "origin": "ani-graph-composition"
+      "origin": "ani-graph-composition",
+      "text": "Does a test compile and evaluate a state that contains its own state machine as a sub-graph?"
     },
     {
-      "text": "Does a test show an inactive sub-machine not advancing and resetting on re-entry?",
       "done": false,
-      "origin": "ani-graph-composition"
+      "origin": "ani-graph-composition",
+      "text": "Does a test show an inactive sub-machine not advancing and resetting on re-entry?"
     },
     {
-      "text": "Does a test swap a linked sub-graph at runtime and show the pose coming from the new one?",
       "done": false,
-      "origin": "ani-graph-composition"
+      "origin": "ani-graph-composition",
+      "text": "Does a test swap a linked sub-graph at runtime and show the pose coming from the new one?"
     },
     {
-      "text": "Does a test show link cycles rejected with a typed error on load and on runtime swap?",
       "done": false,
-      "origin": "ani-graph-composition"
+      "origin": "ani-graph-composition",
+      "text": "Does a test show link cycles rejected with a typed error on load and on runtime swap?"
     },
     {
-      "text": "Does a fan-out test show stated caps on sub-graph depth and total expanded nodes enforced with a typed error before compile or runtime swap?",
       "done": false,
-      "origin": "ani-graph-composition"
+      "origin": "ani-graph-composition",
+      "text": "Does a fan-out test show stated caps on sub-graph depth and total expanded nodes enforced with a typed error before compile or runtime swap?"
     },
     {
-      "text": "Do existing animation graph tests (`cargo test -p engine-animation` and `cargo test -p engine-project --test animation`) pass unchanged for flat graph documents?",
       "done": false,
-      "origin": "ani-graph-composition"
+      "origin": "ani-graph-composition",
+      "text": "Do existing animation graph tests (`cargo test -p engine-animation` and `cargo test -p engine-project --test animation`) pass unchanged for flat graph documents?"
     },
     {
       "done": false,
@@ -42,7 +42,7 @@
     "ani-clip-curves-sync",
     "ani-graph-core"
   ],
-  "forest": "F-ani-constraints",
+  "forest": "F-ani-graph-composition",
   "group": "ani",
   "id": "ani-graph-composition",
   "issues": [],
@@ -61,5 +61,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add nested sub-state machines and linked swappable sub-graphs",
-  "tree": "ani-constraints"
+  "tree": "ani-clip-curves-sync"
 }

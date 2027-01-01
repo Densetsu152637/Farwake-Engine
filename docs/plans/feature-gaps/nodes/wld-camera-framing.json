@@ -50,7 +50,7 @@
     "wld-camera-rigs",
     "wld-sequence-tracks"
   ],
-  "forest": "F-lit-gpu-bake",
+  "forest": "F-wld-sequence-clips",
   "group": "wld",
   "id": "wld-camera-framing",
   "issues": [],

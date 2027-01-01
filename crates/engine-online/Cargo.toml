@@ -21,12 +21,15 @@ engine-net-nat = { path = "../engine-net-nat" }
 engine-net-quic = { path = "../engine-net-quic" }
 engine-network = { path = "../engine-network" }
 ring = "=0.17.14"
+same-file = "=1.0.6"
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
 subtle = "=2.6.1"
 zeroize = "=1.9.1"
 
 [dev-dependencies]
+# Session voice over a relayed join (lobby::connect tests).
+engine-net-voice = { path = "../engine-net-voice" }
 rcgen = { version = "=0.14.10", default-features = false, features = ["ring", "crypto"] }
 
 [lints]

@@ -68,7 +68,7 @@ impl EditorController {
                 file.display()
             )
         };
-        if self.playing || self.is_dirty() {
+        if self.is_playing() || self.is_dirty() {
             self.record_error(&message);
             self.lightmaps.fail(LightmapFailure {
                 code: LightmapFailure::CHANGED.into(),
@@ -107,6 +107,7 @@ impl EditorController {
         let same = document.adopt(read);
         let mut message = self.lightmaps.notice.take().unwrap_or_default();
         if !same {
+            self.host.discard_play_messages();
             if !message.is_empty() {
                 message.push(' ');
             }

@@ -206,10 +206,15 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         ],
         immediate_size: 0,
     });
-    let mesh = pipeline(device, &pipeline_layout, &module, "vs_mesh", false);
-    let billboard = pipeline(device, &pipeline_layout, &module, "vs_billboard", false);
-    let shadow_mesh = pipeline(device, &shadow_layout, &module, "vs_shadow_mesh", true);
-    let shadow_billboard = pipeline(device, &shadow_layout, &module, "vs_shadow_billboard", true);
+    let [mesh, billboard, shadow_mesh, shadow_billboard] = setup.create_concurrently(
+        [
+            (&pipeline_layout, "vs_mesh", false),
+            (&pipeline_layout, "vs_billboard", false),
+            (&shadow_layout, "vs_shadow_mesh", true),
+            (&shadow_layout, "vs_shadow_billboard", true),
+        ],
+        |device, (layout, vertex, shadow)| pipeline(device, layout, &module, vertex, shadow),
+    );
     let (shadow_indices, shadow_index_stride, shadow_index_buffer) =
         shadow_indices(setup, &shadow_index_layout);
     let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
@@ -231,10 +236,10 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
     Ok(Prepared {
         type_layout,
         wind_layout,
-        mesh,
-        billboard,
-        shadow_mesh,
-        shadow_billboard,
+        mesh: mesh?,
+        billboard: billboard?,
+        shadow_mesh: shadow_mesh?,
+        shadow_billboard: shadow_billboard?,
         shadow_indices,
         shadow_index_stride,
         _shadow_index_buffer: shadow_index_buffer,

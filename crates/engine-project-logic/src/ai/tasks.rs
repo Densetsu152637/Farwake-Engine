@@ -9,7 +9,7 @@
 //!   occupies it for a duration and releases it.
 use super::{
     env_query::{self, Poll, QueryHandle},
-    smart_object,
+    origin, smart_object,
 };
 use crate::simulation::NavigationAgent;
 use bevy_ecs::prelude::*;
@@ -149,7 +149,8 @@ impl Default for UseParams {
 struct UseSmartObject {
     params: UseParams,
     slot: Option<SlotRef>,
-    position: [f32; 3],
+    /// Keep the claimed slot fixed while the walker changes local frames.
+    position: [f64; 3],
     elapsed: f64,
     walking: bool,
 }
@@ -181,11 +182,8 @@ impl UseSmartObject {
         let here = crate::world_transform(cx.world, Self::user(cx))
             .map(|t| t.position())
             .unwrap_or([f32::MAX; 3]);
-        let d = [
-            here[0] - self.position[0],
-            here[1] - self.position[1],
-            here[2] - self.position[2],
-        ];
+        let slot = origin(cx.world).local(self.position);
+        let d = [here[0] - slot[0], here[1] - slot[1], here[2] - slot[2]];
         (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt()
     }
 }
@@ -216,14 +214,15 @@ impl NativeTask<World> for UseSmartObject {
             return Status::Failure;
         };
         self.slot = Some(chosen.slot);
-        self.position = chosen.position;
+        self.position = origin(cx.world).absolute(chosen.position);
+        let target = self.position.map(|x| x as f32);
         if let Some(key) = &self.params.behavior_key {
             let _ = cx
                 .blackboard
                 .set(key, BbValue::String(chosen.behavior.clone()));
         }
         if let Some(key) = &self.params.position_key {
-            let _ = cx.blackboard.set(key, BbValue::Vec3(chosen.position));
+            let _ = cx.blackboard.set(key, BbValue::Vec3(target));
         }
         if self.params.walk && self.distance(cx) > self.params.arrive_distance {
             let navmesh = cx
@@ -231,7 +230,6 @@ impl NativeTask<World> for UseSmartObject {
                 .get::<NavigationAgent>(user)
                 .and_then(|a| a.navmesh.clone())
                 .or_else(|| self.params.navmesh.clone());
-            let target = chosen.position;
             let walked = navmesh.is_some_and(|mesh| {
                 cx.world
                     .get_mut::<NavigationAgent>(user)

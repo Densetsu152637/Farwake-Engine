@@ -1,9 +1,9 @@
 {
   "acceptance": [
     {
-      "text": "Does a harness test show a list of labelled recent actions and jump back and forward to a chosen state, matching that scene revision?",
       "done": false,
-      "origin": "edt-undo-history"
+      "origin": "edt-undo-history",
+      "text": "Does a harness test show a list of labelled recent actions and jump back and forward to a chosen state, matching that scene revision?"
     }
   ],
   "aliases": [],
@@ -12,7 +12,7 @@
     "edt-shell-registries",
     "fnd-editor-controller-modules"
   ],
-  "forest": "F-edt-undo-history",
+  "forest": "F-edt-scene-safety",
   "group": "geo",
   "id": "edt-undo-history",
   "issues": [],
@@ -30,5 +30,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add a history list that jumps to a chosen editor state",
-  "tree": "edt-undo-history"
+  "tree": "edt-scene-safety"
 }

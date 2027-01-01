@@ -1,17 +1,27 @@
-//! The sans-IO online service: admission gate + lobby + matchmaking + token issuance.
+//! The transport-independent online service: admission gate + lobby + matchmaking + token issuance.
 //!
 //! Feed it transport events (`on_connected`, `on_message`, `on_disconnected`, `tick`) with explicit
 //! time and drain [`Action`]s to send or disconnect. It never touches a socket or a clock, so the
-//! whole control plane is deterministic under test; [`crate::OnlineServer`] drives it over any
-//! [`engine_network::MessageEndpoint`].
+//! control plane can use a manual clock. File-backed accounts perform bounded synchronous I/O.
+//! [`crate::OnlineServer`] drives the service over any [`engine_network::MessageEndpoint`].
+mod accounts;
 mod admission;
+mod chat;
 mod directory;
 mod dispatch;
+mod identity;
 mod join;
 mod queue;
+mod sanctions;
+mod storage;
+#[cfg(test)]
+pub(crate) mod tests;
 mod tokens;
 
+pub use accounts::{AccountError, Accounts, DEVICE_SECRET_BYTES, Proven, SignInPolicy};
 pub use directory::{InMemoryDirectory, PlayerDirectory};
+pub use sanctions::{MAX_REASON_BYTES, Sanction, SanctionKind, SanctionStore};
+pub(crate) use storage::distinct_store_paths;
 
 use crate::{
     OnlineError,
@@ -21,14 +31,15 @@ use crate::{
     lobby::{Lobby, LobbyError},
     matchmaking::{Matchmaker, ModeRules},
     migration::{InMemoryMigrationState, MigrationState},
-    protocol::{
-        ClientBody, ClientEnvelope, ErrorCode, PROTOCOL_VERSION, ServerBody, ServerEnvelope,
-        SessionId,
-    },
+    protocol::{ClientBody, ErrorCode, PROTOCOL_VERSION, ServerBody, ServerEnvelope, SessionId},
     token::{CertFingerprint, Scope, TokenIssuer, TokenVerifier},
 };
 use engine_network::PeerId;
-use std::{collections::BTreeMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    net::IpAddr,
+    sync::Arc,
+};
 
 /// Settings of an [`OnlineService`].
 #[derive(Clone, Debug)]
@@ -112,6 +123,14 @@ pub struct ServiceStats {
     pub tickets_expired: u64,
     /// Disconnects the service asked for.
     pub forced_disconnects: u64,
+    /// Failed identity writes and sanctions refreshes.
+    pub store_failures: u64,
+}
+
+#[derive(Default)]
+struct PollIo {
+    sanctions_checked: bool,
+    deletion_attempted: bool,
 }
 
 struct PeerState {
@@ -121,9 +140,14 @@ struct PeerState {
     rate_violations: u32,
     malformed: u32,
     rtt_ms: Option<u32>,
+    chat_bucket: TokenBucket,
+    /// Subjects whose chat this peer does not want to receive.
+    muted: BTreeSet<String>,
+    /// Only the most recent successful join by this connection can be cancelled.
+    last_join: Option<(u32, SessionId)>,
 }
 
-/// The sans-IO control plane; see the crate example.
+/// The control plane accepts explicit time and performs any configured account I/O synchronously.
 pub struct OnlineService {
     cfg: ServiceConfig,
     gate: SessionGate,
@@ -132,6 +156,8 @@ pub struct OnlineService {
     matchmaker: Matchmaker,
     directory: Box<dyn PlayerDirectory>,
     peers: BTreeMap<PeerId, PeerState>,
+    /// Includes pending peers so pre-authentication replies have the negotiated version.
+    versions: BTreeMap<PeerId, u16>,
     by_subject: BTreeMap<String, PeerId>,
     /// Failed join-code guesses per authenticated subject. Survives reconnects, so dropping and
     /// re-establishing the connection does not reset the allowance. Bounded.
@@ -139,6 +165,10 @@ pub struct OnlineService {
     /// Server-wide failed-guess count; telemetry only (see `join_code_failures_global`).
     global_code_failures: FailureWindow,
     next_match_ms: u64,
+    accounts: Option<Box<Accounts>>,
+    poll_io: Option<PollIo>,
+    addresses: BTreeMap<PeerId, IpAddr>,
+    next_accounts_ms: u64,
     actions: Vec<Action>,
     stats: ServiceStats,
 }
@@ -192,9 +222,14 @@ impl OnlineService {
             cfg,
             issuer,
             peers: BTreeMap::new(),
+            versions: BTreeMap::new(),
             by_subject: BTreeMap::new(),
             guessers: BTreeMap::new(),
             next_match_ms: 0,
+            accounts: None,
+            poll_io: None,
+            addresses: BTreeMap::new(),
+            next_accounts_ms: 0,
             actions: Vec::new(),
             stats: ServiceStats::default(),
         })
@@ -279,28 +314,42 @@ impl OnlineService {
             // Already disconnected or never admitted: nothing to answer.
             return;
         }
-        if admitted && !self.rate_allows(peer, now) {
+        let Some(envelope) = self.admit_request(peer, payload, admitted, now) else {
             return;
-        }
-        let envelope = match ClientEnvelope::decode_keeping_id(payload, &self.cfg.limits) {
-            Ok(envelope) => envelope,
-            Err((error, id)) => return self.on_bad_message(peer, id, error, admitted, now),
         };
         self.stats.requests = self.stats.requests.saturating_add(1);
         let id = envelope.id;
+        self.lobby.set_now(now.mono_ms);
         if !admitted {
             match envelope.body {
                 ClientBody::Hello { token } => self.handle_hello(peer, id, &token, now),
+                ClientBody::SignIn { credential } => {
+                    self.handle_sign_in(peer, id, &credential, now);
+                }
+                ClientBody::DeleteAccount {
+                    subject,
+                    credential,
+                } => self.handle_delete_account(peer, id, &subject, &credential, now),
                 _ => self.reject(peer, id, ErrorCode::Unauthorized, "authenticate first", now),
             }
             return;
         }
-        self.dispatch(peer, id, envelope.body, now);
+        let entering = matches!(
+            envelope.body,
+            ClientBody::CreateSession(_)
+                | ClientBody::JoinSession { .. }
+                | ClientBody::EnqueueTicket(_)
+        );
+        if !entering || !self.refuse_restricted(peer, id, now) {
+            self.dispatch(peer, id, envelope.body, now);
+        }
         self.flush_lobby_events(now);
     }
 
     /// Periodic work: deadlines, token expiry, matchmaking. Call at least every few hundred ms.
     pub fn tick(&mut self, now: Now) {
+        self.lobby.set_now(now.mono_ms);
+        self.tick_accounts(now);
         for (peer, why) in self.gate.expired(now) {
             self.expire_peer(peer, why, now);
         }
@@ -335,18 +384,22 @@ impl OnlineService {
     // ----- plumbing ---------------------------------------------------------------------
 
     fn push_send(&mut self, peer: PeerId, id: u32, body: ServerBody) {
-        let envelope = ServerEnvelope {
-            v: PROTOCOL_VERSION,
-            id,
-            body,
+        let v = self
+            .versions
+            .get(&peer)
+            .copied()
+            .unwrap_or(PROTOCOL_VERSION);
+        let Some(body) = body.for_version(v) else {
+            return;
         };
+        let envelope = ServerEnvelope { v, id, body };
         match envelope.encode(&self.cfg.limits) {
             Ok(payload) => self.actions.push(Action::Send { peer, payload }),
             Err(_) => {
                 // A response that cannot be encoded within the limits is an internal fault; the
                 // request still gets a definite answer.
                 let fallback = ServerEnvelope {
-                    v: PROTOCOL_VERSION,
+                    v,
                     id,
                     body: ServerBody::Error {
                         code: ErrorCode::Internal,
@@ -390,10 +443,15 @@ impl OnlineService {
 
     fn drop_peer(&mut self, peer: PeerId, now: Now) {
         self.gate.peer_gone(peer);
+        self.versions.remove(&peer);
+        self.addresses.remove(&peer);
         if let Some(state) = self.peers.remove(&peer)
             && self.by_subject.get(&state.subject) == Some(&peer)
         {
             self.by_subject.remove(&state.subject);
+            if let Some(accounts) = self.accounts.as_mut() {
+                accounts.seen(&state.subject, now.unix_secs);
+            }
         }
         self.matchmaker.peer_gone(peer);
         self.lobby.peer_gone(peer);

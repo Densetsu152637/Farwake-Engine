@@ -33,7 +33,7 @@
     "mat-graph-outputs",
     "ren-view-layers"
   ],
-  "forest": "F-mat-displacement",
+  "forest": "F-mat-graph-nodes",
   "group": "mat",
   "id": "mat-displacement",
   "issues": [],

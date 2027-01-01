@@ -5,16 +5,23 @@ use super::component::{WaterBodyComponent, WaterKind, WaveModel};
 use crate::runtime::AuthoredId;
 use bevy_ecs::prelude::*;
 use engine_terrain::Heightfield;
-use engine_water::{GerstnerSet, OceanSpectrum, RiverSpline, Underwater, WaterSurface};
+use engine_water::{
+    GerstnerSet, InteractionField, OceanSpectrum, RiverSpline, Underwater, WaterEffects,
+    WaterSurface,
+};
 use glam::{Mat4, Vec3};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
 mod buoyancy;
+mod candidates;
+mod interaction;
 mod mesh;
 mod query;
 mod render;
 mod step;
+#[cfg(test)]
+mod tests;
 
 pub use mesh::grid_point;
 pub use query::{
@@ -77,6 +84,14 @@ pub struct WaterRenderSet {
     pub items: Vec<WaterRenderItem>,
     /// The water clock (seconds, wave time is `time * time_scale` per body).
     pub time: f32,
+}
+
+/// The effects (exclusion volumes and render options) of the GPU-path bodies of this tick, by
+/// body id. A body whose effects are all off has no entry.
+#[derive(Resource, Clone, Debug, Default)]
+pub struct WaterEffectsSet {
+    /// Effects by authored body id.
+    pub bodies: BTreeMap<String, Arc<WaterEffects>>,
 }
 
 /// Underwater state of the active `Camera3D` after the last tick.
@@ -180,6 +195,25 @@ struct Body {
     /// Wave time of the current surface in seconds (`clock * time_scale`), for telemetry; the
     /// waves themselves are evaluated from the f64 clock (see `step::advance`).
     wave_time: f32,
+    effects: Arc<WaterEffects>,
+    /// The `follow` id of each box of `effects.exclusions`.
+    exclusion_owners: Vec<String>,
+    /// Ripple and foam state; `None` when interaction is off.
+    interaction: Option<InteractionField>,
+    /// Whether the wave model can feed breaking foam at this grid resolution.
+    sample_crests: bool,
+}
+
+impl Body {
+    /// Whether water-local `p` is inside an exclusion volume, leaving out the volumes that
+    /// move with `ignore` (a floating hull is buoyed by the water its own volume excludes).
+    fn excluded(&self, p: Vec3, ignore: Option<&str>) -> bool {
+        self.effects
+            .exclusions
+            .iter()
+            .zip(&self.exclusion_owners)
+            .any(|(volume, owner)| ignore != Some(owner.as_str()) && volume.contains(p))
+    }
 }
 
 /// Runtime water state, one entry per `engine.WaterBody` entity.
@@ -193,7 +227,12 @@ pub struct Waters {
     revisions: u64,
     /// Water bodies skipped by the last tick and why (more than [`MAX_WATER_BODIES`] bodies, a
     /// singular transform, an invalid wave setup). The rest of the world keeps ticking.
-    failures: BTreeMap<Entity, String>,
+    failures: BTreeMap<Entity, crate::Error>,
+}
+
+/// Keep the original diagnostic for an explicitly selected headless query.
+pub(super) fn body_error(world: &World, entity: Entity) -> Option<&crate::Error> {
+    world.get_resource::<Waters>()?.failures.get(&entity)
 }
 
 /// Terrain heights snapshot for shoreline attenuation (world space).
@@ -231,6 +270,36 @@ pub(super) fn install(world: &mut World) {
     world.insert_resource(WaterClock::default());
     world.insert_resource(WaterRenderSet::default());
     world.insert_resource(UnderwaterView::default());
+    world.insert_resource(WaterEffectsSet::default());
+}
+
+/// Places every body's exclusion volumes at the current transforms of what they follow.
+fn place_effects(world: &mut World) {
+    let owners: Vec<Entity> = world.resource::<Waters>().bodies.keys().copied().collect();
+    for entity in owners {
+        let Some(mut body) = world.resource_mut::<Waters>().bodies.remove(&entity) else {
+            continue;
+        };
+        let frame = |id: &str| {
+            let followed = crate::services::find_entity(world, id)?;
+            let m = crate::world_transform(world, followed).ok()?.matrix;
+            let m = body.local_from_world * Mat4::from_cols_array_2d(&m);
+            (m.is_finite() && m.determinant().abs() > 1.0e-12).then_some(m)
+        };
+        body.exclusion_owners = body
+            .component
+            .exclusions
+            .iter()
+            .filter(|e| e.follow.is_empty() || frame(&e.follow).is_some())
+            .map(|e| e.follow.clone())
+            .collect();
+        // Keep the live solver private. Only render extraction retains its samples.
+        let effects = body.component.effects(frame);
+        if *body.effects != effects {
+            body.effects = Arc::new(effects);
+        }
+        world.resource_mut::<Waters>().bodies.insert(entity, body);
+    }
 }
 
 fn authored_id(world: &World, entity: Entity) -> String {

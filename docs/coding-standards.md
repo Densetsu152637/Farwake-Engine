@@ -181,7 +181,9 @@ Lessons from the first batch (`std-foundations`):
   `engine-cpu` denies `unsafe_code` crate-wide and allows it only in
   `src/windows_ffi.rs`: the Windows process affinity mask and the calling thread's
   group affinity and selected CPU Sets, which its topology and pinning dependency
-  (`gdt-cpus`) does not expose reliably; see [Threading](threading.md).
+  (`gdt-cpus`) does not expose reliably; see [Threading](threading.md). The module also
+  asks how many bytes wait in a pipe, so that the play channel of a game leaves no read
+  pending on its standard input.
   `engine-acoustics-gpu` and `engine-render-rt` each have one audited `unsafe` call,
   `wgpu::ExperimentalFeatures::enabled()`, which opts the device into experimental
   ray-tracing features.

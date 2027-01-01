@@ -330,6 +330,9 @@ impl MessageEndpoint for QuicServer {
     fn stats(&self, peer: PeerId) -> Option<LinkStats> {
         self.admitted(peer).map(Link::stats)
     }
+    fn peer_address(&self, peer: PeerId) -> Option<SocketAddr> {
+        self.admitted(peer).map(|link| link.conn.remote_address())
+    }
     /// Sends CONNECTION_CLOSE immediately; the connection drains during later polls.
     fn disconnect(&mut self, peer: PeerId) -> bool {
         let Some(key) = self.peers.remove(&peer) else {

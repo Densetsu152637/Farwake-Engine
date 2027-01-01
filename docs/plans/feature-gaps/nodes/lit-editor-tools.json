@@ -41,7 +41,7 @@
     "lit-screen-space",
     "ren-debug-views"
   ],
-  "forest": "F-lit-editor-tools",
+  "forest": "F-lit-probe-volume",
   "group": "lit",
   "id": "lit-editor-tools",
   "issues": [],
@@ -62,5 +62,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add a light table, environment panel, lighting debug views and light piloting to the editor",
-  "tree": "lit-editor-tools"
+  "tree": "edt-view-modes"
 }

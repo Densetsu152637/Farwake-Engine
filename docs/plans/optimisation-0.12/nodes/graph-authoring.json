@@ -1,12 +1,12 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "graph-authoring",
       "text": "Save a named graph, reopen it from the catalog and roll back failed registration without losing existing files."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "graph-authoring",
       "text": "Select and center a node from its diagnostic. A stale diagnostic leaves selection and viewport unchanged."
     }
@@ -18,7 +18,7 @@
   "id": "graph-authoring",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #222 into train/v0.12.0 at 91f3b917. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #222 into train/v0.12.0 at 91f3b917. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) engine-editor/src/portable/graph/creation_tests.rs create_close_and_reopen_from_assets, failed_registration_preserves_catalog_and_existing_files. 2) engine-editor-graph/src/canvas/tests.rs diagnostic_centers_visible_node_below_thirty_connections, stale_diagnostic_over_hidden_header_and_ports_cannot_interact_with_canvas.",
   "paths": [
     "crates/engine-editor-graph/src/canvas.rs",
     "crates/engine-editor/src/portable/graph.rs"
@@ -26,10 +26,12 @@
   "prs": [
     "Densetsu152637/Rust-Game-Engine#222"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "few-medium",
-  "status": "in review",
+  "status": "done",
   "title": "Create and register graphs and navigate diagnostics"
 }

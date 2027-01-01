@@ -1,12 +1,12 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "asset-pack",
       "text": "Package static textures by mip and mesh buffers by range with version, bounds, format, digest and metadata. Support local and mounted references."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "asset-pack",
       "text": "Round-trip against original loaders including row alignment, large payloads and LODs. Reject corruption, stale data and invalid ranges before allocation."
     }
@@ -20,17 +20,19 @@
   "id": "asset-pack",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nIntegrated on main from #245 at 8fd90a7e. Release evidence tracked separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nIntegrated on main from #245 at 8fd90a7e. Release evidence tracked separately.\nEvidence 28 December 2026: 1) engine-project-core/src/content/graphics/tests.rs every_mip_matches_center_sampling_and_upload_pitch_in_reverse_order, local_and_mounted_lods_match_the_original_vertex_and_index_streams, stale_missing_truncated_and_corrupt_packs_never_deliver_bad_ranges. 2) Same three tests: loader round trip, 256-byte row pitch, multi-chunk mips, mounted LOD; corrupt, stale, truncated and bad-index rejection.",
   "paths": [
     "crates/engine-assets/src"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#245"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "in review",
+  "status": "done",
   "title": "Cook range-readable graphics payloads for streaming"
 }

@@ -1,44 +1,44 @@
 {
   "acceptance": [
     {
-      "text": "Do 2D and 3D tests show force, torque, acceleration, velocity-change, impulse and impulse-at-point modes each working from Rust, a text script and a graph?",
       "done": false,
-      "origin": "phy-forces-motion"
+      "origin": "phy-forces-motion",
+      "text": "Do 2D and 3D tests show force, torque, acceleration, velocity-change, impulse and impulse-at-point modes each working from Rust, a text script and a graph?"
     },
     {
-      "text": "Does a test show every new built-in declaring a capability and refused without it, and non-finite values rejected with an error that changes no body?",
       "done": false,
-      "origin": "phy-forces-motion"
+      "origin": "phy-forces-motion",
+      "text": "Does a test show every new built-in declaring a capability and refused without it, and non-finite values rejected with an error that changes no body?"
     },
     {
-      "text": "Do 2D and 3D tests show constant-force components applying continuous force and continuous torque to their own body?",
       "done": false,
-      "origin": "phy-forces-motion"
+      "origin": "phy-forces-motion",
+      "text": "Do 2D and 3D tests show constant-force components applying continuous force and continuous torque to their own body?"
     },
     {
-      "text": "Do 2D and 3D tests show continuous radial force and one-shot explosion impulse moving only in-range, layer-matched bodies with the authored falloff?",
       "done": false,
-      "origin": "phy-forces-motion"
+      "origin": "phy-forces-motion",
+      "text": "Do 2D and 3D tests show continuous radial force and one-shot explosion impulse moving only in-range, layer-matched bodies with the authored falloff?"
     },
     {
-      "text": "Does a 3D test show a radial impulse damaging and breaking destructible objects in range?",
       "done": false,
-      "origin": "phy-forces-motion"
+      "origin": "phy-forces-motion",
+      "text": "Does a 3D test show a radial impulse damaging and breaking destructible objects in range?"
     },
     {
-      "text": "Do 2D and 3D tests show a grab handle picking up, dragging and releasing a body that keeps simulating?",
       "done": false,
-      "origin": "phy-forces-motion"
+      "origin": "phy-forces-motion",
+      "text": "Do 2D and 3D tests show a grab handle picking up, dragging and releasing a body that keeps simulating?"
     },
     {
-      "text": "Do 2D and 3D tests show a projectile falling under its authored gravity, bouncing and homing without tunnelling?",
       "done": false,
-      "origin": "phy-forces-motion"
+      "origin": "phy-forces-motion",
+      "text": "Do 2D and 3D tests show a projectile falling under its authored gravity, bouncing and homing without tunnelling?"
     },
     {
-      "text": "Do 2D and 3D tests show a registered Rust substep callback running once per physics substep, reading state and applying forces, with identical results when none is registered?",
       "done": false,
-      "origin": "phy-forces-motion"
+      "origin": "phy-forces-motion",
+      "text": "Do 2D and 3D tests show a registered Rust substep callback running once per physics substep, reading state and applying forces, with identical results when none is registered?"
     }
   ],
   "aliases": [],
@@ -47,7 +47,7 @@
     "fnd-script-builtins",
     "phy-body-properties"
   ],
-  "forest": "F-phy-2d-collision",
+  "forest": "F-phy-forces-motion",
   "group": "phy",
   "id": "phy-forces-motion",
   "issues": [],
@@ -78,5 +78,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add force and torque APIs, constant and radial force components, grab handle, projectiles and substep hooks",
-  "tree": "phy-forces-motion"
+  "tree": "net-physics-prediction"
 }

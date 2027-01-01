@@ -1,7 +1,7 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "fluid-surface",
       "text": "Validate a moving pool, droplets, dry areas, depth discontinuities and an occluded surface. Expose targets only for requesting views."
     },
@@ -20,14 +20,16 @@
   "id": "fluid-surface",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #231 into train/v0.12.0 at 0134cfce. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #231 into train/v0.12.0 at 0134cfce. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) its graphics tests passed on DirectX 12 (RTX 5080, commit e8a8db1b)",
   "paths": [
     "crates/engine-physics-render/src/fluid.rs"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#231"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",

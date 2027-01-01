@@ -1,0 +1,43 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "prf-probe-batches",
+      "text": "100 copies of a mesh across a blend band share one batch, and 5,000 copies render."
+    },
+    {
+      "done": false,
+      "origin": "prf-probe-batches",
+      "text": "A GPU readback of meshes across the blend band matches the shading before the change within a stated tolerance."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "prf-shadow-batches"
+  ],
+  "forest": "F-prf-shadow-batches",
+  "group": "prf",
+  "id": "prf-probe-batches",
+  "issues": [],
+  "kind": "pr",
+  "notes": "SceneIndirect::resolve (indirect/scene.rs) puts per-mesh probe weights into IndirectUniform (weights_lods), and prepare.rs includes those bytes in MaterialKey, so blended meshes get distinct materials, stop batching and hit MAX_INDIRECT_MATERIALS (4096). Carry the weights in GpuInstance (mesh.rs); the matching EngineInstance declarations are in wgsl/mesh.wgsl and visibility/compact.wgsl, the fragment reads in indirect/material.wgsl, and the instance upload compares whole records. Environment choice stays per material. lit-probe-shapes builds per-pixel blending on this. Batch counts are tested hosted; root runs the ignored shading tests. Moved from plan performance, node probe-batches.",
+  "paths": [
+    "crates/engine-render-pipeline/src/builtin/mesh.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/prepare.rs",
+    "crates/engine-render-pipeline/src/indirect",
+    "crates/engine-render-pipeline/src/instance_upload.rs",
+    "crates/engine-render-pipeline/src/visibility/compact.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/lit.wgsl",
+    "crates/engine-render-pipeline/src/wgsl/mesh.wgsl",
+    "crates/engine-render-pipeline/tests/gpu_indirect_shading.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Move probe weights to instance data",
+  "tree": "prf-probe-batches"
+}

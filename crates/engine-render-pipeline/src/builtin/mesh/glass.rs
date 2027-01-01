@@ -100,50 +100,71 @@ impl MeshViewState {
         }));
     }
 
+    pub(crate) fn glass_snapshot_active(&self) -> bool {
+        self.snapshot
+            .as_ref()
+            .is_some_and(|buffer| buffer.size() > EMPTY)
+    }
+
+    /// The depth plane stays opaque throughout the frame. Water can replace
+    /// the colour plane for its private draw and restore the ordinary one.
+    pub(crate) fn capture_glass_color(
+        &self,
+        encoder: &mut wgpu::CommandEncoder,
+        color: &wgpu::Texture,
+    ) {
+        let Some(buffer) = self.snapshot.as_ref().filter(|b| b.size() > EMPTY) else {
+            return;
+        };
+        let [pitch, _] = pitches(color.width());
+        copy_plane(encoder, buffer, color, wgpu::TextureAspect::All, 0, pitch);
+    }
+
     pub(crate) fn capture_glass(
         &self,
         encoder: &mut wgpu::CommandEncoder,
         targets: &FrameTargets,
         scene: usize,
     ) {
-        let Some(buffer) = self
-            .snapshot
-            .as_ref()
-            .filter(|buffer| buffer.size() > EMPTY)
-        else {
+        let Some(buffer) = self.snapshot.as_ref().filter(|b| b.size() > EMPTY) else {
             return;
         };
+        self.capture_glass_color(encoder, &targets.scene_color(scene).texture);
         let [width, height] = targets.render_size;
         let [color, depth] = pitches(width);
-        let mut copy = |texture: &wgpu::Texture, aspect, offset, pitch| {
-            let mut source = texture.as_image_copy();
-            source.aspect = aspect;
-            encoder.copy_texture_to_buffer(
-                source,
-                wgpu::TexelCopyBufferInfo {
-                    buffer,
-                    layout: wgpu::TexelCopyBufferLayout {
-                        offset,
-                        bytes_per_row: Some(pitch),
-                        rows_per_image: Some(height),
-                    },
-                },
-                texture.size(),
-            );
-        };
-        copy(
-            &targets.scene_color(scene).texture,
-            wgpu::TextureAspect::All,
-            0,
-            color,
-        );
-        copy(
+        copy_plane(
+            encoder,
+            buffer,
             &targets.depth.texture,
             wgpu::TextureAspect::DepthOnly,
             u64::from(color) * u64::from(height),
             depth,
         );
     }
+}
+
+fn copy_plane(
+    encoder: &mut wgpu::CommandEncoder,
+    buffer: &wgpu::Buffer,
+    texture: &wgpu::Texture,
+    aspect: wgpu::TextureAspect,
+    offset: u64,
+    pitch: u32,
+) {
+    let mut source = texture.as_image_copy();
+    source.aspect = aspect;
+    encoder.copy_texture_to_buffer(
+        source,
+        wgpu::TexelCopyBufferInfo {
+            buffer,
+            layout: wgpu::TexelCopyBufferLayout {
+                offset,
+                bytes_per_row: Some(pitch),
+                rows_per_image: Some(texture.height()),
+            },
+        },
+        texture.size(),
+    );
 }
 
 #[cfg(test)]

@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Do editor tests open two scenes, place new objects into the chosen one, move entities between them and save each file separately with undo intact?",
       "done": false,
-      "origin": "wld-editor-multiscene"
+      "origin": "wld-editor-multiscene",
+      "text": "Do editor tests open two scenes, place new objects into the chosen one, move entities between them and save each file separately with undo intact?"
     },
     {
-      "text": "Does an editor test choose regions on a minimap of the partitioned world and load exactly those cells?",
       "done": false,
-      "origin": "wld-editor-multiscene"
+      "origin": "wld-editor-multiscene",
+      "text": "Does an editor test choose regions on a minimap of the partitioned world and load exactly those cells?"
     },
     {
-      "text": "Does a test edit only the chosen cells, save those cell documents and their manifest entries, and leave all other cell files byte-identical, with entities that crossed a cell boundary neither lost nor duplicated?",
       "done": false,
-      "origin": "wld-editor-multiscene"
+      "origin": "wld-editor-multiscene",
+      "text": "Does a test edit only the chosen cells, save those cell documents and their manifest entries, and leave all other cell files byte-identical, with entities that crossed a cell boundary neither lost nor duplicated?"
     },
     {
-      "text": "Does a test save a bookmark to a shareable project file, restart the editor and restore camera, loaded regions and layer visibility?",
       "done": false,
-      "origin": "wld-editor-multiscene"
+      "origin": "wld-editor-multiscene",
+      "text": "Does a test save a bookmark to a shareable project file, restart the editor and restore camera, loaded regions and layer visibility?"
     },
     {
-      "text": "Does a test show escaping cell paths, symlinked cell paths and an over-cap manifest, from both a manifest and a bookmark, each rejected with no file written?",
       "done": false,
-      "origin": "wld-editor-multiscene"
+      "origin": "wld-editor-multiscene",
+      "text": "Does a test show escaping cell paths, symlinked cell paths and an over-cap manifest, from both a manifest and a bookmark, each rejected with no file written?"
     },
     {
-      "text": "Do single-scene editing and MCP partitioning behave as before (existing tests pass)?",
       "done": false,
-      "origin": "wld-editor-multiscene"
+      "origin": "wld-editor-multiscene",
+      "text": "Do single-scene editing and MCP partitioning behave as before (existing tests pass)?"
     }
   ],
   "aliases": [],
@@ -38,7 +38,7 @@
     "fnd-editor-controller-modules",
     "wld-editor-organise"
   ],
-  "forest": "F-ais-pcg-editor",
+  "forest": "F-edt-scene-safety",
   "group": "wld",
   "id": "wld-editor-multiscene",
   "issues": [],
@@ -61,5 +61,5 @@
   "size": "large",
   "status": "pending",
   "title": "Edit several scenes and regions of large worlds",
-  "tree": "wld-editor-multiscene"
+  "tree": "edt-scene-safety"
 }

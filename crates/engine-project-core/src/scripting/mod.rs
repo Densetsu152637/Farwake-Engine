@@ -5,6 +5,8 @@ pub mod check;
 pub mod component;
 #[doc(hidden)]
 pub mod functions;
+#[doc(hidden)]
+pub mod probe;
 
 pub use check::{
     MAX_TEXT_SOURCE_BYTES, TEXT_SCRIPTING, TextReport, check_text_asset, check_text_source,
@@ -15,6 +17,7 @@ pub use component::{
     TextScript, descriptor, descriptors, text_descriptor,
 };
 pub use functions::{
-    MAX_FUNCTIONS, MAX_FUNCTIONS_BYTES, ScriptFunctionDecl, builtin_signatures, parse_declarations,
+    BuiltinCapability, BuiltinDecl, BuiltinModule, MAX_FUNCTIONS, MAX_FUNCTIONS_BYTES,
+    ScriptFunctionDecl, builtin_declarations, builtin_signatures, parse_declarations,
     signature_table,
 };

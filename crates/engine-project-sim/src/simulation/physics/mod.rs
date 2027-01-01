@@ -31,6 +31,7 @@ mod contacts;
 mod debug_view;
 mod deformables;
 mod destruction;
+mod foot_ik;
 mod joints;
 mod pressure;
 mod queries;

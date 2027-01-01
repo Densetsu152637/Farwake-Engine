@@ -8,8 +8,11 @@ use crate::{
     limits::OnlineLimits,
     matchmaking::{ModeRules, default_modes},
     pem,
-    service::OnlineService,
-    token::{TokenIssuer, TokenRequest, TokenVerifier, TrustedKey, VerifierConfig, fingerprint},
+    service::{Accounts, OnlineService, SanctionStore, SignInPolicy},
+    token::{
+        TokenIssuer, TokenRequest, TokenVerifier, TrustedKey, VerifierConfig, fingerprint,
+        provider::{Provider, ProviderKey, ProviderKind},
+    },
 };
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use engine_net_quic::{QuicLimits, QuicServer, QuicServerConfig, QuicServerSecurity};
@@ -24,6 +27,8 @@ use std::{
     sync::Arc,
     time::Duration,
 };
+
+mod identity;
 
 /// Transport the reference server listens on.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
@@ -167,6 +172,9 @@ pub struct ServerFileConfig {
     /// Matchmaking modes.
     #[serde(default = "default_mode_list")]
     pub modes: Vec<ModeRules>,
+    /// Guest and provider sign-in and persistent sanctions; absent disables all of it.
+    #[serde(default)]
+    pub identity: Option<IdentitySettings>,
 }
 impl ServerFileConfig {
     /// Parses config JSON; relative paths resolve against `base_dir`.
@@ -185,8 +193,15 @@ impl ServerFileConfig {
             &mut config.tls.client_roots,
             &mut config.tokens.signing_key,
         ] {
-            if path.is_relative() {
-                *path = base_dir.join(&*path);
+            resolve(path, base_dir);
+        }
+        if let Some(identity) = &mut config.identity {
+            resolve(&mut identity.identity_file, base_dir);
+            resolve(&mut identity.sanctions_file, base_dir);
+            for key in identity.providers.iter_mut().flat_map(|p| &mut p.keys) {
+                if let KeySettings::Hs256 { secret_file, .. } = key {
+                    resolve(secret_file, base_dir);
+                }
             }
         }
         config.validate()?;
@@ -216,6 +231,9 @@ impl ServerFileConfig {
     fn validate(&self) -> Result<(), OnlineError> {
         self.listen_addr()?;
         self.limits.validate()?;
+        if let Some(identity) = &self.identity {
+            identity.validate()?;
+        }
         if self.max_connections == 0 || self.max_connections > 4096 {
             return Err(OnlineError::Config(
                 "max_connections must be 1..=4096".into(),
@@ -231,6 +249,180 @@ impl ServerFileConfig {
         }
         Ok(())
     }
+}
+
+fn resolve(path: &mut PathBuf, base_dir: &Path) {
+    if path.is_relative() {
+        *path = base_dir.join(&*path);
+    }
+}
+
+/// Sign-in and sanction settings. Guests and every provider are off unless listed here.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct IdentitySettings {
+    /// Stored identities, written by the server.
+    pub identity_file: PathBuf,
+    /// Bans and restrictions, written only by the admin commands.
+    pub sanctions_file: PathBuf,
+    /// Allow guest sign-in with a device secret.
+    #[serde(default)]
+    pub anonymous: bool,
+    /// Identity providers.
+    #[serde(default)]
+    pub providers: Vec<ProviderSettings>,
+    /// Most identities stored.
+    #[serde(default = "default_max_identities")]
+    pub max_identities: usize,
+    /// Idle guest retention. Before the first successful hello this is capped at the token lifetime.
+    #[serde(default = "default_guest_expiry")]
+    pub guest_idle_expiry_secs: u64,
+    /// Sign-in attempts per address per window.
+    #[serde(default = "default_attempts")]
+    pub attempts_per_address: u32,
+    /// Length of the window.
+    #[serde(default = "default_attempt_window")]
+    pub attempt_window_secs: u64,
+    /// Lifetime of the connect token a sign-in returns.
+    #[serde(default = "default_relay_ttl")]
+    pub token_ttl_secs: u64,
+}
+fn default_max_identities() -> usize {
+    100_000
+}
+fn default_guest_expiry() -> u64 {
+    90 * 24 * 3600
+}
+fn default_attempts() -> u32 {
+    10
+}
+fn default_attempt_window() -> u64 {
+    60
+}
+
+/// One identity provider. Keys are configured here; nothing is fetched.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProviderSettings {
+    /// Name clients sign in with.
+    pub name: String,
+    /// `custom` or `openid`.
+    pub kind: ProviderKind,
+    /// Required `iss` claim.
+    pub issuer: String,
+    /// Required `aud` claim.
+    pub audience: String,
+    /// Verification keys.
+    pub keys: Vec<KeySettings>,
+}
+
+/// A provider key; binary values are base64url without padding, as in a JWKS document.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(tag = "alg", deny_unknown_fields)]
+pub enum KeySettings {
+    /// A shared secret in a file (custom providers only).
+    #[serde(rename = "HS256")]
+    Hs256 {
+        /// Key id.
+        #[serde(default)]
+        kid: Option<String>,
+        /// File holding at least 32 bytes after removing one optional final LF or CRLF.
+        secret_file: PathBuf,
+    },
+    /// RSA public key.
+    #[serde(rename = "RS256")]
+    Rs256 {
+        /// Key id.
+        #[serde(default)]
+        kid: Option<String>,
+        /// Modulus.
+        n: String,
+        /// Exponent.
+        e: String,
+    },
+    /// P-256 public key.
+    #[serde(rename = "ES256")]
+    Es256 {
+        /// Key id.
+        #[serde(default)]
+        kid: Option<String>,
+        /// X coordinate.
+        x: String,
+        /// Y coordinate.
+        y: String,
+    },
+    /// Ed25519 public key.
+    #[serde(rename = "EdDSA")]
+    EdDsa {
+        /// Key id.
+        #[serde(default)]
+        kid: Option<String>,
+        /// Public key.
+        x: String,
+    },
+}
+
+fn provider_key(settings: &KeySettings) -> Result<(Option<String>, ProviderKey), OnlineError> {
+    let decode = |text: &str| {
+        URL_SAFE_NO_PAD
+            .decode(text.as_bytes())
+            .map_err(|_| OnlineError::Config("provider key is not base64url".into()))
+    };
+    Ok(match settings {
+        KeySettings::Hs256 { kid, secret_file } => {
+            pem::ensure_owner_only(secret_file)?;
+            let mut secret = zeroize::Zeroizing::new(pem::read_file(secret_file)?);
+            // Accept one line ending from a text editor. All other bytes belong to the key.
+            if secret.last() == Some(&b'\n') {
+                secret.pop();
+                if secret.last() == Some(&b'\r') {
+                    secret.pop();
+                }
+            }
+            (kid.clone(), ProviderKey::Hs256(secret))
+        }
+        KeySettings::Rs256 { kid, n, e } => (
+            kid.clone(),
+            ProviderKey::Rs256 {
+                n: decode(n)?,
+                e: decode(e)?,
+            },
+        ),
+        KeySettings::Es256 { kid, x, y } => {
+            let mut point = vec![4];
+            point.extend(decode(x)?);
+            point.extend(decode(y)?);
+            (kid.clone(), ProviderKey::Es256(point))
+        }
+        KeySettings::EdDsa { kid, x } => (kid.clone(), ProviderKey::EdDsa(decode(x)?)),
+    })
+}
+
+fn open_accounts(settings: &IdentitySettings) -> Result<Accounts, OnlineError> {
+    settings.validate()?;
+    let providers = settings
+        .providers
+        .iter()
+        .map(|p| {
+            let keys = p.keys.iter().map(provider_key).collect::<Result<_, _>>()?;
+            Provider::new(&p.name, p.kind, &p.issuer, &p.audience, keys)
+                .map_err(|why| OnlineError::Config(format!("provider {:?}: {why}", p.name)))
+        })
+        .collect::<Result<Vec<_>, OnlineError>>()?;
+    let policy = SignInPolicy {
+        anonymous: settings.anonymous,
+        providers,
+        max_identities: settings.max_identities,
+        guest_idle_expiry_secs: settings.guest_idle_expiry_secs,
+        attempts_per_address: settings.attempts_per_address,
+        attempt_window_ms: settings.attempt_window_secs.saturating_mul(1000),
+        token_ttl_secs: settings.token_ttl_secs,
+    };
+    let unusable = |path: &Path| OnlineError::Config(format!("cannot use {}", path.display()));
+    let sanctions = SanctionStore::open(&settings.sanctions_file)
+        .map_err(|_| unusable(&settings.sanctions_file))?;
+    Accounts::open(policy, Some(settings.identity_file.clone()), sanctions)
+        .map_err(|_| unusable(&settings.identity_file))
 }
 
 /// Encodes a public key for configuration files (base64url, no padding).
@@ -315,6 +507,12 @@ impl MessageEndpoint for AnyEndpoint {
             Self::Tcp(e) => MessageEndpoint::stats(e.as_ref(), peer),
         }
     }
+    fn peer_address(&self, peer: PeerId) -> Option<SocketAddr> {
+        match self {
+            Self::Quic(e) => e.peer_address(peer),
+            Self::Tcp(e) => MessageEndpoint::peer_address(e.as_ref(), peer),
+        }
+    }
     fn disconnect(&mut self, peer: PeerId) -> bool {
         match self {
             Self::Quic(e) => e.disconnect(peer),
@@ -350,6 +548,36 @@ fn load_issuer(config: &ServerFileConfig) -> Result<TokenIssuer, OnlineError> {
     })
 }
 
+fn build_service(
+    config: &ServerFileConfig,
+    issuer: TokenIssuer,
+    verifier: Arc<TokenVerifier>,
+) -> Result<OnlineService, OnlineError> {
+    let service = OnlineService::new(
+        ServiceConfig {
+            limits: config.limits.clone(),
+            online_audience: config.tokens.online_audience.clone(),
+            game_audience: config.tokens.game_audience.clone(),
+            relay_audience: config.tokens.relay_audience.clone(),
+            join_token_ttl_secs: config.tokens.join_token_ttl_secs,
+            relay_token_ttl_secs: config.tokens.relay_token_ttl_secs,
+            connect_token_single_use: config.tokens.connect_token_single_use,
+            modes: config.modes.clone(),
+        },
+        issuer,
+        verifier,
+    )?;
+    let Some(identity) = &config.identity else {
+        return Ok(service);
+    };
+    if identity.token_ttl_secs == 0
+        || identity.token_ttl_secs > config.tokens.max_token_lifetime_secs
+    {
+        return Err(OnlineError::Config("sign-in token lifetime".into()));
+    }
+    Ok(service.with_accounts(open_accounts(identity)?))
+}
+
 /// Binds the server described by `config` (a socket is opened here and nowhere earlier).
 ///
 /// # Errors
@@ -379,20 +607,7 @@ pub fn build_server(config: &ServerFileConfig) -> Result<BuiltServer, OnlineErro
         },
         keys,
     )?);
-    let service = OnlineService::new(
-        ServiceConfig {
-            limits: config.limits.clone(),
-            online_audience: config.tokens.online_audience.clone(),
-            game_audience: config.tokens.game_audience.clone(),
-            relay_audience: config.tokens.relay_audience.clone(),
-            join_token_ttl_secs: config.tokens.join_token_ttl_secs,
-            relay_token_ttl_secs: config.tokens.relay_token_ttl_secs,
-            connect_token_single_use: config.tokens.connect_token_single_use,
-            modes: config.modes.clone(),
-        },
-        issuer,
-        verifier,
-    )?;
+    let service = build_service(config, issuer, verifier)?;
     let binding = CertificateBinding::new(
         config.max_connections.saturating_mul(2),
         Duration::from_secs(30),
@@ -522,6 +737,9 @@ pub fn decode_token_text(text: &str) -> Result<Vec<u8>, OnlineError> {
 }
 
 #[cfg(test)]
+mod identity_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -574,5 +792,79 @@ mod tests {
         );
         assert!(decode_public_key("AAAA").is_err());
         assert!(decode_public_key("not base64!").is_err());
+    }
+
+    /// Every transport of the reference server names the address of an admitted peer, which the
+    /// per-address sign-in limit counts by.
+    #[test]
+    fn each_server_transport_reports_the_address_of_an_admitted_peer() {
+        use engine_net_quic::{QuicClient, QuicClientConfig, QuicClientSecurity};
+        use engine_network::{CertificateDer, Client, ClientConfig, ClientSecurity, PrivateKeyDer};
+        use std::time::Instant;
+
+        let identity = |name: &str| {
+            let rcgen::CertifiedKey { cert, signing_key } =
+                rcgen::generate_simple_self_signed(vec![name.into()]).unwrap();
+            let key = PrivateKeyDer::Pkcs8(signing_key.serialize_der().into());
+            (CertificateDer::from(cert.der().to_vec()), key)
+        };
+        let (server_cert, server_key) = identity("localhost");
+        let (client_cert, client_key) = identity("player");
+        let loopback = SocketAddr::from(([127, 0, 0, 1], 0));
+        let check = |mut server: AnyEndpoint, client: &mut dyn MessageEndpoint| {
+            let start = Instant::now();
+            let peer = 'connected: loop {
+                assert!(start.elapsed() < Duration::from_secs(20), "timed out");
+                client.poll(PollBudget::default()).unwrap();
+                for event in server.poll(PollBudget::default()).unwrap() {
+                    if let LinkEvent::Connected(peer) = event {
+                        break 'connected peer;
+                    }
+                }
+                std::thread::sleep(Duration::from_millis(1));
+            };
+            let address = server
+                .peer_address(peer)
+                .expect("an admitted peer's address");
+            assert_eq!(address.ip(), loopback.ip());
+            assert_eq!(server.peer_address(peer + 1), None);
+        };
+
+        let security = QuicServerSecurity::new(
+            vec![server_cert.clone()],
+            server_key.clone_key(),
+            [client_cert.clone()],
+            |_, _| true,
+        )
+        .unwrap();
+        let server = QuicServer::bind(loopback, QuicServerConfig::default(), security).unwrap();
+        let addr = server.local_addr().unwrap();
+        let security = QuicClientSecurity::new(
+            "localhost",
+            [server_cert.clone()],
+            vec![client_cert.clone()],
+            client_key.clone_key(),
+        )
+        .unwrap();
+        let mut client = QuicClient::connect(addr, QuicClientConfig::default(), security).unwrap();
+        check(AnyEndpoint::Quic(Box::new(server)), &mut client);
+
+        let security = ServerSecurity::new(
+            vec![server_cert.clone()],
+            server_key.clone_key(),
+            [client_cert.clone()],
+            |_, _| true,
+        )
+        .unwrap();
+        let config = TcpServerConfig {
+            bind_addr: loopback,
+            ..TcpServerConfig::default()
+        };
+        let server = Server::bind_secure(config, security).unwrap();
+        let addr = server.local_addr().unwrap();
+        let security =
+            ClientSecurity::new("localhost", [server_cert], vec![client_cert], client_key).unwrap();
+        let mut client = Client::connect_secure(ClientConfig::new(addr), security).unwrap();
+        check(AnyEndpoint::Tcp(Box::new(server)), &mut client);
     }
 }

@@ -1,38 +1,39 @@
 {
   "acceptance": [
     {
-      "text": "Does an egui harness test show the designer panel in the editor adding, moving and resizing widgets by drag and drop?",
       "done": false,
-      "origin": "uiu-designer"
+      "origin": "uiu-designer",
+      "text": "Does an egui harness test show the designer panel in the editor adding, moving and resizing widgets by drag and drop?"
     },
     {
-      "text": "Does a headless editor test add, move, resize and delete widgets through document operations with undo and save a loadable scene?",
       "done": false,
-      "origin": "uiu-designer"
+      "origin": "uiu-designer",
+      "text": "Does a headless editor test add, move, resize and delete widgets through document operations with undo and save a loadable scene?"
     },
     {
-      "text": "Does a headless editor test show the panel preview changing with device presets and resolutions, both orientations and safe-zone guides?",
       "done": false,
-      "origin": "uiu-designer"
+      "origin": "uiu-designer",
+      "text": "Does a headless editor test show the panel preview changing with device presets and resolutions, both orientations and safe-zone guides?"
     },
     {
-      "text": "Does a headless editor test show the authored scene byte-identical when opened and closed without edits?",
       "done": false,
-      "origin": "uiu-designer"
+      "origin": "uiu-designer",
+      "text": "Does a headless editor test show the authored scene byte-identical when opened and closed without edits?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
     "edt-shell-registries",
-    "fnd-editor-controller-modules"
+    "fnd-editor-controller-modules",
+    "uiu-layout-scaling"
   ],
-  "forest": "F-phy-collision-authoring",
+  "forest": "F-uiu-designer",
   "group": "uiu",
   "id": "uiu-designer",
   "issues": [],
   "kind": "pr",
-  "notes": "Priority high. Closes uiu-004, uiu-024. Expects: editor panel hosting and undo from the editor area. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs; these are not path conflicts.",
+  "notes": "Priority high. Closes uiu-004, uiu-024. Expects: editor panel hosting and undo from the editor area. This node may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into this node's own module), and no other change, in: crates/engine-editor/src/portable/mod.rs; these are not path conflicts. Use the safe-zone inset and scaling-rule types of uiu-layout-scaling.",
   "paths": [
     "crates/engine-editor/src/controller",
     "crates/engine-editor/src/native",

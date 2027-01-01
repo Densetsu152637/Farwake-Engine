@@ -52,7 +52,7 @@
     "fnd-play-channel",
     "gam-time-timers"
   ],
-  "forest": "F-ast-play-debug",
+  "forest": "F-gam-script-authoring",
   "group": "gam",
   "id": "gam-script-authoring",
   "issues": [],
@@ -88,5 +88,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add graph debugging, shared subgraphs, inspector event wiring and script file reload",
-  "tree": "ast-play-debug"
+  "tree": "gam-script-authoring"
 }

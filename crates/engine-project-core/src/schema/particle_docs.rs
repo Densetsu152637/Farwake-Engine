@@ -40,8 +40,8 @@ fn collision() -> Value {
 }
 
 /// Documentation of `ParticleEmitter`.
-pub(super) fn particle_docs() -> Vec<ComponentDoc> {
-    vec![ComponentDoc {
+pub(super) fn particle_emitter_doc() -> ComponentDoc {
+    ComponentDoc {
         name: "ParticleEmitter",
         description: "A fixed-capacity GPU particle emitter at the entity's world position, \
             launching along its local +Y axis rotated into world space. The renderer simulates \
@@ -104,5 +104,5 @@ pub(super) fn particle_docs() -> Vec<ComponentDoc> {
         }),
         example: json!({"capacity": 512, "spawn_rate": 60, "lifetime": [0.8, 1.5],
             "speed": [2, 4], "blend": "additive"}),
-    }]
+    }
 }

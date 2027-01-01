@@ -19,9 +19,9 @@ mod native;
 mod portable;
 
 pub use controller::{
-    EditorController, LightmapAction, LightmapActivity, LightmapFailure, LightmapPhase,
-    LightmapProgress, LightmapQuality, LightmapReport, LightmapRequest, LightmapState,
-    LightmapStatus, PlayHost, PlayStatus,
+    EditorController, EditorFeature, LightmapAction, LightmapActivity, LightmapFailure,
+    LightmapPhase, LightmapProgress, LightmapQuality, LightmapReport, LightmapRequest,
+    LightmapState, LightmapStatus, PlayHost, PlayMessage, PlayRequestId, PlayStatus,
 };
 pub use engine_core::Result;
 pub use error::EditorError;

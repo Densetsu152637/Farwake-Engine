@@ -8,11 +8,12 @@ use engine_project_world::world::water::sample_world;
 pub use engine_project_world::world::water::{
     BUOYANCY, BuoyancyComponent, BuoyancyStatus, MAX_BUOYANCY_POINTS, MAX_BUOYANT_BODIES,
     MAX_WATER_BODIES, SampleReport, SampledBody, SampledFog, SampledPoint, UnderwaterView,
-    WATER_BODY, WaterBodyComponent, WaterClock, WaterGpuRenderer, WaterKind, WaterMesh, WaterQuery,
-    WaterRenderItem, WaterRenderMode, WaterRenderSet, WaterShoreline, WaterStatus, Waters,
-    WaveModel, WaveSettings, buoyancy_status, component_descriptors, failure, grid_point, install,
-    post_transforms, pre_simulation, register_components, status, step_water, surface,
-    underwater_at, update_water_render, validate_scene, water_at, water_at_filtered,
+    WATER_BODY, WaterBodyComponent, WaterClock, WaterEffectsSet, WaterExclusion, WaterGpuRenderer,
+    WaterKind, WaterLod, WaterMesh, WaterQuery, WaterRenderItem, WaterRenderMode, WaterRenderSet,
+    WaterShoreline, WaterStatus, Waters, WaveModel, WaveSettings, buoyancy_status,
+    component_descriptors, failure, grid_point, install, post_transforms, pre_simulation,
+    register_components, status, step_water, surface, underwater_at, update_water_render,
+    validate_scene, water_at, water_at_filtered,
 };
 
 /// Most points one [`sample_scene`] call samples.

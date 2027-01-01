@@ -43,6 +43,7 @@ engine-steam = { path = "../engine-steam" }
 tempfile = "3"
 blake3 = "1"
 fs2 = "0.4"
+same-file = "=1.0.6"
 thiserror.workspace = true
 # Archive output for `project package --format zip|tar.gz`. Default features off: no
 # extended attributes, encryption or extra codecs.

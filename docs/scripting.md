@@ -15,7 +15,7 @@ interpreter.
 | --- | --- | --- | --- |
 | Trust | Trusted code, the user's process privileges | Bounded by construction (not a defence against a malicious project, which can already edit native code) | Restricted and budgeted, with a documented [isolation gap](#what-is-not-isolated) |
 | Authoring | Rust, compiled into a generation | JSON graph asset edited with `graph_edit` or the node editor | `.rhai` source, checked with `script_check` |
-| World access | The whole `World` | Declared host functions, staged built-ins, capabilities | The same host functions, staging and capabilities |
+| World access | The whole `World` | Declared host functions, staged engine writes, capabilities | The same host functions, staging and capabilities |
 | Reload | New generation, restarts game state | `Runtime::reload_script_asset`, last good program kept on failure | The same call, by `text_script` asset id |
 
 ## Shared script core
@@ -46,21 +46,39 @@ script backends:
   `script.function.signature` when a declaration has no matching implementation.
   Every argument is checked (type, finiteness, string and JSON bounds) before the
   native function runs, so invalid script data never reaches game code.
-- **Capabilities** are per `engine.ScriptGraph` or `engine.TextScript` component and denied by default:
-  `read` and `write` list component names `engine.component_get` and
-  `engine.component_set` may touch on the script's own entity (writes must pass the
-  component's schema; `engine.set_position` is denied on an entity whose pose is
-  owned by physics, animation or navigation), `emit` is `self_only` or `any`, and
-  `spawn` is reserved (maximum 0: runtime spawn is not shipped).
+  Feature modules declare each `engine.*` built-in with `BuiltinDecl` and choose
+  `.requires(grant)` or `.ungated()`. Only read-only functions may be ungated.
+  The name `engine.after` is reserved for the Rhai timer. A module that uses it
+  receives `script.function.invalid`. A repeated name produces
+  `script.function.duplicate` during project-aware validation and startup.
+  Register the implementation with `register_builtin_fn` before `Runtime::start`
+  or startup fails with `script.function.unregistered`.
+- **Capabilities** apply to each `engine.ScriptGraph` or `engine.TextScript` component.
+  The `read`, `write` and `grants` lists default to empty. Each accepts up to
+  16 nonempty names of at most 128 bytes each, with no control characters.
+  Use `grants` to authorize gated built-ins. Use `read` and `write` to name
+  components that `engine.component_get` and `engine.component_set` may access
+  on the script's own entity. Writes must pass the component's schema.
+  For either script component, `engine.component_set` can change only `seed`,
+  even with write access. Use trusted authoring or native code to configure
+  its program, permissions and execution policy.
+  `engine.set_position` is denied when physics, animation or navigation owns
+  the pose. The `emit` scope defaults to `self_only` and can be set to `any`.
+  The reserved `spawn` field must be zero.
+  When a component changes, its outgoing `on_stop` handler retains only the
+  permissions shared by the old and current configurations. Removal restores
+  the default permissions for cleanup. Reload and shutdown preserve permissions
+  that are still in effect.
 - **Budgets**: fuel per instance and tick (default 10,000, authorable
   100..1,000,000, 2,000,000 across all instances), guest call depth 16, instance
   state 64 KiB, 64 pending waits, 16 emits per instance and 256 in total per tick.
   A violation traps the run with a coded `script.*` error.
-- **Staging**: built-in world writes and events are committed only when a run
-  returns normally; every component write is prepared and checked before any
-  staged world write is applied, so a late native decode error leaves earlier
-  staged writes untouched. A trap discards them. Native game functions are trusted and
-  apply their effects immediately (document the irreversible ones).
+- **Staging** covers `engine.set_position`, `engine.component_set` and emitted
+  events. Reads do not see pending changes. The runtime checks every component
+  write before applying the batch and discards the batch if the run traps.
+  Direct world changes by trusted Rust callbacks registered with
+  `register_script_fn` or `register_builtin_fn` take effect immediately and
+  survive later traps. Validate inputs first and document irreversible effects.
 - **Faults**: a trap records its node, emits a targeted `script.faulted` event and
   applies the component's `fault_policy`: `disable` (default; the instance stops)
   or `stop_runtime` (the tick returns the error). Faults are listed in the
@@ -80,10 +98,13 @@ script backends:
   component overrides change before that boundary and reject the queued candidate,
   the reload is cancelled and recorded in the runtime log. File
   watching is out of scope.
-- **MCP**: `script_schema` describes the contract (node types, host functions,
-  limits, codes and the text backend), `graph_validate` applies the project's
-  declared functions when a project is open and `script_check` parses a `.rhai`
-  source. None of them executes scripts or game code.
+- **MCP** tools describe and check scripts without executing scripts or game code.
+  `script_schema` lists node types, host functions, limits, codes and the text
+  backend. For each gated built-in, copy its `functions[].grant` value into
+  `capabilities.grants` on the calling component. Other functions omit `grant`.
+  `graph_validate` checks calls against available signatures, including the open
+  project's declarations. `script_check` parses a `.rhai` source. The runtime
+  checks the calling component's grants before invoking a gated function.
 
 ## Text scripts (Rhai)
 
@@ -99,9 +120,9 @@ their data shape, but nothing parses or runs a source: validating a project that
 
 `engine.TextScript` has the fields of `engine.ScriptGraph` except `graph` and
 `variables`: `script` (asset id, required), `seed`, `enabled`, `fuel_per_tick`
-(100..1,000,000, default 10,000), `capabilities` (`read`, `write`, `spawn` = 0, `emit`)
+(100..1,000,000, default 10,000), `capabilities` (`read`, `write`, `spawn` = 0, `emit`, `grants`)
 and `fault_policy`. Project validation checks the shape, that the asset exists with kind
-`text_script`, that capability names are catalog components and that the source parses.
+`text_script`, that `read` and `write` name catalog components and that the source parses.
 Nothing is run to validate: top-level statements in a source are never evaluated (only
 function definitions and a literal `events` list are kept), so a load, a `script_check`
 or a reload cannot execute script code.
@@ -189,7 +210,7 @@ does not run again until its component or asset is replaced or reloaded.
 | `script.call.depth` | More than 16 nested script calls, including through function pointers |
 | `script.host.argument` | A host argument of the wrong type, non-finite, oversize or an invalid handle (the native function is not called), or a bad timer delay |
 | `script.host.failed` | A host function failed, or any other Rhai runtime error: unknown function or namespace, wrong operand types, arithmetic errors |
-| `script.capability.denied` | A read or write outside `capabilities`, a non-self target, a pose-owned `set_position`, or an emit scope violation |
+| `script.capability.denied` | A gated built-in lacks its required grant in `capabilities.grants`, a read or write exceeds `capabilities`, a script component write targets a field other than `seed`, the target is non-self, the pose is owned during `set_position`, or the emit scope is violated |
 | `script.value.nonfinite` | A non-finite number reached a boundary |
 | `script.event.limit` | More than 16 emits per instance or 256 in total per tick |
 
@@ -227,8 +248,8 @@ timers and the fault (code and, when Rhai knows it, a `line:col` site).
   bounded by the limits above, and the worker stack (8 MiB) leaves a 4x margin over the
   deepest value they admit (511 alternating array and map levels needed more than 1 MiB
   in a debug build). That is a measured bound, not a proof.
-- Native game functions registered with `register_script_fn` are trusted and apply their
-  effects immediately; a panic in one propagates. Rhai is a third-party parser and
+- Native game and feature module callbacks are trusted. A panic in one
+  propagates. Rhai is a third-party parser and
   evaluator inside the process.
 - This is robustness and defence in depth against buggy scripts, not isolation from a
   malicious project: project writers can already edit native Rust. Hostile content (mods

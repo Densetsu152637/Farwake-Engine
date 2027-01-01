@@ -1,44 +1,44 @@
 {
   "acceptance": [
     {
-      "text": "Does an egui harness test dock a panel to another area and float it, save the layout and restore both after reopening?",
       "done": false,
-      "origin": "edt-shell-ux"
+      "origin": "edt-shell-ux",
+      "text": "Does an egui harness test dock a panel to another area and float it, save the layout and restore both after reopening?"
     },
     {
-      "text": "Does a harness test export a layout to a file and load it back to the same arrangement?",
       "done": false,
-      "origin": "edt-shell-ux"
+      "origin": "edt-shell-ux",
+      "text": "Does a harness test export a layout to a file and load it back to the same arrangement?"
     },
     {
-      "text": "Does a test view and reassign bindings in a rebinding window, see the new key run the command (including undo and save in the scene view) and the old key do nothing?",
       "done": false,
-      "origin": "edt-shell-ux"
+      "origin": "edt-shell-ux",
+      "text": "Does a test view and reassign bindings in a rebinding window, see the new key run the command (including undo and save in the scene view) and the old key do nothing?"
     },
     {
-      "text": "Does a harness test warn on a conflicting binding, switch between two binding profiles and keep bindings and profiles after reopening?",
       "done": false,
-      "origin": "edt-shell-ux"
+      "origin": "edt-shell-ux",
+      "text": "Does a harness test warn on a conflicting binding, switch between two binding profiles and keep bindings and profiles after reopening?"
     },
     {
-      "text": "Does a test type into the search window and reach and act on an entity, an asset, a menu command and a setting?",
       "done": false,
-      "origin": "edt-shell-ux"
+      "origin": "edt-shell-ux",
+      "text": "Does a test type into the search window and reach and act on an entity, an asset, a menu command and a setting?"
     },
     {
-      "text": "Does a test filter the project settings window by search text, write a valid value that survives reload, and show an invalid value rejected with the file unchanged?",
       "done": false,
-      "origin": "edt-shell-ux"
+      "origin": "edt-shell-ux",
+      "text": "Does a test filter the project settings window by search text, write a valid value that survives reload, and show an invalid value rejected with the file unchanged?"
     },
     {
-      "text": "Do tests show malformed and oversize layout files and binding files rejected with an error, keeping the current layout and bindings?",
       "done": false,
-      "origin": "edt-shell-ux"
+      "origin": "edt-shell-ux",
+      "text": "Do tests show malformed and oversize layout files and binding files rejected with an error, keeping the current layout and bindings?"
     },
     {
-      "text": "With no saved layout or bindings, do the existing engine-editor tests pass with the default layout and keys?",
       "done": false,
-      "origin": "edt-shell-ux"
+      "origin": "edt-shell-ux",
+      "text": "With no saved layout or bindings, do the existing engine-editor tests pass with the default layout and keys?"
     }
   ],
   "aliases": [],
@@ -46,7 +46,7 @@
   "depends": [
     "edt-shell-registries"
   ],
-  "forest": "F-edt-navigation",
+  "forest": "F-edt-inspector",
   "group": "edt",
   "id": "edt-shell-ux",
   "issues": [],
@@ -71,5 +71,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add docking, rebindable keys, global search and a project settings window to the editor",
-  "tree": "edt-shell-ux"
+  "tree": "edt-extensions"
 }

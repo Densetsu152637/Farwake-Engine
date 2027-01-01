@@ -156,6 +156,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "allocation-counter"
+version = "0.8.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "beb9e990c0a33699f1984d85a6abead615ccc72dd8130bf3e15dcabe2ca149c9"
+
+[[package]]
 name = "allocator-api2"
 version = "0.2.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -788,6 +794,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cdeb9d870516001442e364c5220d3574d2da8dc765554b4a617230d33fa58ef5"
 dependencies = [
  "objc2 0.6.5",
+]
+
+[[package]]
+name = "block_compression"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f5ca8c67a97492f3c8263ce18d307053f8aa657e8ecbf191484676bb25ae5f4a"
+dependencies = [
+ "bytemuck",
 ]
 
 [[package]]
@@ -1557,7 +1572,7 @@ checksum = "66b7e2430c6dff6a955451e2cfc438f09cea1965a9d6f87f7e3b90decc014099"
 
 [[package]]
 name = "engine"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "engine-acoustics",
  "engine-ai",
@@ -1601,7 +1616,7 @@ dependencies = [
 
 [[package]]
 name = "engine-acoustics"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bytemuck",
  "engine-audio",
@@ -1613,7 +1628,7 @@ dependencies = [
 
 [[package]]
 name = "engine-acoustics-gpu"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bytemuck",
  "engine-acoustics",
@@ -1626,7 +1641,7 @@ dependencies = [
 
 [[package]]
 name = "engine-ai"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "engine-graph",
  "serde",
@@ -1635,7 +1650,7 @@ dependencies = [
 
 [[package]]
 name = "engine-animation"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "engine-graph",
  "glam 0.34.1",
@@ -1646,7 +1661,7 @@ dependencies = [
 
 [[package]]
 name = "engine-assets"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "base64",
  "blake3",
@@ -1659,7 +1674,7 @@ dependencies = [
 
 [[package]]
 name = "engine-audio"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "cpal",
  "engine-graph",
@@ -1670,14 +1685,14 @@ dependencies = [
 
 [[package]]
 name = "engine-bvh"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bytemuck",
 ]
 
 [[package]]
 name = "engine-core"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "anyhow",
  "bevy_ecs",
@@ -1685,15 +1700,17 @@ dependencies = [
  "engine-ecs",
  "engine-log",
  "engine-replay",
+ "same-file",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror 2.0.21",
  "tracing",
 ]
 
 [[package]]
 name = "engine-cpu"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bevy_ecs",
  "bevy_tasks",
@@ -1708,7 +1725,7 @@ dependencies = [
 
 [[package]]
 name = "engine-desktop"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "accesskit",
  "accesskit_winit",
@@ -1752,7 +1769,7 @@ dependencies = [
 
 [[package]]
 name = "engine-destruction"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "glam 0.34.1",
  "thiserror 2.0.21",
@@ -1760,7 +1777,7 @@ dependencies = [
 
 [[package]]
 name = "engine-dlss"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "ash",
  "cc",
@@ -1771,7 +1788,7 @@ dependencies = [
 
 [[package]]
 name = "engine-ecs"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bevy_ecs",
  "glam 0.34.1",
@@ -1779,7 +1796,7 @@ dependencies = [
 
 [[package]]
 name = "engine-editor"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "eframe",
  "engine-core",
@@ -1797,7 +1814,7 @@ dependencies = [
 
 [[package]]
 name = "engine-editor-graph"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "egui",
  "engine-graph",
@@ -1808,7 +1825,7 @@ dependencies = [
 
 [[package]]
 name = "engine-editor-settings"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -1817,7 +1834,7 @@ dependencies = [
 
 [[package]]
 name = "engine-fluids"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "glam 0.34.1",
  "thiserror 2.0.21",
@@ -1825,7 +1842,7 @@ dependencies = [
 
 [[package]]
 name = "engine-foliage"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "engine-pcg",
  "glam 0.34.1",
@@ -1835,7 +1852,7 @@ dependencies = [
 
 [[package]]
 name = "engine-gameplay"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "engine-graph",
  "engine-net-predict",
@@ -1846,7 +1863,7 @@ dependencies = [
 
 [[package]]
 name = "engine-graph"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -1854,7 +1871,7 @@ dependencies = [
 
 [[package]]
 name = "engine-lightmap"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "engine-bvh",
  "glam 0.34.1",
@@ -1863,7 +1880,7 @@ dependencies = [
 
 [[package]]
 name = "engine-locale"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "fluent-bundle",
  "fluent-syntax",
@@ -1874,7 +1891,7 @@ dependencies = [
 
 [[package]]
 name = "engine-log"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "tracing",
  "tracing-subscriber",
@@ -1882,7 +1899,7 @@ dependencies = [
 
 [[package]]
 name = "engine-material-graph"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -1896,7 +1913,7 @@ dependencies = [
 
 [[package]]
 name = "engine-mcp"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "base64",
  "blake3",
@@ -1923,7 +1940,7 @@ dependencies = [
 
 [[package]]
 name = "engine-mesh-lod"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "glam 0.34.1",
  "thiserror 2.0.21",
@@ -1931,7 +1948,7 @@ dependencies = [
 
 [[package]]
 name = "engine-ml"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "prost",
  "serde",
@@ -1942,7 +1959,7 @@ dependencies = [
 
 [[package]]
 name = "engine-navigation"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "engine-replay",
  "glam 0.34.1",
@@ -1953,7 +1970,7 @@ dependencies = [
 
 [[package]]
 name = "engine-net-nat"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "engine-net-quic",
  "engine-network",
@@ -1965,7 +1982,7 @@ dependencies = [
 
 [[package]]
 name = "engine-net-predict"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "engine-network",
  "glam 0.34.1",
@@ -1974,7 +1991,7 @@ dependencies = [
 
 [[package]]
 name = "engine-net-quic"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bytes",
  "engine-network",
@@ -1985,7 +2002,7 @@ dependencies = [
 
 [[package]]
 name = "engine-net-replication"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "engine-network",
  "serde",
@@ -1993,7 +2010,7 @@ dependencies = [
 
 [[package]]
 name = "engine-net-voice"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "engine-network",
  "serde",
@@ -2001,7 +2018,7 @@ dependencies = [
 
 [[package]]
 name = "engine-network"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "glam 0.34.1",
  "rcgen",
@@ -2012,14 +2029,16 @@ dependencies = [
 
 [[package]]
 name = "engine-online"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "base64",
  "engine-net-nat",
  "engine-net-quic",
+ "engine-net-voice",
  "engine-network",
  "rcgen",
  "ring",
+ "same-file",
  "serde",
  "serde_json",
  "subtle",
@@ -2028,7 +2047,7 @@ dependencies = [
 
 [[package]]
 name = "engine-pcg"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "glam 0.34.1",
  "serde",
@@ -2038,7 +2057,7 @@ dependencies = [
 
 [[package]]
 name = "engine-physics"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "rapier2d",
  "rapier3d",
@@ -2047,7 +2066,7 @@ dependencies = [
 
 [[package]]
 name = "engine-physics-render"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bevy_ecs",
  "bytemuck",
@@ -2066,15 +2085,16 @@ dependencies = [
 
 [[package]]
 name = "engine-platform"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "engine-project"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
+ "allocation-counter",
  "bevy_ecs",
  "blake3",
  "divan",
@@ -2120,10 +2140,11 @@ dependencies = [
 
 [[package]]
 name = "engine-project-core"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bevy_ecs",
  "blake3",
+ "block_compression",
  "engine-acoustics",
  "engine-ai",
  "engine-animation",
@@ -2166,7 +2187,7 @@ dependencies = [
 
 [[package]]
 name = "engine-project-logic"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bevy_ecs",
  "engine-ai",
@@ -2183,7 +2204,7 @@ dependencies = [
 
 [[package]]
 name = "engine-project-net"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bevy_ecs",
  "engine-core",
@@ -2199,7 +2220,7 @@ dependencies = [
 
 [[package]]
 name = "engine-project-sim"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bevy_ecs",
  "engine-animation",
@@ -2220,7 +2241,7 @@ dependencies = [
 
 [[package]]
 name = "engine-project-ui"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bevy_ecs",
  "blake3",
@@ -2237,8 +2258,9 @@ dependencies = [
 
 [[package]]
 name = "engine-project-world"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
+ "allocation-counter",
  "bevy_ecs",
  "bevy_tasks",
  "blake3",
@@ -2264,7 +2286,7 @@ dependencies = [
 
 [[package]]
 name = "engine-render"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bytemuck",
  "naga",
@@ -2272,7 +2294,7 @@ dependencies = [
 
 [[package]]
 name = "engine-render-hiz"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bytemuck",
  "divan",
@@ -2285,8 +2307,9 @@ dependencies = [
 
 [[package]]
 name = "engine-render-pipeline"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
+ "allocation-counter",
  "bevy_ecs",
  "bytemuck",
  "divan",
@@ -2303,7 +2326,7 @@ dependencies = [
 
 [[package]]
 name = "engine-render-post-effects"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bytemuck",
  "engine-render-pipeline",
@@ -2315,7 +2338,7 @@ dependencies = [
 
 [[package]]
 name = "engine-render-rt"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bytemuck",
  "glam 0.34.1",
@@ -2328,7 +2351,7 @@ dependencies = [
 
 [[package]]
 name = "engine-render-wgpu"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bevy_ecs",
  "bytemuck",
@@ -2340,7 +2363,7 @@ dependencies = [
 
 [[package]]
 name = "engine-replay"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -2348,7 +2371,7 @@ dependencies = [
 
 [[package]]
 name = "engine-script"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "engine-graph",
  "rhai",
@@ -2358,7 +2381,7 @@ dependencies = [
 
 [[package]]
 name = "engine-sequencer"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "engine-animation",
  "glam 0.34.1",
@@ -2368,7 +2391,7 @@ dependencies = [
 
 [[package]]
 name = "engine-steam"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "anyhow",
  "bevy_ecs",
@@ -2384,7 +2407,7 @@ dependencies = [
 
 [[package]]
 name = "engine-streaming"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "engine-replay",
  "serde",
@@ -2393,7 +2416,7 @@ dependencies = [
 
 [[package]]
 name = "engine-terrain"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "glam 0.34.1",
  "serde",
@@ -2402,7 +2425,7 @@ dependencies = [
 
 [[package]]
 name = "engine-text"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "ab_glyph_rasterizer",
  "epaint_default_fonts",
@@ -2419,7 +2442,7 @@ dependencies = [
 
 [[package]]
 name = "engine-tilemap"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -2428,7 +2451,7 @@ dependencies = [
 
 [[package]]
 name = "engine-tooling"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "anyhow",
  "base64",
@@ -2453,6 +2476,7 @@ dependencies = [
  "pollster 0.4.0",
  "process-wrap",
  "ring",
+ "same-file",
  "serde",
  "serde_json",
  "sha2",
@@ -2467,7 +2491,7 @@ dependencies = [
 
 [[package]]
 name = "engine-ui-render"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bytemuck",
  "engine-core",
@@ -2488,7 +2512,7 @@ dependencies = [
 
 [[package]]
 name = "engine-video"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "engine-audio",
  "serde_json",
@@ -2498,7 +2522,7 @@ dependencies = [
 
 [[package]]
 name = "engine-voice-audio"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "cpal",
  "engine-audio",
@@ -2510,7 +2534,7 @@ dependencies = [
 
 [[package]]
 name = "engine-water"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "glam 0.34.1",
  "serde",
@@ -2519,12 +2543,13 @@ dependencies = [
 
 [[package]]
 name = "engine-world-render"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "bevy_ecs",
  "bytemuck",
  "engine-core",
  "engine-foliage",
+ "engine-material-graph",
  "engine-project",
  "engine-render-pipeline",
  "engine-render-wgpu",
@@ -2539,7 +2564,7 @@ dependencies = [
 
 [[package]]
 name = "engine-xpbd"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "glam 0.34.1",
  "thiserror 2.0.21",
@@ -2547,7 +2572,7 @@ dependencies = [
 
 [[package]]
 name = "engine-xr"
-version = "0.12.0-experimental.1"
+version = "0.13.0-experimental.1"
 dependencies = [
  "ash",
  "bevy_ecs",
@@ -7457,9 +7482,9 @@ dependencies = [
 
 [[package]]
 name = "zbus"
-version = "5.19.0"
+version = "5.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5db4be7c075cb421e4b7ee645541604239bd243ba7c357511f4ff3a74b555907"
+checksum = "ab2f4ff70bd33dde7eeb4f4cc8d227d919fdbb45227c26ea72e4e343fb9ffd7b"
 dependencies = [
  "async-broadcast",
  "async-executor",
@@ -7516,9 +7541,9 @@ dependencies = [
 
 [[package]]
 name = "zbus_macros"
-version = "5.19.0"
+version = "5.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2990635d09ade6df1868f72f8cac69a876a90981e8bd3c40b1be413f8dc88f40"
+checksum = "c7c03dd632319a517712c52b4839b3ea69b4fe702dc4d695886db808dc5307bd"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -7649,9 +7674,9 @@ dependencies = [
 
 [[package]]
 name = "zvariant"
-version = "5.15.1"
+version = "5.15.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "80bf6d6cd6a4b601acb64cfb8284cdc643fcfa75ef26ae3c46ec8aa4e8a1fbb7"
+checksum = "e00fd8728c81d48b67a05acc60dae50faeefd3e22affd54593d1012f6d766346"
 dependencies = [
  "endi",
  "enumflags2",
@@ -7677,9 +7702,9 @@ dependencies = [
 
 [[package]]
 name = "zvariant_utils"
-version = "4.2.0"
+version = "4.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bad0294361a320b694a328460dc73add56c306150f5cb6bfafc44446120008a3"
+checksum = "4ffb822eb6f6c1e6270fb5b36ed350e44ac6ae864ac333f9e055d72007b507da"
 dependencies = [
  "proc-macro2",
  "quote",

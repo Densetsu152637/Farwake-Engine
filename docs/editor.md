@@ -67,6 +67,43 @@ lifecycle events, unsaved replacement positions, failed compilation preserving t
 old game, and separate private save directories. See
 [Native hot reload](editor-hot-reload.md) for the exact replacement boundary.
 
+## Play channel
+
+The native editor uses the game's stdin for requests and stdout for replies
+and events. Both queues are bounded. Plain runs, MCP runs, and packaged games
+have no Play channel. Game code registers handlers and emits events through
+`engine_tooling::runtime_entry::play_channel`.
+
+Check `EditorController::offers_play_channel` before sending a request. A
+successful `send_play_message` returns a nonzero `PlayRequestId`. The native
+host keeps request numbers unique across reloads and stops. A replacement
+does not answer requests still pending in the old game. Register unsolicited
+events with `listen_play_messages` and poll `receive_play_message` for a
+`PlayMessage` tuple of kind, request number, and JSON body. Events use zero.
+
+The launcher forwards ordinary output unchanged to redirected stdout. On
+Windows consoles it replaces invalid UTF-8 with the replacement character
+and preserves valid characters that span multiple reads. One output writer
+serves all Play generations. If the launcher stops reading, the writer's
+queue holds up to 128 chunks of 8 KiB each. The decoder continues to process
+messages and drops excess output. The next loss report from
+`receive_play_message` includes the number of discarded bytes in
+`ChannelError::OutputOverflow`. After a loss report the next poll delivers
+a queued message if one is available.
+
+Sending a request does not subscribe the editor to events of the same kind.
+Subscriptions survive Reload Game. You can drain queued messages after
+Stop or a natural exit until another game starts or the controller replaces
+the document. A failed project open leaves those messages available. Custom
+hosts that retain messages can implement `PlayHost::discard_play_messages`
+to clear them on a successful document change.
+
+For controller-local state, implement `engine_editor::EditorFeature` and
+`Default`, then call `EditorController::feature_mut` with the feature type.
+Each controller creates that state on first access and keeps it across
+project changes. Use `project_opened` to clear project-specific data.
+`EditorFeature::refuse_changes` can veto both Play and Reload Game.
+
 ## Verification
 
 ```text

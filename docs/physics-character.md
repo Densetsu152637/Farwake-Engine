@@ -32,9 +32,12 @@ The entity needs a **kinematic** `engine.PhysicsBody2D/3D` whose collider is the
 shape: `box`, `ball`, `capsule`, `cylinder` (3D) or `convex_hull`. A Y-axis capsule is the
 usual choice. The controller does not create its own collider. Validation (every prepare and
 step) rejects a controller whose entity has no body of the same dimension, a non-kinematic
-body, a trimesh/heightfield/compound shape, both a 2D and a 3D controller, or a
-`NavigationAgent` on the same entity. Navigation writes `Transform` positions directly and
-would fight the controller; feed its direction into `desired_velocity` from a script instead.
+body, a trimesh/heightfield/compound shape, or both a 2D and a 3D controller.
+
+A `NavigationAgent` can share an entity with a `CharacterController3D` for navmesh routing.
+Set the agent's `navmesh` and `target` together. Navigation writes `desired_velocity` and the
+controller moves the body. Validation rejects an agent with authored `waypoints` on a 3D
+controller and any navigation agent on a 2D controller.
 
 ```json
 {"engine.PhysicsBody3D":{"version":1,"data":{"motion":"kinematic","shape":"capsule","half_height":0.5,"radius":0.3}},

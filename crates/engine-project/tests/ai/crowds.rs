@@ -273,3 +273,130 @@ fn formation_members_reach_slots_and_invalid_combinations_fail() {
             .is_err()
     );
 }
+
+#[test]
+fn rebased_crowds_keep_fixed_anchors_and_accept_new_absolute_link_goals() {
+    // One 0.5 m rim cell is lost to clearance. Keep the requested goal on the mesh.
+    check_rebased_crowds(15.5, 14.75);
+}
+
+#[test]
+fn rebased_crowds_stop_at_the_projected_edge_for_an_off_surface_goal() {
+    // With the original island extent, the same goal snaps back to the walkable edge.
+    check_rebased_crowds(15., 14.5);
+}
+
+const LINK_GOAL: [f32; 3] = [14.75, 0., 2.25];
+
+fn assert_link_endpoint(runtime: &mut Runtime, from: [f32; 3], expected_x: f32, shift: f64) {
+    let map = navigation_map(runtime.app_mut().world_mut(), "nav").unwrap();
+    let route = map
+        .mesh
+        .find_route(
+            from,
+            LINK_GOAL,
+            QuerySettings::default(),
+            Some(&map.overlay),
+        )
+        .unwrap();
+    assert_eq!(route.links.len(), 1, "shift {shift}, route {route:?}");
+    let NavPath::Reached { points, .. } = route.path else {
+        panic!("shift {shift}, no route to {LINK_GOAL:?}");
+    };
+    assert_eq!(
+        points.last(),
+        Some(&[expected_x, 0., 2.25]),
+        "shift {shift}, target {LINK_GOAL:?}, route {points:?}"
+    );
+}
+
+fn check_rebased_crowds(island_end: f32, expected_x: f32) {
+    let dir = write_project(
+        &[
+            ([0., 0., 0.], [5., 0., 5.]),
+            ([10., 0., 0.], [island_end, 0., 5.]),
+        ],
+        vec![
+            agent(
+                "walker",
+                [1.25, 0., 2.25],
+                json!({"navmesh":"nav","target":[3.75,0,2.25]}),
+            ),
+            plain(
+                "jump",
+                [4.75, 0., 2.25],
+                "engine.OffMeshLink",
+                json!({"navmesh":"nav","end":[10.25,0,2.25],"cost":3}),
+            ),
+            plain(
+                "anchor",
+                [3., 0., 4.],
+                "engine.Formation",
+                json!({"navmesh":"nav","slots":[[0,0]]}),
+            ),
+            agent(
+                "member",
+                [1., 0., 4.],
+                json!({"navmesh":"nav","formation":"anchor","arrival_radius":0.05}),
+            ),
+        ],
+    );
+    let run = |shift: f64| {
+        let mut runtime = start(&dir);
+        for _ in 0..5 {
+            tick(&mut runtime);
+        }
+        let from = pos(&runtime, "walker");
+        let walker = runtime.entity("walker").unwrap();
+        let world = runtime.app_mut().world_mut();
+        engine_project::world::coordinates::rebase_now(world, [shift, 0., 0.]).unwrap();
+        world.get_mut::<CrowdAgent>(walker).unwrap().target = Some(LINK_GOAL);
+        for _ in 0..300 {
+            tick(&mut runtime);
+        }
+        // Inspect the route only after the walk so this query cannot refresh
+        // the overlay on behalf of the crowd during the shift.
+        assert_link_endpoint(&mut runtime, from, expected_x, shift);
+        let x = |id| pos(&runtime, id)[0] + shift as f32;
+        let names = names(&runtime);
+        assert!(!names.iter().any(|n| n == "navigation.failed"));
+        assert!(names.iter().any(|n| n == "navigation.link_entered"));
+        assert!(names.iter().any(|n| n == "navigation.link_exited"));
+        let member = x("member");
+        let walker = x("walker");
+        println!("shift {shift}, walker x {walker}, route x {expected_x}, member x {member}");
+        assert!(
+            (member - 3.).abs() < 0.1,
+            "shift {shift}, member x {member}"
+        );
+        assert!(
+            (walker - expected_x).abs() < 0.2,
+            "shift {shift}, walker x {walker}, route x {expected_x}, target {LINK_GOAL:?}"
+        );
+        let calls = &runtime.app().world().resource::<Calls>().0;
+        assert!(calls.iter().any(|(name, payload)| {
+            name == "navigation.repathed" && payload["target"] == json!(LINK_GOAL)
+        }));
+        assert!(
+            calls.iter().any(|(name, payload)| {
+                name == "navigation.arrived"
+                    && payload["position"][0]
+                        .as_f64()
+                        .is_some_and(|p| (p + shift - f64::from(expected_x)).abs() < 0.2)
+            }),
+            "shift {shift}, walker x {walker}, route x {expected_x}, events {calls:?}"
+        );
+        (names, walker, member)
+    };
+    let control = run(0.);
+    let shifted = run(128.);
+    assert_eq!(control.0, shifted.0);
+    assert!(
+        (control.1 - shifted.1).abs() < 1e-3,
+        "{control:?} vs {shifted:?}"
+    );
+    assert!(
+        (control.2 - shifted.2).abs() < 1e-3,
+        "{control:?} vs {shifted:?}"
+    );
+}

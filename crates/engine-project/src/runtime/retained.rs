@@ -14,7 +14,8 @@
 //! 2. drops the records of entities it did not meet (despawned, or without a `MeshRenderer`
 //!    any more);
 //! 3. culls over the records, with their cached boxes, and clones only what is drawn into the
-//!    frame.
+//!    frame. The visible options and motion maps are shared with earlier frames until their
+//!    inputs change. Visibility and motion are checked even for otherwise unchanged records.
 //!
 //! The change ticks are this module's own (`last_run`, the tick of the previous extraction), as
 //! a system keeps its own, so a frame that was not extracted (an occluded window) loses
@@ -69,6 +70,8 @@ use bevy_ecs::entity::EntityHashMap;
 use bevy_ecs::query::QueryItem;
 use bevy_ecs::world::WorldId;
 use glam::Mat4;
+
+mod metadata;
 
 /// Which of the components a record is built from the entity has.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -137,7 +140,7 @@ struct Record {
     volatile: bool,
     /// The 3D pass draws it. Without, the record only remembers that it does not.
     draw: Option<MeshDraw3D>,
-    options: Option<MeshDrawOptions3D>,
+    options: Option<Shared<MeshDrawOptions3D>>,
     /// World box for the culling; `None` when the mesh cannot be bounded or has a custom shader.
     bounds: Option<Aabb>,
     local: Option<Aabb>,
@@ -163,6 +166,7 @@ pub struct ExtractionDelta {
 #[derive(Default)]
 pub(super) struct Retained {
     records: EntityHashMap<Record>,
+    visible: metadata::VisibleMetadata,
     rigid_updates: bool,
     /// Tick of the previous successful extraction.
     last_run: Option<Tick>,
@@ -176,6 +180,25 @@ pub(super) struct Retained {
 }
 
 impl Retained {
+    fn finish_pass(
+        &mut self,
+        frame: &mut SceneRenderFrame,
+        stats: &mut ExtractionStats,
+        mut delta: ExtractionDelta,
+    ) {
+        self.records.retain(|entity, record| {
+            let keep = record.seen == self.pass;
+            if !keep {
+                delta.removed.push(*entity);
+            }
+            keep
+        });
+        self.visible.publish(frame);
+        stats.drawn = frame.meshes.len();
+        stats.retained = self.records.len();
+        self.delta = delta;
+    }
+
     /// Whether the records cannot be carried into this pass and are all rebuilt.
     fn is_stale(
         &self,
@@ -305,16 +328,15 @@ impl Record {
     }
 }
 
-/// Add the draw of `record` to the frame unless it has none or the culling rejects it.
-fn add_to_frame(
-    record: &Record,
+/// Return the draw unless the record has none or the culling rejects it.
+fn visible_draw<'a>(
+    record: &'a Record,
     culler: Option<&Culler>,
-    frame: &mut SceneRenderFrame,
     stats: &mut ExtractionStats,
-) {
+) -> Option<&'a MeshDraw3D> {
     let Some(draw) = &record.draw else {
         stats.not_3d += 1;
-        return;
+        return None;
     };
     if let (Some(culler), Some(world_box)) = (culler, &record.bounds) {
         match culler.decide(world_box, record.casts_shadows) {
@@ -322,14 +344,11 @@ fn add_to_frame(
             Verdict::CastsIntoView => stats.kept_for_shadow += 1,
             Verdict::Outside => {
                 stats.outside_frustum += 1;
-                return;
+                return None;
             }
         }
     }
-    frame.meshes.push(draw.clone());
-    if let Some(options) = &record.options {
-        frame.mesh_options.insert(draw.id.clone(), options.clone());
-    }
+    Some(draw)
 }
 
 impl Runtime {
@@ -407,7 +426,11 @@ impl Runtime {
             .is_some_and(|lookup| newer(lookup.last_changed()));
         if full {
             retained.records.clear();
+            retained.visible = metadata::VisibleMetadata::default();
+        } else {
+            frame.meshes.reserve(self.extraction_stats().drawn);
         }
+        retained.visible.begin();
         retained.pass += 1;
         let epoch = retained.pass;
         let mut delta = ExtractionDelta {
@@ -458,32 +481,22 @@ impl Runtime {
                     .get_mut(&entity)
                     .expect("the record was just built or kept");
                 record.seen = epoch;
-                let before = frame.meshes.len();
-                add_to_frame(record, pass.culler, frame, &mut stats);
-                if let Some(draw) = frame.meshes.get(before)
-                    && let Some(snapshot) =
-                        MotionSnapshot::extract(world, entity, self.scene_revision)
-                {
-                    frame.mesh_motion.insert(draw.id.clone(), snapshot);
+                if let Some(draw) = visible_draw(record, pass.culler, &mut stats) {
+                    let motion = MotionSnapshot::extract(world, entity, self.scene_revision);
+                    retained
+                        .visible
+                        .record(&draw.id, record.options.as_ref(), motion);
+                    frame.meshes.push(draw.clone());
                 }
             }
         }
-        retained.records.retain(|entity, record| {
-            let keep = record.seen == epoch;
-            if !keep {
-                delta.removed.push(*entity);
-            }
-            keep
-        });
-        stats.drawn = frame.meshes.len();
-        stats.retained = retained.records.len();
+        retained.finish_pass(frame, &mut stats, delta);
         retained.last_run = Some(this_run);
         retained.world = Some(world.id());
         retained.scene_revision = self.scene_revision;
         retained.lit_2d = pass.lit_2d;
         retained.fragments_drawn = pass.fragments_drawn;
         retained.shader_epoch = shader_epoch;
-        retained.delta = delta;
         Ok(stats)
     }
 
@@ -523,10 +536,11 @@ impl Runtime {
             .ok_or_else(|| Error::new("render.mesh.unknown", &renderer.mesh))?
             .clone();
         let model = crate::world_transform(world, entity.id())?.matrix;
-        let id = entity
+        let id: DrawId = entity
             .get::<AuthoredId>()
             .map(|id| id.id.clone())
-            .unwrap_or_else(|| format!("entity:{}", entity.id().to_bits()));
+            .unwrap_or_else(|| format!("entity:{}", entity.id().to_bits()))
+            .into();
         let material = entity.get::<MeshMaterial>().cloned().unwrap_or_default();
         material.validate()?;
         // A custom shader may move its vertices outside the mesh's box: no culling box.
@@ -549,17 +563,6 @@ impl Runtime {
             .transpose()?
             .cloned();
         record.volatile |= lightmap.is_some();
-        let resolve = |id: &Option<String>| -> Result<Option<Arc<Texture>>> {
-            id.as_ref()
-                .map(|id| {
-                    self.content
-                        .textures
-                        .get(id)
-                        .cloned()
-                        .ok_or_else(|| Error::new("render.texture.unknown", id))
-                })
-                .transpose()
-        };
         let mesh = if material
             .subsurface
             .is_some_and(|s| s.quality == SubsurfaceQuality::Geometry && s.strength > 0.0)
@@ -587,17 +590,32 @@ impl Runtime {
             id: id.clone(),
             mesh,
             texture,
-            metallic_roughness_texture: resolve(&material.metallic_roughness_texture)?,
-            normal_texture: resolve(&material.normal_texture)?,
-            emissive_texture: resolve(&material.emissive_texture)?,
-            occlusion_texture: resolve(&material.occlusion_texture)?,
+            metallic_roughness_texture: self
+                .authored_texture(&material.metallic_roughness_texture)?,
+            normal_texture: self.authored_texture(&material.normal_texture)?,
+            emissive_texture: self.authored_texture(&material.emissive_texture)?,
+            occlusion_texture: self.authored_texture(&material.occlusion_texture)?,
             model,
-            material,
+            material: material.into(),
             shader,
             lightmap: lightmap.clone(),
         });
-        record.options = self.draw_options(&entity, &id, lightmap.is_some())?;
+        record.options = self
+            .draw_options(&entity, &id, lightmap.is_some())?
+            .map(Shared::from);
         Ok(record)
+    }
+    /// The loaded texture a material slot names, when it names one.
+    fn authored_texture(&self, id: &Option<String>) -> Result<Option<Arc<Texture>>> {
+        id.as_ref()
+            .map(|id| {
+                self.content
+                    .textures
+                    .get(id)
+                    .cloned()
+                    .ok_or_else(|| Error::new("render.texture.unknown", id))
+            })
+            .transpose()
     }
     /// The LOD levels and occluder marker of the draw `id`, when the entity authors any.
     fn draw_options(
@@ -651,6 +669,7 @@ impl Runtime {
                     MeshLods::policy,
                 ),
                 occluder: marked,
+                shadow_bias: authored_lods.map_or(0, |lods| lods.shadow_bias),
             }));
         }
         Ok(None)
@@ -659,10 +678,13 @@ impl Runtime {
 
 /// Whether the `Transform` or `Parent` of any ancestor, starting at the parent named `name`,
 /// changed (or the chain is broken, which resolving the child reports).
-fn ancestors_changed(world: &World, name: &str, newer: &impl Fn(Tick) -> bool) -> bool {
-    let mut name = name.to_owned();
+fn ancestors_changed<'w>(
+    world: &'w World,
+    mut name: &'w str,
+    newer: &impl Fn(Tick) -> bool,
+) -> bool {
     for _ in 0..257 {
-        let Some(parent) = crate::services::find_entity(world, &name) else {
+        let Some(parent) = crate::services::find_entity(world, name) else {
             return true;
         };
         let Ok(parent) = world.get_entity(parent) else {
@@ -680,7 +702,7 @@ fn ancestors_changed(world: &World, name: &str, newer: &impl Fn(Tick) -> bool) -
                 if newer(next.last_changed()) {
                     return true;
                 }
-                name = next.0.clone();
+                name = &next.into_inner().0;
             }
         }
     }

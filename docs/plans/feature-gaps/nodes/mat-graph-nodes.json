@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
-      "text": "Do named compile tests cover scalar and vector maths, UV manipulation, channel split and combine, colour adjustment, trig, dot, time, fresnel and world-position nodes, each producing WGSL that validates?",
       "done": false,
-      "origin": "mat-graph-nodes"
+      "origin": "mat-graph-nodes",
+      "text": "Do named compile tests cover scalar and vector maths, UV manipulation, channel split and combine, colour adjustment, trig, dot, time, fresnel and world-position nodes, each producing WGSL that validates?"
     },
     {
-      "text": "Does a GPU readback test show the time node changing pixels as scene time advances?",
       "done": false,
-      "origin": "mat-graph-nodes"
+      "origin": "mat-graph-nodes",
+      "text": "Does a GPU readback test show the time node changing pixels as scene time advances?"
     },
     {
-      "text": "Does a GPU readback test show noise, voronoi, checker, shape (circle and rectangle), triplanar and world-aligned projection nodes giving deterministic expected pixels?",
       "done": false,
-      "origin": "mat-graph-nodes"
+      "origin": "mat-graph-nodes",
+      "text": "Does a GPU readback test show noise, voronoi, checker, shape (circle and rectangle), triplanar and world-aligned projection nodes giving deterministic expected pixels?"
     },
     {
-      "text": "Does a test show a custom WGSL node with typed inputs and outputs compiling when valid, and binding declarations, entry point declarations and source over the limit each failing with a node-path diagnostic?",
       "done": false,
-      "origin": "mat-graph-nodes"
+      "origin": "mat-graph-nodes",
+      "text": "Does a test show a custom WGSL node with typed inputs and outputs compiling when valid, and binding declarations, entry point declarations and source over the limit each failing with a node-path diagnostic?"
     },
     {
-      "text": "Do tests show existing graph documents compiling to unchanged shaders, with node and source limits still enforced?",
       "done": false,
-      "origin": "mat-graph-nodes"
+      "origin": "mat-graph-nodes",
+      "text": "Do tests show existing graph documents compiling to unchanged shaders, with node and source limits still enforced?"
     }
   ],
   "aliases": [],
@@ -31,7 +31,7 @@
   "depends": [
     "plt-server-gpu-free"
   ],
-  "forest": "F-base-mat",
+  "forest": "F-mat-graph-nodes",
   "group": "mat",
   "id": "mat-graph-nodes",
   "issues": [],
@@ -50,5 +50,5 @@
   "size": "large",
   "status": "pending",
   "title": "Expand the material graph node library",
-  "tree": "mat-graph-nodes"
+  "tree": "mat-displacement"
 }

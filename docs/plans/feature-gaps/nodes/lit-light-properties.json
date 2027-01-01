@@ -1,44 +1,45 @@
 {
   "acceptance": [
     {
-      "text": "Does a GPU image test show an authored, scrolling cookie modulating spot, point and directional lights?",
       "done": false,
-      "origin": "lit-light-properties"
+      "origin": "lit-light-properties",
+      "text": "Does a GPU image test show an authored, scrolling cookie modulating spot, point and directional lights?"
     },
     {
-      "text": "Does a test show that a light on channel 2 lights and shadows objects on channel 2 and neither lights nor shadows an object outside it, through light clustering, shading and shadow passes?",
       "done": false,
-      "origin": "lit-light-properties"
+      "origin": "lit-light-properties",
+      "text": "Does a test show that a light on channel 2 lights and shadows objects on channel 2 and neither lights nor shadows an object outside it, through light clustering, shading and shadow passes?"
     },
     {
-      "text": "Does a unit test convert Kelvin to colour at stated reference temperatures combined with a filter colour, and does a GPU image test show a light authored in Kelvin with a filter colour rendering that combined colour?",
       "done": false,
-      "origin": "lit-light-properties"
+      "origin": "lit-light-properties",
+      "text": "Does a unit test convert Kelvin to colour at stated reference temperatures combined with a filter colour, and does a GPU image test show a light authored in Kelvin with a filter colour rendering that combined colour?"
     },
     {
-      "text": "Do image tests show wider point, spot and sun highlights with a larger source size, and correct shadows-only and two-sided caster modes?",
       "done": false,
-      "origin": "lit-light-properties"
+      "origin": "lit-light-properties",
+      "text": "Do image tests show wider point, spot and sun highlights with a larger source size, and correct shadows-only and two-sided caster modes?"
     },
     {
-      "text": "Do existing light image tests pass unchanged when none of the new fields is set?",
       "done": false,
-      "origin": "lit-light-properties"
+      "origin": "lit-light-properties",
+      "text": "Do existing light image tests pass unchanged when none of the new fields is set?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
     "fnd-components-split",
+    "fnd-scene-extract",
     "fnd-scene3d-split",
-    "fnd-scene-extract"
+    "prf-probe-batches"
   ],
-  "forest": "F-base-lit",
+  "forest": "F-fnd-sequencer-tracks-split",
   "group": "lit",
   "id": "lit-light-properties",
   "issues": [],
   "kind": "pr",
-  "notes": "[foundation] Priority medium. Closes lit-007, lit-010, lit-011, lit-012, lit-114, lit-116. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-core/src/rendering3d.rs, crates/engine-project/src/runtime/render3d/light.rs; these are not path conflicts. Sequence animation of light colour and intensity belongs to wld-sequence-tracks; add no light track here. lightmap/collect/digest.rs destructures DirectionalLight without a rest pattern, so new light or material fields must be handled there. Registration lines allowed in: crates/engine-render-pipeline/src/lib.rs, crates/engine-project-core/src/lib.rs, crates/engine-project/src/runtime/render3d.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs.",
+  "notes": "[foundation] Priority medium. Closes lit-007, lit-010, lit-011, lit-012, lit-114, lit-116. Later nodes may add additive hook lines only (module declaration, re-export, registry or table entry, enum variant, struct field with its default, match arm, or a call into their own module) to: crates/engine-project-core/src/rendering3d.rs, crates/engine-project/src/runtime/render3d/light.rs; these are not path conflicts. Sequence animation of light colour and intensity belongs to wld-sequence-tracks; add no light track here. lightmap/collect/digest.rs destructures DirectionalLight without a rest pattern, so new light or material fields must be handled there. Registration lines allowed in: crates/engine-render-pipeline/src/lib.rs, crates/engine-project-core/src/lib.rs, crates/engine-project/src/runtime/render3d.rs. Additive hook lines also allowed in crates/engine-desktop/src/renderer/scene3d.rs. opt-gpu-textures owns the texture streaming lifecycle; only add the light textures.",
   "paths": [
     "crates/engine-desktop/src/renderer/scene3d/light.rs",
     "crates/engine-desktop/src/renderer/scene3d/residency",
@@ -70,5 +71,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add cookies, animated light textures, channels, source-size highlights, Kelvin and shadow caster modes",
-  "tree": "lit-light-properties"
+  "tree": "fnd-sequencer-tracks-split"
 }

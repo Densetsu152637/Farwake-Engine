@@ -3,7 +3,7 @@
 #import engine::mesh
 #import engine::lighting
 #import engine::sun_contact
-#import engine::fog
+#import engine::submerged
 
 struct EngineMaterial {
     tint: vec4<f32>,
@@ -29,7 +29,8 @@ struct EngineMaterial {
 @group(1) @binding(2) var metallic_roughness_map: texture_2d<f32>;
 @group(1) @binding(3) var normal_map: texture_2d<f32>;
 @group(2) @binding(0) var<uniform> material: EngineMaterial;
-// x normal map enabled, y normal scale, z metallic-roughness map enabled,
+// x normal encoding (0 absent, 1 RGB, 2 built-in BC5 XY),
+// y normal scale, z metallic-roughness map enabled,
 // w blended mesh (drawn in the Transparent stage).
 @group(2) @binding(2) var<uniform> maps: vec4<f32>;
 

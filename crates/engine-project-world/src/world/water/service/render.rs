@@ -3,8 +3,8 @@ use super::super::component::{WaterRenderMode, WaveModel};
 use super::mesh::{shore_grid, surface_mesh};
 use super::query::water_at;
 use super::{
-    Body, Ground, UnderwaterView, WaterClock, WaterGpuRenderer, WaterMesh, WaterRenderItem,
-    WaterRenderSet, Waters, authored_id,
+    Body, Ground, UnderwaterView, WaterClock, WaterEffectsSet, WaterGpuRenderer, WaterMesh,
+    WaterRenderItem, WaterRenderSet, Waters, authored_id, place_effects,
 };
 use crate::rendering3d::{Camera3D, MeshMaterial};
 use crate::runtime::AuthoredId;
@@ -49,15 +49,26 @@ pub fn update_water_render(world: &mut World) -> Result<()> {
     };
     let owners: Vec<Entity> = world.resource::<Waters>().bodies.keys().copied().collect();
     let ground = world.resource::<Waters>().ground.clone();
+    // Transforms are final here: move the volumes with what they follow.
+    place_effects(world);
+    let mut effects = WaterEffectsSet::default();
     for entity in owners {
         let Some(mut body) = world.resource_mut::<Waters>().bodies.remove(&entity) else {
             continue;
         };
         set.items
             .extend(draw_body(world, &ground, entity, &mut body, gpu_installed));
+        if let Some(field) = &body.interaction {
+            let mut output = (*body.effects).clone();
+            output.interaction = Some(field.frame());
+            effects.bodies.insert(body.id.clone(), Arc::new(output));
+        } else if !body.effects.is_off() {
+            effects.bodies.insert(body.id.clone(), body.effects.clone());
+        }
         world.resource_mut::<Waters>().bodies.insert(entity, body);
     }
     world.insert_resource(set);
+    world.insert_resource(effects);
     let view = match active_camera_position(world) {
         Some(camera) => match water_at(world, camera) {
             Some(q) => UnderwaterView {
@@ -141,15 +152,32 @@ fn render_item(owner: Entity, body: &Body, shore: Option<Arc<Vec<[f32; 2]>>>) ->
     }
 }
 
-/// Spawns or refreshes the body's CPU surface mesh entity.
-fn update_cpu_mesh(world: &mut World, entity: Entity, body: &mut Body, shore: Option<&[[f32; 2]]>) {
-    body.render_path = "cpu-mesh";
-    if body.component.cast_shadows {
+fn note_cpu_effects(body: &mut Body) {
+    let settings = &body.component;
+    if settings.cast_shadows {
         body.notes.push(
             "cast_shadows requires the GPU water renderer; transparent CPU surface meshes cannot write the engine shadow atlas"
                 .into(),
         );
     }
+    for (enabled, effect) in [
+        (!settings.exclusions.is_empty(), "exclusion volumes"),
+        (settings.reflections, "reflections"),
+        (settings.scattering > 0.0, "scattering"),
+        (settings.lod.enabled, "the LOD grid"),
+        (settings.interaction.enabled, "interaction"),
+    ] {
+        if enabled {
+            body.notes
+                .push(format!("The CPU surface mesh does not draw {effect}"));
+        }
+    }
+}
+
+/// Spawns or refreshes the body's CPU surface mesh entity.
+fn update_cpu_mesh(world: &mut World, entity: Entity, body: &mut Body, shore: Option<&[[f32; 2]]>) {
+    body.render_path = "cpu-mesh";
+    note_cpu_effects(body);
     let mesh = surface_mesh(body, shore);
     body.mesh_counts = (mesh.vertices.len(), mesh.indices.len() / 3);
     let geometry = GeometryOverride(Arc::new(mesh));

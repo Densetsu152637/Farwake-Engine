@@ -46,7 +46,7 @@
   "depends": [
     "edt-shell-registries"
   ],
-  "forest": "F-edt-geometry",
+  "forest": "F-geo-splines",
   "group": "edt",
   "id": "edt-geometry",
   "issues": [],

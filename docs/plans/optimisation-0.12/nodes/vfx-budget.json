@@ -1,7 +1,7 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "vfx-budget",
       "text": "Compare sparse, dense and multi-tick bursts using identical seeds. Preserve per-tick simulation, transparent ordering and depth rules."
     },
@@ -20,14 +20,16 @@
   "id": "vfx-budget",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #235 into train/v0.12.0 at 0032af8f. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #235 into train/v0.12.0 at 0032af8f. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) its graphics tests passed on DirectX 12 (RTX 5080, commit e8a8db1b)",
   "paths": [
     "crates/engine-render-pipeline/src/particles/gpu.rs"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#235"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",

@@ -37,7 +37,7 @@
     "ais-movement",
     "ais-navmesh-queries"
   ],
-  "forest": "F-ais-navmesh-bake",
+  "forest": "F-ais-movement",
   "group": "ais",
   "id": "ais-navmesh-bake",
   "issues": [],
@@ -62,5 +62,5 @@
   "size": "large",
   "status": "pending",
   "title": "Bake navmeshes from scene geometry with modifier volumes and automatic jump and drop links",
-  "tree": "ais-navmesh-bake"
+  "tree": "ais-movement"
 }

@@ -35,9 +35,10 @@
   "blockedReason": "",
   "depends": [
     "fnd-scene-extract",
-    "lit-shared-wind"
+    "lit-shared-wind",
+    "prf-foliage-shadows"
   ],
-  "forest": "F-geo-foliage-rendering",
+  "forest": "F-prf-foliage-shadows",
   "group": "geo",
   "id": "geo-foliage-rendering",
   "issues": [],

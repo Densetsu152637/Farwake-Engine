@@ -23,6 +23,23 @@ the ordinary path. `shadow_stats(view)`
 reports the reason, cache hit and per-tile draw and instance counts after
 submission. Always check the renderer's normal device error reporting.
 
+## Instancing with differing shadow meshes
+
+When some draws cast another mesh than their camera level, for example the finer
+mesh of a draw shown at a coarser level, casters are drawn in runs: consecutive
+instances with the same shadow mesh and material share one draw in every shadow
+view. One differing caster adds its own run and leaves the others instanced.
+This holds with shadow culling on or off. For a reference render,
+`ScenePipeline::set_mesh_batching(false)` keeps one draw per visible caster
+in each rendered shadow tile, even if different camera levels use the same
+shadow mesh. A reused atlas still needs no new draws.
+
+`MeshLods.shadow_bias` (default 0, at most 7) authors how many levels coarser
+than level zero a shadow caster may be, and reaches
+`MeshDrawOptions3D::shadow_bias`. The desktop host casts the coarsest level the
+bias allows without passing the camera's selected level, through
+`MeshVisibility::shadow_mesh`.
+
 ## Reproduce the comparison
 
 Commands are unverified pending hosted checks and a graphics adapter.

@@ -228,12 +228,15 @@ pub fn load_clip(world: &World, id: &str) -> Result<Arc<Clip>> {
     if let Some(clip) = audio.clips.get(id) {
         return Ok(clip.clone());
     }
-    engine_audio::load_resident(
-        project.resolve_asset(id)?,
-        engine_audio::DecodeLimits::default(),
-        64 * 1024 * 1024,
-    )
-    .map_err(audio_error)
+    let path = project.resolve_asset(id)?;
+    let limits = engine_audio::DecodeLimits::default();
+    const PCM_BUDGET: usize = 64 * 1024 * 1024;
+    if !engine_core::EngineApp::load_timing_enabled() {
+        return engine_audio::load_resident(&path, limits, PCM_BUDGET).map_err(audio_error);
+    }
+    let (clip, read, decode) = engine_audio::load_resident_timed(&path, limits, PCM_BUDGET);
+    engine_core::EngineApp::record_load_timing("audio", &path, read, decode, clip.is_ok());
+    clip.map_err(audio_error)
 }
 
 /// Native streamed file source, sharing regular handles, events, attachments and acoustics.

@@ -75,15 +75,32 @@ fn triangle(id: &str, z: f32, tint: [f32; 4]) -> MeshDraw3D {
             tint,
             unlit: true,
             ..Default::default()
-        },
+        }
+        .into(),
         shader: None,
     }
 }
+
+fn blue_shader() -> Arc<str> {
+    // The glass branch also uses vec4<f32>(result, opacity) as an argument.
+    const FINAL_RETURN: &str = "return vec4<f32>(result, opacity);";
+    assert_eq!(
+        LIT_WGSL.matches(FINAL_RETURN).count(),
+        1,
+        "expected exactly one final lit shader return for the blue material"
+    );
+    Arc::from(LIT_WGSL.replace(FINAL_RETURN, "return vec4<f32>(0.0, 0.0, 1.0, 1.0);"))
+}
+
 #[test]
 fn camera_depth_and_shader_contract_are_valid() {
     use engine_desktop::render_pipeline::{MaterialTarget, compose_material};
     compose_material(LIT_WGSL, MaterialTarget::Mesh).unwrap();
     compose_material(LIT_WGSL, MaterialTarget::Sprite).unwrap();
+    let blue = blue_shader();
+    assert_ne!(blue.as_ref(), LIT_WGSL);
+    compose_material(&blue, MaterialTarget::Mesh).unwrap();
+    compose_material(&blue, MaterialTarget::Sprite).unwrap();
     let s = scene();
     let camera = camera_matrix(s.camera3d.as_ref().unwrap(), 1.0).unwrap();
     let depth = |z| {
@@ -203,10 +220,7 @@ fn gpu_scene_depth_lighting_and_custom_shader_produce_pixels() -> anyhow::Result
     renderer.render_scene(&s)?;
     let lit = pixel(&renderer.read_rgba()?);
     assert!(lit[1] > 100 && lit[1] < 255, "{lit:?}");
-    s.meshes[0].shader = Some(Arc::from(LIT_WGSL.replace(
-        "vec4<f32>(result, color.a)",
-        "vec4<f32>(0.0, 0.0, 1.0, 1.0)",
-    )));
+    s.meshes[0].shader = Some(blue_shader());
     renderer.render_scene(&s)?;
     assert_eq!(pixel(&renderer.read_rgba()?), [0, 0, 255, 255]);
     s.meshes[0].model = Mat4::from_translation(Vec3::new(0.0, 0.0, -0.05)).to_cols_array_2d();
@@ -229,7 +243,7 @@ fn gpu_scene_depth_lighting_and_custom_shader_produce_pixels() -> anyhow::Result
     s.materials2d.insert(
         "flat".into(),
         MaterialSnapshot {
-            material: draw.material,
+            material: (*draw.material).clone(),
             shader: draw.shader,
         },
     );
@@ -531,5 +545,81 @@ fn material_maps_leave_direct_light_and_emission_unoccluded() -> anyhow::Result<
     );
     s.meshes[0].emissive_texture = Some(texel([0, 0, 255, 0]));
     assert_eq!(sample(&s)?, [0, 0, 255, 255]);
+    Ok(())
+}
+
+fn normal_map_project() -> anyhow::Result<(tempfile::TempDir, engine_project::Project)> {
+    let dir = tempfile::tempdir()?;
+    let root = dir.path();
+    std::fs::write(
+        root.join("project.json"),
+        r#"{"schema":1,"name":"lighting","startup_scene":"scene.json","assets":[
+            {"id":"normal-map","path":"normal.png","kind":"texture"}
+        ]}"#,
+    )?;
+    std::fs::write(
+        root.join("scene.json"),
+        r#"{"schema":1,"scene_id":"scene","entities":[]}"#,
+    )?;
+    std::fs::write(
+        root.join("material.json"),
+        r#"{"normal_texture":"normal-map"}"#,
+    )?;
+    image::RgbaImage::from_pixel(4, 4, image::Rgba([200, 128, 0, 255]))
+        .save(root.join("normal.png"))?;
+    let project = engine_project::Project::load(root.join("project.json"))?;
+    engine_project::content::graphics::cook(&project, "normal-map")?;
+    Ok((dir, project))
+}
+
+#[test]
+#[ignore = "requires a native GPU adapter with BC texture compression"]
+fn gpu_a_two_channel_normal_map_lights_like_one_with_its_z_stored() -> anyhow::Result<()> {
+    use engine_project::content::graphics::{BlockFormat, attach, cooked};
+    let mut renderer =
+        OffscreenSprites::wgpu(WgpuBackends::Primary, 64, 64, RenderLimits::default())?;
+    assert!(
+        renderer
+            .gpu_renderer()
+            .unwrap()
+            .gpu
+            .device
+            .features()
+            .contains(wgpu::Features::TEXTURE_COMPRESSION_BC)
+    );
+    let mut s = scene();
+    s.lights = vec![sun([0.3, 0.0, 1.0], DirectionalLight::default())];
+    s.meshes.push(quad("surface", -3.0, 1.5));
+    s.meshes[0].material.roughness = 1.0;
+    // X is about 0.57; the unit Z that goes with it is about 0.82, stored as 232.
+    s.meshes[0].normal_texture = Some(texel([200, 128, 232, 255]));
+    renderer.render_scene(&s)?;
+    let stored = renderer.read_rgba()?;
+    let (_dir, project) = normal_map_project()?;
+    let compressed = Arc::new(engine_project::content::load_texture(
+        &project.resolve_asset("normal-map")?,
+    )?);
+    let _normal_attachment = attach(&project, "normal-map", &compressed).unwrap();
+    assert_eq!(cooked(&compressed).unwrap().format, BlockFormat::Bc5);
+    let rgba = Arc::new((*compressed).clone());
+    s.meshes[0].normal_texture = Some(compressed);
+    renderer.render_scene(&s)?;
+    let rebuilt = renderer.read_rgba()?;
+    assert!(
+        stored
+            .iter()
+            .zip(&rebuilt)
+            .all(|(a, b)| a.abs_diff(*b) <= 2),
+        "a two-channel normal map must light like the three-channel one"
+    );
+    // An ordinary RGBA map with exactly the same bytes has a stored Z of -1.
+    s.meshes[0].normal_texture = Some(rgba);
+    renderer.render_scene(&s)?;
+    let blue_zero = renderer.read_rgba()?;
+    let centre = (32 * 64 + 32) * 4;
+    assert!(
+        rebuilt[centre] > blue_zero[centre].saturating_add(15),
+        "a real blue value of zero must not select two-channel decoding"
+    );
     Ok(())
 }

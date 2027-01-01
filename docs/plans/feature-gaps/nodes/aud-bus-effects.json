@@ -1,49 +1,49 @@
 {
   "acceptance": [
     {
-      "text": "Does `cargo test -p engine-audio --test effects` confirm low, high and band pass and a parametric EQ band within stated tolerances, and an echo at the configured delay and feedback?",
       "done": false,
-      "origin": "aud-bus-effects"
+      "origin": "aud-bus-effects",
+      "text": "Does `cargo test -p engine-audio --test effects` confirm low, high and band pass and a parametric EQ band within stated tolerances, and an echo at the configured delay and feedback?"
     },
     {
-      "text": "Does the same test show low, high and band pass applied per source, per group and at the listener, each affecting only its scope?",
       "done": false,
-      "origin": "aud-bus-effects"
+      "origin": "aud-bus-effects",
+      "text": "Does the same test show low, high and band pass applied per source, per group and at the listener, each affecting only its scope?"
     },
     {
-      "text": "Does the same test show a compressor and a limiter each holding a hot signal under its ceiling, and a sidechain ducking the target group while the key group is audible, then releasing?",
       "done": false,
-      "origin": "aud-bus-effects"
+      "origin": "aud-bus-effects",
+      "text": "Does the same test show a compressor and a limiter each holding a hot signal under its ceiling, and a sidechain ducking the target group while the key group is audible, then releasing?"
     },
     {
-      "text": "Does the same test show a group and a single source each sending a chosen level to a return group?",
       "done": false,
-      "origin": "aud-bus-effects"
+      "origin": "aud-bus-effects",
+      "text": "Does the same test show a group and a single source each sending a chosen level to a return group?"
     },
     {
-      "text": "Does the same test show a source and a group chain applying effects in authored order, with a different order giving different output and each bypassed effect having none?",
       "done": false,
-      "origin": "aud-bus-effects"
+      "origin": "aud-bus-effects",
+      "text": "Does the same test show a source and a group chain applying effects in authored order, with a different order giving different output and each bypassed effect having none?"
     },
     {
-      "text": "Does an engine-project test load from a project per-source filters and chain, a group chain, a listener filter and group and source sends, with order and bypass changing offline output?",
       "done": false,
-      "origin": "aud-bus-effects"
+      "origin": "aud-bus-effects",
+      "text": "Does an engine-project test load from a project per-source filters and chain, a group chain, a listener filter and group and source sends, with order and bypass changing offline output?"
     },
     {
-      "text": "Does an engine-project test load from a project an authored parametric EQ band, echo, compressor, limiter and sidechain ducking, and show each changing offline output?",
       "done": false,
-      "origin": "aud-bus-effects"
+      "origin": "aud-bus-effects",
+      "text": "Does an engine-project test load from a project an authored parametric EQ band, echo, compressor, limiter and sidechain ducking, and show each changing offline output?"
     },
     {
-      "text": "Does a test show effect buffers preallocated with capacities unchanged by processing, and output bit-identical to before when no effect is authored?",
       "done": false,
-      "origin": "aud-bus-effects"
+      "origin": "aud-bus-effects",
+      "text": "Does a test show effect buffers preallocated with capacities unchanged by processing, and output bit-identical to before when no effect is authored?"
     },
     {
-      "text": "Does a test show non-finite or out-of-range delay, feedback, frequency and Q values, more effects or sends than stated caps and send cycles rejected with a typed error before any buffer is allocated?",
       "done": false,
-      "origin": "aud-bus-effects"
+      "origin": "aud-bus-effects",
+      "text": "Does a test show non-finite or out-of-range delay, feedback, frequency and Q values, more effects or sends than stated caps and send cycles rejected with a typed error before any buffer is allocated?"
     }
   ],
   "aliases": [],
@@ -52,7 +52,7 @@
     "aud-mix-tree",
     "aud-playback-control"
   ],
-  "forest": "F-aud-bus-effects",
+  "forest": "F-aud-voice-budget",
   "group": "aud",
   "id": "aud-bus-effects",
   "issues": [],

@@ -1,6 +1,6 @@
 //! `engine.ssr`: the screen-space reflection pass over the opaque scene colour.
 
-use super::passes::{grouped_fullscreen_pipeline, module, texture_entry};
+use super::passes::{draw_fullscreen, grouped_fullscreen_pipeline, module, texture_entry};
 use crate::error::Result;
 use crate::scoped;
 use crate::shader::SSR_WGSL;
@@ -138,7 +138,7 @@ impl SsrPass {
         queue: &wgpu::Queue,
         encoder: &mut wgpu::CommandEncoder,
         job: SsrJob<'_>,
-    ) {
+    ) -> usize {
         let SsrJob {
             view,
             view_group,
@@ -199,7 +199,7 @@ impl SsrPass {
         pass.set_pipeline(&self.pipeline);
         pass.set_bind_group(0, view_group, &[]);
         pass.set_bind_group(1, &bind, &[]);
-        pass.draw(0..3, 0..1);
+        draw_fullscreen(&mut pass)
     }
 }
 

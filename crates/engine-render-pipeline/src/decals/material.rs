@@ -6,6 +6,7 @@
 
 use super::pass::{DecalPass, DecalPassDescriptor, Prepass, texture_entry};
 use super::{DecalTexture, PixelRect, plan};
+use crate::builtin::passes::draw_fullscreen;
 use crate::context::{FeatureContext, FeatureSetup};
 use crate::error::{BoxResult, Context};
 use crate::feature::{FeatureDescriptor, FeatureNeeds, PipelineFeature, Stage};
@@ -140,7 +141,7 @@ impl PipelineFeature for DecalMaterialFeature {
         for (rect, bind) in &draws {
             encoded.set_scissor_rect(rect.x0, rect.y0, rect.width(), rect.height());
             encoded.set_bind_group(0, bind, &[]);
-            encoded.draw(0..3, 0..1);
+            ctx.io.fullscreen_draws += draw_fullscreen(&mut encoded);
         }
         Ok(())
     }

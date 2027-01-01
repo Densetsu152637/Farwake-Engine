@@ -1,0 +1,52 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "prf-block-textures",
+      "text": "Imported textures get mips and BC7 or BC5 data with an RGBA8 fallback."
+    },
+    {
+      "done": false,
+      "origin": "prf-block-textures",
+      "text": "manual: Memory, upload bytes and image error are measured on one scene."
+    },
+    {
+      "done": false,
+      "origin": "prf-block-textures",
+      "text": "Does a test report the memory, the upload bytes and the image error of one cooked texture against its RGBA8 form, with the image error under a stated bound?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-scene3d-split"
+  ],
+  "forest": "F-fnd-scene3d-split",
+  "group": "prf",
+  "id": "prf-block-textures",
+  "issues": [],
+  "kind": "pr",
+  "notes": "cook (content/graphics/encode.rs) writes RGBA8 packs with a mip chain; Layout (layout.rs) has only Rgba8 and Mesh, packaging calls it from packaging/staging.rs, and nothing at runtime reads packs. Eager uploads use one mip level. Add BC7 and BC5 layouts (version the pack), request BC texture compression as an optional device feature, and upload cooked mips when present, fresh and supported; otherwise RGBA8. Keep colour space chosen by material; BC5 is for two-channel data such as normals, so shader reconstruction must match. A BC encoder is a new dependency to name to root. mat-texture-cook-settings owns overrides, opt-gpu-textures streaming. The builder supplies the measurement command; root runs it. Moved from plan performance, node block-textures. Float textures (HDR, EXR of mat-texture-import) keep an uncompressed float format in cook() and the pack, whichever node lands second.",
+  "paths": [
+    "crates/engine-desktop/examples/prf_block_textures.rs",
+    "crates/engine-desktop/src/renderer/cache.rs",
+    "crates/engine-desktop/src/renderer/scene3d/residency",
+    "crates/engine-desktop/src/renderer/scene3d/residency.rs",
+    "crates/engine-project-core/Cargo.toml",
+    "crates/engine-project-core/src/content/graphics",
+    "crates/engine-project-core/src/content/graphics.rs",
+    "crates/engine-project-core/src/content/loaders.rs",
+    "crates/engine-render-pipeline/src/resources.rs",
+    "crates/engine-tooling/src/packaging/staging.rs",
+    "docs/asset-pipeline.md",
+    "docs/optimisation/asset-pack.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Decodes project images and writes cooked packs.",
+  "size": "large",
+  "status": "pending",
+  "title": "Cook compressed textures with mips",
+  "tree": "fnd-scene3d-split"
+}

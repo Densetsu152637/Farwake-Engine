@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Does a CLI test build partition cells and proxies with output matching the MCP tools?",
       "done": false,
-      "origin": "wld-world-build"
+      "origin": "wld-world-build",
+      "text": "Does a CLI test build partition cells and proxies with output matching the MCP tools?"
     },
     {
-      "text": "Does a CLI test write a deterministic top-down minimap image for a partitioned scene?",
       "done": false,
-      "origin": "wld-world-build"
+      "origin": "wld-world-build",
+      "text": "Does a CLI test write a deterministic top-down minimap image for a partitioned scene?"
     },
     {
-      "text": "Does a CLI test build a proxy with the geo-proxy-bake baked textures when enabled, with geometry-only proxies still the default?",
       "done": false,
-      "origin": "wld-world-build"
+      "origin": "wld-world-build",
+      "text": "Does a CLI test build a proxy with the geo-proxy-bake baked textures when enabled, with geometry-only proxies still the default?"
     },
     {
-      "text": "Does a test build several coarser proxy levels of strictly increasing error into HlodProxy.levels and show the streaming runtime drawing them in place of unloaded cells by distance, with a single level still the default?",
       "done": false,
-      "origin": "wld-world-build"
+      "origin": "wld-world-build",
+      "text": "Does a test build several coarser proxy levels of strictly increasing error into HlodProxy.levels and show the streaming runtime drawing them in place of unloaded cells by distance, with a single level still the default?"
     },
     {
-      "text": "Do tests show a corrupt proxy input and a stale proxy input each producing a diagnostic without replacing the previous output?",
       "done": false,
-      "origin": "wld-world-build"
+      "origin": "wld-world-build",
+      "text": "Do tests show a corrupt proxy input and a stale proxy input each producing a diagnostic without replacing the previous output?"
     },
     {
-      "text": "Do tests show more than the manifest's eight extra levels, and output paths outside the project, each rejected before anything is written?",
       "done": false,
-      "origin": "wld-world-build"
+      "origin": "wld-world-build",
+      "text": "Do tests show more than the manifest's eight extra levels, and output paths outside the project, each rejected before anything is written?"
     }
   ],
   "aliases": [],
@@ -36,7 +36,7 @@
   "depends": [
     "geo-proxy-bake"
   ],
-  "forest": "F-geo-foliage-rendering",
+  "forest": "F-edt-scene-safety",
   "group": "wld",
   "id": "wld-world-build",
   "issues": [],
@@ -63,5 +63,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add batch world builds with a minimap and material-baked proxies",
-  "tree": "geo-proxy-bake"
+  "tree": "edt-scene-safety"
 }

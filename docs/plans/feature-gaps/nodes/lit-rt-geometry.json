@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
-      "text": "Do RT tests show cutout holes of alpha-masked materials in ray-traced shadows, reflections and GI hits?",
       "done": false,
-      "origin": "lit-rt-geometry"
+      "origin": "lit-rt-geometry",
+      "text": "Do RT tests show cutout holes of alpha-masked materials in ray-traced shadows, reflections and GI hits?"
     },
     {
-      "text": "Do RT tests show terrain, foliage and vertex-displaced meshes each in ray-traced shadows, reflections and GI hits?",
       "done": false,
-      "origin": "lit-rt-geometry"
+      "origin": "lit-rt-geometry",
+      "text": "Do RT tests show terrain, foliage and vertex-displaced meshes each in ray-traced shadows, reflections and GI hits?"
     },
     {
-      "text": "Does a named measurement show BLAS compaction reducing acceleration-structure memory?",
       "done": false,
-      "origin": "lit-rt-geometry"
+      "origin": "lit-rt-geometry",
+      "text": "Does a named measurement show BLAS compaction reducing acceleration-structure memory?"
     },
     {
-      "text": "Do tests show exceeding the instance limit and exceeding the triangle limit each reporting a status instead of failing?",
       "done": false,
-      "origin": "lit-rt-geometry"
+      "origin": "lit-rt-geometry",
+      "text": "Do tests show exceeding the instance limit and exceeding the triangle limit each reporting a status instead of failing?"
     },
     {
-      "text": "Do existing tests show static, skinned and instanced meshes still traced, and the raster output unchanged without ray query?",
       "done": false,
-      "origin": "lit-rt-geometry"
+      "origin": "lit-rt-geometry",
+      "text": "Do existing tests show static, skinned and instanced meshes still traced, and the raster output unchanged without ray query?"
     }
   ],
   "aliases": [],
@@ -31,7 +31,7 @@
   "depends": [
     "mat-displacement"
   ],
-  "forest": "F-lit-lightmap-shading",
+  "forest": "F-lit-rt-geometry",
   "group": "lit",
   "id": "lit-rt-geometry",
   "issues": [],
@@ -53,5 +53,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add alpha test, terrain, foliage and displaced geometry to the ray tracing scene",
-  "tree": "lit-lightmap-shading"
+  "tree": "lit-rt-geometry"
 }

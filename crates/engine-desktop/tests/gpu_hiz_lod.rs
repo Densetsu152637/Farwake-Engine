@@ -102,7 +102,8 @@ fn draw(id: &str, mesh: &Arc<Mesh>, position: Vec3, tint: [f32; 4]) -> MeshDraw3
             tint,
             unlit: true,
             ..Default::default()
-        },
+        }
+        .into(),
         shader: None,
     }
 }
@@ -146,7 +147,9 @@ fn authored_lod_levels_switch_with_hysteresis_in_the_rendered_image() -> anyhow:
             levels: vec![coarse],
             policy: policy([0.5, 0.2]),
             occluder: false,
-        },
+            shadow_bias: 0,
+        }
+        .into(),
     );
     scene.meshes = vec![draw("lod", &fine, Vec3::ZERO, [1.0; 4])];
     // (camera distance, expected colour at the centre). Thresholds with 10 %
@@ -207,7 +210,9 @@ fn occlusion_scene(thresholds: [f32; 2]) -> SceneRenderFrame {
             levels: vec![coarse],
             policy: policy(thresholds),
             occluder: true,
-        },
+            shadow_bias: 0,
+        }
+        .into(),
     );
     scene.meshes = vec![
         draw("wall", &fine, Vec3::new(0.0, 0.0, -2.0), white),

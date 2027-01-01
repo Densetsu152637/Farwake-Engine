@@ -44,7 +44,7 @@
     "mat-graph-nodes",
     "mat-params-instances"
   ],
-  "forest": "F-mat-graph-outputs",
+  "forest": "F-mat-graph-nodes",
   "group": "mat",
   "id": "mat-graph-outputs",
   "issues": [],
@@ -65,5 +65,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add graph surface outputs, custom parameters and reusable subgraphs",
-  "tree": "mat-graph-outputs"
+  "tree": "mat-displacement"
 }

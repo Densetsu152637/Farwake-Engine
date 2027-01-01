@@ -29,4 +29,6 @@ pub use scene::{
     EnvironmentLighting, INDIRECT_UNIFORM_BYTES, IndirectMaterialLayouts, IndirectProbe,
     IndirectScene, MAX_INDIRECT_MATERIALS, check_material_limits,
 };
-pub(crate) use scene::{MaterialArena, black_cube, black_lightmap, material_layouts};
+pub(crate) use scene::{
+    MaterialArena, black_cube, black_lightmap, instance_probe_word, material_layouts,
+};

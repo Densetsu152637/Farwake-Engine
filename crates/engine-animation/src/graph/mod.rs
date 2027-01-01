@@ -1,10 +1,23 @@
 //! Bounded pose graphs compiled from the shared engine-graph document.
 mod blend;
 mod compile;
+mod constraints;
+mod custom;
+mod filter;
+mod humanoid;
+mod machine;
 mod rig;
 mod runtime;
+mod transition;
+pub use constraints::{MAX_CONSTRAINT_SOURCES, MAX_TWIST_JOINTS};
+pub use custom::{MAX_POSE_NODES, PoseContext, PoseNode, register_pose_node};
+pub use filter::{GroundHit, GroundProbe};
+pub use machine::{StateEvent, StatePhase};
 pub use rig::{GraphAssetKind, GraphDependency, GraphRigs, RetargetClip};
+pub use springs::{MAX_SPRING_COLLIDERS, MAX_SPRING_JOINTS};
+pub use transition::{LIMIT_CODE, MAX_CONDITION_DEPTH, MAX_CONDITION_TERMS};
 mod schema;
+mod springs;
 pub use blend::{BlendSpace1D, BlendSpace2D};
 pub use compile::Graph;
 pub use runtime::{GraphEvent, GraphPlayer};

@@ -12,7 +12,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node prf-mesh-levels, and built there.",
   "depends": [
     "shadow-batches"
   ],
@@ -31,7 +31,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "blocked",
   "title": "Generate mesh detail levels at import",
   "tree": "mesh-levels"
 }

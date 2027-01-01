@@ -1,44 +1,25 @@
 //! Buoyancy: sample points, drag and the impulses applied to dynamic bodies.
 use super::super::component::{BuoyancyComponent, WaterBodyComponent};
-use super::query::water_at_filtered;
-use super::{BuoyancyStatus, MAX_BUOYANT_BODIES, Waters, authored_id};
+use super::candidates::{Candidate, Collider};
+use super::query::query_water;
+use super::{BuoyancyStatus, Waters};
 use crate::Result;
-use crate::simulation::physics::{self, Motion, PhysicsBody3D, Shape};
+use crate::simulation::physics;
 use bevy_ecs::prelude::*;
 use engine_water::{
     BodyMotion, BuoyancyImpulse, BuoyancyPoint, DragParams, GRAVITY, WaterAt, box_points,
     buoyancy_impulse,
 };
-use glam::{Quat, Vec3};
+use glam::Vec3;
 use std::collections::BTreeMap;
 
 /// Local sample points, total volume and slab height from the authored component and the
 /// collider shape.
 fn sample_layout(
     component: &BuoyancyComponent,
-    body: &PhysicsBody3D,
+    collider: Collider,
 ) -> std::result::Result<(Vec<Vec3>, f32, f32), String> {
-    let pi = std::f32::consts::PI;
-    let bounds = match body.shape {
-        Shape::Box => Some((
-            Vec3::from(body.half_extents),
-            8.0 * body.half_extents.iter().product::<f32>(),
-        )),
-        Shape::Ball => Some((
-            Vec3::splat(body.radius),
-            4.0 / 3.0 * pi * body.radius.powi(3),
-        )),
-        Shape::Capsule => Some((
-            Vec3::new(body.radius, body.half_height + body.radius, body.radius),
-            pi * body.radius.powi(2) * 2.0 * body.half_height
-                + 4.0 / 3.0 * pi * body.radius.powi(3),
-        )),
-        Shape::Cylinder => Some((
-            Vec3::new(body.radius, body.half_height, body.radius),
-            pi * body.radius.powi(2) * 2.0 * body.half_height,
-        )),
-        _ => None,
-    };
+    let bounds = collider.bounds();
     let volume = if component.volume > 0.0 {
         component.volume
     } else {
@@ -77,13 +58,7 @@ struct Floated {
     impulse: BuoyancyImpulse,
 }
 
-pub(super) fn apply_buoyancy(world: &mut World, dt: f32) -> Result<()> {
-    let mut bodies: Vec<(String, Entity)> = crate::walk::with::<BuoyancyComponent>(world)
-        .filter(|e| e.contains::<BuoyancyComponent>())
-        .map(|e| (authored_id(world, e.id()), e.id()))
-        .collect();
-    bodies.sort();
-    bodies.truncate(MAX_BUOYANT_BODIES);
+pub(super) fn apply_buoyancy(world: &mut World, bodies: &[Candidate], dt: f32) -> Result<()> {
     let mut statuses = BTreeMap::new();
     let mut impulses = Vec::new();
     let mut positions = BTreeMap::new();
@@ -93,9 +68,10 @@ pub(super) fn apply_buoyancy(world: &mut World, dt: f32) -> Result<()> {
         let gravity = physics::physics_worlds(world_ref)
             .map(|(_, three)| Vec3::from(three.gravity()))
             .unwrap_or(Vec3::new(0.0, -GRAVITY, 0.0));
-        for (_, entity) in bodies {
+        for candidate in bodies {
+            let entity = candidate.entity;
             let mut status = BuoyancyStatus::default();
-            match float_body(world_ref, entity, previous.get(&entity), gravity, dt) {
+            match float_body(world_ref, candidate, previous.get(&entity), gravity, dt) {
                 Ok(Floated {
                     position,
                     points,
@@ -140,35 +116,25 @@ pub(super) fn apply_buoyancy(world: &mut World, dt: f32) -> Result<()> {
 #[allow(clippy::expect_used)] // Invariant: callers pass entities listed with `engine.Buoyancy`.
 fn float_body(
     world: &World,
-    entity: Entity,
+    candidate: &Candidate,
     previous: Option<&Vec3>,
     gravity: Vec3,
     dt: f32,
 ) -> std::result::Result<Floated, String> {
-    let component = world
-        .get::<BuoyancyComponent>(entity)
-        .cloned()
-        .expect("filtered");
-    let Some(collider) = world.get::<PhysicsBody3D>(entity) else {
-        return Err("engine.Buoyancy needs an engine.PhysicsBody3D".into());
-    };
-    if collider.motion != Motion::Dynamic {
-        return Err("only dynamic bodies float".into());
-    }
-    let (local, volume, height) = sample_layout(&component, collider)?;
-    let Ok(state) = physics::body_state(world, entity) else {
-        return Err("the physics body is not synced yet".into());
-    };
+    let entity = candidate.entity;
+    let component = world.get::<BuoyancyComponent>(entity).expect("filtered");
+    let physical = candidate.physical?;
+    let (local, volume, height) = sample_layout(component, physical.collider)?;
+    let state = physical.state;
     let mass = physics::physics_worlds(world)
         .ok()
         .and_then(|(_, three)| three.mass(physics::body_id(entity)))
         .unwrap_or(0.0);
-    let rotation: Quat = state.rotation;
     let share = volume / local.len() as f32;
     let points: Vec<BuoyancyPoint> = local
         .iter()
         .map(|p| BuoyancyPoint {
-            position: state.position + rotation * *p,
+            position: state.position + state.rotation * *p,
             volume: share,
             height,
         })
@@ -194,7 +160,7 @@ fn float_body(
     };
     let only = (!component.water.is_empty()).then_some(component.water.as_str());
     let impulse = buoyancy_impulse(&points, &motion, &params, dt, |p| {
-        let q = water_at_filtered(world, p, only)?;
+        let q = query_water(world, p, only, Some(&candidate.id))?;
         let density = world
             .get::<WaterBodyComponent>(q.entity)
             .map_or(1.0, |w| w.density);

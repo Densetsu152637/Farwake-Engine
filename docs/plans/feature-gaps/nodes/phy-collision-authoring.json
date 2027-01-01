@@ -1,52 +1,51 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show the geo-mesh-geometry generator also producing welded and cleaned (degenerate and duplicate triangles removed) trimesh and convex hull colliders, with decomposition deterministic and within stated vertex and part limits?",
       "done": false,
-      "origin": "phy-collision-authoring"
+      "origin": "phy-collision-authoring",
+      "text": "Does a test show the geo-mesh-geometry generator also producing welded and cleaned (degenerate and duplicate triangles removed) trimesh and convex hull colliders, with decomposition deterministic and within stated vertex and part limits?"
     },
     {
-      "text": "Does a test show the same cooking run both at import and through a runtime call, giving equal colliders for equal input?",
       "done": false,
-      "origin": "phy-collision-authoring"
+      "origin": "phy-collision-authoring",
+      "text": "Does a test show the same cooking run both at import and through a runtime call, giving equal colliders for equal input?"
     },
     {
-      "text": "Does a test show degenerate, non-finite and oversize input each rejected with a typed error and no collider produced?",
       "done": false,
-      "origin": "phy-collision-authoring"
+      "origin": "phy-collision-authoring",
+      "text": "Does a test show degenerate, non-finite and oversize input each rejected with a typed error and no collider produced?"
     },
     {
-      "text": "Do editor tests show viewport handles resizing and moving box, ball, capsule and compound parts in 2D and 3D, and 3D cylinders, as undoable document commands?",
       "done": false,
-      "origin": "phy-collision-authoring"
+      "origin": "phy-collision-authoring",
+      "text": "Do editor tests show viewport handles resizing and moving box, ball, capsule and compound parts in 2D and 3D, and 3D cylinders, as undoable document commands?"
     },
     {
-      "text": "Do editor tests show adding and removing colliders and compound parts in 2D and 3D as undoable document commands?",
       "done": false,
-      "origin": "phy-collision-authoring"
+      "origin": "phy-collision-authoring",
+      "text": "Do editor tests show adding and removing colliders and compound parts in 2D and 3D as undoable document commands?"
     },
     {
-      "text": "Does an editor test show true hull and mesh outlines, sleep states, and queries and contacts from the editor preview Runtime stepped in process, drawn in the scene viewport?",
       "done": false,
-      "origin": "phy-collision-authoring"
+      "origin": "phy-collision-authoring",
+      "text": "Does an editor test show true hull and mesh outlines, sleep states, and queries and contacts from the editor preview Runtime stepped in process, drawn in the scene viewport?"
     },
     {
-      "text": "Does an editor test show each overlay category (colliders, contacts, sleep states, queries) filtered by its own toggle, all off by default?",
       "done": false,
-      "origin": "phy-collision-authoring"
+      "origin": "phy-collision-authoring",
+      "text": "Does an editor test show each overlay category (colliders, contacts, sleep states, queries) filtered by its own toggle, all off by default?"
     },
     {
-      "text": "Do existing scene tests show inline-shape scenes loading and simulating unchanged?",
       "done": false,
-      "origin": "phy-collision-authoring"
+      "origin": "phy-collision-authoring",
+      "text": "Do existing scene tests show inline-shape scenes loading and simulating unchanged?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
     "edt-shell-registries",
-    "geo-mesh-geometry",
-    "phy-body-properties"
+    "geo-mesh-geometry"
   ],
   "forest": "F-phy-collision-authoring",
   "group": "phy",
@@ -79,5 +78,5 @@
   "size": "large",
   "status": "pending",
   "title": "Cook collision from model meshes and add viewport collider handles and physics overlays",
-  "tree": "phy-collision-authoring"
+  "tree": "geo-mesh-geometry"
 }

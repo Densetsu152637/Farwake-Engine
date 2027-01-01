@@ -36,9 +36,18 @@ impl Lobby {
     pub(super) fn rotate_join_code(&mut self, id: SessionId) -> Option<String> {
         self.sessions.get(&id)?.code?;
         let fresh = self.random_code().ok();
+        let now_ms = self.now_ms;
         let session = self.sessions.get_mut(&id)?;
         session.code = fresh;
+        session.code_issued_ms = now_ms;
         session.code_text()
+    }
+
+    /// Whether the session's join code has outlived `join_code_ttl_ms`.
+    pub(super) fn code_expired(&self, id: SessionId) -> bool {
+        self.sessions.get(&id).is_some_and(|s| {
+            self.now_ms.saturating_sub(s.code_issued_ms) >= self.limits.join_code_ttl_ms
+        })
     }
 
     /// Resolves a join code without an early exit: every private session's code is compared in

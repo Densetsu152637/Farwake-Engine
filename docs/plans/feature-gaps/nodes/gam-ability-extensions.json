@@ -44,7 +44,7 @@
     "net-ability-replication",
     "vfx-effect-instances"
   ],
-  "forest": "F-gam-ability-extensions",
+  "forest": "F-gam-interaction-damage",
   "group": "gam",
   "id": "gam-ability-extensions",
   "issues": [],

@@ -1,39 +1,39 @@
 {
   "acceptance": [
     {
-      "text": "Can a text script and a visual script play, stop, fade, crossfade and set gain and pitch of a sound through built-in engine.audio functions (engine-project tests)?",
       "done": false,
-      "origin": "aud-gameplay-sounds"
+      "origin": "aud-gameplay-sounds",
+      "text": "Can a text script and a visual script play, stop, fade, crossfade and set gain and pitch of a sound through built-in engine.audio functions (engine-project tests)?"
     },
     {
-      "text": "Does a named engine-project test show an authored table mapping an animation event name to a sound without native game code?",
       "done": false,
-      "origin": "aud-gameplay-sounds"
+      "origin": "aud-gameplay-sounds",
+      "text": "Does a named engine-project test show an authored table mapping an animation event name to a sound without native game code?"
     },
     {
-      "text": "Does a test show an animation footstep event playing the sound of the surface under the foot, differing on two surfaces and using the default entry on an unlisted one?",
       "done": false,
-      "origin": "aud-gameplay-sounds"
+      "origin": "aud-gameplay-sounds",
+      "text": "Does a test show an animation footstep event playing the sound of the surface under the foot, differing on two surfaces and using the default entry on an unlisted one?"
     },
     {
-      "text": "Does a test show a contact between colliders with surface types playing the table's sound at the contact point, scaled by impact speed, with a default entry and rate limit?",
       "done": false,
-      "origin": "aud-gameplay-sounds"
+      "origin": "aud-gameplay-sounds",
+      "text": "Does a test show a contact between colliders with surface types playing the table's sound at the contact point, scaled by impact speed, with a default entry and rate limit?"
     },
     {
-      "text": "Does a test show every engine.audio function refused with a typed error, with no sound changed, for a script without the audio capability?",
       "done": false,
-      "origin": "aud-gameplay-sounds"
+      "origin": "aud-gameplay-sounds",
+      "text": "Does a test show every engine.audio function refused with a typed error, with no sound changed, for a script without the audio capability?"
     },
     {
-      "text": "Does a test show a host without audio, and a project with no sound table, behaving as before?",
       "done": false,
-      "origin": "aud-gameplay-sounds"
+      "origin": "aud-gameplay-sounds",
+      "text": "Does a test show a host without audio, and a project with no sound table, behaving as before?"
     },
     {
-      "text": "Do tests show unknown sounds, non-finite or out-of-range gain, pitch and fade values, calls over a stated per-tick limit and an oversized sound table rejected with a typed error?",
       "done": false,
-      "origin": "aud-gameplay-sounds"
+      "origin": "aud-gameplay-sounds",
+      "text": "Do tests show unknown sounds, non-finite or out-of-range gain, pitch and fade values, calls over a stated per-tick limit and an oversized sound table rejected with a typed error?"
     }
   ],
   "aliases": [],

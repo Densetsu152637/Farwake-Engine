@@ -35,9 +35,11 @@
   "blockedReason": "",
   "depends": [
     "fnd-components-split",
-    "fnd-scene3d-split"
+    "fnd-scene3d-split",
+    "prf-foliage-shadows",
+    "prf-shadow-batches"
   ],
-  "forest": "F-lit-planar-translucent-reflections",
+  "forest": "F-lit-shadow-budget",
   "group": "lit",
   "id": "lit-shadow-budget",
   "issues": [],

@@ -29,7 +29,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-aud-reverb-zones",
+  "forest": "F-aud-playback-control",
   "group": "aud",
   "id": "aud-reverb-zones",
   "issues": [],
@@ -52,5 +52,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add attenuation curves and designer-placed reverb zones",
-  "tree": "aud-reverb-zones"
+  "tree": "aud-mix-tree"
 }

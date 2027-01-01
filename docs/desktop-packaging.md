@@ -58,6 +58,12 @@ my-package/
 
 With an archive format the same tree sits inside the archive's top-level folder.
 
+- **Custom manifests.** Packaging scans the staged source before creating the
+  `project.json` launch alias. Keep that name free of referenced game content.
+  If the alias would replace a startup scene or declared asset, or the final
+  launch project fails validation, packaging returns `package.manifest.conflict`
+  and publishes nothing. A case-only spelling of the same manifest is normalized
+  to lowercase in staging. The source directory stays unchanged.
 - **Runtime layout lookup.** Started with no project argument (or with only
   options), the runtime loads `game/project.json` beside its executable, then,
   when the executable is `<X>.app/Contents/MacOS/<exe>`, `../Resources/game/project.json`

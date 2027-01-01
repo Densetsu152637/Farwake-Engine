@@ -15,7 +15,13 @@ pub fn mapped(error: engine_terrain::Error) -> Error {
 pub fn load_terrain(project: &Project, id: &str) -> Result<Heightfield> {
     let asset = project.require_asset(id, "terrain")?;
     let path = crate::confined_file(&project.root, &asset.path)?;
-    let bytes = crate::schema::read_bounded(&path, engine_terrain::asset::MAX_FILE_BYTES as u64)?;
-    engine_terrain::asset::decode(&bytes)
-        .map_err(|e| Error::new(e.code, format!("terrain asset {id}: {}", e.message)))
+    engine_core::EngineApp::timed_load(
+        "terrain",
+        &path,
+        || crate::schema::read_bounded(&path, engine_terrain::asset::MAX_FILE_BYTES as u64),
+        |bytes| {
+            engine_terrain::asset::decode(&bytes)
+                .map_err(|e| Error::new(e.code, format!("terrain asset {id}: {}", e.message)))
+        },
+    )
 }

@@ -33,6 +33,7 @@ mod host;
 mod material2d;
 mod particles;
 mod paths;
+pub(crate) mod perf_markers;
 mod post;
 mod post_effects;
 #[cfg(feature = "dlss")]
@@ -212,6 +213,8 @@ pub struct GpuRenderer {
     /// A frame is rendering into the HDR display-linear image.
     hdr_frame: bool,
     hdr_status: HdrStatus,
+    /// The GPU time of each frame for a capture.
+    capture_timer: perf_markers::CaptureTimer,
 }
 
 /// HDR generation needs writable FP16 storage in addition to render targets.
@@ -273,6 +276,7 @@ impl GpuRenderer {
             hdr: None,
             hdr_frame: false,
             hdr_status: HdrStatus::default(),
+            capture_timer: Default::default(),
         })
     }
 

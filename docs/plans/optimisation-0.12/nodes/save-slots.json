@@ -1,17 +1,17 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "save-slots",
       "text": "Remove primary and recovery copies under the slot lock. Handle missing slots, invalid paths, concurrent access and interruption."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "save-slots",
       "text": "Prove a completed deletion cannot resurrect the slot or affect another slot. Test simulated write failures and document recovery."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "save-slots",
       "text": "Define a durable deletion commit point. Inject interruptions after every durable step and reopen. Before commit the old slot must be intact, after commit it must stay deleted. Neighbouring slots are unchanged."
     }
@@ -23,17 +23,19 @@
   "id": "save-slots",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #218 into train/v0.12.0 at a5140337. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #218 into train/v0.12.0 at a5140337. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) engine-project-core/src/persistence/deletion/tests.rs missing_primary_or_backup_and_repeated_deletion_are_safe, concurrent_access_and_invalid_paths_leave_files_untouched, interruption_after_each_durable_step_cannot_restore_a_deleted_slot. 2) Same file interruption_after_each_durable_step_cannot_restore_a_deleted_slot, failed_publication_preserves_both_generations_and_neighbours; recovery in docs/optimisation/save-slots.md. 3) Same two tests reopen after every durable step; commit point is the .json.deleting marker (docs/optimisation/save-slots.md).",
   "paths": [
     "crates/engine-project-core/src/persistence"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#218"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "minor-set",
-  "status": "in review",
+  "status": "done",
   "title": "Delete local save slots safely with recovery copies"
 }

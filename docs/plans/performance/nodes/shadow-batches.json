@@ -12,7 +12,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node prf-shadow-batches, and built there.",
   "depends": [
     "shader-cache"
   ],
@@ -30,7 +30,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "blocked",
   "title": "Keep shadow casters batched across detail levels",
   "tree": "shadow-batches"
 }

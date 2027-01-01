@@ -16,6 +16,13 @@ pub struct AnimationPlayer {
     pub speed: f32,
     /// Authored ids of the entities the clip animates.
     pub bindings: Vec<String>,
+    /// Seconds a change of clip, looping or speed blends from the displayed pose.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub crossfade: f32,
+}
+#[allow(clippy::trivially_copy_pass_by_ref)] // Serde calls it with a reference.
+fn is_zero(value: &f32) -> bool {
+    *value == 0.
 }
 /// Mesh-local deformation binding. Node indices refer to the retained model document.
 #[derive(Component, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -37,6 +44,7 @@ impl Default for AnimationPlayer {
             looping: true,
             speed: 1.,
             bindings: vec![],
+            crossfade: 0.,
         }
     }
 }
@@ -58,6 +66,30 @@ pub struct NavigationAgent {
     pub query: engine_navigation::QuerySettings,
     /// Increment from a native callback to request a new route from the current pose.
     pub repath: u64,
+    /// Areas this agent walks, avoids and prices differently from the baked definitions.
+    #[serde(skip_serializing_if = "is_default_filter")]
+    pub filter: engine_navigation::NavFilter,
+    /// Largest speed gain in units per second squared; unlimited when absent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub acceleration: Option<f32>,
+    /// Largest speed loss in units per second squared; the agent brakes ahead of its stop.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub deceleration: Option<f32>,
+    /// Largest heading change in degrees per second; the agent turns in place until aligned.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub turn_rate: Option<f32>,
+    /// Path length short of the goal at which the agent stops.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stopping_distance: Option<f32>,
+    /// Steer around other avoiding navigation agents on the same navmesh.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub avoidance: bool,
+    /// Avoidance radius (0.4 when absent).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub radius: Option<f32>,
+}
+fn is_default_filter(filter: &engine_navigation::NavFilter) -> bool {
+    *filter == engine_navigation::NavFilter::default()
 }
 impl Default for NavigationAgent {
     fn default() -> Self {
@@ -68,6 +100,13 @@ impl Default for NavigationAgent {
             target: None,
             query: Default::default(),
             repath: 0,
+            filter: Default::default(),
+            acceleration: None,
+            deceleration: None,
+            turn_rate: None,
+            stopping_distance: None,
+            avoidance: false,
+            radius: None,
         }
     }
 }
@@ -158,6 +197,9 @@ pub struct NavigationObstacle {
     pub half_height: f32,
     /// Whether the obstacle carves.
     pub enabled: bool,
+    /// Multiply the path cost of the covered floor by this (`1..=1000`) instead of carving it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cost: Option<f32>,
 }
 impl Default for NavigationObstacle {
     fn default() -> Self {
@@ -168,6 +210,7 @@ impl Default for NavigationObstacle {
             radius: 0.5,
             half_height: 1.,
             enabled: true,
+            cost: None,
         }
     }
 }
@@ -245,6 +288,9 @@ pub struct AnimationGraphPlayer {
     pub bindings: Vec<String>,
     /// Values of the graph parameters.
     pub parameters: BTreeMap<String, Value>,
+    /// Replacement animation assets by the clip ID the graph names, for this player only.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub clips: BTreeMap<String, String>,
 }
 /// `engine.MorphWeights`: authored morph target weights of one primitive.
 #[derive(Component, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

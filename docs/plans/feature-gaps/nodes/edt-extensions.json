@@ -43,7 +43,7 @@
     "edt-shell-registries",
     "fnd-script-builtins"
   ],
-  "forest": "F-edt-extensions",
+  "forest": "F-edt-inspector",
   "group": "edt",
   "id": "edt-extensions",
   "issues": [],

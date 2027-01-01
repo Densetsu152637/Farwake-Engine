@@ -155,6 +155,11 @@ pub trait MessageEndpoint {
     fn poll(&mut self, budget: PollBudget) -> Result<Vec<LinkEvent>>;
     /// Telemetry for an admitted peer; `None` otherwise.
     fn stats(&self, peer: PeerId) -> Option<LinkStats>;
+    /// Network address of an admitted peer, where the transport knows it. Used for per-address
+    /// limits; wrappers forward it.
+    fn peer_address(&self, _peer: PeerId) -> Option<std::net::SocketAddr> {
+        None
+    }
     /// Closes the peer (a client's only peer is `SERVER_PEER`). Returns whether it existed.
     fn disconnect(&mut self, peer: PeerId) -> bool;
 }

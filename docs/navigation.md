@@ -11,14 +11,28 @@ Run the obstacle-detour example with
 
 ## Bake contract
 
-Coordinates are Y-up. Triangle winding does not matter. The bake clips triangles
-against a bounded XZ raster, groups coplanar fragments into layers, rejects
-positive-area duplicate/overlapping floor triangles, and retains only completely
-covered cells. Coverage uses double-precision clipping and polygon subtraction,
-not an accepted percentage of missing area: any unresolved positive-area
-remainder blocks the cell. Subtraction uses original triangle boundaries to
-avoid creating cracks from repeatedly clipped shared edges. Each retained cell
-becomes a convex quad on its source plane.
+Coordinates are Y-up. By default, triangle floors accept either winding.
+With `downward_faces_block_only: true`, the bake uses triangles with a downward
+normal to limit headroom and only considers upward faces for floors.
+This mode uses the vertex height directly on flat surfaces. Authored documents
+that omit the setting retain the original plane calculation. At exactly the
+agent's height, rounding in that calculation can still close a passage.
+
+The bake clips triangles against a bounded XZ raster, groups coplanar fragments
+into layers, rejects positive-area duplicate/overlapping floor triangles by default,
+and retains only completely covered cells. Coverage uses double-precision
+clipping and polygon subtraction. Any unresolved positive-area remainder
+blocks the cell.
+
+Authored documents using only the original bake options repeat each cut at a
+shared triangle edge. Rounding can leave a thin gap there. Repeating the cut
+preserves the cells and routes of existing bakes, including those gaps.
+Scene bakes and documents that enable `solid_walls` or `downward_faces_block_only`,
+provide `links`, or supply nonempty `areas`, `area_volumes` or `exclude_volumes`
+reuse the original edge to avoid that repeat cut. Enabling one of these
+options can restore cells along a shared edge and change a route.
+
+Each retained cell becomes a convex quad on its source plane.
 Quads connect only through shared cell edges whose endpoint height differences
 fit `max_step`. Disconnected floors never acquire arbitrary waypoint links.
 
@@ -34,15 +48,14 @@ endpoint spans. Radius clearance uses conservative square erosion, rounded
 requested horizontal radius against missing/blocked cells, but can reject a
 passage that would fit an exact circular agent. Choose resolution accordingly.
 
-This is a layered, explicit-surface baker, not arbitrary-scene voxelization or
-Recast equivalence. Supply wall/solid geometry as obstacle boxes. Vertical input
-triangles have no floor footprint and do not become walls. Triangles meeting at
+This is a layered, explicit-surface baker (see Baking from a scene), not voxelization or
+Recast equivalence. Supply wall/solid geometry as obstacle boxes or enable
+`solid_walls` for steep and vertical triangles. Triangles meeting at
 different slopes inside a cell can leave a conservative hole; align surface
 changes/steps with the raster or use smaller cells. Coplanarity/overlap tests
 use small floating-point tolerances; coverage never deliberately fills an
 unresolved hole. Numerical ambiguity can conservatively reject usable cells.
-Off-mesh jumps, swimming, dynamic carving, local crowd avoidance and automatic
-physics obstacle extraction are not supplied.
+Swimming is not supplied.
 
 Limits are 65,536 vertices, 32,768 triangles, 4,096 obstacles, 65,536 occupied
 XZ cells/polygons, eight layers and 128 clipped fragments per cell (262,144
@@ -73,6 +86,35 @@ possible corridor. The query defaults are `max_distance: 2`,
 `max_points` bounds intermediate portal crossings as well as returned points;
 use a larger limit for long corridors. Funnel restarts have a four-million
 operation ceiling. Queries do not return partial paths on exhaustion.
+
+## Areas, filters and partial paths
+
+`BakeSettings.areas` defines up to 32 area types as `{"id":1,"cost":4,"blocked":false}`:
+`cost` (`0.01..=1000`) multiplies the cost of entering a polygon of the area and
+`blocked` areas are walked only by queries that include them. `area_volumes` (at most
+4,096 boxes, `{"area":1,"min":[..],"max":[..]}`) give the floors they touch an area;
+later volumes win and uncovered floors are area 0.
+Invalid costs, duplicate ids and undefined ids are `Error::Invalid`;
+too many definitions are `Error::LimitExceeded`.
+
+A `NavFilter` (`include`, `exclude`, `costs`; at most 32 entries each) adjusts one query.
+`NavMesh::find_route_filtered(start, goal, query, overlay, filter, partial)` returns a
+`FilteredRoute`. With `partial`, an unreachable goal yields the route to the reachable
+point closest to it and `partial: true`; an exhausted query budget stays
+`BudgetExceeded`. An overlay belongs to a single bake and its clones. Passing an
+overlay from another bake to a route query returns `Error::Invalid`, even when the
+polygon counts match. The A* heuristic uses the same thousandth-unit rounding as
+polygon hops.
+
+Spatial queries, each under a filter (dynamic overlay obstacles are not consulted):
+
+| Call | Result |
+| --- | --- |
+| `project` | closest walkable point within `max_distance` |
+| `raycast` | where a straight XZ walk first leaves the surface, with edge normal |
+| `random_reachable_point` | seeded connected point within the original XZ radius, or `None` if the disk misses the surface |
+| `distance_to_edge` | closest border of the connected surface |
+| `polygon_corners`, `polygon_area` | baked quads for debug drawing and sampling |
 
 ## Project assets and runtime callbacks
 
@@ -118,7 +160,9 @@ Failed routes stop movement and emit `navigation.failed` with `target` and
 Invalid assets/configuration fail the simulation boundary rather than becoming
 successful routes. Incrementing `repath` retries a failed route.
 
-Navigation meshes, `target` and `waypoints` are **absolute** world coordinates; they equal
+Navigation meshes, `target`, `waypoints` and link endpoints use **absolute** world
+coordinates. The service converts obstacle and link entity transforms to that
+frame on every sync. Absolute positions equal
 local `Transform` coordinates while `WorldOrigin.offset` is zero, so worlds that never rebase
 are unaffected. With [large-world coordinates](world-coordinates.md) the runtime queries the
 mesh at `offset + local`, keeps each follower's path in the local frame of the origin that
@@ -128,28 +172,116 @@ also carries `absolute` (f64). The mesh itself is f32, so a navigation mesh far 
 absolute origin (beyond about 100 km) has the f32 resolution of its coordinates.
 
 Runtime limits are 1,024 followers, 16 cached meshes, 262,144 cached polygons,
-and one million reserved nearest-scan/search operations per sync; exhaustion
-emits a route budget failure. Meshes stay immutable/cached for the scene;
-rebake changed geometry and reset/reload the scene to use it. Native transform
+and one million reserved nearest-scan/search operations per sync. Up to four
+query-only meshes can occupy spare cache space. They yield to active components
+when either cache limit would be exceeded. Failed queries never reserve a slot.
+Environment queries snapshot the overlay and area filter on submission and release
+the mesh when the job completes or fails. Meshes are immutable while cached.
+Rebake changed geometry and reset/reload the scene to use it. Native transform
 writes must respect navigation pose ownership or request a repath. Existing
 kinematic-only physics sharing and parent-transform conversion still apply.
+
+Crowd agents also take absolute targets. A target inside the clearance rim can
+project to the nearest walkable point. For example, a floor ending at x = 15
+with 0.5 m cells and a 0.3 m bake radius ends at x = 14.5 after erosion.
+A request for x = 14.75 stays unchanged in `navigation.repathed`, but the
+agent steers toward x = 14.5. The crowd's `navigation.arrived.position`
+reports its actual local position. Add the current origin to compare it
+with the absolute route endpoint.
 
 Crowd steering, runtime obstacle carving, off-mesh links and formations are documented in
 [Crowds, carving and off-mesh links](ai-crowds.md).
 
+## Baking from a scene
+
+`simulation::navigation_from_scene(project, settings, obstacles)` (MCP: `navigation_bake`
+with `scene: true`) collects the startup scene's static geometry with parent transforms:
+the colliders of `fixed` `engine.PhysicsBody3D`s (all shapes, compound parts and
+heightfield holes included, sensors ignored) and the meshes of `MeshRenderer`s on entities
+without a body. Entities that move or steer are left out, together with their children. It sets `solid_walls`, so steep
+and vertical triangles block the floor where they rise more than `max_step` above it, and
+overlapping floors are merged. More geometry than the bake input limits (or a convex hull
+of more than 64 points) is `navigation.capacity`; no partial document is returned.
+
+Scene bakes set `downward_faces_block_only` and store solid faces wound outwards,
+including the undersides of convex compound parts. A slab with 1.5 m of clearance
+blocks a 1.8 m agent below it while its top can still be walkable. Re-bake existing
+scenes to include those underside triangles. Mesh, trimesh and heightfield floors
+accept either source winding. Round colliders are 12-sided approximations.
+The floor deep inside a solid taller than `agent_height` can remain as a closed-off island.
+
+`area_volumes` change the area type and `exclude_volumes` remove the floors they touch.
+Both require positive XZ overlap with the cell. On a slope, only the floor heights
+inside that overlap count toward contact. A box above the low end of a ramp can
+leave the cell unchanged even if the ramp reaches the same height farther uphill.
+
+`links` (`{"max_jump_distance":2,"max_drop_height":3,"cost":2}`; absent disables) generates
+two-way jump links across gaps and one-way drop links down ledges from the open edges of
+the mesh, at most 1,024, about 1 m apart. Every `NavOverlay` routes over them, so
+`move_to`, crowd agents and environment queries use them; `find_path` does not.
+`NavMesh::generated_links` lists them. Links are not checked for headroom along the jump
+arc, and followers cross them in a straight line. `set_link` rejects IDs at or
+above `GENERATED_LINK_BASE` to protect the baked links. Heightfield holes must
+name valid cells in the grid or the bake fails.
+
+## One navigation service
+
+`engine.NavigationAgent` followers (behaviour and state tree `move_to`, smart object
+walking), crowd agents and environment queries share one `NavigationService` per scene:
+the baked mesh plus one overlay of carved and cost-raising obstacles and off-mesh links
+(`navigation_map(world, mesh_id)`). Obstacle and link changes are applied incrementally,
+without rebaking, and routed followers replan from where they are (not while on a link).
+A successful replan emits `navigation.repathed` with `reason: "invalidated"`.
+A blocked replan emits `navigation.failed` with `reason: "blocked"`. New routes
+that exceed the sync budget and searches exceeding an agent's own limits fail
+with `reason: "budget_exceeded"`. An invalidated route awaiting shared planning
+time stops and retries on a later sync. The longest waiting replans across all
+meshes go first after new and edited targets. Mesh revisions only signal changes.
+Followers emit `navigation.link_entered` and `navigation.link_exited` only for
+endpoints reached before or at the stopping point.
+
+`engine.NavigationObstacle` with `cost` (`1..=1000`) multiplies the path cost of the
+floor it covers instead of carving it. Optional `engine.NavigationAgent` fields:
+
+| Field | Meaning |
+| --- | --- |
+| `filter` | `NavFilter` for this agent's routes and environment queries |
+| `acceleration`, `deceleration` | speed change limits (units/s²) with braking to the driver's arrival radius and any required in-place turn |
+| `turn_rate` | degrees per second; the agent turns in place until aligned |
+| `stopping_distance` | distance cut from the end of the planned route, measured on XZ for controllers |
+| `avoidance`, `radius` | ORCA avoidance among avoiding navigation agents of one mesh |
+
+With none of them set, movement is as before. With `avoidance`, ORCA chooses the
+direction, so `turn_rate` does not apply; crowd agents and navigation agents do not
+avoid each other. An agent with a `CharacterController3D` writes `desired_velocity`
+instead of the `Transform`; it walks across links but does not jump, and ignores
+`avoidance`. Authored `waypoints` and 2D controllers still cannot share the entity.
+
 ## MCP authoring
 
-With write access, `navigation_bake` accepts `meshes` (asset IDs), `output`
+With write access, `navigation_bake` accepts `meshes` (asset IDs) or `scene: true`, `output`
 (new project-relative JSON file in an existing directory), optional `settings`
-and `obstacles`. It validates/bakes before publishing the file and never
+and `obstacles` (`settings` may hold `areas` and `area_volumes`). It validates/bakes before publishing the file and never
 overwrites an existing path. It returns polygon count, content hash and a
 manifest asset entry with a placeholder ID. Add that entry to `project.json`
 using normal revision/hash-aware `file_write`, choosing a unique asset ID.
 The manifest is not silently changed by baking. Source data is copied into the
 document; rebake after source edits.
 
-Read-only `navigation_query` accepts `path`, `start`, `goal`, and optional `query`.
-It can query the generated file before manifest registration. Both tools use
+Read-only `navigation_query` accepts `path`, `start`, `goal` and optional `query`
+limits, `filter` (a `NavFilter`) and `partial`. Set `partial` to true to request a
+route to the closest reachable point if the goal is unreachable. Such a route
+still has `status` set to `reached`. The returned `partial` flag indicates whether
+the route stops short.
+
+Each jump or drop appears in the `links` array in path order. Use the zero-based
+`entry_index` and `exit_index` to identify the consecutive `points` that require
+off-mesh traversal. The `link` field is the native link ID. A true `forward`
+means traversal from the link's start to its end. Jumps can run in either
+direction and drops run downhill only. A route with no crossings, an unreachable
+result or a budget limit returns an empty `links` array.
+
+`navigation_query` can read the generated file before manifest registration. Both tools use
 the shared project/navigation APIs, reject traversal/protected paths and do not
 compile or execute game code. Asset discovery accepts navigation kinds and
 reports settings, polygon counts and NavigationAgent uses.

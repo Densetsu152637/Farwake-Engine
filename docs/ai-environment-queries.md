@@ -52,6 +52,13 @@ query), `"target"` (the position given to the query), `{"key": "name"}` (a `vec3
 querier's tree blackboard) or a literal `[x, y, z]`. References are resolved once at the
 start. At most 512 items are generated.
 
+Position literals, targets, position keys and query results use absolute world
+coordinates, in the same frame as navigation goals. The host converts entity
+transforms and smart object slots to that frame. Perceived actors keep their
+last observed world position across an origin shift, including before the next
+perception update. Sight tests convert the start
+of each ray to the current local physics frame, including across query slices.
+
 ### Tests
 
 Tests run in the order written and an item rejected by one skips the rest, so put cheap
@@ -79,11 +86,27 @@ test's `weight`, and summed; the item's score is that sum divided by the total w
 generated item**, so results are deterministic. `select.top_n` (1-16) results are returned,
 `select.min_score` drops weak ones.
 
-`project_to_navmesh` snaps generated points onto the navmesh within `snap_distance` (default
-2) with `NavMesh::nearest`; points that cannot be snapped are rejected. Path and
-reachability tests, and projection, use the template's `navmesh` asset, else the querier's
-`engine.NavigationAgent` navmesh, else its tree agent's `navmesh`; a query that needs one
-and finds none fails with `env_query.navmesh.missing`.
+Projection and path tests use the template's `navmesh` if set. Otherwise they use the
+querier's `engine.NavigationAgent` mesh, then an enabled behavior tree's mesh, then
+an enabled state tree's mesh. A query that needs a mesh and finds none fails with
+`env_query.navmesh.missing`.
+
+`project_to_navmesh` first snaps generated points onto the baked mesh within the
+template's `snap_distance` (default 2 metres). Points outside that range are rejected.
+Both projection and path tests respect the querier's area filter.
+
+`reachable` and `path_length` then check a route through the current navigation overlay.
+On the agent's movement mesh, both route endpoints must be within the agent's
+`query.max_distance` of walkable ground, just as for `move_to`. Before the agent has
+a mesh, an explicit template matching either enabled tree's mesh inherits this limit.
+If an obstacle moves over a goal and the nearest open ground is beyond that distance,
+the goal becomes unreachable. Queries without a navigation agent or on an unrelated
+mesh use the default 2 metres. Path search budgets keep their defaults.
+
+The query snapshots the mesh, overlay, filter and path snap distance at submission.
+Later changes apply to the next query. A path query that inherits an invalid distance
+fails with `env_query.start`, even for an inverted `reachable` test. Projection alone
+uses only the template's `snap_distance`.
 
 ### Running
 
@@ -190,7 +213,7 @@ A built-in native task for trees:
 | `arrive_distance` | How close the user must get before occupying (default 1). |
 | `walk` | Drive the entity's `engine.NavigationAgent` to the slot (the agent names a navmesh, or give `navmesh`). Without it, walk there first (for example with `move_to`). |
 | `behavior_key` | `string` key that receives the slot's behaviour id. |
-| `position_key` | `vec3` key that receives the slot position. |
+| `position_key` | `vec3` key that receives the slot's absolute position, also used as the navigation goal. |
 
 It claims the nearest free matching slot (failure when none), occupies it on arrival,
 releases it after `duration` (success), and releases it as `aborted` when the state or

@@ -2,7 +2,9 @@
 //! underwater pipelines, the shadow-view index buffer, the sampler, the placeholder textures
 //! and the fog uniform.
 use super::upload::{texture, upload};
-use super::{FogUniform, Prepared, UNDERWATER_SHADER, WATER_SHADER};
+use super::{
+    EFFECTS_SHADER, EffectsUniform, FogUniform, Prepared, UNDERWATER_SHADER, WATER_SHADER,
+};
 use engine_core::Result;
 use engine_render_pipeline::{
     DEPTH_FORMAT, ENGINE_VERTEX_LAYOUT, FeatureSetup, HDR_FORMAT, MAX_SHADOWS,
@@ -61,6 +63,9 @@ fn layouts(device: &wgpu::Device) -> (wgpu::BindGroupLayout, wgpu::BindGroupLayo
                 wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
                 fragment,
             ),
+            entry(7, uniform(), both),
+            entry(8, float_texture(false), both),
+            entry(9, float_texture(true), fragment),
         ],
     });
     let fog_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -69,6 +74,7 @@ fn layouts(device: &wgpu::Device) -> (wgpu::BindGroupLayout, wgpu::BindGroupLayo
             entry(0, uniform(), fragment),
             entry(1, float_texture(false), fragment),
             entry(2, depth_texture(), fragment),
+            entry(3, uniform(), fragment),
         ],
     });
     (layout, fog_layout)
@@ -78,6 +84,50 @@ fn water_pipeline(
     device: &wgpu::Device,
     layout: &wgpu::PipelineLayout,
     module: &wgpu::ShaderModule,
+) -> wgpu::RenderPipeline {
+    surface_pipeline(
+        device,
+        layout,
+        module,
+        "fs_main",
+        &[Some(HDR_FORMAT.into())],
+    )
+}
+
+fn separator_pipeline(
+    device: &wgpu::Device,
+    layout: &wgpu::PipelineLayout,
+    module: &wgpu::ShaderModule,
+) -> wgpu::RenderPipeline {
+    let targets = [(); 3].map(|_| Some(wgpu::TextureFormat::Rgba8Unorm.into()));
+    surface_pipeline(device, layout, module, "fs_separator", &targets)
+}
+
+fn glass_separator_pipeline(
+    device: &wgpu::Device,
+    layout: &wgpu::PipelineLayout,
+    module: &wgpu::ShaderModule,
+) -> wgpu::RenderPipeline {
+    let [depth, rg, b] = [(); 3].map(|_| Some(wgpu::TextureFormat::Rgba8Unorm.into()));
+    let targets = [depth, rg, b, Some(HDR_FORMAT.into())];
+    surface_pipeline(device, layout, module, "fs_glass_separator", &targets)
+}
+
+fn uncut_depth_pipeline(
+    device: &wgpu::Device,
+    layout: &wgpu::PipelineLayout,
+    module: &wgpu::ShaderModule,
+) -> wgpu::RenderPipeline {
+    surface_pipeline(device, layout, module, "fs_uncut_depth", &[])
+}
+
+// All passes must rasterize the same displaced surface and depth.
+fn surface_pipeline(
+    device: &wgpu::Device,
+    layout: &wgpu::PipelineLayout,
+    module: &wgpu::ShaderModule,
+    fragment: &str,
+    targets: &[Option<wgpu::ColorTargetState>],
 ) -> wgpu::RenderPipeline {
     device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
         label: Some("world.water"),
@@ -103,9 +153,9 @@ fn water_pipeline(
         multisample: Default::default(),
         fragment: Some(wgpu::FragmentState {
             module,
-            entry_point: Some("fs_main"),
+            entry_point: Some(fragment),
             compilation_options: Default::default(),
-            targets: &[Some(HDR_FORMAT.into())],
+            targets,
         }),
         multiview_mask: None,
         cache: None,
@@ -177,6 +227,10 @@ fn underwater_pipeline(
         cache: None,
     })
 }
+
+/// A water, shadow or underwater pipeline constructor.
+type PipelineOf =
+    fn(&wgpu::Device, &wgpu::PipelineLayout, &wgpu::ShaderModule) -> wgpu::RenderPipeline;
 
 fn shadow_index_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -279,12 +333,23 @@ fn blanks(setup: &FeatureSetup<'_>) -> Blanks {
     }
 }
 
+fn fog_buffer<T: bytemuck::Pod>(device: &wgpu::Device, label: &str) -> wgpu::Buffer {
+    device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some(label),
+        size: std::mem::size_of::<T>() as u64,
+        usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    })
+}
+
 /// Creates every device object of the water features.
 pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
     let device = &setup.gpu.device;
     let (layout, fog_layout) = layouts(device);
     let module = |label: &str, source: &str| -> Result<wgpu::ShaderModule> {
-        let source = setup.composer.compose(source)?;
+        let source = setup
+            .composer
+            .compose(&format!("{source}{EFFECTS_SHADER}"))?;
         Ok(device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some(label),
             source: wgpu::ShaderSource::Wgsl(source.into()),
@@ -297,7 +362,6 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         bind_group_layouts: &[Some(&setup.layouts.view), Some(&layout)],
         immediate_size: 0,
     });
-    let water = water_pipeline(device, &water_layout, &water_module);
     let shadow_index_layout = shadow_index_layout(device);
     let shadow_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
         label: Some("world.water.shadow"),
@@ -308,7 +372,6 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         ],
         immediate_size: 0,
     });
-    let shadow = shadow_pipeline(device, &shadow_pipeline_layout, &water_module);
     let (shadow_indices, shadow_index_stride, shadow_index_buffer) =
         shadow_indices(setup, &shadow_index_layout);
     let fog_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
@@ -316,7 +379,33 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         bind_group_layouts: &[Some(&setup.layouts.view), Some(&fog_layout)],
         immediate_size: 0,
     });
-    let underwater = underwater_pipeline(device, &fog_pipeline_layout, &fog_module);
+    let surface = |create: PipelineOf| (create, &water_layout, &water_module);
+    let [
+        water,
+        separator,
+        glass_separator,
+        uncut_depth,
+        shadow,
+        underwater,
+    ] = setup.create_concurrently(
+        [
+            surface(water_pipeline),
+            surface(separator_pipeline),
+            surface(glass_separator_pipeline),
+            surface(uncut_depth_pipeline),
+            (
+                shadow_pipeline as PipelineOf,
+                &shadow_pipeline_layout,
+                &water_module,
+            ),
+            (
+                underwater_pipeline as PipelineOf,
+                &fog_pipeline_layout,
+                &fog_module,
+            ),
+        ],
+        |device, (create, layout, module)| create(device, layout, module),
+    );
     let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
         label: Some("world.water"),
         mag_filter: wgpu::FilterMode::Linear,
@@ -324,26 +413,26 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         ..Default::default()
     });
     let blanks = blanks(setup);
-    let fog_uniform = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("world.water.underwater"),
-        size: std::mem::size_of::<FogUniform>() as u64,
-        usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
-        mapped_at_creation: false,
-    });
+    let fog_uniform = fog_buffer::<FogUniform>(device, "world.water.underwater");
+    let fog_effects = fog_buffer::<EffectsUniform>(device, "world.water.underwater effects");
     Ok(Prepared {
         layout,
         fog_layout,
-        water,
-        shadow,
+        water: water?,
+        separator: separator?,
+        glass_separator: glass_separator?,
+        uncut_depth: uncut_depth?,
+        shadow: shadow?,
         shadow_indices,
         shadow_index_stride,
         _shadow_index_buffer: shadow_index_buffer,
-        underwater,
+        underwater: underwater?,
         sampler,
         blank_rgba: blanks.rgba,
         blank_rg: blanks.rg,
         blank_color: blanks.color,
         blank_depth: blanks.depth,
         fog_uniform,
+        fog_effects,
     })
 }

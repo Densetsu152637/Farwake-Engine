@@ -18,9 +18,7 @@
   ],
   "aliases": [],
   "blockedReason": "Owner decision: Whether to approve an audited unsafe exception for wgpu's graphics debugger capture calls.",
-  "depends": [
-    "ren-debug-views"
-  ],
+  "depends": [],
   "group": "ren",
   "id": "ren-gpu-capture",
   "issues": [],

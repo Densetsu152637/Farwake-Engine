@@ -49,6 +49,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
+    "aud-bus-effects",
     "aud-mix-tree",
     "uiu-paint-api"
   ],

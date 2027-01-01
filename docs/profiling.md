@@ -65,6 +65,8 @@ browser runtime; the WebAssembly CI job checks compilation only.
 Run `cargo test -p engine-core --test profiling` for actual elapsed-work,
 bounded-retention, resizing, failure, stop and entity-lifetime coverage.
 
+Capture: set `ENGINE_PROFILE_CSV` (one row per tick, 64 MiB cap) or, with the engine-core `trace-export` feature, `ENGINE_PROFILE_TRACE` (Chrome Trace Event Format) to a file path; game markers come from `EngineApp::markers()`.
+
 ## Frame timing of a windowed run
 
 `ENGINE_FRAME_TIMING=<file>` makes the desktop runner time every presented frame and write a
@@ -123,3 +125,147 @@ it requests also turn on the GPU timestamps of the light-cluster pass (`engine.l
 which are written and read back whenever the previous readback has finished. So compare only runs
 that both have timing on. The baseline of the render-pipelining work, with its commands, is in the
 [render pipelining decision](decisions/render-pipelining.md#baseline).
+
+## Frame time of the reference scenes
+
+```bash
+cargo run --release -p engine-desktop --example prf_frame_gate
+```
+
+The example renders each reference scene 120 times offscreen at 3840 by 2160 (after 16 warm-up
+frames) and prints median and 95th percentile times in milliseconds. It needs a graphics adapter
+with timestamp queries inside encoders and refuses a software adapter. `ENGINE_RENDER_BACKEND`
+does not apply to it; wgpu picks the adapter.
+
+- `cpu`: the render call.
+- `gpu`: the span between timestamps submitted before and after the call. As with
+  [`ENGINE_FRAME_TIMING`](#frame-timing-of-a-windowed-run), it is an upper bound of the GPU work,
+  close to it only when the GPU is the bottleneck.
+- `complete`: from the start of the call until the GPU is idle.
+
+Compare only release builds on the same machine. The scenes are defined in
+`crates/engine-render-pipeline/tests/support/frame_scenes.rs`:
+
+| Scene | Contents |
+| --- | --- |
+| `instanced` | 1024 unlit instances of one mesh |
+| `lit-shadows` | 256 lit meshes of four kinds, a shadowed directional light and eight point lights |
+| `screen-effects` | 16 lit meshes, a shadowed directional light, post-processing, screen-space reflections and a decal |
+
+## Frame work gate
+
+`crates/engine-render-pipeline/tests/frame_gate.rs` renders the same scenes at 640 by 360 on
+wgpu's noop backend and fails when a count rises above the committed `BASELINE`:
+
+- shader compositions, both while the pipeline warms up and in steady frames,
+- geometry instances and total draw calls per frame. The draw count includes
+  the fullscreen draws issued by output, SSR, decal, post, tonemap and
+  presentation passes (`ViewReport::fullscreen_draws`),
+- heap allocations on the rendering thread, using the median of eight frames.
+  Averaging the two middle counts keeps an extra allocation on alternate frames
+  visible while limiting the effect of a single allocation spike.
+
+Both the timing report and the gate check each frame before combining the samples.
+Every scene must submit its full mesh count, issue geometry draws and run all
+required features. The instance total must match one opaque pass over all meshes
+plus every additional geometry pass. Both shadowed scenes require four sun
+cascades. They supply no visibility data, so each cascade draws every mesh on
+every frame without reusing the shadow atlas. The decal in `screen-effects` also
+requires a normals prepass, and SSR requires a surface-material pass.
+
+Each frame also needs the exact fullscreen draw count below. The first two
+scenes draw the output once. In `screen-effects`, the tonemap replaces that
+output draw and the decal, SSR and grading composite each add one draw. All
+three scenes keep late presentation enabled. It copies the retained display
+to the composite target and the composite to the final output, even without
+overlays. Those two copies count separately from the scene passes.
+
+| Scene | Required geometry instances per frame | Fullscreen draws (scene + presentation) |
+| --- | ---: | ---: |
+| `instanced` | 1,024 × 1 = 1,024 | 1 + 2 = 3 |
+| `lit-shadows` | 256 × 5 = 1,280 | 1 + 2 = 3 |
+| `screen-effects` | 16 × 7 = 112 | 4 + 2 = 6 |
+
+A single aborted or incomplete frame fails the run, even if its shadow draws
+alone account for more instances than the number of submitted meshes.
+
+The gate runs in `cargo test --workspace` without a graphics adapter. It fails if a
+counter stops working. To match CI, set `RUST_LIB_BACKTRACE=0` for both workspace
+tests and standalone runs of the gate. Otherwise, `RUST_BACKTRACE=1` also enables
+library backtraces, and their allocations count toward the frame budget. CI keeps
+`RUST_BACKTRACE=1` for panic reports.
+
+To run the gate alone, use the following command.
+
+```bash
+cargo test -p engine-render-pipeline --test frame_gate -- --nocapture
+```
+
+### Updating the baseline
+
+A change that adds draws, compositions or allocations on purpose replaces the `BASELINE` rows with
+the ones the failing test prints (with `--nocapture` it prints them when passing too, to commit a
+lower count), in the same commit, and says in the commit message why the frame now does more work.
+A new or changed reference scene changes its row the same way. Allocation counts include wgpu's
+own, so a wgpu upgrade can move them. A row of `None` has never been recorded and fails.
+
+## Capture of a run
+
+The generated game's headless and windowed runs read capture paths from the environment.
+Project files cannot select outputs. Unset or blank variables capture nothing. The game
+opens and checks the files before loading the project or configuring gameplay. An invalid
+destination stops startup there. Existing files are truncated when the new runtime takes
+ownership, so a failed project load leaves earlier reports intact. New files may remain empty.
+
+| Variable | Writes |
+| --- | --- |
+| `ENGINE_PROFILE_CSV=<file>` | One CSV row per tick, streamed during the run |
+| `ENGINE_PROFILE_TRACE=<file>` | A Chrome trace (Trace Event Format, for `chrome://tracing` or Perfetto) of the markers, counters and thread names, written at shutdown. It needs the `trace-export` feature of `engine-core`. Both `engine` and `engine-desktop` forward that feature. Without it the run fails at start. |
+
+A native host can pass a closure that loads the project and builds a fresh runtime to
+`engine_desktop::load_with_capture(headless, load)`. Configure the returned runtime and
+pass it to `run` or `run_with_services` with the same headless setting. The runner reuses
+the open files, including the window's frame report. Hosts that pass a prebuilt runtime
+directly to the runner start environment capture there. To time earlier loads, use
+`load_with_capture` or enable `EngineApp::set_load_timing` before project construction.
+
+A native host can call `EngineApp::start_capture` with its own paths. Each output needs a
+distinct file, including the window's `ENGINE_FRAME_TIMING` report. The runner checks the
+opened files before truncating them, so two hard links to one file also fail at startup.
+Native hosts with a separate report can use `EngineApp::start_capture_with_host_output`
+to check and open all three files together. The returned `HostOutput` implements
+`std::io::Write`. The app keeps that file reserved across capture replacements until
+the host drops the writer. This also protects the desktop report when a startup hook
+changes the CSV or trace destination.
+
+Replacing a capture finishes its files and starts a fresh interval. A CSV-only interval
+keeps counters without collecting trace events. Manual recording with `Markers::set_enabled`
+has its own event buffer, available through `Markers::take`. On a pipelined stop the CSV
+includes the final update even when the previous render job stops the app before extraction.
+
+Each file stops growing at 64 MiB. Rows or events past the cap are dropped; the CSV logs a
+warning with their number, and the trace records it in `otherData.omittedEvents`.
+
+The CSV starts with the columns `frame,frame_ms,cpu_ms,gpu_ms`: the tick number, the time since
+the previous row, the CPU time of the tick, and the GPU time of the newest submission whose
+result arrived since the previous row. Older results arriving late are discarded. Then follows
+one column per counter known at the first row
+(`EngineApp::markers`), and `other`, which holds counters that appeared later as
+`name=value` joined by `;`.
+
+`gpu_ms` is filled only in a windowed run on an adapter with the `TIMESTAMP_QUERY` and
+`TIMESTAMP_QUERY_INSIDE_ENCODERS` features, which a CSV capture requests by itself;
+`ENGINE_FRAME_TIMING` is not needed. It is empty in a row for which no new GPU time arrived, in
+a headless run and for frames drawn by frame generation. With both reports enabled the CSV
+uses the window's existing timestamps. For a native host, call `Markers::begin_gpu_frame`
+at submission and `GpuFrame::finish` with the elapsed nanoseconds when they arrive.
+Results belong to the submitting app and expire when that capture ends.
+
+A capture also turns on load timing: `EngineApp::load_timings` then holds the file read and
+decode time of each mesh, texture, font, audio clip, animation clip, string table, navmesh,
+tileset, tilemap, terrain and foliage load. Load timing is process-wide. It stops when the
+last capture ends unless the host enabled it separately with `EngineApp::set_load_timing`.
+
+For a resident audio clip, read time covers the decoder's own file checks, open, handle
+clones, seeks and bounded reads. Decode time excludes those operations. A failed load
+that receives no payload bytes reports zero decode time. Enabling timing adds no file pass.

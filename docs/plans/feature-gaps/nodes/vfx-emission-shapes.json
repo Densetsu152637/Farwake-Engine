@@ -38,7 +38,7 @@
     "fnd-scene-extract",
     "vfx-emission-timing"
   ],
-  "forest": "F-lit-translucent-particles",
+  "forest": "F-vfx-emission-shapes",
   "group": "vfx",
   "id": "vfx-emission-shapes",
   "issues": [],

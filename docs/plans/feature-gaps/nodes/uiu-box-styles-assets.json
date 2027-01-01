@@ -42,7 +42,7 @@
     "ast-import-settings",
     "uiu-paint-api"
   ],
-  "forest": "F-base-uiu",
+  "forest": "F-uiu-box-styles-assets",
   "group": "uiu",
   "id": "uiu-box-styles-assets",
   "issues": [],

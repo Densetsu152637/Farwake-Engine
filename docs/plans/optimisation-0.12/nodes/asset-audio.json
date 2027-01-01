@@ -12,7 +12,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node opt-asset-audio, and built there.",
   "depends": [
     "io-workers"
   ],
@@ -30,7 +30,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "blocked",
   "title": "Stream audio into RAM by default through persistent workers",
   "tree": "asset-audio"
 }

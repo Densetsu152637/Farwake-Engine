@@ -42,5 +42,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add destruction clustering, per-level damage thresholds and anchored connection graphs",
-  "tree": "phy-destruction-structure"
+  "tree": "phy-cloth-rope"
 }

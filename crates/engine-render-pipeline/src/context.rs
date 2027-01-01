@@ -1,6 +1,8 @@
 //! What a feature sees: device, encoder, view data, frame textures and the
 //! stage's input/output.
 
+pub(crate) mod refraction;
+
 use crate::error::{Context, Error, Result, bail, ensure};
 use crate::feature::Stage;
 use crate::instancing::DrawStats;
@@ -74,6 +76,8 @@ pub struct PresentationInput<'a> {
 /// Frame textures and stage I/O of one view, shared by its features.
 #[derive(Default)]
 pub(crate) struct FrameIo {
+    /// Set once by the refracting surface, discarded even if this view aborts.
+    pub refraction: Option<refraction::Capture>,
     /// Taken from the view state for the frame and returned after it.
     pub targets: Option<FrameTargets>,
     /// Index of the render-size scene colour: 0 = hdr, 1 = scene_scratch.
@@ -90,6 +94,8 @@ pub(crate) struct FrameIo {
     pub fog: Option<crate::fog::FogInputs>,
     /// The clouds `engine.clouds` published in this frame; part of every later fog.
     pub clouds: Option<crate::clouds::CloudSurfaceUniform>,
+    /// Fullscreen-triangle draws of built-in passes, for the view's report.
+    pub fullscreen_draws: usize,
 }
 
 impl FrameIo {
@@ -151,6 +157,7 @@ pub struct FeatureContext<'a> {
     /// The extracted ECS world, when the host supplies one. Read only.
     pub world: Option<&'a World>,
     pub(crate) shadows: Option<&'a crate::lighting::ViewLighting>,
+    pub(crate) transparent: Option<refraction::TransparentDraws<'a>>,
     pub(crate) io: &'a mut FrameIo,
     pub(crate) stats: &'a mut DrawStats,
     pub(crate) name: &'a str,

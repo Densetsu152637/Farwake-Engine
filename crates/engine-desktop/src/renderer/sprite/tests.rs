@@ -651,7 +651,7 @@ fn shaded_scene(sources: &[Option<&str>]) -> engine_project::rendering3d::SceneR
         .iter()
         .enumerate()
         .map(|(index, source)| MeshDraw3D {
-            id: format!("mesh{index}"),
+            id: format!("mesh{index}").into(),
             mesh: mesh.clone(),
             texture: None,
             metallic_roughness_texture: None,
@@ -659,7 +659,7 @@ fn shaded_scene(sources: &[Option<&str>]) -> engine_project::rendering3d::SceneR
             emissive_texture: None,
             occlusion_texture: None,
             model: glam::Mat4::IDENTITY.to_cols_array_2d(),
-            material: MeshMaterial::default(),
+            material: MeshMaterial::default().into(),
             shader: source.map(Arc::from),
             lightmap: None,
         })

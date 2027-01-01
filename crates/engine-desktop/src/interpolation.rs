@@ -31,6 +31,7 @@ use std::collections::HashMap;
 
 #[cfg(test)]
 mod conveyor;
+mod scene;
 mod tracks;
 
 pub use tracks::{InterpolatePosition, InterpolationPaused};
@@ -144,6 +145,7 @@ pub struct FrameHistory {
     current: Option<RenderFrame>,
     scene_revision: u64,
     tracks: tracks::Tracks,
+    scenes: scene::SceneHistory,
 }
 
 impl FrameHistory {

@@ -1,13 +1,16 @@
 //! The tick: clock, terrain snapshot, water body rebuild and wave evaluation.
 use super::super::component::{WaterBodyComponent, WaterKind, WaveModel};
 use super::buoyancy::apply_buoyancy;
-use super::{Body, Ground, MAX_WATER_BODIES, WaterClock, Waters, authored_id};
+use super::candidates::candidates;
+use super::interaction::{sample_crests, step_interaction};
+use super::{Body, Ground, MAX_WATER_BODIES, WaterClock, Waters, authored_id, place_effects};
 use crate::runtime::RuntimeLog;
 use crate::world::terrain::TerrainComponent;
 use crate::{Error, Result};
 use bevy_ecs::prelude::*;
 use engine_water::{
-    GRAVITY, GerstnerSet, OceanSpectrum, RiverSpline, WaterShape, WaterSurface, Waves,
+    GRAVITY, GerstnerSet, InteractionField, OceanSpectrum, RiverSpline, WaterShape, WaterSurface,
+    Waves,
 };
 use glam::{Mat4, Vec2};
 use std::collections::BTreeMap;
@@ -53,6 +56,7 @@ fn wave_clock(clock: &WaterClock, component: &WaterBodyComponent) -> f64 {
 
 fn build(component: &WaterBodyComponent, id: String, revision: u64) -> Result<Body> {
     component.validate()?;
+    let sample_crests = sample_crests(component)?;
     let mapped = |e: engine_water::Error| invalid(e.code, format!("{id}: {}", e.message));
     let depth = (component.waves.depth > 0.0).then_some(component.waves.depth);
     let gerstner = match component.waves.model {
@@ -72,6 +76,11 @@ fn build(component: &WaterBodyComponent, id: String, revision: u64) -> Result<Bo
             RiverSpline::new(&component.river).map_err(mapped)?,
         )),
         _ => None,
+    };
+    let interaction = if component.interaction.enabled {
+        Some(InteractionField::new(component.interaction.clone()).map_err(mapped)?)
+    } else {
+        None
     };
     let half = Vec2::from(component.half_extent);
     let shape = match (&component.kind, &river) {
@@ -101,6 +110,10 @@ fn build(component: &WaterBodyComponent, id: String, revision: u64) -> Result<Bo
         render_path: "hidden",
         notes: Vec::new(),
         wave_time: 0.0,
+        effects: Arc::default(),
+        exclusion_owners: Vec::new(),
+        interaction,
+        sample_crests,
     })
 }
 
@@ -131,10 +144,7 @@ fn advance(body: &mut Body, clock: &WaterClock) -> Result<()> {
 /// Builds or refreshes one water body for this tick.
 #[allow(clippy::expect_used)] // Invariant: the owner list holds water bodies; the body is built above.
 fn update_body(world: &mut World, clock: &WaterClock, id: String, entity: Entity) -> Result<()> {
-    let component = world
-        .get::<WaterBodyComponent>(entity)
-        .cloned()
-        .expect("filtered");
+    let component = world.get::<WaterBodyComponent>(entity).expect("filtered");
     let m = matrix(world, entity)?;
     if !m.is_finite() || m.determinant().abs() < 1.0e-12 {
         return Err(invalid(
@@ -142,15 +152,17 @@ fn update_body(world: &mut World, clock: &WaterClock, id: String, entity: Entity
             format!("{id}: singular transform"),
         ));
     }
-    let mut waters = world.resource_mut::<Waters>();
+    let waters = world.resource::<Waters>();
     let rebuild = waters
         .bodies
         .get(&entity)
-        .is_none_or(|b| b.component != component || b.id != id);
-    if rebuild {
-        waters.revisions += 1;
-        let revision = waters.revisions;
-        let mut body = build(&component, id, revision)?;
+        .is_none_or(|b| &b.component != component || b.id != id);
+    let replacement = rebuild
+        .then(|| build(component, id, waters.revisions + 1))
+        .transpose()?;
+    let mut waters = world.resource_mut::<Waters>();
+    if let Some(mut body) = replacement {
+        waters.revisions = body.revision;
         if let Some(old) = waters.bodies.remove(&entity) {
             body.mesh = old.mesh;
         }
@@ -196,9 +208,11 @@ pub fn step_water(world: &mut World, dt: f32) -> Result<()> {
         for (id, entity) in owners.split_off(MAX_WATER_BODIES) {
             failures.insert(
                 entity,
-                format!(
-                    "water.capacity: At most {MAX_WATER_BODIES} engine.WaterBody entities; \
-                     `{id}` is ignored"
+                invalid(
+                    "water.capacity",
+                    format!(
+                        "At most {MAX_WATER_BODIES} engine.WaterBody entities; `{id}` is ignored"
+                    ),
                 ),
             );
         }
@@ -222,7 +236,7 @@ pub fn step_water(world: &mut World, dt: f32) -> Result<()> {
     let ground = snapshot_ground(world);
     for (id, entity) in owners {
         if let Err(error) = update_body(world, &clock, id, entity) {
-            failures.insert(entity, error.to_string());
+            failures.insert(entity, error);
             // A body that cannot be updated is not queried with stale state either.
             if let Some(body) = world.resource_mut::<Waters>().bodies.remove(&entity)
                 && let Some(mesh) = body.mesh
@@ -235,7 +249,11 @@ pub fn step_water(world: &mut World, dt: f32) -> Result<()> {
         let previous = &world.resource::<Waters>().failures;
         failures
             .iter()
-            .filter(|(entity, message)| previous.get(*entity) != Some(message))
+            .filter(|(entity, error)| {
+                previous
+                    .get(*entity)
+                    .is_none_or(|old| old.diagnostics != error.diagnostics)
+            })
             .map(|(entity, message)| format!("water entity:{}: {message}", entity.to_bits()))
             .collect()
     };
@@ -247,5 +265,9 @@ pub fn step_water(world: &mut World, dt: f32) -> Result<()> {
         waters.ground = ground;
         waters.failures = failures;
     }
-    apply_buoyancy(world, dt)
+    // Wakes see this tick's dry volumes. Buoyancy then reads the advanced grids.
+    place_effects(world);
+    let admitted = candidates(world);
+    step_interaction(world, &admitted, dt);
+    apply_buoyancy(world, &admitted, dt)
 }

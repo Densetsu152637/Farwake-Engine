@@ -7,7 +7,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node prf-probe-batches, and built there.",
   "depends": [
     "shadow-batches"
   ],
@@ -25,7 +25,7 @@
   "security": false,
   "securityReason": "",
   "size": "few-medium",
-  "status": "pending",
+  "status": "blocked",
   "title": "Move probe weights to instance data",
   "tree": "probe-batches"
 }

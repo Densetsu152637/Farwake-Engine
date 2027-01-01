@@ -7,7 +7,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node prf-foliage-shadows, and built there.",
   "depends": [],
   "forest": "F-denoiser-memory",
   "group": "world",
@@ -23,7 +23,7 @@
   "security": false,
   "securityReason": "",
   "size": "few-medium",
-  "status": "pending",
+  "status": "blocked",
   "title": "Cull foliage cells before shadow instances",
   "tree": "foliage-shadows"
 }

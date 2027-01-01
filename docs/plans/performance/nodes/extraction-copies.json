@@ -12,7 +12,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node prf-extraction-copies, and built there.",
   "depends": [
     "motion-120"
   ],
@@ -30,7 +30,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "blocked",
   "title": "Share draw records instead of copying them",
   "tree": "extraction-copies"
 }

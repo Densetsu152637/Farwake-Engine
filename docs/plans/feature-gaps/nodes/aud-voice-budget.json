@@ -39,7 +39,8 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "aud-mix-tree"
+    "aud-mix-tree",
+    "aud-playback-control"
   ],
   "forest": "F-aud-voice-budget",
   "group": "aud",
@@ -68,5 +69,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add voice priority, concurrency rules, virtualization and output settings",
-  "tree": "aud-voice-budget"
+  "tree": "aud-bus-effects"
 }

@@ -408,10 +408,27 @@ fn engine_cluster_index(frag: vec2<f32>, depth: f32) -> u32 {
 // normal. Layer 1: r and a the same for the roughness.
 @group(0) @binding(15) var engine_decal_material: texture_2d_array<f32>;
 
+// Opaque decals always have two layers. The private replay group uses this
+// slot for three planes instead, leaving even the 16-texture IBL path intact.
+fn engine_refracting() -> bool {
+    return textureNumLayers(engine_decal_material) == 3u;
+}
+
+fn engine_surface_word(texel: vec2<i32>, layer: i32) -> u32 {
+    return pack4x8unorm(textureLoad(engine_decal_material, texel, layer, 0));
+}
+
+// Set only by refracting glass during this fragment invocation. Its background
+// already includes the water path from the floor to the surface.
+var<private> engine_water_transmission: vec3<f32>;
+
+var<private> engine_water_through: vec3<f32>;
+
 // `surface` with the normal and roughness of the decals on render pixel `frag`,
 // unchanged where there are none. For opaque surfaces: the texel belongs to the
 // surface in the depth prepass, not to a blended one in front of it.
 fn engine_decal_surface(surface: EngineSurface, frag: vec2<f32>) -> EngineSurface {
+    if engine_refracting() { return surface; }
     let texel = engine_screen_texel(frag, textureDimensions(engine_decal_material));
     let normal = textureLoad(engine_decal_material, texel, 0, 0);
     let roughness = textureLoad(engine_decal_material, texel, 1, 0);

@@ -5,7 +5,7 @@
 use std::{cell::RefCell, collections::VecDeque, fs, path::PathBuf, rc::Rc};
 
 use engine_core::{Error, Result};
-use engine_editor::{EditorController, PlayHost, PlayStatus};
+use engine_editor::{EditorController, EditorFeature, PlayHost, PlayStatus};
 use engine_project::{EditOperation, MeshRenderer, Project};
 use tempfile::TempDir;
 
@@ -742,6 +742,46 @@ fn rejected_compile_releases_the_play_lock() {
     host.borrow_mut().fail_start = false;
     c.play().unwrap();
     assert_eq!(host.borrow().starts, 2);
+}
+
+#[test]
+fn a_new_feature_veto_cannot_block_rollback_of_a_rejected_play() {
+    #[derive(Default)]
+    struct RecoveryGuard(Shared);
+
+    impl EditorFeature for RecoveryGuard {
+        fn refuse_changes(&self) -> Result<()> {
+            let state = self.0.borrow();
+            if state.starts > 0 && state.fail_start {
+                return Err(Error::msg("recovery pending"));
+            }
+            Ok(())
+        }
+    }
+
+    let fixture = Fixture::new();
+    let (mut controller, host) = opened(&fixture);
+    controller.feature_mut::<RecoveryGuard>().0 = Rc::clone(&host);
+    host.borrow_mut().fail_start = true;
+
+    assert_eq!(error_text(controller.play()), "compile rejected");
+    assert_eq!(controller.status(), "compile rejected");
+    assert!(!controller.is_playing());
+    assert!(!controller.document().unwrap().is_playing());
+    assert_eq!(host.borrow().stops, 0);
+
+    // The feature still guards ordinary actions until recovery.
+    assert_eq!(error_text(controller.play()), "recovery pending");
+    assert_eq!(
+        error_text(move_hero(&mut controller, 2.0)),
+        "recovery pending"
+    );
+    assert_eq!(host.borrow().starts, 1);
+    host.borrow_mut().fail_start = false;
+    controller.play().unwrap();
+    assert!(controller.is_playing() && controller.document().unwrap().is_playing());
+    assert_eq!(host.borrow().starts, 2);
+    controller.stop().unwrap();
 }
 
 #[test]

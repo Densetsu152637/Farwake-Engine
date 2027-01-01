@@ -1,44 +1,44 @@
 {
   "acceptance": [
     {
-      "text": "Do CPU reference tests in `cargo test -p engine-render-pipeline --locked` show curl-noise turbulence and point, line and vortex forces changing velocity as specified and deterministically?",
       "done": false,
-      "origin": "vfx-particle-motion"
+      "origin": "vfx-particle-motion",
+      "text": "Do CPU reference tests in `cargo test -p engine-render-pipeline --locked` show curl-noise turbulence and point, line and vortex forces changing velocity as specified and deterministically?"
     },
     {
-      "text": "Do CPU reference tests show a speed limit over life and drag over life damping velocity as authored?",
       "done": false,
-      "origin": "vfx-particle-motion"
+      "origin": "vfx-particle-motion",
+      "text": "Do CPU reference tests show a speed limit over life and drag over life damping velocity as authored?"
     },
     {
-      "text": "Does a test show both the scene wind and placed force volumes pushing particles of two separate emitters?",
       "done": false,
-      "origin": "vfx-particle-motion"
+      "origin": "vfx-particle-motion",
+      "text": "Does a test show both the scene wind and placed force volumes pushing particles of two separate emitters?"
     },
     {
-      "text": "Do tests show particles both bouncing on and dying at authored plane, sphere and box shapes?",
       "done": false,
-      "origin": "vfx-particle-motion"
+      "origin": "vfx-particle-motion",
+      "text": "Do tests show particles both bouncing on and dying at authored plane, sphere and box shapes?"
     },
     {
-      "text": "Do tests show particles both bouncing on and dying at box, sphere, capsule, cylinder, convex hull, triangle mesh, heightfield and compound physics colliders, within stated collider and triangle caps with a reported drop count?",
       "done": false,
-      "origin": "vfx-particle-motion"
+      "origin": "vfx-particle-motion",
+      "text": "Do tests show particles both bouncing on and dying at box, sphere, capsule, cylinder, convex hull, triangle mesh, heightfield and compound physics colliders, within stated collider and triangle caps with a reported drop count?"
     },
     {
-      "text": "Do tests show kill volumes removing particles and trigger volumes flagging them, each both on entering and on leaving?",
       "done": false,
-      "origin": "vfx-particle-motion"
+      "origin": "vfx-particle-motion",
+      "text": "Do tests show kill volumes removing particles and trigger volumes flagging them, each both on entering and on leaving?"
     },
     {
-      "text": "Does `cargo test -p engine-render-pipeline --test gpu_particles --locked -- --include-ignored --test-threads=1` match the CPU reference within REFERENCE_TOLERANCE for every new force and limit, wind, force volume, analytic shape, physics collider shape, kill volume and trigger volume?",
       "done": false,
-      "origin": "vfx-particle-motion"
+      "origin": "vfx-particle-motion",
+      "text": "Does `cargo test -p engine-render-pipeline --test gpu_particles --locked -- --include-ignored --test-threads=1` match the CPU reference within REFERENCE_TOLERANCE for every new force and limit, wind, force volume, analytic shape, physics collider shape, kill volume and trigger volume?"
     },
     {
-      "text": "Is the simulation result identical to before when no new force, collider, volume or wind influence is set, shown by a named test?",
       "done": false,
-      "origin": "vfx-particle-motion"
+      "origin": "vfx-particle-motion",
+      "text": "Is the simulation result identical to before when no new force, collider, volume or wind influence is set, shown by a named test?"
     }
   ],
   "aliases": [],
@@ -75,5 +75,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add particle forces, scene wind, drag limits and collider or kill-volume interaction",
-  "tree": "vfx-particle-motion"
+  "tree": "vfx-cpu-particles-events"
 }

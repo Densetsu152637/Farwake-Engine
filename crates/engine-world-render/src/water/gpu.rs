@@ -1,22 +1,27 @@
 //! GPU state of the water features: pipelines, per-body uniforms, meshes and textures, and the
 //! per-view copies of scene colour and depth.
+mod medium;
 mod pipelines;
 mod upload;
+
+pub use medium::{camera_underwater, camera_underwater_with_effects};
 
 use crate::WorldRenderError;
 use bytemuck::{Pod, Zeroable};
 use engine_core::Result;
-use engine_project::world::water::{WaterRenderItem, WaterRenderSet};
+use engine_project::world::water::{WaterEffectsSet, WaterRenderItem, WaterRenderSet};
 use engine_render_pipeline::{
     DEPTH_FORMAT, DrawStats, FeatureContext, FeatureSetup, GpuContext, GpuMesh, HDR_FORMAT,
+    RefractionBox,
 };
-use engine_water::{NoGround, Underwater, WaterSurface};
-use glam::{Mat4, Vec3};
+use engine_water::{InteractionFrame, MAX_EXCLUSION_VOLUMES, WaterEffects};
+use glam::Mat4;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 const WATER_SHADER: &str = include_str!("water.wgsl");
 const UNDERWATER_SHADER: &str = include_str!("underwater.wgsl");
+const EFFECTS_SHADER: &str = include_str!("effects.wgsl");
 /// Gerstner waves the shader evaluates (the model's maximum).
 pub const GPU_WAVES: usize = engine_water::MAX_GERSTNER_WAVES;
 
@@ -43,10 +48,75 @@ struct FogUniform {
     absorption: [f32; 4],
 }
 
+/// `Effects` of effects.wgsl.
+#[repr(C)]
+#[derive(Clone, Copy, Pod, Zeroable)]
+struct EffectsUniform {
+    local_from_world: [[f32; 4]; 4],
+    flags: [f32; 4],
+    lod: [f32; 4],
+    half_extent: [[f32; 4]; MAX_EXCLUSION_VOLUMES],
+    box_from_world: [[[f32; 4]; 4]; MAX_EXCLUSION_VOLUMES],
+    field: [f32; 4],
+    field_info: [f32; 4],
+}
+
+fn dry_boxes(
+    local_from_world: Mat4,
+    effects: &WaterEffects,
+) -> impl Iterator<Item = RefractionBox> + '_ {
+    effects
+        .exclusions
+        .iter()
+        .take(MAX_EXCLUSION_VOLUMES)
+        .map(move |volume| RefractionBox {
+            box_from_world: (volume.box_from_water * local_from_world).to_cols_array_2d(),
+            half_extent: volume.half_extent.extend(0.0).to_array(),
+        })
+}
+
+fn effects_uniform(item: &WaterRenderItem, effects: &WaterEffects) -> EffectsUniform {
+    let local_from_world = Mat4::from_cols_array_2d(&item.world_from_local).inverse();
+    let mut u = EffectsUniform::zeroed();
+    u.local_from_world = local_from_world.to_cols_array_2d();
+    for (i, volume) in dry_boxes(local_from_world, effects).enumerate() {
+        u.box_from_world[i] = volume.box_from_world;
+        u.half_extent[i] = volume.half_extent;
+    }
+    u.flags = [
+        effects.exclusions.len().min(MAX_EXCLUSION_VOLUMES) as f32,
+        f32::from(u8::from(effects.reflections)),
+        effects.scattering,
+        0.0,
+    ];
+    if let Some(lod) = effects.lod {
+        u.lod = [
+            lod.near_extent,
+            lod.reach,
+            lod.snap(item.grid_resolution),
+            0.0,
+        ];
+    }
+    if let Some(field) = &effects.interaction {
+        let s = field.settings();
+        u.field = [
+            s.center[0] - s.size[0] * 0.5,
+            s.center[1] - s.size[1] * 0.5,
+            s.size[0],
+            s.size[1],
+        ];
+        u.field_info = [s.resolution as f32, s.deep_foam_depth, 0.0, 0.0];
+    }
+    u
+}
+
 struct Prepared {
     layout: wgpu::BindGroupLayout,
     fog_layout: wgpu::BindGroupLayout,
     water: wgpu::RenderPipeline,
+    separator: wgpu::RenderPipeline,
+    glass_separator: wgpu::RenderPipeline,
+    uncut_depth: wgpu::RenderPipeline,
     shadow: wgpu::RenderPipeline,
     shadow_indices: wgpu::BindGroup,
     shadow_index_stride: u32,
@@ -59,6 +129,7 @@ struct Prepared {
     blank_color: wgpu::Texture,
     blank_depth: wgpu::Texture,
     fog_uniform: wgpu::Buffer,
+    fog_effects: wgpu::Buffer,
 }
 
 /// Per-view copies of the HDR colour and depth (render size).
@@ -71,17 +142,21 @@ struct SceneCopies {
 struct GpuBody {
     revision: u64,
     uniform: wgpu::Buffer,
+    effects: wgpu::Buffer,
     mesh: Arc<GpuMesh>,
     /// Grid side, displacement and normal textures, and the time bits of the uploaded frame.
     ocean: Option<(usize, wgpu::Texture, wgpu::Texture, usize)>,
     /// Shore texture and the FNV-1a hash of the uploaded grid.
     shore: Option<(wgpu::Texture, usize)>,
+    /// Interaction grid texture and the field whose samples it holds.
+    interaction: Option<(wgpu::Texture, Arc<InteractionFrame>)>,
 }
 
 /// Counts of one water pass.
 #[derive(Default)]
 pub(crate) struct FrameDraw {
     pub bodies: usize,
+    pub draw_calls: usize,
     pub uploads: u64,
     pub notes: Vec<String>,
 }
@@ -99,6 +174,7 @@ pub(crate) struct Shared {
 struct SceneViews<'a> {
     color: &'a wgpu::TextureView,
     depth: &'a wgpu::TextureView,
+    submerged: &'a wgpu::TextureView,
 }
 
 /// The bind group of one body: its uniform, ocean and shore textures (placeholders where it
@@ -123,6 +199,10 @@ fn body_bind_group(
         .shore
         .as_ref()
         .map_or(blank_rg, |(t, _)| t.create_view(&Default::default()));
+    let interaction = body.interaction.as_ref().map_or_else(
+        || displacement.clone(),
+        |(t, _)| t.create_view(&Default::default()),
+    );
     let views = [&displacement, &normal, &shore, scene.color, scene.depth];
     let mut entries = vec![wgpu::BindGroupEntry {
         binding: 0,
@@ -137,6 +217,18 @@ fn body_bind_group(
     entries.push(wgpu::BindGroupEntry {
         binding: 6,
         resource: wgpu::BindingResource::Sampler(&prepared.sampler),
+    });
+    entries.push(wgpu::BindGroupEntry {
+        binding: 7,
+        resource: body.effects.as_entire_binding(),
+    });
+    entries.push(wgpu::BindGroupEntry {
+        binding: 8,
+        resource: wgpu::BindingResource::TextureView(&interaction),
+    });
+    entries.push(wgpu::BindGroupEntry {
+        binding: 9,
+        resource: wgpu::BindingResource::TextureView(scene.submerged),
     });
     gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
         label: Some(label),
@@ -158,26 +250,6 @@ fn draw_body(pass: &mut wgpu::RenderPass<'_>, group: &wgpu::BindGroup, mesh: &Gp
     }
 }
 
-/// The underwater state of a camera at world `camera`: the body whose surface is above it
-/// (the highest surface when several are), from the surfaces' CPU queries.
-#[must_use]
-pub fn camera_underwater(
-    set: &WaterRenderSet,
-    camera: Vec3,
-) -> Option<(String, Underwater, Arc<WaterSurface>)> {
-    let mut best: Option<(f32, String, Underwater, Arc<WaterSurface>)> = None;
-    for item in &set.items {
-        let m = Mat4::from_cols_array_2d(&item.world_from_local);
-        let local = m.inverse().transform_point3(camera);
-        if let Some(under) = item.surface.underwater(local, &NoGround)
-            && best.as_ref().is_none_or(|b| under.depth > b.0)
-        {
-            best = Some((under.depth, item.id.clone(), under, item.surface.clone()));
-        }
-    }
-    best.map(|(_, id, under, surface)| (id, under, surface))
-}
-
 impl Shared {
     pub(crate) fn is_prepared(&self) -> bool {
         self.prepared.is_some()
@@ -197,23 +269,42 @@ impl Shared {
             .ok_or(WorldRenderError::not_prepared(feature))
     }
 
-    /// Syncs every body of `items` (dropping bodies no longer in `set`); returns the ids of
-    /// the bodies that synced and notes the others in `frame`.
+    // Surface, shadow and underwater features can each run alone. Prune before
+    // any early return, including an empty world or a camera in air.
+    fn live_set<'a>(&mut self, ctx: &FeatureContext<'a>) -> Option<&'a WaterRenderSet> {
+        let set = ctx.world.and_then(|w| w.get_resource::<WaterRenderSet>());
+        self.bodies
+            .retain(|id, _| set.is_some_and(|live| live.items.iter().any(|item| item.id == *id)));
+        set
+    }
+
+    /// Keep successful bodies in marker order. Each marker points to its
+    /// range in the compact box table built only when replay is requested.
     fn sync_bodies<'a>(
         &mut self,
         gpu: &GpuContext,
-        set: &WaterRenderSet,
         items: impl Iterator<Item = &'a WaterRenderItem>,
+        effects: Option<&WaterEffectsSet>,
         frame: &mut FrameDraw,
-    ) -> Vec<String> {
-        let live: Vec<&str> = set.items.iter().map(|i| i.id.as_str()).collect();
-        self.bodies.retain(|id, _| live.contains(&id.as_str()));
+    ) -> Vec<&'a WaterRenderItem> {
         let mut drawn = Vec::new();
+        let mut first_box = 0;
         for item in items {
             match self.sync_body(gpu, item) {
                 Ok(n) => {
+                    if let Some(body) = self.bodies.get_mut(&item.id) {
+                        let none = WaterEffects::default();
+                        let own = effects.and_then(|e| e.bodies.get(&item.id));
+                        let own = own.map_or(&none, |e| e.as_ref());
+                        let mut uniform = effects_uniform(item, own);
+                        uniform.flags[3] = first_box as f32;
+                        first_box += own.exclusions.len().min(MAX_EXCLUSION_VOLUMES);
+                        gpu.queue
+                            .write_buffer(&body.effects, 0, bytemuck::bytes_of(&uniform));
+                        frame.uploads += upload::sync_interaction(gpu, body, own);
+                    }
                     frame.uploads += n;
-                    drawn.push(item.id.clone());
+                    drawn.push(item);
                 }
                 Err(error) => frame.notes.push(format!("{}: {error}", item.id)),
             }
@@ -243,7 +334,13 @@ impl Shared {
                         sample_count: 1,
                         dimension: wgpu::TextureDimension::D2,
                         format,
-                        usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+                        usage: wgpu::TextureUsages::TEXTURE_BINDING
+                            | wgpu::TextureUsages::COPY_DST
+                            | if format == DEPTH_FORMAT {
+                                wgpu::TextureUsages::RENDER_ATTACHMENT
+                            } else {
+                                wgpu::TextureUsages::empty()
+                            },
                         view_formats: &[],
                     })
                 };
@@ -288,38 +385,78 @@ impl Shared {
     pub(crate) fn draw_water(&mut self, ctx: &mut FeatureContext<'_>) -> Result<FrameDraw> {
         self.prepared(crate::names::WATER)?;
         let mut frame = FrameDraw::default();
+        let live = self.live_set(ctx);
         let Some(world) = ctx.world else {
             frame
                 .notes
                 .push("the host supplied no extracted world".into());
             return Ok(frame);
         };
-        let Some(set) = world.get_resource::<WaterRenderSet>() else {
+        let Some(set) = live else {
             frame.notes.push(
                 "no WaterRenderSet in the extracted world (call engine_world_render::install)"
                     .into(),
             );
             return Ok(frame);
         };
-        let drawn = self.sync_bodies(ctx.gpu, set, set.items.iter(), &mut frame);
+        let effects = world.get_resource::<WaterEffectsSet>();
+        let budget = world
+            .get_resource::<super::WaterRefractionBudget>()
+            .copied()
+            .unwrap_or_default();
+        let drawn = self.sync_bodies(ctx.gpu, set.items.iter(), effects, &mut frame);
         if drawn.is_empty() {
             return Ok(frame);
         }
         let (color_view, depth_view) = self.copy_scene(ctx)?;
         let prepared = self.prepared(crate::names::WATER)?;
-        let scene = SceneViews {
+        let blank = prepared.blank_color.create_view(&Default::default());
+        let mut scene = SceneViews {
             color: &color_view,
             depth: &depth_view,
+            submerged: &blank,
         };
+        let gpu = ctx.gpu;
+        let view_group = ctx.view_bind_group;
+        let exclusions = drawn
+            .iter()
+            .filter_map(|item| {
+                let own = effects?.bodies.get(&item.id)?;
+                (!own.exclusions.is_empty()).then_some((item, own))
+            })
+            .flat_map(|(item, own)| {
+                dry_boxes(
+                    Mat4::from_cols_array_2d(&item.world_from_local).inverse(),
+                    own,
+                )
+            });
+        let submerged =
+            ctx.capture_transparency(&depth_view, budget.bytes, exclusions, |pass, glass| {
+                pass.set_pipeline(if glass {
+                    &prepared.glass_separator
+                } else {
+                    &prepared.separator
+                });
+                pass.set_bind_group(0, view_group, &[]);
+                for item in &drawn {
+                    let body = &self.bodies[&item.id];
+                    let group =
+                        body_bind_group(gpu, prepared, body, &scene, "world.water separator");
+                    draw_body(pass, &group, &body.mesh);
+                }
+            })?;
+        if let Some(layer) = &submerged {
+            scene.submerged = layer;
+            frame.draw_calls += drawn.len();
+        }
         let groups: Vec<_> = drawn
             .iter()
-            .map(|id| {
-                let body = &self.bodies[id];
+            .map(|item| {
+                let body = &self.bodies[&item.id];
                 let group = body_bind_group(ctx.gpu, prepared, body, &scene, "world.water");
                 (group, body.mesh.clone())
             })
             .collect();
-        let view_group = ctx.view_bind_group;
         let mut pass = ctx.scene_pass("world.water")?;
         pass.set_pipeline(&prepared.water);
         pass.set_bind_group(0, view_group, &[]);
@@ -328,6 +465,7 @@ impl Shared {
         }
         drop(pass);
         frame.bodies = groups.len();
+        frame.draw_calls += groups.len();
         Ok(frame)
     }
 
@@ -338,15 +476,16 @@ impl Shared {
     ) -> Result<(FrameDraw, DrawStats)> {
         self.prepared(crate::names::WATER)?;
         let mut frame = FrameDraw::default();
+        let Some(set) = self.live_set(ctx) else {
+            return Ok((frame, Default::default()));
+        };
         let views = ctx.shadow_views()?.to_vec();
         if views.is_empty() {
             return Ok((frame, Default::default()));
         }
-        let Some(set) = ctx.world.and_then(|w| w.get_resource::<WaterRenderSet>()) else {
-            return Ok((frame, Default::default()));
-        };
         let casters = set.items.iter().filter(|i| i.cast_shadows);
-        let drawn = self.sync_bodies(ctx.gpu, set, casters, &mut frame);
+        let effects = ctx.world.and_then(|w| w.get_resource::<WaterEffectsSet>());
+        let drawn = self.sync_bodies(ctx.gpu, casters, effects, &mut frame);
         if drawn.is_empty() {
             return Ok((frame, Default::default()));
         }
@@ -356,11 +495,12 @@ impl Shared {
         let scene = SceneViews {
             color: &blank_color,
             depth: &blank_depth,
+            submerged: &blank_color,
         };
         let groups: Vec<_> = drawn
             .iter()
-            .map(|id| {
-                let body = &self.bodies[id];
+            .map(|item| {
+                let body = &self.bodies[&item.id];
                 let group = body_bind_group(ctx.gpu, prepared, body, &scene, "world.water.shadow");
                 (group, body.mesh.clone())
             })
@@ -384,82 +524,5 @@ impl Shared {
         }
         frame.bodies = groups.len();
         Ok((frame, stats))
-    }
-
-    /// Fogs the view when its camera is under a water surface (`world.water.underwater`);
-    /// returns the body id when it did.
-    pub(crate) fn draw_underwater(
-        &mut self,
-        ctx: &mut FeatureContext<'_>,
-    ) -> Result<Option<String>> {
-        self.prepared(crate::names::WATER_UNDERWATER)?;
-        let Some(set) = ctx.world.and_then(|w| w.get_resource::<WaterRenderSet>()) else {
-            return Ok(None);
-        };
-        let Some((id, _, surface)) = camera_underwater(set, ctx.view.camera_position()) else {
-            return Ok(None);
-        };
-        let (color_view, depth_view) = self.copy_scene(ctx)?;
-        let prepared = self.prepared(crate::names::WATER_UNDERWATER)?;
-        let optics = &surface.optics;
-        let fog = FogUniform {
-            color_density: [
-                optics.fog_color[0],
-                optics.fog_color[1],
-                optics.fog_color[2],
-                optics.fog_density,
-            ],
-            absorption: [
-                optics.absorption[0],
-                optics.absorption[1],
-                optics.absorption[2],
-                0.0,
-            ],
-        };
-        ctx.gpu
-            .queue
-            .write_buffer(&prepared.fog_uniform, 0, bytemuck::bytes_of(&fog));
-        let group = ctx
-            .gpu
-            .device
-            .create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("world.water.underwater"),
-                layout: &prepared.fog_layout,
-                entries: &[
-                    wgpu::BindGroupEntry {
-                        binding: 0,
-                        resource: prepared.fog_uniform.as_entire_binding(),
-                    },
-                    wgpu::BindGroupEntry {
-                        binding: 1,
-                        resource: wgpu::BindingResource::TextureView(&color_view),
-                    },
-                    wgpu::BindGroupEntry {
-                        binding: 2,
-                        resource: wgpu::BindingResource::TextureView(&depth_view),
-                    },
-                ],
-            });
-        let hdr = ctx.scene_color()?.view.clone();
-        let view_group = ctx.view_bind_group;
-        let mut pass = ctx.encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("world.water.underwater"),
-            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                view: &hdr,
-                depth_slice: None,
-                resolve_target: None,
-                ops: wgpu::Operations {
-                    load: wgpu::LoadOp::Load,
-                    store: wgpu::StoreOp::Store,
-                },
-            })],
-            ..Default::default()
-        });
-        pass.set_pipeline(&prepared.underwater);
-        pass.set_bind_group(0, view_group, &[]);
-        pass.set_bind_group(1, &group, &[]);
-        pass.draw(0..3, 0..1);
-        drop(pass);
-        Ok(Some(id))
     }
 }

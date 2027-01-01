@@ -1,39 +1,39 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show a native call, a graph script and a text script each spawning a prefab at a transform with unique IDs, each script needing an explicit non-zero capabilities.spawn and being refused under default capabilities?",
       "done": false,
-      "origin": "wld-script-world-api"
+      "origin": "wld-script-world-api",
+      "text": "Does a test show a native call, a graph script and a text script each spawning a prefab at a transform with unique IDs, each script needing an explicit non-zero capabilities.spawn and being refused under default capabilities?"
     },
     {
-      "text": "Do tests show per-tick, live-total and per-prefab expanded-entity spawn caps each refusing excess spawns?",
       "done": false,
-      "origin": "wld-script-world-api"
+      "origin": "wld-script-world-api",
+      "text": "Do tests show per-tick, live-total and per-prefab expanded-entity spawn caps each refusing excess spawns?"
     },
     {
-      "text": "Does a test show a scene-level script graph running without a user-authored host entity, receiving start, tick and emitted events, finding tagged and authored placed objects, and holding only the capabilities authored in the scene?",
       "done": false,
-      "origin": "wld-script-world-api"
+      "origin": "wld-script-world-api",
+      "text": "Does a test show a scene-level script graph running without a user-authored host entity, receiving start, tick and emitted events, finding tagged and authored placed objects, and holding only the capabilities authored in the scene?"
     },
     {
-      "text": "Does a test show sequence play, pause and stop each callable from the level graph and a text script with the matching capability and refused without it?",
       "done": false,
-      "origin": "wld-script-world-api"
+      "origin": "wld-script-world-api",
+      "text": "Does a test show sequence play, pause and stop each callable from the level graph and a text script with the matching capability and refused without it?"
     },
     {
-      "text": "Does a test show an entity falling below a per-scene kill height emitting a kill-height event and then being despawned, with nothing happening when unset?",
       "done": false,
-      "origin": "wld-script-world-api"
+      "origin": "wld-script-world-api",
+      "text": "Does a test show an entity falling below a per-scene kill height emitting a kill-height event and then being despawned, with nothing happening when unset?"
     },
     {
-      "text": "Does a test show a per-scene rules override, including the game-mode identifier, read back from both native code and a script, reading as absent when unset?",
       "done": false,
-      "origin": "wld-script-world-api"
+      "origin": "wld-script-world-api",
+      "text": "Does a test show a per-scene rules override, including the game-mode identifier, read back from both native code and a script, reading as absent when unset?"
     },
     {
-      "text": "Does a regression test show existing scenes without a level graph, kill height and rules override loading, saving and simulating unchanged?",
       "done": false,
-      "origin": "wld-script-world-api"
+      "origin": "wld-script-world-api",
+      "text": "Does a regression test show existing scenes without a level graph, kill height and rules override loading, saving and simulating unchanged?"
     }
   ],
   "aliases": [],
@@ -67,5 +67,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Expose spawning, level scripting and per-scene rules to game code and scripts",
-  "tree": "wld-scene-loading"
+  "tree": "opt-runtime-io"
 }

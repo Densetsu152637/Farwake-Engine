@@ -104,6 +104,39 @@ pub struct CentreSample {
     pub depth: f32,
 }
 
+impl CentreSample {
+    fn lateral(self) -> Vec2 {
+        Vec2::new(self.tangent.x, self.tangent.z)
+            .try_normalize()
+            .unwrap_or(Vec2::X)
+            .perp()
+    }
+
+    // Round in the same order as the v=0 and v=1 vertices of ribbon().
+    // Subtracting the centre after rounding loses the original offset.
+    fn banks(self) -> [Vec2; 2] {
+        let centre = Vec2::new(self.position.x, self.position.z);
+        let side = self.lateral() * (0.5 * self.width);
+        [centre - side, centre + side]
+    }
+}
+
+// Include both windings at steep turns. A collapsed triangle must not
+// admit the entire line through its vertices. Evaluate edge differences
+// in double precision after rounding the vertices to their mesh positions.
+fn triangle_contains(p: Vec2, corners: [Vec2; 3], margin: f32) -> bool {
+    let [a, b, c] = corners.map(|v| v.as_dvec2());
+    let area = (b - a).perp_dot(c - a);
+    if area == 0.0 {
+        return false;
+    }
+    let p = p.as_dvec2();
+    [(a, b), (b, c), (c, a)].into_iter().all(|(from, to)| {
+        let edge = to - from;
+        area.signum() * edge.perp_dot(p - from) >= -f64::from(margin) * edge.abs().max_element()
+    })
+}
+
 /// Where a point lies relative to the river.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RiverPoint {
@@ -121,7 +154,7 @@ pub struct RiverPoint {
     pub tangent: Vec3,
     /// Flow velocity at the point (zero outside the banks).
     pub velocity: Vec3,
-    /// Whether `|offset| <= width / 2`.
+    /// Within the banks and the finite end sections, including their corners.
     pub inside: bool,
 }
 
@@ -229,9 +262,11 @@ impl RiverSpline {
         (lo, hi)
     }
 
-    /// The river relative to horizontal point `p` (closest centreline piece).
+    /// Locate `p` on the closest covering strip. Outside the ribbon the
+    /// closest centreline still supplies the section information, with no flow.
     pub fn locate(&self, p: Vec2) -> RiverPoint {
         let mut best = (f32::INFINITY, 0usize, 0.0f32);
+        let mut inside = false;
         for i in 0..self.samples.len() - 1 {
             let a = Vec2::new(self.samples[i].position.x, self.samples[i].position.z);
             let b = Vec2::new(
@@ -241,8 +276,27 @@ impl RiverSpline {
             let ab = b - a;
             let t = ((p - a).dot(ab) / ab.length_squared().max(1.0e-12)).clamp(0.0, 1.0);
             let d = p.distance_squared(a + ab * t);
-            if d < best.0 {
+            if inside && d >= best.0 {
+                continue;
+            }
+            // The closest centreline can belong to a strip that misses p.
+            // Check each candidate's finite bank triangles, with the same
+            // diagonal as ribbon(1). Reject distant rows before building them.
+            let start = self.samples[i];
+            let end = self.samples[i + 1];
+            let width = start.width.max(end.width);
+            let margin = 8.0 * f32::EPSILON * width.max(1.0);
+            let reach = 0.5 * width + margin;
+            let near = p.cmpge(a.min(b) - reach).all() && p.cmple(a.max(b) + reach).all();
+            let covers = near && {
+                let [left, right] = start.banks();
+                let [next_left, next_right] = end.banks();
+                triangle_contains(p, [left, right, next_left], margin)
+                    || triangle_contains(p, [right, next_right, next_left], margin)
+            };
+            if covers || (!inside && d < best.0) {
                 best = (d, i, t);
+                inside = covers;
             }
         }
         let (_, i, t) = best;
@@ -254,10 +308,10 @@ impl RiverSpline {
         let horizontal = Vec2::new(tangent.x, tangent.z)
             .try_normalize()
             .unwrap_or(Vec2::X);
-        let offset = (p - Vec2::new(position.x, position.z)).dot(horizontal.perp());
+        let delta = p - Vec2::new(position.x, position.z);
+        let offset = delta.dot(horizontal.perp());
         let width = a.width + (b.width - a.width) * t;
         let depth = a.depth + (b.depth - a.depth) * t;
-        let inside = offset.abs() <= width * 0.5;
         let velocity = if inside {
             tangent * self.speed_at(width, depth, offset)
         } else {
@@ -283,10 +337,7 @@ impl RiverSpline {
         let mut positions = Vec::with_capacity(self.samples.len() * row as usize);
         let mut uvs = Vec::with_capacity(positions.capacity());
         for s in &self.samples {
-            let horizontal = Vec2::new(s.tangent.x, s.tangent.z)
-                .try_normalize()
-                .unwrap_or(Vec2::X)
-                .perp();
+            let horizontal = s.lateral();
             for j in 0..row {
                 let v = j as f32 / across as f32;
                 let o = (v - 0.5) * s.width;

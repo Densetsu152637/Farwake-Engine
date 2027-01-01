@@ -11,6 +11,14 @@ use crate::targets::HDR_FORMAT;
 use crate::view::Viewport;
 use std::collections::HashMap;
 
+/// Draw one fullscreen triangle and return the draws to add to
+/// [`ViewReport::fullscreen_draws`](crate::ViewReport::fullscreen_draws).
+#[must_use]
+pub(crate) fn draw_fullscreen(pass: &mut wgpu::RenderPass<'_>) -> usize {
+    pass.draw(0..3, 0..1);
+    1
+}
+
 pub(super) fn texture_entry(
     binding: u32,
     sample_type: wgpu::TextureSampleType,
@@ -158,7 +166,7 @@ impl OutputPass {
         queue: &wgpu::Queue,
         encoder: &mut wgpu::CommandEncoder,
         job: OutputJob<'_>,
-    ) -> Result<()> {
+    ) -> Result<usize> {
         let OutputJob {
             hdr,
             target,
@@ -229,8 +237,7 @@ impl OutputPass {
         );
         pass.set_pipeline(&pipeline);
         pass.set_bind_group(0, &bind, &[]);
-        pass.draw(0..3, 0..1);
-        Ok(())
+        Ok(draw_fullscreen(&mut pass))
     }
 }
 
@@ -295,7 +302,7 @@ impl UpscalePass {
         source: &wgpu::TextureView,
         destination: &wgpu::TextureView,
         output: [u32; 2],
-    ) {
+    ) -> usize {
         queue.write_buffer(
             &self.scale,
             0,
@@ -334,7 +341,7 @@ impl UpscalePass {
         });
         pass.set_pipeline(&self.pipeline);
         pass.set_bind_group(0, &bind, &[]);
-        pass.draw(0..3, 0..1);
+        draw_fullscreen(&mut pass)
     }
 }
 

@@ -1,0 +1,46 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "opt-interactive-io",
+      "text": "Audit editor, import, graph, project document and MCP reads and writes. Submit whole blocking operations from responsive paths to the existing I/O pool, leaving native async paths and isolated CLI workers alone."
+    },
+    {
+      "done": false,
+      "origin": "opt-interactive-io",
+      "text": "Trace repeated open, import, graph creation, failed registration and atomic save. Preserve confinement, rollback, request ordering and error handling."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "fnd-editor-controller-modules"
+  ],
+  "forest": "F-opt-interactive-io",
+  "group": "opt",
+  "id": "opt-interactive-io",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Merged already: engine_cpu::io::try_submit and run with urgent and background classes (engine-cpu/src/io.rs, docs/optimisation/io-workers.md); only world streaming uses them. The editor controller (open, save, reload, create_behavior_tree), portable graph and launcher code, document.rs and the MCP tools still do blocking file calls on the caller; the editor crate has no engine-cpu dependency. Submit whole transactions, not single calls, so confinement, rollback and atomic publication are unchanged. CLI processes stay direct. Runtime gameplay I/O belongs to opt-runtime-io; the final proof to opt-io-audit. Verify with controller tests that stall the workers. Moved from plan optimisation-0.12, node interactive-io.",
+  "paths": [
+    "crates/engine-editor/Cargo.toml",
+    "crates/engine-editor/src/controller",
+    "crates/engine-editor/src/controller.rs",
+    "crates/engine-editor/src/portable/disk.rs",
+    "crates/engine-editor/src/portable/graph.rs",
+    "crates/engine-editor/src/portable/launcher.rs",
+    "crates/engine-editor/src/portable/recent.rs",
+    "crates/engine-mcp/src/tools",
+    "crates/engine-project-core/src/model_import",
+    "crates/engine-project/src/document.rs",
+    "docs/optimisation/io-workers.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Moves editor, import and MCP file writes onto workers and reads project files.",
+  "size": "large",
+  "status": "pending",
+  "title": "Isolate blocking editor and automation operations from compute",
+  "tree": "opt-interactive-io"
+}

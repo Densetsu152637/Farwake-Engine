@@ -1,39 +1,39 @@
 {
   "acceptance": [
     {
-      "text": "Does a headless test on a slope place both feet on the ground and lower the pelvis within a set limit?",
       "done": false,
-      "origin": "ani-foot-ik"
+      "origin": "ani-foot-ik",
+      "text": "Does a headless test on a slope place both feet on the ground and lower the pelvis within a set limit?"
     },
     {
-      "text": "Does a headless test on stairs place each foot on its own step and lower the pelvis within a set limit?",
       "done": false,
-      "origin": "ani-foot-ik"
+      "origin": "ani-foot-ik",
+      "text": "Does a headless test on stairs place each foot on its own step and lower the pelvis within a set limit?"
     },
     {
-      "text": "Does a test show a planted foot staying fixed in world space until released?",
       "done": false,
-      "origin": "ani-foot-ik"
+      "origin": "ani-foot-ik",
+      "text": "Does a test show a planted foot staying fixed in world space until released?"
     },
     {
-      "text": "Does a test show hand and foot position and rotation goals, elbow and knee hint goals and a gaze goal, addressed through a named humanoid chain definition?",
       "done": false,
-      "origin": "ani-foot-ik"
+      "origin": "ani-foot-ik",
+      "text": "Does a test show hand and foot position and rotation goals, elbow and knee hint goals and a gaze goal, addressed through a named humanoid chain definition?"
     },
     {
-      "text": "Does a test show a text script setting hand, foot, hint and gaze goals through `engine.component_set` on the graph player parameters and the pose following them?",
       "done": false,
-      "origin": "ani-foot-ik"
+      "origin": "ani-foot-ik",
+      "text": "Does a test show a text script setting hand, foot, hint and gaze goals through `engine.component_set` on the graph player parameters and the pose following them?"
     },
     {
-      "text": "Does a test show non-finite goals and a chain definition naming missing bones rejected with typed errors and no pose change?",
       "done": false,
-      "origin": "ani-foot-ik"
+      "origin": "ani-foot-ik",
+      "text": "Does a test show non-finite goals and a chain definition naming missing bones rejected with typed errors and no pose change?"
     },
     {
-      "text": "Does a test show grounding disabled unless a node or component enables it?",
       "done": false,
-      "origin": "ani-foot-ik"
+      "origin": "ani-foot-ik",
+      "text": "Does a test show grounding disabled unless a node or component enables it?"
     }
   ],
   "aliases": [],
@@ -42,7 +42,7 @@
     "ani-constraints",
     "ani-graph-core"
   ],
-  "forest": "F-ani-constraints",
+  "forest": "F-ani-graph-core",
   "group": "ani",
   "id": "ani-foot-ik",
   "issues": [],

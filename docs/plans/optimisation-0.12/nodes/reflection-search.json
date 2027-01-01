@@ -1,7 +1,7 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "reflection-search",
       "text": "In a hall with a moving listener, compare strongest K paths, delays, gains and tie breaks against exhaustive sorting. Revalidate listener visibility each update."
     },
@@ -20,14 +20,16 @@
   "id": "reflection-search",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #232 into train/v0.12.0 at 1e635411. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #232 into train/v0.12.0 at 1e635411. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) engine-acoustics/tests/image_sources.rs bounded_paths_match_full_sort_at_ties_and_across_listener_motion; examples/opt_reflection_search.rs hall_matches_exhaustive_search_across_door_motion.",
   "paths": [
     "crates/engine-acoustics/src/image_source.rs"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#232"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "few-medium",

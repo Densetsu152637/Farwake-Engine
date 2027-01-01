@@ -63,5 +63,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Build a component inspector with typed widgets, an add and remove picker, reset markers and multi-selection editing",
-  "tree": "edt-inspector"
+  "tree": "edt-extensions"
 }

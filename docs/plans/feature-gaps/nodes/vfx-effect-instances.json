@@ -58,7 +58,7 @@
     "wld-prefab-spawn",
     "wld-sequence-tracks"
   ],
-  "forest": "F-base-vfx",
+  "forest": "F-vfx-effect-instances",
   "group": "vfx",
   "id": "vfx-effect-instances",
   "issues": [],

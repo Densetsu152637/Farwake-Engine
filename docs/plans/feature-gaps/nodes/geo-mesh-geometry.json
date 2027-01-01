@@ -36,9 +36,10 @@
   "depends": [
     "edt-geometry",
     "edt-shell-registries",
-    "fnd-editor-controller-modules"
+    "fnd-editor-controller-modules",
+    "prf-mesh-levels"
   ],
-  "forest": "F-edt-geometry",
+  "forest": "F-phy-collision-authoring",
   "group": "geo",
   "id": "geo-mesh-geometry",
   "issues": [],
@@ -61,5 +62,5 @@
   "size": "large",
   "status": "pending",
   "title": "Generate mesh tangents and collision, and add primitive shapes",
-  "tree": "edt-geometry"
+  "tree": "geo-mesh-geometry"
 }

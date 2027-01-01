@@ -81,6 +81,9 @@ fn engine_decal_surface(surface: EngineSurface, frag: vec2<f32>) -> EngineSurfac
     return surface;
 }
 
+// Sprite targets never participate in the water separator.
+fn engine_refracting() -> bool { return false; }
+
 // Sprites have no air and no fog in front of them.
 fn engine_aerial_perspective(color: vec3<f32>, world: vec3<f32>, frag: vec2<f32>) -> vec3<f32> {
     return color;
@@ -100,3 +103,8 @@ fn engine_occlusion(uv: vec2<f32>) -> f32 { return 1.0; }
 fn engine_glass_weights(n: vec3<f32>, v: vec3<f32>) -> vec3<f32> { return vec3<f32>(1.0, 1.0, 0.0); }
 fn engine_glass_result(surface: vec4<f32>, world: vec3<f32>, frag: vec3<f32>, n: vec3<f32>, v: vec3<f32>, transmission: f32) -> vec4<f32> { return surface; }
 fn engine_alpha_cutoff() -> f32 { return -1.0; }
+
+// The shared lit source passes probe blend weights from the vertex stage. Sprites have no
+// probe blend: the full weight stays on the first probe.
+var<private> engine_instance_probe: vec3<f32>;
+fn engine_instance_probe_weights(instance: u32) -> vec2<f32> { return vec2<f32>(1.0, 0.0); }

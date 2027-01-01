@@ -1,30 +1,30 @@
 {
   "acceptance": [
     {
-      "text": "Does a readback test show identical images with serial and parallel recording and the same submission order?",
       "done": false,
-      "origin": "ren-parallel-record"
+      "origin": "ren-parallel-record",
+      "text": "Does a readback test show identical images with serial and parallel recording and the same submission order?"
     },
     {
-      "text": "Does a test with parallel recording enabled observe at least two independent passes being recorded on at least two different threads?",
       "done": false,
-      "origin": "ren-parallel-record"
+      "origin": "ren-parallel-record",
+      "text": "Does a test with parallel recording enabled observe at least two independent passes being recorded on at least two different threads?"
     },
     {
-      "text": "Does a benchmark on a many-shadow-caster scene report CPU record time for both modes?",
       "done": false,
-      "origin": "ren-parallel-record"
+      "origin": "ren-parallel-record",
+      "text": "Does a benchmark on a many-shadow-caster scene report CPU record time for both modes?"
     },
     {
-      "text": "Does a test show serial recording as the default?",
       "done": false,
-      "origin": "ren-parallel-record"
+      "origin": "ren-parallel-record",
+      "text": "Does a test show serial recording as the default?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-phy-character-modes",
+  "forest": "F-ren-debug-views",
   "group": "ren",
   "id": "ren-parallel-record",
   "issues": [],
@@ -46,5 +46,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Record independent render passes on multiple CPU threads",
-  "tree": "ren-parallel-record"
+  "tree": "mat-samplers-uv"
 }

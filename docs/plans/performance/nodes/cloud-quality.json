@@ -7,7 +7,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node prf-cloud-quality, and built there.",
   "depends": [],
   "forest": "F-block-textures",
   "group": "resolution",
@@ -23,7 +23,7 @@
   "security": false,
   "securityReason": "",
   "size": "few-medium",
-  "status": "pending",
+  "status": "blocked",
   "title": "Choose the cloud resolution from measurements",
   "tree": "cloud-quality"
 }

@@ -73,5 +73,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add heightmap import and export, stamps, erosion and edit layers",
-  "tree": "geo-terrain-tools"
+  "tree": "geo-spline-terrain"
 }

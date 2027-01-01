@@ -155,11 +155,11 @@ struct Pipelines {
 }
 
 fn pipelines(
-    device: &wgpu::Device,
+    setup: &FeatureSetup<'_>,
     module: &wgpu::ShaderModule,
     base: &wgpu::PipelineLayout,
     casting: &wgpu::PipelineLayout,
-) -> Pipelines {
+) -> Result<Pipelines> {
     let spec = |label, vertex, fragment, format| PipelineSpec {
         label,
         vertex,
@@ -169,59 +169,48 @@ fn pipelines(
         cull: Some(wgpu::Face::Back),
         bias: Default::default(),
     };
-    let color = pipeline(
-        device,
-        base,
-        module,
-        spec("world.terrain", "vs_main", "fs_main", Some(HDR_FORMAT)),
+    let color = spec("world.terrain", "vs_main", "fs_main", Some(HDR_FORMAT));
+    let normals = spec(
+        "world.terrain.normals",
+        "vs_main",
+        "fs_normals",
+        Some(NORMALS_FORMAT),
     );
-    let normals = pipeline(
-        device,
-        base,
-        module,
-        spec(
-            "world.terrain.normals",
-            "vs_main",
-            "fs_normals",
-            Some(NORMALS_FORMAT),
-        ),
-    );
-    let shadow = pipeline(
-        device,
-        casting,
-        module,
-        PipelineSpec {
-            // Both faces: grazing light sees ridges from the side.
-            cull: None,
-            bias: wgpu::DepthBiasState {
-                constant: 0,
-                slope_scale: 1.0,
-                clamp: 0.0,
-            },
-            ..spec("world.terrain.shadow", "vs_shadow", "fs_shadow", None)
+    let shadow = PipelineSpec {
+        // Both faces: grazing light sees ridges from the side.
+        cull: None,
+        bias: wgpu::DepthBiasState {
+            constant: 0,
+            slope_scale: 1.0,
+            clamp: 0.0,
         },
+        ..spec("world.terrain.shadow", "vs_shadow", "fs_shadow", None)
+    };
+    let motion = PipelineSpec {
+        // The colour pass wrote this surface's depth: test against it, write none.
+        depth_write: false,
+        ..spec(
+            "world.terrain.motion",
+            "vs_motion",
+            "fs_motion",
+            Some(MOTION_FORMAT),
+        )
+    };
+    let [color, normals, shadow, motion] = setup.create_concurrently(
+        [
+            (base, color),
+            (base, normals),
+            (casting, shadow),
+            (base, motion),
+        ],
+        |device, (layout, spec)| pipeline(device, layout, module, spec),
     );
-    let motion = pipeline(
-        device,
-        base,
-        module,
-        PipelineSpec {
-            // The colour pass wrote this surface's depth: test against it, write none.
-            depth_write: false,
-            ..spec(
-                "world.terrain.motion",
-                "vs_motion",
-                "fs_motion",
-                Some(MOTION_FORMAT),
-            )
-        },
-    );
-    Pipelines {
-        color,
-        normals,
-        shadow,
-        motion,
-    }
+    Ok(Pipelines {
+        color: color?,
+        normals: normals?,
+        shadow: shadow?,
+        motion: motion?,
+    })
 }
 
 /// The shadow-view index uniform: one 16-byte slot per shared shadow view, selected with a
@@ -291,7 +280,7 @@ pub(super) fn prepared(setup: &FeatureSetup<'_>) -> Result<Prepared> {
         normals,
         shadow,
         motion,
-    } = pipelines(device, &module, &base, &casting);
+    } = pipelines(setup, &module, &base, &casting)?;
     let clamp = device.create_sampler(&wgpu::SamplerDescriptor {
         label: Some("world.terrain clamp"),
         mag_filter: wgpu::FilterMode::Linear,

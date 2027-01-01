@@ -12,19 +12,31 @@
 //! padding. Latency-critical gameplay traffic never uses this lane.
 //!
 //! ```text
-//! {"v":1,"id":7,"body":{"type":"create_session","name":"Lobby","mode":"duel","capacity":4}}
+//! {"v":2,"id":7,"body":{"type":"create_session","name":"Lobby","mode":"duel","capacity":4}}
 //! ```
 use crate::limits::OnlineLimits;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::{collections::BTreeMap, fmt};
 
+mod account;
+mod chat;
+mod matching;
+mod session;
 #[cfg(test)]
 mod tests;
 mod validate;
 
-/// Version every envelope carries.
-pub const PROTOCOL_VERSION: u16 = 1;
+pub use account::Credential;
+pub use chat::ChatTarget;
+pub use matching::TicketSpec;
+pub use session::{
+    CreateSession, Hosting, JoinTarget, MemberView, SessionFilter, SessionSummary, SessionView,
+};
+
+/// Current control protocol. Servers also accept token-only version 1 connections.
+pub const PROTOCOL_VERSION: u16 = 2;
+pub(crate) const LEGACY_VERSION: u16 = 1;
 /// Identifier of a session.
 pub type SessionId = u64;
 /// Identifier of a matchmaking ticket.
@@ -33,7 +45,7 @@ pub type TicketId = u64;
 pub type Attributes = BTreeMap<String, String>;
 /// Longest join code accepted on the wire (real codes are [`crate::lobby::CODE_LEN`] characters).
 pub const MAX_CODE_BYTES: usize = 32;
-const MAX_IDENT_BYTES: usize = 32;
+pub(crate) const MAX_IDENT_BYTES: usize = 32;
 /// Hard ceiling on ratings; keeps skill arithmetic far from overflow.
 pub const MAX_RATING: i32 = 100_000;
 
@@ -60,107 +72,52 @@ impl<'de> Deserialize<'de> for Blob {
     }
 }
 
-/// Who runs a session's authority.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Hosting {
-    /// A member hosts and the host migrates when it leaves.
-    Player,
-    /// A dedicated server runs the game; the session has no player host.
-    Dedicated,
-}
-
-/// Parameters of a new session.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct CreateSession {
-    /// Display name.
-    pub name: String,
-    /// Game mode.
-    pub mode: String,
-    /// Most members.
-    pub capacity: u16,
-    /// Unlisted and joinable by code only.
-    #[serde(default)]
-    pub private: bool,
-    /// Initial session attributes.
-    #[serde(default)]
-    pub attributes: Attributes,
-    /// The creator's connectivity candidates (opaque; consumed by the NAT traversal layer).
-    #[serde(default)]
-    pub candidates: Option<Blob>,
-}
-
-/// Constraints of a session list.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct SessionFilter {
-    /// Only this mode.
-    #[serde(default)]
-    pub mode: Option<String>,
-    /// Exact-match attribute constraints.
-    #[serde(default)]
-    pub attributes: Attributes,
-    /// Only sessions with a free slot.
-    #[serde(default)]
-    pub has_space: bool,
-    /// Only names starting with this.
-    #[serde(default)]
-    pub name_prefix: Option<String>,
-}
-
-/// How a join names its session.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "by", rename_all = "snake_case", deny_unknown_fields)]
-pub enum JoinTarget {
-    /// Public sessions only.
-    Id {
-        /// The session to join.
-        session_id: SessionId,
-    },
-    /// Private join code.
-    Code {
-        /// The code the host shared.
-        code: String,
-    },
-}
-
-/// A matchmaking request.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct TicketSpec {
-    /// Mode to be matched in.
-    pub mode: String,
-    /// Home region.
-    pub region: String,
-    /// Skill rating. Servers with a [`crate::PlayerDirectory`] rating override this claim.
-    pub rating: i32,
-    /// Local players this connection represents (split-screen guests count toward team size).
-    #[serde(default = "one")]
-    pub party_size: u8,
-    /// Values compared for the mode's `must_match` keys.
-    #[serde(default)]
-    pub attributes: Attributes,
-    /// Measured latency to regions, in milliseconds.
-    #[serde(default)]
-    pub latencies: BTreeMap<String, u16>,
-    /// Connectivity candidates, if any.
-    #[serde(default)]
-    pub candidates: Option<Blob>,
-}
-fn one() -> u8 {
-    1
-}
-
 /// A request from a client.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 #[non_exhaustive]
 pub enum ClientBody {
-    /// First message: authenticates the connection.
+    /// Authenticates the connection, optionally after a version 2 credential exchange.
     Hello {
         /// Connect token.
         token: Blob,
+    },
+    /// Before `Hello`: exchanges a guest secret or a provider token for a connect token bound to
+    /// this connection's certificate.
+    SignIn {
+        /// The proof of identity.
+        credential: Credential,
+    },
+    /// Removes the stored identity named `subject` and its player data; bans stay. Allowed
+    /// before and after `Hello`.
+    DeleteAccount {
+        /// The identity to delete.
+        subject: String,
+        /// That identity's own credential.
+        credential: Credential,
+    },
+    /// Replaces your own attributes in a session.
+    SetMemberAttributes {
+        /// The session.
+        session_id: SessionId,
+        /// Whose attributes; must be your own player name.
+        player: String,
+        /// The new attributes.
+        attributes: Attributes,
+    },
+    /// Sends a chat message (only when the server enables chat).
+    Chat {
+        /// The recipients.
+        target: ChatTarget,
+        /// The text.
+        text: String,
+    },
+    /// Stops or resumes delivery of a player's chat to you, for this connection.
+    SetMuted {
+        /// The player.
+        player: String,
+        /// Whether to mute.
+        muted: bool,
     },
     /// Creates a session.
     CreateSession(CreateSession),
@@ -187,6 +144,12 @@ pub enum ClientBody {
     LeaveSession {
         /// The session.
         session_id: SessionId,
+    },
+    /// Cancels this connection's most recent join if it still matches the request.
+    /// A late cancellation for another join or a failed request has no effect.
+    CancelJoin {
+        /// The original JoinSession request ID.
+        request_id: u32,
     },
     /// Sets your ready flag.
     SetReady {
@@ -303,6 +266,10 @@ pub enum ErrorCode {
     Unsupported,
     /// The server failed.
     Internal,
+    /// The join code was valid once and has expired.
+    Expired,
+    /// The content is longer than allowed.
+    TooLarge,
 }
 
 /// Why a member left.
@@ -328,76 +295,6 @@ pub enum TokenKind {
     Relay,
 }
 
-/// A member as others see it.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct MemberView {
-    /// Player name.
-    pub player: String,
-    /// Ready flag.
-    pub ready: bool,
-    /// Whether it is the host.
-    pub host: bool,
-    /// Team, in a matched session.
-    pub team: Option<u8>,
-    /// Connectivity candidates, if any.
-    pub candidates: Option<Blob>,
-}
-
-/// A session as its members see it.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct SessionView {
-    /// Session identifier.
-    pub id: SessionId,
-    /// Display name.
-    pub name: String,
-    /// Game mode.
-    pub mode: String,
-    /// Most members.
-    pub capacity: u16,
-    /// Unlisted and joinable by code only.
-    pub private: bool,
-    /// Who runs the game.
-    pub hosting: Hosting,
-    /// Host epoch; increments on every host change.
-    pub epoch: u64,
-    /// Player name of the host, if a member hosts.
-    pub host: Option<String>,
-    /// SHA-256 of the certificate the current host's game server presents, once the host
-    /// registered it (`SetGameIdentity`). Joiners pin this value.
-    #[serde(default)]
-    pub host_fingerprint: Option<Blob>,
-    /// Session attributes.
-    pub attributes: Attributes,
-    /// Current members.
-    pub members: Vec<MemberView>,
-    /// Private join code, shown only to the current host.
-    pub code: Option<String>,
-}
-
-/// A public session in a list.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct SessionSummary {
-    /// Session identifier.
-    pub id: SessionId,
-    /// Display name.
-    pub name: String,
-    /// Game mode.
-    pub mode: String,
-    /// Most members.
-    pub capacity: u16,
-    /// Current member count.
-    pub members: u16,
-    /// Who runs the game.
-    pub hosting: Hosting,
-    /// Player name of the host, if a member hosts.
-    pub host: Option<String>,
-    /// Session attributes.
-    pub attributes: Attributes,
-}
-
 /// A reply or notification from the server.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
@@ -409,6 +306,38 @@ pub enum ServerBody {
         subject: String,
         /// Unix seconds at which the connect token expires.
         expires_at: u64,
+    },
+    /// Answer to `SignIn`: present `token` in `Hello`.
+    SignedIn {
+        /// The identity's player name.
+        subject: String,
+        /// Connect token bound to this connection's certificate.
+        token: Blob,
+        /// Unix seconds at which the token expires.
+        expires_at: u64,
+    },
+    /// Answer to `DeleteAccount`.
+    AccountDeleted {
+        /// The deleted identity.
+        subject: String,
+    },
+    /// A member replaced its attributes.
+    MemberAttributes {
+        /// The session.
+        session_id: SessionId,
+        /// Player name of the member.
+        player: String,
+        /// The member's attributes.
+        attributes: Attributes,
+    },
+    /// A chat message. `from` is set by the server.
+    Chat {
+        /// Player name of the sender.
+        from: String,
+        /// Where it was sent.
+        target: ChatTarget,
+        /// The text.
+        text: String,
     },
     /// The request failed.
     Error {
@@ -678,19 +607,42 @@ impl ClientEnvelope {
         payload: &[u8],
         limits: &OnlineLimits,
     ) -> Result<Self, (ProtocolError, u32)> {
-        if payload.len() > limits.max_message_bytes {
-            return Err((ProtocolError::Oversized, 0));
-        }
-        let envelope: Self =
-            serde_json::from_slice(payload).map_err(|_| (ProtocolError::Malformed, 0))?;
-        if envelope.v != PROTOCOL_VERSION {
-            return Err((ProtocolError::Version(envelope.v), envelope.id));
-        }
+        let envelope = Self::parse(payload, limits).map_err(|error| (error, 0))?;
         envelope
-            .body
             .validate(limits)
-            .map_err(|why| (ProtocolError::Invalid(why), envelope.id))?;
+            .map_err(|error| (error, envelope.id))?;
         Ok(envelope)
+    }
+
+    /// Parse before admission so refusals can use the sender's ID and protocol.
+    pub(crate) fn parse(payload: &[u8], limits: &OnlineLimits) -> Result<Self, ProtocolError> {
+        if payload.len() > limits.max_message_bytes {
+            return Err(ProtocolError::Oversized);
+        }
+        serde_json::from_slice(payload).map_err(|_| ProtocolError::Malformed)
+    }
+
+    fn validate(&self, limits: &OnlineLimits) -> Result<(), ProtocolError> {
+        self.validate_version()?;
+        self.body.validate(limits).map_err(ProtocolError::Invalid)
+    }
+
+    pub(crate) fn validate_version(&self) -> Result<(), ProtocolError> {
+        if !matches!(self.v, LEGACY_VERSION | PROTOCOL_VERSION)
+            || (self.v == LEGACY_VERSION
+                && matches!(
+                    self.body,
+                    ClientBody::SignIn { .. }
+                        | ClientBody::DeleteAccount { .. }
+                        | ClientBody::SetMemberAttributes { .. }
+                        | ClientBody::Chat { .. }
+                        | ClientBody::SetMuted { .. }
+                        | ClientBody::CancelJoin { .. }
+                ))
+        {
+            return Err(ProtocolError::Version(self.v));
+        }
+        Ok(())
     }
 }
 impl ServerEnvelope {
@@ -715,10 +667,49 @@ impl ServerEnvelope {
         }
         let envelope: Self =
             serde_json::from_slice(payload).map_err(|_| ProtocolError::Malformed)?;
-        if envelope.v != PROTOCOL_VERSION {
+        if !matches!(envelope.v, LEGACY_VERSION | PROTOCOL_VERSION)
+            || (envelope.v == LEGACY_VERSION && !envelope.body.legacy_compatible())
+        {
             return Err(ProtocolError::Version(envelope.v));
         }
         Ok(envelope)
+    }
+}
+
+impl ServerBody {
+    fn legacy_compatible(&self) -> bool {
+        !matches!(
+            self,
+            Self::SignedIn { .. }
+                | Self::AccountDeleted { .. }
+                | Self::MemberAttributes { .. }
+                | Self::Chat { .. }
+                | Self::Error {
+                    code: ErrorCode::Expired | ErrorCode::TooLarge,
+                    ..
+                }
+        )
+    }
+
+    /// Project replies onto the negotiated vocabulary before serializing.
+    pub(crate) fn for_version(self, v: u16) -> Option<Self> {
+        if v != LEGACY_VERSION || self.legacy_compatible() {
+            return Some(self);
+        }
+        match self {
+            Self::Error {
+                code: ErrorCode::Expired,
+                ..
+            } => Some(Self::Error {
+                code: ErrorCode::NotFound,
+                message: "not found".into(),
+            }),
+            Self::MemberAttributes { .. } | Self::Chat { .. } => None,
+            _ => Some(Self::Error {
+                code: ErrorCode::Unsupported,
+                message: "requires version 2".into(),
+            }),
+        }
     }
 }
 fn encode<T: Serialize>(value: &T, max: usize) -> Result<Vec<u8>, ProtocolError> {

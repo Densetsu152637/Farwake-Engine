@@ -14,7 +14,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-base-scene",
+  "forest": "F-fnd-scene-extract",
   "group": "ren",
   "id": "fnd-scene-extract",
   "issues": [],
@@ -35,5 +35,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Split 3D scene extraction into modules",
-  "tree": "fnd-scene3d-split"
+  "tree": "fnd-scene-extract"
 }

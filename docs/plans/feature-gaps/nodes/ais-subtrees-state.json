@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Do tests show subtree assets with variable overrides running in behavior trees and state trees, being swapped at runtime, and recursion being rejected?",
       "done": false,
-      "origin": "ais-subtrees-state"
+      "origin": "ais-subtrees-state",
+      "text": "Do tests show subtree assets with variable overrides running in behavior trees and state trees, being swapped at runtime, and recursion being rejected?"
     },
     {
-      "text": "Does a test show a claimed smart object slot's behavior id selecting and running a subtree with tasks and gameplay logic on the claiming agent, for an agent running a behavior tree and for one running a state tree?",
       "done": false,
-      "origin": "ais-subtrees-state"
+      "origin": "ais-subtrees-state",
+      "text": "Does a test show a claimed smart object slot's behavior id selecting and running a subtree with tasks and gameplay logic on the claiming agent, for an agent running a behavior tree and for one running a state tree?"
     },
     {
-      "text": "Does a test show a state task input bound to a parameter, to context data (a named host input) and to an earlier node output?",
       "done": false,
-      "origin": "ais-subtrees-state"
+      "origin": "ais-subtrees-state",
+      "text": "Does a test show a state task input bound to a parameter, to context data (a named host input) and to an earlier node output?"
     },
     {
-      "text": "Does a save/restore test, for a behavior tree and a state tree saved mid-task with a running timer, per-agent and shared blackboard keys and an active subtree, produce the same subsequent tick trace as an uninterrupted run?",
       "done": false,
-      "origin": "ais-subtrees-state"
+      "origin": "ais-subtrees-state",
+      "text": "Does a save/restore test, for a behavior tree and a state tree saved mid-task with a running timer, per-agent and shared blackboard keys and an active subtree, produce the same subsequent tick trace as an uninterrupted run?"
     },
     {
-      "text": "Does a test show corrupt, oversized, mismatched-version and mismatched-tree save data each rejected with a diagnostic and no partial restore?",
       "done": false,
-      "origin": "ais-subtrees-state"
+      "origin": "ais-subtrees-state",
+      "text": "Does a test show corrupt, oversized, mismatched-version and mismatched-tree save data each rejected with a diagnostic and no partial restore?"
     },
     {
-      "text": "Do existing tree documents without these features run unchanged, shown by the existing tree tests?",
       "done": false,
-      "origin": "ais-subtrees-state"
+      "origin": "ais-subtrees-state",
+      "text": "Do existing tree documents without these features run unchanged, shown by the existing tree tests?"
     }
   ],
   "aliases": [],
@@ -36,7 +36,7 @@
   "depends": [
     "ais-scripted-decisions"
   ],
-  "forest": "F-ais-subtrees-state",
+  "forest": "F-ais-scripted-decisions",
   "group": "ais",
   "id": "ais-subtrees-state",
   "issues": [],
@@ -59,5 +59,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add subtrees, input binding, slot behaviors and save/restore of running AI",
-  "tree": "ais-subtrees-state"
+  "tree": "ais-scripted-decisions"
 }

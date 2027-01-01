@@ -332,10 +332,14 @@ lookup table.
   are well-formed `scene * T + S` compositions; this one matches the nearest-
   medium-last rule the fog slice adopted, and a readback test pins that the order
   is observable.
-- **Water and underwater.** The desktop adapter sets no clouds
-  for a view whose camera is under a water surface (the water pass owns the
-  view), using the same `camera_underwater` test. Pinned by the desktop test
-  `a_submerged_camera_gets_no_clouds`.
+- **Water and underwater.** When underwater rendering is enabled, the desktop
+  adapter suppresses clouds for an immersed camera. It shares the fog adapter's
+  `camera_underwater_with_effects` query. A raised crest can cover a camera,
+  a trough can expose it and a dry hull keeps the sky visible unless another
+  body covers the camera. River ribbons also follow the wave model and the
+  interaction height. The desktop tests include
+  `crests_troughs_and_hulls_select_the_same_medium_for_fog_and_clouds` and
+  `river_crests_and_troughs_switch_both_air_and_clouds`.
 - **Large worlds.** Camera position is summed in `f64` (`absolute_position`);
   the camera height above the layer base and the wrapped noise origin are
   computed in `f64` before narrowing, and altitudes are absolute.
@@ -439,6 +443,32 @@ where this is faster has not been measured.
 
 A blended fragment or water fragment behind the clouds costs a full march, water up to two;
 overlapping blended surfaces each pay it.
+
+## Choosing the resolution from measurements
+
+`downscale` defaults to 1. It changes only after the pass time and the image difference of
+the three resolutions are recorded here.
+
+```sh
+cargo run --release -p engine-render-pipeline --example prf_cloud_quality
+```
+
+The command renders two fixed scenes at 3840 x 2160 (a cloudy sky, and the same behind dark
+pillars) with `downscale` 1, 2 and 4, each with a still and a moving camera, after 16 frames
+of warm-up. It prints one JSON object per line: `pass_ms`, the median GPU time of the
+`engine.clouds` passes over 32 frames, and `mean_difference` and `max_difference`, the
+absolute difference of the last frame's linear HDR luminance from the full resolution frame at
+the same camera. Set `--frames` to 1 through 4096 measured frames per camera and downscale.
+The 16 warm-up frames are additional. The command checks positive `--width` and `--height`
+against the device's 2D texture limit and checks that the padded HDR readback fits its buffer limit.
+
+The benchmark records timestamps around the cloud pass. An adapter without `TIMESTAMP_QUERY`
+reports `null` for `pass_ms`. With timestamp support the command requires a positive, finite
+sample for every measured frame. For an even sample count it averages the middle two times.
+The graphics test `cloud_quality_command_reports_pass_time_and_difference_for_every_downscale`
+runs the same code at 320 x 180.
+
+No measurement at 3840 x 2160 has been recorded yet, so the default is unchanged.
 
 ## Limits (honest list)
 

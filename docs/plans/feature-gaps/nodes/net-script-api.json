@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show a Rhai script sending an RPC server to client and client to server, each received by a script, and a server script setting replicated state that a client script reads?",
       "done": false,
-      "origin": "net-script-api"
+      "origin": "net-script-api",
+      "text": "Does a test show a Rhai script sending an RPC server to client and client to server, each received by a script, and a server script setting replicated state that a client script reads?"
     },
     {
-      "text": "Does a test show a visual graph doing the same: RPCs in both directions, each received by a graph, and replicated state set on the server and read on the client?",
       "done": false,
-      "origin": "net-script-api"
+      "origin": "net-script-api",
+      "text": "Does a test show a visual graph doing the same: RPCs in both directions, each received by a graph, and replicated state set on the server and read on the client?"
     },
     {
-      "text": "Do tests show calls from both a script and a graph without a session, without authority and without the declared capability each returning a diagnostic and sending nothing?",
       "done": false,
-      "origin": "net-script-api"
+      "origin": "net-script-api",
+      "text": "Do tests show calls from both a script and a graph without a session, without authority and without the declared capability each returning a diagnostic and sending nothing?"
     },
     {
-      "text": "Does a test show the existing RPC allowlist, argument validation and rate limit enforced on both script- and graph-originated RPCs, sent and received?",
       "done": false,
-      "origin": "net-script-api"
+      "origin": "net-script-api",
+      "text": "Does a test show the existing RPC allowlist, argument validation and rate limit enforced on both script- and graph-originated RPCs, sent and received?"
     },
     {
-      "text": "Do the existing script and networking tests pass for projects that call no network built-in?",
       "done": false,
-      "origin": "net-script-api"
+      "origin": "net-script-api",
+      "text": "Do the existing script and networking tests pass for projects that call no network built-in?"
     }
   ],
   "aliases": [],
@@ -32,7 +32,7 @@
     "fnd-script-builtins",
     "net-replication-objects"
   ],
-  "forest": "F-net-script-api",
+  "forest": "F-net-replication-objects",
   "group": "net",
   "id": "net-script-api",
   "issues": [],
@@ -50,5 +50,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Expose RPCs and replicated state to text scripts and visual graphs",
-  "tree": "net-script-api"
+  "tree": "net-ability-replication"
 }

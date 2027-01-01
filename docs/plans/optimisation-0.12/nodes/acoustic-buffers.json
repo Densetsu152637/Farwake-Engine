@@ -1,7 +1,7 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "acoustic-buffers",
       "text": "Compare impulse histograms across changing ray counts and dense halls. Clear active ranges, isolate timed-out submissions and exercise CPU fallback."
     },
@@ -20,14 +20,16 @@
   "id": "acoustic-buffers",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #236 into train/v0.12.0 at a7583c42. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #236 into train/v0.12.0 at a7583c42. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) its graphics tests passed on DirectX 12 (RTX 5080, commit e8a8db1b)",
   "paths": [
     "crates/engine-acoustics-gpu/src/kernel.rs"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#236"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",

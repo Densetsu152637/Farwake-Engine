@@ -20,6 +20,7 @@
 
 use crate::error::{Context, Error, Result, bail, ensure};
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Source of the `engine::view` module.
 pub const VIEW_WGSL: &str = include_str!("wgsl/view.wgsl");
@@ -64,6 +65,15 @@ pub(crate) const PARTICLES_COLLIDE_WGSL: &str = include_str!("wgsl/particles_col
 pub(crate) const PARTICLES_ORDER_WGSL: &str = include_str!("wgsl/particles_order.wgsl");
 pub(crate) const PARTICLES_DRAW_WGSL: &str = include_str!("wgsl/particles_draw.wgsl");
 pub(crate) const HDR_OUTPUT_WGSL: &str = include_str!("wgsl/hdr_output.wgsl");
+
+static COMPOSITIONS: AtomicU64 = AtomicU64::new(0);
+
+/// Shader compositions ([`ShaderComposer::compose`] calls, failed ones included)
+/// since the process started, on every thread. A composition in a steady frame is
+/// a performance regression; `tests/frame_gate.rs` counts them.
+pub fn composition_count() -> u64 {
+    COMPOSITIONS.load(Ordering::Relaxed)
+}
 
 /// Longest composed shader accepted, in bytes.
 pub const MAX_COMPOSED_BYTES: usize = 4 * 1024 * 1024;
@@ -130,6 +140,14 @@ impl ShaderComposer {
         modules.insert("engine::lighting".to_owned(), LIGHTING_WGSL.to_owned());
         modules.insert("engine::scatter".to_owned(), SCATTER_WGSL.to_owned());
         modules.insert("engine::fog".to_owned(), crate::fog::module_source());
+        modules.insert(
+            "engine::water_box".to_owned(),
+            include_str!("wgsl/water_box.wgsl").to_owned(),
+        );
+        modules.insert(
+            "engine::submerged".to_owned(),
+            include_str!("wgsl/submerged.wgsl").to_owned(),
+        );
         modules.insert("engine::fullscreen".to_owned(), FULLSCREEN_WGSL.to_owned());
         modules.insert("engine::tonemap".to_owned(), TONEMAP_WGSL.to_owned());
         // PQ / scRGB encoding, Rec.709 to Rec.2020 and the roll-off to the display
@@ -201,6 +219,7 @@ impl ShaderComposer {
     /// for an unknown module, and [`Error::Invalid`] for an import cycle, too deep
     /// nesting or a result longer than [`MAX_COMPOSED_BYTES`].
     pub fn compose(&self, source: &str) -> Result<String> {
+        COMPOSITIONS.fetch_add(1, Ordering::Relaxed);
         let mut output = String::with_capacity(source.len() + 4096);
         let mut included = BTreeSet::new();
         let mut stack = Vec::new();
@@ -451,7 +470,7 @@ pub(crate) fn lit_geometry_source() -> Result<String> {
 /// that the surface-material variant replaces.
 const SURFACE_SIGNATURE: &str = "@fragment fn fs_main(input: Output, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {";
 const SURFACE_TAIL_START: &str = "    let sun = engine_sun_contact(";
-const SURFACE_TAIL_END: &str = "    return vec4<f32>(result, color.a);";
+const SURFACE_TAIL_END: &str = "    return vec4<f32>(result, opacity);";
 
 /// The third output of the built-in surface pass.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -832,14 +851,22 @@ mod tests {
             };
             assert_eq!(members.len(), 3);
         }
-        // The shading body is the lit material's: normal-map logic stays shared.
-        assert!(plain.contains("let sampled_normal = textureSample(normal_map"));
+        // Both variants sample the stored normal and reconstruct Z only for BC5.
+        for source in [&plain, &lightmapped] {
+            assert!(source.contains("let sampled_normal = textureSample(normal_map"));
+            assert!(source.contains("var normal_z = sampled_normal.z;"));
+            assert!(source.contains("if maps.x > 1.5 {"));
+            assert!(source.contains(
+                "normal_z = sqrt(max(1.0 - dot(sampled_normal.xy, sampled_normal.xy), 0.0));"
+            ));
+            assert!(source.contains("vec3<f32>(sampled_normal.xy * maps.y, normal_z)"));
+        }
         // So is the response of the decals, which reflections therefore see.
         assert!(plain.contains("surface = engine_decal_surface(surface, input.position.xy);"));
         assert!(plain.contains("vec4<f32>(surface.normal, surface.roughness)"));
         assert!(!plain.contains("engine_direct_lighting"));
         assert!(plain.contains("engine_material_indirect_specular(surface, v)"));
-        assert!(!plain.contains("return vec4<f32>(result, color.a);"));
+        assert!(!plain.contains(SURFACE_TAIL_END));
         assert!(lit_surface_source("fn fs_main() {}", SurfaceOutput::Specular).is_err());
     }
 

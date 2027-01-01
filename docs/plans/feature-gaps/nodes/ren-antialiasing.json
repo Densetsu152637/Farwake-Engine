@@ -24,7 +24,7 @@
     "mat-render-state",
     "ren-view-layers"
   ],
-  "forest": "F-lit-planar-translucent-reflections",
+  "forest": "F-lit-shadow-budget",
   "group": "ren",
   "id": "ren-antialiasing",
   "issues": [],
@@ -55,5 +55,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add MSAA and alpha-to-coverage",
-  "tree": "ren-antialiasing"
+  "tree": "lit-shadow-budget"
 }

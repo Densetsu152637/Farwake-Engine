@@ -12,7 +12,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node prf-block-textures, and built there.",
   "depends": [],
   "forest": "F-block-textures",
   "group": "assets",
@@ -29,7 +29,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "blocked",
   "title": "Cook compressed textures with mips",
   "tree": "block-textures"
 }

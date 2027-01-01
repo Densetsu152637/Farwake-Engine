@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Does an editor test import a new model, a new texture and a new audio source through the panel?",
       "done": false,
-      "origin": "edt-import"
+      "origin": "edt-import",
+      "text": "Does an editor test import a new model, a new texture and a new audio source through the panel?"
     },
     {
-      "text": "Does an editor test change a model, a texture and an audio source and show for each no reimport before consent, a reimport keeping the asset ID after consent, and a reimport without a prompt when the per-user auto setting is on?",
       "done": false,
-      "origin": "edt-import"
+      "origin": "edt-import",
+      "text": "Does an editor test change a model, a texture and an audio source and show for each no reimport before consent, a reimport keeping the asset ID after consent, and a reimport without a prompt when the per-user auto setting is on?"
     },
     {
-      "text": "Does a test show that no project file can enable auto-reimport?",
       "done": false,
-      "origin": "edt-import"
+      "origin": "edt-import",
+      "text": "Does a test show that no project file can enable auto-reimport?"
     },
     {
-      "text": "Does `cargo test -p engine-editor texture_viewer` show the viewer displaying each channel, size, format and every mip level the loaded texture has (one level for a source without mips)?",
       "done": false,
-      "origin": "edt-import"
+      "origin": "edt-import",
+      "text": "Does `cargo test -p engine-editor texture_viewer` show the viewer displaying each channel, size, format and every mip level the loaded texture has (one level for a source without mips)?"
     },
     {
-      "text": "Do tests show a malformed and an over-limit source of each kind (model, texture and audio) reporting an error and leaving the previous asset and manifest intact?",
       "done": false,
-      "origin": "edt-import"
+      "origin": "edt-import",
+      "text": "Do tests show a malformed and an over-limit source of each kind (model, texture and audio) reporting an error and leaving the previous asset and manifest intact?"
     },
     {
-      "text": "Do the existing import tests produce unchanged outputs with no settings?",
       "done": false,
-      "origin": "edt-import"
+      "origin": "edt-import",
+      "text": "Do the existing import tests produce unchanged outputs with no settings?"
     }
   ],
   "aliases": [],
@@ -37,7 +37,7 @@
     "ast-import-settings",
     "edt-shell-registries"
   ],
-  "forest": "F-edt-import",
+  "forest": "F-edt-outliner",
   "group": "edt",
   "id": "edt-import",
   "issues": [],

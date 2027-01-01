@@ -1,22 +1,53 @@
-use super::{Chunk, HEADER, Header, Layout, Stream, VERSION, WINDOW, filename, index_hash, source};
+use super::{
+    BlockFormat, Chunk, HEADER, Header, Layout, Stream, VERSION, WINDOW, block, filename,
+    index_hash, source, usage,
+};
 use crate::content::{Mesh, Texture, loaders};
 use crate::{Project, Result, schema::read_bounded};
 use std::io::Write;
+
+/// Cook every mesh and texture that the project declares, scanning its
+/// documents for normal maps once. See [`cook`].
+///
+/// # Errors
+/// Those of [`cook`].
+pub fn cook_all(project: &Project) -> Result<()> {
+    let normals = usage::normal_only(project);
+    for asset in project.assets.values() {
+        if matches!(asset.kind.as_str(), "mesh" | "texture") {
+            cook_one(project, &asset.id, normals.contains(&asset.id))?;
+        }
+    }
+    Ok(())
+}
 
 /// Cook one declared mesh or texture into a fresh staging root. Mounted IDs
 /// resolve through the project but never write to the mount. Use only in a
 /// private staging tree. Finished packs have Unix package data mode 0644.
 ///
+/// A texture whose sides are multiples of four also gets BC7 blocks, or BC5
+/// blocks when the project names it only as a normal map; its RGBA8 mips stay
+/// in the pack. Blocks come only from the 8-bit [`Texture`] decoder: a float
+/// (HDR, EXR) source needs an uncompressed float layout of its own and must not
+/// pass through here.
+///
 /// # Errors
 /// Propagates resolution, decode and I/O errors. Existing files are never replaced.
 pub fn cook(project: &Project, id: &str) -> Result<()> {
+    let normal = source(project, id)?.1 == "texture" && usage::normal_only(project).contains(id);
+    cook_one(project, id, normal)
+}
+
+fn cook_one(project: &Project, id: &str, normal: bool) -> Result<()> {
     let (path, kind, limit) = source(project, id)?;
     let bytes = read_bounded(&path, limit)?;
     let digest = *blake3::hash(&bytes).as_bytes();
     let payload = if kind == "mesh" {
         Payload::Mesh(loaders::decode_mesh(&bytes)?)
     } else {
-        Payload::Texture(loaders::decode_texture(&bytes)?)
+        let texture = loaders::decode_texture(&bytes)?;
+        let blocks = block_levels(&texture, normal);
+        Payload::Texture(texture, blocks, normal)
     };
     drop(bytes);
     let header = Header {
@@ -62,16 +93,46 @@ pub fn cook(project: &Project, id: &str) -> Result<()> {
 
 enum Payload {
     Mesh(Mesh),
-    Texture(Texture),
+    /// The decoded source, the blocks of each mip level (none for RGBA8) and
+    /// whether it is a normal map.
+    Texture(Texture, Vec<Vec<u8>>, bool),
+}
+
+/// The layout packaging gives a texture.
+pub(super) fn texture_layout(texture: &Texture, normal: bool) -> Layout {
+    let [width, height] = [texture.width, texture.height];
+    match (width.is_multiple_of(4) && height.is_multiple_of(4), normal) {
+        (false, _) => Layout::Rgba8 { width, height },
+        (true, false) => Layout::Bc7 { width, height },
+        (true, true) => Layout::Bc5 { width, height },
+    }
+}
+
+fn block_levels(texture: &Texture, normal: bool) -> Vec<Vec<u8>> {
+    let format = match texture_layout(texture, normal) {
+        Layout::Bc7 { .. } => BlockFormat::Bc7,
+        Layout::Bc5 { .. } => BlockFormat::Bc5,
+        Layout::Rgba8 { .. } | Layout::Mesh { .. } => return Vec::new(),
+    };
+    (0..=texture.width.max(texture.height).ilog2())
+        .map(|level| {
+            let size = [
+                (texture.width >> level).max(1),
+                (texture.height >> level).max(1),
+            ];
+            let mut rgba8 = Vec::with_capacity(size[0] as usize * size[1] as usize * 4);
+            for row in 0..size[1] {
+                mip_row(texture, row, size, &mut rgba8);
+            }
+            block::encode(format, size, &rgba8)
+        })
+        .collect()
 }
 
 impl Payload {
     fn layout(&self) -> Layout {
         match self {
-            Self::Texture(texture) => Layout::Rgba8 {
-                width: texture.width,
-                height: texture.height,
-            },
+            Self::Texture(texture, _, normal) => texture_layout(texture, *normal),
             Self::Mesh(mesh) => {
                 let mut min = [f32::INFINITY; 3];
                 let mut max = [f32::NEG_INFINITY; 3];
@@ -121,10 +182,18 @@ impl Payload {
                     out.extend_from_slice(&index.to_le_bytes());
                 }
             }
-            (Self::Texture(texture), Stream::Mip { size, pitch, .. }) => {
+            (Self::Texture(texture, ..), Stream::Mip { size, pitch, .. }) => {
                 for row in records(pitch) {
                     mip_row(texture, row as u32, size, out);
                     out.resize(out.len() + (pitch - size[0] * 4) as usize, 0);
+                }
+            }
+            (Self::Texture(_, blocks, _), Stream::Block { level, size, pitch }) => {
+                let row = size[0].div_ceil(4) as usize * 16;
+                let level = &blocks[level as usize];
+                for index in records(pitch) {
+                    out.extend_from_slice(&level[index * row..(index + 1) * row]);
+                    out.resize(out.len() + pitch as usize - row, 0);
                 }
             }
             _ => return Err(super::invalid()),

@@ -18,6 +18,7 @@ use std::sync::{
 use std::thread;
 use std::time::Duration;
 
+pub mod play_channel;
 pub(crate) mod screenshot;
 
 /// Runs a native game generation from the process arguments and returns its exit code.
@@ -105,14 +106,28 @@ fn execute(configure: fn(&mut EngineApp) -> engine_core::Result<()>) -> Result<s
         game_location::current_exe_dir().as_deref(),
         Path::is_file,
     )?;
-    let arguments = parse_run(&arguments)?;
-    let mut project = Project::load(&arguments.manifest)?;
-    validate_actions(&project, &arguments)?;
-    if let Some(file) = &arguments.scene_override {
-        apply_scene_override(&mut project, file)?;
-    }
-    let steam = steam_settings(project.steam.clone(), editor_generation());
-    let mut runtime = Runtime::new(project)?;
+    execute_arguments(&arguments, configure)
+}
+
+fn execute_arguments(
+    arguments: &[std::ffi::OsString],
+    configure: fn(&mut EngineApp) -> engine_core::Result<()>,
+) -> Result<serde_json::Value> {
+    let arguments = parse_run(arguments)?;
+    let load = || -> Result<Runtime> {
+        let mut project = Project::load(&arguments.manifest)?;
+        validate_actions(&project, &arguments)?;
+        if let Some(file) = &arguments.scene_override {
+            apply_scene_override(&mut project, file)?;
+        }
+        Ok(Runtime::new(project)?)
+    };
+    let mut runtime = if arguments.screenshot.is_some() {
+        load()?
+    } else {
+        engine_desktop::load_with_capture(arguments.headless, load)?
+    };
+    let steam = steam_settings(runtime.project().steam.clone(), editor_generation());
     configure(runtime.app_mut()).map_err(into_anyhow)?;
     let monitor = StopMonitor::new();
     if let Some(path) = arguments.screenshot.clone() {
@@ -121,13 +136,19 @@ fn execute(configure: fn(&mut EngineApp) -> engine_core::Result<()>) -> Result<s
     let session = steam
         .as_ref()
         .map(|_| engine_steam::SteamSession::new(engine_steam::default_backend()));
-    let services: Vec<Box<dyn engine_project::HostService>> = match (&session, steam) {
+    let mut services: Vec<Box<dyn engine_project::HostService>> = match (&session, steam) {
         (Some(session), Some(manifest)) => vec![Box::new(engine_steam::SteamPlugin::new(
             session.clone(),
             manifest,
         ))],
         _ => Vec::new(),
     };
+    if let Some(channel) = play_channel::service(
+        std::env::var_os(play_channel::NONCE_VARIABLE),
+        editor_generation(),
+    ) {
+        services.push(Box::new(channel));
+    }
     let pipelined = pipelined(runtime.project());
     let report = engine_desktop::run_with_services(
         runtime,
@@ -173,6 +194,9 @@ fn steam_settings(
 ) -> Option<engine_project::SteamManifest> {
     manifest.filter(|_| !editor_generation)
 }
+
+#[cfg(test)]
+mod profile_capture;
 
 #[cfg(test)]
 mod steam_tests {

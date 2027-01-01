@@ -1,5 +1,5 @@
 //! Building, running and stopping one graph instance.
-use super::{Instance, ScriptState, WorldHost, invalid};
+use super::{Instance, ScriptState, WorldHost, invalid, restrict_for_stop};
 use crate::scripting::{
     builtins::{self, ScriptRun},
     check::compile_program,
@@ -90,6 +90,10 @@ pub(super) fn stop_instance(
     let mut budget = Budget::with_fuel(instance.config.fuel_per_tick);
     budget.fuel = budget.fuel.min(*global_fuel);
     let start_fuel = budget.fuel;
+    restrict_for_stop(
+        &mut instance.caps,
+        world.get::<ScriptGraph>(entity).map(|c| &c.capabilities),
+    );
     begin_run(world, instance, 0.0);
     let result = {
         let mut host = WorldHost {

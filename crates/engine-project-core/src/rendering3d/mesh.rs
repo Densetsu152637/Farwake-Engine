@@ -16,6 +16,14 @@ pub struct MeshLods {
     pub thresholds: Vec<f32>,
     /// Hysteresis between LOD switches.
     pub hysteresis: f32,
+    /// Shadow LOD bias: how many levels coarser than level zero a shadow
+    /// caster may be. 0, the default, keeps level zero. At most seven.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub shadow_bias: u32,
+}
+
+fn is_zero(value: &u32) -> bool {
+    *value == 0
 }
 
 impl Default for MeshLods {
@@ -25,6 +33,7 @@ impl Default for MeshLods {
             meshes: Vec::new(),
             thresholds: vec![1.0],
             hysteresis: 0.1,
+            shadow_bias: 0,
         }
     }
 }
@@ -47,12 +56,13 @@ impl MeshLods {
         if self.version != 1
             || self.meshes.len() > 7
             || self.thresholds.len() != self.meshes.len() + 1
+            || self.shadow_bias > 7
             || self.meshes.iter().any(String::is_empty)
             || self.policy().validate().is_err()
         {
             return Err(Error::new(
                 "mesh_lods.invalid",
-                "MeshLods requires version 1, at most seven additional meshes, and one strictly decreasing screen-height threshold per level",
+                "MeshLods requires version 1, at most seven additional meshes, one strictly decreasing screen-height threshold per level, and a shadow bias of at most seven",
             ));
         }
         Ok(())

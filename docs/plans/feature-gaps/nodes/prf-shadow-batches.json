@@ -1,0 +1,41 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "prf-shadow-batches",
+      "text": "One caster at a coarser level leaves the other casters instanced. Draw calls are counted before and after."
+    },
+    {
+      "done": false,
+      "origin": "prf-shadow-batches",
+      "text": "Distant casters can use a coarser level with an authored bias."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-prf-shadow-batches",
+  "group": "prf",
+  "id": "prf-shadow-batches",
+  "issues": [],
+  "kind": "pr",
+  "notes": "prepare.rs fills state.shadow_base with one entry per caster when visibility is present, and clears it only if no caster has a shadow_mesh override; draw.rs then issues one draw per caster in every shadow view using shadow_mesh or the level-zero mesh. Group casters by actual shadow mesh, pipeline coverage and material so each group stays instanced, keeping per-view culling runs (visible_runs). Add an authored shadow LOD bias to MeshLods with a default that changes nothing. geo-lod-visibility owns the camera-view global LOD bias and cross-fade. Count draw calls through DrawStats in a test; root runs any GPU image check. Moved from plan performance, node shadow-batches.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/scene3d/lod.rs",
+    "crates/engine-project-core/src/rendering3d/mesh.rs",
+    "crates/engine-render-pipeline/examples/opt_shadow_culling.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/draw.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/prepare.rs",
+    "crates/engine-render-pipeline/tests/gpu_visibility_indirect.rs",
+    "docs/optimisation/shadow-culling.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Keep shadow casters batched across detail levels",
+  "tree": "prf-probe-batches"
+}

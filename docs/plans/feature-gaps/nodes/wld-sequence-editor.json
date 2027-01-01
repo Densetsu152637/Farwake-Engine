@@ -65,7 +65,7 @@
     "vfx-effect-instances",
     "wld-sequence-clips"
   ],
-  "forest": "F-vfx-preview-templates",
+  "forest": "F-wld-sequence-clips",
   "group": "wld",
   "id": "wld-sequence-editor",
   "issues": [],
@@ -89,5 +89,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add a timeline editor with keyframing, curves and camera piloting",
-  "tree": "wld-sequence-editor"
+  "tree": "wld-camera-framing"
 }

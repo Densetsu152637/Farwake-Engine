@@ -5,7 +5,7 @@ use crate::{
     runtime::{AuthoredId, EntityLookup},
     schema::{Scene, SceneEntity},
 };
-use bevy_ecs::prelude::{Component, Entity, EntityWorldMut, World};
+use bevy_ecs::prelude::{Entity, World};
 
 /// The collision set of a scene's colliders.
 ///
@@ -27,15 +27,6 @@ pub fn collision_from_scene(scene: &Scene) -> Result<gameplay2d::World> {
     }
     Ok(world)
 }
-/// Inserts a copy of `value`, or removes `T` when there is none.
-fn set_or_remove<T: Component + Clone>(e: &mut EntityWorldMut<'_>, value: Option<&T>) {
-    if let Some(value) = value {
-        e.insert(value.clone());
-    } else {
-        e.remove::<T>();
-    }
-}
-
 /// Inserts the authored components of `components` on `entity`.
 ///
 /// # Panics
@@ -47,47 +38,14 @@ pub fn apply_components(world: &mut World, entity: Entity, authored: &SceneEntit
         id: authored.id.clone(),
         name: authored.name.clone(),
     });
-    let c = &authored.components;
-    set_or_remove::<crate::rendering3d::Camera3D>(&mut e, c.camera3d.as_ref());
-    set_or_remove::<crate::rendering3d::MeshMaterial>(&mut e, c.material.as_ref());
-    set_or_remove::<crate::lights::DirectionalLight>(&mut e, c.directional_light.as_ref());
-    set_or_remove::<crate::lights::PointLight>(&mut e, c.point_light.as_ref());
-    set_or_remove::<crate::lights::SpotLight>(&mut e, c.spot_light.as_ref());
-    set_or_remove::<crate::lights::AreaLight>(&mut e, c.area_light.as_ref());
-    set_or_remove::<crate::post::PostProcess>(&mut e, c.post_process.as_ref());
-    set_or_remove::<crate::post::PostProcessVolume>(&mut e, c.post_process_volume.as_ref());
-    set_or_remove::<crate::raytracing::RayTracing>(&mut e, c.ray_tracing.as_ref());
-    set_or_remove::<crate::particles::ParticleEmitter>(&mut e, c.particle_emitter.as_ref());
-    set_or_remove::<crate::rendering3d::FogVolume>(&mut e, c.fog_volume.as_ref());
     if let Some(parent) = &authored.parent {
         e.insert(crate::Parent(parent.clone()));
     } else {
         e.remove::<crate::Parent>();
     }
+    let c = &authored.components;
     e.insert(crate::catalog::DynamicComponents(c.custom.clone()));
-    set_or_remove::<crate::EventBindings>(&mut e, c.event_bindings.as_ref());
-    if let Some(v) = &c.transform {
-        e.insert(v.clone());
-    }
-    if let Some(v) = &c.script {
-        e.insert(v.clone());
-    }
-    if let Some(v) = &c.mesh_renderer {
-        e.insert(v.clone());
-    }
-    set_or_remove::<crate::rendering3d::MeshLods>(&mut e, c.mesh_lods.as_ref());
-    set_or_remove::<crate::rendering3d::HiZOccluder>(&mut e, c.hiz_occluder.as_ref());
-    set_or_remove::<crate::rendering3d::MeshLightmap>(&mut e, c.mesh_lightmap.as_ref());
-    set_or_remove::<crate::rendering3d::LightmapStatic>(&mut e, c.lightmap_static.as_ref());
-    if let Some(v) = &c.sprite_renderer {
-        e.insert(v.clone());
-    }
-    if let Some(v) = &c.camera_2d {
-        e.insert(v.clone());
-    }
-    if let Some(v) = &c.collider_2d {
-        e.insert(v.clone());
-    }
+    c.insert_into(&mut e);
 }
 /// Spawns one authored entity and indexes it by ID.
 ///

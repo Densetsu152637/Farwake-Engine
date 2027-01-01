@@ -1,49 +1,49 @@
 {
   "acceptance": [
     {
-      "text": "Does a child-process test show a panic report with stack, in the ast-crash-symbols report format, uploaded to a local collector automatically on the next run without player action, only with consent and a configured endpoint?",
       "done": false,
-      "origin": "net-telemetry-reports"
+      "origin": "net-telemetry-reports",
+      "text": "Does a child-process test show a panic report with stack, in the ast-crash-symbols report format, uploaded to a local collector automatically on the next run without player action, only with consent and a configured endpoint?"
     },
     {
-      "text": "Does a test show user names and personal paths scrubbed from uploaded reports and logs?",
       "done": false,
-      "origin": "net-telemetry-reports"
+      "origin": "net-telemetry-reports",
+      "text": "Does a test show user names and personal paths scrubbed from uploaded reports and logs?"
     },
     {
-      "text": "Does a test show an in-game report bundling screenshot, logs and user text, uploaded to the local collector only with consent and listed with those contents on the collector's dashboard page?",
       "done": false,
-      "origin": "net-telemetry-reports"
+      "origin": "net-telemetry-reports",
+      "text": "Does a test show an in-game report bundling screenshot, logs and user text, uploaded to the local collector only with consent and listed with those contents on the collector's dashboard page?"
     },
     {
-      "text": "Does a test show the collector grouping uploaded crash reports with the same stack, with a count per group shown on the dashboard page?",
       "done": false,
-      "origin": "net-telemetry-reports"
+      "origin": "net-telemetry-reports",
+      "text": "Does a test show the collector grouping uploaded crash reports with the same stack, with a count per group shown on the dashboard page?"
     },
     {
-      "text": "Does a test show custom events and the standard session-start and session-end events batched, retried and aggregated by the local collector?",
       "done": false,
-      "origin": "net-telemetry-reports"
+      "origin": "net-telemetry-reports",
+      "text": "Does a test show custom events and the standard session-start and session-end events batched, retried and aggregated by the local collector?"
     },
     {
-      "text": "Do tests show nothing uploaded in each of three cases: no configured endpoint, no opt-in consent (the default) and consent withdrawn?",
       "done": false,
-      "origin": "net-telemetry-reports"
+      "origin": "net-telemetry-reports",
+      "text": "Do tests show nothing uploaded in each of three cases: no configured endpoint, no opt-in consent (the default) and consent withdrawn?"
     },
     {
-      "text": "Does a test show a deletion request removing that player's stored reports, crashes and events, honoured only with the unguessable per-install secret that uploaded them?",
       "done": false,
-      "origin": "net-telemetry-reports"
+      "origin": "net-telemetry-reports",
+      "text": "Does a test show a deletion request removing that player's stored reports, crashes and events, honoured only with the unguessable per-install secret that uploaded them?"
     },
     {
-      "text": "Do tests show the collector rejecting oversized, malformed and over-rate uploads before storing them, with stated per-upload, rate and total storage caps?",
       "done": false,
-      "origin": "net-telemetry-reports"
+      "origin": "net-telemetry-reports",
+      "text": "Do tests show the collector rejecting oversized, malformed and over-rate uploads before storing them, with stated per-upload, rate and total storage caps?"
     },
     {
-      "text": "Do tests show dashboard reads refused without the collector's access secret and uploaded text escaped on the page?",
       "done": false,
-      "origin": "net-telemetry-reports"
+      "origin": "net-telemetry-reports",
+      "text": "Do tests show dashboard reads refused without the collector's access secret and uploaded text escaped on the page?"
     }
   ],
   "aliases": [],

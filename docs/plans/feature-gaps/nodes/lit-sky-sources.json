@@ -44,7 +44,7 @@
     "lit-probe-capture",
     "mat-texture-import"
   ],
-  "forest": "F-lit-editor-tools",
+  "forest": "F-lit-lightmap-shading",
   "group": "lit",
   "id": "lit-sky-sources",
   "issues": [],
@@ -76,5 +76,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add HDRI, gradient, custom-material and celestial skies, a 2D cloud layer and sky capture for fog",
-  "tree": "lit-sky-sources"
+  "tree": "lit-gpu-bake"
 }

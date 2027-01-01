@@ -1,7 +1,7 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "flow-fields",
       "text": "Compare reachable cells and costs to independent shortest paths after obstacle and weight edits. Handle unreachable cells, ties and multiple destinations."
     },
@@ -20,14 +20,16 @@
   "id": "flow-fields",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #225 into train/v0.12.0 at 876bdac8. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #225 into train/v0.12.0 at 876bdac8. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) engine-navigation/tests/flow.rs shared_routes_match_individual_searches_after_edits, ties_use_row_major_goal_then_step_regardless_of_input_order.",
   "paths": [
     "crates/engine-navigation/src"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#225"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",

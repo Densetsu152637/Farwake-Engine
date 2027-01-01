@@ -11,12 +11,12 @@
       "text": "Check sample, resolution and bounce limits, per-view accumulation and reset for camera, geometry, material, light, size and scene changes. Explicit raster fallback and status for unsupported devices or scene features."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "camera",
       "text": "Render a runnable game scene on the RTX 5080, test disabled parity, fallback and accumulation. Measure timings, utilization and memory. Document costs and supported features."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "camera",
       "text": "Trace an authored textured cutout, emission, metal, glass and moving geometry under multiple lights. Verify desktop and screenshot output respond to movement and lighting edits without falling back."
     }
@@ -31,7 +31,7 @@
   "id": "camera",
   "issues": [],
   "kind": "pr",
-  "notes": "",
+  "notes": "Evidence 28 December 2026: 3) docs/rendering-scene-paths.md 'Small-scene validation': RTX 5080 timings, memory, utilization, plus costs and supported features; camera_paths_empty_scene_falls_back_to_unchanged_disabled_output. Caveat: a short debug run at 96x64 of the examples/scene-paths scene. 4) camera_paths_extract_authored_surfaces and camera_paths_progress_and_restart (movement and light edits, desktop and screenshot, no fallback); RTX 5080 run recorded in docs/rendering-scene-paths.md 'Small-scene validation'.",
   "paths": [
     "crates/engine-desktop",
     "crates/engine-project",

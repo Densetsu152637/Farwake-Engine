@@ -7,11 +7,17 @@ use std::{
     collections::{BTreeMap, BinaryHeap},
 };
 
+mod areas;
 mod bake;
 mod funnel;
+mod links;
 mod overlay;
+mod queries;
+pub use areas::*;
 pub use bake::bake;
+pub use links::{GeneratedLink, LinkGeneration, LinkKind, MAX_GENERATED_LINKS};
 pub use overlay::*;
+pub use queries::{NavEdge, NavRaycast};
 
 /// Most polygons (and XZ cells) a baked [`NavMesh`] may hold.
 pub const MAX_POLYGONS: usize = 65_536;
@@ -31,6 +37,26 @@ pub struct BakeSettings {
     pub max_slope_degrees: f32,
     /// Largest height difference an agent can step across between cells, `0..=100`.
     pub max_step: f32,
+    /// Area types of the mesh (at most [`MAX_AREAS`]).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub areas: Vec<AreaDefinition>,
+    /// Boxes that assign area types to floors (at most [`MAX_AREA_VOLUMES`]).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub area_volumes: Vec<AreaVolume>,
+    /// Boxes whose floors are left out of the mesh (at most [`MAX_AREA_VOLUMES`]).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub exclude_volumes: Vec<Obstacle>,
+    /// Treat the input as solid geometry: steep and vertical triangles block the floor they
+    /// stand on, and overlapping floors are merged instead of rejected.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub solid_walls: bool,
+    /// Downward-facing triangles limit headroom but never supply a floor. Scene bakes
+    /// enable this for outward-wound solids. Authored floors default to two-sided.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub downward_faces_block_only: bool,
+    /// Generate jump and drop links; none when absent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub links: Option<LinkGeneration>,
 }
 impl Default for BakeSettings {
     fn default() -> Self {
@@ -40,11 +66,17 @@ impl Default for BakeSettings {
             agent_height: 1.8,
             max_slope_degrees: 45.,
             max_step: 0.3,
+            areas: Vec::new(),
+            area_volumes: Vec::new(),
+            exclude_volumes: Vec::new(),
+            solid_walls: false,
+            downward_faces_block_only: false,
+            links: None,
         }
     }
 }
 /// A solid axis-aligned box removed from the walkable area at bake time.
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Obstacle {
     /// Minimum corner; every coordinate must be below the matching `max` one.
@@ -53,7 +85,8 @@ pub struct Obstacle {
     pub max: [f32; 3],
 }
 /// Explicit walkable surfaces, plus solid boxes (including ceiling/headroom blockers).
-/// Winding does not matter. No overlapping floors within a layer are permitted.
+/// Winding only matters when [`BakeSettings::downward_faces_block_only`] is set.
+/// Overlapping floors within a layer require [`BakeSettings::solid_walls`].
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BakeInput {
@@ -144,6 +177,7 @@ struct Polygon {
     plane: [f32; 3],
     /// Lowest overhead surface over this cell, including partial ceilings.
     ceiling: f64,
+    area: u8,
     links: Vec<usize>,
 }
 impl Polygon {
@@ -158,13 +192,20 @@ impl Polygon {
 /// is constructed by validation and baking, never trusted from an asset payload.
 #[derive(Clone, Debug)]
 pub struct NavMesh {
+    /// Overlays belong to this bake and its clones, even for equal-sized grids.
+    identity: std::sync::Arc<()>,
     polygons: Vec<Polygon>,
     settings: BakeSettings,
+    links: Vec<GeneratedLink>,
 }
 impl NavMesh {
     /// Number of baked polygons.
     pub fn polygon_count(&self) -> usize {
         self.polygons.len()
+    }
+    /// The jump and drop links the bake generated.
+    pub fn generated_links(&self) -> &[GeneratedLink] {
+        &self.links
     }
     /// The settings the mesh was baked with.
     pub fn settings(&self) -> &BakeSettings {
@@ -199,27 +240,11 @@ impl NavMesh {
         let p = Vec3::from(position);
         let mut best = None;
         let mut distance = query.max_distance * query.max_distance;
-        for (index, polygon) in self.polygons.iter().enumerate() {
+        for index in 0..self.polygons.len() {
             if skip(index) {
                 continue;
             }
-            let min =
-                Vec2::new(polygon.cell[0] as f32, polygon.cell[1] as f32) * self.settings.cell_size;
-            let size = self.settings.cell_size;
-            let corners = [
-                min,
-                min + Vec2::new(size, 0.),
-                min + Vec2::splat(size),
-                min + Vec2::new(0., size),
-            ]
-            .map(|v| Vec3::from(polygon.point(v)));
-            let a = closest_triangle(p, corners[0], corners[1], corners[2]);
-            let b = closest_triangle(p, corners[0], corners[2], corners[3]);
-            let candidate = if a.distance_squared(p) <= b.distance_squared(p) {
-                a
-            } else {
-                b
-            };
+            let candidate = self.closest_on(index, p);
             let d = candidate.distance_squared(p);
             if d <= distance {
                 distance = d;
@@ -231,7 +256,19 @@ impl NavMesh {
         }
         Ok(best)
     }
+    /// The point of polygon `index` closest to `p`.
+    fn closest_on(&self, index: usize, p: Vec3) -> Vec3 {
+        let corners = self.corners_of(index).map(Vec3::from);
+        let a = closest_triangle(p, corners[0], corners[1], corners[2]);
+        let b = closest_triangle(p, corners[0], corners[2], corners[3]);
+        if a.distance_squared(p) <= b.distance_squared(p) {
+            a
+        } else {
+            b
+        }
+    }
     /// Finds a funnel-smoothed path from `start` to `goal`, each snapped to the mesh first.
+    /// A mesh with area types prices and forbids them as [`NavMesh::find_route`] does.
     ///
     /// # Errors
     ///
@@ -250,6 +287,9 @@ impl NavMesh {
         );
         if self.polygons.len() > query.max_polygons {
             return Ok(NavPath::BudgetExceeded);
+        }
+        if !self.settings.areas.is_empty() {
+            return Ok(self.find_route(start, goal, query, None)?.path);
         }
         let (Some(start), Some(goal)) = (self.nearest(start, query)?, self.nearest(goal, query)?)
         else {

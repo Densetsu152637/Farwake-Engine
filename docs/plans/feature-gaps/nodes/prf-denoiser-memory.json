@@ -1,0 +1,46 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "prf-denoiser-memory",
+      "text": "Bytes allocated at 3840 by 2160 are reported for each signal before and after, with image tests unchanged."
+    },
+    {
+      "done": false,
+      "origin": "prf-denoiser-memory",
+      "text": "A denoiser shader that the device rejects is reported once with its error, is not rebuilt on later frames of the same view size and settings, and the effect status says it is not denoised; a test with an injected creation failure shows it."
+    },
+    {
+      "done": false,
+      "origin": "prf-denoiser-memory",
+      "text": "A rejected DLSS composite does not fail every frame that uses it: the frame is presented without it and the failure is reported once, shown by a test."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-lit-rt-geometry",
+  "group": "prf",
+  "id": "prf-denoiser-memory",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Denoiser::new (engine-render-rt/src/denoiser.rs) allocates nine Rgba32Float targets (integrated, and ping, history, moments and geometry pairs) plus an Rgba16Float output for every signal, including DenoiserSignal::Scalar. denoise_signal (engine-desktop/src/renderer/rt/trace.rs) turns a creation error into None with .ok(), so a rejected shader is rebuilt every frame without a message. The DLSS composite is in renderer/upscale.rs. Choose formats per signal within wgpu storage format support. Report allocated bytes from a function of size and signal so hosted tests can check it; the ignored image tests and the 3840 by 2160 report are run by root. Moved from plan performance, node denoiser-memory.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/rt/passes.rs",
+    "crates/engine-desktop/src/renderer/rt/report.rs",
+    "crates/engine-desktop/src/renderer/rt/trace.rs",
+    "crates/engine-desktop/src/renderer/upscale.rs",
+    "crates/engine-render-rt/src/denoiser.rs",
+    "crates/engine-render-rt/src/shaders/denoise",
+    "crates/engine-render-rt/tests/denoise_signals.rs",
+    "crates/engine-render-rt/tests/denoiser.rs"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Size denoiser targets to their signals",
+  "tree": "lit-rt-geometry"
+}

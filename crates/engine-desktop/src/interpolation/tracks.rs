@@ -29,6 +29,21 @@ pub(super) struct Tracks {
     paused: bool,
 }
 
+impl Tracks {
+    pub(super) fn is_empty(&self) -> bool {
+        self.positions.is_empty()
+    }
+
+    /// Drop the previous position of this draw, so it shows the current tick.
+    pub(super) fn snap(&mut self, id: &str) {
+        if self.positions.contains_key(id)
+            && let Some(position) = Arc::make_mut(&mut self.positions).get_mut(id)
+        {
+            position.previous = None;
+        }
+    }
+}
+
 impl FrameHistory {
     pub(crate) fn record(
         &mut self,
@@ -81,7 +96,17 @@ impl FrameHistory {
         Ok(())
     }
 
+    /// Whether the tracked draw `id` has nothing to blend from: it spawned or its
+    /// discontinuity counter was bumped, so its whole pose stays at the current tick.
+    pub(super) fn snaps(&self, id: &str) -> bool {
+        self.tracks
+            .positions
+            .get(id)
+            .is_some_and(|position| position.previous.is_none())
+    }
+
     pub(crate) fn reset_motion(&mut self) {
+        self.scenes.drop_previous();
         for sample in Arc::make_mut(&mut self.tracks.positions).values_mut() {
             sample.previous = None;
         }

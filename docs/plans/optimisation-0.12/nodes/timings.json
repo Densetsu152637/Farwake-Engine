@@ -1,12 +1,12 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "timings",
       "text": "Named callbacks appear under their stage and disabled collection adds no per-callback allocations."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "timings",
       "text": "A deterministic replay reports CPU and GPU times separately when available, frame percentiles, upload bytes, allocations and device information. Missing counters are explicitly unavailable."
     }
@@ -18,17 +18,19 @@
   "id": "timings",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #217 into train/v0.12.0 at 401f572c. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #217 into train/v0.12.0 at 401f572c. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) engine-core/tests/callback_timings.rs records_named_systems_and_host_boundary_only_when_enabled (disabled stages keep zero callback capacity). 2) engine-replay/tests/comparison.rs alternates_after_warmup_and_keeps_partial_counters_unavailable; report fields and null counters in docs/optimisation/timings.md.",
   "paths": [
     "crates/engine-core/src/profile.rs"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#217"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "few-medium",
-  "status": "in review",
+  "status": "done",
   "title": "Profile individual systems and callbacks and record replay costs"
 }

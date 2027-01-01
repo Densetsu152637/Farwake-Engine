@@ -5,9 +5,11 @@ use glam::{Mat4, Quat, Vec3};
 use std::collections::{BTreeMap, BTreeSet};
 mod animation;
 mod animation_graph;
+pub use animation_graph::dropped_animation_state_updates;
 mod crowds;
 mod morph;
 mod navigation;
+pub use navigation::{NavigationMap, NavigationService, navigation_map};
 pub mod physics;
 pub mod region_lod;
 /// Optional deformation backend and pose history.
@@ -15,12 +17,14 @@ pub mod skin_compute;
 mod skinning;
 use engine_project_core::simulation::errors::{invalid, mapped};
 pub use engine_project_core::simulation::{
-    AnimationGraphPlayer, AnimationPlayer, BakeInput, BakeSettings, ClipDocument, ClipTrack,
-    CrowdAgent, Event, Formation, MorphPlayer, MorphWeights, NavLocation, NavMesh, NavMeshDocument,
-    NavPath, NavigationAgent, NavigationObstacle, Obstacle, ObstacleShape, OffMeshLink,
-    QuerySettings, RotationChannel, Sampling, SimulationConfig, SkinBinding, VectorChannel,
-    component_descriptors, imported_clip, imported_skeleton, load_clip, load_navmesh,
-    load_navmesh_file, navigation_from_meshes, remap_animation_bindings, skin_palette,
+    AnimationGraphPlayer, AnimationPlayer, AreaCost, AreaDefinition, AreaVolume, BakeInput,
+    BakeSettings, ClipDocument, ClipTrack, CrowdAgent, Event, Formation, GeneratedLink,
+    LinkGeneration, LinkKind, MorphPlayer, MorphWeights, NavFilter, NavLocation, NavMesh,
+    NavMeshDocument, NavOverlay, NavPath, NavigationAgent, NavigationObstacle, Obstacle,
+    ObstacleShape, OffMeshLink, QuerySettings, RotationChannel, Sampling, SimulationConfig,
+    SkinBinding, VectorChannel, component_descriptors, imported_clip, imported_skeleton, load_clip,
+    load_navmesh, load_navmesh_file, navigation_from_meshes, navigation_from_scene,
+    remap_animation_bindings, skin_palette,
 };
 pub use morph::EvaluatedMorphWeights;
 pub use physics::{
@@ -79,6 +83,7 @@ pub fn install(world: &mut World, config: Option<SimulationConfig>) -> Result<()
     if let Some(previous) = world.remove_resource::<Services>() {
         previous.skins.clear(world);
     }
+    world.remove_resource::<NavigationService>();
     if let Some(services) = services {
         world.insert_resource(services);
     }
@@ -250,17 +255,21 @@ pub fn prepare(world: &mut World) -> Result<()> {
     let Some(mut services) = world.remove_resource::<Services>() else {
         return Ok(());
     };
+    let mut maps = world
+        .remove_resource::<NavigationService>()
+        .unwrap_or_default();
     let result = (|| {
         services.animations.sync(world)?;
         services.graph_animations.sync(world)?;
-        services.navigation.sync(world)?;
-        services.crowds.sync(world)?;
+        services.navigation.sync(world, &mut maps)?;
+        services.crowds.sync(world, &maps)?;
         services.physics.sync(world)?;
         morph::step(world, 0.)?;
         services.skins.sync(world)?;
         services.skins.evaluate(world)
     })();
     world.insert_resource(services);
+    world.insert_resource(maps);
     result
 }
 /// Refresh retained mesh deformation from current transforms and morph state without
@@ -285,7 +294,8 @@ pub fn refresh_deformation(world: &mut World) -> Result<()> {
     result
 }
 /// Advances every simulation service by `dt` seconds. Does nothing after validation when
-/// the services are disabled.
+/// the services are disabled. State updates use the space left in the event queue
+/// after other simulation events. See [`dropped_animation_state_updates`].
 ///
 /// # Errors
 /// Returns an error for invalid authored data or an invalid `dt`, when a budget is exceeded,
@@ -298,22 +308,29 @@ pub fn step(world: &mut World, dt: f32) -> Result<()> {
     let Some(mut services) = world.remove_resource::<Services>() else {
         return Ok(());
     };
+    let mut maps = world
+        .remove_resource::<NavigationService>()
+        .unwrap_or_default();
     let result = (|| {
         services.animations.sync(world)?;
         services.graph_animations.sync(world)?;
-        services.navigation.sync(world)?;
-        services.crowds.sync(world)?;
+        services.navigation.sync(world, &mut maps)?;
+        services.crowds.sync(world, &maps)?;
         services.animations.step(world, dt)?;
-        services.graph_animations.step(world, dt)?;
-        services.navigation.step(world, dt)?;
-        services.crowds.step(world, dt)?;
+        let updates = services
+            .graph_animations
+            .step(world, &services.physics, dt)?;
+        services.navigation.step(world, &maps, dt)?;
+        services.crowds.step(world, &maps, dt)?;
         services.physics.sync(world)?;
         services.physics.step(world, dt)?;
         morph::step(world, dt)?;
         services.skins.sync(world)?;
-        services.skins.evaluate(world)
+        services.skins.evaluate(world)?;
+        services.graph_animations.emit_updates(world, updates)
     })();
     world.insert_resource(services);
+    world.insert_resource(maps);
     result
 }
 fn emit(

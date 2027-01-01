@@ -1,0 +1,51 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "opt-gpu-meshes",
+      "text": "Use the same transfer and residency lifecycle for mesh buffers, including LOD changes and reuse. Keep compact bounds and distinct CPU gameplay data only."
+    },
+    {
+      "done": false,
+      "origin": "opt-gpu-meshes",
+      "text": "Exercise range upload, pressure, eviction, restore, device loss and cancellation. Compare output and account separately for CPU deformation and collision inputs."
+    },
+    {
+      "done": false,
+      "origin": "opt-gpu-meshes",
+      "text": "With default settings, test eviction to RAM and restoration without disk reads when capacity permits."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "opt-gpu-textures",
+    "opt-world-render"
+  ],
+  "forest": "F-opt-gpu-textures",
+  "group": "opt",
+  "id": "opt-gpu-meshes",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Cooked packs already hold 48-byte vertex records, optional UV2, u32 indices and bounds (content/graphics/layout.rs). The desktop ResourceCache (renderer/cache.rs) uploads whole meshes from Arc<Mesh> and retires absent ones. Motion history (builtin/mesh/history.rs) keeps the previous vertex buffer per view, so eviction must not free it early. Extend the lifecycle built by opt-gpu-textures to vertex and index buffers, including LOD changes. Keep CPU data only for gameplay, collision and CPU deformation, and report it separately. Verify with cache tests on a fake backend plus an ignored GPU test; the builder supplies the measurement example and command for root. Moved from plan optimisation-0.12, node gpu-meshes.",
+  "paths": [
+    "crates/engine-desktop/examples/opt_gpu_meshes.rs",
+    "crates/engine-desktop/src/renderer/cache.rs",
+    "crates/engine-desktop/src/renderer/scene3d/lod.rs",
+    "crates/engine-desktop/src/renderer/scene3d/residency",
+    "crates/engine-desktop/src/renderer/scene3d/residency.rs",
+    "crates/engine-project-core/src/content/graphics",
+    "crates/engine-project/src/runtime/assets.rs",
+    "crates/engine-render-pipeline/src/builtin/mesh/upload.rs",
+    "crates/engine-render-pipeline/src/resources.rs",
+    "docs/optimisation/mesh-residency.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Reads cooked mesh data built from project files and streams it to the GPU.",
+  "size": "large",
+  "status": "pending",
+  "title": "Stream static geometry and demote GPU buffers into the RAM cache",
+  "tree": "opt-gpu-meshes"
+}

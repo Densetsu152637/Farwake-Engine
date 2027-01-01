@@ -45,6 +45,8 @@ winit = "=0.30.13"
 
 [features]
 default = []
+# Chrome Trace Event Format output through ENGINE_PROFILE_TRACE.
+trace-export = ["engine-core/trace-export"]
 # Copy, cut and paste in game text inputs use the operating system clipboard instead
 # of the process-local in-memory clipboard.
 system-clipboard = ["dep:arboard"]

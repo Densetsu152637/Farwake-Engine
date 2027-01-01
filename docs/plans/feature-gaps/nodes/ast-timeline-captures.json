@@ -55,7 +55,7 @@
     "net-diagnostics",
     "ren-take-replay"
   ],
-  "forest": "F-ast-timeline-captures",
+  "forest": "F-net-diagnostics",
   "group": "ast",
   "id": "ast-timeline-captures",
   "issues": [],

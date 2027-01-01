@@ -1,44 +1,44 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show the highest-priority enabled camera becoming live through a timed eased blend that reaches the target exactly, a cut switching in one tick, and active-flag scenes behaving as before?",
       "done": false,
-      "origin": "wld-camera-rigs"
+      "origin": "wld-camera-rigs",
+      "text": "Does a test show the highest-priority enabled camera becoming live through a timed eased blend that reaches the target exactly, a cut switching in one tick, and active-flag scenes behaving as before?"
     },
     {
-      "text": "Do tests show damped follow with a dead zone and offset in 2D and in 3D, and orbit and third-person shoulder 3D rigs, converging independently of tick rate, with each behaviour enabled independently?",
       "done": false,
-      "origin": "wld-camera-rigs"
+      "origin": "wld-camera-rigs",
+      "text": "Do tests show damped follow with a dead zone and offset in 2D and in 3D, and orbit and third-person shoulder 3D rigs, converging independently of tick rate, with each behaviour enabled independently?"
     },
     {
-      "text": "Does a test show the rig pulling in front of an occluding wall collider and an occluding object collider?",
       "done": false,
-      "origin": "wld-camera-rigs"
+      "origin": "wld-camera-rigs",
+      "text": "Does a test show the rig pulling in front of an occluding wall collider and an occluding object collider?"
     },
     {
-      "text": "Do tests show a rig staying inside an authored 2D confine area and inside an authored 3D confine volume?",
       "done": false,
-      "origin": "wld-camera-rigs"
+      "origin": "wld-camera-rigs",
+      "text": "Do tests show a rig staying inside an authored 2D confine area and inside an authored 3D confine volume?"
     },
     {
-      "text": "Does a test show seeded impulse shake and continuous noise on position, rotation and field of view, replaying identically, impulses decaying to zero and the authored camera transform and FOV unchanged?",
       "done": false,
-      "origin": "wld-camera-rigs"
+      "origin": "wld-camera-rigs",
+      "text": "Does a test show seeded impulse shake and continuous noise on position, rotation and field of view, replaying identically, impulses decaying to zero and the authored camera transform and FOV unchanged?"
     },
     {
-      "text": "Does a test show shake applied on top of a sequence-driven camera, and triggered by native game code from an explosion impulse at a world position and from a collision event?",
       "done": false,
-      "origin": "wld-camera-rigs"
+      "origin": "wld-camera-rigs",
+      "text": "Does a test show shake applied on top of a sequence-driven camera, and triggered by native game code from an explosion impulse at a world position and from a collision event?"
     },
     {
-      "text": "Does a test show a script triggering shake through a built-in that declares a capability, refused under default capabilities, with over-cap amplitude, duration and active-impulse counts rejected?",
       "done": false,
-      "origin": "wld-camera-rigs"
+      "origin": "wld-camera-rigs",
+      "text": "Does a test show a script triggering shake through a built-in that declares a capability, refused under default capabilities, with over-cap amplitude, duration and active-impulse counts rejected?"
     },
     {
-      "text": "Do Camera2D.follow scenes without damping settings behave as before (existing tests pass)?",
       "done": false,
-      "origin": "wld-camera-rigs"
+      "origin": "wld-camera-rigs",
+      "text": "Do Camera2D.follow scenes without damping settings behave as before (existing tests pass)?"
     }
   ],
   "aliases": [],
@@ -48,7 +48,7 @@
     "fnd-scene-extract",
     "fnd-script-builtins"
   ],
-  "forest": "F-base-wld",
+  "forest": "F-ren-view-layers",
   "group": "wld",
   "id": "wld-camera-rigs",
   "issues": [],
@@ -72,5 +72,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add gameplay camera rigs with priority blending, collision, confinement and shake",
-  "tree": "wld-camera-rigs"
+  "tree": "mat-render-targets"
 }

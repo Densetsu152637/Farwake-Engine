@@ -1,0 +1,60 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "prf-resolution",
+      "text": "manual: Frame time and image difference are measured for each upscaler quality at 3840 by 2160."
+    },
+    {
+      "done": false,
+      "origin": "prf-resolution",
+      "text": "A frame-time target lowers and restores the render scale without visible oscillation."
+    },
+    {
+      "done": false,
+      "origin": "prf-resolution",
+      "text": "manual: The default choice is recorded with the owner."
+    },
+    {
+      "done": false,
+      "origin": "prf-resolution",
+      "text": "Does a test in which a constant load above and then below the target settles the scale within a stated number of frames show no further direction reversals?"
+    },
+    {
+      "done": false,
+      "origin": "prf-resolution",
+      "text": "Does a test list the registered 4K quality preset and show the upscaler quality, render scale and frame-time target it sets at 3840 by 2160?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "plt-scalability",
+    "ren-resolution-scale"
+  ],
+  "forest": "F-prf-resolution",
+  "group": "prf",
+  "id": "prf-resolution",
+  "issues": [],
+  "kind": "pr",
+  "notes": "UpscalerQuality and native_render_scale (rendering3d/upscaling.rs) exist, the default UpscalerMode is None and there is no frame-time controller. ren-resolution-scale supplies the free render scale; plt-scalability owns the quality preset type and creates the scalability.rs files. Register a 4K preset there and drive that node's render scale from a frame-time target with hysteresis and bounds, off by default. Make the controller a pure function fed with frame times so oscillation is testable hosted. Record DLSS as unavailable where it is. The builder supplies the per-quality measurement command; root runs it, and the owner's default choice is recorded by root. Moved from plan performance, node resolution. The last sentence of item 2 (the default choice is recorded with the owner) is manual: keep the current default, record the measured options and hand the choice over to root.",
+  "paths": [
+    "crates/engine-desktop/examples/prf_resolution.rs",
+    "crates/engine-desktop/src/renderer/dynamic_resolution.rs",
+    "crates/engine-desktop/src/renderer/scalability.rs",
+    "crates/engine-desktop/src/renderer/status.rs",
+    "crates/engine-desktop/src/renderer/upscale.rs",
+    "crates/engine-desktop/tests/upscaler.rs",
+    "crates/engine-project-core/src/rendering3d/scalability.rs",
+    "crates/engine-project-core/src/rendering3d/upscaling.rs",
+    "docs/rendering3d.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "large",
+  "status": "pending",
+  "title": "Offer a 4K quality preset and dynamic resolution",
+  "tree": "plt-app-lifecycle"
+}

@@ -26,10 +26,24 @@ fn engine_glass_result(surface: vec4<f32>, world: vec3<f32>, frag: vec3<f32>,
     let ray = refract(-view, front, 1.0 / material.glass.y);
     let distance = material.glass.z / max(abs(dot(front, ray)), 0.001);
     let through = transmission * exp(-material.absorption.rgb * distance);
-    if material.glass.w > 0.5 {
+    // A straight ray with scalar transmission can leave the bent water
+    // background in place. Sampling the glass snapshot here would substitute
+    // the path from a different point on a tilted or wavy surface.
+    let straight = material.glass.z == 0.0 || material.glass.y == 1.0;
+    let preserve = engine_refracting() && straight && all(through == through.xxx);
+    if preserve && through.x == 1.0 && all(surface.rgb == vec3<f32>(0.0)) {
+        return vec4<f32>(0.0);
+    }
+    if material.glass.w > 0.5 && !preserve {
         let exit_world = world + ray * distance;
         let background = engine_opaque_snapshot(frag, exit_world);
         if background.a > 0.0 {
+            if engine_refracting() {
+                // Only light from the pane itself still needs its water path.
+                engine_water_transmission = background.rgb * through;
+                engine_water_through = through;
+                return surface;
+            }
             return vec4<f32>(surface.rgb + background.rgb * through, surface.a);
         }
     }

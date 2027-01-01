@@ -1,6 +1,6 @@
 //! Native script service functions borrow the same authoritative ECS world.
 use crate::{
-    Collider2D, Components, Error, Project, Result, Scene, SceneEntity, Script, Transform,
+    Collider2D, Components, Error, Project, Result, Scene, SceneEntity,
     gameplay2d::{self, MoveResult},
     runtime::{
         AuthoredId, EntityLookup, PendingScene, ProjectResource, SceneChangeGuard, SceneRequest,
@@ -158,31 +158,7 @@ pub fn snapshot_entity(world: &World, entity: Entity) -> Result<SceneEntity> {
         id: id.id.clone(),
         name: id.name.clone(),
         parent: e.get::<crate::Parent>().map(|p| p.0.clone()),
-        components: Components {
-            camera3d: e.get::<crate::rendering3d::Camera3D>().cloned(),
-            material: e.get::<crate::rendering3d::MeshMaterial>().cloned(),
-            custom: crate::catalog::snapshot(world, entity)?,
-            event_bindings: e.get::<crate::EventBindings>().cloned(),
-            transform: e.get::<Transform>().cloned(),
-            script: e.get::<Script>().cloned(),
-            mesh_renderer: e.get::<crate::MeshRenderer>().cloned(),
-            mesh_lods: e.get::<crate::rendering3d::MeshLods>().cloned(),
-            hiz_occluder: e.get::<crate::rendering3d::HiZOccluder>().cloned(),
-            mesh_lightmap: e.get::<crate::rendering3d::MeshLightmap>().cloned(),
-            lightmap_static: e.get::<crate::rendering3d::LightmapStatic>().cloned(),
-            sprite_renderer: e.get::<crate::SpriteRenderer>().cloned(),
-            camera_2d: e.get::<crate::Camera2D>().cloned(),
-            collider_2d: e.get::<Collider2D>().cloned(),
-            area_light: e.get::<crate::lights::AreaLight>().cloned(),
-            directional_light: e.get::<crate::lights::DirectionalLight>().cloned(),
-            point_light: e.get::<crate::lights::PointLight>().cloned(),
-            spot_light: e.get::<crate::lights::SpotLight>().cloned(),
-            post_process: e.get::<crate::post::PostProcess>().cloned(),
-            post_process_volume: e.get::<crate::post::PostProcessVolume>().cloned(),
-            ray_tracing: e.get::<crate::raytracing::RayTracing>().cloned(),
-            particle_emitter: e.get::<crate::particles::ParticleEmitter>().cloned(),
-            fog_volume: e.get::<crate::rendering3d::FogVolume>().cloned(),
-        },
+        components: Components::from_entity(&e, crate::catalog::snapshot(world, entity)?),
     })
 }
 /// Prepares a scene for play.
@@ -293,4 +269,86 @@ pub fn request_scene(world: &mut World, request: SceneRequest) -> Result<()> {
     }
     world.resource_mut::<PendingScene>().0 = Some(request);
     Ok(())
+}
+
+/// A component registered from its own module with one line in `schema/components.rs`, and
+/// what that line alone gives it. MCP and document edits address components by these JSON keys.
+#[cfg(test)]
+pub(crate) mod registration_probe {
+    use super::snapshot_entity;
+    use crate::{
+        Result,
+        runtime::{EntityLookup, spawn, spawn::apply_components},
+        schema::{Authored, COMPONENT_NAMES, ComponentDoc, Scene, SceneEntity, component_docs},
+    };
+    use bevy_ecs::prelude::{Component, World};
+    use serde::{Deserialize, Serialize};
+    use serde_json::json;
+
+    #[derive(Component, Clone, Debug, PartialEq, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Probe {
+        value: u32,
+    }
+
+    impl Authored for Probe {
+        fn doc() -> ComponentDoc {
+            ComponentDoc {
+                name: "RegistrationProbe",
+                description: "Test only.",
+                requires: &[],
+                schema: json!({"type": "object"}),
+                example: json!({"value": 1}),
+            }
+        }
+
+        fn check(&self, scene: &Scene, entity: &SceneEntity) -> Result<()> {
+            if self.value > 9 {
+                return Err(scene.component_error(entity, "Invalid RegistrationProbe"));
+            }
+            Ok(())
+        }
+    }
+
+    fn scene(components: &serde_json::Value) -> Scene {
+        serde_json::from_value(json!({"schema": 1, "scene_id": "s",
+            "entities": [{"id": "e", "name": "E", "components": components}]}))
+        .unwrap()
+    }
+
+    #[test]
+    fn one_registration_line_supplies_spawn_snapshot_names_and_docs() {
+        assert_eq!(COMPONENT_NAMES.last(), Some(&"RegistrationProbe"));
+        let docs = component_docs();
+        assert!(docs.iter().map(|d| d.name).eq(COMPONENT_NAMES));
+
+        let authored = scene(&json!({"RegistrationProbe": {"value": 3}}));
+        let mut world = World::new();
+        world.init_resource::<EntityLookup>();
+        let entity = spawn(&mut world, &authored.entities[0]);
+        assert_eq!(world.get::<Probe>(entity), Some(&Probe { value: 3 }));
+        let snapshot = snapshot_entity(&world, entity).unwrap();
+        assert_eq!(snapshot, authored.entities[0]);
+
+        let removed = scene(&json!({}));
+        apply_components(&mut world, entity, &removed.entities[0]);
+        assert_eq!(world.get::<Probe>(entity), None);
+    }
+
+    #[test]
+    fn one_registration_line_supplies_validation_and_the_document_key() {
+        scene(&json!({"RegistrationProbe": {"value": 9}}))
+            .validate()
+            .unwrap();
+        let invalid = scene(&json!({"RegistrationProbe": {"value": 10}}));
+        let error = invalid.validate().unwrap_err();
+        assert!(error.to_string().contains("Invalid RegistrationProbe"));
+
+        let components = &invalid.entities[0].components;
+        let mut value = serde_json::to_value(components).unwrap();
+        assert_eq!(value, json!({"RegistrationProbe": {"value": 10}}));
+        value.as_object_mut().unwrap().remove("RegistrationProbe");
+        let removed = scene(&value);
+        assert_eq!(removed.entities[0].components.registration_probe, None);
+    }
 }

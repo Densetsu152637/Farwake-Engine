@@ -1,31 +1,31 @@
 {
   "acceptance": [
     {
-      "text": "Does a GPU readback test show a decal entity with colour, normal and roughness textures changing each of those on the surface and following its Transform?",
       "done": false,
-      "origin": "geo-decals"
+      "origin": "geo-decals",
+      "text": "Does a GPU readback test show a decal entity with colour, normal and roughness textures changing each of those on the surface and following its Transform?"
     },
     {
-      "text": "Does a GPU readback test show one receiver excluded by receive_decals=false and one excluded by the decal layer mask both unchanged inside the decal box, while an included receiver changes?",
       "done": false,
-      "origin": "geo-decals"
+      "origin": "geo-decals",
+      "text": "Does a GPU readback test show one receiver excluded by receive_decals=false and one excluded by the decal layer mask both unchanged inside the decal box, while an included receiver changes?"
     },
     {
-      "text": "Does a GPU readback test show a decal fading out by distance and, separately, by small screen size when each is configured?",
       "done": false,
-      "origin": "geo-decals"
+      "origin": "geo-decals",
+      "text": "Does a GPU readback test show a decal fading out by distance and, separately, by small screen size when each is configured?"
     },
     {
-      "text": "Do existing Camera3D.decals scenes render unchanged in the gpu_decals tests?",
       "done": false,
-      "origin": "geo-decals"
+      "origin": "geo-decals",
+      "text": "Do existing Camera3D.decals scenes render unchanged in the gpu_decals tests?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
-    "fnd-scene3d-split",
     "fnd-scene-extract",
+    "fnd-scene3d-split",
     "ren-view-layers"
   ],
   "forest": "F-geo-decals",

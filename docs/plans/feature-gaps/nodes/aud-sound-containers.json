@@ -1,39 +1,39 @@
 {
   "acceptance": [
     {
-      "text": "With a fixed seed, does an engine-project test show sequential, shuffle and random selection with repeat avoidance, and volume and pitch inside the authored ranges?",
       "done": false,
-      "origin": "aud-sound-containers"
+      "origin": "aud-sound-containers",
+      "text": "With a fixed seed, does an engine-project test show sequential, shuffle and random selection with repeat avoidance, and volume and pitch inside the authored ranges?"
     },
     {
-      "text": "Does a named test show retrigger at fixed and randomized intervals and gaps, with finite and infinite repeat counts, stopping when the source is stopped?",
       "done": false,
-      "origin": "aud-sound-containers"
+      "origin": "aud-sound-containers",
+      "text": "Does a named test show retrigger at fixed and randomized intervals and gaps, with finite and infinite repeat counts, stopping when the source is stopped?"
     },
     {
-      "text": "Does a test show an authored ambient spawner starting sounds at bounded random intervals and positions around the player as the player moves, and stopping when removed?",
       "done": false,
-      "origin": "aud-sound-containers"
+      "origin": "aud-sound-containers",
+      "text": "Does a test show an authored ambient spawner starting sounds at bounded random intervals and positions around the player as the player moves, and stopping when removed?"
     },
     {
-      "text": "Does a test show the spawner picking its palette from tagged game states, changing palette when the state changes and staying silent when none matches?",
       "done": false,
-      "origin": "aud-sound-containers"
+      "origin": "aud-sound-containers",
+      "text": "Does a test show the spawner picking its palette from tagged game states, changing palette when the state changes and staying silent when none matches?"
     },
     {
-      "text": "Does a test show an emitter playing the locale's override clip after a locale switch, falling back to the base clip when none exists?",
       "done": false,
-      "origin": "aud-sound-containers"
+      "origin": "aud-sound-containers",
+      "text": "Does a test show an emitter playing the locale's override clip after a locale switch, falling back to the base clip when none exists?"
     },
     {
-      "text": "Does a test show existing emitter documents loading and behaving unchanged?",
       "done": false,
-      "origin": "aud-sound-containers"
+      "origin": "aud-sound-containers",
+      "text": "Does a test show existing emitter documents loading and behaving unchanged?"
     },
     {
-      "text": "Do tests show empty or over-cap containers and palettes, missing clips, inverted or non-finite ranges, zero intervals and live spawn counts over a stated cap rejected or bounded with a typed error?",
       "done": false,
-      "origin": "aud-sound-containers"
+      "origin": "aud-sound-containers",
+      "text": "Do tests show empty or over-cap containers and palettes, missing clips, inverted or non-finite ranges, zero intervals and live spawn counts over a stated cap rejected or bounded with a typed error?"
     }
   ],
   "aliases": [],

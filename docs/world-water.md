@@ -93,8 +93,23 @@ discharge is fixed by the first section, `Q = flow_speed width_0 depth_0`; the m
 `Q / (width depth)` at every section and the cross profile is `1.5 u_mean (1 - (2n/width)^2)`
 along the 3D tangent. Integrating the profile over 37 sections of a river whose width
 (3..9 m) and depth (0.6..2 m) vary gives `Q` within 0.1 %. `locate(p)` returns arc length,
-signed lateral offset, height, width, depth, flow and whether `p` is between the banks;
-`ribbon(across)` is the surface mesh.
+signed lateral offset, height, width, depth, flow and whether `p` is inside
+the river. Each pair of rounded bank rows defines a finite strip using the
+two triangles of `ribbon(1)`. The source, outlet and bank corners are included.
+Where strips overlap, the closest covering centreline supplies the interpolated
+height, width, depth and flow. A returning bend can carry water behind the
+source. Outside every strip the river has zero flow and cannot submerge the
+camera. A sharply folded strip can render differently when subdivided across
+its width. Add centreline samples or soften the bend to avoid folds.
+
+`ribbon(across)` fixes the horizontal position and channel elevation of each
+vertex. For both Gerstner and FFT waves the shader finds the rest point that
+maps to that horizontal position, just as a surface query does. It adds the
+wave height and samples the interaction grid once at the fixed position.
+This keeps the banks in place and the channel slope independent of wave chop.
+Colour, shadow and underwater depth use the same ribbon. Camera immersion
+samples the wave field continuously, so choose enough subdivisions along the
+river and enough `grid_resolution` across it to resolve the waves.
 
 ### Shoreline attenuation and foam
 
@@ -104,7 +119,8 @@ every wave amplitude and the horizontal displacement) and shore foam
 `1 - smoothstep(0, foam_depth, depth)`. Without ground (`NoGround`) water is open.
 `GroundHeight` is implemented for closures `Fn(f32, f32) -> Option<f32>`. Crest foam is
 `clamp((foam_threshold - det) / foam_threshold, 0, 1)` from the horizontal Jacobian
-determinant.
+determinant when the threshold is positive. A zero threshold gives full foam
+where the determinant is zero or negative and no crest foam elsewhere.
 
 ## `engine.WaterBody`
 
@@ -140,7 +156,8 @@ rejected; scene validation also runs every numeric check, so bad edits are refus
 
 At most 64 water bodies (the first 64 by authored id; the rest are skipped with a reason in
 `water::failure`, logged once, and the tick continues); a body with a singular transform or an
-invalid wave setup is skipped the same way. At most 1024 buoyant bodies per tick. Generated
+invalid wave setup is skipped the same way. Buoyancy and wakes share the first
+1,024 buoyant body IDs per tick. Generated
 surface meshes carry `WaterMesh { owner }`, authored id `water:<owner id>/surface` and `Parent`
 = the water entity; a body without an authored id registered in the entity lookup gets no CPU
 mesh (a note in `WaterStatus.notes`) because its parent link would dangle.
@@ -176,7 +193,9 @@ materials, and the water status reports that the GPU water renderer is required.
 GPU-path body has no mesh entity and a CPU-path body is not in `WaterRenderSet`. A `gpu` body
 without the renderer draws nothing and its status says so. The CPU fallback has no
 refraction, absorption or underwater fog (`UnderwaterView` still reports the camera state for
-game code).
+game code). Both explicit CPU mode and automatic fallback report a separate status
+note for each unsupported effect you enable. These include exclusion volumes,
+reflections, positive scattering, the LOD grid and interaction.
 
 ### Native API
 
@@ -199,7 +218,11 @@ the step.
 | `volume` | 0 | displaced volume when submerged (m^3); 0: the collider's volume |
 | `point_height` | 0 | vertical slab per point; 0: the lattice cell height (authored points: half the collider height, else 0.5 m) |
 | `linear_drag`, `angular_drag`, `flow_drag` | 1, 1, 1 | per second (0..=100) |
-| `water` | `""` | only float in this body (authored id); empty: any |
+| `water` | `""` | restrict buoyancy and wakes to the named water body, or leave empty for automatic selection |
+
+Automatic collider bounds, sample spacing and volume include the body's world
+scale, including parent scale. Explicit points, slab height and volume retain their
+authored physical values.
 
 Each point stands for `volume / N` over a vertical slab `point_height`; its submerged fraction
 is `clamp((surface - y)/height + 1/2, 0, 1)` (exact for an upright box with lattice points).
@@ -228,33 +251,125 @@ terrain ones; `engine_world_render::water::register` alone returns a
 `WaterRenderStatusHandle` (views, bodies, draw calls, texture uploads, underwater views,
 last underwater body, notes).
 
-- **`world.water`** (`Transparent`, before `engine.transparent`): copies HDR colour and depth,
-  then draws each body once (shared unit grid, rivers their ribbon). The vertex shader mirrors
+- **`world.water`** runs before `engine.transparent` and `engine.particles`. It copies HDR
+  colour and depth, then draws each body on a shared unit grid or a river ribbon. The vertex shader mirrors
   `GerstnerSet::evaluate` (up to 16 waves in a uniform) or samples the uploaded FFT frame
-  (`Rgba32Float` displacement + determinant and normal textures, periodic bilinear
-  `textureLoad`, re-uploaded when the frame time changes) scaled by the per-vertex shoreline
-  attenuation (an `Rg32Float` grid computed on the CPU from the terrain ground). The fragment
+  with periodic bilinear `textureLoad`. Two `Rgba32Float` textures hold displacement,
+  determinant and normal for grids. Rivers use the same space for displacement,
+  height slopes and the three horizontal displacement derivatives needed to invert
+  the wave map. The renderer uploads the textures when the frame time changes.
+  Grid shoreline attenuation uses an `Rg32Float` grid computed from terrain on the CPU. The fragment
   shader refracts the copied scene colour (offset by the surface slope, rejected when the
-  offset sample is in front of the water), absorbs it with `exp(-absorption thickness)` using
-  the thickness from the copied depth, adds in-scattered shallow-to-deep colour, a Schlick
-  Fresnel (F0 = 0.02) reflection of the ambient sky plus the first directional light's
+  offset sample is in front of the water). For a view from above, it uses the copied
+  depth to calculate water thickness and applies `exp(-absorption thickness)`. It adds
+  in-scattered shallow-to-deep colour, a Schlick Fresnel (F0 = 0.02) reflection
+  of the ambient sky plus the first directional light's
   highlight, and foam (vertex crest/shore foam and scene depth within `foam_depth` below the
   surface). It writes depth, draws both faces (from below: the refracted world above). The
   view's fog covers the air in front of the surface, or beyond it from below
   ([rendering-fog.md](rendering-fog.md#other-surfaces)). Clouds in front of the surface
   cover it the same way ([rendering-clouds.md](rendering-clouds.md#blended-surfaces)).
-- **`world.water.underwater`** (`Transparent`, after `engine.transparent` and `world.water`):
-  when the view camera is under a surface (CPU `WaterSurface::underwater`, no shoreline ground)
-  it re-copies colour and depth and fogs every pixel by its view distance `d`:
-  `mix(fog_color, scene exp(-absorption d), exp(-fog_density d))`. It runs in the
-  Transparent stage instead of PostProcess because it needs render-size depth and the
-  pre-upscale HDR colour (temporal upscalers then see fogged frames).
+- **`world.water.underwater`** runs after the water surface, transparent meshes and particles.
+  It samples the highest water body containing the camera. Desktop fog, clouds
+  and render status use the same decision through `camera_underwater_with_effects`
+  with `WaterRenderSet` and `WaterEffectsSet`. Interaction height moves the waterline.
+  A dry box removes that body from consideration, so a lower lake can still cover
+  the camera. Hosts without effects can use `camera_underwater`.
+
+  The pass works on render-size HDR before upscaling. Light travelling distance
+  `d` through water contributes `mix(fog_color, scene exp(-absorption d), exp(-fog_density d))`.
+  For bodies with exclusion boxes, or when the visible surface is disabled, an
+  extra depth-only draw puts the full displaced surface into the private depth
+  copy. Rays stop there or at a nearer solid before
+  the shader subtracts dry intervals. From an open hull, the sky through the
+  opening stays clear while a ray crossing the side can still encounter water.
+  Each active water pass drops cached bodies absent from the render set,
+  including when only underwater fog runs.
 - **`world.water.shadow`** (`Shadow`, after `engine.shadows`): when `cast_shadows` is true,
   draws the same displaced grid or river ribbon into every allocated shared shadow tile.
   Its wave time, ocean frame and shoreline attenuation match the colour surface. The atlas
   stores only depth, so enabling this treats the water as an opaque shadow blocker; it does
   not represent coloured transmission or partial absorption. The default is off for
   transparent water.
+
+### Refraction at the waterline
+
+In 0.13 the GPU renderer corrects water visibility in existing scenes even with all
+[optional effects](#opt-in-effects) off. Compare the same views before and after
+upgrading, keeping the camera, lighting and water settings fixed.
+
+- **From above**, check a pane of glass, a transparent mesh or a particle billboard
+  that crosses the waterline. Submerged parts that the surface used to hide can
+  now show through even with `optics.refraction` set to zero. At zero the water
+  leaves the view straight. Absorption and reflection still apply.
+- **From below**, look straight up through flat water at a white ceiling. With
+  the camera 1 m underwater, only that metre contributes to water absorption
+  whether the ceiling is 2 m or 9 m above the surface. Clear air no longer adds
+  a water tint, so distant objects can look brighter. Air fog still varies with distance.
+  Geometry above the surface no longer triggers shoreline foam from below.
+
+Disable `world.water` to render without a surface.
+
+When the view has water and eligible transparent draws, the renderer first records
+the nearest visible water depth and absorption at each pixel. This draw uses the same
+displaced vertices and exclusion boxes as the colour pass. It adds one draw per water
+body to `WaterRenderStatus.draw_calls`. Fragments deeper than that surface and no
+deeper than the original opaque depth blend into a separate HDR layer. A fragment
+exactly at water depth belongs to the foreground. This splits a crossing triangle
+or billboard without moving its dry edge.
+
+Mesh batches retain their back-to-front order. Submerged refracting glass uses
+the water layer's empty colour target to prepare a temporary opaque background
+with the floor's absorption and scattering. A straight glass ray with scalar
+transmission preserves the already refracted floor through blending. This keeps
+a fully transmitting, zero-thickness pane invisible on tilted water. The pane's
+own contribution travels only its distance to the surface. The final surface
+applies foreground air once.
+The renderer restores the original glass snapshot before drawing the foreground.
+Particles follow meshes, with the same emitter budget, draw order, alpha
+and additive blending as the ordinary pass. Each submerged fragment absorbs light
+over its own path to the surface, minus dry box intervals clipped at the fragment.
+Looking out of water, the scene beyond the exit uses air fog alone. Air attenuates
+light from both particle blends. Alpha particles contribute air fog in proportion
+to opacity. Additive particles leave the background fog intact. The underwater
+pass applies water absorption once on the camera side of the exit.
+The water shader samples the resulting layer at the same offset as the opaque
+scene. If any contributing bilinear tap contains
+a solid in front, both layers use the original pixel. Reflection traces still
+see only opaque geometry. Normal transparent draws
+use the final water depth for the foreground. The replay never advances simulation.
+
+The separator uses three RGBA8 planes in the private view's opaque decal slot.
+They hold the exact depth bits, half-precision RGB absorption and either a dry-box
+range or an exit into air. The ordinary view retains its decals.
+The premultiplied RGBA16F layer adds one sampled texture
+to the water shader, bringing it to 16. Together the additional targets cost 20 bytes
+per render pixel, about 158 MiB at 3840 × 2160 before allocation overhead. The view
+reuses them at the same size and releases them when it no longer needs the split.
+Views without eligible draws use the existing single surface draw per body.
+
+Only a split view with exclusions adds a private buffer. It costs 13,888 bytes
+for a copy of the cluster grid plus 80 bytes per dry box, at most 54,848 bytes
+for 64 bodies with eight boxes each. Removing all boxes releases this buffer.
+The renderer checks both the device buffer size and storage binding limits
+before drawing. It uses the existing bindings and device limits.
+
+The default cap is 320 MiB of texture and buffer data per view. A split at
+7680 × 4320 would require about 633 MiB. Insert a `WaterRefractionBudget { bytes }`
+resource in the render world to set a different cap. A size overflow, an
+over-budget request or a GPU allocation error fails the render before the
+separator writes depth. Reduce render resolution to stay within the cap.
+`FrameTargets::refraction_bytes()` reports the retained payload. Budget
+separately for each view, the ordinary scene copies and any glass snapshot.
+
+Depth and colour are single-sampled at render resolution. There is no MSAA depth
+resolve. In a split view, retained half-resolution cosmetic particles fall back to
+full resolution so both draws see the same waterline. The particle view report
+counts each fallback once. Built-in meshes, material graphs and custom programs
+all use a cached fragment wrapper on first use under water. It preserves the
+authored alpha, final fragment depth and sample mask, and applies absorption once.
+
+### Earlier GPU measurements
 
 Verified on this machine (RTX 5080, Vulkan,
 `cargo test -p engine-world-render --test gpu_water -- --ignored --test-threads=1`, 160 x 120):
@@ -278,12 +393,14 @@ integrated revision.
 ### Limits
 
 - Water writes no motion vectors and is not in the normals prepass.
-- Refraction and absorption see only what was drawn before `world.water` (opaque geometry);
-  one water body does not refract another.
-- The sky reflection is the view's ambient colour (no environment map); RT reflections are
-  not consumed.
+- Screen-space refraction cannot recover off-screen detail. One water body does not
+  refract another. The transparent layer follows the nearest visible surface and
+  preserves the engine's mesh-then-particle order across the two classes.
+- Reflection uses ambient sky unless `reflections` is enabled. Water does not consume
+  ray-traced reflections.
 - The GPU underwater check ignores shoreline ground (the CPU `UnderwaterView` includes it); rivers get no per-vertex shoreline grid on the GPU (scene-depth foam still applies).
-- The ocean grid covers `half_extent` around the entity; it does not follow the camera.
+- The default ocean grid covers `half_extent` around the entity. Enable `lod` for a
+  camera-centred ocean.
 - Buoyancy samples world-vertical slabs: a strongly rotated body's submerged volume is
   approximate; inertia is not read from physics (angular drag uses the point masses).
 - Water bodies assume upright, unit-scale transforms.
@@ -294,6 +411,9 @@ integrated revision.
 | --- | --- | --- |
 | `water_sample` | read | runs a scene headless for 1..=3600 ticks (no game code) and reports every body and the water at up to 256 world points: covering body, surface height, depth, underwater fog, normal, flow, crest/shore foam, amplitude |
 | `water_spectrum` | read | FFT statistics (variance, Hs, continuum variance, peak, slope, energy histogram, frame height stats) or Gerstner dispersion, steepness scale and Lipschitz bound, from an authored body, inline `ocean` settings or inline `gerstner` waves |
+
+Selecting a skipped body in a headless query returns its named diagnostic.
+An unfiltered query still lists the valid bodies.
 
 Bodies and buoyancy are authored with `component_set` (`engine.WaterBody`,
 `engine.Buoyancy`).
@@ -310,6 +430,87 @@ Bodies and buoyancy are authored with `component_set` (`engine.WaterBody`,
 - `cargo test -p engine-project --test world -- water::`: the runtime cases above, CPU mesh vertices
   equal to the model, GPU-renderer takeover, terrain shoreline, FFT tiling, validation.
 - `cargo test -p engine-world-render --test water_extraction` and the ignored `gpu_water`.
+- The `refraction` filter in `gpu_water` measures edge displacement under a 20° tilt,
+  visibility, graph opacity, glass transmission, fog, foreground taps, far-plane
+  coverage, crossing geometry, custom fragment depth and allocation limits.
+  The `interaction` filter covers immersion and deep foam. These GPU cases
+  require an adapter.
 - `cargo test -p engine-mcp --test water`: `component_set` editability and rejection,
   `water_sample` (a raft floating at the lake surface, confirmed by `physics_query`),
   `water_spectrum`.
+
+## Opt-in effects
+
+The `engine.WaterBody` options below default to off. The
+[waterline corrections](#refraction-at-the-waterline) apply independently of these
+options. The renderer receives a `WaterEffectsSet` with one
+`engine_water::WaterEffects` per body with active effects.
+
+| Field | Effect |
+| --- | --- |
+| `reflections` | Screen-space reflection of the opaque scene; where the trace misses, the sky's environment map (when the sky lights surfaces, else the ambient sky). |
+| `scattering` (0..=8) | Sun light scattered toward the eye, strongest looking toward the sun, on top of Beer-Lambert absorption. |
+| `lod` | `kind: ocean` only: a camera-centred grid, fine within `near_extent` and coarsening out to `reach`. One lattice, so no cracks; waves fade between 2 and 8 `near_extent`. |
+| `exclusions` (at most 8) | Boxes without water: no surface or surface shadow, no underwater fog along the path through them, no height or buoyancy inside. |
+
+An exclusion box is fixed in the water body's frame, or moves with the entity named in
+`follow` (a hull). A floating body ignores the boxes that follow itself. Errors:
+`water.exclusion.count`, `water.exclusion.invalid`, `water.scattering.invalid`,
+`water.lod.invalid`.
+
+The CPU fallback mesh draws none of these effects. The level-of-detail grid ignores
+the per-vertex terrain shore texture. It preserves in-range depths and fills the
+far horizon only at clear depth. Prefab instancing does not remap `follow`.
+Overlapping boxes count their shared path twice in fog.
+
+## Interaction
+
+`engine.WaterBody.interaction` is off unless `enabled`. It puts a grid of `resolution` samples
+per side over `size` metres around `center` (water-local). Outside it nothing is added.
+
+- **Ripples and wakes**: a damped wave equation (`wave_speed`, `damping`) with reflecting
+  edges, sub-stepped to stay stable, deterministic. A dynamic `engine.PhysicsBody3D` with
+  `engine.Buoyancy` that touches the surface raises water ahead of its motion and lowers it
+  behind. `body_strength` sets the height per metre travelled, counting up to
+  20 m/s for at most 0.25 s per step. The displaced water also starts moving
+  with the hull, so more of the wave travels forward. This motion is limited
+  by `wave_speed` and reflects at the grid edges. For a box, ball, capsule or
+  cylinder, the engine projects the scaled and rotated collider onto the water
+  body's axes.
+  Contact occurs when its vertical extent overlaps the undisturbed surface
+  sampled at the collider centre. The larger horizontal half-extent sets the wake
+  radius. Custom shapes use a fixed approximation. A moving body wakes the
+  highest wave surface that overlaps the collider at its centre. Naming a water
+  body restricts contact to that body, even if another lake is within reach.
+  Exclusions at the contact point suppress the wake except for the body's own
+  hull. Wake contact ignores prior interaction heights to avoid feedback.
+- **Deformers** (at most 16): an elliptic `bump` (bow wave; a negative `amplitude` lowers), a
+  travelling `ridge` (shore wave) or a height `texture` (at most 128 texels per side).
+- **Foam**: `foam_sources` (at most 32) and `breaking_foam` on breaking crests add coverage that
+  decays with `foam_seconds`. A source's `deep` share, and half of the breaking foam, becomes
+  deep foam (`deep_foam_seconds`), drawn `deep_foam_depth` below the surface and dimmed by the
+  water above it. Nearer opaque floors and boxes covering the sample hide deep foam.
+
+The added height is part of water queries and buoyancy and of the rendered surface (the same
+samples). The rendered detail is bounded by the body's mesh: keep `half_extent /
+grid_resolution` (or the level-of-detail near cells) near the grid's cell size. The CPU
+fallback mesh does not show interaction. The grid resets when the body's component changes.
+
+`InteractionField::frame()` shares the completed samples as an immutable
+`Arc<InteractionFrame>`. A disturbance becomes visible after the next step.
+For standalone deformer queries, handle the validation result from `Deformer::height`.
+
+For a river with interaction and breaking foam, crest sampling is limited to
+4,194,304 segment checks per river per tick. At zero `foam_threshold`,
+Gerstner waves skip sampling because they cannot fold. Choppy FFT waves can
+fold and leave surface and deep foam at a nonpositive determinant, so the
+limit still applies to them.
+The estimate is `resolution² × (points.len() − 1) × subdivisions`. Flat water,
+empty Gerstner sets and inactive breaking foam skip this work. Exceeding
+the limit skips that river and reports `water.interaction.river_foam_budget`
+through `water::failure`. The service logs it once until a change. Reduce
+the grid resolution or the river subdivisions to bring the river back.
+
+Errors: `water.interaction.resolution` (over 256), `water.interaction.deformers`,
+`water.interaction.deformer_texture`, `water.interaction.foam_sources` and
+`water.interaction.invalid`.

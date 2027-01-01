@@ -25,6 +25,7 @@ mod pools;
 mod registry;
 mod render_thread;
 mod rng;
+mod stdin;
 mod topology;
 #[cfg(windows)]
 mod windows_ffi;
@@ -48,6 +49,7 @@ pub use plan::{
 };
 pub use pools::{PoolReport, init_task_pools, pool_mismatch};
 pub use render_thread::{RenderThreadPlacement, enter_render_thread};
+pub use stdin::idle_stdin;
 pub use topology::{CoreClass, CoreSet, LogicalCpu, Platform, Topology, TopologyError};
 
 /// The resolved plan and what building the pools did.

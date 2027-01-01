@@ -17,7 +17,7 @@
     }
   ],
   "aliases": [],
-  "blockedReason": "",
+  "blockedReason": "Moved to docs/plans/feature-gaps, node opt-gpu-textures, and built there.",
   "depends": [
     "asset-pack",
     "asset-runtime",
@@ -38,7 +38,7 @@
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "pending",
+  "status": "blocked",
   "title": "Stream graphics textures into GPU storage and demote to RAM on eviction",
   "tree": "gpu-textures"
 }

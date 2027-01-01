@@ -87,14 +87,12 @@ pub(super) fn stage(inputs: &Inputs<'_>, staging: &Path) -> Result<()> {
         .manifest
         .file_name()
         .ok_or_else(|| Error::new("package.manifest", "Manifest has no file name"))?;
+    // Classify the same documents as the source project, before making the
+    // launch alias. An existing project.json may itself contain texture uses.
+    let staged = Project::load(game.join(manifest_name))?;
+    engine_project::content::graphics::cook_all(&staged)?;
     if manifest_name != "project.json" {
-        fs::copy(game.join(manifest_name), game.join("project.json"))?;
-    }
-    let staged = Project::load(game.join("project.json"))?;
-    for asset in staged.assets.values() {
-        if matches!(asset.kind.as_str(), "mesh" | "texture") {
-            engine_project::content::graphics::cook(&staged, &asset.id)?;
-        }
+        stage_launch_alias(&staged)?;
     }
     fs::copy(&artifact.executable, &runtime)?;
     if let Some(steam) = libraries.steam {
@@ -138,6 +136,68 @@ pub(super) fn stage(inputs: &Inputs<'_>, staging: &Path) -> Result<()> {
         }
     }
     fs::write(metadata.join("PACKAGE.txt"), package_notes(inputs))?;
+    Ok(())
+}
+
+/// Return true for a second spelling of the manifest itself. The source tree
+/// has already been copied without following links into private staging.
+fn check_launch_alias(project: &Project, launch: &Path) -> Result<bool> {
+    use same_file::Handle;
+
+    match launch.symlink_metadata() {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Err(error) => return Err(error.into()),
+        Ok(metadata) if metadata.is_file() => {}
+        Ok(_) => {
+            return Err(Error::new(
+                "package.manifest.conflict",
+                "The launch path project.json is not a regular file",
+            ));
+        }
+    }
+    let target = Handle::from_path(launch)?;
+    if target == Handle::from_path(&project.manifest)? {
+        return Ok(true);
+    }
+    let rust = project.root.join(&project.rust_manifest);
+    let references = std::iter::once(&project.startup_scene)
+        .chain(project.assets.values().map(|asset| &asset.path))
+        .chain(rust.try_exists()?.then_some(&project.rust_manifest));
+    for relative in references {
+        if target == Handle::from_path(project.root.join(relative))? {
+            return Err(Error::new(
+                "package.manifest.conflict",
+                format!(
+                    "The launch manifest project.json would replace referenced content at {}",
+                    relative.display()
+                ),
+            ));
+        }
+    }
+    Ok(false)
+}
+
+fn stage_launch_alias(project: &Project) -> Result<()> {
+    let launch = project.root.join("project.json");
+    if check_launch_alias(project, &launch)? {
+        // Normalize case through a fresh name so archives contain a literal
+        // lowercase entry even when staged on a case-insensitive volume.
+        let private = tempfile::tempdir_in(&project.root)?;
+        let intermediate = private.path().join("manifest");
+        fs::rename(&project.manifest, &intermediate)?;
+        fs::rename(&intermediate, &launch)?;
+        private.close()?;
+    } else {
+        fs::copy(&project.manifest, &launch)?;
+    }
+    // Nested documents such as partition cells can also reference the alias.
+    // Recheck the actual launch tree before any exporter can publish it.
+    Project::load(&launch).map_err(|error| {
+        Error::new(
+            "package.manifest.conflict",
+            format!("The staged launch manifest project.json makes the project invalid. {error}"),
+        )
+    })?;
     Ok(())
 }
 

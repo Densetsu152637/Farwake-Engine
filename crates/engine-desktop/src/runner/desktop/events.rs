@@ -8,6 +8,7 @@ use crate::{
     DlssConfig, DlssRequest, GpuRequirements, RenderLimits, WgpuOptions, WindowSurface,
     accessibility::AccessBridge,
     input::{Gamepads, window_input},
+    renderer::perf_markers::CaptureSource,
     runner::{render_thread::Statuses, shutdown::stop_requested},
     window::RendererParts,
 };
@@ -50,9 +51,9 @@ impl DesktopRunner {
         self.access = Some(AccessBridge::new(event_loop, &window));
         let in_place = self.open_surface(window, &frame)?;
         // Re-extract after readiness so the first presented frame can use SDF.
-        let mut frame = self.runtime.extract_scene_frame()?;
-        self.history.record(
-            frame.sprites.clone(),
+        let mut frame = self.extract_scene()?;
+        self.history.record_scene(
+            frame.clone(),
             self.runtime.scene_revision(),
             self.runtime.app().world(),
         )?;
@@ -112,11 +113,12 @@ impl DesktopRunner {
             ..Default::default()
         };
         let frame = Some(frame);
+        let capture = CaptureSource::new(self.runtime.app().markers(), self.timing.is_on());
         if self.options.pipelined {
             let parts = pollster::block_on(RendererParts::request(
                 &window, limits, options, &dlss, request, frame,
             ))?;
-            let host = PipelinedHost::open(window, parts, self.take_resource())?;
+            let host = PipelinedHost::open(window, parts, self.take_resource(), capture)?;
             self.surface = Some(Host::Pipelined(Box::new(host)));
             return Ok(None);
         }
@@ -124,6 +126,7 @@ impl DesktopRunner {
             window, limits, options, &dlss, request, frame,
         ))?;
         host.renderer.set_features(self.take_resource())?;
+        host.renderer.set_capture_source(capture);
         Ok(Some(Box::new(host)))
     }
 
@@ -151,6 +154,7 @@ impl ApplicationHandler for DesktopRunner {
             }
             self.present_skipped = false;
             self.history.reset_motion();
+            self.history.invalidate_scene();
             self.pacer.reset();
             self.timing.skipped();
             self.last_frame = Instant::now();
@@ -225,6 +229,7 @@ impl ApplicationHandler for DesktopRunner {
                 Ok(())
             }
             WindowEvent::Resized(size) => {
+                self.history.invalidate_scene();
                 if size.width == 0
                     || size.height == 0
                     || self.surface.as_ref().is_some_and(Host::is_suspended)

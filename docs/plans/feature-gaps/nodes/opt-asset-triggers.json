@@ -1,0 +1,46 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "opt-asset-triggers",
+      "text": "Expose request, readiness, failure, cancel and release for native calls and authored event bindings with validated IDs. Promote existing work, pin until the last requester releases and enforce limits."
+    },
+    {
+      "done": false,
+      "origin": "opt-asset-triggers",
+      "text": "Exercise encounter, doorway and cutscene requests across scenes and cells. GPU readiness requires completed upload. Verify duplicates, missing IDs, pressure and stale completions."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [
+    "opt-asset-audio",
+    "opt-gpu-meshes"
+  ],
+  "forest": "F-opt-asset-triggers",
+  "group": "opt",
+  "id": "opt-asset-triggers",
+  "issues": [],
+  "kind": "pr",
+  "notes": "Authored EventBinding (engine-project-core/src/events.rs) maps an event name to a handler registered in EventHandlers; engine-project/src/runtime/events.rs validates and dispatches them per tick under EventLimits. No asset request API exists. Add request, readiness, failure, cancel and release on top of the handles of opt-asset-runtime, as native calls and as registered handlers usable from bindings, in new runtime/asset_triggers.rs. GPU readiness comes from the upload completion that opt-gpu-textures and opt-gpu-meshes provide; audio groups use opt-asset-audio. Headless runs must report GPU readiness as unavailable rather than ready. Verify with deterministic runtime tests using injected slow and failing loads. Moved from plan optimisation-0.12, node asset-triggers. Use the handles of opt-asset-runtime. Define asset groups and how a bound handler gets their IDs.",
+  "paths": [
+    "crates/engine-desktop/src/renderer/cache.rs",
+    "crates/engine-desktop/src/renderer/scene3d/residency.rs",
+    "crates/engine-project-core/src/events.rs",
+    "crates/engine-project/src/audio",
+    "crates/engine-project/src/runtime/asset_triggers.rs",
+    "crates/engine-project/src/runtime/assets.rs",
+    "crates/engine-project/src/runtime/events.rs",
+    "crates/engine-project/src/runtime/mod.rs",
+    "crates/engine-project/tests/runtime",
+    "docs/asset-pipeline.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Turns authored and native requests into loads of project files; IDs must be validated.",
+  "size": "large",
+  "status": "pending",
+  "title": "Force asset groups from gameplay and native events",
+  "tree": "opt-asset-triggers"
+}

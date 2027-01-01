@@ -53,7 +53,7 @@
     "edt-shell-registries",
     "fnd-editor-controller-modules"
   ],
-  "forest": "F-edt-navigation",
+  "forest": "F-edt-outliner",
   "group": "edt",
   "id": "edt-outliner",
   "issues": [],
@@ -73,5 +73,5 @@
   "size": "large",
   "status": "pending",
   "title": "Turn the hierarchy into a tree outliner with duplicate and paste, search, groups and editor-only hide and lock",
-  "tree": "edt-navigation"
+  "tree": "edt-import"
 }

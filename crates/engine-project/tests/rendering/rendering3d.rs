@@ -878,7 +878,7 @@ fn glass_extracts_and_validates_opt_in_transparent_dielectrics() {
     let project = Project::load(dir.path().join("project.json")).unwrap();
     let game = Runtime::new(project).unwrap();
     let frame = game.extract_scene_frame().unwrap();
-    let mat = &frame.meshes[0].material;
+    let mat: &engine_project::rendering3d::MeshMaterial = &frame.meshes[0].material;
     let g = mat.glass.unwrap();
     assert_eq!(
         g,

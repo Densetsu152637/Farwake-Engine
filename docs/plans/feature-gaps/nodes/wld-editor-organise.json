@@ -1,44 +1,44 @@
 {
   "acceptance": [
     {
-      "text": "Does a harness test create a prefab from a selection, place it, edit it isolated and in context, save and return, with linked instances updating while overrides stay and detached copies unchanged?",
       "done": false,
-      "origin": "wld-editor-organise"
+      "origin": "wld-editor-organise",
+      "text": "Does a harness test create a prefab from a selection, place it, edit it isolated and in context, save and return, with linked instances updating while overrides stay and detached copies unchanged?"
     },
     {
-      "text": "Does an editor harness test change a property on one instance to make an override, then revert it and apply a chosen override, each undoable?",
       "done": false,
-      "origin": "wld-editor-organise"
+      "origin": "wld-editor-organise",
+      "text": "Does an editor harness test change a property on one instance to make an override, then revert it and apply a chosen override, each undoable?"
     },
     {
-      "text": "Does a test show hidden objects not drawn and locked objects not pickable in the viewport, for ordinary entities, saved groups and linked prefab instances through the edt-outliner store, with the scene file byte-identical and Play output unchanged?",
       "done": false,
-      "origin": "wld-editor-organise"
+      "origin": "wld-editor-organise",
+      "text": "Does a test show hidden objects not drawn and locked objects not pickable in the viewport, for ordinary entities, saved groups and linked prefab instances through the edt-outliner store, with the scene file byte-identical and Play output unchanged?"
     },
     {
-      "text": "Does a test show that picking any member of a saved group in the viewport selects the whole group, which then moves, rotates and scales as one unit in one undo step?",
       "done": false,
-      "origin": "wld-editor-organise"
+      "origin": "wld-editor-organise",
+      "text": "Does a test show that picking any member of a saved group in the viewport selects the whole group, which then moves, rotates and scales as one unit in one undo step?"
     },
     {
-      "text": "Does a test create a new scene and level from a template, cloning its starting entities and keeping its prefab references linked?",
       "done": false,
-      "origin": "wld-editor-organise"
+      "origin": "wld-editor-organise",
+      "text": "Does a test create a new scene and level from a template, cloning its starting entities and keeping its prefab references linked?"
     },
     {
-      "text": "Does a test show new objects joining the chosen active parent and the chosen active layer, with nothing changed when none is chosen?",
       "done": false,
-      "origin": "wld-editor-organise"
+      "origin": "wld-editor-organise",
+      "text": "Does a test show new objects joining the chosen active parent and the chosen active layer, with nothing changed when none is chosen?"
     },
     {
-      "text": "Does an editor test toggle a data layer from a layer panel and see its entities hidden and shown?",
       "done": false,
-      "origin": "wld-editor-organise"
+      "origin": "wld-editor-organise",
+      "text": "Does an editor test toggle a data layer from a layer panel and see its entities hidden and shown?"
     },
     {
-      "text": "Does a test narrow the edt-outliner tree by layer and keep the layer term in a saved filter?",
       "done": false,
-      "origin": "wld-editor-organise"
+      "origin": "wld-editor-organise",
+      "text": "Does a test narrow the edt-outliner tree by layer and keep the layer term in a saved filter?"
     },
     {
       "done": false,
@@ -54,7 +54,7 @@
     "fnd-editor-controller-modules",
     "wld-prefab-links"
   ],
-  "forest": "F-ais-pcg-editor",
+  "forest": "F-edt-outliner",
   "group": "wld",
   "id": "wld-editor-organise",
   "issues": [],
@@ -80,5 +80,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add prefab editing, layer panel, active parent and scene templates to the editor",
-  "tree": "wld-editor-multiscene"
+  "tree": "edt-import"
 }

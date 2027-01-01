@@ -8,6 +8,8 @@ struct Output {
     @location(2) color: vec4<f32>,
     // Magnitude of the vertex UVs. Locations 4 and 5 belong to the lightmapped variant.
     @location(6) uv_extent: f32,
+    // Global and local probe weight of the instance.
+    @location(7) @interpolate(flat) probe_weights: vec2<f32>,
     @location(3) normal: vec3<f32>,
 }
 
@@ -19,11 +21,13 @@ struct Output {
     out.uv = vertex.uv;
     out.uv_extent = max(abs(vertex.uv.x), abs(vertex.uv.y));
     out.color = vertex.color;
+    out.probe_weights = engine_instance_probe_weights(instance);
     out.normal = (engine_normal_from_local(instance) * vec4<f32>(vertex.normal, 0.0)).xyz;
     return out;
 }
 
 @fragment fn fs_main(input: Output, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
+    engine_instance_probe = vec3<f32>(input.probe_weights, 1.0);
     let color = textureSample(image, image_sampler, input.uv) * input.color * material.tint;
     let derivative_normal = cross(dpdx(input.world), dpdy(input.world));
     var n = derivative_normal / max(length(derivative_normal), 1e-18);
@@ -42,6 +46,11 @@ struct Output {
     let ty = uv_dy / uv_scale;
     let determinant = tx.x * ty.y - tx.y * ty.x;
     let sampled_normal = textureSample(normal_map, image_sampler, input.uv).xyz * 2.0 - vec3<f32>(1.0);
+    // Only a BC5 binding lacks a Z channel. An RGB normal can store a real zero in blue.
+    var normal_z = sampled_normal.z;
+    if maps.x > 1.5 {
+        normal_z = sqrt(max(1.0 - dot(sampled_normal.xy, sampled_normal.xy), 0.0));
+    }
     // Interpolated UVs carry a few f32 rounding steps of error, which the division by uv_scale
     // magnifies close up. The error follows the vertex UVs, not the UV of the pixel, which can be
     // zero in the middle of a large triangle. The minimum covers the error of the interpolation
@@ -57,13 +66,14 @@ struct Output {
         if length(projected) > 0.000001 * length(tangent) {
             let t = normalize(projected);
             let b = cross(n, t) * select(-1.0, 1.0, dot(cross(n, t), bitangent) >= 0.0);
-            let mapped = mat3x3<f32>(t, b, n) * vec3<f32>(sampled_normal.xy * maps.y, sampled_normal.z);
+            let mapped = mat3x3<f32>(t, b, n) * vec3<f32>(sampled_normal.xy * maps.y, normal_z);
             if length(mapped) > 0.000001 { n = normalize(mapped); }
         }
     }
     let mr = textureSample(metallic_roughness_map, image_sampler, input.uv);
+    let opacity = color.a;
     let cutoff = engine_alpha_cutoff();
-    if cutoff >= 0.0 && color.a < cutoff { discard; }
+    if cutoff >= 0.0 && opacity < cutoff { discard; }
     var surface: EngineSurface;
     surface.albedo = color.rgb;
     surface.metallic = material.options.y * select(1.0, mr.b, maps.z > 0.5);
@@ -79,13 +89,13 @@ struct Output {
     let shaded = (direct + ambient * engine_occlusion(input.uv)) * glass.y;
     var result = select(shaded, color.rgb, material.options.x > 0.5) + engine_emission(input.uv);
     // Blended meshes are drawn after the full-screen aerial perspective and fog.
-    if maps.w > 0.5 {
+    if maps.w > 0.5 && !engine_refracting() {
         result = engine_aerial_perspective(result, input.world, input.position.xy);
         result = engine_surface_fog(result, input.world, input.position.xy);
     }
-    if glass.z > 0.0 {
-        return engine_glass_result(vec4<f32>(result, color.a), input.world, input.position.xyz, n, v, glass.z);
+    if maps.w > 0.5 && glass.z > 0.0 {
+        return engine_glass_result(vec4<f32>(result, opacity), input.world, input.position.xyz, n, v, glass.z);
     }
     if cutoff >= 0.0 { return vec4<f32>(result, 1.0); }
-    return vec4<f32>(result, color.a);
+    return vec4<f32>(result, opacity);
 }

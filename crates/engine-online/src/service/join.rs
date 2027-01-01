@@ -4,11 +4,24 @@ use crate::{
     gate::Now,
     limiter::FailureWindow,
     lobby::{Actor, LobbyError},
-    protocol::{Blob, ErrorCode, JoinTarget},
+    protocol::{Blob, ErrorCode, JoinTarget, ServerBody},
 };
 use engine_network::PeerId;
 
 impl OnlineService {
+    /// A reliable ordered cancel also covers a JoinSession reply still in flight. No session
+    /// ID supplied by the caller can make this remove a different membership.
+    pub(super) fn cancel_join(&mut self, peer: PeerId, id: u32, request_id: u32) {
+        if let Some(state) = self.peers.get_mut(&peer)
+            && let Some((_, session)) = state.last_join.take_if(|(joined, _)| *joined == request_id)
+            && self.lobby.is_member(peer, session)
+            && let Err(error) = self.lobby.leave(peer, session)
+        {
+            return self.lobby_error(peer, id, error);
+        }
+        self.push_send(peer, id, ServerBody::Ack {});
+    }
+
     pub(super) fn handle_join(
         &mut self,
         peer: PeerId,
@@ -45,11 +58,14 @@ impl OnlineService {
         }
         match self.lobby.join(actor, target, candidates) {
             Ok(session) => {
+                if let Some(state) = self.peers.get_mut(&peer) {
+                    state.last_join = Some((id, session));
+                }
                 self.drop_ticket_for_session(peer);
                 self.session_reply(peer, id, session, false, now);
             }
             Err(error) => {
-                if by_code && error == LobbyError::NotFound {
+                if by_code && matches!(error, LobbyError::NotFound | LobbyError::CodeExpired) {
                     self.stats.join_code_failures = self.stats.join_code_failures.saturating_add(1);
                     self.record_guess_failure(&actor.subject, now.mono_ms);
                     self.note_global_code_failure(now.mono_ms);

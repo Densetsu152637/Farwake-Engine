@@ -1,7 +1,7 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "boss-lod",
       "text": "An approach, orbit and retreat vary face, body and limb detail independently without cracks or visible oscillation. Missing levels retain a coarse fallback."
     },
@@ -25,14 +25,16 @@
   "id": "boss-lod",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #234 into train/v0.12.0 at ba54bde1. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #234 into train/v0.12.0 at ba54bde1. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) engine-project-sim/examples/opt_boss_lod/tests.rs (test = true) mixed_detail_stays_watertight_on_one_body, missing_levels_and_threshold_jitter_keep_a_stable_mesh.",
   "paths": [
     "crates/engine-desktop/src/renderer/scene3d.rs"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#234"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",

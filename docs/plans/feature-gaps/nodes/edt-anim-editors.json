@@ -46,7 +46,7 @@
     "edt-play-session",
     "edt-shell-registries"
   ],
-  "forest": "F-ais-live-debug",
+  "forest": "F-edt-anim-editors",
   "group": "edt",
   "id": "edt-anim-editors",
   "issues": [],
@@ -71,5 +71,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add zoom, typed widgets and live debugging to the animation graph editor",
-  "tree": "ais-live-debug"
+  "tree": "edt-anim-clip-editor"
 }

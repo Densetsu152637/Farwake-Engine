@@ -41,7 +41,7 @@
     "net-session-lifecycle",
     "plt-server-build"
   ],
-  "forest": "F-net-multiplayer-authoring",
+  "forest": "F-ren-capture",
   "group": "net",
   "id": "net-multiplayer-authoring",
   "issues": [],
@@ -66,5 +66,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add multi-client editor play and a multiplayer game template",
-  "tree": "net-multiplayer-authoring"
+  "tree": "ast-play-debug"
 }

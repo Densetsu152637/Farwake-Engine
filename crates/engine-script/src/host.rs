@@ -228,6 +228,8 @@ pub struct Capabilities {
     pub spawn: u16,
     /// Whom the script may emit events to.
     pub emit: EmitScope,
+    /// Named grants of gated built-ins.
+    pub grants: BTreeSet<String>,
 }
 
 /// Context handed to a native function.
@@ -248,6 +250,8 @@ struct Entry<W: ?Sized> {
     name: String,
     sig: FnSig,
     function: NativeFn<W>,
+    /// The grant a caller needs, if the function is gated.
+    grant: Option<String>,
 }
 
 /// Resolves host function names to ids and signatures at compile time.
@@ -311,7 +315,7 @@ impl<W: ?Sized> HostRegistry<W> {
                 format!("{name}: the `engine.` namespace is reserved"),
             ));
         }
-        self.insert(name, sig, function)
+        self.insert(name, sig, function, None)
     }
 
     /// Registers an engine built-in (the reserved namespace). For engine crates.
@@ -324,13 +328,28 @@ impl<W: ?Sized> HostRegistry<W> {
         sig: FnSig,
         function: NativeFn<W>,
     ) -> Result<FnId, ScriptError> {
+        self.register_builtin_granted(name, sig, None, function)
+    }
+
+    /// Registers an engine built-in that [`invoke`](Self::invoke) refuses to run for a caller
+    /// whose [`Capabilities::grants`] lack `grant`. For engine crates.
+    ///
+    /// # Errors
+    /// As [`register_builtin`](Self::register_builtin).
+    pub fn register_builtin_granted(
+        &mut self,
+        name: &str,
+        sig: FnSig,
+        grant: Option<&str>,
+        function: NativeFn<W>,
+    ) -> Result<FnId, ScriptError> {
         if !name.starts_with(RESERVED_PREFIX) {
             return Err(ScriptError::new(
                 codes::FUNCTION_INVALID,
                 format!("{name}: built-ins live in the `engine.` namespace"),
             ));
         }
-        self.insert(name, sig, function)
+        self.insert(name, sig, function, grant)
     }
 
     fn insert(
@@ -338,6 +357,7 @@ impl<W: ?Sized> HostRegistry<W> {
         name: &str,
         sig: FnSig,
         function: NativeFn<W>,
+        grant: Option<&str>,
     ) -> Result<FnId, ScriptError> {
         if !valid_function_name(name) {
             return Err(ScriptError::new(
@@ -359,6 +379,7 @@ impl<W: ?Sized> HostRegistry<W> {
             name: name.to_owned(),
             sig,
             function,
+            grant: grant.map(str::to_owned),
         });
         self.by_name.insert(name.to_owned(), id);
         Ok(id)
@@ -390,11 +411,12 @@ impl<W: ?Sized> HostRegistry<W> {
         self.entries.is_empty()
     }
 
-    /// Validates `args` against the signature, then runs the native function and
+    /// Checks the grant of a gated function, validates `args` against the signature, then runs the native function and
     /// validates its result. The native function is never invoked when an
     /// argument is invalid.
     ///
     /// # Errors
+    /// `script.capability.denied` when the function's grant is missing;
     /// `script.host.argument` for any argument or result that violates the
     /// signature; whatever the native function returned otherwise.
     pub fn invoke(
@@ -406,6 +428,14 @@ impl<W: ?Sized> HostRegistry<W> {
         let entry = self.entries.get(id.0 as usize).ok_or_else(|| {
             ScriptError::new(codes::HOST_ARGUMENT, format!("no host function {}", id.0))
         })?;
+        if let Some(grant) = &entry.grant
+            && !cx.caps.grants.contains(grant)
+        {
+            return Err(ScriptError::new(
+                codes::CAPABILITY_DENIED,
+                format!("{} needs the grant {grant:?}", entry.name),
+            ));
+        }
         check_args(&entry.name, &entry.sig, args)?;
         let result = (entry.function)(cx, args)?;
         match entry.sig.returns {
@@ -566,4 +596,40 @@ pub enum Trigger<'a> {
     },
     /// The instance is stopping.
     Stop,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn count(cx: &mut NativeCx<'_, u32>, _: &[Value]) -> Result<Value, ScriptError> {
+        *cx.world += 1;
+        Ok(Value::Unit)
+    }
+
+    #[test]
+    fn a_gated_built_in_is_refused_under_default_capabilities_before_it_runs() {
+        let mut registry = HostRegistry::<u32>::new();
+        let id = registry
+            .register_builtin_granted("engine.gated", FnSig::new(&[], None), Some("gate"), count)
+            .unwrap();
+        let mut runs = 0;
+        let mut caps = Capabilities::default();
+        let mut cx = NativeCx {
+            world: &mut runs,
+            subject: EntityRef(1),
+            caps: &caps,
+        };
+        let error = registry.invoke(id, &mut cx, &[]).unwrap_err();
+        assert_eq!(error.code, codes::CAPABILITY_DENIED);
+        assert_eq!(runs, 0);
+        caps.grants.insert("gate".to_owned());
+        let mut cx = NativeCx {
+            world: &mut runs,
+            subject: EntityRef(1),
+            caps: &caps,
+        };
+        registry.invoke(id, &mut cx, &[]).unwrap();
+        assert_eq!(runs, 1);
+    }
 }

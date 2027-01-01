@@ -1,39 +1,39 @@
 {
   "acceptance": [
     {
-      "text": "Does a test show the editor receiving the active behavior tree path, state tree selection and transitions, and blackboard values from a separate play process?",
       "done": false,
-      "origin": "ais-live-debug"
+      "origin": "ais-live-debug",
+      "text": "Does a test show the editor receiving the active behavior tree path, state tree selection and transitions, and blackboard values from a separate play process?"
     },
     {
-      "text": "Does an editor test show the graph canvas highlighting the active behavior tree branch and the active state tree state and transition, with live blackboard values?",
       "done": false,
-      "origin": "ais-live-debug"
+      "origin": "ais-live-debug",
+      "text": "Does an editor test show the graph canvas highlighting the active behavior tree branch and the active state tree state and transition, with live blackboard values?"
     },
     {
-      "text": "Does a test show a behavior tree node breakpoint and a state tree state breakpoint each pausing the game, and resume continuing it?",
       "done": false,
-      "origin": "ais-live-debug"
+      "origin": "ais-live-debug",
+      "text": "Does a test show a behavior tree node breakpoint and a state tree state breakpoint each pausing the game, and resume continuing it?"
     },
     {
-      "text": "Does a test record AI events and shapes to a bounded log and read back the state at a chosen time?",
       "done": false,
-      "origin": "ais-live-debug"
+      "origin": "ais-live-debug",
+      "text": "Does a test record AI events and shapes to a bounded log and read back the state at a chosen time?"
     },
     {
-      "text": "Does an editor test scrub that log and show the events and shapes of the chosen time?",
       "done": false,
-      "origin": "ais-live-debug"
+      "origin": "ais-live-debug",
+      "text": "Does an editor test scrub that log and show the events and shapes of the chosen time?"
     },
     {
-      "text": "Does a test show no debug messages sent and nothing recorded unless a debug session is enabled?",
       "done": false,
-      "origin": "ais-live-debug"
+      "origin": "ais-live-debug",
+      "text": "Does a test show no debug messages sent and nothing recorded unless a debug session is enabled?"
     },
     {
-      "text": "Does a test show that the debug messages use fnd-play-channel only, that no listening socket is opened, and that oversized and malformed messages are dropped?",
       "done": false,
-      "origin": "ais-live-debug"
+      "origin": "ais-live-debug",
+      "text": "Does a test show that the debug messages use fnd-play-channel only, that no listening socket is opened, and that oversized and malformed messages are dropped?"
     }
   ],
   "aliases": [],
@@ -46,7 +46,7 @@
     "fnd-play-channel",
     "gam-debug-tools"
   ],
-  "forest": "F-ais-live-debug",
+  "forest": "F-ais-action-library",
   "group": "ais",
   "id": "ais-live-debug",
   "issues": [],
@@ -66,5 +66,5 @@
   "size": "large",
   "status": "pending",
   "title": "Debug running AI graphs in the editor with breakpoints and a scrubbable AI log",
-  "tree": "ais-live-debug"
+  "tree": "ais-action-library"
 }

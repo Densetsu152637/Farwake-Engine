@@ -5,7 +5,7 @@ mod input;
 mod session;
 
 #[cfg(test)]
-mod launcher_tests;
+pub(crate) mod launcher_tests;
 
 use crate::runtime_entry::StopMonitor;
 use anyhow::{Result, anyhow};
@@ -94,7 +94,9 @@ fn watch_launcher(shutdown: Arc<AtomicBool>) -> std::io::Result<()> {
     std::thread::Builder::new()
         .name("browser-launcher".into())
         .spawn(move || {
-            let _ = std::io::stdin().read_exact(&mut [0]);
+            // A pending synchronous read on Windows can block a game child
+            // that merely queries its inherited standard input handle.
+            let _ = engine_cpu::idle_stdin().read_exact(&mut [0]);
             shutdown.store(true, Ordering::Release);
         })?;
     Ok(())

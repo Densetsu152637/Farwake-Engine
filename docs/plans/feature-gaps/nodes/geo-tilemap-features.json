@@ -1,39 +1,39 @@
 {
   "acceptance": [
     {
-      "text": "Does a `cargo test -p engine-tilemap` test map cell to world and back with correct draw order and collision on isometric, point-top hexagonal and flat-top hexagonal grids?",
       "done": false,
-      "origin": "geo-tilemap-features"
+      "origin": "geo-tilemap-features",
+      "text": "Does a `cargo test -p engine-tilemap` test map cell to world and back with correct draw order and collision on isometric, point-top hexagonal and flat-top hexagonal grids?"
     },
     {
-      "text": "Does a project-world test show isometric cells with heights saved, reloaded, drawn raised and depth-ordered correctly?",
       "done": false,
-      "origin": "geo-tilemap-features"
+      "origin": "geo-tilemap-features",
+      "text": "Does a project-world test show isometric cells with heights saved, reloaded, drawn raised and depth-ordered correctly?"
     },
     {
-      "text": "Does a project-world test show back-to-front draw order across two adjacent isometric chunks?",
       "done": false,
-      "origin": "geo-tilemap-features"
+      "origin": "geo-tilemap-features",
+      "text": "Does a project-world test show back-to-front draw order across two adjacent isometric chunks?"
     },
     {
-      "text": "Does a test show an animated tile advancing frames and a tile rule supplied as a Rust callback choosing its tile?",
       "done": false,
-      "origin": "geo-tilemap-features"
+      "origin": "geo-tilemap-features",
+      "text": "Does a test show an animated tile advancing frames and a tile rule supplied as a Rust callback choosing its tile?"
     },
     {
-      "text": "Does a test apply line, random, group and object brushes, with identical results for the same seed and the object brush placing game objects on grid cells?",
       "done": false,
-      "origin": "geo-tilemap-features"
+      "origin": "geo-tilemap-features",
+      "text": "Does a test apply line, random, group and object brushes, with identical results for the same seed and the object brush placing game objects on grid cells?"
     },
     {
-      "text": "Do tests show unknown grid types, out-of-range heights and invalid animation data from map files and from the MCP tilemap tool, and invalid brush input from that tool, rejected with typed errors and no file change?",
       "done": false,
-      "origin": "geo-tilemap-features"
+      "origin": "geo-tilemap-features",
+      "text": "Do tests show unknown grid types, out-of-range heights and invalid animation data from map files and from the MCP tilemap tool, and invalid brush input from that tool, rejected with typed errors and no file change?"
     },
     {
-      "text": "Do existing tilemap tests pass, with orthogonal maps loading and rendering unchanged?",
       "done": false,
-      "origin": "geo-tilemap-features"
+      "origin": "geo-tilemap-features",
+      "text": "Do existing tilemap tests pass, with orthogonal maps loading and rendering unchanged?"
     }
   ],
   "aliases": [],
@@ -41,7 +41,7 @@
   "depends": [
     "phy-2d-collision"
   ],
-  "forest": "F-aud-video-playback",
+  "forest": "F-geo-2d-drawing",
   "group": "geo",
   "id": "geo-tilemap-features",
   "issues": [],
@@ -60,5 +60,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add isometric grids, animated and scripted tiles and more tile brushes",
-  "tree": "geo-tilemap-features"
+  "tree": "geo-2d-drawing"
 }

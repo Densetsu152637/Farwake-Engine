@@ -144,6 +144,7 @@ mod tests {
                 hysteresis: 0.1,
             },
             occluder: false,
+            shadow_bias: 0,
         }
     }
 

@@ -8,7 +8,7 @@ use crate::{
 };
 use anyhow::anyhow;
 use engine_core::{Error, Result};
-use engine_editor::{PlayHost, PlayStatus};
+use engine_editor::{PlayHost, PlayMessage, PlayRequestId, PlayStatus};
 use engine_project::Project;
 use std::path::PathBuf;
 use std::sync::{
@@ -17,8 +17,14 @@ use std::sync::{
 };
 use std::thread;
 
+pub(crate) mod channel;
+#[cfg(test)]
+mod generation_tests;
 #[cfg(feature = "lightmap")]
 mod lightmap;
+
+use crate::runtime_entry::play_channel::ChannelError;
+use serde_json::Value;
 
 /// Builds the edited project natively and runs it for the editor. With the feature `lightmap` it
 /// also bakes the lightmaps of the project.
@@ -39,6 +45,11 @@ pub struct NativePlayHost {
     target_dir: Option<PathBuf>,
     reloading: bool,
     terminal: Option<PlayStatus>,
+    accepted: channel::Accepted,
+    /// A caller can still be waiting for a reply when the game is replaced.
+    last_request: PlayRequestId,
+    /// Keep the last game's inbox until a successor starts or the document changes.
+    ended: Option<channel::EditorLink>,
     #[cfg(feature = "lightmap")]
     lightmaps: lightmap::LightmapTask,
 }
@@ -68,6 +79,9 @@ impl NativePlayHost {
             target_dir: std::env::var_os("ENGINE_NATIVE_TARGET_DIR").map(PathBuf::from),
             reloading: false,
             terminal: None,
+            accepted: channel::Accepted::default(),
+            last_request: 0,
+            ended: None,
             #[cfg(feature = "lightmap")]
             lightmaps: lightmap::LightmapTask::default(),
         }
@@ -90,6 +104,7 @@ impl NativePlayHost {
         self.cancel = cancel.clone();
         let mode = self.mode;
         let target_dir = self.target_dir.clone();
+        let accepted = self.accepted.clone();
         self.worker = Some(thread::spawn(move || {
             let (mut compiler, request) = compile_request_with(&project, target_dir)?;
             let artifact = compiler.compile(&request, &cancel)?;
@@ -110,7 +125,14 @@ impl NativePlayHost {
             if mode == PlayMode::Headless {
                 arguments.push("--headless".into());
             }
-            RunningGeneration::prepare(artifact, &arguments, &cancel).map_err(Into::into)
+            RunningGeneration::prepare_with_channel(
+                artifact,
+                &arguments,
+                &cancel,
+                accepted,
+                channel::OutputRelay::stdout()?,
+            )
+            .map_err(Into::into)
         }));
     }
 
@@ -134,6 +156,28 @@ impl NativePlayHost {
         let status = PlayStatus::Stopped { success, message };
         self.terminal = Some(status.clone());
         status
+    }
+
+    fn stop_active(&mut self) -> Result<()> {
+        let Some(running) = self.active.as_mut() else {
+            return Ok(());
+        };
+        // Keep ownership when process cleanup fails, so Stop can retry it.
+        let exit = running.stop()?;
+        self.ended = running.take_channel();
+        self.active = None;
+        if exit.forced {
+            return Err(Error::msg(
+                "Editor play exceeded its graceful shutdown deadline",
+            ));
+        }
+        if !exit.success {
+            return Err(Error::msg(format!(
+                "Editor play shutdown failed with {:?}",
+                exit.code
+            )));
+        }
+        Ok(())
     }
 
     fn candidate_failed(&mut self, error: anyhow::Error) -> PlayStatus {
@@ -171,6 +215,8 @@ impl NativePlayHost {
         }
         if let Some(mut old) = self.active.take() {
             let teardown = old.stop();
+            // Even a clean teardown can be followed by a failed activation.
+            self.ended = old.take_channel();
             match teardown {
                 Ok(exit) if exit.success && !exit.forced => {}
                 result => {
@@ -196,6 +242,7 @@ impl NativePlayHost {
             );
         }
         self.active = Some(candidate);
+        self.ended = None;
         self.terminal = None;
         PlayStatus::Running
     }
@@ -259,27 +306,7 @@ impl PlayHost for NativePlayHost {
         // Always release active even if joining the candidate reports a panic.
         let candidate_result = self.discard_candidate();
         let had_active = self.active.is_some();
-        let active_result = if let Some(mut running) = self.active.take() {
-            running
-                .stop()
-                .map_err(Into::into)
-                .and_then(|exit| -> Result<()> {
-                    if exit.forced {
-                        Err(Error::msg(
-                            "Editor play exceeded its graceful shutdown deadline",
-                        ))?;
-                    }
-                    if !exit.success {
-                        Err(Error::msg(format!(
-                            "Editor play shutdown failed with {:?}",
-                            exit.code
-                        )))?;
-                    }
-                    Ok(())
-                })
-        } else {
-            Ok(())
-        };
+        let active_result = self.stop_active();
         let result = candidate_result.and(active_result);
         if let Err(error) = &result {
             self.stopped(false, format!("{error:#}"));
@@ -295,7 +322,11 @@ impl PlayHost for NativePlayHost {
         if let Some(running) = self.active.as_mut()
             && let Some(exit) = running.try_wait()?
         {
-            self.active.take();
+            // Keep ownership and the candidate's startup barrier intact on
+            // failure. A later poll or Stop can retry descendant cleanup.
+            running.stop()?;
+            self.ended = running.take_channel();
+            self.active = None;
             self.stopped(
                 exit.success,
                 format!("Native game exited with {:?}", exit.code),
@@ -332,6 +363,42 @@ impl PlayHost for NativePlayHost {
             success: true,
             message: "Stopped".into(),
         }))
+    }
+    fn offers_play_channel(&self) -> bool {
+        true
+    }
+    fn send_play_message(&mut self, kind: &str, body: Value) -> Result<PlayRequestId> {
+        let link = self
+            .active
+            .as_mut()
+            .and_then(RunningGeneration::channel_mut)
+            .ok_or(ChannelError::NotRunning)?;
+        let id = self
+            .last_request
+            .checked_add(1)
+            .ok_or(ChannelError::RequestIdsExhausted)?;
+        link.send(id, kind, body)?;
+        self.last_request = id;
+        Ok(id)
+    }
+    fn listen_play_messages(&mut self, kind: &str) -> Result<()> {
+        Ok(self.accepted.insert(kind)?)
+    }
+    fn discard_play_messages(&mut self) {
+        self.ended = None;
+        self.accepted = channel::Accepted::default();
+    }
+    fn receive_play_message(&mut self) -> Result<Option<PlayMessage>> {
+        let active = self
+            .active
+            .as_mut()
+            .and_then(RunningGeneration::channel_mut);
+        let Some(link) = active.or(self.ended.as_mut()) else {
+            return Ok(None);
+        };
+        Ok(link
+            .receive()?
+            .map(|message| (message.kind, message.id, message.body)))
     }
     // Without the feature the defaults of the trait say that there is no baker.
     #[cfg(feature = "lightmap")]

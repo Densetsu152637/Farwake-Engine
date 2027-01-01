@@ -6,7 +6,7 @@ use super::{
     component::{FaultPolicy, TextScript},
     runtime::{
         EVENT_FAULTED, FaultStatus, InstanceStatus, MAX_EVENTS_PER_INSTANCE, MAX_INSTANCES,
-        TickContext, WorldHost,
+        TickContext, WorldHost, restrict_for_stop,
     },
 };
 use crate::{EngineEvent, Error, Result, runtime::ProjectResource};
@@ -477,6 +477,10 @@ fn stop(
     let mut budget = Budget::with_fuel(running.config.fuel_per_tick);
     budget.fuel = budget.fuel.min(*fuel);
     let initial_fuel = budget.fuel;
+    restrict_for_stop(
+        &mut running.caps,
+        world.get::<TextScript>(entity).map(|c| &c.capabilities),
+    );
     begin(world, running, 0.0);
     let result = {
         let mut host = WorldHost {

@@ -7,10 +7,10 @@ use crate::{
     present_timing::gpu_timer_features, window::Swapchain,
 };
 use anyhow::{Context, Result};
+use engine_core::HostOutput;
 use serde::Serialize;
 use std::{
     collections::VecDeque,
-    fs::File,
     io::{BufWriter, Write},
     path::PathBuf,
     time::{Duration, Instant},
@@ -24,7 +24,7 @@ use summary::Summary;
 
 /// Environment variable naming the JSON file a windowed run writes its frame timing
 /// to. Unset or blank turns frame timing off.
-const FRAME_TIMING_ENV_VAR: &str = "ENGINE_FRAME_TIMING";
+pub(super) const FRAME_TIMING_ENV_VAR: &str = "ENGINE_FRAME_TIMING";
 /// Schema number of the written file.
 const SCHEMA: u32 = 2;
 /// Most frames kept; older ones are dropped and counted.
@@ -42,38 +42,20 @@ pub(super) struct FrameTiming {
 /// Timing switched on: the recorder and where its report goes.
 struct Active {
     path: PathBuf,
-    file: File,
+    file: HostOutput,
     recorder: Recorder,
 }
 
 impl FrameTiming {
-    /// Timing as [`FRAME_TIMING_ENV_VAR`] asks for. Creates (truncating) the file at
-    /// once, so an unusable path fails before the run instead of after it.
-    ///
-    /// # Errors
-    ///
-    /// Returns an error if the file cannot be created.
-    pub(super) fn from_environment() -> Result<Self> {
-        match std::env::var_os(FRAME_TIMING_ENV_VAR) {
-            Some(path) if !path.to_string_lossy().trim().is_empty() => Self::to_file(path.into()),
-            _ => Ok(Self::default()),
-        }
-    }
-
-    fn to_file(path: PathBuf) -> Result<Self> {
-        let file = File::create(&path).with_context(|| {
-            format!(
-                "creating the {FRAME_TIMING_ENV_VAR} file {}",
-                path.display()
-            )
-        })?;
-        Ok(Self {
+    /// Retain the handle checked together with the other capture destinations.
+    pub(super) fn to_file(path: PathBuf, file: HostOutput) -> Self {
+        Self {
             active: Some(Box::new(Active {
                 path,
                 file,
                 recorder: Recorder::new(CAPACITY),
             })),
-        })
+        }
     }
 
     /// Whether frames are timed.

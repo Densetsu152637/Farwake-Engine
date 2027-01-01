@@ -21,12 +21,14 @@ use std::{
 
 mod desktop;
 mod headless;
+mod perf_markers;
 mod render_thread;
 mod shutdown;
 mod timing;
 
 use desktop::run_windowed;
 use headless::run_headless;
+pub use perf_markers::load_with_capture;
 pub use render_thread::RenderThreadError;
 use shutdown::{ServiceSet, stop_after_error};
 
@@ -213,6 +215,7 @@ pub fn resolve_pipelined(option: bool, env_value: Option<&str>) -> Result<bool> 
 
 /// Run a native generation. Headless mode never initializes winit, GPU, gamepad
 /// or audio devices. Native mode must be called from the process main thread.
+/// Use [`load_with_capture`] to include project and runtime construction in load timing.
 ///
 /// The wgpu graphics API comes from `ENGINE_RENDER_BACKEND`
 /// (`primary|vulkan|dx12|metal|gl|all`, default primary); see
@@ -277,12 +280,21 @@ pub fn run_with_services(
     if let Some(path) = &options.user_data {
         runtime.set_user_data_root(path.clone())?;
     }
+    // Reuse startup outputs or start capture here for a host-supplied runtime.
+    let timing = perf_markers::attach(runtime.app_mut(), options.headless)?;
     run_before_graphics(&mut services, &mut runtime)?;
     let (audio, mapper) = start_runtime(&mut runtime, &options)?;
     if options.headless {
         return run_headless(runtime, options, audio, services);
     }
-    run_windowed(runtime, options, backends, services, audio, mapper)
+    run_windowed(
+        runtime,
+        options,
+        backends,
+        services,
+        (audio, mapper),
+        timing,
+    )
 }
 
 /// Check the tick count, the scheduled events and the injected inputs of a run.

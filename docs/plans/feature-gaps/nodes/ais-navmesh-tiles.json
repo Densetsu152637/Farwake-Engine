@@ -33,7 +33,7 @@
     "ais-navmesh-bake",
     "wld-scene-loading"
   ],
-  "forest": "F-ais-action-library",
+  "forest": "F-ais-debug-draw",
   "group": "ais",
   "id": "ais-navmesh-tiles",
   "issues": [],
@@ -56,5 +56,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add tiled navmeshes with runtime rebuild and streamed loading",
-  "tree": "ais-navmesh-tiles"
+  "tree": "ais-debug-draw"
 }

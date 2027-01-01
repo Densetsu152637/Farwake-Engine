@@ -1,40 +1,40 @@
 {
   "acceptance": [
     {
-      "text": "Does a test declare a built-in signature in a feature module inside engine-project-core and register its implementation by name from a downstream crate, without editing a fixed-size table?",
       "done": false,
-      "origin": "fnd-script-builtins"
+      "origin": "fnd-script-builtins",
+      "text": "Does a test declare a built-in signature in a feature module inside engine-project-core and register its implementation by name from a downstream crate, without editing a fixed-size table?"
     },
     {
-      "text": "Do tests show startup failing on a signature with no implementation, and a duplicate name and a missing name each returning a typed error?",
       "done": false,
-      "origin": "fnd-script-builtins"
+      "origin": "fnd-script-builtins",
+      "text": "Do tests show startup failing on a signature with no implementation, and a duplicate name and a missing name each returning a typed error?"
     },
     {
-      "text": "Does a test check a graph calling a module-declared built-in without starting game code?",
       "done": false,
-      "origin": "fnd-script-builtins"
+      "origin": "fnd-script-builtins",
+      "text": "Does a test check a graph calling a module-declared built-in without starting game code?"
     },
     {
-      "text": "Does a test show a module-declared built-in running from a text script and from a graph when its capability is granted?",
       "done": false,
-      "origin": "fnd-script-builtins"
+      "origin": "fnd-script-builtins",
+      "text": "Does a test show a module-declared built-in running from a text script and from a graph when its capability is granted?"
     },
     {
-      "text": "Does a test show every built-in declaring a capability or an explicit 'none' for pure reads, registration without it failing with a typed error, and the dispatcher refusing a module built-in under Capabilities::default() before its implementation runs?",
       "done": false,
-      "origin": "fnd-script-builtins"
+      "origin": "fnd-script-builtins",
+      "text": "Does a test show every built-in declaring a capability or an explicit 'none' for pure reads, registration without it failing with a typed error, and the dispatcher refusing a module built-in under Capabilities::default() before its implementation runs?"
     },
     {
-      "text": "Do the existing eleven built-ins keep their names, signatures, effects and behaviour (existing script tests pass)?",
       "done": false,
-      "origin": "fnd-script-builtins"
+      "origin": "fnd-script-builtins",
+      "text": "Do the existing eleven built-ins keep their names, signatures, effects and behaviour (existing script tests pass)?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-base-gam",
+  "forest": "F-fnd-script-builtins",
   "group": "gam",
   "id": "fnd-script-builtins",
   "issues": [],

@@ -1,12 +1,12 @@
 {
   "acceptance": [
     {
-      "done": false,
+      "done": true,
       "origin": "world-lods",
       "text": "Accept existing single-proxy manifests and optional multi-level static mesh proxies. Select by projected error with hysteresis for multiple cameras."
     },
     {
-      "done": false,
+      "done": true,
       "origin": "world-lods",
       "text": "Across a continuous flight and teleport, keep the last valid representation until its replacement is ready. Verify one visible representation, coherent boundaries and correct data layers. No gameplay or collision in distant proxies."
     }
@@ -20,17 +20,19 @@
   "id": "world-lods",
   "issues": [],
   "kind": "pr",
-  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #237 into train/v0.12.0 at d503e27f. Checkboxes track release evidence separately.",
+  "notes": "See release.md for the workload, comparison protocol and fallback requirements.\nMerged #237 into train/v0.12.0 at d503e27f. Checkboxes track release evidence separately.\nEvidence 28 December 2026: 1) engine-streaming/src/lod.rs legacy_and_invalid_levels, strictest_projection_and_bidirectional_hysteresis. 2) engine-project/tests/world/streaming.rs proxy_flight_preserves_identity_coverage_and_layer, adjacent_mixed_levels_share_the_edge_over_repeated_round_trips, mass_unload_keeps_one_visual_tree_per_cell_until_all_proxies_are_ready.",
   "paths": [
     "crates/engine-streaming/src/manifest.rs"
   ],
   "prs": [
     "Densetsu152637/Rust-Game-Engine#237"
   ],
-  "repos": [],
+  "repos": [
+    "Densetsu152637/Farwake-Engine"
+  ],
   "security": false,
   "securityReason": "",
   "size": "large",
-  "status": "in review",
+  "status": "done",
   "title": "Select multiple distant mesh levels for ordinary scene cells"
 }

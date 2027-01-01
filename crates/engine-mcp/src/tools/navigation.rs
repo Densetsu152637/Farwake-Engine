@@ -6,7 +6,7 @@ use crate::{
     registry::{Annotations, Tool, ToolContext, ToolFailure, ToolOutcome, ToolResult},
     schema::{self, Args},
 };
-use engine_project::simulation::{BakeSettings, Obstacle, QuerySettings};
+use engine_project::simulation::{BakeSettings, NavFilter, NavOverlay, Obstacle, QuerySettings};
 use serde_json::{Map, Value, json};
 use std::{io::Write, path::Path};
 
@@ -16,7 +16,7 @@ pub(super) fn tools() -> Vec<Box<dyn Tool>> {
             Spec {
                 name: "navigation_bake",
                 title: "Bake navigation mesh",
-                description: "Bake explicit world-space floor mesh assets and optional solid box obstacles into a new navigation JSON file. Uses bounded layered surface rasterization, slope/step limits and conservative agent clearance. Existing files are never overwritten. Returns the navigation asset entry to add to project.json; does not execute Rust.",
+                description: "Bake explicit world-space floor mesh assets, or the static geometry of the startup scene, and optional solid box obstacles into a new navigation JSON file. Uses bounded layered surface rasterization, slope/step limits and conservative agent clearance. Existing files are never overwritten. Returns the navigation asset entry to add to project.json; does not execute Rust.",
                 input: schema::object(
                     vec![
                         (
@@ -30,6 +30,10 @@ pub(super) fn tools() -> Vec<Box<dyn Tool>> {
                             ),
                         ),
                         (
+                            "scene",
+                            json!({"type":"boolean","default":false,"description":"Bake the startup scene's fixed colliders and meshes instead of listing meshes."}),
+                        ),
+                        (
                             "settings",
                             described(
                                 bake_settings(),
@@ -41,7 +45,7 @@ pub(super) fn tools() -> Vec<Box<dyn Tool>> {
                             json!({"type":"array","maxItems":4096,"items":schema::object(vec![("min",vector("Minimum world-space corner [x, y, z]")),("max",vector("Maximum world-space corner [x, y, z]"))],&["min","max"]),"description":"Optional solid axis-aligned box obstacles in world space."}),
                         ),
                     ],
-                    &["meshes", "output"],
+                    &["output"],
                 ),
                 output: schema::output(vec![
                     ("path", json!({"type":"string"})),
@@ -58,7 +62,10 @@ pub(super) fn tools() -> Vec<Box<dyn Tool>> {
             Spec {
                 name: "navigation_query",
                 title: "Query navigation path",
-                description: "Find a bounded continuous path through a saved navigation document. Endpoints project onto the nearest floor within max_distance. Returns reached, unreachable, or budget_exceeded. Uses the same bake/query API as native agents; no game execution.",
+                description: "Find a bounded route through a saved navigation document. Endpoints \
+                    project onto the nearest floor within max_distance. Check partial on a \
+                    reached result and follow links for off-mesh jumps and drops between points. \
+                    Other statuses are unreachable and budget_exceeded. No game execution.",
                 input: schema::object(
                     vec![
                         (
@@ -74,14 +81,21 @@ pub(super) fn tools() -> Vec<Box<dyn Tool>> {
                                 "Optional query limits: snap distance and search budgets.",
                             ),
                         ),
+                        (
+                            "filter",
+                            described(
+                                nav_filter(),
+                                "Optional area filter: areas to include or exclude and cost overrides.",
+                            ),
+                        ),
+                        (
+                            "partial",
+                            json!({"type":"boolean","default":false,"description":"For an unreachable goal, return the path to the closest reachable point."}),
+                        ),
                     ],
                     &["path", "start", "goal"],
                 ),
-                output: schema::output(vec![
-                    ("status", json!({"type":"string"})),
-                    ("points", json!({"type":"array"})),
-                    ("polygons", json!({"type":"integer"})),
-                ]),
+                output: query_output(),
                 annotations: Annotations::READ_ONLY,
                 access: AccessLevel::Read,
             },
@@ -89,6 +103,44 @@ pub(super) fn tools() -> Vec<Box<dyn Tool>> {
         ),
     ]
 }
+
+fn query_output() -> Value {
+    let link = schema::object(
+        vec![
+            (
+                "link",
+                schema::integer("Off-mesh link ID.", 0, i64::from(u32::MAX), None),
+            ),
+            (
+                "forward",
+                json!({"type":"boolean","description":"True when crossing from the link's start to its end."}),
+            ),
+            (
+                "entry_index",
+                json!({"type":"integer","minimum":0,"description":"Zero-based index in points where traversal begins."}),
+            ),
+            (
+                "exit_index",
+                json!({"type":"integer","minimum":1,"description":"Index of the landing point, entry_index plus one."}),
+            ),
+        ],
+        &["link", "forward", "entry_index", "exit_index"],
+    );
+    schema::output(vec![
+        ("status", json!({"type":"string"})),
+        ("points", json!({"type":"array"})),
+        ("polygons", json!({"type":"integer"})),
+        (
+            "partial",
+            json!({"type":"boolean","description":"A reached path ends short of the goal."}),
+        ),
+        (
+            "links",
+            json!({"type":"array","items":link,"description":"Off-mesh transitions in path order. Empty if none are crossed."}),
+        ),
+    ])
+}
+
 fn vector(description: &str) -> Value {
     json!({"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"},"description":description})
 }
@@ -118,6 +170,59 @@ fn bake_settings() -> Value {
             (
                 "max_step",
                 json!({"type":"number","minimum":0,"maximum":100,"default":0.3}),
+            ),
+            (
+                "areas",
+                json!({"type":"array","maxItems":32,"items":schema::object(vec![("id",area_id()),("cost",area_cost()),("blocked",json!({"type":"boolean"}))],&["id"])}),
+            ),
+            (
+                "area_volumes",
+                json!({"type":"array","maxItems":4096,"items":schema::object(vec![("area",area_id()),("min",vector("Minimum world-space corner [x, y, z]")),("max",vector("Maximum world-space corner [x, y, z]"))],&["area","min","max"])}),
+            ),
+            (
+                "exclude_volumes",
+                json!({"type":"array","maxItems":4096,"items":schema::object(vec![("min",vector("Minimum world-space corner [x, y, z]")),("max",vector("Maximum world-space corner [x, y, z]"))],&["min","max"])}),
+            ),
+            ("solid_walls", json!({"type":"boolean","default":false})),
+            (
+                "links",
+                schema::object(
+                    vec![
+                        (
+                            "max_jump_distance",
+                            json!({"type":"number","minimum":0,"maximum":20,"default":2}),
+                        ),
+                        (
+                            "max_drop_height",
+                            json!({"type":"number","minimum":0,"maximum":100,"default":3}),
+                        ),
+                        (
+                            "cost",
+                            json!({"type":"number","minimum":0,"maximum":1000,"default":2}),
+                        ),
+                    ],
+                    &[],
+                ),
+            ),
+        ],
+        &[],
+    )
+}
+fn area_id() -> Value {
+    json!({"type":"integer","minimum":0,"maximum":255})
+}
+fn area_cost() -> Value {
+    json!({"type":"number","minimum":0.01,"maximum":1000})
+}
+fn nav_filter() -> Value {
+    let ids = || json!({"type":"array","maxItems":32,"items":area_id()});
+    schema::object(
+        vec![
+            ("include", ids()),
+            ("exclude", ids()),
+            (
+                "costs",
+                json!({"type":"array","maxItems":32,"items":schema::object(vec![("area",area_id()),("cost",area_cost())],&["area","cost"])}),
             ),
         ],
         &[],
@@ -156,7 +261,11 @@ fn decode<T: serde::de::DeserializeOwned>(value: Value, field: &str) -> Result<T
 }
 fn bake(cx: &ToolContext<'_>, args: &Map<String, Value>) -> ToolOutcome {
     cx.require(AccessLevel::Write)?;
-    let meshes: Vec<String> = decode(args.get("meshes").cloned().unwrap_or(Value::Null), "meshes")?;
+    let scene: bool = decode(args.get("scene").cloned().unwrap_or(json!(false)), "scene")?;
+    let meshes: Vec<String> = decode(args.get("meshes").cloned().unwrap_or(json!([])), "meshes")?;
+    if scene != meshes.is_empty() {
+        return Err(schema::invalid("meshes", "either meshes or scene: true"));
+    }
     let settings: BakeSettings = decode(
         args.get("settings").cloned().unwrap_or(json!({})),
         "settings",
@@ -167,12 +276,12 @@ fn bake(cx: &ToolContext<'_>, args: &Map<String, Value>) -> ToolOutcome {
     )?;
     let output = Args(args).string("output")?;
     check_new_json_target(cx, output)?;
-    let document = engine_project::simulation::navigation_from_meshes(
-        &cx.project()?,
-        &meshes,
-        settings,
-        obstacles,
-    )
+    let project = cx.project()?;
+    let document = if scene {
+        engine_project::simulation::navigation_from_scene(&project, settings, obstacles)
+    } else {
+        engine_project::simulation::navigation_from_meshes(&project, &meshes, settings, obstacles)
+    }
     .map_err(ToolFailure::from)?;
     let polygons = document.bake().map_err(ToolFailure::from)?.polygon_count();
     let bytes = serde_json::to_vec_pretty(&document)
@@ -257,11 +366,36 @@ fn query(cx: &ToolContext<'_>, args: &Map<String, Value>) -> ToolOutcome {
         Path::new(Args(args).string("path")?),
     )
     .map_err(ToolFailure::from)?;
-    let result = mesh.find_path(start, goal, query).map_err(|e| {
-        ToolFailure::from(engine_project::Error::new(
-            "navigation.query",
-            e.to_string(),
-        ))
-    })?;
-    Ok(ToolResult::new(super::clean(&result)))
+    let filter: NavFilter = decode(args.get("filter").cloned().unwrap_or(json!({})), "filter")?;
+    let partial: bool = decode(
+        args.get("partial").cloned().unwrap_or(json!(false)),
+        "partial",
+    )?;
+    let overlay = NavOverlay::new(&mesh);
+    let search = mesh
+        .find_route_filtered(start, goal, query, Some(&overlay), &filter, partial)
+        .map_err(|e| {
+            ToolFailure::from(engine_project::Error::new(
+                "navigation.query",
+                e.to_string(),
+            ))
+        })?;
+    let mut result = super::clean(&search.route.path);
+    result["partial"] = json!(search.partial);
+    result["links"] = Value::Array(
+        search
+            .route
+            .links
+            .iter()
+            .map(|step| {
+                json!({
+                    "link": step.link,
+                    "forward": step.forward,
+                    "entry_index": step.entry_index,
+                    "exit_index": step.exit_index,
+                })
+            })
+            .collect(),
+    );
+    Ok(ToolResult::new(result))
 }

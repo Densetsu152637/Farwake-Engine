@@ -28,7 +28,9 @@ mod sources;
 mod stream;
 
 pub use clip::{Clip, decode_wav, load_wav};
-pub use decode::{AudioDecoder, DecodeLimits, DecodeProgress, DecoderInfo, load_resident};
+pub use decode::{
+    AudioDecoder, DecodeLimits, DecodeProgress, DecoderInfo, load_resident, load_resident_timed,
+};
 pub use decode_worker::{DecodeWorkerState, DecodeWorkerStatus, DecodedStream};
 pub use error::AudioError;
 pub use mixer::{AudioControl, VoiceHandle, VoiceSnapshot, VoiceState};

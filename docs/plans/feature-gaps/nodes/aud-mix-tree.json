@@ -46,7 +46,7 @@
   "depends": [
     "gam-time-timers"
   ],
-  "forest": "F-base-aud",
+  "forest": "F-aud-playback-control",
   "group": "aud",
   "id": "aud-mix-tree",
   "issues": [],

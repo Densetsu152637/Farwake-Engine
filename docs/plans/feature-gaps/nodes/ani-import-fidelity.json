@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Do cubic-spline translation, rotation, scale and morph-weight fixtures sample within tolerance of the glTF formula in `cargo test -p engine-project --test animation`?",
       "done": false,
-      "origin": "ani-import-fidelity"
+      "origin": "ani-import-fidelity",
+      "text": "Do cubic-spline translation, rotation, scale and morph-weight fixtures sample within tolerance of the glTF formula in `cargo test -p engine-project --test animation`?"
     },
     {
-      "text": "Does a JOINTS_1 and WEIGHTS_1 fixture deform correctly on the CPU in `cargo test -p engine-project --test animation`, and does a GPU compute parity test in `cargo test -p engine-desktop --test scene3d` (scene3d/skin_parity.rs) match it?",
       "done": false,
-      "origin": "ani-import-fidelity"
+      "origin": "ani-import-fidelity",
+      "text": "Does a JOINTS_1 and WEIGHTS_1 fixture deform correctly on the CPU in `cargo test -p engine-project --test animation`, and does a GPU compute parity test in `cargo test -p engine-desktop --test scene3d` (scene3d/skin_parity.rs) match it?"
     },
     {
-      "text": "Does a test in `cargo test -p engine-project --test animation` show a rigged glTF with two takes importing both, and split ranges given in frames at a stated frame rate (default 30) producing the expected named clips, including a single range that trims one take?",
       "done": false,
-      "origin": "ani-import-fidelity"
+      "origin": "ani-import-fidelity",
+      "text": "Does a test in `cargo test -p engine-project --test animation` show a rigged glTF with two takes importing both, and split ranges given in frames at a stated frame rate (default 30) producing the expected named clips, including a single range that trims one take?"
     },
     {
-      "text": "Does a reimport test show the split ranges and frame rate stored in the import settings and reapplied, giving the same named clips?",
       "done": false,
-      "origin": "ani-import-fidelity"
+      "origin": "ani-import-fidelity",
+      "text": "Does a reimport test show the split ranges and frame rate stored in the import settings and reapplied, giving the same named clips?"
     },
     {
-      "text": "Do import tests show a source with no split settings and no second weight set giving the same output as before?",
       "done": false,
-      "origin": "ani-import-fidelity"
+      "origin": "ani-import-fidelity",
+      "text": "Do import tests show a source with no split settings and no second weight set giving the same output as before?"
     },
     {
-      "text": "Do fixtures show malformed second weight sets, malformed cubic tangent counts, a non-positive or non-finite frame rate and out-of-range, inverted or duplicate-named split ranges returning typed errors within existing import limits?",
       "done": false,
-      "origin": "ani-import-fidelity"
+      "origin": "ani-import-fidelity",
+      "text": "Do fixtures show malformed second weight sets, malformed cubic tangent counts, a non-positive or non-finite frame rate and out-of-range, inverted or duplicate-named split ranges returning typed errors within existing import limits?"
     }
   ],
   "aliases": [],
@@ -37,7 +37,7 @@
     "ani-clip-curves-sync",
     "ast-import-settings"
   ],
-  "forest": "F-ani-import-fidelity",
+  "forest": "F-plt-game-cpu",
   "group": "ani",
   "id": "ani-import-fidelity",
   "issues": [],
@@ -71,5 +71,5 @@
   "size": "large",
   "status": "pending",
   "title": "Sample cubic-spline channels, support eight skin influences and split clips on glTF import",
-  "tree": "ani-import-fidelity"
+  "tree": "ani-crowd-performance"
 }

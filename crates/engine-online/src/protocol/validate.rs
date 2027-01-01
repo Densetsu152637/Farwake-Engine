@@ -1,12 +1,15 @@
 //! Field-level bounds of client messages.
 use super::{
-    Attributes, Blob, ClientBody, CreateSession, JoinTarget, MAX_CODE_BYTES, MAX_IDENT_BYTES,
-    MAX_RATING, SessionFilter, TicketSpec,
+    Attributes, Blob, ChatTarget, ClientBody, CreateSession, Credential, JoinTarget,
+    MAX_CODE_BYTES, MAX_IDENT_BYTES, MAX_RATING, SessionFilter, TicketSpec,
 };
 use crate::{
     limits::OnlineLimits,
     text::{valid_attributes, valid_ident, valid_text},
-    token::MAX_TOKEN_BYTES,
+    token::{
+        MAX_TOKEN_BYTES,
+        provider::{MAX_PROVIDER_NAME_BYTES, MAX_PROVIDER_TOKEN_BYTES},
+    },
 };
 
 impl ClientBody {
@@ -40,6 +43,11 @@ impl ClientBody {
                     .is_some_and(|b| !candidates_ok(b, limits))
                 {
                     return Err("candidates size");
+                }
+            }
+            Self::CancelJoin { request_id } => {
+                if *request_id == 0 {
+                    return Err("join request id");
                 }
             }
             Self::LeaveSession { .. }
@@ -78,9 +86,60 @@ impl ClientBody {
                 }
             }
             Self::EnqueueTicket(ticket) => validate_ticket(ticket, limits)?,
+            Self::SignIn { credential } => validate_credential(credential)?,
+            Self::DeleteAccount {
+                subject,
+                credential,
+            } => {
+                if !valid_text(subject, crate::token::MAX_NAME_BYTES) {
+                    return Err("subject");
+                }
+                validate_credential(credential)?;
+            }
+            Self::SetMemberAttributes {
+                player, attributes, ..
+            } => {
+                if !valid_text(player, crate::token::MAX_NAME_BYTES) {
+                    return Err("player");
+                }
+                if !attributes_ok(attributes, limits.max_attributes, limits) {
+                    return Err("attributes");
+                }
+            }
+            Self::Chat { target, .. } => {
+                // The text is checked by the chat handler, which answers with its own codes.
+                if let ChatTarget::Player { player } = target
+                    && !valid_text(player, crate::token::MAX_NAME_BYTES)
+                {
+                    return Err("player");
+                }
+            }
+            Self::SetMuted { player, .. } => {
+                if !valid_text(player, crate::token::MAX_NAME_BYTES) {
+                    return Err("player");
+                }
+            }
         }
         Ok(())
     }
+}
+fn validate_credential(credential: &Credential) -> Result<(), &'static str> {
+    match credential {
+        Credential::Guest { secret } => {
+            if secret.0.is_empty() || secret.0.len() > 64 {
+                return Err("secret size");
+            }
+        }
+        Credential::Provider { provider, token } => {
+            if !valid_ident(provider, MAX_PROVIDER_NAME_BYTES) {
+                return Err("provider");
+            }
+            if token.0.is_empty() || token.0.len() > MAX_PROVIDER_TOKEN_BYTES {
+                return Err("token size");
+            }
+        }
+    }
+    Ok(())
 }
 fn attributes_ok(attributes: &Attributes, max: usize, limits: &OnlineLimits) -> bool {
     valid_attributes(

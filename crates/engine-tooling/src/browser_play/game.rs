@@ -1,6 +1,7 @@
 //! One live native runtime and offscreen renderer per Play generation.
 use super::{HEIGHT, ProjectSource, WIDTH, input::Devices};
 use crate::boundary::into_anyhow;
+use crate::runtime_entry::play_channel;
 use crate::runtime_entry::screenshot::{Offscreen, open_offscreen, publish_status};
 use anyhow::Result;
 use engine_audio::{AudioConfig, AudioEngine};
@@ -26,6 +27,17 @@ pub(super) struct Game {
     pub devices: Devices,
 }
 
+impl ProjectSource {
+    /// Load a fresh configured runtime before opening any audio or graphics devices.
+    pub(super) fn load_runtime(&self) -> Result<Runtime> {
+        let mut runtime = Runtime::new(Project::load(&self.manifest)?)?;
+        play_channel::configure_without_channel(|| (self.configure)(runtime.app_mut()))
+            .map_err(into_anyhow)?;
+        runtime.set_user_data_root(self.saves.clone())?;
+        Ok(runtime)
+    }
+}
+
 impl Game {
     pub fn project_name(&self) -> &str {
         &self.runtime.project().name
@@ -33,9 +45,7 @@ impl Game {
 
     pub fn open(source: &ProjectSource) -> Result<Self> {
         let backends = engine_desktop::resolve_backends_from_environment(None)?;
-        let mut runtime = Runtime::new(Project::load(&source.manifest)?)?;
-        (source.configure)(runtime.app_mut()).map_err(into_anyhow)?;
-        runtime.set_user_data_root(source.saves.clone())?;
+        let mut runtime = source.load_runtime()?;
         let mut audio = AudioEngine::offline(AudioConfig::default())?;
         let initialized = (|| -> Result<_> {
             runtime.set_audio(audio.control())?;

@@ -1,44 +1,44 @@
 {
   "acceptance": [
     {
-      "text": "Does a test register, read, set and run a variable and a command, and reject them when the console is disabled, which is the default?",
       "done": false,
-      "origin": "gam-debug-tools"
+      "origin": "gam-debug-tools",
+      "text": "Does a test register, read, set and run a variable and a command, and reject them when the console is disabled, which is the default?"
     },
     {
-      "text": "Does a test type a command and a variable read and change into the enabled in-game console of a running game and see the results, with the console absent when disabled?",
       "done": false,
-      "origin": "gam-debug-tools"
+      "origin": "gam-debug-tools",
+      "text": "Does a test type a command and a variable read and change into the enabled in-game console of a running game and see the results, with the console absent when disabled?"
     },
     {
-      "text": "Does a test show the on-screen overlay listing the selected actor's state including a game-registered category, updating as that state changes and absent unless enabled?",
       "done": false,
-      "origin": "gam-debug-tools"
+      "origin": "gam-debug-tools",
+      "text": "Does a test show the on-screen overlay listing the selected actor's state including a game-registered category, updating as that state changes and absent unless enabled?"
     },
     {
-      "text": "Does a test record actor snapshots, text logs and shapes, reload the file and scrub to a tick, with nothing recorded unless enabled?",
       "done": false,
-      "origin": "gam-debug-tools"
+      "origin": "gam-debug-tools",
+      "text": "Does a test record actor snapshots, text logs and shapes, reload the file and scrub to a tick, with nothing recorded unless enabled?"
     },
     {
-      "text": "Do tests reject malformed recordings and recordings over stated caps on bytes and entries?",
       "done": false,
-      "origin": "gam-debug-tools"
+      "origin": "gam-debug-tools",
+      "text": "Do tests reject malformed recordings and recordings over stated caps on bytes and entries?"
     },
     {
-      "text": "Does a headless test query live entities, their components, archetypes, systems, and structural change counts and costs from a running play process over fnd-play-channel?",
       "done": false,
-      "origin": "gam-debug-tools"
+      "origin": "gam-debug-tools",
+      "text": "Does a headless test query live entities, their components, archetypes, systems, and structural change counts and costs from a running play process over fnd-play-channel?"
     },
     {
-      "text": "Does a headless editor panel test render that snapshot, showing entities, components, systems and structural change costs?",
       "done": false,
-      "origin": "gam-debug-tools"
+      "origin": "gam-debug-tools",
+      "text": "Does a headless editor panel test render that snapshot, showing entities, components, systems and structural change costs?"
     },
     {
-      "text": "Does an MCP tool test run the debug queries and commands, refusing them when the console is disabled?",
       "done": false,
-      "origin": "gam-debug-tools"
+      "origin": "gam-debug-tools",
+      "text": "Does an MCP tool test run the debug queries and commands, refusing them when the console is disabled?"
     }
   ],
   "aliases": [],
@@ -48,7 +48,7 @@
     "fnd-play-channel",
     "uiu-debug-tools"
   ],
-  "forest": "F-edt-mesh-tools",
+  "forest": "F-gam-debug-tools",
   "group": "gam",
   "id": "gam-debug-tools",
   "issues": [],

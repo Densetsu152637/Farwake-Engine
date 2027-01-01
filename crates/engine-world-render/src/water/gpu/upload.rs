@@ -1,10 +1,10 @@
 //! GPU data of the water bodies: grid and river meshes, ocean frame and shore textures, and the
 //! per-body uniform.
-use super::{GPU_WAVES, GpuBody, Shared, WaterUniform};
+use super::{EffectsUniform, GPU_WAVES, GpuBody, Shared, WaterUniform};
 use engine_core::Result;
 use engine_project::world::water::WaterRenderItem;
 use engine_render_pipeline::{EngineVertex, GpuContext, GpuMesh};
-use engine_water::{OceanFrame, RiverSpline, WaterShape, Waves};
+use engine_water::{OceanFrame, RiverSpline, WaterEffects, WaterShape, Waves};
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -128,18 +128,65 @@ fn new_body(
         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         mapped_at_creation: false,
     });
+    let effects = gpu.device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("world.water effects"),
+        size: std::mem::size_of::<EffectsUniform>() as u64,
+        usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
     Ok(GpuBody {
         revision: item.revision,
         uniform,
+        effects,
         mesh,
         ocean: None,
         shore: None,
+        interaction: None,
     })
+}
+
+/// Uploads the interaction grid when its samples changed; returns the number of uploads.
+pub(super) fn sync_interaction(
+    gpu: &GpuContext,
+    body: &mut GpuBody,
+    effects: &WaterEffects,
+) -> u64 {
+    let Some(field) = &effects.interaction else {
+        body.interaction = None;
+        return 0;
+    };
+    let side = field.settings().resolution;
+    let current = body.interaction.as_ref().filter(|(t, _)| t.width() == side);
+    // By identity: revisions of separate fields repeat. Holding the `Arc` also makes a
+    // later step write to a new one (`Arc::make_mut`).
+    if current.is_some_and(|(_, uploaded)| Arc::ptr_eq(uploaded, field)) {
+        return 0;
+    }
+    let data = current.map_or_else(
+        || {
+            texture(
+                gpu,
+                "world.water interaction",
+                [side; 2],
+                wgpu::TextureFormat::Rgba32Float,
+            )
+        },
+        |(t, _)| t.clone(),
+    );
+    upload(
+        gpu,
+        &data,
+        [side; 2],
+        16,
+        bytemuck::cast_slice(field.texels()),
+    );
+    body.interaction = Some((data, field.clone()));
+    1
 }
 
 /// Uploads the ocean frame when it changed (recreating the textures when its resolution
 /// changed); returns the number of uploads.
-fn sync_ocean(gpu: &GpuContext, body: &mut GpuBody, frame: &OceanFrame) -> u64 {
+fn sync_ocean(gpu: &GpuContext, body: &mut GpuBody, frame: &OceanFrame, ribbon: bool) -> u64 {
     let n = frame.resolution();
     let key = frame.time().to_bits() as usize + 1;
     let size = [n as u32; 2];
@@ -165,7 +212,18 @@ fn sync_ocean(gpu: &GpuContext, body: &mut GpuBody, frame: &OceanFrame) -> u64 {
     if ocean.3 == key {
         return 0;
     }
-    let (displacement, normal) = frame.gpu_textures();
+    // A river solves the inverse wave map at fixed ribbon positions. The two
+    // existing RGBA textures fit all eight independent terms of an OceanTexel.
+    // Keep this order in sync with river_at in water.wgsl.
+    let (displacement, normal) = if ribbon {
+        frame
+            .texels()
+            .iter()
+            .map(|t| ([t.dx, t.h, t.dz, t.dxz], [t.hx, t.hz, t.dxx, t.dzz]))
+            .unzip()
+    } else {
+        frame.gpu_textures()
+    };
     upload(gpu, &ocean.1, size, 16, bytemuck::cast_slice(&displacement));
     upload(gpu, &ocean.2, size, 16, bytemuck::cast_slice(&normal));
     ocean.3 = key;
@@ -207,11 +265,10 @@ fn sync_shore(gpu: &GpuContext, body: &mut GpuBody, item: &WaterRenderItem) -> u
 /// The uniform of `item` (`shore`: whether the body has a shore texture).
 fn water_uniform(item: &WaterRenderItem, shore: bool) -> WaterUniform {
     let optics = &item.surface.optics;
-    let (mode, waves, patch, ocean_n) = match (&item.surface.shape, &item.surface.waves) {
-        (WaterShape::River(_), _) => (3.0, Vec::new(), 1.0, 1.0),
-        (_, Waves::Flat) => (0.0, Vec::new(), 1.0, 1.0),
-        (_, Waves::Gerstner(set)) => (1.0, set.gpu_params(), 1.0, 1.0),
-        (_, Waves::Ocean(frame)) => (
+    let (mode, waves, patch, ocean_n) = match &item.surface.waves {
+        Waves::Flat => (0.0, Vec::new(), 1.0, 1.0),
+        Waves::Gerstner(set) => (1.0, set.gpu_params(), 1.0, 1.0),
+        Waves::Ocean(frame) => (
             2.0,
             Vec::new(),
             frame.patch_length(),
@@ -245,7 +302,7 @@ fn water_uniform(item: &WaterRenderItem, shore: bool) -> WaterUniform {
                 0.0
             },
             f32::from(u8::from(shore)),
-            0.0,
+            f32::from(u8::from(matches!(item.surface.shape, WaterShape::River(_)))),
             0.0,
         ],
         waves_a: [[0.0; 4]; GPU_WAVES],
@@ -262,7 +319,8 @@ fn water_uniform(item: &WaterRenderItem, shore: bool) -> WaterUniform {
 fn refresh(gpu: &GpuContext, body: &mut GpuBody, item: &WaterRenderItem) -> u64 {
     let mut uploads = 0;
     if let Waves::Ocean(frame) = &item.surface.waves {
-        uploads += sync_ocean(gpu, body, frame);
+        let ribbon = matches!(item.surface.shape, WaterShape::River(_));
+        uploads += sync_ocean(gpu, body, frame, ribbon);
     } else {
         body.ocean = None;
     }

@@ -1,34 +1,34 @@
 {
   "acceptance": [
     {
-      "text": "Do tests show exposed graph parameters, two instances of one graph with different per-volume overrides, and a nested subgraph, with recursion rejected?",
       "done": false,
-      "origin": "ais-pcg-graph-runtime"
+      "origin": "ais-pcg-graph-runtime",
+      "text": "Do tests show exposed graph parameters, two instances of one graph with different per-volume overrides, and a nested subgraph, with recursion rejected?"
     },
     {
-      "text": "Does a test show cells generating within a radius of a moving source and despawning outside it, with generation spread over ticks?",
       "done": false,
-      "origin": "ais-pcg-graph-runtime"
+      "origin": "ais-pcg-graph-runtime",
+      "text": "Does a test show cells generating within a radius of a moving source and despawning outside it, with generation spread over ticks?"
     },
     {
-      "text": "Does a test show cells at several grid scales generating deterministically across visit orders?",
       "done": false,
-      "origin": "ais-pcg-graph-runtime"
+      "origin": "ais-pcg-graph-runtime",
+      "text": "Does a test show cells at several grid scales generating deterministically across visit orders?"
     },
     {
-      "text": "Does a test show a biome table of biomes and their assets driving layered placement?",
       "done": false,
-      "origin": "ais-pcg-graph-runtime"
+      "origin": "ais-pcg-graph-runtime",
+      "text": "Does a test show a biome table of biomes and their assets driving layered placement?"
     },
     {
-      "text": "Does a fan-out test show subgraph depth and total expanded node caps enforced before compile or execution?",
       "done": false,
-      "origin": "ais-pcg-graph-runtime"
+      "origin": "ais-pcg-graph-runtime",
+      "text": "Does a fan-out test show subgraph depth and total expanded node caps enforced before compile or execution?"
     },
     {
-      "text": "Does a test compare the output of existing volumes without these settings against a stored fixture and find it identical?",
       "done": false,
-      "origin": "ais-pcg-graph-runtime"
+      "origin": "ais-pcg-graph-runtime",
+      "text": "Does a test compare the output of existing volumes without these settings against a stored fixture and find it identical?"
     }
   ],
   "aliases": [],
@@ -36,7 +36,7 @@
   "depends": [
     "ais-pcg-sampling"
   ],
-  "forest": "F-ais-pcg-graph-runtime",
+  "forest": "F-ais-pcg-sampling",
   "group": "ais",
   "id": "ais-pcg-graph-runtime",
   "issues": [],
@@ -56,5 +56,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add PCG parameters, subgraphs, biomes and partitioned generation around moving sources",
-  "tree": "ais-pcg-graph-runtime"
+  "tree": "ais-pcg-editor"
 }

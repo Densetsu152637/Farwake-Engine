@@ -1,3 +1,5 @@
+#import engine::lighting
+
 // Separate packed RGBA16F and Depth32F planes. No live attachment is sampled.
 @group(2) @binding(3) var<storage, read> engine_opaque_words: array<u32>;
 
@@ -15,7 +17,11 @@ fn engine_opaque_snapshot(frag: vec3<f32>, exit_world: vec3<f32>) -> vec4<f32> {
             let candidate = min(vec2<u32>(uv * vec2<f32>(size)), size - 1u);
             let index = size.y * color_stride + candidate.y * depth_stride + candidate.x;
             // An opaque object in front of the slab cannot be behind it.
-            if bitcast<f32>(engine_opaque_words[index]) >= frag.z { pixel = candidate; }
+            // The private glass background exists only under visible water.
+            if bitcast<f32>(engine_opaque_words[index]) >= frag.z
+                && (!engine_refracting() || engine_surface_word(vec2<i32>(candidate), 0) != 0u) {
+                pixel = candidate;
+            }
         }
     }
     let index = pixel.y * color_stride + 2u * pixel.x;

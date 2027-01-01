@@ -3,7 +3,7 @@
 //! here runs game code or touches a world.
 use super::{
     component::{SCRIPT_GRAPH, ScriptGraph, TEXT_SCRIPT, TextScript},
-    functions::signature_table,
+    functions::checked_signature_table,
 };
 use crate::{Error, Project, Result, Scene};
 use engine_graph::{GraphDiagnostic, GraphDocument, GraphIndex};
@@ -82,7 +82,16 @@ pub(super) fn compile_text_program(_project: &Project, _id: &str) -> Result<()> 
 /// The `script_graph` project check: host calls against the declared functions
 /// and constant component names against the catalog.
 pub(crate) fn project_check(project: &Project, document: &GraphDocument) -> Vec<GraphDiagnostic> {
-    let signatures = signature_table(project);
+    let signatures = match checked_signature_table(project) {
+        Ok(signatures) => signatures,
+        Err(error) => {
+            return error
+                .diagnostics
+                .into_iter()
+                .map(|d| GraphDiagnostic::new(&d.code, d.path, d.message))
+                .collect();
+        }
+    };
     let mut diagnostics = match engine_script::graph::compile(document, &signatures) {
         Ok(_) => Vec::new(),
         Err(found) => found,
@@ -127,11 +136,15 @@ pub(crate) fn project_check(project: &Project, document: &GraphDocument) -> Vec<
 /// capability lists name catalog components.
 ///
 /// # Errors
-/// Returns the error of the first script component that does not parse, check or compile.
-///
-/// # Panics
-/// Only if a built-in script signature were invalid, a programming error.
+/// Returns an invalid host declaration or the first component error.
 pub fn validate_scene(project: &Project, scene: &Scene) -> Result<()> {
+    if !scene.entities.iter().any(|entity| {
+        let custom = &entity.components.custom;
+        custom.contains_key(SCRIPT_GRAPH) || custom.contains_key(TEXT_SCRIPT)
+    }) {
+        return Ok(());
+    }
+    let signatures = checked_signature_table(project)?;
     for entity in &scene.entities {
         let Some(value) = entity.components.custom.get(SCRIPT_GRAPH) else {
             continue;
@@ -155,7 +168,6 @@ pub fn validate_scene(project: &Project, scene: &Scene) -> Result<()> {
                 ));
             }
         }
-        let signatures = signature_table(project);
         let program = compile_program(project, &signatures, &component.graph)?;
         program
             .instantiate(&component.variables)

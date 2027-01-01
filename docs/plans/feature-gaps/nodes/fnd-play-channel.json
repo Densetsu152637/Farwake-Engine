@@ -1,44 +1,44 @@
 {
   "acceptance": [
     {
-      "text": "Does a headless play-host test send a request from the editor side to a running play process and receive the handler's reply, plus one unsolicited event from the game?",
       "done": false,
-      "origin": "fnd-play-channel"
+      "origin": "fnd-play-channel",
+      "text": "Does a headless play-host test send a request from the editor side to a running play process and receive the handler's reply, plus one unsolicited event from the game?"
     },
     {
-      "text": "Does a test register a new message kind from its own module, without editing the channel or another handler?",
       "done": false,
-      "origin": "fnd-play-channel"
+      "origin": "fnd-play-channel",
+      "text": "Does a test register a new message kind from its own module, without editing the channel or another handler?"
     },
     {
-      "text": "Do tests show the game side refusing oversized, malformed, unknown-kind and wrong-session-nonce messages without ending the game?",
       "done": false,
-      "origin": "fnd-play-channel"
+      "origin": "fnd-play-channel",
+      "text": "Do tests show the game side refusing oversized, malformed, unknown-kind and wrong-session-nonce messages without ending the game?"
     },
     {
-      "text": "Do tests show the editor side refusing oversized, malformed, unknown-kind and wrong-nonce frames from the game without ending the editor or the play session?",
       "done": false,
-      "origin": "fnd-play-channel"
+      "origin": "fnd-play-channel",
+      "text": "Do tests show the editor side refusing oversized, malformed, unknown-kind and wrong-nonce frames from the game without ending the editor or the play session?"
     },
     {
-      "text": "Does a test with a stalled reader in each direction show queued messages staying within a stated cap, with a typed error when it is full?",
       "done": false,
-      "origin": "fnd-play-channel"
+      "origin": "fnd-play-channel",
+      "text": "Does a test with a stalled reader in each direction show queued messages staying within a stated cap, with a typed error when it is full?"
     },
     {
-      "text": "Is the channel carried only by the child's inherited standard streams, with no socket or named endpoint, and is it off for plain engine run and packaged games, shown by a named test?",
       "done": false,
-      "origin": "fnd-play-channel"
+      "origin": "fnd-play-channel",
+      "text": "Is the channel carried only by the child's inherited standard streams, with no socket or named endpoint, and is it off for plain engine run and packaged games, shown by a named test?"
     },
     {
-      "text": "Does game output written to stdout still reach the launcher unchanged, shown by a test that prints while messages are in flight?",
       "done": false,
-      "origin": "fnd-play-channel"
+      "origin": "fnd-play-channel",
+      "text": "Does game output written to stdout still reach the launcher unchanged, shown by a test that prints while messages are in flight?"
     },
     {
-      "text": "Do existing PlayHost implementations compile unchanged, and do the existing play-host, reload and MCP run tests pass?",
       "done": false,
-      "origin": "fnd-play-channel"
+      "origin": "fnd-play-channel",
+      "text": "Do existing PlayHost implementations compile unchanged, and do the existing play-host, reload and MCP run tests pass?"
     }
   ],
   "aliases": [],
@@ -46,7 +46,7 @@
   "depends": [
     "fnd-editor-controller-modules"
   ],
-  "forest": "F-base-edt",
+  "forest": "F-fnd-play-channel",
   "group": "edt",
   "id": "fnd-play-channel",
   "issues": [],
@@ -69,5 +69,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add a bounded message channel between the editor and the separately running game process",
-  "tree": "edt-shell-registries"
+  "tree": "fnd-editor-controller-modules"
 }

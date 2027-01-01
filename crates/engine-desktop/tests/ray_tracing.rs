@@ -98,7 +98,7 @@ fn draw(id: &str, mesh: Arc<Mesh>, material: MeshMaterial) -> MeshDraw3D {
         emissive_texture: None,
         occlusion_texture: None,
         model: Mat4::IDENTITY.to_cols_array_2d(),
-        material,
+        material: material.into(),
         shader: None,
     }
 }

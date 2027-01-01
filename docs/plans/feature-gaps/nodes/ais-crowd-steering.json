@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
-      "text": "Does a crowd test show a displaced agent re-optimising its corridor instead of returning to old waypoints?",
       "done": false,
-      "origin": "ais-crowd-steering"
+      "origin": "ais-crowd-steering",
+      "text": "Does a crowd test show a displaced agent re-optimising its corridor instead of returning to old waypoints?"
     },
     {
-      "text": "Does a crowd test show many corridor-following agents under the central crowd avoiding each other through the existing ORCA solver while reaching their goals?",
       "done": false,
-      "origin": "ais-crowd-steering"
+      "origin": "ais-crowd-steering",
+      "text": "Does a crowd test show many corridor-following agents under the central crowd avoiding each other through the existing ORCA solver while reaching their goals?"
     },
     {
-      "text": "Does a test show a lower-priority agent yielding more than a higher-priority one?",
       "done": false,
-      "origin": "ais-crowd-steering"
+      "origin": "ais-crowd-steering",
+      "text": "Does a test show a lower-priority agent yielding more than a higher-priority one?"
     },
     {
-      "text": "Does a test show per-agent avoidance quality, neighbour and horizon settings each taking effect?",
       "done": false,
-      "origin": "ais-crowd-steering"
+      "origin": "ais-crowd-steering",
+      "text": "Does a test show per-agent avoidance quality, neighbour and horizon settings each taking effect?"
     },
     {
-      "text": "With defaults, do the existing crowd determinism tests pass unchanged?",
       "done": false,
-      "origin": "ais-crowd-steering"
+      "origin": "ais-crowd-steering",
+      "text": "With defaults, do the existing crowd determinism tests pass unchanged?"
     }
   ],
   "aliases": [],
@@ -31,7 +31,7 @@
   "depends": [
     "ais-movement"
   ],
-  "forest": "F-ais-anim-coupling",
+  "forest": "F-ani-skeleton-modular",
   "group": "ais",
   "id": "ais-crowd-steering",
   "issues": [],
@@ -51,5 +51,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add corridor steering and per-agent avoidance quality and priority",
-  "tree": "ais-crowd-steering"
+  "tree": "ais-anim-coupling"
 }

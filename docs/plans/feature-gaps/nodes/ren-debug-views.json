@@ -1,25 +1,25 @@
 {
   "acceptance": [
     {
-      "text": "Do readback tests show the depth, normal, motion, lighting-only and upscaler input views, each selectable at runtime?",
       "done": false,
-      "origin": "ren-debug-views"
+      "origin": "ren-debug-views",
+      "text": "Do readback tests show the depth, normal, motion, lighting-only and upscaler input views, each selectable at runtime?"
     },
     {
-      "text": "Does a named test show pipeline status listing each pass with the resources it reads and writes, and its GPU time where the adapter supports timestamps?",
       "done": false,
-      "origin": "ren-debug-views"
+      "origin": "ren-debug-views",
+      "text": "Does a named test show pipeline status listing each pass with the resources it reads and writes, and its GPU time where the adapter supports timestamps?"
     },
     {
-      "text": "Do readback and pass-count tests show output and pass count unchanged with the debug view off?",
       "done": false,
-      "origin": "ren-debug-views"
+      "origin": "ren-debug-views",
+      "text": "Do readback and pass-count tests show output and pass count unchanged with the debug view off?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-mat-render-targets",
+  "forest": "F-ren-debug-views",
   "group": "ren",
   "id": "ren-debug-views",
   "issues": [],
@@ -47,5 +47,5 @@
   "size": "few-medium",
   "status": "pending",
   "title": "Add rendering debug views and pass resource inspection",
-  "tree": "mat-render-targets"
+  "tree": "mat-samplers-uv"
 }

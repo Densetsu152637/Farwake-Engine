@@ -1,45 +1,45 @@
 {
   "acceptance": [
     {
-      "text": "Does an image test show a moving object mirrored in an authored planar reflector?",
       "done": false,
-      "origin": "lit-planar-translucent-reflections"
+      "origin": "lit-planar-translucent-reflections",
+      "text": "Does an image test show a moving object mirrored in an authored planar reflector?"
     },
     {
-      "text": "Do image tests show the planar reflector appearing on water, glass and a non-glass blended mesh?",
       "done": false,
-      "origin": "lit-planar-translucent-reflections"
+      "origin": "lit-planar-translucent-reflections",
+      "text": "Do image tests show the planar reflector appearing on water, glass and a non-glass blended mesh?"
     },
     {
-      "text": "Do image tests show on-screen scene reflections on glass, a non-glass blended mesh and water (reusing the vfx-water-surface reflections)?",
       "done": false,
-      "origin": "lit-planar-translucent-reflections"
+      "origin": "lit-planar-translucent-reflections",
+      "text": "Do image tests show on-screen scene reflections on glass, a non-glass blended mesh and water (reusing the vfx-water-surface reflections)?"
     },
     {
-      "text": "Do image tests show, for off-screen reflections on glass, a non-glass blended mesh and water, the covering probe used as fallback and the sky used where no probe covers?",
       "done": false,
-      "origin": "lit-planar-translucent-reflections"
+      "origin": "lit-planar-translucent-reflections",
+      "text": "Do image tests show, for off-screen reflections on glass, a non-glass blended mesh and water, the covering probe used as fallback and the sky used where no probe covers?"
     },
     {
-      "text": "Does a test show the extra planar view rendered at the set resolution scale with out-of-range scales rejected, and a named measurement record its cost?",
       "done": false,
-      "origin": "lit-planar-translucent-reflections"
+      "origin": "lit-planar-translucent-reflections",
+      "text": "Does a test show the extra planar view rendered at the set resolution scale with out-of-range scales rejected, and a named measurement record its cost?"
     },
     {
-      "text": "Do existing render tests show images unchanged when neither feature is enabled?",
       "done": false,
-      "origin": "lit-planar-translucent-reflections"
+      "origin": "lit-planar-translucent-reflections",
+      "text": "Do existing render tests show images unchanged when neither feature is enabled?"
     }
   ],
   "aliases": [],
   "blockedReason": "",
   "depends": [
     "fnd-components-split",
-    "fnd-scene3d-split",
     "fnd-scene-extract",
+    "fnd-scene3d-split",
     "vfx-water-surface"
   ],
-  "forest": "F-lit-planar-translucent-reflections",
+  "forest": "F-lit-probe-capture",
   "group": "lit",
   "id": "lit-planar-translucent-reflections",
   "issues": [],

@@ -49,6 +49,10 @@ For a complete walk-through see the [player journey](journeys/player/player-02-b
 
 - End the session and relaunch the command after changing Rust sources or dependencies.
   Reload can pick up saved scene changes without recompiling Rust.
+- The companion calls the game's `configure` hook on each load. It accepts
+  editor Play handler registrations, rejects duplicates in the same call
+  and releases those handlers when the call returns, even on error.
+  Browser Play does not open the editor's message channel.
 - The launcher uses the [native compiler](using-the-engine.md) and writes
   generations under `.derived/browser`, with separate saves under
   `.derived/browser/saves`. A matching Git dependency on Farwake is patched
@@ -66,7 +70,11 @@ For a complete walk-through see the [player journey](journeys/player/player-02-b
   expires after three seconds, suspending simulation. The server exits after
   five minutes. Choose End session for immediate shutdown. The browser
   companion also watches a pipe from the launcher and shuts down when the
-  launcher exits, even if a tab is still polling.
+  launcher exits, even if a tab is still polling. On Windows, the watcher
+  leaves the idle pipe free for child processes to query.
+- The launcher cleans up remaining game processes after the companion exits.
+  If cleanup fails, the CLI reports it on stderr and exits with code 3.
+  It prints the private readiness URL only once.
 
 ## Local connection
 

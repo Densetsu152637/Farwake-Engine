@@ -50,7 +50,7 @@
     "edt-shell-registries",
     "fnd-play-channel"
   ],
-  "forest": "F-aud-mix-inspection",
+  "forest": "F-aud-voice-budget",
   "group": "aud",
   "id": "aud-mix-inspection",
   "issues": [],
@@ -77,5 +77,5 @@
   "size": "large",
   "status": "pending",
   "title": "Add live meters, solo, bypass, spectrum and voice inspection",
-  "tree": "aud-mix-inspection"
+  "tree": "aud-bus-effects"
 }

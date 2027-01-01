@@ -5,6 +5,8 @@ use super::process::*;
 use super::{
     BuildArtifact, BuildFailure, CompileRequest, GENERATION_SEQUENCE, cancelled, failure, io_error,
 };
+use crate::play_host::channel::{Accepted, EditorLink, OutputRelay};
+use crate::runtime_entry::play_channel::{NONCE_VARIABLE, Nonce};
 use process_wrap::std::ChildWrapper;
 use serde::{Deserialize, Serialize};
 use std::ffi::OsString;
@@ -29,7 +31,8 @@ pub const GRACEFUL_STOP_TIMEOUT: Duration = Duration::from_secs(30);
 pub enum GenerationRole {
     /// Editor play and hot reload: another generation may replace this one while it runs. It
     /// presents on its main thread, whatever the project and the caller's environment say, so
-    /// a reload has one thread to unwind. Its standard output is the caller's.
+    /// a reload has one thread to unwind. Its standard output is the caller's; editor play, which
+    /// opens the play channel, forwards it there.
     Replaceable,
     /// `engine run` and the MCP run tools: nothing replaces the generation, so the project's
     /// `threading.render_thread` and an inherited `ENGINE_PIPELINED` apply. Its standard
@@ -55,9 +58,13 @@ pub struct RunningGeneration {
     child: Box<dyn ChildWrapper>,
     stdin: Option<ChildStdin>,
     stdout: Option<ChildStdout>,
+    channel: Option<EditorLink>,
     ready_file: PathBuf,
     stop_file: PathBuf,
     started: bool,
+    tree_released: bool,
+    #[cfg(test)]
+    fail_cleanup_once: bool,
 }
 
 /// How a generation process ended.
@@ -115,31 +122,80 @@ impl RunningGeneration {
         arguments: &[OsString],
         cancel: &AtomicBool,
     ) -> Result<Self, BuildFailure> {
+        Self::launch(role, artifact, arguments, cancel, None)
+    }
+
+    /// As [`Self::prepare`], with the play channel: the standard input stays open after the start,
+    /// and the standard output is forwarded to `sink` without the frames of the channel.
+    pub(crate) fn prepare_with_channel(
+        artifact: BuildArtifact,
+        arguments: &[OsString],
+        cancel: &AtomicBool,
+        accepted: Accepted,
+        sink: OutputRelay,
+    ) -> Result<Self, BuildFailure> {
+        let channel: ChannelSetup = (accepted, sink);
+        Self::launch(
+            GenerationRole::Replaceable,
+            artifact,
+            arguments,
+            cancel,
+            Some(channel),
+        )
+    }
+
+    fn launch(
+        role: GenerationRole,
+        artifact: BuildArtifact,
+        arguments: &[OsString],
+        cancel: &AtomicBool,
+        channel: Option<ChannelSetup>,
+    ) -> Result<Self, BuildFailure> {
         let control = format!(
             "control-{}",
             GENERATION_SEQUENCE.fetch_add(1, Ordering::Relaxed)
         );
         let ready_file = artifact.directory.join(format!("{control}.ready"));
         let stop_file = artifact.directory.join(format!("{control}.stop"));
-        let command = generation_command(
+        let mut command = generation_command(
             role,
             &artifact.executable,
             arguments,
             &ready_file,
             &stop_file,
         );
+        let channel = channel.map(|(accepted, sink)| {
+            let nonce = Nonce::generate();
+            open_channel(&mut command, nonce);
+            (nonce, accepted, sink)
+        });
         let mut child = spawn_owned(command)?;
-        let stdin = child.stdin().take();
-        let stdout = child.stdout().take();
+        // Acquire ownership before starting the reader so a thread creation
+        // failure still runs the generation's process cleanup.
         let mut result = Self {
             artifact,
+            stdin: child.stdin().take(),
+            stdout: child.stdout().take(),
             child,
-            stdin,
-            stdout,
+            channel: None,
             ready_file,
             stop_file,
             started: false,
+            tree_released: false,
+            #[cfg(test)]
+            fail_cleanup_once: false,
         };
+        // Forward before readiness so a full pipe cannot block startup.
+        if let Some((nonce, accepted, sink)) = channel {
+            let stdout = result.stdout.take().ok_or_else(|| {
+                failure(
+                    "process.channel",
+                    "Editor play requires a piped game stdout",
+                )
+            })?;
+            result.channel =
+                Some(EditorLink::new(nonce, accepted, stdout, sink).map_err(io_error)?);
+        }
         let deadline = std::time::Instant::now() + Duration::from_secs(5);
         loop {
             if cancel.load(Ordering::Acquire) {
@@ -170,12 +226,29 @@ impl RunningGeneration {
     /// Returns `process.started` when already started, `process.start` when the control
     /// pipe is closed, or `compiler.io` when writing to it fails.
     pub fn start(&mut self) -> Result<(), BuildFailure> {
-        self.start_with_lifetime_pipe().map(drop)
+        let stdin = self.release_start_barrier()?;
+        if let Some(channel) = &mut self.channel {
+            channel.attach_input(stdin).map_err(io_error)?;
+        }
+        self.started = true;
+        Ok(())
     }
 
-    /// Release the normal startup barrier but keep the pipe open. Browser Play
-    /// treats its EOF as loss of the launcher, including a Unix foreground interrupt.
+    /// Browser Play keeps stdin open so EOF signals the loss of its launcher.
+    /// The editor needs exclusive access to this pipe for play messages.
     pub(crate) fn start_with_lifetime_pipe(&mut self) -> Result<ChildStdin, BuildFailure> {
+        if self.channel.is_some() {
+            return Err(failure(
+                "process.start",
+                "The editor play channel owns the control pipe",
+            ));
+        }
+        let stdin = self.release_start_barrier()?;
+        self.started = true;
+        Ok(stdin)
+    }
+
+    fn release_start_barrier(&mut self) -> Result<ChildStdin, BuildFailure> {
         if self.started {
             return Err(failure("process.started", "Generation has already started"));
         }
@@ -187,18 +260,53 @@ impl RunningGeneration {
             .write_all(b"start\n")
             .and_then(|()| stdin.flush())
             .map_err(io_error)?;
-        self.started = true;
         Ok(stdin)
     }
+
     /// The piped standard output of a [`GenerationRole::SingleRun`] generation, once.
     pub fn take_stdout(&mut self) -> Option<ChildStdout> {
         self.stdout.take()
+    }
+    /// The play channel of a generation that was prepared with one.
+    pub(crate) fn channel_mut(&mut self) -> Option<&mut EditorLink> {
+        self.channel.as_mut()
+    }
+    /// Takes the play channel of an ended game, with all of its output that arrives in bounded
+    /// time.
+    pub(crate) fn take_channel(&mut self) -> Option<EditorLink> {
+        let mut channel = self.channel.take()?;
+        channel.close_input();
+        channel.drain();
+        Some(channel)
     }
     /// Fault injection for lifecycle tests: retaining this handle keeps the real
     /// prepared child alive while activation exercises a missing control pipe.
     #[cfg(test)]
     pub(crate) fn take_start_pipe_for_test(&mut self) -> Option<ChildStdin> {
         self.stdin.take()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn fail_cleanup_once_for_test(&mut self) {
+        self.fail_cleanup_once = true;
+    }
+
+    fn release_descendants(&mut self) -> Result<(), BuildFailure> {
+        // A later Stop or Drop must not signal a process group again once
+        // this generation released it. The OS can reuse the group number.
+        if self.tree_released {
+            return Ok(());
+        }
+        #[cfg(test)]
+        if std::mem::take(&mut self.fail_cleanup_once) {
+            return Err(failure(
+                "process.cleanup",
+                "injected descendant cleanup failure",
+            ));
+        }
+        terminate_tree(&mut self.child)?;
+        self.tree_released = true;
+        Ok(())
     }
     /// The operating system process ID.
     pub fn id(&self) -> u32 {
@@ -238,7 +346,7 @@ impl RunningGeneration {
     pub fn stop_with_timeout(&mut self, timeout: Duration) -> Result<GenerationExit, BuildFailure> {
         if let Some(exit) = self.try_wait()? {
             // End descendants that outlived the leader; its status is known.
-            terminate_tree(&mut self.child)?;
+            self.release_descendants()?;
             return Ok(exit);
         }
         if self.started {
@@ -246,6 +354,9 @@ impl RunningGeneration {
             let deadline = std::time::Instant::now() + timeout;
             while std::time::Instant::now() < deadline {
                 if let Some(mut exit) = self.try_wait()? {
+                    // Descendants can retain the game's stdout after a
+                    // cooperative exit. Release them before draining it.
+                    self.release_descendants()?;
                     exit.cancelled = true;
                     return Ok(exit);
                 }
@@ -254,6 +365,7 @@ impl RunningGeneration {
         }
         terminate_tree(&mut self.child)?;
         let status = reap(&mut self.child)?;
+        self.tree_released = true;
         Ok(GenerationExit {
             success: false,
             code: status.code(),
@@ -280,13 +392,27 @@ impl RunningGeneration {
 }
 impl Drop for RunningGeneration {
     fn drop(&mut self) {
-        if self.stop().is_err() {
+        if !self.tree_released && self.stop().is_err() {
             let _ = terminate_tree(&mut self.child);
             let _ = reap(&mut self.child);
+        }
+        // The game has ended: let its last output reach the launcher.
+        if let Some(channel) = &self.channel {
+            channel.drain();
         }
         let _ = fs::remove_file(&self.ready_file);
         let _ = fs::remove_file(&self.stop_file);
     }
+}
+
+/// The accepted kinds and the destination of the game's output of a generation with a channel.
+type ChannelSetup = (Accepted, OutputRelay);
+
+/// Gives a generation the nonce of its channel and takes its standard output.
+fn open_channel(command: &mut Command, nonce: Nonce) {
+    command
+        .stdout(Stdio::piped())
+        .env(NONCE_VARIABLE, nonce.to_hex());
 }
 
 /// Candidate compilation/readiness happen before the previous process is stopped.
@@ -381,7 +507,9 @@ fn generation_command(
         .args(arguments)
         .stdin(Stdio::piped())
         .env("ENGINE_GENERATION_READY_FILE", ready_file)
-        .env("ENGINE_GENERATION_STOP_FILE", stop_file);
+        .env("ENGINE_GENERATION_STOP_FILE", stop_file)
+        // Only `open_channel` sets it: a generation never inherits the channel of another one.
+        .env_remove(NONCE_VARIABLE);
     if role == GenerationRole::SingleRun {
         command.stdout(Stdio::piped());
     }
@@ -416,6 +544,18 @@ mod lifecycle_regressions {
     #[test]
     fn a_single_run_keeps_the_callers_render_thread_variable() {
         assert_eq!(launcher_value(GenerationRole::SingleRun), None);
+    }
+
+    #[test]
+    fn a_generation_never_inherits_an_existing_play_nonce() {
+        let path = Path::new("file");
+        for role in [GenerationRole::SingleRun, GenerationRole::Replaceable] {
+            assert!(
+                generation_command(role, path, &[], path, path)
+                    .get_envs()
+                    .any(|(name, value)| name == NONCE_VARIABLE && value.is_none())
+            );
+        }
     }
 
     #[test]

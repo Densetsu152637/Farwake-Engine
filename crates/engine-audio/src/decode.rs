@@ -1,13 +1,14 @@
 //! Incremental local-file demux/decode. No I/O or codec work runs in the mixer.
 use crate::{AudioError, Result, StreamGeneration, StreamWriter, valid_rate};
+use source::{ReadTimer, SourceFile};
 use std::{
-    fs::File,
     io::{self, Read, Seek, SeekFrom},
     path::Path,
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
     },
+    time::{Duration, Instant},
 };
 use symphonia::core::{
     codecs::audio::{AudioCodecParameters, AudioDecoder as SymDecoder, AudioDecoderOptions},
@@ -16,6 +17,8 @@ use symphonia::core::{
     io::{MediaSource, MediaSourceStream},
     meta::MetadataOptions,
 };
+
+mod source;
 
 /// Resource bounds of an [`AudioDecoder`].
 #[derive(Clone, Copy, Debug)]
@@ -107,7 +110,7 @@ fn decode_error(e: symphonia::core::errors::Error) -> AudioError {
 }
 /// Regular files only. Reads are limited to the original file length and check cancellation.
 struct LocalSource {
-    file: File,
+    file: SourceFile,
     len: u64,
     position: u64,
     cancel: Arc<AtomicBool>,
@@ -157,7 +160,7 @@ impl MediaSource for LocalSource {
 }
 /// A probed container and the retained handle used to reopen it on seek.
 struct Probed {
-    retained: File,
+    retained: SourceFile,
     format: Box<dyn FormatReader>,
     /// Frame count of the first probe, an estimate for some formats.
     initial_frames: Option<u64>,
@@ -165,7 +168,7 @@ struct Probed {
 
 /// Checks the open file against the limits and probes its container.
 fn probe_checked(
-    mut file: File,
+    mut file: SourceFile,
     extension: Option<&str>,
     limits: DecodeLimits,
     cancel: &Arc<AtomicBool>,
@@ -284,7 +287,7 @@ fn open_codec(
 
 /// A caller-driven decoder retaining at most one packet of interleaved PCM on backpressure.
 pub struct AudioDecoder {
-    source: File,
+    source: SourceFile,
     limits: DecodeLimits,
     info: DecoderInfo,
     format: Box<dyn FormatReader>,
@@ -307,14 +310,25 @@ impl AudioDecoder {
     /// `audio.decode.*`: invalid limits, an unreadable, oversized or unsupported file, or a
     /// declared stream outside the limits.
     pub fn open(path: impl AsRef<Path>, limits: DecodeLimits) -> Result<Self> {
-        Self::open_inner(path.as_ref(), limits, Arc::new(AtomicBool::new(false)))
+        Self::open_inner(
+            path.as_ref(),
+            limits,
+            Arc::new(AtomicBool::new(false)),
+            ReadTimer::default(),
+        )
     }
-    fn open_inner(path: &Path, limits: DecodeLimits, cancel: Arc<AtomicBool>) -> Result<Self> {
+    fn open_inner(
+        path: &Path,
+        limits: DecodeLimits,
+        cancel: Arc<AtomicBool>,
+        timer: ReadTimer,
+    ) -> Result<Self> {
         limits.validate()?;
         if cancel.load(Ordering::Acquire) {
             return Err(failure("audio.decode.cancelled", "Decoder cancelled"));
         }
-        let before = std::fs::metadata(path)
+        let before = timer
+            .measure(|| std::fs::metadata(path))
             .map_err(|e| AudioError::new("audio.decode.io", e.to_string()))?;
         if !before.is_file() || before.len() == 0 || before.len() > limits.max_file_bytes {
             return Err(failure(
@@ -322,8 +336,8 @@ impl AudioDecoder {
                 "Expected a nonempty bounded regular file",
             ));
         }
-        let file =
-            File::open(path).map_err(|e| AudioError::new("audio.decode.io", e.to_string()))?;
+        let file = SourceFile::open(path, timer)
+            .map_err(|e| AudioError::new("audio.decode.io", e.to_string()))?;
         Self::from_file(
             file,
             path.extension().and_then(|s| s.to_str()),
@@ -332,7 +346,7 @@ impl AudioDecoder {
         )
     }
     fn from_file(
-        file: File,
+        file: SourceFile,
         extension: Option<&str>,
         limits: DecodeLimits,
         cancel: Arc<AtomicBool>,
@@ -609,7 +623,7 @@ impl AudioDecoder {
 }
 
 fn probe_file(
-    file: File,
+    file: SourceFile,
     len: u64,
     extension: Option<&str>,
     limits: DecodeLimits,
@@ -666,13 +680,39 @@ pub fn load_resident(
     limits: DecodeLimits,
     max_pcm_bytes: usize,
 ) -> Result<Arc<crate::Clip>> {
+    resident(path.as_ref(), limits, max_pcm_bytes, ReadTimer::default())
+}
+
+/// Runs [`load_resident`] once and returns its result, time in source I/O and
+/// remaining decode time, in that order. Before any payload bytes arrive the
+/// decode time is zero. The result retains the same errors and size limits as
+/// an untimed load.
+pub fn load_resident_timed(
+    path: impl AsRef<Path>,
+    limits: DecodeLimits,
+    max_pcm_bytes: usize,
+) -> (Result<Arc<crate::Clip>>, Duration, Duration) {
+    let timer = ReadTimer::start();
+    let started = Instant::now();
+    let result = resident(path.as_ref(), limits, max_pcm_bytes, timer.clone());
+    let (read, decode) = timer.split(started.elapsed());
+    (result, read, decode)
+}
+
+fn resident(
+    path: &Path,
+    limits: DecodeLimits,
+    max_pcm_bytes: usize,
+    timer: ReadTimer,
+) -> Result<Arc<crate::Clip>> {
     if !(4..=crate::MAX_WAV_BYTES).contains(&max_pcm_bytes) {
         return Err(failure(
             "audio.resident.limit",
             "PCM budget must be 4 bytes through 64 MiB",
         ));
     }
-    let mut decoder = AudioDecoder::open(path, limits)?;
+    let mut decoder =
+        AudioDecoder::open_inner(path, limits, Arc::new(AtomicBool::new(false)), timer)?;
     let bytes_per_frame = usize::from(decoder.info.channels) * std::mem::size_of::<f32>();
     if decoder
         .info

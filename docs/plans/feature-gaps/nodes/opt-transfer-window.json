@@ -1,0 +1,42 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "opt-transfer-window",
+      "text": "Stream file ranges on pooled workers. Adapt in-flight bytes to measured completed throughput times latency within a hard global cap shared by reads, staging and readback."
+    },
+    {
+      "done": false,
+      "origin": "opt-transfer-window",
+      "text": "Exercise slow consumers, priority changes, cancellation, oversized assets, short reads and failed uploads. Hold credits until completion and prove bounded peak usage."
+    },
+    {
+      "done": false,
+      "origin": "opt-transfer-window",
+      "text": "Select a direct provider only with verified backend support. Test simulated supported and unsupported providers. Report the actual path and never infer physical bypass from a GPU destination."
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-opt-gpu-textures",
+  "group": "opt",
+  "id": "opt-transfer-window",
+  "issues": [],
+  "kind": "pr",
+  "notes": "engine-cpu/src/io.rs has fixed credits (128 MiB and 32 jobs per class) held until the result is taken; it has no throughput measurement, adaptive window, staging or readback accounting. Cooked packs read in 64 KiB chunks (content/graphics/layout.rs WINDOW). No direct storage provider exists in the repository; the portable path stages bounded ranges through wgpu. Add the window as a module under src/io, declared from io.rs, GPU-free: callers report completions, and staging and readback take credits from the same cap. Define the provider interface and test it with simulated providers only. opt-gpu-textures is the first consumer. Submit directly to the existing executor; add no queue or scheduler. Moved from plan optimisation-0.12, node transfer-window.",
+  "paths": [
+    "crates/engine-cpu/src/io",
+    "crates/engine-cpu/src/io.rs",
+    "crates/engine-cpu/tests/transfer_window.rs",
+    "docs/optimisation/io-workers.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": true,
+  "securityReason": "Streams ranges of project and package files with bounded memory.",
+  "size": "large",
+  "status": "pending",
+  "title": "Bound asynchronous graphics transfers by measured bandwidth",
+  "tree": "opt-gpu-meshes"
+}

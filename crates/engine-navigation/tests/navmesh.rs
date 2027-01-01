@@ -115,6 +115,86 @@ fn input_empty_corridor() -> BakeInput {
     i
 }
 #[test]
+fn authored_floors_ignore_winding_even_with_solid_walls() {
+    let mut input = base_input();
+    floor(&mut input, [0.; 3], [1., 0., 1.]);
+    input.triangles[1].swap(1, 2);
+    for solid_walls in [false, true] {
+        input.settings.solid_walls = solid_walls;
+        assert_eq!(bake(&input).unwrap().polygon_count(), 4);
+    }
+}
+
+fn ramp_cell() -> BakeInput {
+    let mut input = base_input();
+    input.settings.cell_size = 1.;
+    floor(&mut input, [0.; 3], [1., 0.5, 1.]);
+    input
+}
+
+#[test]
+fn sloped_exclusions_only_remove_cells_at_floor_contact() {
+    // The floor is y = x / 2. Move the same box from above the ramp onto it.
+    let mut input = ramp_cell();
+    for (x, remaining) in [(0., 1), (0.8, 0), (1., 1)] {
+        input.settings.exclude_volumes = vec![Obstacle {
+            min: [x, 0.4, 0.2],
+            max: [x + 0.1, 0.45, 0.8],
+        }];
+        assert_eq!(bake(&input).unwrap().polygon_count(), remaining, "x={x}");
+    }
+}
+
+#[test]
+fn sloped_area_volumes_only_override_at_floor_contact() {
+    let mut input = ramp_cell();
+    input.settings.areas = [1, 2]
+        .map(|id| AreaDefinition {
+            id,
+            cost: 2.,
+            blocked: false,
+        })
+        .to_vec();
+    let volume = |area, x| AreaVolume {
+        area,
+        min: [x, 0.4, 0.2],
+        max: [x + 0.1, 0.45, 0.8],
+    };
+    input.settings.area_volumes = vec![volume(1, 0.)];
+    assert_eq!(bake(&input).unwrap().polygon_area(0), Some(0));
+    input.settings.area_volumes = vec![volume(1, 0.8), volume(2, 0.)];
+    assert_eq!(bake(&input).unwrap().polygon_area(0), Some(1));
+    input.settings.area_volumes.push(volume(2, 0.8));
+    assert_eq!(bake(&input).unwrap().polygon_area(0), Some(2));
+}
+
+#[test]
+fn diagonal_ramp_contact_uses_all_four_corners_of_the_overlap() {
+    let mut input = ramp_cell();
+    // On y = (x - z) / 2, the overlap spans -0.25 to 0.25. Both corners on
+    // the main diagonal have y = 0, while the whole cell spans -0.5 to 0.5.
+    for vertex in &mut input.vertices {
+        vertex[1] -= vertex[2] * 0.5;
+    }
+    for (bottom, top, remaining) in [
+        (-0.4, -0.3, 1),
+        (-0.3, -0.25, 0),
+        (0.25, 0.3, 0),
+        (0.3, 0.4, 1),
+    ] {
+        input.settings.exclude_volumes = vec![Obstacle {
+            min: [0.25, bottom, 0.25],
+            max: [0.75, top, 0.75],
+        }];
+        assert_eq!(
+            bake(&input).unwrap().polygon_count(),
+            remaining,
+            "y={bottom}"
+        );
+    }
+}
+
+#[test]
 fn layered_floors_headroom_steps_and_slopes() {
     let mut input = base_input();
     floor(&mut input, [0., 0., 0.], [4., 0., 4.]);
@@ -410,4 +490,26 @@ fn coverage_does_not_round_a_tiny_near_origin_hole_into_a_large_floor() {
             .unwrap()
             .is_none()
     );
+}
+#[test]
+fn link_generation_spends_the_bake_work_budget() {
+    // A strip one cell wide has two open sides per cell, each scanned 40 cells over void
+    // against 1000 obstacles far from it.
+    let mut input = base_input();
+    // This flat strip has no walls. Keep shared-edge clipping identical in both bakes.
+    input.settings.solid_walls = true;
+    floor(&mut input, [0., 0., 0.], [200., 0., 0.5]);
+    input.obstacles = vec![
+        Obstacle {
+            min: [-1001., 0., -1001.],
+            max: [-1000., 1., -1000.],
+        };
+        1000
+    ];
+    assert_eq!(bake(&input).unwrap().polygon_count(), 400);
+    input.settings.links = Some(LinkGeneration {
+        max_jump_distance: 20.,
+        ..Default::default()
+    });
+    assert!(matches!(bake(&input), Err(Error::LimitExceeded(_))));
 }

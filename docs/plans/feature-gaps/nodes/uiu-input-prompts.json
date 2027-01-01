@@ -1,29 +1,29 @@
 {
   "acceptance": [
     {
-      "text": "Does a fake-device test show prompt glyphs swapping from keyboard-mouse to gamepad and back when the last-used device changes, with distinct glyphs for Xbox, PlayStation and Nintendo pads?",
       "done": false,
-      "origin": "uiu-input-prompts"
+      "origin": "uiu-input-prompts",
+      "text": "Does a fake-device test show prompt glyphs swapping from keyboard-mouse to gamepad and back when the last-used device changes, with distinct glyphs for Xbox, PlayStation and Nintendo pads?"
     },
     {
-      "text": "Does a render test without Steam present draw the built-in keyboard, mouse, Xbox, PlayStation and Nintendo glyph images?",
       "done": false,
-      "origin": "uiu-input-prompts"
+      "origin": "uiu-input-prompts",
+      "text": "Does a render test without Steam present draw the built-in keyboard, mouse, Xbox, PlayStation and Nintendo glyph images?"
     },
     {
-      "text": "Does a UI test show the action bar listing only the top screen's actions with their glyphs, and updating on screen push, screen pop and device change?",
       "done": false,
-      "origin": "uiu-input-prompts"
+      "origin": "uiu-input-prompts",
+      "text": "Does a UI test show the action bar listing only the top screen's actions with their glyphs, and updating on screen push, screen pop and device change?"
     },
     {
-      "text": "Does a headless test show a hold button firing only after its duration, showing progress and resetting on early release?",
       "done": false,
-      "origin": "uiu-input-prompts"
+      "origin": "uiu-input-prompts",
+      "text": "Does a headless test show a hold button firing only after its duration, showing progress and resetting on early release?"
     },
     {
-      "text": "Does a headless test show buttons without a hold duration behaving as before?",
       "done": false,
-      "origin": "uiu-input-prompts"
+      "origin": "uiu-input-prompts",
+      "text": "Does a headless test show buttons without a hold duration behaving as before?"
     }
   ],
   "aliases": [],
@@ -33,7 +33,7 @@
     "uiu-paint-api",
     "uiu-screens-focus"
   ],
-  "forest": "F-uiu-drag-menus",
+  "forest": "F-uiu-screens-focus",
   "group": "uiu",
   "id": "uiu-input-prompts",
   "issues": [],

@@ -432,7 +432,7 @@ fn bake(case: &Case, samples: u32) -> Result<Baked> {
 /// Checks that every receiver in view replaces its indirect diffuse light by its region.
 fn check_bindings(case: &Case, frame: &SceneRenderFrame) -> Result<()> {
     for draw in &frame.meshes {
-        let quad = case.quads.iter().find(|quad| quad.id == draw.id);
+        let quad = case.quads.iter().find(|quad| draw.id == quad.id);
         let quad = quad.with_context(|| format!("unknown draw {}", draw.id))?;
         let bound = draw.lightmap.as_ref().map(|binding| binding.mode);
         let expected = (quad.kind == Kind::Receiver).then_some(LightmapMode::Replace);

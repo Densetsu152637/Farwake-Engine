@@ -1,0 +1,36 @@
+{
+  "acceptance": [
+    {
+      "done": false,
+      "origin": "prf-cloud-quality",
+      "text": "manual: Cloud pass time and image difference are measured at full, half and quarter resolution at 3840 by 2160 before a default changes."
+    },
+    {
+      "done": false,
+      "origin": "prf-cloud-quality",
+      "text": "Does a graphics test at a small size run the documented measurement command for full, half and quarter cloud resolution and get a pass time and an image difference for each, with the default resolution unchanged?"
+    }
+  ],
+  "aliases": [],
+  "blockedReason": "",
+  "depends": [],
+  "forest": "F-prf-cloud-quality",
+  "group": "prf",
+  "id": "prf-cloud-quality",
+  "issues": [],
+  "kind": "pr",
+  "notes": "CloudSettings in engine-project-core/src/rendering3d/volumetrics.rs has downscale (1, 2 or 4 per axis, default 1) and temporal fill; the reduced temporal path is implemented in engine-render-pipeline/src/clouds/temporal.rs and mapped by engine-desktop/src/renderer/clouds.rs. Nothing needs to be built in the renderer. Add an example that renders fixed cloud scenes at 3840 by 2160 with each downscale, records cloud pass GPU time and an image difference against full resolution, still and moving camera. The builder supplies the command; root runs it on the graphics card. The default changes only after those numbers are recorded in docs/rendering-clouds.md; otherwise leave it. Moved from plan performance, node cloud-quality.",
+  "paths": [
+    "crates/engine-project-core/src/rendering3d/volumetrics.rs",
+    "crates/engine-render-pipeline/examples/prf_cloud_quality.rs",
+    "docs/rendering-clouds.md"
+  ],
+  "prs": [],
+  "repos": [],
+  "security": false,
+  "securityReason": "",
+  "size": "few-medium",
+  "status": "pending",
+  "title": "Choose the cloud resolution from measurements",
+  "tree": "prf-cloud-quality"
+}

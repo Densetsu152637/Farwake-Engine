@@ -29,7 +29,7 @@
   "aliases": [],
   "blockedReason": "",
   "depends": [],
-  "forest": "F-base-edt",
+  "forest": "F-fnd-play-channel",
   "group": "edt",
   "id": "fnd-editor-controller-modules",
   "issues": [],
@@ -46,5 +46,5 @@
   "size": "large",
   "status": "pending",
   "title": "Split the editor controller into feature modules with an extension point",
-  "tree": "edt-shell-registries"
+  "tree": "fnd-editor-controller-modules"
 }
