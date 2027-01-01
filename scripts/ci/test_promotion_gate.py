@@ -1,6 +1,7 @@
 """Fixtures for missing, failed, skipped and successful promotion suite gates."""
 
 import unittest
+from unittest.mock import patch
 
 from promotion_gate import REQUIRED, validate_needs
 
@@ -24,12 +25,13 @@ class PromotionGateTests(unittest.TestCase):
         self.assertEqual(validate_needs(needs), ["appimage: missing"])
 
     def test_proof_also_requires_the_promotion_gate(self):
-        needs = passed()
-        self.assertEqual(validate_needs(needs), [])
-        needs["promotion-gate"] = {"result": "success"}
-        self.assertEqual(validate_needs(needs), [])
-        needs["promotion-gate"] = {"result": "skipped"}
-        self.assertEqual(validate_needs(needs), ["promotion-gate: skipped"])
+        with patch.dict("os.environ", {"INCLUDE_PROMOTION_GATE": "true"}):
+            needs = passed()
+            self.assertEqual(validate_needs(needs), ["promotion-gate: missing"])
+            needs["promotion-gate"] = {"result": "success"}
+            self.assertEqual(validate_needs(needs), [])
+            needs["promotion-gate"] = {"result": "skipped"}
+            self.assertEqual(validate_needs(needs), ["promotion-gate: skipped"])
 
 
 if __name__ == "__main__":
